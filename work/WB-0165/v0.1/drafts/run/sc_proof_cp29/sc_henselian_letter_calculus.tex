@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}\setsansfont{TeX Gyre Heros}\setmonofont{Latin Modern Mono}
+\usepackage[english]{babel}\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=26mm]{geometry}\usepackage{xurl}
+\usepackage[hypertexnames=false]{hyperref}\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\src}[1]{\par\smallskip{\footnotesize Exact source: \nolinkurl{#1}.}\par\smallskip}
+\newcommand{\OO}{\mathcal O}\newcommand{\mm}{\mathfrak m}
+\title{The analytic calculus of henselian point letters}
+\author{Formal mathematical source: anonymous Resolution author\\[2pt]\small English proofs and checks: GPT-6 Astra (ChatGPT Pro mode)}
+\date{8 December 2026}
+\hypersetup{pdftitle={The analytic calculus of henselian point letters},pdfauthor={Anonymous Resolution author; exposition by GPT-6 Astra (ChatGPT Pro mode)}}
+\begin{document}\maketitle
+\noindent\textbf{Scope.}
+We give the complete finite-system proof of the analytic interface
+\nolinkurl{ActionsEquivariantLipschitzComposable}. We prove the implicit-root
+estimate, explain the finite triangular-system construction for compositions,
+and preserve the source's coefficient-symbol device: coefficient functions
+need not form a ring homomorphism at every arbitrary admissible input.
+This component applies to already constructed henselian point letters.
+It does not construct the word's first letter, its specialization property,
+or the bounded chart tower. Those remain separate steps in SC. Our proof
+is a source-exposed translation; the mathematical credit is the anonymous
+author's. We make no new Lean-kernel claim.
+
+\section{Finite implicit systems and their exact estimates}
+Let $F$ be a complete nonarchimedean normed field, with real-valued norm.
+Let $A$ be a commutative ring and $I\subset A$ an ideal. A homomorphism
+$\pi:A\to F$ is admissible when $|\pi(a)|\leq1$ for every $a\in A$
+and $|\pi(a)|<1$ for every $a\in I$. We use the maximum norm on finite
+tuples and matrices. The norm on integers is at most one, since an
+integer is a sum of copies of $1$ in a nonarchimedean field.
+
+\begin{definition}[A henselian function with specified residue]\label{def:sc29-henselian-function-exact}
+A square implicit system over $(A,I)$ consists of
+$G_1,\ldots,G_m\in A[Y_1,\ldots,Y_m]$ and $y_0\in A^m$ such that
+$G(y_0)\in I^m$ and the Jacobian determinant is a unit modulo $I$:
+there is $u\in A$ with $u\det J_G(y_0)-1\in I$.
+For admissible $\pi$ its distinguished solution is a root $y$ with
+$\|y-\pi y_0\|<1$.
+A function $f$ of admissible homomorphisms is henselian with residue
+$a_0\in A$ if it has a representation
+\[
+ f(\pi)=z_\pi(y),\qquad z\in A[Y],\quad z(y_0)-a_0\in I,
+ \tag{1.1}
+\]
+for one such system and its distinguished solution. Values at
+nonadmissible homomorphisms do not enter this definition or any claim below.
+\end{definition}
+\src{Desingularization/HenselianFunctions/HenselianFunction.lean:1--91}
+
+\begin{lemma}[Polynomial estimates]\label{lem:sc29-polynomial-taylor-estimates}
+For polynomials whose coefficients have norm at most one, evaluation
+on the unit polydisc is bounded by one and is Lipschitz with constant
+one. If both the coefficient homomorphism and every variable change
+by at most $\theta$, $0\leq\theta\leq1$, the evaluations change by at
+most $\theta$. Moreover, for $\|y\|\leq1$ and $\|d\|\leq r\leq1$,
+\[
+ \|G(y+d)-G(y)-J_G(y)d\|\leq r^2.                      \tag{1.2}
+\]
+A matrix with entries bounded by one and determinant of norm one has
+inverse entries bounded by one.
+\end{lemma}
+\begin{proof}
+For a product of bounded factors, subtract two evaluations by changing
+one factor at a time; each summand is bounded by the largest change.
+The ultrametric inequality gives the claimed estimate for each monomial
+and then for a finite polynomial sum. This also handles a changed
+coefficient homomorphism by one more changed factor. Expand every
+monomial in $y+d$ by the binomial theorem. Its terms of degree zero and
+one in $d$ give $G(y)$ and $J_G(y)d$. Every remaining term contains at
+least two factors from $d$, so has norm at most $r^2$; its binomial
+coefficient has norm at most one. Finally, the adjugate formula writes
+each inverse entry as a finite signed sum of bounded products divided
+by a determinant of norm one.
+\end{proof}
+
+\begin{theorem}[Existence, uniqueness, and uniform root stability]\label{thm:sc29-henselian-root-stability}
+Every square system of Definition~\ref{def:sc29-henselian-function-exact}
+has exactly one distinguished solution at each admissible input.
+Its coordinates are bounded by one and its Jacobian determinant has
+norm one. If $\pi,\pi'$ are admissible and
+\[
+ |\pi'(a)-\pi(a)|\leq\theta\quad(a\in A),\qquad
+ 0\leq\theta<1,
+ \tag{1.3}
+\]
+then their distinguished solutions satisfy $\|y'-y\|\leq\theta$.
+Consequently every henselian function has
+\[
+ |f(\pi)-\pi(a_0)|<1,\quad |f(\pi)|\leq1,
+ \qquad |f(\pi')-f(\pi)|\leq\theta.                    \tag{1.4}
+\]
+\end{theorem}
+\begin{proof}
+At $x_0=\pi y_0$, the finitely many residual errors have maximum
+$\epsilon<1$. The Jacobian determinant has norm one: its product with
+$\pi u$ is within distance less than one of $1$, while both factors
+have norm at most one. Starting at $x_0$, use Newton iteration
+\[
+ x_{n+1}=x_n-J_G(x_n)^{-1}G(x_n).
+\]
+As long as the preceding corrections have norm at most $\epsilon$,
+Lemma~\ref{lem:sc29-polynomial-taylor-estimates} shows that all entries
+remain bounded, the Jacobian determinant stays within distance at most
+$\epsilon<1$ of its initial unit, and its inverse stays bounded.
+The same lemma gives inductively
+\[
+ \|G(x_n)\|\leq\epsilon^{2^n},\qquad
+ \|x_{n+1}-x_n\|\leq\epsilon^{2^n}.
+\]
+If $\epsilon=0$ the initial tuple already solves the system. Otherwise
+these bounds tend to zero; the ultrametric inequality bounds every
+finite tail by its first bound. Completeness gives a limit $y$, and
+polynomial continuity gives $G(y)=0$. Also
+$\|y-x_0\|\leq\epsilon<1$. The Jacobian determinant at $y$ has norm
+one by the same polynomial estimate.
+
+For uniqueness and the quantitative bound we use one common argument.
+Let $y,y'$ be distinguished solutions for $\pi,\pi'$, respectively,
+and put $r=\|y'-y\|$. From the two residue inequalities and (1.3),
+$r<1$. If $r>\theta$, the coefficient perturbation bound and the fact
+that $G_{\pi'}(y')=0$ give $\|G_\pi(y')\|\leq\theta$.
+Taylor expansion at $y$, with $G_\pi(y)=0$, yields
+\[
+ \|J_{G_\pi}(y)(y'-y)\|\leq\max(\theta,r^2).
+\]
+The inverse Jacobian is bounded, so
+$r\leq\max(\theta,r^2)<r$, a contradiction. Thus $r\leq\theta$.
+Taking $\pi'=\pi$ and $\theta=0$ proves uniqueness without an extra
+existence assumption. Formula (1.1), the polynomial estimates, and
+$z(y_0)-a_0\in I$ prove all assertions in (1.4).
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/HenselSolutionJacobian.lean:1--106}
+
+\begin{proposition}[Naturality and finite implicit substitution]\label{prop:sc29-henselian-calculus}
+Henselian functions commute with isometric field homomorphisms of $F$.
+They are closed under finite sums, products and negation, and under
+inversion when the prescribed residue is a unit modulo $I$.
+A finite system with henselian-function coefficients, a specified
+approximate root over $A/I$, and invertible residue Jacobian has a
+distinguished solution whose coordinates are themselves henselian
+functions over $(A,I)$. Substituting henselian functions into another
+finite henselian representation is therefore legitimate when the
+residue and admissibility conditions hold.
+\end{proposition}
+\begin{proof}
+An isometric homomorphism sends the distinguished root to a root of
+the transformed system with the same strict residue bound. Uniqueness
+identifies that root; polynomial evaluation then proves naturality.
+
+For finitely many henselian functions, concatenate their defining
+systems using disjoint variables. The combined Jacobian is block
+diagonal, with determinant a product of units modulo $I$. Thus all
+functions have polynomial representations in one common distinguished
+solution. Their sum, product and negative use the corresponding
+polynomial expressions. To invert a function represented by $z(Y)$
+with residue $a$ and $ua-1\in I$, adjoin a variable $Z$ and the equation
+$z(Y)Z-1=0$, with approximate value $u$. Its last diagonal Jacobian
+entry is $a$, a unit modulo $I$; the combined Jacobian is block
+triangular. The distinguished new coordinate is exactly $f^{-1}$.
+Changing a residue representative by an element of $I$ changes none
+of these conditions.
+
+Now consider $m$ equations $H_j(W)$ with coefficients that are
+henselian functions. Only finitely many coefficient values occur.
+Represent all of them by polynomials $z_c(Y)$ in one common implicit
+system $G(Y)=0$. Replace the coefficient $c$ of each $H_j$ by $z_c(Y)$,
+obtaining polynomial equations $\widetilde H_j(Y,W)$ over $A$.
+At the prescribed approximate tuple $(y_0,w_0)$ the residual equations
+vanish modulo $I$, and the Jacobian has the form
+\[
+ \begin{pmatrix}J_G&0\\ *&J_H\end{pmatrix}\pmod I.
+\tag{1.5}
+\]
+Its determinant is a unit. The distinguished solution of the combined
+finite system therefore consists of the known coefficient solutions
+and the required new solution. The new coordinates, and every
+polynomial in them, are henselian functions. This proves implicit
+substitution in full, including a finite construction of its system;
+no infinite list of equations or analytically undefined coefficient
+substitution is used.
+\end{proof}
+\src{Desingularization/HenselianFunctions/HenselianFunctionAxioms.lean:1--188}
+
+\section{The exact point-letter structure}
+Let $k\subset K$ be fields, let $v:K\to\mathbb R_{\geq0}$ be a valuation,
+and write $\OO=\{f:v(f)\leq1\}$, $\mm=\{f:v(f)<1\}$.
+The complete nonarchimedean field $F$ is a $k$-algebra.
+For a valuation-preserving $k$-embedding $P:K\to F$ and a tuple
+$s\in\OO_F^e$, let
+\[
+ \pi_{P,s}:\OO[T_1,\ldots,T_e]\longrightarrow F,
+ \qquad r\longmapsto P(r),\quad T_j\longmapsto s_j.
+\]
+It is admissible for $I_e=\mm\OO[T]$: each polynomial is bounded, and
+a polynomial in $I_e$ is a finite sum of bounded terms with a factor
+of norm less than one.
+
+\begin{definition}[Henselian point letter]\label{def:sc29-henselian-point-letter}
+A letter $\ell$ with $e$ parameters assigns a $k$-embedding
+$\ell(P,s):K\to F$ to each input. For every $f\in K^\times$ there are
+$c_f\in\OO$ with $v(c_f)=1$ and a henselian function $g_f$ over
+$(\OO[T],I_e)$, with residue $c_f$, such that at every
+valuation-preserving $P$ and bounded $s$,
+\[
+ \ell(P,s)(f)=P(f)g_f(\pi_{P,s}).                       \tag{2.1}
+\]
+We say that $\ell$ preserves leading terms when
+$|\ell(P,s)(f)-P(f)|<|P(f)|$ for all such inputs and all $f\ne0$.
+We use uniform nearness $P\sim Q$ for the stronger existence of one
+$\theta<1$ with $|Q(f)-P(f)|\leq\theta|P(f)|$ for every $f$.
+\end{definition}
+\src{Desingularization/SemistableReduction/StableCharts/ChartAtlas.lean:1--104}
+
+\begin{theorem}[Equivariance and a uniform Lipschitz constant]\label{thm:sc29-letter-equivariant-lipschitz}
+Every henselian point letter preserves the valuation and commutes with
+isometric $k$-automorphisms $\sigma$ of $F$:
+\[
+ \ell(\sigma P,\sigma s)=\sigma\ell(P,s).
+ \tag{2.2}
+\]
+If $0\leq\theta<1$, $P$ preserves $v$, $|s_j|\leq1$, and
+\[
+ |Q(f)-P(f)|\leq\theta|P(f)|\quad(f\in K),\qquad
+ |s_j'-s_j|\leq\theta,
+ \tag{2.3}
+\]
+then $Q$ also preserves $v$, $s'$ is bounded, and
+\[
+ |\ell(Q,s')(f)-\ell(P,s)(f)|\leq\theta|P(f)|
+ \quad(f\in K).                                       \tag{2.4}
+\]
+In particular, uniform nearness of points and coordinatewise parameter
+changes strictly smaller than one give uniform nearness of the outputs.
+\end{theorem}
+\begin{proof}
+By (1.4), $g_f(\pi_{P,s})$ differs from $P(c_f)$ by less than one.
+The latter has norm one, so $|g_f|=1$ and (2.1) preserves all valuations.
+Equation (2.2) follows from naturality of the distinguished root and
+$\pi_{\sigma P,\sigma s}=\sigma\pi_{P,s}$.
+
+For (2.3), if $f\ne0$, its right side is strictly smaller than $|P(f)|$;
+the ultrametric inequality then gives $|Q(f)|=|P(f)|$. Also
+$|s_j'|\leq\max(|s_j'-s_j|,|s_j|)\leq1$.
+For $r\in\OO$, $|Q(r)-P(r)|\leq\theta$; the polynomial estimate gives
+\[
+ |\pi_{Q,s'}(a)-\pi_{P,s}(a)|\leq\theta
+ \quad(a\in\OO[T]).
+\]
+The same $\theta$ therefore bounds the difference of the two values
+of every $g_f$, by Theorem~\ref{thm:sc29-henselian-root-stability}.
+For $f\ne0$, subtract (2.1) in the form
+\[
+ (Q(f)-P(f))g_f(\pi_{Q,s'})
+ +P(f)\bigl(g_f(\pi_{Q,s'})-g_f(\pi_{P,s})\bigr).
+\]
+Each term has norm at most $\theta|P(f)|$, giving (2.4); for $f=0$
+it is immediate. Finally, finitely many parameter changes less than
+one, together with a uniform-nearness constant for the points, have
+a common maximum $\theta<1$. If there are no parameter coordinates,
+we use just the point constant. Hence the final assertion is uniform
+in all $f$, even though their individual henselian representations
+differ.
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/PointActionIsometry.lean:1--74}
+
+\section{Composition without an unjustified coefficient homomorphism}
+Let $\ell_A$ have $a$ parameters, $\ell_B$ have $b$ parameters, and let
+$\sigma_A:\{1,\ldots,a\}\to\{1,\ldots,n\}$ and
+$\sigma_B:\{1,\ldots,b\}\to\{1,\ldots,n\}$ select coordinates.
+We want the composite
+\[
+ \ell(P,s)=\ell_B\bigl(\ell_A(P,s\sigma_A),s\sigma_B\bigr).
+ \tag{3.1}
+\]
+
+\begin{lemma}[Integral coefficients under a class-preserving letter]\label{lem:sc29-letter-coefficient-function}
+Suppose $\ell_A$ preserves leading terms and a valuation-preserving
+point exists. For every $r\in\OO$ there is a henselian function $h_r$
+over $(\OO[T_1,\ldots,T_n],I_n)$ with residue $r$ such that
+\[
+ h_r(\pi_{P,s})=\ell_A(P,s\sigma_A)(r)                 \tag{3.2}
+\]
+for every valued point and bounded tuple.
+\end{lemma}
+\begin{proof}
+For $r=0$ use the zero function. For $r\ne0$, take its multiplier
+$g_r$ in (2.1), with residue $c_r$. At one valued point $P_0$ and zero
+parameter tuple, preservation of leading terms gives $|g_r-1|<1$.
+The residue estimate gives $|g_r-P_0(c_r)|<1$. Thus
+$|P_0(c_r)-1|<1$, or $v(c_r-1)<1$.
+Rename the variables of $g_r$ by $\sigma_A$, and multiply this function
+by the coefficient evaluation $\pi(r)$. Its residue is $r c_r$, which
+differs from $r$ by $r(c_r-1)\in\mm$. This is the required $h_r$, and
+(3.2) follows from (2.1). Renaming variables preserves the ideal
+$I_a\to I_n$ and the implicit-system representation.
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/ClassPreservingActions.lean:1--99}
+
+\begin{proposition}[Closure under composition]\label{prop:sc29-letter-composition}
+If $\ell_A$ preserves leading terms, then (3.1) is a henselian point
+letter. If $\ell_B$ also preserves leading terms, so does the composite.
+\end{proposition}
+\begin{proof}
+If no valued point exists, the defining formula for every multiplier
+is vacuous, and the constant multiplier $1$ gives the required
+structure. Suppose a valued point exists. Fix $f\ne0$, and choose
+multipliers $g_A,g_B$ with unit residues $c_A,c_B$.
+By (3.2) every coefficient $r\in\OO$ occurring in the implicit
+representation of $g_B$ can be replaced, at valued inputs, by $h_r$.
+However, the functions $r\mapsto h_r(\pi)$ have not been proved to
+form a ring homomorphism for arbitrary admissible $\pi$. We therefore
+perform the substitution through the free ring
+\[
+ Z=\mathbb Z[X_r\mid r\in\OO],\qquad X_r\longmapsto r.
+ \tag{3.3}
+\]
+Lift the finitely many coefficient polynomials of the defining system,
+its approximate root and the output polynomial for $g_B$ to $Z$.
+For arbitrary admissible $\pi$, evaluation $X_r\mapsto h_r(\pi)$ is
+an actual homomorphism out of the free ring. Modulo $I_n$, it agrees
+with $X_r\mapsto r$, since $h_r$ has residue $r$; selected parameter
+variables have residues $T_{\sigma_B(j)}$.
+
+Consequently the lifted implicit system has the renamed original
+approximate root modulo $I_n$, and its Jacobian determinant remains
+a unit there. Proposition~\ref{prop:sc29-henselian-calculus} constructs
+the distinguished root and the substituted output $\widetilde g_B$
+as henselian functions of $\pi$, with residue $c_B$.
+At a valued point $\pi_{P,s}$, (3.2) identifies the free-symbol
+coefficient evaluation with the genuine homomorphism induced by
+$P'=\ell_A(P,s\sigma_A)$. The constructed root satisfies the original
+$g_B$ equations at $P',s\sigma_B$. Its prescribed approximate value
+is within distance less than one of the original approximate value:
+this is the polynomial bound applied to leading-term closeness of
+$P'$ and $P$ on the finitely many integral coefficients. Uniqueness
+of the distinguished root therefore gives
+\[
+ \widetilde g_B(\pi_{P,s})=g_B(\pi_{P',s\sigma_B}).
+\]
+Multiplying by the renamed $g_A$ gives a henselian function of residue
+$c_Ac_B$, of valuation one, and
+\[
+ \ell_B(P',s\sigma_B)(f)
+ =P(f)\,g_A(\pi_{P,s\sigma_A})\,
+             \widetilde g_B(\pi_{P,s}).                \tag{3.4}
+\]
+This is the exact multiplier required by the letter structure.
+The finite triangular-system construction in
+Proposition~\ref{prop:sc29-henselian-calculus} supplies its full implicit
+representation. In particular, we have not assumed the nonexistent
+global coefficient homomorphism described above.
+
+For preservation of leading terms, if both letters have this property,
+then $P'$ preserves the valuation and
+\[
+ |\ell_B(P',s\sigma_B)(f)-P(f)|
+ \leq\max\bigl(|\ell_B(P',s\sigma_B)(f)-P'(f)|,
+               |P'(f)-P(f)|\bigr)<|P(f)|.
+\]
+This proves the assertion separately for each $f\ne0$, which is the
+exact leading-term condition; it does not assert uniform nearness
+without a uniform bound.
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/SymbolEvaluation.lean:1--85;
+Desingularization/SemistableReduction/EquivariantFamilies/HenselianRootLift.lean:1--51;
+Desingularization/SemistableReduction/EquivariantFamilies/ActionComposition.lean:1--85}
+
+\begin{theorem}[Finite inverse products]\label{thm:sc29-inverse-letter-products}
+Let $(\ell_j,\ell_j^{-})$, $1\leq j\leq e$, be pairs of one-parameter
+henselian point letters, each preserving leading terms, with exact
+mutual inverse identities on valued points at every bounded parameter.
+Then
+\[
+ \begin{split}
+ \Theta(P,s)&=\ell_1\bigl(\ell_2(\cdots\ell_e(P,s_e)\cdots,s_2),s_1\bigr),\\
+ \Theta^{-}(P,s)&=\ell_e^{-}\bigl(\cdots\ell_2^{-}(\ell_1^{-}(P,s_1),s_2)
+                                      \cdots,s_e\bigr)
+ \end{split}                                                    \tag{3.5}
+\]
+are henselian point letters, preserve leading terms, are exact mutual
+inverses at fixed $s$, and satisfy the equivariance and uniform
+Lipschitz bounds of Theorem~\ref{thm:sc29-letter-equivariant-lipschitz}.
+This is the full \nolinkurl{ActionsEquivariantLipschitzComposable}
+interface in the complete Hahn ambient.
+\end{theorem}
+\begin{proof}
+Repeated application of Proposition~\ref{prop:sc29-letter-composition}
+constructs both letters and preserves their leading-term property.
+At every intermediate point the valuation is unchanged, so the
+inverse identities apply. In $\Theta^{-}(\Theta(P,s),s)$ the first
+inverse cancels the last applied forward letter, and successive
+cancellations return $P$. The opposite composition cancels in the
+opposite order. This is a finite induction, with the identity letter
+and multiplier $1$ as its empty-product case. The two resulting
+letters have the full henselian structure, so
+Theorem~\ref{thm:sc29-letter-equivariant-lipschitz} applies directly with
+one uniform bound to each complete product. In the actual SC ambient,
+completeness follows from the spherical completeness proved in the
+Hahn ambient component; algebraic closedness is not needed
+for this analytic-calculus theorem itself.
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/LetterComposition.lean:1--99}
+
+\section{Remaining interface for the first word letter}
+We have proved the implicit-system calculus, quantitative perturbation
+bound, equivariance and inverse-product construction. These close the
+analytic composition interface once one-parameter word letters have
+been constructed. We still have to prove the henselian word setup,
+its polynomial-relation specialization property and its integral
+constant specialization. The existence of such letters is not a
+consequence of the abstract action alone, and we retain that construction
+as an open part of the full SC proof.
+\end{document}

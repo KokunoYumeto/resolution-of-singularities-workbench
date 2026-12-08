@@ -1,0 +1,1893 @@
+% SCF scaffold.
+% Written by Claude Opus 5.5 (effort max, the session's setting), 8 December 2026, from the anonymous Lean at
+% commit 32627f6d12354ea639356e1ab151e8c55f4b5273; a draft for the run to check.
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\DeclareUrlCommand\lean{\def\UrlFont{\ttfamily\upshape}\medmuskip=0mu\thickmuskip=0mu\thinmuskip=0mu}
+\DeclareUrlCommand\path{\def\UrlFont{\ttfamily\upshape}\medmuskip=0mu\thickmuskip=0mu\thinmuskip=0mu}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r%
+\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N%
+\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\g@addto@macro\UrlBigBreaks{\do\_\do\.\do\/}
+\makeatother
+\emergencystretch=3em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\hens}[2]{\bigl(#1\bigr)^{\sharp}_{#2}}
+\newcommand{\cl}[1]{\bigl(#1\bigr)_{v}}
+\newcommand{\ctr}[2]{#1\langle #2\rangle_{v}}
+\newcommand{\Lev}{\mathrm{Lev}}
+\newcommand{\Gen}{\mathrm{Gen}}
+\newcommand{\disc}{\mathrm{disc}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Run}[1]{\textup{[run: #1]}}
+\newcommand{\leanref}[1]{\textup{(Lean: #1.)}\par\noindent\ignorespaces}
+
+\title[SCF scaffold]{SCF: written proofs, drafted from the Lean, of the good specialization,
+the intermediate chart towers, the pushed data and the assembly of the root theorem}
+\author{Draft by Claude Opus 5.5 (effort max), for the run RES-HUMAN-1 to check}
+\date{8 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We draft, from the anonymous Lean proof (mirror commit
+\lean{32627f6d12354ea639356e1ab151e8c55f4b5273}), written proofs of the steps of the analytic input SCF
+(\lean{existsStableTranslationChartOverAllGrounds}) that the run's checkpoint~32 lists as open: the good
+specialization, the intermediate chart towers, the pushed data, and the assembly of the root theorem from these
+steps and the run's checked components. The local descent (the forward and inverse shifted maps, the second-chart
+extensions and the inverse composition) is the run's and is cited, not redrafted. Every proof follows the Lean
+declaration named at its place. Where a Lean declaration is used and its proof is not drafted here, its statement is
+given and it is listed in the final section, together with the declarations whose content can only be read from a
+Lean build.
+\end{abstract}
+
+\maketitle
+\tableofcontents
+
+\section*{Header}
+
+Written by Claude Opus 5.5 (effort max), 8 December 2026, from the anonymous Lean at commit
+\lean{32627f6d12354ea639356e1ab151e8c55f4b5273}; a draft for the run (GPT-6 Astra, ChatGPT Pro mode; run key
+SERIES\_TOMES\_REST, item RES-HUMAN-1) to check. The formal results and their proofs belong to the anonymous author
+of \emph{Resolution}; this text expands the Lean into prose and claims no result of its own. No Lean kernel was run
+for this draft.
+
+\section{Scope, sources and conventions}\label{sec:scope}
+
+\subsection{Sources}
+All Lean paths are relative to \path{Desingularization/LogResolution/} in the Lean source, unless they begin with
+\path{Desingularization/}. A reference ``\lean{name} (\path{File.lean}:$n$)'' means the declaration \lean{name}
+beginning on line~$n$ of that file. The run's checked components are cited as \Run{file, label}; they are the files
+of the run's folder \path{work/res_human/scf_proof_cp32/} and its predecessors, with the labels of the run's
+\path{STATEMENT_INDEX.json} at checkpoint~32 (82 statements, all with bounded independent acceptances).
+
+\subsection{Division of labour with the run}
+At checkpoint 32 the run's gate for SCF reads: ``82 local formal statements, including shifted inverse and
+inverse-ball clauses, have scoped independent reviews. Required intermediate towers, pushed data, good specialization
+and full assembly remain.'' Its successor (checkpoint 33) is writing ``the next inverse-composition and second-chart
+extension component'', i.e.\ \lean{thetaInverseExtensionComp}
+(\path{InverseOnUnitPolydisc/InverseExtensionComposition.lean}:136) and the second-chart extension
+\lean{ThetaBallPointsExtend} (\path{StableChartRefinement/BallPoints.lean}:41). We treat these, and every statement
+of the local descent, as the run's inputs. The run's checked components used below are:
+\begin{itemize}
+\item \Run{scf\_shifted\_forward.tex, thm:scf-actual-shifted-forward} (Theorem 13.5): the predicate
+\lean{ShiftedDynamicsMapsInto} for every tower and pushed datum (the Lean
+\lean{standingHypotheses_ballCondition_of_isGaussTuple}, through
+\lean{shiftedDynamicsMapsInto_of_henselianCommutesWithPoint},
+\path{HahnFieldEmbeddings/ShiftedDynamicsInto.lean}:56);
+\item \Run{scf\_shifted\_inverse.tex, thm:scf-actual-shifted-surjectivity} (Theorem 14.7):
+\lean{ShiftedDynamicsSurjects} (\path{LiftedPoints/ShiftedDynamicsSurjective.lean}:25);
+\item \Run{scf\_inverse\_ball.tex, thm:scf-actual-inverse-original-ball} (Theorem 15.4):
+\lean{InverseDynamicsMapsIntoBall}, the Lean \lean{inverseDynamicsMapsIntoBall_of_henselianFunctionValues}
+(\path{HahnFieldEmbeddings/InverseDynamicsIntoBall.lean}:13);
+\item \Run{scf\_inverse\_ball.tex, prop:scf-original-ball-second-chart} (Proposition 15.3): \lean{ballPointsExtend}
+(\path{StableChartRefinement/BallPointExtension.lean}:101);
+\item \Run{scf\_henselian\_commutation.tex, thm:scf-specialized-letter-commutation} (Theorem 11.4):
+\lean{HenselianCommutesWithPoint}, the Lean \lean{henselianCommutesWithPoint_of_henselianFunctionValues};
+\item \Run{scf\_shifted\_forward.tex, Definitions 13.A--13.E}: the given chart and dynamics data, the actual letter
+evaluation, the good specialization and shifted parameters, lifted points, and the same-chart-ball relation;
+\Run{scf\_inverse\_ball.tex, Definition 15.A}: the original chart ball;
+\item \Run{scf\_stable\_family\_refinement.tex, thm:scf-stable-family-bounds} (Theorem 8.6) and
+\Run{scf\_toric\_refinement.tex, thm:scf-finite-toric-refinement} (Theorem 6.2), used inside the toric steps of the
+chart descent;
+\item \Run{scf\_flow\_ball\_criterion.tex, lem:scf-grounded-monomial-center} (Lemma 7.1):
+\lean{isCenterOfFiniteType_of_hasMonomialDenominators}.
+\end{itemize}
+
+\subsection{What ``drafted'' means here}
+For each step we give the Lean declarations, the statement with every hypothesis the Lean uses, and a proof that
+follows the Lean proof term or tactic script line by line. A proof in this text uses three kinds of inputs: (a) steps
+proved earlier in this text; (b) the run's checked components above; (c) further Lean declarations whose statements
+we give exactly and whose proofs are not drafted here. The inputs of kind (c) are collected in
+Section~\ref{sec:remaining} and in \path{STEPS.tsv} (column \texttt{missing}). A step whose own proof is complete
+modulo inputs of kinds (a) and (b) is marked ``proof drafted''; one that also uses inputs of kind (c) is marked
+``partial''.
+
+\subsection{Notation}\label{sec:notation}
+We write $\norm{\cdot}$ for the norm of the ambient field $\Omega$ and $v=\norm{\cdot}$ for the associated rank-one
+valuation (\lean{normValuation}). For a subfield $K\subseteq\Omega$ containing $k$ and a tuple $a=(a_1,\dots,a_N)$ in
+$\Omega$ we write $K(a)$ for \lean{adjoinTuple K a}. For a subalgebra $B$ we write
+$\cl{B}=\{g/h:\ g,h\in B,\ \norm h=1\}$ for \lean{centerLocalization} (\path{LocalMonomialization/ValuationCharts.lean}:20).
+For a subfield $\kappa$ and a subalgebra $R$ we write $\hens{R}{\kappa}$ for the local henselization
+\lean{localHenselization} $\kappa\,v\,R$ (the run's ``sharp ring'' $R^{\sharp}_{\kappa}$). For a chart $C$ and a tuple
+$a$ we write $\ctr{C}{a}$ for \lean{centerSubalgebraSupAdjoin} $C\,a$, the center subalgebra of $C.R\sqcup k[a]$
+(\path{StableChartRefinement/ChartTower.lean}:17). For a ring homomorphism $P$ and a tuple $s$ we write
+$\mathrm{ev}_{P,s}$ for \lean{evalPoint} $P\,s$, the evaluation $MvPolynomial(\mathrm{Fin}\,e, R)\to\Omega$ sending
+the coefficient $r$ to $P(r)$ and the variable $X_i$ to $s_i$
+(\path{Desingularization/HenselianFunctions/HenselianFunction.lean}:71).
+
+\section{The setting and the statement of SCF}\label{sec:setting}
+
+\begin{definition}[Standing hypotheses]\label{def:standing}
+\leanref{\lean{StandingHypotheses}, \path{HahnFieldEmbeddings/AdditivePointMap.lean}:39}
+A property $X(k,\kappa,p)$ holds \emph{under the standing hypotheses} if it holds for every field $k$ that is a
+perfect prime field (\lean{IsPerfectPrimeField}: every element of $k$ lies in the prime subfield and $k$ is perfect),
+every algebraically closed field $\kappa$ which is a $k$-algebra, and every prime $p$ with $\operatorname{char}k=p$,
+such that $\aleph_0<|\kappa|$. In this situation $\Omega$ denotes the field of real Hahn series
+\lean{RealHahnSeries} $\kappa$ (series with well-ordered support in $\R$ and coefficients in $\kappa$), with its
+$t$-adic norm.
+\end{definition}
+
+\begin{lemma}[The ambient field]\label{lem:ambient}
+Under the standing hypotheses, $\Omega$ is a large Hahn field over $k$ (\lean{IsLargeHahnField}), $\Omega$ is
+complete, and $\Omega$ is algebraically closed. In particular $\norm{c}=1$ for every $c\in k^{\times}$
+(the field \lean{triv} of \lean{IsLargeHahnField}).
+\end{lemma}
+
+\begin{proof}
+This is \lean{hahnFieldIsLargeComplete} (\path{HahnFieldEmbeddings/LargeHahnField.lean}:53) and
+\lean{hahnSeriesIsAlgClosed} (\path{Desingularization/HahnEmbedding/HahnSeriesAlgClosed.lean}). Their proofs are
+not drafted here (Section~\ref{sec:remaining}). Every assembly step below begins, as in the Lean, by invoking these
+two facts; we say so once here and do not repeat it.
+\end{proof}
+
+\begin{definition}[The target]\label{def:STC}
+\leanref{\lean{ExistsStableTranslationChart},
+\path{StableTranslationCharts/CoordinateTranslations.lean}}
+Let $k\subseteq\Omega$ as above. The property $\mathrm{STC}(k,\Omega)$ says: for every subfield
+$\kappa_g\subseteq\Omega$, every intermediate field $k\subseteq K_0\subseteq\Omega$, every $j\in\N$ and
+$T\in\Omega^{j}$, put $K=K_0(T)$; assume
+\begin{enumerate}
+\item[(H1)] $\kappa_g$ is a ground of $K_0$ (\lean{SharpClosureProperties.IsGround}: $\kappa_g\subseteq K_0$, the
+valuation is trivial on $\kappa_g^{\times}$, Frobenius is finite on $\kappa_g$, and $K_0$ is generated over
+$\kappa_g$ by a finite tuple);
+\item[(H2)] $\Omega$ is a large Hahn field over $k$ and $K_0$ is small (\lean{IsSmall});
+\item[(H3)] $T$ is algebraically independent over $K_0$;
+\item[(H4)] $K_0$ has local monomialization at thick images over $\kappa_g$
+(\lean{HasLocalMonomializationAtThick});
+\item[(H5)] $K$ is thick (\lean{SharpClosureProperties.IsThick}).
+\end{enumerate}
+Then for every $N>0$ and every $a\in\Omega^{N}$ which is a unit Gauss tuple over $K$ (\lean{IsGaussTuple} with all
+radii $1$), every $n$ and every family $FF_1,\dots,FF_n$ of automorphism families over $(\kappa_g,K,a)$ such that each
+$FF_t$ has a group law and each coordinate $T_i$ has a torus family $FF_t$ (\lean{IsTorusAction} $K_0\,T\,i$), every
+$m$ and every family $Ax_1,\dots,Ax_m$ of coordinate translations of $K$ (\lean{CoordinateTranslation}) whose charts
+are essentially of finite type over $\kappa_g$, every real $g>1$, every affine model $A$ of $K$ over $\kappa_g$ and
+every finite set $\Psi\subseteq K\smallsetminus\{0\}$, there are $s\in\N$, $u\in\Omega^{s}$,
+$c\in\R_{\geq0}^{s}$, a map $\ell:\{1,\dots,m\}\to\{1,\dots,s\}$, a valuation chart $C$ of $L=K(u)$, automorphism
+families $FF'_1,\dots,FF'_n$ and $\mathrm{Tor}_1,\dots,\mathrm{Tor}_s$ over $(\kappa_g,L,a)$, such that:
+\begin{enumerate}
+\item $0<c_i<1$ for all $i$, and $u$ is a Gauss tuple with radii $c$ over $K(a)$;
+\item $C$ is a center of finite type over $\kappa_g$, has monomial denominators over $A\sqcup k[u]$, and every
+$\psi\in\Psi$ and every $u_i$ is an adapted monomial of $C$;
+\item each $FF'_t$ agrees with $FF_t$ on $K$, fixes every $u_i$, and is stable for $(\kappa_g,C,a)$
+(\lean{IsStableUnderAlgEquiv});
+\item each $\mathrm{Tor}_i$ is the torus action on $u_i$ over $K$ and is stable for $(\kappa_g,C,a)$;
+\item for every $l$: $c_{\ell(l)}\le \mathrm{cap}(Ax_l)$; for every $t>0$ at which $Ax_l$ is not norm nonincreasing on
+the disc of radius $t$, $c_{\ell(l)}<tg$; and for every extension $\tau'$ of $Ax_l$ to $L$ fixing $u$
+(\lean{IsExtensionFixing}): $u_{\ell(l)}^{e}[T^{e}]\tau'(f)\in C.R$ for all $f\in C.R$ and $e\ge 0$;
+$u_{\ell(l)}^{e}[T^{e}]\tau'(f)/C.x_i\in C.R$ whenever $f=C.x_i$; and, if $c_{\ell(l)}<\mathrm{cap}(Ax_l)$, some
+$e>0$ and $f$ give a coefficient of norm one, either $u_{\ell(l)}^e[T^e]\tau'(f)$ with $f\in C.R$ or
+$u_{\ell(l)}^e[T^e]\tau'(C.x_i)/C.x_i$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[SCF]\label{thm:SCF}
+\leanref{\lean{existsStableTranslationChartOverAllGrounds},
+\path{AdjoinedVariables/StableTranslationChartAllGrounds.lean}:6}
+Under the standing hypotheses, $\mathrm{STC}(k,\Omega)$ holds.
+\end{theorem}
+
+The proof is assembled in Section~\ref{sec:assembly} (Theorem~\ref{thm:root}).
+
+\section{Glossary of the structures used}\label{sec:glossary}
+
+We record the structures that appear in the statements below, with their Lean locations. For the longest records we
+list the fields used in our proofs and refer to the Lean for the remaining ones; all our statements quantify over the
+records as the Lean does.
+
+\begin{definition}[Charts]\label{def:chart}
+\leanref{\lean{ValuationChart}, \path{LocalMonomialization/ValuationCharts.lean}:28}
+A valuation chart $C$ of $K$ consists of a ring $C.R=\cl{B}$ for an affine model $B$ of $K$ over some ground, boundary
+coordinates $C.x_1,\dots,C.x_r\in C.R$ of norm $<1$ with multiplicatively independent values and $r$ equal to the
+rational rank of $v|_K$, further parameters $C.y$, residue $p$-basis elements $C.W$, and the fields
+\lean{max_eq}, \lean{res_pb}, \lean{res_pind}, \lean{res_int}, \lean{pb} of that structure. An element $\psi$ is a
+\emph{monomial} of $C$ if $\psi=e\prod_iC.x_i^{a_i}$ with $e\in C.R$, $\norm e=1$, $a\in\Z^{r}$; it is a \emph{multiple
+of the full monomial} if $\psi/\prod_iC.x_i\in C.R$; it is an \emph{adapted monomial} if it is a monomial, lies in
+$C.R$ when $\norm\psi\le1$, and is a multiple of the full monomial when $\norm\psi<1$. $C$ \emph{has monomial
+denominators over} $A$ if $A\subseteq C.R$ and every $f\in C.R$ has a monomial $b\in A$ with $fb\in A$. $C$ is
+\emph{dominated by} $C'$ if $C'$ has monomial denominators over $C.R$ and each $C.x_i$ is a monomial of $C'$. $C$ is a
+\emph{center of finite type over} $\kappa$ if $C.R=\cl{B}$ for an affine model $B$ of $K$ over $\kappa$.
+\lean{HasLocalMonomialization} $\kappa\,v\,K$ says: for every affine model $A$ of $K$ over $\kappa$ and finite
+$\Psi\subseteq K\smallsetminus\{0\}$ there is a chart of finite type over $\kappa$ with monomial denominators over $A$
+in which every $\psi\in\Psi$ is an adapted monomial (\path{ValuationCharts.lean}:84).
+\end{definition}
+
+\begin{definition}[Families and letters]\label{def:families}
+An \emph{automorphism family} $\Phi$ over $(\kappa,K,a)$ (\lean{AutomorphismFamily},
+\path{StableChartRefinement/AutomorphismFamily.lean}:34) is an isometric $k$-automorphism $\Phi.g$ of $\Omega$ fixing
+each $a_i$, preserving the henselization of $K(a)$ over $\kappa$, and uniformly close to the identity on $\kappa$
+(field \lean{linked}). A \emph{parametrized point map} $\ell$ with $e$ parameters
+(\lean{ParametrizedPointMap}, \path{StableChartRefinement/ChartAtlas.lean}:54) assigns to an embedding
+$P:K\to\Omega$ and $s\in\Omega^{e}$ an embedding $\ell.\mathrm{act}(P,s)$, with a finite-Frobenius ground
+$\ell.\mathrm{gr}$, given on each $f\ne0$ by $P(f)$ times a presented function of $(P,s)$. \lean{IsLetterOfFamily}
+$\Phi\,j\,\ell$ (\path{StableChartRefinement/GaussExtension.lean}:14) says that $\Phi$ is residually trivial, that
+$\norm{\ell.\mathrm{act}(P,s)f-Pf}<\norm{Pf}$, that the moves of $\Phi$ with parameter $a'$ are $\ell$ at $a'_j$, and
+that $\ell.\mathrm{gr}$ is the ground of $K$. A \emph{formal flow} (\lean{FormalFlow},
+\path{StableChartRefinement/FormalFlow.lean}:19) is a $k$-algebra map $\tau:L\to L[[T]]$ with constant term the
+identity, a cap $0<\mathrm{cap}<1$, a ring $\mathrm{Sg}$ of finite type, a finite $p$-basis with polynomial flows, and
+a group law; its radius is $\min(\mathrm{cap},\sup\{t\le 1:\ \tau\text{ norm nonincreasing on the disc of radius }t\})$
+and it is \emph{tight at} $t$ if some coefficient attains $\norm{[T^e]\tau(f)}t^{e}=\norm f$ with $e>0$, $f\neq0$.
+A \emph{flow configuration} (\lean{FlowConfiguration}, \path{FormalFlow.lean}:68) over $(\kappa_g,K_0,T,a)$ consists of
+families $FF_1,\dots,FF_n$ over $K_0(T)$ with group laws and torus families for every $T_i$, together with formal flows
+$Ax_1,\dots,Ax_m$ attached to variables $T_{\mathrm{var}(l)}$ of norm equal to the radius of $Ax_l$, and the remaining
+fields listed there.
+\end{definition}
+
+\begin{definition}[Chart tower]\label{def:tower}
+\leanref{\lean{ChartTower}, \path{StableChartRefinement/ChartTower.lean}:47}
+A chart tower $X$ over $(p,K,a,FF,\ell_A)$ consists of: $e\ge0$ and two point maps $\Theta,\Theta^{i}$ with $e$
+parameters; four charts $C_1,C_2,C_3,C_4$ of $K$; reals $\rho>1$ and $\rho_A$; elements $\nu_A,\nu_2\in C_2.R$,
+$\nu_3\in C_3.R$, $\nu_4\in C_4.R$ with $\rho_A\norm{\nu_A}\le1$ and $\rho\norm{\nu_i}\le 1$; henselian letter
+extensions $T_2^{\pm}$ ($C_1\to C_2$, for $\Theta$ and $\Theta^{i}$), $T_3^{\pm}$ ($C_2\to C_3$), $T_4$ ($C_3\to C_4$),
+and $T_A^{l}$ ($C_1\to C_2$, for $\ell_A(l)$) (\lean{IsHenselianLetterExtension}, \path{ChartTower.lean}:24); the
+ratios $\nu_2/\nu_3\in C_3.R$, $\nu_3/\nu_4\in C_4.R$; nontriviality of $\Theta$ and nearness of $\Theta(P,0)$ to $P$;
+the fields \lean{g_mem} (each $FF_t$ and its inverse map $C_1.R$ into $\hens{\ctr{C_2}{a}}{\kappa_g}$); a bound
+$\theta<(\inf\text{log-Jacobian norm of }C_1)^4$; nested level sets $\Lev_0\supseteq\Lev_1\supseteq\cdots$ of
+$k$-algebra maps $\ctr{C_1}{a}\to\Omega$ with the moves $m_\Theta,m_\varphi,m_A$ and their compatibilities
+(\lean{lev_pt}, \lean{lev_top}, \lean{m_lev}, \lean{m_inv}, \lean{mTheta_eq}, \lean{mphi_eq}, \lean{psi_def},
+\lean{close_def}, \lean{close_add}, \lean{close_phi}, \lean{close_k}, \lean{close_A}); additive systems $\psi_t$ of
+degree $\le D$ with unit leading data; and the fields \lean{vff} ($K$ is a valued function field over $\kappa_g$),
+\lean{full} ($K$ is full), \lean{G1} ($C_1$ is of finite type over $\kappa_g$) and \lean{grTheta} (all grounds are the
+ground of $K$). Greek letters in Lean field names are transliterated in this text (\texttt{Theta}, \texttt{phi},
+\texttt{nu}, \texttt{rho}).
+\end{definition}
+
+\begin{definition}[Pushed data]\label{def:pushed}
+\leanref{\lean{PushedValuationWithFamilies}, \path{StableChartRefinement/GaussExtension.lean}:18}
+For a chart tower $X$, a pushed valuation with families $Y$ consists of: an element $u\in\Omega$ and a radius
+$0<r_u<1$ with $1<\rho\, r_u$ and $r_u^{m}\ne\norm h$ for all $m>0$, $h\in K$; tuples $s',c\in\Omega^{e}$ such that
+$(u,s',c)$ is a Gauss tuple over $K(a)$ with radii $(r_u,1,\dots,1)$; a $k$-embedding $Q:K(u)\to\Omega$ fixing $u$ and
+given on $C_3.R$ by $T_4$ evaluated at $\nu_4 s'/u$ (field \lean{Q_eq}); families $FF^{1}_t$, $\Theta_p$, $\tau$ over
+$(Q(\kappa_g), Q(K(u)), (a,c))$ with the compatibilities \lean{ind}, \lean{ind'}, \lean{Thetap_eq}, \lean{tau_eq} and
+group laws; and the conditions \lean{full} ($Q(K(u))$ is full), \lean{cor_lt} (its corank over $Q(\kappa_g)$ is
+strictly smaller than the corank of $K$ over $\kappa_g$), \lean{rank_eq}, \lean{vff} and \lean{lnk} ($Q$ is uniformly
+close to the identity on $\kappa_g$). A \emph{Gauss extension} $Z$ of $Y$ (\lean{GaussExtension}, same file, line 58)
+consists of a Gauss tuple $b\in\Omega^{m}$ with radii $0<r_i<1$ over $K(a)(u,s',c)\sqcup Q(K(u))$, an extension
+$Q_b:K(u)(b)\to\Omega$ of $Q$ fixing $b$, an affine model $A_1$ with $C_1.R=\cl{A_1}$, and a chart $R_1$ of
+$Q_b(K(u)(b))$ with monomial denominators, in which $u$ and the $b_i$ are monomials, and the fields \lean{above} and
+\lean{nu}.
+\end{definition}
+
+\begin{definition}[Points, dynamics, specializations]\label{def:points}
+\leanref{\path{StableChartRefinement/ChartDynamics.lean},
+\path{SpecializationCharts.lean}, \path{DynamicsHypotheses.lean}}
+Fix $X,Y,Z$ as above. A \emph{point} is a pair $P=(P_1,P_2)$ with $P_1:\ctr{C_1}{a}\to\Omega$ a $k$-algebra map and
+$P_2\in\Omega^{m+1}$ (\lean{Point}). Put $w=(u,b_1,\dots,b_m)$ (\lean{allGaussVars}) and let
+$\mathrm{id}_Z=(\mathrm{incl},w)$ be the identity point (\lean{identityPoint}). The level sets are
+$\Lev_l=\{P:\ P_1\in X.\Lev_l,\ \norm{P_{2,i}}=\norm{w_i}\ \forall i\}$; the moves are
+$\Theta_s(P)=(X.m_\Theta(\mathrm{true},s,P_1),P_2)$ and $\Theta^{i}_s(P)=(X.m_\Theta(\mathrm{false},s,P_1),P_2)$;
+\lean{IsClose}, \lean{IsConjugateOfIdentity}, \lean{IsGenericParam}, \lean{IsConjugateOverChartPoint} and
+\lean{SameChartBall} are as in \path{ChartDynamics.lean}:21--45 (the run's Definitions 13.D--13.E describe the last
+one). For $j\in\{1,\dots,m\}$ and $c\in k[T]^{e}$ put $\mathrm{cr}(c)_i=c_i(b_j/u)$ (\lean{constantsAtRatio}). A
+\emph{specialization at} $(j,c)$ is a $k$-embedding $\vartheta:K(u)(b)\to\Omega$ such that
+$\vartheta(f)=T_2^{+}\bigl(\mathrm{ev}_{\pi_2,(\pi_2(\nu_2)\,\mathrm{cr}(c)_i/u)_i}\bigr)(f)$ for $f\in C_1.R$, where
+$\pi_2$ is the inclusion of $C_2.R$, and $\vartheta(w_i)=w_i$ for all $i$ (\lean{IsSpecialisationAt},
+\path{SpecializationCharts.lean}:15). A \emph{translation dynamics} on points with parameters in $\Omega^{e}$
+(\lean{TranslationDynamics}, \path{Desingularization/HenselianFunctions/TranslationDynamics.lean}:6) is a record of
+level sets, two subgroups $\mathrm{tiny}\subseteq\mathrm{small}$ of parameters, moves $\Theta,\Theta^{i}$, a closeness
+relation, predicates $E_0,E_1,\Gen$, and an equivalence relation $b_1$ satisfying the axioms listed there; its disc is
+$\disc(P,s)=\Theta^{i}_s\bigl(\{Q:\ b_1(\Theta_sP,Q)\}\bigr)$. The predicate \lean{DynamicsHypotheses} $Z\,D\,H_0$
+(\path{DynamicsHypotheses.lean}:19) says that the record $D$ is the one built from $X,Y,Z$ (levels, moves, closeness,
+$E_0=$ conjugate of the identity, $E_1=$ conjugate over a chart point, $\Gen=$ generic parameter, $b_1=$ same chart ball,
+$\mathrm{small}=\{\norm{s_i}\le\rho\}$, $\mathrm{tiny}=\{\norm{s_i}r_u<1\}$), that $\Omega$ is large, complete and
+algebraically closed and $k$ is a perfect prime field, that the $w_i$ are multiples of the full monomial of $R_1$, that
+a compatible automorphism $g$ for $\Theta_p$ exists (isometric, agreeing with $\Theta_p.g$ on $Q(K(u))(a,c)$, fixing
+$b$, mapping $R_1$ into the henselization), the two Gauss conditions for $(a,c)$, and
+$R_1.R=\cl{k[Q_b(\mathrm{groundUnion}(\kappa_g,H_0))]}$.
+\end{definition}
+
+\begin{definition}[Good specializations]\label{def:good}
+\leanref{\path{StableChartRefinement/DynamicsHypotheses.lean}:29--51}
+Let $H_0\subseteq K(u)(b)$ be finite. A quadruple $(c,\vartheta,C',S)$, with $c\in k[T]^{e}$, $\vartheta$ a
+$k$-embedding of $K(u)(b)$, $C'$ a chart of $\vartheta(K(u)(b))$ and $S$ a subalgebra, is a \emph{good specialization}
+at $(j,H_0)$ (\lean{IsGoodSpecialization}) if:
+\begin{enumerate}
+\item[(g1)] $\vartheta$ is a specialization at $(j,c)$;
+\item[(g2)] $C'.R=\cl{k[\vartheta(\mathrm{groundUnion}(\kappa_g,H_0))]}$ and $C'$ is a linked thick chart for
+$\vartheta$ (\lean{IsLinkedThickChart}, \path{AutomorphismFamily.lean}:29);
+\item[(g3)] $C'$ and $R_1$ have the same number of boundary coordinates and each $C'.x_i$ is the transport
+$\vartheta(f)$ of $R_1.x_i=Q_b(f)$ (\lean{IsTransportOf});
+\item[(g4)] $C_2.R$ and all $w_i$ lie in $\hens{C'.R}{\vartheta(\kappa_g)}$;
+\item[(g5)] each $C_2.x_i$ and each $w_i$ equals a unit of norm one of $\hens{C'.R}{\vartheta(\kappa_g)}$ times a
+Laurent monomial in the $C'.x_l$;
+\item[(g6)] $S=\hens{C'.R}{\vartheta(\kappa_g)}$.
+\end{enumerate}
+The \emph{ball points} of $(C',S)$ (\lean{ballPoints}) are the points $P$ for which there is $\pi:S\to\Omega$ in the
+unit ball of $(S,C'.x)$ with $P_1(f)=\pi(f)$ for $f\in\ctr{C_1}{a}$ lying in $S$, $\norm{P_1(a_i)-a_i}<1$, and
+$P_{2,i}=\pi(w_i)$. Put $\delta_c(P)_i=c_i(P_{2,j+1}/P_{2,0})/P_{2,0}$ (\lean{specializedParameter}) and
+$\beta=s'/u$ (\lean{baseParameter}). A property $\Phi(c,\vartheta,C',S)$ holds \emph{eventually at good
+specializations} (\lean{EventuallyAtGoodSpecializations}) if there is a finite $H\subseteq K(u)(b)$ such that
+$\Phi(c,\vartheta,C',S)$ holds for every good specialization $(c,\vartheta,C',S)$ with $\norm{\vartheta(h)}=\norm{Q_b(h)}$
+for all $h\in H$. As the run stresses \Run{scf\_proof\_cp30/REMAINING\_SCF\_INTERFACES.md}, the finite control set $H$
+is chosen before the specialization.
+\end{definition}
+
+\section{The good specialization}\label{sec:good}
+
+This section drafts the existence of good specializations with a finite norm control chosen in advance, and the
+specialization chart, i.e.\ the input \lean{SpecialisationWithChartsExists} of the chart descent
+(\path{StableChartRefinement/ChartDescent.lean}, lines 52--60). The order of the quantifiers is the point: in every
+statement below of the form ``there is a finite $H$ such that for every good specialization controlled on
+$H$\dots'', $H$ is produced before the polynomials $c$ and the specialization $\vartheta$ are chosen.
+
+\subsection{Generic polynomial points}
+
+\begin{lemma}[An ultrametric remark]\label{lem:ultra}
+\leanref{\lean{norm_eq_of_norm_sub_lt},
+\path{HahnFieldEmbeddings/PresentedFunctionApproximation.lean}:13}
+In an ultrametric normed field, if $\norm{a-b}<\norm a$ then $\norm b=\norm a$.
+\end{lemma}
+
+\begin{proof}
+$\norm b\le\max(\norm a,\norm{b-a})=\norm a$, and $\norm a\le\max(\norm b,\norm{a-b})$; the second entry of the last
+maximum is $<\norm a$, so $\norm a\le\norm b$.
+\end{proof}
+
+\begin{lemma}[Nonvanishing on a product of residually distinct points]\label{lem:G1}
+\leanref{\lean{exists_mem_norm_eval_eq_one_of_infinite}, \path{AdjoinedVariables/OpenUnitBallIdeal.lean}:23}
+Let $F$ be an ultrametric normed field, $e\in\N$, $S$ a finite index set and $q_j\in F[X_1,\dots,X_e]$ ($j\in S$)
+polynomials all of whose coefficients have norm $\le1$ and one of whose coefficients has norm $1$. Let
+$\Lambda\subseteq F$ be an infinite set of elements of norm $\le1$ such that $\norm{\lambda-\lambda'}=1$ for all
+distinct $\lambda,\lambda'\in\Lambda$. Then there is $c\in\Lambda^{e}$ with $\norm{q_j(c)}=1$ for all $j\in S$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal O=\{x\in F:\norm x\le1\}$ (\lean{unitBallSubring}) and $\mathfrak m=\{x\in\mathcal O:\norm x<1\}$
+(\lean{openUnitBallIdeal}). The ideal $\mathfrak m$ is prime (\lean{openUnitBallIdeal_isPrime}, line 12): $1\notin
+\mathfrak m$, and if $xy\in\mathfrak m$ with $x,y\notin\mathfrak m$ then $\norm x=\norm y=1$, so $\norm{xy}=1$, a
+contradiction. Hence $\mathcal O/\mathfrak m$ is an integral domain. Each $q_j$ has coefficients in $\mathcal O$, so
+$q_j$ is the image of a polynomial $q'_j\in\mathcal O[X]$. Let $\bar q_j$ be the reduction of $q'_j$ modulo
+$\mathfrak m$. Since some coefficient of $q_j$ has norm $1$, that coefficient is not in $\mathfrak m$, so
+$\bar q_j\ne0$, and $\bar P=\prod_{j\in S}\bar q_j\neq0$ because $(\mathcal O/\mathfrak m)[X]$ is a domain. The map
+$\Lambda\to\mathcal O/\mathfrak m$, $\lambda\mapsto\bar\lambda$, is injective: if $\bar\lambda=\bar\lambda'$ then
+$\norm{\lambda-\lambda'}<1$, so $\lambda=\lambda'$ by the hypothesis on $\Lambda$. Its image $\bar\Lambda$ is therefore
+infinite. A nonzero polynomial in $e$ variables over an integral domain does not vanish at every point of
+$\bar\Lambda^{e}$ when $\bar\Lambda$ is infinite (Lean: Mathlib's \lean{MvPolynomial.funext_set}; human source:
+N.~Alon, \emph{Combinatorial Nullstellensatz}, Combin.\ Probab.\ Comput.\ 8 (1999), Theorem~1.2, applied in the
+fraction field). So there is $x\in\bar\Lambda^{e}$ with $\bar P(x)\ne0$; choose $c_i\in\Lambda$ with $\bar c_i=x_i$.
+For $j\in S$ we get $\overline{q'_j(c)}=\bar q_j(x)\ne0$, i.e.\ $\norm{q_j(c)}\ge1$; and $q'_j(c)\in\mathcal O$ gives
+$\norm{q_j(c)}\le1$. Hence $\norm{q_j(c)}=1$.
+\end{proof}
+
+\begin{lemma}[Polynomial points over the prime field]\label{lem:G2}
+\leanref{\lean{exists_polynomial_norm_eval_eq_one},
+\path{AdjoinedVariables/OpenUnitBallIdeal.lean}:90}
+Let $k$ be a field, $F$ an ultrametric normed field which is a $k$-algebra, and $\omega\in F$ with
+$\norm{g(\omega)}=1$ for every nonzero $g\in k[T]$. Let $S$ and $q_j$ be as in Lemma~\ref{lem:G1}. Then there are
+$c_1,\dots,c_e\in k[T]$ with $\norm{q_j(c_1(\omega),\dots,c_e(\omega))}=1$ for all $j\in S$.
+\end{lemma}
+
+\begin{proof}
+The map $g\mapsto g(\omega)$ is injective on $k[T]$: if $g(\omega)=g'(\omega)$ with $g\ne g'$ then
+$\norm{(g-g')(\omega)}=0\ne1$. Put $\Lambda=\{g(\omega):g\in k[T]\}$; it is infinite. Its elements have norm $\le1$
+($0$ for $g=0$, $1$ otherwise), and for $g(\omega)\ne g'(\omega)$ we have
+$\norm{g(\omega)-g'(\omega)}=\norm{(g-g')(\omega)}=1$. Lemma~\ref{lem:G1} gives $c\in\Lambda^{e}$; write
+$c_i=g_i(\omega)$.
+\end{proof}
+
+\subsection{Approximation of presented functions and norm-preserving points}
+
+Presented functions are the run's \Run{scf\_admissible\_environments.tex, Section 9, Theorems 9.1--9.2} (the Lean
+\lean{IsPresentedFunction}, \path{StableChartRefinement/PresentedFunctions.lean}:21: a function $f$ of ring maps
+$P:R[X_1,\dots,X_e]\to F$ given by an implicit presentation over the ground polynomial ring and the ideal generated by
+the elements of norm $<1$). Gauss points are defined in \path{Desingularization/HenselianFunctions/HenselianFunction.lean}:74:
+$s_0$ is a Gauss point for $P_0:R\to F$ if $\norm{s_{0,i}}\le1$ for all $i$ and
+$\norm{P_0(p_d)}\le\norm{\mathrm{ev}_{P_0,s_0}(p)}$ for every polynomial $p$ and every coefficient index $d$.
+
+\begin{lemma}[Approximation on the closed polydisc]\label{lem:G3}
+\leanref{\lean{exists_mvPolynomial_approx_of_isPresentedFunction},
+\path{HahnFieldEmbeddings/PresentedFunctionApproximation.lean}:47}
+Let $K$ be a field with a rank-one valuation $v$, valuation ring $\mathcal O_v$, and a subfield $\gamma_g$ whose trace
+on $\mathcal O_v$ is a ground (\lean{IsGround}: an $F$-finite field). Let $F$ be a complete, algebraically closed
+ultrametric field, $P:K\to F$ a ring map with $\norm{P(r)}=v(r)$, $P_0=P|_{\mathcal O_v}$, $s_0\in F^{e}$ a Gauss point
+for $P_0$, and $f$ a presented function (for the ground polynomial ring of $\gamma_g$ and the ideal
+$\mathfrak m_v\mathcal O_v[X]$) with $\theta:=\norm{f(\mathrm{ev}_{P_0,s_0})}\ne0$. Then there is
+$q\in\mathcal O_v[X_1,\dots,X_e]$ such that some coefficient $q_{d_0}$ has $\norm{P_0(q_{d_0})}=\theta$, every
+coefficient has $\norm{P_0(q_d)}\le\theta$, and
+$\norm{f(\mathrm{ev}_{P_0,s})-\mathrm{ev}_{P_0,s}(q)}<\theta$ for every $s$ with all $\norm{s_i}\le1$.
+\end{lemma}
+
+\begin{proof}
+By the approximation on the fiber, \lean{GroundSubfield.exists_mvPolynomial_approx_on_fiber}
+(\path{StableChartRefinement/ApproximationOnFiber.lean}:79), applied with $\varepsilon=\theta/2>0$, there is
+$q\in\mathcal O_v[X]$ with $\norm{f(\mathrm{ev}_{P_0,s})-\mathrm{ev}_{P_0,s}(q)}\le\theta/2<\theta$ for every $s$
+in the closed unit polydisc. At $s=s_0$ this reads $\norm{f(\mathrm{ev}_{P_0,s_0})-\mathrm{ev}_{P_0,s_0}(q)}<
+\norm{f(\mathrm{ev}_{P_0,s_0})}$, so $\norm{\mathrm{ev}_{P_0,s_0}(q)}=\theta$ by Lemma~\ref{lem:ultra}. Since $s_0$
+is a Gauss point, $\norm{P_0(q_d)}\le\norm{\mathrm{ev}_{P_0,s_0}(q)}=\theta$ for every $d$. If every coefficient had
+$\norm{P_0(q_d)}<\theta$, then, as $\norm{s_{0,i}}\le1$, every term $P_0(q_d)s_0^{d}$ would have norm $<\theta$, and
+so would their finite sum $\mathrm{ev}_{P_0,s_0}(q)$ (\lean{norm_evalPoint_lt_of_norm_coeff_lt}, line 26), a
+contradiction. Hence some coefficient has $\norm{P_0(q_{d_0})}=\theta$.
+\end{proof}
+
+\begin{proposition}[Norm-preserving polynomial points]\label{prop:G4}
+\leanref{\lean{exists_polynomial_point_norm_isPresentedFunction_eq},
+\path{HahnFieldEmbeddings/PresentedFunctionApproximation.lean}:69}
+In the situation of Lemma~\ref{lem:G3}, let moreover $k$ be a field, $F$ a $k$-algebra and $\omega\in F$ with
+$\norm{g(\omega)}=1$ for all nonzero $g\in k[T]$. Let $S$ be finite and $f_j$ ($j\in S$) presented functions with
+$f_j(\mathrm{ev}_{P_0,s_0})\neq0$. Then there are $c_1,\dots,c_e\in k[T]$ with
+\[
+\norm{f_j(\mathrm{ev}_{P_0,c(\omega)})}=\norm{f_j(\mathrm{ev}_{P_0,s_0})}\qquad(j\in S),\qquad
+c(\omega)=(c_1(\omega),\dots,c_e(\omega)).
+\]
+\end{proposition}
+
+\begin{proof}
+For each $j\in S$ let $\theta_j=\norm{f_j(\mathrm{ev}_{P_0,s_0})}>0$ and let $q_j$, $d_0(j)$ be given by
+Lemma~\ref{lem:G3}. Put $\gamma_j=P_0(q_{j,d_0(j)})^{-1}$, so $\norm{\gamma_j}=\theta_j^{-1}$, and let
+$\hat q_j=\gamma_j\cdot P_0(q_j)\in F[X]$ (apply $P_0$ to the coefficients and multiply by $\gamma_j$). Every
+coefficient of $\hat q_j$ has norm $\theta_j^{-1}\norm{P_0(q_{j,d})}\le1$, and the coefficient of index $d_0(j)$ has
+norm $1$. Lemma~\ref{lem:G2} gives $c\in k[T]^{e}$ with $\norm{\hat q_j(c(\omega))}=1$ for all $j\in S$, i.e.\
+$\norm{\mathrm{ev}_{P_0,c(\omega)}(q_j)}=\theta_j$. Each $\norm{c_i(\omega)}\le1$ (it is $0$ or $1$). By
+Lemma~\ref{lem:G3} at $s=c(\omega)$,
+$\norm{f_j(\mathrm{ev}_{P_0,c(\omega)})-\mathrm{ev}_{P_0,c(\omega)}(q_j)}<\theta_j=
+\norm{\mathrm{ev}_{P_0,c(\omega)}(q_j)}$, so $\norm{f_j(\mathrm{ev}_{P_0,c(\omega)})}=\theta_j$ by
+Lemma~\ref{lem:ultra}.
+\end{proof}
+
+\subsection{Specializations preserving finitely many norms}
+
+Fix a chart tower $X$, a pushed datum $Y$ and a Gauss extension $Z$ (Definitions~\ref{def:tower}, \ref{def:pushed}),
+and put $E=K(u)(b)$ (\lean{extensionField}, \path{HahnFieldEmbeddings/ExtensionValuation.lean}), with the valuation
+$v|_E$, valuation ring $\mathcal O_E$ and the inclusion $\iota:\mathcal O_E\to\Omega$ (\lean{integerInclusion}). An
+element $x\in E$ is \emph{given by a presented function} (\lean{IsGivenByPresentedFunction},
+\path{HahnFieldEmbeddings/GivenByPresentedFunction.lean}:13) if there is a presented function $f$ in $e=X.e$
+variables over $\mathcal O_E$ (for the ground of $E$) such that $\vartheta(x)=f(\mathrm{ev}_{\iota,\mathrm{cr}(c)})$
+for every specialization $\vartheta$ at any $(j,c)$, and $Q_b(x)=f(\mathrm{ev}_{\iota,s'})$.
+
+\begin{lemma}[Closure properties]\label{lem:G5}
+\leanref{\path{HahnFieldEmbeddings/GivenByPresentedFunction.lean}, lines 25--75}
+The elements of $E$ given by presented functions include $0$, $1$, every $w_i$
+(\lean{isGivenByPresentedFunction_variables}), every element of $C_1.R$
+(\lean{isGivenByPresentedFunction_of_eq_firstChart}), and are closed under addition, negation and multiplication
+(\lean{isGivenByPresentedFunction_add}, \lean{isGivenByPresentedFunction_neg},
+\lean{isGivenByPresentedFunction_mul}).
+\end{lemma}
+
+\begin{proof}
+Not drafted here; these use the ring operations on presented functions (\lean{PresentedFunctionRingOps}) and, for
+$C_1.R$ and the $w_i$, the defining identities of a specialization and of $Q_b$ (Definition~\ref{def:points} and the
+field \lean{Q_eq}). Listed in Section~\ref{sec:remaining}.
+\end{proof}
+
+\begin{lemma}[Quotients of presented values]\label{lem:G6}
+\leanref{\lean{exists_eq_div_isGivenByPresentedFunction},
+\path{HahnFieldEmbeddings/SpecializationNorm.lean}:25}
+Every $h\in E$ can be written $h=y/z$ with $y,z\in E$ given by presented functions.
+\end{lemma}
+
+\begin{proof}
+Let $T=C_1.R\cup\{w_0,\dots,w_m\}$. Then $T\subseteq E$: the $w_i$ are $u,b_1,\dots,b_m$, and $C_1.R\subseteq K$
+(\lean{mem_of_mem_firstChart_centerRing}, line 16): $C_1.R=\cl{B}$ for an affine model $B$ of $K$, whose elements
+lie in $K$ by the definition of an affine model ($f\in K$ iff $f=g/h$ with $g,h\in B$), so $g/h\in K$. Let $E'$ be the
+subfield generated by $T$; it contains $k$ because $k\subseteq C_1.R$. We claim $E\subseteq E'$. If $x\in K$, then
+$x=g/h$ with $g,h\in B$ (affine model), and $B\subseteq C_1.R$ since $g=g/1$ with $\norm1=1$; so $x\in E'$. Further
+$u=w_0$ and $b_i=w_{i}$ lie in $T$. Hence $K(u)(b)\subseteq E'$. Now $h\in E'$, and every element of the subfield
+generated by $T$ is a quotient $y/z$ of elements of the subring generated by $T$ (Mathlib
+\lean{Subfield.mem_closure_iff}). By induction over the subring closure, using Lemma~\ref{lem:G5} for the generators
+and the ring operations, every element of the subring generated by $T$ lies in $E$ and is given by a presented
+function. This gives $y$ and $z$.
+\end{proof}
+
+\begin{proposition}[One choice of polynomials for finitely many values]\label{prop:G7}
+\leanref{\lean{exists_specialisation_norm_eq_of_isGivenByPresentedFunction},
+\path{HahnFieldEmbeddings/SpecializationNorm.lean}:84}
+Assume $\Omega$ is a large Hahn field, complete and algebraically closed. Let $j_0$ be an index with $r_{j_0}=r_u$,
+and $(g_\iota)_{\iota\in S}$ a finite family of elements of $E$ given by presented functions. Then there is
+$c\in k[T]^{e}$ such that for every $\iota\in S$ and every specialization $\vartheta$ at $(j_0,c)$,
+$\norm{\vartheta(g_\iota)}=\norm{Q_b(g_\iota)}$.
+\end{proposition}
+
+\begin{proof}
+For each $\iota$ choose a presented function $f_\iota$ as in the definition. Apply Proposition~\ref{prop:G4} with:
+$K:=E$, $v:=v|_E$, $\gamma_g$ the ground of $E$ (its trace on $\mathcal O_E$ is a ground:
+\lean{isGround_groundIn_extensionValuation}, \path{ExtensionValuation.lean}:113); $P$ the inclusion $E\to\Omega$, so
+$\norm{P(r)}=v(r)$ (\lean{extensionValuation_apply}); $P_0=\iota$; $s_0=s'$, a Gauss point for $\iota$
+(\lean{isGaussPoint_integerInclusion_scaledParams}, \path{HahnFieldEmbeddings/ScaledParameters.lean}:44);
+$\omega=b_{j_0}/u$, which satisfies $\norm{g(\omega)}=1$ for all nonzero $g\in k[T]$
+(\lean{norm_aeval_gaussVars_div_eq_one}, \path{AdjoinedVariables/GaussVariablesRatios.lean}:33, from
+$\norm{c}=1$ on $k^{\times}$, $r_{j_0}=r_u$ and the Gauss property of $(u,b)$ with radii $(r_u,r)$ over $K$,
+\lean{isGaussTuple_variables}); and the finite set $S'=\{\iota\in S:\ Q_b(g_\iota)\ne0\}$, for which
+$f_\iota(\mathrm{ev}_{\iota,s'})=Q_b(g_\iota)\ne0$. We obtain $c$ with
+$\norm{f_\iota(\mathrm{ev}_{\iota,c(\omega)})}=\norm{f_\iota(\mathrm{ev}_{\iota,s'})}$ for $\iota\in S'$; note that
+$c(\omega)=\mathrm{cr}(c)$ for $j=j_0$. Let $\iota\in S$ and $\vartheta$ a specialization at $(j_0,c)$. If
+$Q_b(g_\iota)=0$ then $g_\iota=0$ ($Q_b$ is injective), and both sides vanish. Otherwise $\iota\in S'$ and
+$\norm{\vartheta(g_\iota)}=\norm{f_\iota(\mathrm{ev}_{\iota,\mathrm{cr}(c)})}=\norm{f_\iota(\mathrm{ev}_{\iota,s'})}
+=\norm{Q_b(g_\iota)}$.
+\end{proof}
+
+\begin{theorem}[Generic specializations preserve finitely many norms]\label{thm:G8}
+\leanref{\lean{genericSpecialisationPreservesNorms}, \path{HahnFieldEmbeddings/GenericSpecializationNorms.lean}:13}
+For every Gauss extension $Z$ and every $j$ with $r_j=r_u$, if $\Omega$ is a large Hahn field, complete and
+algebraically closed, and $k$ is a perfect prime field, then for every finite $H\subseteq E$ there is
+$c\in k[T]^{e}$ such that every specialization $\vartheta$ at $(j,c)$ satisfies $\norm{\vartheta(h)}=\norm{Q_b(h)}$ for
+all $h\in H$ (\lean{GenericSpecialisationPreservesNorms}, \path{StableChartRefinement/DynamicsBallAndTransport.lean}:15).
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:G6} choose, for each $h\in H$, elements $y_h,z_h$ given by presented functions with $h=y_h/z_h$.
+Apply Proposition~\ref{prop:G7} to the finite family indexed by $H\times\{\mathrm{false},\mathrm{true}\}$, with
+$g_{(h,\mathrm{false})}=y_h$ and $g_{(h,\mathrm{true})}=z_h$. For the resulting $c$ and any specialization $\vartheta$
+at $(j,c)$, $\norm{\vartheta(h)}=\norm{\vartheta(y_h)}/\norm{\vartheta(z_h)}=\norm{Q_b(y_h)}/\norm{Q_b(z_h)}
+=\norm{Q_b(h)}$, since $\vartheta$ and $Q_b$ are field homomorphisms.
+\end{proof}
+
+\subsection{Existence of specializations}
+
+\begin{theorem}\label{thm:G9}
+\leanref{\lean{specialisationExists}, \path{HahnFieldEmbeddings/SpecializationExistence.lean}:7}
+For every Gauss extension $Z$, every $j$ with $r_j=r_u$, if $\Omega$ is a large Hahn field, complete and
+algebraically closed and $k$ is a perfect prime field, then for every $c\in k[T]^{e}$ there is a specialization
+$\vartheta$ at $(j,c)$ (\lean{SpecialisationExists}, \path{StableChartRefinement/SpecializationCharts.lean}:29).
+\end{theorem}
+
+\begin{proof}
+From $\norm{c}=1$ on $k^{\times}$ (Lemma~\ref{lem:ambient}), henselian function values lie in the chart
+henselization (\lean{henselianFunctionValuesMemHenselization}; the property
+\lean{HenselianFunctionValuesMemHenselization}, \path{StableChartRefinement/StabilityProperties.lean}:24). Then
+\lean{exists_algHom_adjoinTuple_eq_secondPointMap_and_variables}
+(\path{HahnFieldEmbeddings/SecondPointMapExtension.lean}:26) gives a $k$-embedding $\vartheta:E\to\Omega$ such that
+$\vartheta(f)$ equals the second point map at the identity with parameters $\mathrm{cr}(c)$, applied to $b$, whenever
+$f=b\in C_1.R$, and $\vartheta(w_i)=w_i$ for all $i$. The second point map at the identity is
+$T_2^{+}\bigl(\mathrm{ev}_{\pi_2^{0},(\pi_2^{0}(\nu_2)\mathrm{cr}(c)_i/u)_i}\bigr)$ with $\pi_2^{0}$ the restriction of
+the inclusion $K\to\Omega$ to $C_2.R$ (\lean{secondPointMapAtIdentity}; the last step of the Lean proof is
+definitional, \texttt{rfl}). If $\pi_2:C_2.R\to\Omega$ is any ring map with $\pi_2(b)=b$ for all $b$, then
+$\pi_2=\pi_2^{0}$ by extensionality, and the first clause of \lean{IsSpecialisationAt} follows. The second clause is
+the identity $\vartheta(w_i)=w_i$.
+\end{proof}
+
+\subsection{The dynamics ball equals the unit ball of a good specialization}
+
+\begin{lemma}[Monomials of the product chart are monomials of the specialized chart]\label{lem:G10}
+\leanref{\lean{MonomialPowers.exists_zpow_div_mem_of_isMonomial}, \path{StableChartRefinement/MonomialZPow.lean}:23}
+Let $C_2'$ and $C'$ be charts, $S$ a subalgebra with $S=\hens{C'.R}{\kappa}$, in which every element of norm $1$ is
+invertible, and assume $C_2'.R\subseteq S$ and that each $C_2'.x_i$ equals $\varepsilon_i\prod_lC'.x_l^{E_{il}}$ with
+$\varepsilon_i\in S$, $\norm{\varepsilon_i}=1$, $E_{il}\in\Z$. Then every monomial $\psi$ of $C_2'$ is of the form
+$\varepsilon\prod_lC'.x_l^{e_l}$ with $\varepsilon\in S$, $\norm\varepsilon=1$, $e\in\Z^{C'.r}$.
+\end{lemma}
+
+\begin{proof}
+Write $\psi=u\prod_jC_2'.x_j^{a_j}$ with $u\in C_2'.R$, $\norm u=1$, $a\in\Z^{C_2'.r}$. Put $e_l=\sum_ja_jE_{jl}$.
+Since the $C'.x_l$ are nonzero, $\prod_lC'.x_l^{e_l}=\prod_j\bigl(\prod_lC'.x_l^{E_{jl}}\bigr)^{a_j}$ (Laurent
+monomials multiply; \lean{laurentMonomial_sum}, \lean{laurentMonomial_zsmul}). Therefore
+$\psi/\prod_lC'.x_l^{e_l}=u\prod_j\varepsilon_j^{a_j}$. Here $u\in C_2'.R\subseteq S$, and each
+$\varepsilon_j^{a_j}\in S$: for $a_j\ge0$ because $S$ is a ring, for $a_j<0$ because $\varepsilon_j^{-a_j}\in S$
+has norm $1$ and is invertible in $S$ (\lean{zpow_mem_of_norm_eq_one}). The norm is
+$\norm u\prod_j\norm{\varepsilon_j}^{a_j}=1$.
+\end{proof}
+
+\begin{theorem}[The disc of the dynamics is the set of ball points]\label{thm:G11}
+\leanref{\lean{dynamicsBallEqUnitBall_of_varsMoveLessOnBallPoints},
+\path{StableChartRefinement/DynamicsBallOfVariableMoves.lean}:17, and
+\lean{dynamicsBallEqUnitBall_of_ballPointsInLevel},
+\path{StableChartRefinement/DynamicsBallOfBallPointLevels.lean}:14}
+Assume the four eventual properties \lean{BallPointsInLevel}, \lean{VarsMoveLessOnBallPoints},
+\lean{MapsBallInto}, \lean{MapsBallOnto} and the property \lean{UnitMovesLessOnBalls}
+(\path{StableChartRefinement/DynamicsHypotheses.lean}:53--70). Then \lean{DynamicsBallEqUnitBall} holds
+(\path{StableChartRefinement/DynamicsBallAndTransport.lean}:39): for every $Z$, every $j$ with $r_j=r_u$, every record
+$D$ satisfying the clauses of \lean{DynamicsHypotheses} other than the last, and every finite $H_0$ with
+$R_1.R=\cl{k[Q_b(\mathrm{groundUnion}(\kappa_g,H_0))]}$, there is a finite $H\subseteq E$ such that for every good
+specialization $(c,\vartheta,C',S)$ at $(j,H_0)$ with $\norm{\vartheta(h)}=\norm{Q_b(h)}$ for $h\in H$, and every
+point $P$,
+\[
+P\in\disc(\mathrm{id}_Z,\beta)\iff P\in\mathrm{ballPoints}(C',S),\qquad \beta=s'/u .
+\]
+The second Lean declaration supplies \lean{VarsMoveLessOnBallPoints} and \lean{UnitMovesLessOnBalls} by
+\lean{varsMoveLessOnBallPoints} (\path{StableChartRefinement/VariableMovesOnBallPoints.lean}:103) and
+\lean{unitMovesLessOnBalls} (\path{StableChartRefinement/UnitMovesOnBalls.lean}:64).
+\end{theorem}
+
+\begin{proof}
+The hypotheses on $D$ together with that on $H_0$ are exactly \lean{DynamicsHypotheses} $Z\,D\,H_0$. The four
+eventual properties give finite sets $H_1$ (\lean{BallPointsInLevel}), $H_2$ (\lean{VarsMoveLessOnBallPoints}), $H_5$
+(\lean{MapsBallInto}) and $H_6$ (\lean{MapsBallOnto}); put $H=H_1\cup H_2\cup H_5\cup H_6$. This choice is made before
+$c,\vartheta,C',S$. Now let $(c,\vartheta,C',S)$ be a good specialization controlled on $H$; it is controlled on each
+of the four sets. We obtain, for every ball point $Q$ of $(C',S)$:
+(L) $Q\in\Lev_6$ and $\Theta_{\delta_c(Q)}Q\in\Lev_6$;
+(U) $\norm{Q_{2,i}-w_i}<\norm{w_i}$ for all $i$;
+(I) $b_1\bigl(\Theta_{\beta-\delta_c(\mathrm{id})}\Theta_{\delta_c(\mathrm{id})}\mathrm{id}_Z,\
+\Theta_{\beta-\delta_c(\mathrm{id})}\Theta_{\delta_c(Q)}Q\bigr)$;
+and (O) every $Q''$ with $b_1(\Theta_{\beta-\delta_c(\mathrm{id})}\Theta_{\delta_c(\mathrm{id})}\mathrm{id}_Z,Q'')$ is
+$\Theta_{\beta-\delta_c(\mathrm{id})}\Theta_{\delta_c(Q)}Q$ for some ball point $Q$. Here $\delta_c$ is the
+specialized parameter and $\mathrm{id}=\mathrm{id}_Z$.
+
+\emph{Elementary facts.} (i) $\norm{b_j}=\norm u$: the Gauss radius of $b_j$ is $r_j=r_u=\norm u$
+(\lean{nnnorm_gaussVariable}); and $w_{j+1}=b_j$, $u\ne0$. (ii) The moves do not change the second component:
+$(\Theta_sQ)_2=(\Theta^{i}_sQ)_2=Q_2$ (definition of \lean{thetaMap}); hence
+$\delta_c(\Theta_sQ)=\delta_c(\Theta^{i}_sQ)=\delta_c(Q)$. (iii) Points of a level set have $\norm{Q_{2,i}}=\norm{w_i}$
+(definition of \lean{levelSet}). (iv) If $\norm{Q_{2,i}}=\norm{w_i}$ for all $i$, then $\delta_c(Q)\in\mathrm{small}$:
+indeed $\norm{Q_{2,j+1}/Q_{2,0}}=\norm{b_j}/\norm u=1$, so $\norm{c_i(Q_{2,j+1}/Q_{2,0})}\le1$ (coefficients in $k$
+have norm $\le1$; \lean{norm_aeval_le_one_of_norm_le_one}), and $\norm{x/q}\le\rho$ whenever $\norm x\le1$ and
+$\norm q=\norm u$, because $1<\rho r_u$ (\lean{nnnorm_div_le_radius},
+\path{StableChartRefinement/ScaledParameterNorms.lean}:28).
+(v) If $\norm{Q_{2,i}-w_i}<\norm{w_i}$ for all $i$, then $\delta_c(Q)-\delta_c(\mathrm{id})\in\mathrm{tiny}$, i.e.\
+$\norm{\delta_c(Q)_i-\delta_c(\mathrm{id})_i}\,r_u<1$. Write $x_Q=Q_{2,j+1}/Q_{2,0}$ and $x_0=b_j/u$. Then
+\[
+\delta_c(Q)_i-\delta_c(\mathrm{id})_i=\frac{c_i(x_Q)-c_i(x_0)}{Q_{2,0}}+\Bigl(\frac{c_i(x_0)}{Q_{2,0}}-
+\frac{c_i(x_0)}{u}\Bigr).
+\]
+By Lemma~\ref{lem:ultra}, $\norm{Q_{2,0}}=\norm u$ and $\norm{Q_{2,j+1}}=\norm{b_j}$; so $\norm{x_Q},\norm{x_0}\le1$,
+and $\norm{x_Q-x_0}<1$ (\lean{norm_div_sub_div_lt_one}). For a polynomial with coefficients of norm $\le1$,
+$\norm{c_i(x_Q)-c_i(x_0)}\le\norm{x_Q-x_0}<1$ (\lean{norm_aeval_sub_aeval_le_norm_sub}; compare
+\lean{norm_aeval_sub_aeval_le}, \path{AdjoinedVariables/OpenUnitBallIdeal.lean}:134, whose proof is the
+factorization $X^{i}-Y^{i}=(X-Y)\sum_mX^{m}Y^{i-1-m}$). So the first summand times $r_u=\norm{Q_{2,0}}$ has norm
+$<1$. The second summand times $r_u$ has norm $<1$ by \lean{nnnorm_div_sub_div_gaussVariable_mul_lt_one}
+(\path{StableChartRefinement/ScaledParameterNorms.lean}:37), since $\norm{c_i(x_0)}\le1$ and
+$\norm{Q_{2,0}-u}<\norm u$. The ultrametric inequality gives the claim.
+
+\emph{The data at the identity.} $\Gen(\mathrm{id}_Z,\beta)$ holds by \lean{StableToricRefinement.isGenericAtIdentity}
+(\path{StableChartRefinement/GaussTupleGenericity.lean}:48); $E_0(\mathrm{id}_Z)$ holds with the identity automorphism;
+and $\beta\in\mathrm{small}$ because $\norm{s'_i}=1$ (\lean{nnnorm_scaledParams}) and $\norm u=r_u$, by the bound in
+(iv).
+
+\emph{A disc parametrization.} We define the record \lean{DiscParametrization} $D\,\mathrm{id}_Z$
+(\path{Desingularization/HenselianFunctions/TranslationDynamics.lean}:48) by: $\mathrm{lc}=\delta_c$;
+$V=\{\Theta_{\delta_c(Q)}Q:\ Q\in\mathrm{ballPoints}(C',S)\}$; $c'=\beta-\delta_c(\mathrm{id})$. Its fields hold:
+$\mathrm{lc}$ is small on $\Lev_1$ by (iii), (iv); it is invariant under $\Theta_s$ and $\Theta^{i}_s$ by (ii);
+$\Theta_{\delta_c(\mathrm{id})}\mathrm{id}_Z\in V$ because $\mathrm{id}_Z$ is a ball point: take $\pi:S\to\Omega$ the
+inclusion; it lies in the unit ball of $(S,C'.x)$ (\lean{IsInUnitBall},
+\path{StableChartRefinement/HenselizationInCharts/ToricRefinementPredicates.lean}:15: $\norm{\pi(f)-f}=0$, and
+$\norm{\pi(C'.x_i)-C'.x_i}=0<\norm{C'.x_i}$ as $C'.x_i\ne0$ by multiplicative independence of the boundary values),
+and the three agreement clauses are identities; $V\subseteq\Lev_6$ by (L); for $Q'=\Theta_{\delta_c(Q)}Q\in V$,
+$\mathrm{lc}(Q')-\mathrm{lc}(\mathrm{id})=\delta_c(Q)-\delta_c(\mathrm{id})\in\mathrm{tiny}$ by (ii), (U) and (v); if
+$\Gen(\mathrm{id},s)$ and $b_1(\Theta_s\mathrm{id},Q)$, then $\mathrm{lc}(Q)-\mathrm{lc}(\mathrm{id})\in\mathrm{tiny}$
+by \lean{UnitMovesLessOnBalls} and (v); $c'\in\mathrm{small}$ as a difference of two small parameters ($\beta$ and
+$\delta_c(\mathrm{id})$, the latter by (iv)); $\Gen(\mathrm{id},\mathrm{lc}(\mathrm{id})+c')$ is $\Gen(\mathrm{id},\beta)$;
+and the clauses \lean{v_into} and \lean{v_onto} are (I) and (O).
+
+\emph{Conclusion.} The abstract theorem \lean{disc_eq_image_of_ball}
+(\path{Desingularization/HenselianFunctions/TranslationDisc.lean}:251; the property \lean{DiscEqImageOfBall}) gives,
+since $E_0(\mathrm{id}_Z)$ and $\Gen(\mathrm{id}_Z,\beta)$,
+\[
+\{\Theta^{i}_{\mathrm{lc}(Q')}Q':\ Q'\in V\}=\disc(\mathrm{id}_Z,\beta).
+\]
+The left side is $\mathrm{ballPoints}(C',S)$: for a ball point $Q$ and $Q'=\Theta_{\delta_c(Q)}Q$ we have
+$\mathrm{lc}(Q')=\delta_c(Q)$ by (ii), $\delta_c(Q)\in\mathrm{small}$ by (L), (iii), (iv), and $Q\in\Lev_6\subseteq
+\Lev_2$, so $\Theta^{i}_{\delta_c(Q)}\Theta_{\delta_c(Q)}Q=Q$ by the axiom $\Theta^{i}_s\Theta_s=\id$ on $\Lev_2$ of a
+translation dynamics (levels decrease: \lean{level_subset_of_le}). Thus the map $Q'\mapsto\Theta^{i}_{\mathrm{lc}(Q')}Q'$
+sends $V$ onto the ball points. This proves the equivalence.
+\end{proof}
+
+\subsection{Eventual properties of good specializations}
+
+\begin{definition}\label{def:specprops}
+\leanref{\lean{SpecializationProperties}, \lean{EventuallySpecializationProperties},
+\path{StableChartRefinement/SpecializationProperties.lean}:16--23}
+For a specialization $\vartheta$ and a chart $C'$ of $\vartheta(E)$, with $S=\hens{C'.R}{\vartheta(\kappa_g)}$, the
+\emph{specialization properties} are: $\nu_2/u\in S$; for every $f\in C_2.R$ (viewed in $E$), $\vartheta(f)\in S$ and
+$\norm{\vartheta(f)-f}<1$; and for every boundary coordinate $C_2.x_i$, $\norm{\vartheta(C_2.x_i)}=\norm{C_2.x_i}$ and
+$\vartheta(C_2.x_i)$ is a unit of norm one of $S$ times a Laurent monomial in the $C'.x_l$. They hold
+\emph{eventually} if for every $Z$, $j$ with $r_j=r_u$, $D$, $H_0$ with \lean{DynamicsHypotheses} $Z\,D\,H_0$, they hold
+eventually at good specializations (Definition~\ref{def:good}).
+\end{definition}
+
+\begin{theorem}\label{thm:G12}
+\leanref{\lean{PushedChartHenselizationContains.eventuallySpecializationProperties},
+\path{StableChartRefinement/ThirdChartSpecialization.lean}:93}
+Assume \lean{ThetaInverseExtensionComp} for $X$ (\path{StableChartRefinement/ChartDynamics.lean}:60; the run's current
+component), that $K$ is a valued function field over $\kappa_g$ and that $a$ is a unit Gauss tuple over $K$. Then the
+specialization properties hold eventually.
+\end{theorem}
+
+\begin{proof}
+Fix $Z,j,D,H_0$ with \lean{DynamicsHypotheses}; extract from it that $\Omega$ is large, complete and algebraically
+closed, $k$ a perfect prime field, and $R_1.R=\cl{k[Q_b(\mathrm{groundUnion}(\kappa_g,H_0))]}$
+(\lean{IsChartRingGenerator}). Choose three finite control sets, before any specialization:
+$H_1$ from \lean{exists_preservesNormsOn_thirdChart_mem_centerRing} (if $\vartheta$ is a specialization preserving
+the norms on $H_1$ and $C'.R$ is the transported center ring, then $\vartheta$ maps $C_3.R$ into $C'.R$);
+$H_2$ from \lean{exists_preservesNormsOn_isMonomial} applied to the boundary coordinates of $C_2$ in $E$ (whose images
+at the extended point are monomials of $R_1$: \lean{isMonomial_extendedPoint_chartCoordInField}); and $H_3$ from
+\lean{exists_preservesNormsOn_family_mem_centerRing} applied to the three elements $\nu_3/u$, $\nu_2/u$ and $b_j/u$ of
+$E$, whose images under $Q_b$ lie in $R_1.R$ (\lean{extendedPoint_nuThreeDivU_mem_centerRing},
+\lean{extendedPoint_nuTwoDivU_mem_centerRing}, \lean{extendedPoint_generatorDivU_mem_centerRing}). Put
+$H=H_1\cup H_2\cup H_3$.
+
+Let $(c,\vartheta,C',S)$ be a good specialization controlled on $H$. From (g1)--(g3) we have that $\vartheta$ is a
+specialization at $(j,c)$, that $C'.R$ is the transported center ring and $C'$ is linked thick, and the transport of
+boundary coordinates. By the choices of $H_1,H_3$: $\vartheta(C_3.R)\subseteq C'.R$; $\vartheta(\nu_3/u)\in C'.R$,
+$\vartheta(\nu_2/u)\in C'.R$, and $b_j/u=\vartheta(b_j/u)\in C'.R$ (as $\vartheta$ fixes $u$ and $b_j$:
+\lean{apply_generatorDivU_of_isSpecializationAt}). Hence every $\mathrm{cr}(c)_i=c_i(b_j/u)\in C'.R$
+(\lean{aeval_mem}). Let $S_h$ be a subalgebra with $S_h=\hens{C'.R}{\vartheta(\kappa_g)}$ and $C'.R\subseteq S_h$
+(\lean{exists_subalgebra_eq_localHenselization}). Since $\vartheta(u)=u$,
+$\vartheta(\nu_3)=\vartheta(\nu_3/u)u$ and $\vartheta(\nu_2)=\vartheta(\nu_2/u)u$, and therefore
+$\vartheta(\nu_3)\cdot\mathrm{cr}(c)_i/u=\vartheta(\nu_3/u)\,\mathrm{cr}(c)_i\in C'.R$. With these inputs,
+\lean{secondChart_mem_localHenselization_of_isSpecializationAt} (which uses \lean{ThetaInverseExtensionComp}) gives
+(a) $\vartheta$ maps $C_2.R$ into $\hens{C'.R}{\vartheta(\kappa_g)}$ and (b) for the monomial $\nu_2$ of $C_2$ there
+is $y\in\hens{C'.R}{\vartheta(\kappa_g)}$ with $\nu_2=\vartheta(\nu_2)y$. We verify the three properties.
+First, $\nu_2/u=\vartheta(\nu_2/u)\,y\in S_h$. Second, for $f\in C_2.R$: $f\in C_3.R$ (domination of $C_2$ by $C_3$,
+field \lean{h3}), so $\vartheta(f)\in C'.R\subseteq S_h$; and $\vartheta(f)$ equals the fourth point map at
+$\mathrm{cr}(c)$ applied to $f$ (\lean{apply_eq_fourthPointMap_of_isSpecialisationAt}), which differs from $f$ by
+less than $1$ (\lean{norm_fourthPointMap_constantsAtRatio_sub_lt_one}). Third, for $f=C_2.x_i$:
+$\norm{\vartheta(f)}=\norm{C_2.x_i}$ (\lean{norm_specialization_secondChart_monomialCoords}), and the choice of $H_2$
+gives $\vartheta(f)=\varepsilon\prod_lC'.x_l^{e_l}$ with $\varepsilon\in C'.R$, $\norm\varepsilon=1$; then
+$\vartheta(f)/\prod_lC'.x_l^{e_l}=\varepsilon\in S_h$ has norm $1$.
+\end{proof}
+
+\subsection{The specialization chart}
+
+\begin{theorem}\label{thm:G13}
+\leanref{\lean{specialisationChartExists_of_dynamicsBallEqUnitBall},
+\path{StableChartRefinement/SpecializationChartOfDynamicsBall.lean}:15}
+Assume that $a$ is a unit Gauss tuple over $K$, that chart henselizations are closed (\lean{ChartHenselizationClosed},
+\path{StableChartRefinement/ChartHenselizationDescent.lean}:9), and the properties \lean{SpecialisationExists},
+\lean{GenericSpecialisationPreservesNorms}, \lean{PushDownChartExists} and \lean{DynamicsBallEqUnitBall} for $(X,Y)$.
+Then \lean{SpecialisationChartExists} holds (\path{StableChartRefinement/SpecializationCharts.lean}:48): for every
+$Z$, $j$ with $r_j=r_u$, every record $D$ with the dynamics clauses, $K$ a valued function field over $\kappa_g$, every
+affine model $A_2$ of $K$ with $C_2.R=\cl{A_2}$, and every product chart $(C_2',A_2')$ (\lean{IsProductChart}) whose
+boundary coordinates map to multiples of the full monomial of $R_1$, are units of $C_2.R$ times Laurent monomials in
+$C_2.x$ and $w$, and whose ring is generated as in the last hypothesis of that definition, there are $c$, a
+specialization $\vartheta$ at $(j,c)$ and a chart $C'$ of $\vartheta(E)$ which is a push-down chart for
+$(Z,D,C_2',A_2',\vartheta)$ (\lean{IsPushDownChart}): linked thick; $A_2'\subseteq\hens{C'.R}{\vartheta(\kappa_g)}$;
+$f/\prod_iC'.x_i\in\hens{C'.R}{\vartheta(\kappa_g)}$ for $f\in C_2'.R$ of norm $<1$; monomial denominators over
+$\vartheta(\mathrm{adjoinVars}\,Z)$; each $C_2'.x_i$ a unit of norm one of the henselization times a Laurent monomial
+in $C'.x$; and $P\in\disc(\mathrm{id}_Z,\beta)$ iff $P$ is a ball point of $(C',S)$ for
+$S=\hens{C'.R}{\vartheta(\kappa_g)}$.
+\end{theorem}
+
+\begin{proof}
+Fix the data. \emph{Step 1 (control sets first).} \lean{PushDownChartExists} gives finite $H_0,H_1\subseteq E$ with
+$R_1.R=\cl{k[Q_b(\mathrm{groundUnion}(\kappa_g,H_0))]}$ and the property: for every $c$ and every specialization
+$\vartheta$ at $(j,c)$ with $\norm{\vartheta(h)}=\norm{Q_b(h)}$ on $H_1$, there is a chart $C'$ of $\vartheta(E)$ with
+$C'.R=\cl{k[\vartheta(\mathrm{groundUnion}(\kappa_g,H_0))]}$, linked thick, transporting the boundary coordinates
+of $R_1$, and with the properties $q_1$--$q_4$: $A_2'\subseteq\hens{C'.R}{\vartheta(\kappa_g)}$, the full-monomial
+divisibility for $C_2'.R$, monomial denominators over $\vartheta(\mathrm{adjoinVars}\,Z)$, and the unit-times-monomial
+form of each $C_2'.x_i$. \lean{DynamicsBallEqUnitBall}, applied to $Z,j,D$ and this $H_0$, gives a finite $H_2$ with
+the property of Theorem~\ref{thm:G11}. \emph{Step 2 (the polynomials).} \lean{GenericSpecialisationPreservesNorms}
+applied to $H_1\cup H_2$ gives $c$ such that every specialization at $(j,c)$ preserves the norms on $H_1\cup H_2$.
+\emph{Step 3 (the specialization).} \lean{SpecialisationExists} gives a specialization $\vartheta$ at $(j,c)$; it
+preserves the norms on $H_1$ and on $H_2$. \emph{Step 4 (the chart).} Step~1 gives $C'$ with $q_1$--$q_4$. Since $C'$ is
+linked thick it is of finite type over $\vartheta(\kappa_g)$, so \lean{ChartHenselizationClosed} gives a subalgebra
+$S'$ with $S'=\hens{C'.R}{\vartheta(\kappa_g)}$ in which every element of norm $1$ is invertible.
+\emph{Step 5 (the hypotheses of Theorem~\ref{thm:G11}).} Since $A_2'\subseteq S'$ ($q_1$) and $S'$ inverts elements of
+norm $1$, every element $g/h$ of $\cl{A_2'}$ lies in $S'$; as $C_2'.R=\cl{A_2'}$ (product chart), $C_2'.R\subseteq
+S'$. Hence $C_2.R\subseteq S'$ (the product chart contains $C_2.R$) and each $w_i\in S'$ (as $w_i\in A_2\sqcup
+k[w]\subseteq C_2'.R$ by monomial denominators of $C_2'$ over $A_2\sqcup k[w]$). By Lemma~\ref{lem:G10} with $q_4$, the
+monomials $C_2.x_i$ and $w_i$ of $C_2'$ (product chart) are units of norm one of $S'$ times Laurent monomials in
+$C'.x$. Thus $(c,\vartheta,C',S')$ is a good specialization at $(j,H_0)$ controlled on $H_2$, and Theorem~\ref{thm:G11}
+gives the equality of the disc with the ball points. \emph{Step 6.} The required conclusion is the list
+$c$, $\vartheta$, the specialization property, $C'$, linked thickness, $q_1$, $q_2$, $q_3$, $q_4$ and the disc
+equality, in the order of \lean{IsPushDownChart}.
+\end{proof}
+
+\begin{theorem}\label{thm:G14}
+\leanref{\lean{specialisationWithChartsExists_of_mapsIntoHenselization} and
+\lean{specialisationWithChartsExists_of_henselianFunctionValues},
+\path{StableChartRefinement/SpecializationWithCharts.lean}:16, 25}
+If \lean{MapsIntoHenselizationOfProductChart} and \lean{SpecialisationChartExists} hold for $(X,Y)$, then
+\lean{SpecialisationWithChartsExists} holds (\path{StableChartRefinement/ChartDynamics.lean}:81). The first hypothesis
+holds whenever henselian function values lie in the chart henselization
+(\lean{mapsIntoHenselizationOfProductChart_of_henselianFunctionValues},
+\path{StableChartRefinement/ProductChartHenselization.lean}:17).
+\end{theorem}
+
+\begin{proof}
+Given the data of \lean{SpecialisationWithChartsExists}, the seven conditions on $(C_2',A_2')$ (affine model, ring,
+monomial denominators over $A_2\sqcup k[w]$, $C_2.R\subseteq C_2'.R$, monomials $C_2.x_i$ and $w_i$, $\nu_2/u\in
+C_2'.R$) are exactly \lean{IsProductChart} $Z\,A_2\,C_2'\,A_2'$. Theorem~\ref{thm:G13} gives $c,\vartheta,C'$ with the
+push-down properties. Put $A_1'=\mathrm{adjoinVars}\,Z$; by \lean{isAffineModel_adjoinVars}
+(\path{StableChartRefinement/AdjoinVariables.lean}:36) it is an affine model of $E$ over $\kappa_g$, with
+$C_1.R\subseteq\cl{A_1'}$ and all $w_i\in A_1'$. \lean{MapsIntoHenselizationOfProductChart} gives
+$\vartheta(A_1')\subseteq\hens{C_2'.R}{\kappa_g}$. These are the clauses of the conclusion, in order.
+\end{proof}
+
+\begin{corollary}[The good-specialization input of the chart descent]\label{cor:G15}
+\leanref{\path{StableChartRefinement/ChartDescent.lean},
+lines 52--60}
+Under the standing hypotheses, for every chart tower $X$ and pushed datum $Y$ over a valued function field $K$ over
+$\kappa_g$ with a unit Gauss tuple $a$, the property \lean{SpecialisationWithChartsExists} holds, provided the
+properties \lean{MapsBallInto} and \lean{MapsBallOnto} hold for $(X,Y)$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:ambient}, $\norm c=1$ on $k^{\times}$; so henselian function values lie in the henselization
+(\lean{henselianFunctionValuesMemHenselization}) and chart henselizations are closed
+(\lean{HahnFieldRefinements.chartHenselizationClosed}). Theorem~\ref{thm:G12} with the run's
+\lean{thetaInverseExtensionComp} gives \lean{EventuallySpecializationProperties}; the run's second-chart extension
+\lean{thetaBallPointsExtend_of_eventuallySpecializationProperties} followed by
+\lean{ballPointsInLevel_of_thetaBallPointsExtend} (\path{StableChartRefinement/BallPointLevels.lean}:24) gives
+\lean{BallPointsInLevel}. Theorem~\ref{thm:G11} then gives \lean{DynamicsBallEqUnitBall}. With
+Theorem~\ref{thm:G9} (\lean{SpecialisationExists}), Theorem~\ref{thm:G8} (\lean{GenericSpecialisationPreservesNorms})
+and \lean{GenericDynamics.pushDownChartExists} (\path{StableChartRefinement/PushDownChart.lean}:39, which uses
+\lean{thetaInverseExtensionComp}), Theorem~\ref{thm:G13} gives \lean{SpecialisationChartExists}, and
+Theorem~\ref{thm:G14} gives \lean{SpecialisationWithChartsExists}.
+\end{proof}
+
+\begin{remark}
+\leanref{Where \lean{MapsBallInto} and \lean{MapsBallOnto} come from}
+In \path{StableChartRefinement/ChartDescent.lean}, lines 116--124, they are obtained from the run's components:
+\lean{mapsBallInto_of_henselianCommutesWithPoint}
+(\path{StableChartRefinement/MapsBallOfHenselianCommutation.lean}:16) from \lean{ballPointsExtend}
+\Run{Proposition 15.3}, \lean{ThetaBallPointsExtend} (run, in progress), \lean{HenselianCommutesWithPoint}
+\Run{Theorem 11.4} and \lean{ShiftedDynamicsMapsInto} \Run{Theorem 13.5}; and
+\lean{mapsBallOnto_of_henselianCommutesWithPoint} (same file, line 20) from the same three and
+\lean{InverseDynamicsMapsIntoBall} \Run{Theorem 15.4} and \lean{ShiftedDynamicsSurjects} \Run{Theorem 14.7}. These two
+wrappers belong to the local descent and are left to the run.
+\end{remark}
+
+\section{The intermediate chart towers}\label{sec:towers}
+
+Throughout, $K$ is a field with $k\subseteq K\subseteq\Omega$ and $\kappa_g\subseteq\Omega$ a subfield. We say that
+$K$ is a \emph{valued function field over} $\kappa_g$ (\lean{IsValuedFunctionFieldOverGround},
+\path{StableChartRefinement/AutomorphismFamily.lean}:21) if it has an affine model over $\kappa_g$, is small, and
+contains a nonzero element of norm $<1$; \emph{corank positive} (\lean{CorankPos}, line 32) means
+$0<\mathrm{corank}(\kappa_g,K)$ (\lean{corank}, \path{StableChartRefinement/GroundFieldCorank.lean}). We call
+$\omega\in K$ a \emph{generic invariant point} for $(FF,t_0)$ if $\norm{g(\omega)}=1$ for all nonzero $g\in k[T]$,
+$\omega$ is semi-invariant under every $FF_t$ (\lean{IsSemiInvariant}) and $FF_{t_0}.g(\omega)=\omega$.
+
+\begin{definition}[Inverse additive letter pairs]\label{def:ILP}
+\leanref{\lean{ExistsInverseAdditiveLetterPair}, \path{AdjoinedVariables/LetterPairsAndTowers.lean}:11}
+Under the standing hypotheses, for every $\kappa_g$, every valued function field $K$ over $\kappa_g$ that is full,
+every unit Gauss tuple $a$ over $K$, every family $FF_1,\dots,FF_n$ of automorphism families over $(\kappa_g,K,a)$ with
+group laws, every $t_0$, $j_0$ with an entire additive family datum for $FF_{t_0}$ at $j_0$
+(\lean{EntireAdditiveFamilyData}), and every generic invariant point $\omega$ for $(FF,t_0)$, there are $e\ge1$ and
+two point maps $\Theta,\Theta^{i}$ with $e$ parameters such that: both have the ground of $K$; both preserve residue
+classes; they are inverse point maps; they commute with every isometric $k$-automorphism of $\Omega$; they are
+continuous (near points and parameters at distance $<1$ give near images); $\Theta$ is additive up to nearness
+($\Theta(\Theta(P,s),c)$ is near $\Theta(P,s+c)$); $\Theta$ is nontrivial at every valuation-preserving point; $\Theta$
+commutes up to nearness with the moves of every residually trivial $FF_t$; $\Theta$ and $\Theta^{i}$ fix every
+$f\in K$ that is semi-invariant under all $FF_t$ and fixed by $FF_{t_0}$; and there are $D\in\N$ and, for each $t$,
+additive systems $\psi:\{1..e\}\to\{1..e\}\sqcup\{1..e\}\to\Omega[X]$ with coefficients in $K(a)$ of norm $\le1$,
+degree $\le D$, unit leading data (the $D$-th coefficients of the second block form the identity matrix and those of
+the first block a matrix of norm-one determinant), such that every solution $z$ of the residual system
+($\norm{\psi_l(z)}<1$ for all $l$, in the characteristic-$p$ evaluation \lean{characterEval}) makes the move of $FF_t$
+from $\Theta(K,z_{\mathrm{inr}})$ near the move of $\Theta$ at $z_{\mathrm{inl}}$ (lines 37--45).
+\end{definition}
+
+\begin{definition}[Towers with radius bound]\label{def:TWR}
+\leanref{\lean{ExistsTowerWithRadiusBound}, \path{AdjoinedVariables/LetterPairsAndTowers.lean}:54}
+Under the standing hypotheses: for every $\kappa_g$; every valued function field $K$ over $\kappa_g$ with local
+monomialization over $\kappa_g$ (\lean{HasLocalMonomialization}), full and of positive corank; every unit Gauss tuple $a$ over $K$;
+every family $FF_1,\dots,FF_n$ with group laws; every $t_0,j_0$ with an entire additive family datum for $FF_{t_0}$ at
+$j_0$; every generic invariant point $\omega$ for $(FF,t_0)$; every family of one-parameter point maps
+$\ell_A(1),\dots,\ell_A(n_A)$ each of which is a letter of some $FF_t$ at some index (\lean{IsLetterOfFamily}); every
+affine model $A$ of $K$ over $\kappa_g$; every finite $S_1\subseteq K\smallsetminus\{0\}$; every real $\rho_0>1$; and
+every finite $D\subseteq K\smallsetminus\{0\}$ with $\norm d\rho_0<1$ for $d\in D$: there are a chart $C_1$ of $K$ and a
+real $\rho_A$ with
+\begin{enumerate}
+\item $C_1$ has monomial denominators over $A$, every $\psi\in S_1$ is an adapted monomial of $C_1$, and
+$1<\rho_A\le\rho_0$;
+\item for every finite $S_2\subseteq K\smallsetminus\{0\}$ there is a chart tower $X$ over $(p,K,a,FF,\ell_A)$ with
+$X.C_1=C_1$, $X.\rho_A=\rho_A$, $\rho_A\norm{\nu_A}=1$, every $d/\nu_A$ ($d\in D$) an adapted monomial of $X.C_2$,
+$1\le X.e$, every $\psi\in S_2$ an adapted monomial of $X.C_2$, $X$ group-law compatible (\lean{GroupLawCompatible},
+\path{StableChartRefinement/GaussExtension.lean}:120), and $X.\Theta$, $X.\Theta^{i}$ fixing (at every
+valuation-preserving point and parameters of norm $\le1$) every $f\in K$ semi-invariant under all $FF_t$ and fixed by
+$FF_{t_0}$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Shift-letter data from an inverse letter pair]\label{lem:T3}
+\leanref{\lean{DominatingCharts.exists_shiftLetterData_of_existsInverseAdditiveLetterPair},
+\path{AdjoinedVariables/ShiftLetterData.lean}:13}
+Assume \lean{ExistsInverseAdditiveLetterPair}. Under the standing hypotheses, for $K,a,FF,t_0,j_0,\omega$ as in
+Definition~\ref{def:ILP}, there are $e$ and $\Theta,\Theta^{i}$ such that the record \lean{ShiftLetterData}
+$p\,K\,a\,FF\,\Theta\,\Theta^{i}$ (\path{StableChartRefinement/ChartPointTower.lean}:94) is nonempty and $\Theta,\Theta^{i}$
+fix every $f\in K$ semi-invariant under all $FF_t$ and fixed by $FF_{t_0}$.
+\end{lemma}
+
+\begin{proof}
+Apply \lean{ExistsInverseAdditiveLetterPair} to the data and obtain $e,\Theta,\Theta^{i}$ and its clauses. The record
+\lean{ShiftLetterData} is filled field by field: $e\ge1$ (\lean{e_pos}); the grounds (\lean{grTheta}); the
+leading-term triviality of $\Theta$ and $\Theta^{i}$ (\lean{gr}) is the residue-class preservation: both
+\lean{IsLeadingTermTrivial} (\path{StableChartRefinement/ChartPointTower.lean}:12) and \lean{PreservesResidueClass}
+(\path{HahnFieldEmbeddings/AdditivePointMap.lean}:15, through \lean{SameGraded},
+\path{Desingularization/HahnEmbedding/GradedTrivialAutomorphisms.lean}:145) say
+$\norm{\ell.\mathrm{act}(P,s)f-Pf}<\norm{Pf}$ for $f\ne0$, isometric $P$ and $\norm{s_i}\le1$; the inverse property (\lean{inv}) is the inverse-point-map
+clause; continuity (\lean{cont}), additivity (\lean{add}), nontriviality (\lean{notNull}) and commutation with moves
+(\lean{comm}) are the corresponding clauses (the equivariance clause is not used); $D$ and the systems $\psi_t$ give
+\lean{D}, \lean{psi}, \lean{psi_mem}, \lean{psi_deg}, \lean{psi_lead}; and \lean{psi_near} is the last clause, after
+rewriting the characteristic-$p$ evaluation of $\psi_l$ at $z$ as the additive system value
+(\lean{additiveSystemValue_eq_characterEval}). The fixing clause is returned as the second conclusion.
+\end{proof}
+
+\begin{theorem}[First chart and all towers above it]\label{thm:T5}
+\leanref{\lean{ChartTower.exists_firstChart_forall_exists_chartTower},
+\path{StableChartRefinement/FirstChartOfTowers.lean}:13}
+Let $k$ be a perfect prime field, $\Omega$ complete and algebraically closed, $p$ prime with $\operatorname{char}k=p$,
+and assume: $\Omega$ is a large Hahn field; \lean{ExistsChartPointTower} (\path{ChartPointTower.lean}:117);
+\lean{LeadingTermTrivialLetterExtends} (\path{ChartPointTower.lean}:15); \lean{HenselizationInProductCharts}
+(line 21); \lean{ValueGroupDense} (line 26). Let $K$ be a valued function field over $\kappa_g$ with local
+monomialization over $\kappa_g$, full, of positive corank; $a$ a unit Gauss tuple; $FF$ with group laws; $\ell_A$
+letters as in Definition~\ref{def:TWR}; $\Theta,\Theta^{i}$ with shift-letter data; $F_x$ any predicate on pairs of
+point maps with $F_x(\Theta,\Theta^{i})$; $A$ an affine model; $S_1$ finite in $K\smallsetminus\{0\}$; $\rho_0>1$; $D$
+finite in $K\smallsetminus\{0\}$ with $\norm d\rho_0<1$. Then there are $C_1$ and $\rho_A$ with the properties (1)
+of Definition~\ref{def:TWR} such that for every finite $S_2\subseteq K\smallsetminus\{0\}$ there is a chart tower $X$
+with the properties (2) of Definition~\ref{def:TWR}, except that the fixing clause is replaced by
+$F_x(X.\Theta,X.\Theta^{i})$.
+\end{theorem}
+
+\begin{proof}
+We follow the Lean proof.
+
+\emph{Step 1 (preliminaries).} Since $\Omega$ is large, the norm is trivial on $k$
+(\lean{normValuation_algebraMap_eq_one}); hence local monomialization is one-model directed
+(\lean{localMonomializationOneModelDirected_of_isTrivialOn}; property $h_O$). For each $t$ choose group-law data $G_t$
+for $FF_t$ (\lean{nonempty_groupLawData_of_hasGroupLaw}, \path{StableChartRefinement/GroupLawData.lean}:94; it uses that
+$K$ is small of finite type over $\kappa_g$ and that $a$ is a unit Gauss tuple). Each $G_t$ has constants
+$c^{t}_1,\dots,c^{t}_N\in K$ of norm $\le1$ and a real $\theta_t<1$ (\path{GroupLawData.lean}:72--90). Let
+$S_c$ be the finite set of the nonzero $c^{t}_i$, and $\theta_0=\max_t\max(\theta_t,0)<1$.
+
+\emph{Step 2 (the chart point tower).} Apply \lean{ExistsChartPointTower} to
+$\kappa_g,p,K,a,FF,\ell_A,\Theta,\Theta^{i}$, $A$, the finite set $S_1\cup S_c$ and $\theta_0$: we get a chart $C_1$ and
+a chart point tower $X_0$ over $C_1$ (\lean{ChartPointTower}, \path{ChartPointTower.lean}:30) with $C_1$ having
+monomial denominators over $A$, every element of $S_1\cup S_c$ an adapted monomial of $C_1$, and
+$\theta_0<X_0.\theta<(\inf\text{log-Jacobian norm of }C_1)^4$. By \Run{scf\_flow\_ball\_criterion.tex,
+lem:scf-grounded-monomial-center} (\lean{isCenterOfFiniteType_of_hasMonomialDenominators}), $C_1$ is of finite type
+over $\kappa_g$. Each $\ell_A(l)$ has the ground of $K$ (last clause of \lean{IsLetterOfFamily}).
+
+\emph{Step 3 (a monomial between $\theta_0$ and $X_0.\theta$).} By \lean{ValueGroupDense} applied to
+$\theta_0<\min(X_0.\theta,1)\le1$, there is $r\in K$ with $\theta_0<\norm r<\min(X_0.\theta,1)$; in particular $r\ne0$,
+$\max(\theta_t,0)\le\norm r$ for all $t$, and $\norm r\le X_0.\theta$. Each $c^{t}_i$ lies in $C_1.R$: it is $0$, or it
+is an adapted monomial of $C_1$ of norm $\le1$, hence in $C_1.R$ (\lean{mem_centerRing_of_isAdaptedMonomial},
+\path{StableChartRefinement/CenterRingNormBounds.lean}:16).
+
+\emph{Step 4 (the letters extend).} Each $\ell_A(l)$ is leading-term trivial (second clause of
+\lean{IsLetterOfFamily}). By \lean{LeadingTermTrivialLetterExtends} applied to $\ell_A(l)$ and $C_1$, there is
+$\rho_l<1$ such that for every $\nu\in K$ with $\rho_l<\norm\nu<1$ there is a chart $C_0$ dominating $C_1$ such that
+every chart $C'$ dominating $C_0$ in which $\nu$ is an adapted monomial carries a henselian letter extension of
+$\ell_A(l)$ from $C_1$ to $C'$ at $\nu$. Since $\max_l\rho_l<1$, $\rho_0^{-1}<1$ and $X_0.\rho^{-1}<1$, the maximum
+$m$ of these three numbers is $<1$; \lean{ValueGroupDense} applied to $m<1$ gives $r_A\in K$ with
+$m<\norm{r_A}<1$. Then $r_A\ne0$, $\rho_l<\norm{r_A}<1$ for every $l$, $\norm{r_A}^{-1}\le\rho_0$ and
+$\norm{r_A}^{-1}\le X_0.\rho$. For each $l$ the property ``$r_A$ adapted in $D'$ implies a henselian letter extension
+of $\ell_A(l)$ from $C_1$ to $D'$ at $r_A$'' holds eventually on charts dominating $C_1$ (\lean{EventuallyOnCharts},
+\path{StableChartRefinement/EventuallyOnCharts.lean}:11), with the witness chart $C_0$ of finite type over $\kappa_g$
+because it dominates $C_1$ (\lean{isCenterOfFiniteType_of_isDominatedBy}).
+
+\emph{Step 5 (the first conclusion).} Put $\rho_A=\norm{r_A}^{-1}$. Then $C_1$ has monomial denominators over $A$, each
+$\psi\in S_1$ is adapted, $1<\rho_A$ (as $\norm{r_A}<1$) and $\rho_A\le\rho_0$.
+
+\emph{Step 6 (the towers).} Let $S_2$ be given. The set $S_2\cup\{d/r_A:\ d\in D\}$ consists of nonzero elements of
+$K$. Apply \lean{exists_chartTower_extending_chartPointTower} (\path{StableChartRefinement/ChartTowerExtension.lean}:15)
+to $h_O$, the hypotheses on $K$, the finite type of $C_1$, the grounds of the letters, the density of values (from
+\lean{ValueGroupDense}), the Gauss tuple, the shift-letter data, $(G_t)$, $X_0$ with its Jacobian bound, the
+membership $c^{t}_i\in C_1.R$, the element $\varpi=r$ with the three bounds of Step~3, $\rho_A$ with $\nu_A=r_A$ (so
+$\rho_A\le X_0.\rho$ and $\rho_A\norm{\nu_A}=1$), the eventual letter extensions of Step~4, $F_x$ with
+$F_x(\Theta,\Theta^{i})$, and the finite set $S_2\cup\{d/r_A\}$. It gives a chart tower $X$ with $X.C_1=C_1$,
+$X.\rho_A=\rho_A$, $X.\nu_A=r_A$, $1\le X.e$, every element of $S_2\cup\{d/r_A\}$ adapted in $X.C_2$, $X$ group-law
+compatible, and $F_x(X.\Theta,X.\Theta^{i})$. Hence $X.\rho_A\norm{X.\nu_A}=\norm{r_A}^{-1}\norm{r_A}=1$, and for
+$d\in D$, $d/X.\nu_A=d/r_A$ is adapted in $X.C_2$. These are the required properties.
+\end{proof}
+
+\begin{lemma}[Chart point towers over the Hahn field]\label{lem:T4}
+\leanref{\lean{existsChartPointTower_realHahnSeries}, \path{AdjoinedVariables/ChartPointTowerHahnSeries.lean}:15}
+Under the standing hypotheses, \lean{ExistsChartPointTower} $k\,\Omega$ holds.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:ambient}, $\Omega$ is complete and algebraically closed. Then \lean{existsChartPointTower}
+(\path{StableChartRefinement/ChartPointTowerExistence.lean}:10) applies with \lean{henselizationInProductCharts}
+(\path{StableChartRefinement/HenselizationInProductCharts.lean}:110) and \lean{valueGroupDense}
+(\path{StableChartRefinement/DenseValueGroup.lean}:32); it is the composite of
+\lean{ChartPointTower.existsChartPointTower_of_henselization_valueGroupDense} with
+\lean{ChartPointTower.letterMapsEqTowerExtensions} and \lean{ChartPointTower.existsTowerDatumAdaptedToAffine}. These
+are not drafted here.
+\end{proof}
+
+\begin{theorem}[Towers with radius bound exist]\label{thm:T6}
+\leanref{\lean{existsTowerWithRadiusBound_of_existsInverseLetterPair},
+\path{AdjoinedVariables/ChartPointTowerHahnSeries.lean}:22, and \lean{existsTowerWithRadiusBound},
+\path{AdjoinedVariables/TowerWithRadiusBound.lean}:7}
+\lean{ExistsInverseAdditiveLetterPair} implies \lean{ExistsTowerWithRadiusBound}. Since
+\lean{AdditiveActions.existsInverseAdditiveLetterPair} (\path{AdjoinedVariables/InverseAdditiveLetterPair.lean}:11)
+proves the former, \lean{ExistsTowerWithRadiusBound} holds.
+\end{theorem}
+
+\begin{proof}
+Fix the data of Definition~\ref{def:TWR}. By Lemma~\ref{lem:ambient}, $\Omega$ is a large Hahn field, complete and
+algebraically closed. Lemma~\ref{lem:T3} gives $e,\Theta,\Theta^{i}$ with shift-letter data and the fixing property
+$F(\Theta,\Theta^{i})$, where for any pair $(\Theta',\Theta'^{i})$ of point maps with $e'$ parameters we let
+$F(\Theta',\Theta'^{i})$ be the statement: for every $f\in K$ semi-invariant under all $FF_t$ and fixed by
+$FF_{t_0}$, every valuation-preserving $P$ and every $s$ with $\norm{s_i}\le1$, $\Theta'(P,s)f=Pf$ and
+$\Theta'^{i}(P,s)f=Pf$. Apply Theorem~\ref{thm:T5} with Lemma~\ref{lem:T4}, \lean{leadingTermTrivialLetterExtends}
+(\path{StableChartRefinement/LeadingTermLetterExtension.lean}:11), \lean{henselizationInProductCharts},
+\lean{valueGroupDense}, the data, and $F_x=F$. Its conclusion is the conclusion of Definition~\ref{def:TWR}, the last
+clause being $F(X.\Theta,X.\Theta^{i})$. The second statement is the Lean term
+\lean{existsTowerWithRadiusBound_of_existsInverseLetterPair existsInverseAdditiveLetterPair}.
+\end{proof}
+
+\begin{remark}[The inverse additive letter pair]\label{rem:ILP}
+\lean{existsInverseAdditiveLetterPair} is the composite
+\lean{existsInverseAdditiveLetterPair_of_commutingAction} (\path{AdjoinedVariables/InverseLetterPairOfCommutingAction.lean}:6)
+of \lean{existsAdditiveActionCommutingWithMoves}, \lean{RationalFunctionEmbedding.existsExtensionWithGroundedLetters},
+\lean{PresentationLift.familiesHaveHenselPresentation}, \lean{lettersEquivariantLipschitzComposable} and
+\lean{hahnFieldIsLargeComplete}, through
+\lean{RationalFunctionEmbedding.existsInverseAdditiveLetterPair_of_familiesHaveHenselPresentation}. These lie in
+\path{AdjoinedVariables/} and \path{FFiniteResolution/HenselFunctions/HahnFieldEmbeddings/}; their proofs are not
+drafted here and are listed in Section~\ref{sec:remaining}.
+\end{remark}
+
+\section{The pushed data}\label{sec:pushed}
+
+\begin{definition}[Induction level and input]\label{def:level}
+\leanref{\lean{StabilizingChartTheoremCorankSucc.IsInductionLevel}, \lean{IsInductionInput},
+\path{StableChartRefinement/StabilizingChartCorankInduction.lean}:14, 18}
+$(\kappa_g,K_0,T,a)$ is an \emph{induction level} if $K_0$ is small and of finite type over $\kappa_g$
+(\lean{IsSmallFiniteTypeOverGround}), $T$ is algebraically independent over $K_0$, $K_0$ has local monomialization
+at thick images over $\kappa_g$, $K_0(T)$ is a valued function field over $\kappa_g$ and full, $N>0$, and $a$ is a
+unit Gauss tuple over $K_0(T)$. $(M,g,A,\Psi)$ is an \emph{induction input} for it if $K_0(T)(a)\subseteq M$, $M$ is
+small, $g>1$, $A$ is an affine model of $K_0(T)$ over $\kappa_g$, and $\Psi\subseteq K_0(T)\smallsetminus\{0\}$ is
+finite.
+\end{definition}
+
+\begin{definition}[The pushed-data properties]\label{def:pushedprops}
+\begin{enumerate}
+\item \lean{ExistsPushedValuation} (\path{StableChartRefinement/PushedBallLemmaSetup.lean}:92): under the standing
+hypotheses, for every chart tower $X$ over a valued function field $K$ with local monomialization over $\kappa_g$, a
+unit Gauss tuple $a$ and $1\le X.e$, and every small $M$, there is a pushed valuation $Y$ of $X$ (\lean{PushedValuation})
+with smaller corank (\lean{PushedHasSmallerCorank}) which transports points (\lean{PushedTransportsPoints}), and
+$(u,s',c)$ is a Gauss tuple with radii $(r_u,1,\dots,1)$ over $M\sqcup K(a)$.
+\item \lean{ExistsPushedFamilies} (line 100): under the standing hypotheses, for every induction level
+$(\kappa_g,K_0,T,a)$, every family $FF$ over $K_0(T)$ with torus families for all $T_i$, every chart tower $X$ over
+$K_0(T)$ with $1\le X.e$ that is group-law compatible, and every pushed valuation $Y$ with smaller corank that
+transports points, there is a pushed valuation with families $Z$ (Definition~\ref{def:pushed}) with the same
+$u,r_u,s',c$.
+\item \lean{ExistsPushedValuationWithFamilies} (\path{StableChartRefinement/GaussExtension.lean}:145): under the
+standing hypotheses, for every induction level $(\kappa_g,K_0,T,a)$ (with $N$ arbitrary), every family $FF$ with torus
+families, every $\ell_A$, every chart tower $X$ over $K_0(T)$ with $1\le X.e$, group-law compatible, and every small
+$M$, there is a pushed valuation with families $Y$ of $X$ such that $(u,s',c)$ is a Gauss tuple with radii
+$(r_u,1,\dots,1)$ over $M\sqcup K_0(T)(a)$.
+\item \lean{PushedRefinement.ExistsLettersChartAndPushedTower} $k\,\kappa$
+(\path{AdjoinedVariables/LetterPairsAndTowers.lean}:74): for every $\kappa_g$, $p$, with $\Omega$ complete,
+algebraically closed and large; every flow configuration $\mathrm{St}$ over $(\kappa_g,K_0,T,a)$ (Definition
+\ref{def:families}); every $t_0,j_0$ with an entire additive family datum for $\mathrm{St}.FF_{t_0}$ at $j_0$; every
+generic invariant point $\omega\in K_0(T)$ for $(\mathrm{St}.FF,t_0)$; if $(\kappa_g,K_0,T,a)$ is an induction level
+of positive corank and $(M,g,A,\Psi)$ an induction input, then there are $n_A$, an injection
+$l_A:\{1..n_A\}\to\{1..\mathrm{St}.m\}$ onto the indices of the non-tight flows ($\neg\,Ax_l$ tight at its radius),
+letters $\ell_A(i)$ of the families $\mathrm{St}.FF_{\mathrm{fam}(l_A(i))}$ at $\mathrm{par}(l_A(i))$ whose action on
+$\mathrm{Sg}(Ax_{l_A(i)})$ is the sum $\sum_eP([T^e]\tau(f))(P(T_{\mathrm{var}(l_A(i))})s_0)^e$, a chart $C_1$ and
+$\rho_A>1$ with $\mathrm{radius}(Ax_l)\rho_A<1$ for all $l$, $C_1$ having monomial denominators over $A$ and over every
+affine model $B$ with $\mathrm{Sg}(Ax_l)=\cl B$, such that for every finite $E\subseteq K_0(T)\smallsetminus\{0\}$
+there are a chart tower $X$ over $(p,K_0(T),a,\mathrm{St}.FF,\ell_A)$ and a pushed valuation with families $Y$ of $X$
+with $X.C_1=C_1$, $X.\rho_A=\rho_A$, $\rho_A\norm{\nu_A}=1$, every $x\in E$ and every
+$T_{\mathrm{var}(l_A(i))}/\nu_A$ adapted monomials of $X.C_2$, and $(u,s',c)$ Gauss with radii $(r_u,1,\dots,1)$ over
+$M\sqcup K_0(T)(a)$.
+\item \lean{ExistsLevelAtPushedValuation} (\path{StableChartRefinement/PushedToricRefinement.lean}:42) and
+\lean{ExistsRefinementDataAfterPush} (line 83): the first gives, for a tower $X$ and pushed datum $Y$ over an induction
+level, flows inside the chart rings, $\gamma>1$, radius witnesses for the non-tight flows below
+$\mathrm{radius}\cdot\gamma$, and a small $M_0$: a Gauss tuple $b$ with radii $0<r_b<1$ over
+$M_0\sqcup K_0(T)(a)(u,s',c)\sqcup Q(K_0(T)(u))$, the pushed level $K_0'=Q(K_0)$ with variables
+$T_1=(Q(T),u,b)$, a flow configuration $\mathrm{St}_1$ over $(Q(\kappa_g),K_0',T_1,(a,c))$ which is an induction level of
+\emph{strictly smaller corank} than $(\kappa_g,K_0,T)$, whose families extend the pushed families, $\Theta_p$, the torus
+on $u$ and the tori on the $b_i$, and whose flows are the pushed flows with the same caps and radii
+$r_b<\mathrm{radius}\cdot\gamma$ (all clauses at lines 53--82). The second returns, from all of these data, an
+induction input $(M_1,A_1,\Psi_1)$ at the pushed level and the statement that a stabilizing chart at the pushed level
+yields the toric-refinement data needed at the original level (lines 83 onwards).
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Local monomialization of $K_0(T)$]\label{lem:P1}
+\leanref{\lean{GaussTupleMonomialization.hasLocalMonomialization_adjoinTuple_of_torusActions},
+\path{FFiniteResolution/HenselFunctions/GaussTuples/TorusActionMonomialization.lean}:38}
+Assume \lean{TorusInvariantIsGaussExtension} (\path{StableChartRefinement/StabilityProperties.lean}:64). If $K_0$ is small
+of finite type over $\kappa_g$, $T$ algebraically independent over $K_0$, $a$ a unit Gauss tuple over $K_0(T)$, every
+$T_i$ has a torus family, $K_0$ has local monomialization at thick images over $\kappa_g$, and $K_0(T)$ is full, then
+$K_0(T)$ has local monomialization over $\kappa_g$.
+\end{lemma}
+
+\begin{proof}
+The Lean term applies the second clause of \lean{TorusInvariantIsGaussExtension} (local monomialization of $K_0$
+implies that of $K_0(T)$) to \lean{hasLocalMonomialization_of_torusActions}, which gives local monomialization of
+$K_0$ from that at thick images and the fullness. The latter is not drafted here.
+\end{proof}
+
+\begin{theorem}[Pushed valuations with families exist]\label{thm:P2}
+\leanref{\lean{existsPushedValuationWithFamilies_of_existsPushed},
+\path{StableChartRefinement/PushedValuationWithFamilies.lean}:13, and
+\lean{PushedValuation.existsPushedValuationWithFamilies},
+\path{StableChartRefinement/PushedFamiliesExistence.lean}:17}
+If \lean{TorusInvariantIsGaussExtension} holds under the standing hypotheses, and \lean{ExistsPushedValuation} and
+\lean{ExistsPushedFamilies} hold, then \lean{ExistsPushedValuationWithFamilies} holds. Consequently
+\lean{ExistsPushedValuationWithFamilies} holds.
+\end{theorem}
+
+\begin{proof}
+Fix the data of Definition~\ref{def:pushedprops}(3). By Lemma~\ref{lem:P1} (with the torus families of the $T_i$),
+$K_0(T)$ has local monomialization over $\kappa_g$. \lean{ExistsPushedValuation} applied to $X$ (over $K=K_0(T)$, a
+valued function field with local monomialization, $a$ unit Gauss, $1\le X.e$) and $M$ gives a pushed valuation $Y$
+with smaller corank, transporting points, and with $(Y.u,Y.s',Y.c)$ Gauss with radii $(Y.r_u,1)$ over $M\sqcup K(a)$.
+\lean{ExistsPushedFamilies} applied to the induction level, the families, $X$ (group-law compatible, $1\le X.e$) and
+$Y$ gives a pushed valuation with families $Z$ with $Z.u=Y.u$, $Z.r_u=Y.r_u$, $Z.s'=Y.s'$, $Z.c=Y.c$. Rewriting the
+Gauss statement with these four equalities gives the required Gauss property for $Z$.
+
+For the second statement: \lean{standingHypotheses_torusInvariantIsGaussExtension}
+(\path{StableChartRefinement/PushedFamiliesExistence.lean}:9) proves \lean{TorusInvariantIsGaussExtension} under the
+standing hypotheses from \lean{torusInvariant_isGaussExtension} and the triviality of the norm on $k$
+(Lemma~\ref{lem:ambient}); \lean{existsPushedValuation} (\path{StableChartRefinement/PushedValuation.lean}:68) proves
+\lean{ExistsPushedValuation} (from \lean{presentedFunctionTateExpansion} and \lean{restrictedPowerSeriesGaussNorm});
+and \lean{PushedFamilies.existsPushedFamilies_of_thetaPushAdditiveHahn}
+(\path{StableChartRefinement/PushedValuationFamilies.lean}:87) with \lean{thetaPush_additive_hahn}
+(\path{StableChartRefinement/AdditiveThetaPushHahn.lean}:13) proves \lean{ExistsPushedFamilies}. These three proofs are
+not drafted here.
+\end{proof}
+
+\begin{theorem}[Letters, first chart and pushed tower]\label{thm:P3}
+\leanref{\lean{PushedRefinement.existsLettersChartAndPushedTower_of_existsTower},
+\path{AdjoinedVariables/PushedTower.lean}:16}
+Let $\kappa$ satisfy $\aleph_0<|\kappa|$. Assume \lean{ExistsTowerWithRadiusBound},
+\lean{ExistsPushedValuationWithFamilies}, \lean{FlowFamilyIsEntireLetter} $k\,\Omega$
+(\path{StableChartRefinement/FlowExtension.lean}:33), \lean{FormalFlowRadiusProperties} $k\,\Omega$
+(\path{StableChartRefinement/FormalFlow.lean}:125) and \lean{TorusInvariantIsGaussExtension} $k\,\Omega$. Then
+\lean{ExistsLettersChartAndPushedTower} $k\,\kappa$ holds.
+\end{theorem}
+
+\begin{proof}
+Fix $\kappa_g,p$, the flow configuration $\mathrm{St}$, $t_0,j_0$ with the entire additive datum, the generic invariant
+point $\omega$, the induction level and the positive corank, and the induction input $(M,g,A,\Psi)$. Write
+$K=K_0(T)$.
+
+\emph{Step 1.} From the induction level: $K_0$ small of finite type over $\kappa_g$, $T$ independent, local
+monomialization at thick images, $K$ a valued function field over $\kappa_g$, $K$ full, $a$ unit Gauss. From the
+input: $M$ small and $A$ an affine model. By Lemma~\ref{lem:P1} with the tori of $\mathrm{St}$, $K$ has local
+monomialization over $\kappa_g$. $K$ has positive corank, and $K$ is small (from the valued function field).
+
+\emph{Step 2 (the non-tight flows).} Let $n_t$ be the set of $l$ with $Ax_l$ not tight at its radius, $n_A=|n_t|$ and
+$l_A:\{1..n_A\}\to n_t$ the enumeration. For $i\le n_A$ put $l=l_A(i)$ and $z=T_{\mathrm{var}(l)}\in K$. By
+\lean{FormalFlowRadiusProperties}(1), $Ax_l$ is norm nonincreasing on the disc of radius $\mathrm{radius}(Ax_l)$
+(it is affine over $\kappa_g$, field \lean{axG}, and $K$ is small). By the configuration, $\norm z=\mathrm{radius}(Ax_l)$
+(field \lean{var_norm}), and $\mathrm{radius}(Ax_l)\le\mathrm{cap}(Ax_l)<1$, so $\norm z<1$. Since $Ax_l$ is a flow
+family for $\mathrm{St}.FF_{\mathrm{fam}(l)}$ at $\mathrm{par}(l)$ with variable $z$ (field \lean{isAx}) and is not
+tight at $\norm z$, \lean{FlowFamilyIsEntireLetter} gives a letter $\ell_A(i)$ of that family at $\mathrm{par}(l)$ with
+$\ell_A(i).\mathrm{act}(P,s)(f)=\sum_eP([T^e]\tau_l(f))\,(P(z)s_0)^e$ for $f\in\mathrm{Sg}(Ax_l)$, valuation-preserving
+$P$ and $\norm{s_0}\le1$.
+
+\emph{Step 3 (affine models and $\rho_0$).} For each $l$ choose an affine model $B_l$ with $\mathrm{Sg}(Ax_l)=\cl{B_l}$
+(field \lean{axG}). \lean{exists_isAffineModel_hasMonomialDenominators_of_monomials}
+(\path{StableChartRefinement/MonomialDenominatorsTransitivity.lean}:13) gives an affine model $A'\supseteq A,B_l$ and a
+finite $P\subseteq K\smallsetminus\{0\}$ such that any chart with monomial denominators over $A'$ in which the elements
+of $P$ are monomials has monomial denominators over $A$ and over each $B_l$. Since every cap is $<1$,
+\lean{exists_one_lt_mul_lt_one} (\path{PushedValuations/PushedValuationTower.lean}:21) gives $\rho_0>1$ with
+$\mathrm{cap}(Ax_l)\rho_0<1$ for all $l$. Let
+$D=\{T_{\mathrm{var}(l_A(i))}:\ i\le n_A\}$. Each $d\in D$ is nonzero: $\norm d=\mathrm{radius}(Ax_{l_A(i)})>0$ by
+\lean{FormalFlowRadiusProperties}(2) (as $K$ is full with local monomialization); and
+$\norm d\rho_0\le\mathrm{cap}\cdot\rho_0<1$.
+
+\emph{Step 4 (the tower).} Apply \lean{ExistsTowerWithRadiusBound} to $\kappa_g$, $K$, its properties from Step~1, $a$,
+$\mathrm{St}.FF$ with group laws, $t_0,j_0$, the datum, $\omega$, the letters $\ell_A$ (each a letter of a family),
+the affine model $A'$, the set $P$, $\rho_0$ and $D$. We get $C_1$ and $\rho_A$ with monomial denominators over $A'$,
+every element of $P$ adapted (hence a monomial) in $C_1$, $1<\rho_A\le\rho_0$, and the tower statement for every
+$S_2$. By the property of $A'$, $C_1$ has monomial denominators over $A$ and over each $B_l$.
+
+\emph{Step 5 (the conclusions about $l_A$, $\ell_A$, $C_1$, $\rho_A$).} $l_A$ is injective (it is an enumeration), and
+$l\in n_t$ iff $l=l_A(i)$ for some $i$. The letters satisfy the required sums (Step~2; the variable is $z$, matched by
+the hypothesis $z=T_{\mathrm{var}(l_A(i))}$). For every $l$: $\mathrm{radius}(Ax_l)\rho_A\le\mathrm{cap}(Ax_l)\rho_0<1$.
+If $B$ is any affine model with $\mathrm{Sg}(Ax_l)=\cl B$, then $\cl{B_l}=\cl B$ and monomial denominators over
+$B_l$ give monomial denominators over $B$ (\lean{hasMonomialDenominators_of_centerLocalization_eq},
+\path{StableChartRefinement/CorankZeroToricRefinement.lean}:111).
+
+\emph{Step 6 (the pushed tower).} Let $E$ be given. Step~4 with $S_2=E$ gives a tower $X$ with $X.C_1=C_1$,
+$X.\rho_A=\rho_A$, $\rho_A\norm{\nu_A}=1$, each $d/\nu_A$ ($d\in D$) adapted in $X.C_2$, $1\le X.e$, each $x\in E$
+adapted in $X.C_2$, and $X$ group-law compatible. \lean{ExistsPushedValuationWithFamilies} applied to the induction
+level, the tori, $\ell_A$, $X$ and $M$ gives $Y$ with $(u,s',c)$ Gauss with radii $(r_u,1)$ over $M\sqcup K(a)$. The
+pair $(X,Y)$ has all required properties; the clause for $T_{\mathrm{var}(l_A(i))}/\nu_A$ is the clause for
+$d/\nu_A$ with $d=T_{\mathrm{var}(l_A(i))}\in D$.
+\end{proof}
+
+\begin{theorem}[Pushed levels and refinement data]\label{thm:P4}
+\leanref{\lean{GaussTupleMonomialization.standingHypotheses_existsLevelAtPushedValuation} and
+\lean{GaussTupleMonomialization.standingHypotheses_existsRefinementDataAfterPush},
+\path{FFiniteResolution/HenselFunctions/GaussTuples/RefinementAfterPush.lean}:26, 38; re-exported in
+\path{AdjoinedVariables/StableTranslationChartOfTower.lean}:48, 51}
+Under the standing hypotheses, \lean{ExistsLevelAtPushedValuation} and \lean{ExistsRefinementDataAfterPush} hold for
+$(k,\Omega)$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:ambient}, $\Omega$ is large, complete and algebraically closed, and $v(c)=1$ for $c\in k^{\times}$.
+For the first statement the Lean applies \lean{existsLevelAtPushedValuation_of_existsTransportedFormalFlow}
+(\path{FFiniteResolution/HenselFunctions/GaussTuples/PushedValuationLevel.lean}:11) to five inputs:
+\lean{existsPushedBaseCoordinates_of_torusInvariant} (from \lean{torusInvariant_isGaussExtension}),
+\lean{exists_torusAction_of_parameter}, \lean{existsTransportedFormalFlow_of_flowProperties} (from
+\lean{flowExtendsToGaussExtension}, \lean{flowTransportsAlongEmbedding} and \lean{FormalFlowRadiusProperties}, the
+latter from \lean{formalFlowRadiusProperties_of_existsChartExpNegEpsEqOne} and \lean{existsChartExpNegEpsEqOne}),
+\lean{familiesExtend}, \lean{flowExtendsToGaussExtension} and \lean{FormalFlowRadiusProperties}. For the second it
+applies \lean{existsRefinementDataAfterPush_of_torusStableOnRefinedChart}
+(\path{PushedValuations/RefinementDataAfterPush.lean}:12) to \lean{torusStableOnRefinedChart_of_familiesExtend} (from
+\lean{torusStability}, \lean{stabilityProperties} and \lean{familiesExtend}) and \lean{stabilityProperties}. These
+inputs are not drafted here.
+\end{proof}
+
+\begin{theorem}[Close moves lift]\label{thm:P5}
+\leanref{\lean{PushedValuation.liftsCloseMovesOfFull}, \path{StableChartRefinement/CloseMovesAndJacobianBound.lean}:9;
+\lean{liftsCloseMovesOfFull_of_pushedJacobianBound}, \path{StableChartRefinement/PushedValuationWithFamilies.lean}:24}
+\lean{LiftsCloseMovesOfFull} (\path{StableChartRefinement/GaussExtension.lean}:154) holds: for every tower $X$, pushed
+datum $Y$ and Gauss extension $Z$ over a full valued function field with local monomialization and a unit Gauss tuple,
+every centred point $\pi$ of $\ctr{R_1}{a}$ lying under $Q_0$ and every $Q_1$ close to $Q_0$ have a point $\pi'$ in the
+unit ball of $\pi$, lying under $Q_1$, and agreeing with $\pi$ on $u$ and the $b_i$.
+\end{theorem}
+
+\begin{proof}
+The Lean proof: $\Omega$ is complete (spherical completeness of Hahn series); \lean{PushedJacobianBound} gives, for the
+tower $X$, the parameter data of $Y$ and the data of $Z$, an index bijection $e$, derivations $d$ and elements
+$\tau,\nu$ with the duality, membership and monomiality clauses of \lean{PushedJacobianBoundAt}
+(\path{StableChartRefinement/PushedBallLemmaSetup.lean}), among them that $\det\bigl(d_{e(j)}(\tau_i)/\nu_i\bigr)$ is
+a monomial of $R_1$; and
+\lean{MonomialElements.liftsCloseMoves_of_jacobian_det_bound} together with \lean{PushedBallLemmaOfMem} turns this into
+the lifting. The inputs \lean{pushedJacobianBound} and \lean{pushedBallLemmaOfMem} are not drafted here.
+\end{proof}
+
+\section{The chart descent assembled from the run's components}\label{sec:descent}
+
+\begin{definition}[Chart descent]\label{def:descent}
+\leanref{\lean{HasChartDescent}, \path{StableChartRefinement/GaussExtension.lean}:160}
+Under the standing hypotheses: for every $\kappa_g$, every valued function field $K$ over $\kappa_g$, every unit Gauss
+tuple $a$ with $N>0$, every family $FF$, letters $\ell_A$, chart tower $X$, pushed datum $Y$ and Gauss extension $Z$
+such that $Z$ lifts close moves (\lean{GaussExtension.LiftsCloseMoves}) and some $r_j=r_u$; every $J\subseteq
+\{1..n\}$; every affine model $A_2$ of $K$ with $C_2.R=\cl{A_2}$; if for every $t\in J$ there is a compatible
+automorphism for $FF^1_t$ (isometric, agreeing with $FF^1_t.g$ on $Q(K(u))(a,c)$, fixing $b$, mapping $R_1$ into the
+henselization of $\ctr{R_1}{(a,c)}$ over $Q(\kappa_g)$), there is one for $\Theta_p$, and every torus action on
+$\{u\}\cup b$ over $Q(K)$ maps $R_1$ into its henselization; then for every finite set $\Psi$ of products
+$\mu u^{e_0}b^{e}$ with $\mu$ a monomial of $C_2$, $Z$ has a descended chart (\lean{GaussExtension.HasDescendedChart},
+same file, line 98): a chart $R_0$ of $K(u)(b)$ with monomial denominators over $A_2\sqcup k[u,b]$, in which the
+$C_2.x_i$ are monomials, $u$, the $b_i$ and the elements of $\Psi$ adapted monomials, stable under the families in $J$
+and under torus actions, and whose unit-ball points correspond to unit-ball points of $R_1$ by a move of $T_2^{+}$ and
+the one-variable translates of the letters $\ell_A$.
+\end{definition}
+
+\begin{theorem}[Chart descent from henselian and toric points]\label{thm:D2}
+\leanref{\lean{UnitBallMoves.hasChartDescent_of_henselianAndToricPoints},
+\path{StableChartRefinement/ChartDescentOfToricPoints.lean}:11}
+Assume, under the standing hypotheses and for every $(K,a,FF,\ell_A,X,Y)$ with $K$ a valued function field over
+$\kappa_g$ and $a$ unit Gauss: \lean{DynamicsExists}, \lean{SpecialisationWithChartsExists},
+\lean{StableToricRefinementExists}, \lean{ExistsRefinedSecondChart}, and $\Gen(\mathrm{id}_Z,s'/u)$ for every $Z$; and,
+under the standing hypotheses, \lean{PointsExtendToHenselization}, \lean{PointsExtendToToricRefinement},
+\lean{StabilityProperties} and \lean{ExistsProductChart}. Then \lean{HasChartDescent} holds.
+\end{theorem}
+
+\begin{proof}
+Fix the data of Definition~\ref{def:descent} and $j$ with $r_j=r_u$. By Lemma~\ref{lem:ambient}, $\Omega$ is large,
+complete and algebraically closed. The Lean applies \lean{UnitBallMoves.of_isAffineModel_of_mapsCenterToHenselization}
+(\path{StableChartRefinement/AffineModelCenterToHenselization.lean}:17) to: the nine assumed properties at
+$(K,a,FF,\ell_A,X,Y)$, the Gauss conditions \lean{gaussTuplesOfAdjunctions}, the valued function field, the Gauss tuple,
+$Z$ with its close-move lifting, $j$, and the data $J,A_2$, the compatible automorphisms, the torus condition and
+$\Psi$. Its conclusion is the descended chart. The proof of that declaration (the descent proper) is not drafted here;
+which of the run's local-descent components (for instance \Run{scf\_local\_chart\_descent.tex,
+thm:scf-local-chart-descent}) it consumes is to be read from its proof.
+\end{proof}
+
+\begin{theorem}[Chart descent from the ball maps]\label{thm:D3}
+\leanref{\lean{ChartDescentCriteria.hasChartDescent_of_mapsBall_of_existsRefinedSecondChart},
+\path{StableChartRefinement/ChartDescent.lean}:32}
+Assume, under the standing hypotheses and for every $(K,a,FF,\ell_A,X,Y)$ with $K$ a valued function field over
+$\kappa_g$ and $a$ unit Gauss: \lean{MapsBallInto}, \lean{MapsBallOnto}, \lean{PreservesBallNormsFamilies} and
+\lean{ExistsRefinedSecondChart}. Then \lean{HasChartDescent} holds.
+\end{theorem}
+
+\begin{proof}
+We apply Theorem~\ref{thm:D2} and supply its inputs, each at given $(K,a,FF,\ell_A,X,Y)$ under the standing hypotheses
+(after Lemma~\ref{lem:ambient}, which also gives $v(c)=1$ on $k^{\times}$):
+\begin{enumerate}
+\item \lean{DynamicsExists}: \lean{GenericDynamics.dynamicsExists} (\path{StableChartRefinement/PushDownChart.lean}:30),
+the composite of \lean{dynamicsExists_of_genericDynamicsOfHyps} with \lean{thetaExtensionsCompatible},
+\lean{gaussTuplesOfAdjunctions} and \lean{genericDynamicsOfHyps} (lines 22--28: a common generic translate and the
+Gauss-stable maps into and onto, from the large Hahn field and the compatible automorphism);
+\item \lean{SpecialisationWithChartsExists}: Corollary~\ref{cor:G15}, using the assumed \lean{MapsBallInto} and
+\lean{MapsBallOnto};
+\item \lean{StableToricRefinementExists}: \lean{StableToricRefinement.stableToricRefinementExists_of_preservesBallNorms}
+(\path{StableChartRefinement/StableToricRefinementOfBallNorms.lean}:25) applied to
+\lean{HahnFieldRefinements.existsStableRefinementOfFull_of_isLargeHahnField}, the assumed
+\lean{PreservesBallNormsFamilies}, and \lean{preservesBallNormsTori_of_isGenericAtIdentity} with
+\lean{isGenericAtIdentity};
+\item \lean{ExistsRefinedSecondChart}: assumed;
+\item $\Gen(\mathrm{id}_Z,s'/u)$: \lean{StableToricRefinement.isGenericAtIdentity}
+(\path{StableChartRefinement/GaussTupleGenericity.lean}:48);
+\item--(9) \lean{pointsExtendToHenselization}, \lean{pointsExtendToToricRefinement}, \lean{stabilityProperties} and
+\lean{existsProductChart} (\path{StableChartRefinement/HenselizationInProductCharts.lean}:50, 28, 102, 35), each from
+$v(c)=1$ on $k^{\times}$.
+\end{enumerate}
+The inputs (1), (3), (5)--(9) are not drafted here.
+\end{proof}
+
+\begin{theorem}[Chart descent from henselian commutation]\label{thm:D4}
+\leanref{\lean{hasChartDescent_of_henselianCommutesWithPoint}, \path{StableChartRefinement/ChartDescent.lean}:90}
+Assume, under the standing hypotheses and for every $(K,a,FF,\ell_A,X,Y)$ as above: \lean{HenselianCommutesWithPoint},
+\lean{InverseDynamicsMapsIntoBall}, \lean{ShiftedDynamicsMapsInto}, \lean{ShiftedDynamicsSurjects},
+\lean{PreservesBallNormsFamilies} and \lean{ExistsRefinedSecondChart}. Then \lean{HasChartDescent} holds.
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{thm:D3}. Its first input \lean{MapsBallInto} is
+\lean{mapsBallInto_of_henselianCommutesWithPoint} applied to \lean{ballPointsExtend} \Run{Proposition 15.3},
+\lean{thetaBallPointsExtend_of_eventuallySpecializationProperties} of Theorem~\ref{thm:G12} (with the run's
+\lean{thetaInverseExtensionComp}), \lean{HenselianCommutesWithPoint} and \lean{ShiftedDynamicsMapsInto}. Its second
+input \lean{MapsBallOnto} is \lean{mapsBallOnto_of_henselianCommutesWithPoint} applied to the same first three and
+\lean{InverseDynamicsMapsIntoBall}, \lean{ShiftedDynamicsSurjects}. The last two inputs are assumed.
+\end{proof}
+
+\begin{theorem}[Chart descent from the shifted dynamics]\label{thm:D6}
+\leanref{\lean{ChartDescentCriteria.hasChartDescent_of_inverseDynamics_of_shiftedDynamics},
+\path{StableChartRefinement/ChartDescent.lean}:126, and \lean{ChartDescent.hasChartDescent_of_shiftedDynamics},
+\path{StableChartRefinement/ChartDescentOfShiftedDynamics.lean}:10}
+If \lean{ShiftedDynamicsMapsInto} and \lean{ShiftedDynamicsSurjects} hold under the standing hypotheses for every
+$(K,a,FF,\ell_A,X,Y)$ with $K$ a valued function field over $\kappa_g$ and $a$ unit Gauss, then \lean{HasChartDescent}
+holds.
+\end{theorem}
+
+\begin{proof}
+The second declaration applies the first to the two assumptions and to two further inputs:
+\lean{InverseDynamicsMapsIntoBall}, given by \lean{AdditiveWords.inverseDynamicsMapsIntoBall_of_henselianFunctionValues}
+applied to \lean{henselianFunctionValuesMemHenselization} (this is \Run{scf\_inverse\_ball.tex,
+thm:scf-actual-inverse-original-ball}); and \lean{PreservesBallNormsFamilies}, given by
+\lean{StableToricRefinement.preservesBallNormsFamilies} (\path{StableChartRefinement/BallNormPreservation.lean}:49)
+applied to \lean{existsProductChart}, \lean{chartHenselizationClosed}, \lean{varsMemHenselization_of_isGenericAtIdentity},
+\lean{pointsExtendToHenselization}, \lean{henselianFunctionValuesMemHenselization} and
+\lean{FamilyEquivariance.AdditiveSystems.solutionsPreserveGeneric} (not drafted here). The first declaration applies
+Theorem~\ref{thm:D4} with \lean{HenselianCommutesWithPoint} given by
+\lean{AdditiveWords.henselianCommutesWithPoint_of_henselianFunctionValues} (this is \Run{scf\_henselian\_commutation.tex,
+thm:scf-specialized-letter-commutation}) and \lean{ExistsRefinedSecondChart} given by
+\lean{AdditiveWords.existsRefinedSecondChart} (\path{HahnFieldEmbeddings/RefinedSecondChart.lean}:28; not drafted
+here).
+\end{proof}
+
+\begin{corollary}[Chart descent holds]\label{cor:D7}
+\lean{HasChartDescent} holds.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:D6} with \lean{ShiftedDynamicsMapsInto} from \Run{scf\_shifted\_forward.tex,
+thm:scf-actual-shifted-forward} (the Lean \lean{standingHypotheses_shiftedDynamicsMapsInto},
+\path{AdjoinedVariables/StableTranslationChartOfTower.lean}:54) and \lean{ShiftedDynamicsSurjects} from
+\Run{scf\_shifted\_inverse.tex, thm:scf-actual-shifted-surjectivity} (the Lean
+\lean{standingHypotheses_shiftedDynamicsSurjects}, line 60).
+\end{proof}
+
+\section{The corank induction and the assembly of the root theorem}\label{sec:assembly}
+
+\begin{definition}[Stabilizing charts]\label{def:stab}
+\leanref{\lean{ExistsStabilizingChart}, \lean{StabilizingChartTheorem}, \path{StableChartRefinement/FormalFlow.lean}:91,
+107; \lean{StabilizingChartTheoremAtCorank}, \lean{StabilizingChartTheoremCorankZero},
+\lean{StabilizingChartTheoremCorankSucc}, \path{StableChartRefinement/StabilizingChartTheorem.lean}:12, 35, 37}
+For a flow configuration $\mathrm{St}$ over $(\kappa_g,K_0,T,a)$ and an induction input $(M,g,A,\Psi)$, a
+\emph{stabilizing chart} consists of $s$, $u\in\Omega^{s}$, radii $0<c_i<1$, a map
+$z:\{1..\mathrm{St}.m\}\to\{1..j+s\}$, a chart $C$ of $K_0(T)(u)$ and families $FF'$ over $K_0(T)(u)$, such that: $u$ is
+a Gauss tuple with radii $c$ over $M\sqcup K_0(T)(a)$; $C$ has monomial denominators over $A\sqcup k[u]$ and over
+$B\sqcup k[u]$ for every affine model $B$ with $\mathrm{Sg}(Ax_l)=\cl B$; every $\psi\in\Psi$ and every $u_i$ is an
+adapted monomial of $C$; each $FF'_t$ agrees with $FF_t$ on $K_0(T)$, fixes $u$ and is stable at $C$
+(\lean{IsStableAt}); every torus action on some $u_i$ is stable at $C$; and for each flow $l$, writing $\zeta_l$ for the
+$z(l)$-th entry of $(T,u)$: $\norm{\zeta_l}\le\mathrm{cap}(Ax_l)$, $\norm{\zeta_l}<\mathrm{radius}(Ax_l)\,g$, $z(l)$ is
+the variable of $l$ when $l$ is rigid, $\zeta_l$ is a variable in $\mathrm{St}.V$ or a new $u_i$, and every extension
+$A'$ of $Ax_l$ to $K_0(T)(u)$ fixing $u$ has $\zeta_l$-scaled coefficients integral on $C$ and, if
+$\norm{\zeta_l}<\mathrm{cap}$, a unit scaled coefficient. $\mathrm{SCT}_c(k,\Omega)$ says that for every
+$\kappa_g,p$, with $\Omega$ large, complete, algebraically closed and $k$ a perfect prime field, every induction level
+$(\kappa_g,K_0,T,a)$ with $\mathrm{corank}(\kappa_g,K_0(T))=c$, every flow configuration over it and every induction
+input, a stabilizing chart exists. $\mathrm{SCT}(k,\Omega)$ is the same without the condition on the corank.
+$\mathrm{SCT}^{\mathrm{succ}}(k,\Omega)$ says: for every $c$, if $\mathrm{SCT}_{c'}$ holds for all $c'\le c$, then
+$\mathrm{SCT}_{c+1}$ holds.
+\end{definition}
+
+\begin{theorem}[Strong induction on the corank]\label{thm:A1}
+\leanref{\lean{stabilizingChartTheorem_of_forall_atCorank},
+\lean{stabilizingChartTheoremAtCorank_of_corankZero_of_corankSucc},
+\lean{stabilizingChartTheoremAtCorank_realHahnSeries}, \lean{stabilizingChartTheorem_realHahnSeries},
+\path{StableChartRefinement/StabilizingChartInduction.lean}, lines 8--30}
+If $\mathrm{SCT}_0(k,\Omega)$ and $\mathrm{SCT}^{\mathrm{succ}}(k,\Omega)$ hold under the standing hypotheses, then
+$\mathrm{SCT}(k,\Omega)$ holds under the standing hypotheses.
+\end{theorem}
+
+\begin{proof}
+Fix $(k,\kappa,p)$. We show $\mathrm{SCT}_c$ for all $c$ by strong induction on $c$: for $c=0$ it is the first
+hypothesis; for $c+1$, the induction hypothesis gives $\mathrm{SCT}_{c'}$ for all $c'<c+1$, i.e.\ all $c'\le c$, and the
+second hypothesis gives $\mathrm{SCT}_{c+1}$. Then $\mathrm{SCT}$: given data of $\mathrm{SCT}$, apply
+$\mathrm{SCT}_c$ with $c=\mathrm{corank}(\kappa_g,K_0(T))$; the corank condition holds by definition.
+\end{proof}
+
+\begin{theorem}[Corank zero]\label{thm:A2}
+\leanref{\lean{stabilizingChartTheorem_corankZero_hahn}, \path{StableChartRefinement/StableTranslationChart.lean}:23}
+Under the standing hypotheses, $\mathrm{SCT}_0(k,\Omega)$ holds.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:ambient}. The Lean applies \lean{stabilizingChartTheoremCorankZero_of_torusInvariant}
+(\path{StableChartRefinement/StabilizingChartCorankZero.lean}:7) to: \lean{FormalFlowRadiusProperties} (from
+\lean{formalFlowRadiusProperties_of_existsChartExpNegEpsEqOne} and \lean{existsChartExpNegEpsEqOne}),
+\lean{scaledCoeffsIntegralOfStable}, \lean{existsScaledCoeffUnitOfMonomialWitness},
+\lean{HahnFieldRefinements.existsStableRefinementOfCorankZero_of_isLargeHahnField}, \lean{stabilityProperties} and
+\lean{torusInvariant_isGaussExtension}. These are not drafted here.
+\end{proof}
+
+\begin{definition}[Invariant points and the corank-successor output]\label{def:inv}
+\leanref{\lean{ExistsInvariantPointOfCorankPos}, \lean{OutputOfInvariantPointOfCorankSucc},
+\lean{PushedPropertyOfUncountable},
+\path{FFiniteResolution/HenselFunctions/GaussTuples/LocalUniformizationInduction.lean}:34, 19, 51;
+\lean{CorankInduction.OutputAtCorankSuccOfLowerCorank}, \path{AdjoinedVariables/CorankSuccessorOutput.lean}:18}
+\lean{ExistsInvariantPointOfCorankPos} says: given \lean{ExistsGaussStartVariable}, \lean{FamiliesExtend},
+\lean{FlowExtendsToGaussExtension}, \lean{FormalFlowRadiusProperties}, \lean{TorusInvariantIsGaussExtension},
+\lean{TorusStability} and $\aleph_0<|\kappa|$, for every flow configuration $\mathrm{St}$ over an induction level of
+positive corank and every induction input $(M,g,A,\Psi)$, there are a new tuple $T'$, a flow configuration
+$\mathrm{St}'$ over $(\kappa_g,K_0,T',a)$ with an entire additive family datum at some $(t_0,j_0)$ and a generic
+invariant point $\omega\in K_0(T')$, which is an induction level of the same corank, and an induction input
+$(M',g,A',\Psi')$ such that a stabilizing chart for $(\mathrm{St}',M',g,A',\Psi')$ gives one for
+$(\mathrm{St},M,g,A,\Psi)$. \lean{OutputOfInvariantPointOfCorankSucc} (equivalently
+\lean{OutputAtCorankSuccOfLowerCorank}, whose body is the same proposition) says: given
+\lean{ExistsLettersChartAndPushedTower}, \lean{ExistsLevelAtPushedValuation}, \lean{ExistsRefinementDataAfterPush},
+\lean{ChartConditionsFromPushedChart}, \lean{RingConditionsOfTightTranslation},
+\lean{BallConditionsOfLooseTranslation}, \lean{ExistsToricRefinementRingConditions},
+\lean{ToricRefinementPreservesChart}, \lean{LiftsCloseMovesOfFull}, \lean{HasChartDescent},
+\lean{FlowExtendsToGaussExtension}, \lean{FormalFlowRadiusProperties}, \lean{TorusInvariantIsGaussExtension},
+$\aleph_0<|\kappa|$ and $\mathrm{SCT}_{c'}$ for all $c'\le c$: for every flow configuration with an entire additive
+family datum at $(t_0,j_0)$ and a generic invariant point, over an induction level of corank $c+1$, and every
+induction input, a stabilizing chart exists. \lean{PushedPropertyOfUncountable} says: if $\aleph_0<|\kappa|$, then
+\lean{ExistsTowerWithRadiusBound}, \lean{ExistsPushedValuationWithFamilies}, \lean{FlowFamilyIsEntireLetter},
+\lean{FormalFlowRadiusProperties} and \lean{TorusInvariantIsGaussExtension} imply
+\lean{ExistsLettersChartAndPushedTower}.
+\end{definition}
+
+\begin{theorem}[The successor step]\label{thm:A3}
+\leanref{\lean{localUniformizationInduction_of_uncountable} and \lean{localUniformizationInduction_of_standingHypotheses},
+\path{FFiniteResolution/HenselFunctions/GaussTuples/LocalUniformizationInduction.lean}:58, 75}
+Assume \lean{ExistsInvariantPointOfCorankPos}, \lean{ExistsGaussStartVariable},
+\lean{OutputOfInvariantPointOfCorankSucc}, \lean{PushedPropertyOfUncountable}, \lean{ExistsTowerWithRadiusBound},
+\lean{ExistsPushedValuationWithFamilies}, \lean{LiftsCloseMovesOfFull}, \lean{HasChartDescent}, and, under the
+standing hypotheses, the thirteen properties \lean{FlowFamilyIsEntireLetter}, \lean{ExistsLevelAtPushedValuation},
+\lean{ExistsRefinementDataAfterPush}, \lean{ChartConditionsFromPushedChart}, \lean{RingConditionsOfTightTranslation},
+\lean{BallConditionsOfLooseTranslation}, \lean{ExistsToricRefinementRingConditions},
+\lean{ToricRefinementPreservesChart}, \lean{FamiliesExtend}, \lean{FormalFlowRadiusProperties},
+\lean{FlowExtendsToGaussExtension}, \lean{TorusStability}, \lean{TorusInvariantIsGaussExtension}. Then
+$\mathrm{SCT}^{\mathrm{succ}}(k,\Omega)$ holds under the standing hypotheses.
+\end{theorem}
+
+\begin{proof}
+Fix $(k,\kappa,p)$ under the standing hypotheses; the second declaration specializes every assumed property to
+$(k,\kappa,p)$ and obtains \lean{ExistsLettersChartAndPushedTower} $k\,\kappa$ from \lean{PushedPropertyOfUncountable}
+applied to $\aleph_0<|\kappa|$, \lean{ExistsTowerWithRadiusBound}, \lean{ExistsPushedValuationWithFamilies} and the
+specialized \lean{FlowFamilyIsEntireLetter}, \lean{FormalFlowRadiusProperties}, \lean{TorusInvariantIsGaussExtension}.
+It then applies the first declaration, whose proof is as follows. Let $c$ with $\mathrm{SCT}_{c'}$ for all $c'\le c$,
+and let $\kappa_g,p$, the large Hahn field, an induction level $(\kappa_g,K_0,T,a)$ with
+$\mathrm{corank}(\kappa_g,K_0(T))=c+1$, a flow configuration $\mathrm{St}$ and an induction input $(M,g,A,\Psi)$ be
+given. Since $c+1>0$, \lean{ExistsInvariantPointOfCorankPos} gives $T',\mathrm{St}',t_0,j_0$, an entire additive
+family datum, a generic invariant point $\omega$, the induction level $(\kappa_g,K_0,T',a)$ with
+$\mathrm{corank}(\kappa_g,K_0(T'))=\mathrm{corank}(\kappa_g,K_0(T))=c+1$, an induction input $(M',g,A',\Psi')$ and
+the transfer of stabilizing charts. \lean{OutputOfInvariantPointOfCorankSucc}, applied with all the listed properties,
+the induction hypothesis, $\mathrm{St}'$, $t_0$, $j_0$, the datum, $\omega$, the level, the corank $c+1$ and the input,
+gives a stabilizing chart for $(\mathrm{St}',M',g,A',\Psi')$; the transfer gives one for $(\mathrm{St},M,g,A,\Psi)$.
+\end{proof}
+
+\begin{theorem}[The successor step from the tower]\label{thm:A4}
+\leanref{\lean{StabilizingChart.stabilizingChartTheoremCorankSuccHahn_of_existsTower},
+\path{AdjoinedVariables/StabilizingChartHahnSeries.lean}:45}
+Assume \lean{OutputAtCorankSuccOfLowerCorank}, \lean{ExistsLevelAtPushedValuation} and
+\lean{ExistsRefinementDataAfterPush} under the standing hypotheses, \lean{HasChartDescent} and
+\lean{ExistsTowerWithRadiusBound}. Then $\mathrm{SCT}^{\mathrm{succ}}(k,\Omega)$ holds under the standing hypotheses
+(\lean{StabilizingChartTheoremCorankSuccHahn}).
+\end{theorem}
+
+\begin{proof}
+\lean{GaussTupleMonomialization.standingHypotheses_formalFlowConditions}
+(\path{FFiniteResolution/HenselFunctions/GaussTuples/FormalFlowConditions.lean}:31) gives, under the standing
+hypotheses, \lean{FlowFamilyIsEntireLetter}, \lean{ChartConditionsFromPushedChart},
+\lean{RingConditionsOfTightTranslation}, \lean{BallConditionsOfLooseTranslation},
+\lean{ExistsToricRefinementRingConditions}, \lean{ToricRefinementPreservesChart}, \lean{FamiliesExtend},
+\lean{FormalFlowRadiusProperties}, \lean{FlowExtendsToGaussExtension}, \lean{TorusStability} and
+\lean{TorusInvariantIsGaussExtension} (its proof composes \lean{flowFamilyIsEntireLetter},
+\lean{chartConditionsFromPushedChart_of_familiesExtend}, \lean{ringConditionsOfTightTranslation_of_flowExtends},
+\lean{ballConditions_of_flowTranslateTransfer}, \lean{existsToricRefinementRingConditions_of_ringFormIffBallForm},
+\lean{toricRefinementPreservesChart_of_stabilityProperties}, \lean{familiesExtend},
+\lean{formalFlowRadiusProperties_of_existsChartExpNegEpsEqOne}, \lean{flowExtendsToGaussExtension},
+\lean{torusStability} and \lean{torusInvariant_isGaussExtension}; lines 44--60). Now apply Theorem~\ref{thm:A3} with:
+\lean{ExistsInvariantPointOfCorankPos} given by \lean{exists_flowConfiguration_with_norm_aeval_eq_one}
+(\path{AdjoinedVariables/FlowConfigurationAppend.lean}:63); \lean{ExistsGaussStartVariable} by
+\lean{AdditiveWords.existsGaussStartVariable} (\path{HahnFieldEmbeddings/GaussStartVariable.lean}:8);
+\lean{OutputOfInvariantPointOfCorankSucc} by the assumed \lean{OutputAtCorankSuccOfLowerCorank};
+\lean{PushedPropertyOfUncountable} by Theorem~\ref{thm:P3}; \lean{ExistsTowerWithRadiusBound} and
+\lean{HasChartDescent} assumed; \lean{ExistsPushedValuationWithFamilies} by Theorem~\ref{thm:P2};
+\lean{LiftsCloseMovesOfFull} by Theorem~\ref{thm:P5}; and the eleven properties just listed together with the two
+assumed properties \lean{ExistsLevelAtPushedValuation} and \lean{ExistsRefinementDataAfterPush}.
+\end{proof}
+
+\begin{definition}[Inputs of the final cast]\label{def:cast}
+\leanref{\lean{StableTranslationChartOfInduction}, \path{StableChartRefinement/StableTranslationChart.lean}:33}
+$\mathrm{STCI}$ says: under the standing hypotheses, if $\Omega$ is a large Hahn field, then $\mathrm{SCT}(k,\Omega)$,
+\lean{FormalFlowRadiusProperties}, \lean{FamiliesExtend}, \lean{FlowExtendsToGaussExtension} and
+\lean{ExistsTranslationOfCoordinateTranslation} (\path{StableChartRefinement/TranslationFromCoordinates.lean}:11)
+imply $\mathrm{STC}(k,\Omega)$.
+\end{definition}
+
+\begin{theorem}[The final cast]\label{thm:A5}
+\leanref{\lean{stableTranslationChart_of_induction}, \path{StableChartRefinement/StableTranslationChartInduction.lean}:7}
+$\mathrm{STCI}$ holds.
+\end{theorem}
+
+\begin{proof}
+After Lemma~\ref{lem:ambient}, this is \lean{ChartCast.existsStableTranslationChart_of_stabilizingChartTheorem}
+(\path{StableChartRefinement/StableTranslationChartOfStabilization.lean}:14). Its proof (not drafted here) replaces each
+coordinate translation $Ax_l$ by a formal flow (\lean{ExistsTranslationOfCoordinateTranslation}), applies
+\lean{exists_gaussTuple_valuationChart_isStableAt} (which uses $\mathrm{SCT}$) to the resulting flows with the given
+$g$, $A$, $\Psi$, and casts the resulting chart, families, tori and flow extensions back along the field identities
+$K_0(T)(b)(u')=K_0(T)(b,u')$ (\lean{castChart}, \lean{castExpansion}); the clause on $t>0$ uses
+\lean{radius_le_of_not_coeffBoundedAtRadius}.
+\end{proof}
+
+\begin{theorem}[SCF from the successor step]\label{thm:A6}
+\leanref{\lean{existsStableTranslationChart_of_corankSucc_of_induction},
+\path{StableChartRefinement/StableTranslationChart.lean}:37, and \lean{existsStableTranslationChart_of_corankSucc},
+\path{StableChartRefinement/StableTranslationChartOfCorankSucc.lean}:7}
+If $\mathrm{SCT}^{\mathrm{succ}}(k,\Omega)$ holds under the standing hypotheses, then SCF
+(Theorem~\ref{thm:SCF}) holds.
+\end{theorem}
+
+\begin{proof}
+The second declaration is the first applied to Theorem~\ref{thm:A5}. For the first: fix $(k,\kappa,p)$; by
+Lemma~\ref{lem:ambient} $\Omega$ is large, complete and algebraically closed. Theorem~\ref{thm:A1}, with
+Theorem~\ref{thm:A2} and the hypothesis, gives $\mathrm{SCT}(k,\Omega)$. \lean{FormalFlowRadiusProperties} holds by
+\lean{formalFlowRadiusProperties_of_existsChartExpNegEpsEqOne} and \lean{existsChartExpNegEpsEqOne};
+\lean{FamiliesExtend} by \lean{AdditiveWords.familiesExtend}; \lean{FlowExtendsToGaussExtension} by
+\lean{flowExtendsToGaussExtension}; \lean{ExistsTranslationOfCoordinateTranslation} by
+\lean{existsTranslationOfCoordinateTranslation} (these four not drafted here). $\mathrm{STCI}$ then gives
+$\mathrm{STC}(k,\Omega)$.
+\end{proof}
+
+\begin{theorem}[SCF from the towers]\label{thm:A7}
+\leanref{\lean{StabilizingChart.existsStableTranslationChart_of_outputAtCorankSucc} and
+\lean{StabilizingChart.existsStableTranslationChart_of_existsTowerWithRadiusBound},
+\path{AdjoinedVariables/StableTranslationChartOfTower.lean}:34, 66}
+If \lean{OutputAtCorankSuccOfLowerCorank}, \lean{ExistsLevelAtPushedValuation} and
+\lean{ExistsRefinementDataAfterPush} (under the standing hypotheses), \lean{ShiftedDynamicsMapsInto} and
+\lean{ShiftedDynamicsSurjects} (under the standing hypotheses, for all towers and pushed data) and
+\lean{ExistsTowerWithRadiusBound} hold, then SCF holds. In particular \lean{ExistsTowerWithRadiusBound} implies SCF.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:D6}, the two shifted-dynamics properties give \lean{HasChartDescent}. Theorem~\ref{thm:A4} with
+the remaining hypotheses gives $\mathrm{SCT}^{\mathrm{succ}}$, and Theorem~\ref{thm:A6} gives SCF. For the second
+statement, the hypotheses other than the tower are supplied by: \lean{outputAtCorankSuccOfLowerCorank}
+(\path{AdjoinedVariables/CorankSuccessorOutput.lean}:346, the term \lean{fun _ =>
+existsStabilizingChart_of_isSemiInvariant_norm_aeval}); Theorem~\ref{thm:P4}; and the run's Theorems 13.5 and 14.7
+(Corollary~\ref{cor:D7}).
+\end{proof}
+
+\begin{theorem}[SCF]\label{thm:root}
+\leanref{\lean{PushedBall.existsStableTranslationChartOverAllGrounds},
+\path{AdjoinedVariables/StableTranslationChartAllGrounds.lean}:6}
+Theorem~\ref{thm:SCF} holds.
+\end{theorem}
+
+\begin{proof}
+The Lean term is \lean{existsStableTranslationChart_of_existsTowerWithRadiusBound existsTowerWithRadiusBound}: apply
+Theorem~\ref{thm:A7} to Theorem~\ref{thm:T6}.
+\end{proof}
+
+\begin{remark}[The dependency picture of the assembly]
+Theorem~\ref{thm:root} rests on: the towers (Theorem~\ref{thm:T6}, through Lemma~\ref{lem:T3} and Theorem~\ref{thm:T5});
+the pushed data (Theorems~\ref{thm:P2}, \ref{thm:P3}, \ref{thm:P4}, \ref{thm:P5}); the chart descent
+(Corollary~\ref{cor:D7}), which uses the good specialization (Corollary~\ref{cor:G15}) and the run's local descent
+(Theorems 11.4, 13.5, 14.7, 15.4, Proposition 15.3, and the components in progress \lean{thetaInverseExtensionComp},
+\lean{ThetaBallPointsExtend}); the corank induction (Theorems~\ref{thm:A1}--\ref{thm:A4}); the corank-successor output
+\lean{outputAtCorankSuccOfLowerCorank}; and the final cast (Theorem~\ref{thm:A5}). Each Lean declaration used without a
+drafted proof is listed in Section~\ref{sec:remaining}.
+\end{remark}
+
+\section{The corank-successor output}\label{sec:output}
+
+This section drafts the remaining input of Theorem~\ref{thm:A7}, the construction which the run's target audit calls
+``the corank-successor package'' (the run's \path{scf_proof_cp32/target_audit/EXACT_SCF_TARGET_AND_REMAINING_GATES.md},
+section 4). It uses the towers and pushed data of Sections~\ref{sec:towers}--\ref{sec:pushed}, the chart descent of
+Section~\ref{sec:descent} and the induction hypothesis on the corank.
+
+\begin{theorem}[The corank-successor output]\label{thm:O}
+\leanref{\lean{PushedRefinement.existsStabilizingChart_of_isSemiInvariant_norm_aeval},
+\path{AdjoinedVariables/CorankSuccessorOutput.lean}:41--345, and \lean{outputAtCorankSuccOfLowerCorank}, line 346}
+\lean{OutputAtCorankSuccOfLowerCorank} holds (Definition~\ref{def:inv}): under its thirteen hypotheses, the induction
+hypothesis $\mathrm{SCT}_{c'}$ for all $c'\le c$, a flow configuration $\mathrm{St}$ over an induction level
+$(\kappa_g,K_0,T,a)$ of corank $c+1$ with an entire additive family datum at $(t_0,j_0)$ and a generic invariant point
+$\omega$, and an induction input $(M,g,A,\Psi)$, a stabilizing chart for $(\mathrm{St},M,g,A,\Psi)$ exists.
+\end{theorem}
+
+\begin{proof}
+Write $K=K_0(T)$ and $Ax_l$ ($l\le m$) for the flows of $\mathrm{St}$, with variables $T_{\mathrm{var}(l)}$. We follow
+the Lean proof; line numbers refer to \path{AdjoinedVariables/CorankSuccessorOutput.lean}.
+
+\emph{Step 1 (lines 56--60).} Unpack the level and the input. By Lemma~\ref{lem:P1}, $K$ has local monomialization over
+$\kappa_g$. By \lean{FormalFlowRadiusProperties}(2), every flow has $\mathrm{radius}(Ax_l)>0$.
+
+\emph{Step 2 (lines 61--62).} \lean{ExistsLettersChartAndPushedTower} (Definition~\ref{def:pushedprops}(4)), applied to
+$\mathrm{St}$, $t_0,j_0$, the datum, $\omega$, the level, $c+1>0$ and the input, gives $n_A$, the injection $l_A$ onto
+the non-tight flows, letters $\ell_A$, a chart $C_1$ and $\rho_A>1$ with $\mathrm{radius}(Ax_l)\rho_A<1$, $C_1$ with
+monomial denominators over $A$ and over every $B$ with $\mathrm{Sg}(Ax_l)=\cl B$, and for every finite $E$ a pushed tower.
+
+\emph{Step 3 (lines 63--67).} Put $g_1=\min(g,\rho_A)>1$ and $\gamma=\sqrt{g_1}$; then $\gamma>1$ and $\gamma^2=g_1$.
+
+\emph{Step 4 (line 68).} For each $l$, \lean{exists_finset_containing_radius_witnesses}
+(\path{StableChartRefinement/RadiusWitnesses.lean}:13), applied to $Ax_l$ (radius $>0$) and $\gamma$, gives a finite
+$W_l\subseteq K$ such that: if $Ax_l$ is tight at its radius, there are $e>0$ and $f\ne0$ with
+$\norm{[T^e]\tau_l(f)}\,\mathrm{radius}(Ax_l)^{e}=\norm f$ and $f,[T^e]\tau_l(f)\in W_l$; and if
+$\mathrm{radius}(Ax_l)<\mathrm{cap}(Ax_l)$, there are $f,e$ and $t<\mathrm{radius}(Ax_l)\gamma$ with
+$\norm f<\norm{[T^e]\tau_l(f)}t^{e}$ and $f,[T^e]\tau_l(f)\in W_l$.
+
+\emph{Step 5 (lines 69--94).} Let $E$ be the set of nonzero elements of
+$\Psi\cup\{T_{\mathrm{var}(l)}\}_l\cup\{\mathrm{lawc}(Ax_l)\}_l\cup\bigcup_lW_l$. Then $E\subseteq K\smallsetminus\{0\}$
+(the elements of $\Psi$ lie in $K$; the $T_i$ lie in $K$; the group-law constants $\mathrm{lawc}(Ax_l)$ lie in $K$; and
+$W_l\subseteq K$).
+
+\emph{Step 6 (line 95).} The pushed tower of Step~2 for this $E$ gives a chart tower $X$ and a pushed datum $Y$ with
+$X.C_1=C_1$, $X.\rho_A=\rho_A$, $\rho_A\norm{\nu_A}=1$, every element of $E$ and every $T_{\mathrm{var}(l_A(i))}/\nu_A$
+an adapted monomial of $X.C_2$, and $(u,s',c)$ Gauss with radii $(r_u,1)$ over $M\sqcup K(a)$.
+
+\emph{Step 7 (lines 96--104).} $\mathrm{Sg}(Ax_l)\subseteq X.C_1.R$: with $\mathrm{Sg}(Ax_l)=\cl{B_l}$, $C_1$ has
+monomial denominators over $B_l$, so $B_l\subseteq C_1.R$, and then $\cl{B_l}\subseteq C_1.R$
+(\lean{centerLocalization_subset_centerRing}). $\mathrm{lawc}(Ax_l)\in X.C_2.R$: it is $0$, or it lies in $E$, hence is
+an adapted monomial of $X.C_2$, and has norm $\le1$ (field \lean{law_le}), so lies in $X.C_2.R$.
+
+\emph{Step 8 (lines 105--117).} For each $i\le n_A$ with $\mathrm{radius}(Ax_{l_A(i)})<\mathrm{cap}(Ax_{l_A(i)})$, the
+witness $(f,e,t)$ of Step~4 has $[T^e]\tau(f)\ne0$ (else $\norm f<0$) and $f\ne0$ (the coefficients of $0$ vanish); both
+lie in $E$, so both are monomials of $X.C_2$.
+
+\emph{Step 9 (lines 118--120).} \lean{ExistsLevelAtPushedValuation} (Definition~\ref{def:pushedprops}(5)), applied to
+$\mathrm{St}$, the level, $X$, $Y$, $l_A$, Step~7, $\gamma$, Step~8 and $M$, gives the pushed level: a Gauss tuple
+$b=(b_1,\dots,b_{n_A})$ with radii $0<r_b<1$, $K_0'=Q(K_0)$, $T_1=(Q(T),u,b)$ with $K_0'(T_1)=Q(K(u))(b)$, a flow
+configuration $\mathrm{St}_1$ over the pushed ground which is an induction level of corank
+$<\mathrm{corank}(\kappa_g,K)=c+1$, a bijection $\mathrm{em}$ from the flows of $\mathrm{St}_1$ to $\{1..n_A\}$, the
+family, $\Theta_p$- and torus-extensions, and for each flow $i'$ of $\mathrm{St}_1$: the same cap as
+$Ax_{l_A(\mathrm{em}(i'))}$, radius $r_b(\mathrm{em}(i'))<\mathrm{radius}(Ax_{l_A(\mathrm{em}(i'))})\gamma$, pushed
+coefficients, pushed ring $\mathrm{Sg}$, and $u$, $b$ fixed; no flow of $\mathrm{St}_1$ is rigid, and its distinguished
+variables are the $b$'s.
+
+\emph{Step 10 (lines 121--122).} \lean{ExistsRefinementDataAfterPush} gives an induction input $(M_1,A_1,\Psi_1)$ at the
+pushed level and the transfer $\mathrm{Out}$: from a chart with adjoined variables for $\mathrm{St}_1$ to a Gauss
+extension of $Y$ with the properties listed in Step~15.
+
+\emph{Step 11 (lines 123--127).} Since $\Omega$ is a large Hahn field, there is $b_s$ with $(b_s)$ a Gauss tuple of
+radius $r_u$ over $M_1$ (\lean{IsLargeHahnField.gauss}).
+
+\emph{Step 12 (lines 128--131).} \lean{StabilizingChart.chartAndFamilyWithAdjoinedVariables_of_adjoin_gauss}
+(\path{AdjoinedVariables/ChartAndFamilyOfAdjoinGauss.lean}:15), with $0<r_u<1$ and the Gauss element $b_s$, gives a flow
+configuration $\mathrm{St}_1'$ over $(K_0',(T_1,b_s))$, an induction level with the same corank as
+$(K_0',T_1)$, an induction input $(M_1\sqcup k(b_s),g,A_1\sqcup k[b_s],\Psi_1\cup\{b_s\})$, and the statement that a
+stabilizing chart for $\mathrm{St}_1'$ yields a chart with adjoined variables (\lean{ChartAndFamilyWithAdjoinedVariables})
+for $\mathrm{St}_1$ with variables $(b_s,u'_0)$ and radii $(r_u,c_0)$. The corank of the new level equals that of the
+pushed level, which is $<c+1$; so it is $\le c$, and the induction hypothesis $\mathrm{SCT}_{c'}$ at this $c'$
+(\lean{existsStabilizingChart_of_stabilizingChartTheoremAtCorank}) gives the stabilizing chart, hence $s_0$, $u'_0$,
+$c_0$.
+
+\emph{Step 13 (lines 132--135).} Put $s''=1+s_0$, $u''=(b_s,u'_0)$, $c''=(r_u,c_0)$, and unpack the chart with adjoined
+variables: a map $z_1$, a chart $C''$, families $FF''$, radii in $(0,1)$, the Gauss property of $u''$, denominators,
+$\Psi_1$ and $u''$ adapted, stability of families and tori, the per-flow clauses $(\ast)$; and the index $i_0$ with
+$u''_{i_0}=b_s$.
+
+\emph{Step 14 (lines 136--137).} $\mathrm{Out}$ gives a Gauss extension $Z$ of $Y$ with $m=n_A+s''$ and $Z.b=(b,u'')$
+(up to the index cast), $Z.R_1$ the cast of $C''$, $u$ and the $Z.b_i$ monomials of $Z.R_1$, $(u,Z.b)$ Gauss with
+radii $(r_u,r)$ over $M\sqcup K(a)(u,s',c)\sqcup Q(K(u))$ (property $G_{\mathrm{fin}}$), and the compatible automorphisms
+for every pushed family, for $\Theta_p$, and for every torus action.
+
+\emph{Step 15 (line 138).} $Z$ lifts close moves, by the hypothesis \lean{LiftsCloseMovesOfFull} (Theorem~\ref{thm:P5}).
+
+\emph{Step 16 (lines 139--146).} Some radius of $Z$ equals $r_u$: at the index of $b_s$ in $Z.b$, the Gauss radius is
+$\norm{b_s}=r_u$ (Gauss property of $b_s$).
+
+\emph{Step 17 (lines 147--153).} Let $A_2$ be an affine model with $X.C_2.R=\cl{A_2}$
+(\lean{ChartTower.secondChart_isCenterOfFiniteType}). Every $\psi\in E$ is $\psi\cdot u^{0}\cdot b^{0}$ with $\psi$ a
+monomial of $X.C_2$. The hypothesis \lean{HasChartDescent} (Corollary~\ref{cor:D7}), applied with $J$ the set of all families, $A_2$, the
+compatible automorphisms of Step~14 and $E$, gives a descended chart $R_0$ of $K(u)(Z.b)$: monomial denominators over
+$A_2\sqcup k[u,Z.b]$, the $X.C_2.x_i$ monomials of $R_0$, $u$, the $Z.b_i$ and all of $E$ adapted monomials, stability
+under all families and torus actions, and the ball correspondence with $Z.R_1$.
+
+\emph{Step 18 (lines 154--207; bookkeeping).} $K(u)(Z.b)=K(u,Z.b)$ (\lean{ChartCast.adjoinTuple_adjoinTuple}); write
+$\mathrm{ch}(R)$ for a chart of the former viewed as a chart of the latter (\lean{chartOfEq}). $X.C_1$ has monomial
+denominators over $A$ and over each $B$ (Step~2, $X.C_1=C_1$). Put $r_f=(r_u,r)$; then $0<r_{f,i}<1$, and $(u,Z.b)$ is
+Gauss with radii $r_f$ over $K$ (from $G_{\mathrm{fin}}$, \lean{isGaussTuple_of_le}). $X.C_2.R\subseteq R_0.R$ (as
+$A_2\subseteq R_0.R$), so monomials of $X.C_2$ are monomials of $R_0$. For each flow $i'$ of $\mathrm{St}_1$ the variable
+$z_1(i')$ is one of the $Z.b$: by $(\ast)$ it is a distinguished variable of $\mathrm{St}_1$ (a $b$) or a new variable
+(a $u''$). $Z.R_1.R=C''.R$. $\norm u<1$, $\norm{Z.b_i}<1$. $\gamma^2\le\rho_A$ and $\gamma^2\le g$.
+
+\emph{Step 19 (lines 208--250; the non-tight flows).} Fix $i\le n_A$, $l=l_A(i)$, $i'=\mathrm{em}^{-1}(i)$, and $iz$ with
+$Z.b_{iz}=z_1(i')$-th variable. From Step~9: $\mathrm{cap}(\mathrm{St}_1.Ax_{i'})=\mathrm{cap}(Ax_l)$,
+$\mathrm{radius}(\mathrm{St}_1.Ax_{i'})<\mathrm{radius}(Ax_l)\gamma$, and the coefficient, ring and fixing clauses. From
+$(\ast)$: $\norm{Z.b_{iz}}\le\mathrm{cap}(\mathrm{St}_1.Ax_{i'})$, $\norm{Z.b_{iz}}<\mathrm{radius}(\mathrm{St}_1.Ax_{i'})\gamma$,
+and the ring and ball conditions for $C''$. Hence
+\[
+\norm{Z.b_{iz}}<\mathrm{radius}(\mathrm{St}_1.Ax_{i'})\gamma\le\mathrm{radius}(Ax_l)\gamma^{2}=\mathrm{radius}(Ax_l)g_1,
+\qquad \norm{Z.b_{iz}}\le\norm{T_{\mathrm{var}(l)}}\rho_A,
+\]
+the second because $\mathrm{radius}(Ax_l)=\norm{T_{\mathrm{var}(l)}}$ and $g_1\le\rho_A$. Also $T_{\mathrm{var}(l)}\ne0$
+(its norm is the positive radius), it is a monomial of $X.C_2$ (it lies in $E$), and $\norm{T_{\mathrm{var}(l)}}\rho_A<1$.
+\lean{GaussTupleMonomialization.exists_formalFlow_extension_liftsMoves}, applied with \lean{BallConditionsOfLooseTranslation}
+and \lean{FlowExtendsToGaussExtension}, $X,Y,Z,i$, $Ax_l$, the variable, the letter sums of Step~2, the denominators,
+the $\nu_A$ data of Step~6, the pushed level, the flow $\mathrm{St}_1.Ax_{i'}$ and its clauses, $u''$, $C''$ and $(\ast)$,
+$R_0$ and its ball correspondence, and $(u,Z.b)$ Gauss with radii $r_f$, gives an extension $A'_i$ of $Ax_l$ to $K(u)(Z.b)$
+fixing $u$ and $Z.b$, affine over $\kappa_g$, with $\mathrm{Sg}(A'_i)\subseteq R_0.R$, an affine model $A_0\subseteq
+\mathrm{Sg}(A'_i)$ over which $R_0$ has monomial denominators, and the flow-translate conditions at $z=Z.b_{iz}$: every
+unit-ball point $\pi$ of $R_0$ has, for every $\norm{c}<1$, a flow translate (\lean{IsFlowTranslate}); and if
+$\norm{Z.b_{iz}}<\mathrm{cap}(Ax_l)$, there is a finite $S$ of elements of norm $\le1$ such that no unit-ball point has
+a flow translate by a $c$ with $\norm c=1$ and $\norm{c-s}=1$ for all $s\in S$. Moreover
+$\norm{Z.b_{iz}}\le\mathrm{cap}(Ax_l)$ and $\norm{Z.b_{iz}}<\mathrm{radius}(Ax_l)\,g$ (as $g_1\le g$). Choose these for
+all $i$.
+
+\emph{Step 20 (lines 251--276).} The $Z.b_i$ are nonzero (positive Gauss radii); $u$ and the $Z.b_i$ lie in $K(u)(Z.b)$
+and in $R_0.R$ (adapted of norm $\le1$). \lean{ExistsToricRefinementRingConditions}, through
+\lean{ScaledCoefficients.exists_reflTransGen_isToricRefinement_scaledCoeffsIntegral}, applied to $R_0$, the flows
+$A'_i$ with variables $Z.b_{iz(i)}$, the set $\{u\}\cup Z.b$ fixed by them, and the flow-translate conditions of
+Step~19, gives a finite chain of toric refinements $R_0\rightsquigarrow C'$ such that for each $i$ the scaled coefficients
+of $A'_i$ at $Z.b_{iz(i)}$ are integral on $C'$, with a unit scaled coefficient when
+$\norm{Z.b_{iz(i)}}<\mathrm{cap}(Ax_{l_A(i)})$.
+
+\emph{Step 21 (lines 277--286).} Every $\psi\in\Psi$ is an adapted monomial of $R_0$ (as $\Psi\setminus\{0\}\subseteq E$).
+\lean{ChartConditionsFromPushedChart}, applied to $R_0$ along $K(u)(Z.b)=K(u,Z.b)$, gives for $\mathrm{ch}(R_0)$:
+monomial denominators over $A\sqcup k[u,Z.b]$ and over each $B\sqcup k[u,Z.b]$, $\Psi$ and $(u,Z.b)$ adapted, families
+$FF^{f}_t$ over $K(u,Z.b)$ agreeing with $FF_t$ on $K$, fixing $(u,Z.b)$ and stable at $\mathrm{ch}(R_0)$, and torus
+actions stable at $\mathrm{ch}(R_0)$. (The Lean also applies it once in the other orientation, line 160; that result is
+not used later.) The chain of Step~20 transports to a chain $\mathrm{ch}(R_0)\rightsquigarrow\mathrm{ch}(C')$
+(\lean{reflTransGen_isToricRefinement_chartOfEq}). \lean{ToricRefinementPreservesChart} along this chain (using
+$\norm c=1$ on $k^{\times}$) transports monomial denominators, adapted monomials and stability from $\mathrm{ch}(R_0)$ to
+$\mathrm{ch}(C')$.
+
+\emph{Step 22 (lines 287--299).} $a$ is a unit Gauss tuple over $K(u,Z.b)$ (\lean{isGaussTuple_adjoinTuple_swap});
+every element of $E$ is adapted in $\mathrm{ch}(R_0)$ (\lean{isAdaptedMonomial_chartOfEq_iff}); and $\mathrm{ch}(R_0)$ is
+of finite type over $\kappa_g$, because $A\sqcup k[u,Z.b]$ is an affine model of $K(u,Z.b)$ (the new variables have norm
+$\le1$; \lean{ChartCast.adjoinTuple_sup_adjoin_of_nnnorm_le_one}) and \Run{Lemma 7.1}
+(\lean{isCenterOfFiniteType_of_hasMonomialDenominators}).
+
+\emph{Step 23 (lines 300--307; the output).} Define $z_f(l)$ as the index of $Z.b_{iz(i)}$ in $(T,u,Z.b)$ if
+$l=l_A(i)$, and as the index of $T_{\mathrm{var}(l)}$ otherwise. The stabilizing chart is: $s=1+m$, the new variables
+$(u,Z.b)$, radii $r_f$, the map $z_f$, the chart $\mathrm{ch}(C')$, the families $FF^{f}$. Its general clauses: radii in
+$(0,1)$; Gauss over $M\sqcup K(a)$ (from $G_{\mathrm{fin}}$); monomial denominators over $A\sqcup k[u,Z.b]$ and over each
+$B\sqcup k[u,Z.b]$, $\Psi$ and the new variables adapted (Step~21, transported along the chain); the families agree with
+$FF_t$ on $K$, fix the new variables, and are stable at $\mathrm{ch}(C')$, and torus actions are stable at
+$\mathrm{ch}(C')$ (the stability clause of \lean{ToricRefinementPreservesChart}, using that $a$ is Gauss over
+$K(u,Z.b)$, the isometry, parameter-fixing and linkage of the family, and the finite type of $\mathrm{ch}(R_0)$).
+
+\emph{Step 24 (lines 308--321; per-flow clauses, non-tight flows).} If $l=l_A(i)$, then $\zeta_l=Z.b_{iz(i)}$;
+$\norm{\zeta_l}\le\mathrm{cap}(Ax_l)$ and $\norm{\zeta_l}<\mathrm{radius}(Ax_l)\,g$ (Step~19); $l$ is not rigid, since a
+rigid flow is tight at its radius (field \lean{isTightAt_of_rigid}) and $l$ is not; $\zeta_l$ is a new variable. For every
+extension $A''$ of $Ax_l$ to $K(u,Z.b)$ fixing the new variables, \lean{scaledCoeffs_chartOfEq_of_isExtensionTo}
+transfers integrality and the unit coefficient from $A'_i$ on $C'$ (Step~20) to $A''$ on $\mathrm{ch}(C')$.
+
+\emph{Step 25 (lines 322--345; per-flow clauses, tight flows).} If $l$ is not in the image of $l_A$, then $Ax_l$ is tight
+at its radius (Step~2), $\zeta_l=T_{\mathrm{var}(l)}$, and: $\norm{\zeta_l}=\mathrm{radius}(Ax_l)\le\mathrm{cap}(Ax_l)$
+(the radius is a minimum with the cap); $\norm{\zeta_l}<\mathrm{radius}(Ax_l)\,g$ (radius $>0$, $g>1$); if $l$ is rigid,
+$z_f(l)$ is its variable by definition; $\zeta_l$ is a distinguished variable (field \lean{var_mem}); and
+$\norm{\zeta_l}\le\mathrm{radius}(Ax_l)\rho_A<1$. The tightness witness $(f,e)$ of Step~4 has $f\ne0$ and
+$[T^e]\tau_l(f)\ne0$, both in $E$, hence monomials of $\mathrm{ch}(R_0)$.
+\lean{ScaledCoefficients.scaledCoeffsIntegral_of_reflTransGen_isToricRefinement}, applied with
+\lean{RingConditionsOfTightTranslation} and \lean{ToricRefinementPreservesChart}, the chain
+$\mathrm{ch}(R_0)\rightsquigarrow\mathrm{ch}(C')$, the family $FF^{f}_{\mathrm{fam}(l)}$, the flow-family property of
+$Ax_l$ (field \lean{isAx}), $\norm{T_{\mathrm{var}(l)}}=\mathrm{radius}(Ax_l)$, the fact that $\tau_l$ fixes
+$T_{\mathrm{var}(l)}$ (field \lean{expansion_adjoinedVar_eq_C}), the adapted monomial $T_{\mathrm{var}(l)}$, the
+witness, the stability and fixing clauses of $FF^{f}_{\mathrm{fam}(l)}$, the denominators over $B\sqcup k[u,Z.b]$,
+the adapted new variables and $\norm{\zeta_l}<1$, gives for every extension the integrality of the scaled coefficients
+and the unit coefficient. This completes the stabilizing chart.
+\end{proof}
+
+\begin{corollary}\label{cor:O}
+\lean{outputAtCorankSuccOfLowerCorank} supplies the hypothesis \lean{OutputAtCorankSuccOfLowerCorank} of
+Theorem~\ref{thm:A7}. With Theorem~\ref{thm:T6}, Theorem~\ref{thm:P4} and Corollary~\ref{cor:D7}, this completes the
+assembly of Theorem~\ref{thm:root} from the steps of this text, the run's checked components, the run's components in
+progress, and the Lean inputs listed in Section~\ref{sec:remaining}.
+\end{corollary}
+
+\begin{proof}
+The Lean term at line 346 is \lean{fun _ => existsStabilizingChart_of_isSemiInvariant_norm_aeval}, i.e.\
+Theorem~\ref{thm:O} for every $\kappa_g$.
+\end{proof}
+
+\section{What remains, and what needs a Lean build}\label{sec:remaining}
+
+\subsection{Lean declarations used here without a drafted proof}
+Each item is used with its exact statement at the place cited; its own proof is not drafted in this text. Items
+marked (run) belong to the run's local descent and are left to it.
+
+\begin{enumerate}
+\item \emph{Ambient field.} \lean{hahnFieldIsLargeComplete} (\path{HahnFieldEmbeddings/LargeHahnField.lean}:53);
+\lean{hahnSeriesIsAlgClosed}.
+\item \emph{Good specialization (Section~\ref{sec:good}).}
+\lean{GroundSubfield.exists_mvPolynomial_approx_on_fiber} (\path{StableChartRefinement/ApproximationOnFiber.lean}:79);
+the closure lemmas of Lemma~\ref{lem:G5} (\path{HahnFieldEmbeddings/GivenByPresentedFunction.lean}:25--75);
+\lean{isGround_groundIn_extensionValuation}; \lean{isGaussPoint_integerInclusion_scaledParams};
+\lean{norm_aeval_gaussVars_div_eq_one}; \lean{isGaussTuple_variables};
+\lean{henselianFunctionValuesMemHenselization};
+\lean{exists_algHom_adjoinTuple_eq_secondPointMap_and_variables}
+(\path{HahnFieldEmbeddings/SecondPointMapExtension.lean}:26); \lean{disc_eq_image_of_ball}
+(\path{Desingularization/HenselianFunctions/TranslationDisc.lean}:251); \lean{varsMoveLessOnBallPoints};
+\lean{unitMovesLessOnBalls}; \lean{StableToricRefinement.isGenericAtIdentity}; the estimates
+\lean{nnnorm_div_le_radius}, \lean{nnnorm_div_sub_div_gaussVariable_mul_lt_one}, \lean{norm_div_sub_div_lt_one},
+\lean{norm_aeval_sub_aeval_le_norm_sub}; the third-chart lemmas of Theorem~\ref{thm:G12}
+(\lean{exists_preservesNormsOn_thirdChart_mem_centerRing}, \lean{exists_preservesNormsOn_isMonomial},
+\lean{exists_preservesNormsOn_family_mem_centerRing}, \lean{secondChart_mem_localHenselization_of_isSpecializationAt},
+\lean{apply_eq_fourthPointMap_of_isSpecialisationAt}, \lean{norm_fourthPointMap_constantsAtRatio_sub_lt_one},
+\lean{norm_specialization_secondChart_monomialCoords}, \lean{exists_subalgebra_eq_localHenselization});
+\lean{HahnFieldRefinements.chartHenselizationClosed}; \lean{GenericDynamics.pushDownChartExists}
+(\path{StableChartRefinement/PushDownChart.lean}:33--39, with \lean{exists_chart_of_ratRank_eq_of_isGaussTuple},
+\lean{pushDownChart_denOver}, \lean{PushedChartHenselizationContains.of_thetaInverseExtensionComp});
+\lean{isAffineModel_adjoinVars}; \lean{mapsIntoHenselizationOfProductChart_of_henselianFunctionValues};
+\lean{ballPointsInLevel_of_thetaBallPointsExtend}.
+(run) \lean{thetaInverseExtensionComp}; \lean{thetaBallPointsExtend_of_eventuallySpecializationProperties};
+\lean{mapsBallInto_of_henselianCommutesWithPoint}; \lean{mapsBallOnto_of_henselianCommutesWithPoint}.
+\item \emph{Towers (Section~\ref{sec:towers}).} \lean{AdditiveActions.existsInverseAdditiveLetterPair} and its five
+inputs (Remark~\ref{rem:ILP}); \lean{existsChartPointTower} and its three inputs;
+\lean{exists_chartTower_extending_chartPointTower} (\path{StableChartRefinement/ChartTowerExtension.lean}:15);
+\lean{leadingTermTrivialLetterExtends}; \lean{henselizationInProductCharts}; \lean{valueGroupDense};
+\lean{nonempty_groupLawData_of_hasGroupLaw}; \lean{localMonomializationOneModelDirected_of_isTrivialOn};
+\lean{isCenterOfFiniteType_of_isDominatedBy}.
+\item \emph{Pushed data (Section~\ref{sec:pushed}).} \lean{hasLocalMonomialization_of_torusActions};
+\lean{torusInvariant_isGaussExtension}; \lean{existsPushedValuation}; \lean{existsPushedFamilies_of_thetaPushAdditiveHahn};
+\lean{thetaPush_additive_hahn}; \lean{flowFamilyIsEntireLetter}; \lean{formalFlowRadiusProperties_of_existsChartExpNegEpsEqOne}
+and \lean{existsChartExpNegEpsEqOne}; \lean{exists_isAffineModel_hasMonomialDenominators_of_monomials};
+\lean{exists_one_lt_mul_lt_one}; \lean{hasMonomialDenominators_of_centerLocalization_eq};
+\lean{existsLevelAtPushedValuation_of_existsTransportedFormalFlow} and its five inputs;
+\lean{existsRefinementDataAfterPush_of_torusStableOnRefinedChart} and its inputs; \lean{pushedJacobianBound};
+\lean{pushedBallLemmaOfMem}; \lean{MonomialElements.liftsCloseMoves_of_jacobian_det_bound}.
+\item \emph{Chart descent (Section~\ref{sec:descent}).} \lean{UnitBallMoves.of_isAffineModel_of_mapsCenterToHenselization}
+(\path{StableChartRefinement/AffineModelCenterToHenselization.lean}:17); \lean{GenericDynamics.dynamicsExists} and its
+inputs; \lean{stableToricRefinementExists_of_preservesBallNorms};
+\lean{HahnFieldRefinements.existsStableRefinementOfFull_of_isLargeHahnField};
+\lean{preservesBallNormsTori_of_isGenericAtIdentity}; \lean{pointsExtendToHenselization};
+\lean{pointsExtendToToricRefinement}; \lean{stabilityProperties}; \lean{existsProductChart};
+\lean{StableToricRefinement.preservesBallNormsFamilies} and its inputs; \lean{AdditiveWords.existsRefinedSecondChart}.
+\item \emph{Assembly (Section~\ref{sec:assembly}).} \lean{stabilizingChartTheoremCorankZero_of_torusInvariant} and its
+inputs; \lean{exists_flowConfiguration_with_norm_aeval_eq_one}; \lean{AdditiveWords.existsGaussStartVariable}; the
+eleven proofs composed in \lean{standingHypotheses_formalFlowConditions};
+\lean{ChartCast.existsStableTranslationChart_of_stabilizingChartTheorem} with
+\lean{exists_gaussTuple_valuationChart_isStableAt}; \lean{AdditiveWords.familiesExtend};
+\lean{flowExtendsToGaussExtension}; \lean{existsTranslationOfCoordinateTranslation}.
+\item \emph{Corank-successor output (Section~\ref{sec:output}).} \lean{exists_finset_containing_radius_witnesses}
+(\path{StableChartRefinement/RadiusWitnesses.lean}:13); \lean{centerLocalization_subset_centerRing};
+\lean{IsLargeHahnField.gauss}; \lean{StabilizingChart.chartAndFamilyWithAdjoinedVariables_of_adjoin_gauss}
+(\path{AdjoinedVariables/ChartAndFamilyOfAdjoinGauss.lean}:15);
+\lean{existsStabilizingChart_of_stabilizingChartTheoremAtCorank};
+\lean{ChartTower.secondChart_isCenterOfFiniteType}; \lean{ChartCast.adjoinTuple_adjoinTuple};
+\lean{ChartCast.castChart_centerRing}; \lean{range_eq_union_of_eq_append_cast}; \lean{isGaussTuple_of_le};
+\lean{GaussTupleMonomialization.exists_formalFlow_extension_liftsMoves};
+\lean{ScaledCoefficients.exists_reflTransGen_isToricRefinement_scaledCoeffsIntegral};
+\lean{reflTransGen_isToricRefinement_chartOfEq}; \lean{eqRec_eq_chartOfEq}; \lean{isAdaptedMonomial_chartOfEq_iff};
+\lean{isGaussTuple_adjoinTuple_swap}; \lean{ChartCast.adjoinTuple_sup_adjoin_of_nnnorm_le_one};
+\lean{scaledCoeffs_chartOfEq_of_isExtensionTo}; \lean{ScaledCoefficients.scaledCoeffsIntegral_of_reflTransGen_isToricRefinement};
+and the hypotheses \lean{ChartConditionsFromPushedChart}, \lean{RingConditionsOfTightTranslation},
+\lean{BallConditionsOfLooseTranslation}, \lean{ExistsToricRefinementRingConditions}, \lean{ToricRefinementPreservesChart},
+which \lean{standingHypotheses_formalFlowConditions} supplies.
+\end{enumerate}
+
+\subsection{Places whose content can only be confirmed by a Lean build}
+\begin{enumerate}
+\item Definitional identifications that the Lean uses without text: in Theorem~\ref{thm:G9}, the last step
+(\texttt{rfl}) identifies \lean{secondPointMapAtIdentity} at $\mathrm{cr}(c)$ with $T_2^{+}$ evaluated at
+$(\pi_2^0(\nu_2)\mathrm{cr}(c)_i/u)_i$; in Theorem~\ref{thm:A4}, the proposition \lean{OutputAtCorankSuccOfLowerCorank}
+is passed where \lean{OutputOfInvariantPointOfCorankSucc} is expected (the two bodies read identically in the source,
+\path{AdjoinedVariables/CorankSuccessorOutput.lean}:18--31 and
+\path{FFiniteResolution/HenselFunctions/GaussTuples/LocalUniformizationInduction.lean}:19--32); in Lemma~\ref{lem:T3},
+\lean{PreservesResidueClass} is passed where \lean{IsLeadingTermTrivial} is expected (both unfold to the same
+inequality through \lean{SameGraded}).
+\item Algebraic normalizations done by tactics: the \texttt{field\_simp} steps in
+\lean{PushedChartHenselizationContains.eventuallySpecializationProperties} (Theorem~\ref{thm:G12}: the identities
+$\vartheta(\nu_3)\mathrm{cr}(c)_i/u=\vartheta(\nu_3/u)\mathrm{cr}(c)_i$ and $\nu_2/u=\vartheta(\nu_2/u)y$), and the
+\texttt{simp}/\texttt{ring} step giving the decomposition of $\delta_c(Q)_i-\delta_c(\mathrm{id})_i$ in
+Theorem~\ref{thm:G11}; we have written the identities, whose verification is elementary, but the exact rewriting
+chain is the tactic's.
+\item Index bookkeeping with \lean{Fin.append}, \lean{Fin.castAdd}, \lean{Fin.natAdd} and \lean{Fin.cast} in the final
+cast (Theorem~\ref{thm:A5}) and in the corank-successor output, and the \lean{local irreducible} casts
+\lean{castChart}, \lean{castExpansion}.
+\end{enumerate}
+
+\end{document}

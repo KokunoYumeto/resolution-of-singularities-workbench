@@ -1,0 +1,1247 @@
+% SC scaffold: the point extension, the uniform-radius tower, the outer induction and the assembly of SC.
+% Written by Claude Opus 5.5 (effort max, the session's setting), 8 December 2026, from the anonymous Lean at commit
+% 32627f6d12354ea639356e1ab151e8c55f4b5273; a draft for the run (RES-HUMAN-1) to check.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=24mm]{geometry}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{interface}[theorem]{Interface}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\textup{\nolinkurl{#1}}}
+\newcommand{\src}[1]{\par\smallskip\noindent{\footnotesize Lean followed: \nolinkurl{#1}.}\par\smallskip}
+\newcommand{\leanloc}[1]{{\footnotesize\upshape [Lean: #1]}\ }
+\newcommand{\run}[1]{\textup{[run: #1]}}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\corank}{\operatorname{corank}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\act}{\operatorname{act}}
+
+\title[SC: point extension, bounded tower, outer induction, assembly]{The stable-chart input SC of the anonymous Resolution proof:\\
+the point extension, the uniform-radius tower, the outer induction\\ and the assembly, drafted from the Lean}
+\author{Claude Opus 5.5 (effort max)}
+\date{8 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Written by Claude Opus 5.5 (effort max, the session's setting), 8 December 2026, from the anonymous Lean at commit
+\lean{32627f6d12354ea639356e1ab151e8c55f4b5273}; a draft for the run to check.
+The run (RES-HUMAN-1, GPT-6 Astra, ChatGPT Pro mode) is writing the human-readable proof of the input SC of the anonymous
+Resolution project, whose root theorem is \lean{existsStableChartAdaptedToAxesInAllAmbients}. At its checkpoint~32 the run
+had checked the transport, the simultaneous inverse setup, the equivariant words, the integral flow letters, the actual
+chart extension and the Gauss product atlas; it is itself writing the product monomialization and the product-chart
+henselization. This draft follows the Lean for the four remaining steps assigned to us: the point extension
+(\lean{ExistsLetterExtension}), the uniform-radius tower (\lean{ExistsTowerWithRadiusBound}), the outer induction on the
+corank, and the assembly of the root theorem. Each statement names the Lean declaration it follows; each proof cites the
+run's components by file and label. Where a sub-statement has not been drafted here, the statement says so and the
+missing Lean declarations are listed (Section~\ref{sec:missing} and \texttt{STEPS.tsv}).
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+%======================================================================
+\section{Conventions, and the run's components cited}\label{sec:conventions}
+%======================================================================
+
+\subsection{Sources}
+The Lean is the anonymous author's \emph{Resolution} at commit \lean{32627f6d12354ea639356e1ab151e8c55f4b5273}; paths
+below are relative to \lean{Resolution/Desingularization/}. The mathematical credit for every construction below belongs
+to the anonymous author. The run's components are cited as \run{file, label}; the files are in the run's folders
+\lean{work/res_human/sc_proof_cp*}. We use:
+\begin{itemize}[leftmargin=*]
+\item \run{chart extension} = \lean{sc_proof_cp32/chart_extension/sc_henselian_chart_extension.tex}, labels
+\lean{lem:sc32-etale-presentation}, \lean{lem:sc32-generic-idempotent}, \lean{thm:sc32-henselian-identity},
+\lean{lem:sc32-finite-operations}, \lean{lem:sc32-monomial-norms}, \lean{prop:sc32-relations-denominators},
+\lean{thm:sc32-localized-extension}, \lean{cor:sc32-action-extension}, \lean{thm:sc32-dominating-chart-extension}
+(independently accepted by the run's nonwriter review at 20:22 UTC);
+\item \run{atlas} = \lean{sc_proof_cp32/geometric_atlas/sc_gauss_product_atlas.tex}, labels
+\lean{lem:sc32-actual-chart-regular}, \lean{prop:sc32-product-center-normal}, \lean{lem:sc32-product-center-denominators},
+\lean{lem:sc32-gauss-dominant-coefficient}, \lean{thm:sc32-finite-gauss-refinement}, \lean{cor:sc32-actual-product-atlas};
+\item \run{overconvergence} = \lean{sc_proof_cp32/editorial_successor/overconvergence/sc_finite_coefficient_overconvergence.tex},
+labels \lean{lem:sc31-overconv-hensel}, \lean{thm:sc31-full-overconvergence}, \lean{cor:sc31-overconv-letter-multiplier};
+\item \run{flow letter} = \lean{sc_proof_cp32/editorial_successor/flow/sc_integral_flow_letter.tex}, labels
+\lean{thm:sc31-actual-flow-letter}, \lean{cor:sc31-invariant-theta-push};
+\item \run{Hahn move system} = \lean{sc_proof_cp28/sc_hahn_move_system.tex} (which covers
+\lean{SemistableReduction/EquivariantFamilies/LargeCompleteField.lean:1--153}, hence \lean{largeAndComplete});
+\item \run{letter calculus} = \lean{sc_proof_cp29/sc_henselian_letter_calculus.tex} (which covers
+\lean{HenselianFunctions/HenselianFunctionAxioms.lean:1--188}, hence \lean{henselian_function_axioms});
+\item \run{product monomialization} = \lean{sc_proof_cp33/product_monomialization/sc_gauss_monomialization.tex}
+(in progress at the run, label \lean{thm:sc33-local-monomialization-gauss}), and the run's forthcoming product-chart
+henselization (\lean{henselizationInProductCharts_of_isAlgClosed}); we do not draft these two.
+\end{itemize}
+
+\subsection{Valued fields and points}
+Throughout, $k$ is a field and $\Omega$ is a field with a nonarchimedean absolute value $\nrm{\cdot}$ and a $k$-algebra
+structure. In the Lean, $\nrm{\cdot}$ is also viewed as a valuation \lean{normValuation}~$\Omega$
+(\lean{SemistableReduction/StableCharts/IsometricFamilies.lean:10}). For an intermediate field $k\subset K\subset\Omega$ we
+write $v=v_K$ for the restriction of $\nrm{\cdot}$ to $K$ (\lean{Desingularization.restrict}), and
+$\OO_v=\{f\in K: v(f)\le1\}$.
+
+\begin{definition}[Valuation points]
+\leanloc{\lean{IsPointOverValuation}, \lean{ChartAtlas.lean:31}}
+A \emph{valuation point} of $K$ is a $k$-algebra homomorphism $P:K\to\Omega$ with $\nrm{P(f)}=v(f)$ for all $f\in K$.
+For a subring $R\subset K$ we write $P|_R$ for the restriction (\lean{restrictPoint}, \lean{ChartAtlas.lean:33}).
+\end{definition}
+
+\begin{definition}[Large fields]\label{def:large}
+\leanloc{\lean{LargeField}, \lean{IsometricFamilies.lean:40--45}}
+$\Omega$ is \emph{large over $k$} if (i) $\nrm{c}=1$ for $c\in k^\times$; (ii) every $k$-embedding
+$\sigma:L\to\Omega$ of an intermediate field $L$ with $\trdeg_kL<\aleph_0$ satisfying $\nrm{\sigma(z)}=\nrm z$ extends to a
+$k$-automorphism $j$ of $\Omega$ with $\nrm{j(z)}=\nrm z$ for all $z\in\Omega$; (iii) for every such $L$, every $n$ and
+radii $r_1,\dots,r_n>0$ there is a \emph{Gauss tuple} $b\in\Omega^n$ over $L$ with radii $r$: $\nrm{b_i}=r_i$ and
+$\nrm{p_d}\prod_ir_i^{d_i}\le\nrm{p(b)}$ for every $p\in L[X_1,\dots,X_n]$ and every exponent $d$
+(\lean{IsGaussTuple}, \lean{StableCharts/StableCharts.lean:13--15}).
+\end{definition}
+
+For $\Omega$ the real Hahn field over an algebraically closed $\kappa$ of infinite transcendence degree over a perfect $k$
+of characteristic $p$, $\Omega$ is large, complete and algebraically closed (\lean{largeAndComplete},
+\lean{SemistableReduction/EquivariantFamilies/LargeCompleteField.lean:148}; \lean{hahnSeriesIsAlgClosed}); this is
+\run{Hahn move system}.
+
+\subsection{Henselian functions}
+We use the run's definitions in \run{chart extension, \S1} and \run{overconvergence, \S0}, which follow
+\lean{HenselianFunctions/HenselianFunction.lean:7--25,68--75}. For a commutative ring $A$ and an ideal $I$, a ring map
+$\pi:A\to\Omega$ is \emph{admissible} if $\nrm{\pi(a)}\le1$ for all $a$ and $\nrm{\pi(a)}<1$ for $a\in I$
+(\lean{IsAdmissible}). A function $f:\Hom(A,\Omega)\to\Omega$ is \emph{henselian with residue} $a_0\in A$ if it is
+represented, on admissible maps, by a finite square system with an approximate root whose Jacobian is a unit modulo $I$,
+and an output polynomial whose value at the approximate root is $a_0$ modulo $I$ (\lean{IsHenselianFunctionWithResidue});
+values at nonadmissible maps are unconstrained. For a subring $R\subset\OO_v$ and $e\in\mathbb N$ we write
+$A_R=R[T_1,\dots,T_e]$ and $I_R$ for the ideal of $A_R$ generated by the constants $r\in R$ with $v(r)<1$
+(\lean{maximalIdealMvPolynomial}); for $Q:R\to\Omega$ and $s\in\Omega^e$, $\ev_{Q,s}:A_R\to\Omega$ is the evaluation
+homomorphism $p\mapsto p^Q(s)$ (\lean{evalPoint}). We write $C(r)$ for a constant polynomial.
+
+\begin{lemma}[Henselian ring operations]\label{lem:ops}
+Let $\Omega$ be complete, ultrametric and algebraically closed. Over any $(A,I)$:
+\begin{enumerate}[label=\textup{(O\arabic*)},leftmargin=*]
+\item\label{O-const} $\pi\mapsto\pi(a)$ is henselian with residue $a$;
+\item\label{O-ring} if $f,g$ have residues $a,b$, then $f+g$, $fg$, $-f$ have residues $a+b$, $ab$, $-a$;
+\item\label{O-change} if $f$ has residue $a$ and $a-b\in I$, then $f$ has residue $b$;
+\item\label{O-agree} if $f$ has residue $a$ and $g(\pi)=f(\pi)$ for every admissible $\pi$, then $g$ has residue $a$;
+\item\label{O-est} if $f$ has residue $a$, then $\nrm{f(\pi)-\pi(a)}<1$ and $\nrm{f(\pi)}\le1$ for every admissible $\pi$;
+\item\label{O-inv} if $f$ has residue $a$ and $ua-1\in I$, then $\pi\mapsto f(\pi)^{-1}$ has residue $u$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+This is the conjunction \lean{HenselianFunctionRingOps} of \lean{henselian_function_axioms}
+(\lean{HenselianFunctions/HenselianFunctionAxioms.lean:184--186}). Items \ref{O-ring}, \ref{O-change} and \ref{O-inv} are
+\run{chart extension, lem:sc32-finite-operations}; \ref{O-est} is \run{chart extension, (1.3)} and
+\run{overconvergence, lem:sc31-overconv-hensel}. For \ref{O-const} take the empty system ($m=0$) and output $a$.
+\ref{O-agree} holds because the definition constrains only the values at admissible maps.
+\end{proof}
+
+\begin{lemma}[Polynomial coefficient rings]\label{lem:prime-normal}
+\leanloc{\lean{CenteredPoints.lean:12--59}}
+Let $R\subset\OO_v$ be a subring. Then $I_R$ is a prime ideal of $A_R$. If $R$ is an integrally closed domain, so is
+$A_R$.
+\end{lemma}
+\begin{proof}
+The set $\mm_R=\{r\in R:v(r)<1\}$ is an ideal (ultrametric inequality, and $v(cr)\le v(r)$ for $c\in R\subset\OO_v$) and
+it is prime: $1\notin\mm_R$, and if $v(a)\ge1$, $v(b)\ge1$ then $v(ab)\ge1$ (\lean{idealValuationLtOne_isPrime}). The ideal
+$I_R$ is the extension $\mm_RA_R$ (\lean{maximalIdealMvPolynomial_eq_map_C}), which is the kernel of the reduction
+$A_R\to(R/\mm_R)[T]$ (\lean{MvPolynomial.ker_map}); the target is a domain, so $I_R$ is prime
+(\lean{maximalIdealMvPolynomial_isPrime}). Normality of $A_R$ follows by induction on $e$ from the normality of a
+polynomial ring in one variable over a normal domain (\lean{isIntegrallyClosed_mvPolynomial_fin}; Stacks Project,
+Lemma~10.37.8, Tag~030A, as cited in \run{chart extension, (2.4)}).
+\end{proof}
+
+\subsection{Atlases, centred points, actions}
+We use the abstract atlas of \run{chart extension, \S2}, conditions (A1)--(A5), together with the two further fields of
+the Lean record \lean{Atlas} (\lean{ChartAtlas.lean:7--26}) which that section also states: each $R_i$ is integrally
+closed, and each boundary set $X_i$ is a finite subset of $R_i\setminus\{0\}$. A \emph{centred point} of $R_j$ is a ring
+map $\pi:R_j\to\Omega$ which is the structure map on $k$, satisfies $\nrm{\pi(f)}\le1$, $\nrm{\pi(f)}<1$ when $v(f)<1$, and
+$\nrm{\pi(x)}=v(x)$ for $x\in X_j$ (\lean{Atlas.centredPoints}, \run{chart extension, (2.1)}).
+
+\begin{definition}[Henselian point actions]\label{def:hpa}
+\leanloc{\lean{HenselianPointAction}, \lean{ChartAtlas.lean:42--47}}
+A henselian point action of arity $e$ over $v$ is a map $\ell:\Hom_k(K,\Omega)\times\Omega^e\to\Hom_k(K,\Omega)$,
+$(P,s)\mapsto\ell(P,s)$, such that for every $f\in K^\times$ there are $c_f\in\OO_v$ with $v(c_f)=1$ and a henselian
+function $G_f$ over $(A_{\OO_v},I_{\OO_v})$ with residue $C(c_f)$ such that
+$\ell(P,s)(f)=P(f)\,G_f(\ev_{P|_{\OO_v},s})$ for every valuation point $P$ and every $s$ with $\nrm{s_l}\le1$.
+It is \emph{graded trivial} (\lean{IsGradedTrivial}, \lean{ChartTowerCommutators.lean:11--12}) if
+$\nrm{\ell(P,s)(f)-P(f)}<\nrm{P(f)}$ for every valuation point $P$, every $s$ with $\nrm{s_l}\le1$ and every $f\ne0$.
+\end{definition}
+
+\begin{definition}[Action extensions]\label{def:ae}
+\leanloc{\lean{IsActionExtension}, \lean{ChartAtlas.lean:49--56}}
+Let $i,j$ be indices, $\nu\in R_j$, and $T:\Hom(A_{R_j},\Omega)\to\Hom(R_i,\Omega)$. Then $T$ is an \emph{action extension}
+of $\ell$ from $i$ to $j$ at scale $\nu$ if: (a) there is a ring map $\tau:R_i\to A_{R_j}/I_{R_j}$ such that, for all
+$b\in R_i$ and $a\in A_{R_j}$ with $\bar a=\tau(b)$, the function $\pi\mapsto T(\pi)(b)$ is henselian with residue $a$;
+$\tau(b)=0$ when $v(b)<1$; and each $\tau(b)$ is the class of a constant $C(c)$, $c\in R_j$; (b) $T(\ev_{\pi,\sigma})$ is
+centred on $R_i$ for every centred $\pi$ on $R_j$ and every $\sigma$ with $\nrm{\sigma_l}\le1$; (c) for every valuation point
+$P$ and every $s$ with $\nrm{s_l}\le1$,
+\[T\bigl(\ev_{P|_{R_j},\,P(\nu)s}\bigr)=\ell(P,s)|_{R_i}.\]
+\end{definition}
+
+\begin{definition}[Gauss points over the valuation]
+\leanloc{\lean{HasGaussPointsOverValuation}, \lean{ChartAtlas.lean:58--61}}
+$Q:R\to\Omega$ and $s\in\Omega^e$ form a \emph{Gauss point} (\lean{IsGaussPoint}) if $\nrm{s_l}\le1$ for all $l$ and
+$\nrm{Q(p_d)}\le\nrm{\ev_{Q,s}(p)}$ for every $p\in R[T_1,\dots,T_e]$ and every exponent $d$. The field $K$ \emph{has Gauss
+points over} $v$ if a valuation point exists and, for every valuation point $P$ and every $e$, there is $s\in\Omega^e$ such
+that $(P|_{\OO_v},s)$ is a Gauss point.
+\end{definition}
+
+\subsection{Monomial charts}
+We use the monomial charts of a finitely generated $K$ as stated in \run{atlas, \S0} (\lean{MonomialChart},
+\lean{SemistableReduction/LocalMonomialization/MonomialCharts.lean:16--37}): tuples $x\in\Omega^r$, $y\in\Omega^c$,
+$W\in\Omega^s$ and a local ring $R=R_C=B_{\mathfrak p}$ for a bounded affine model $B$ of $K$, with all the source fields.
+Monomial, adapted monomial, domination $C\preceq C'$ and local monomialization are as in \run{atlas, \S0}
+(\lean{IsMonomial}, \lean{IsAdaptedMonomial}, \lean{IsDominatedBy}, \lean{HasLocalMonomialization}, lines 48--71). We
+write $R_C^K=R_C\cap K$, viewed as a subring of $K$ (\lean{chartSubring},
+\lean{StableCharts/MonomialActionExtensions.lean:11}).
+
+\begin{definition}[Monomial action extensions]\label{def:mae}
+\leanloc{\lean{IsMonomialActionExtension}, \lean{MonomialActionExtensions.lean:23--33}}
+Let $C,C'$ be monomial charts of $K$, $\nu\in R_{C'}^K$, $\ell$ a henselian point action of arity $e$ over $v_K$, and
+$T:\Hom(A_{R_{C'}^K},\Omega)\to\Hom(R_C^K,\Omega)$. Write $I'=I_{R^K_{C'}}$ and, for $b\in R_C^K$, $b'$ for the same element
+of $R_{C'}^K$. Then $T$ is a \emph{monomial action extension} of $\ell$ from $C$ to $C'$ at $\nu$ if:
+\begin{enumerate}[label=\textup{(M\arabic*)},leftmargin=*]
+\item\label{M-le} $C\preceq C'$;
+\item\label{M-mono} $\nu$ is monomial on $C'$;
+\item\label{M-hf} for every $b\in R_C^K$, $\pi\mapsto T(\pi)(b)$ is henselian over $(A_{R_{C'}^K},I')$ with residue $C(b')$;
+\item\label{M-const} for every admissible $\pi$ and every $b\in R_C^K$ equal to the image of some $c\in k$,
+$T(\pi)(b)=\pi(C(b'))$;
+\item\label{M-unit} for every $b\in R_C^K$ monomial on $C$ there is a henselian $y$ with residue $1$ such that
+$T(\pi)(b)=\pi(C(b'))\,y(\pi)$ for every admissible $\pi$;
+\item\label{M-act} $T(\ev_{P|_{R^K_{C'}},\,P(\nu)s})=\ell(P,s)|_{R_C^K}$ for every valuation point $P$ and every $s$ with
+$\nrm{s_l}\le1$.
+\end{enumerate}
+\end{definition}
+
+%======================================================================
+\section{The point extension}\label{sec:pe}
+%======================================================================
+
+The point extension is the Lean proposition \lean{ExistsLetterExtension} (\lean{StableCharts/ChartTowerCommutators.lean:14--18})
+and its proof \lean{existsLetterExtension_of_isAlgClosed} (\lean{StableCharts/LetterExtensionAlgClosed.lean:11--85}).
+
+\begin{theorem}[Point extension]\label{thm:pe}
+Let $k$ be a perfect field and $\Omega$ a complete, algebraically closed nonarchimedean field which is large over $k$
+(Definition~\ref{def:large}). Let $K\subset\Omega$ be an intermediate field such that $v=v_K$ is a rank-one function-field
+valuation (\lean{IsRankOneFunctionFieldValuation}: $K$ is essentially of finite type over $k$, $v(c)=1$ for $c\in k^\times$,
+and $v(x)\notin\{0,1\}$ for some $x\in K$) and $K$ has local monomialization. Let $\ell$ be a graded-trivial henselian point
+action of arity $e$ over $v$, and $C$ a monomial chart of $K$. Then there is a real $\rho<1$ such that for every $\nu\in K$
+with $\rho<\nrm\nu<1$ there is a monomial chart $C_0$ with $C\preceq C_0$ such that every monomial chart $C'$ with
+$C_0\preceq C'$ on which $\nu$ is an adapted monomial satisfies $\nu\in R_{C'}$ and carries a monomial action extension $T$
+of $\ell$ from $C$ to $C'$ at $\nu$.
+\end{theorem}
+
+The proof occupies the rest of this section. Its inputs are the run's abstract chart extension
+(\run{chart extension, thm:sc32-dominating-chart-extension}), applied to the atlas of all monomial charts, and a set of
+lemmas on residue-one factors which produce the clauses \ref{M-const} and \ref{M-unit}.
+
+\subsection{The atlas of all monomial charts}
+
+\begin{lemma}[Reindexing an atlas]\label{lem:reindex}
+\leanloc{\lean{ExistsLetterExtension.atlasOfCharts}, \lean{StableCharts/GaussPointsOverValuation.lean:18--44}}
+Let $\mathcal A$ be an atlas over $(K,v)$ with index set $\iota$, and let $\varepsilon:\iota\to\mathcal M$ be a bijection onto
+the set $\mathcal M$ of monomial charts of $K$ with $R_i=R^K_{\varepsilon(i)}$ and $i\le j\iff\varepsilon(i)\preceq\varepsilon(j)$.
+Then the record with index set $\mathcal M$, rings $C\mapsto R^K_C$, boundary sets $C\mapsto X_{\varepsilon^{-1}(C)}$ and
+order $\preceq$ is an atlas.
+\end{lemma}
+\begin{proof}
+Every field of the new record is the corresponding field of $\mathcal A$ at $\varepsilon^{-1}(C)$, transported along the two
+displayed identities: $R^K_C=R_{\varepsilon^{-1}(C)}$ and $C\preceq D\iff\varepsilon^{-1}(C)\le\varepsilon^{-1}(D)$. Thus
+reflexivity, transitivity, $k\subset R$, $R\subset\OO_v$, inverses of $v$-units, normality, the boundary sets, finite
+generation, the inclusions, the boundary and denominator clauses are those of $\mathcal A$. For finite monomialization, given
+$C$ and finite $\Psi\not\ni0$, the clause of $\mathcal A$ at $\varepsilon^{-1}(C)$ gives $j$ with $\varepsilon^{-1}(C)\le j$; then
+$C\preceq\varepsilon(j)$, and $R_j=R^K_{\varepsilon(j)}$, $X_j=X_{\varepsilon^{-1}(\varepsilon(j))}$, so the clause holds at
+$\varepsilon(j)$.
+\end{proof}
+
+\begin{lemma}[The atlas of all charts]\label{lem:allcharts}
+\leanloc{\lean{existsAtlasOfAllCharts_of_isAlgClosed}, \lean{StableCharts/AtlasOfCharts.lean:17--48}}
+Let $k$ be perfect, $\Omega$ algebraically closed, and $K$ as in Theorem~\ref{thm:pe}. There are an atlas $\mathcal A_0$ over
+$(K,v)$ and a bijection $\varepsilon$ from its index set onto the monomial charts of $K$ with $R_i=R^K_{\varepsilon(i)}$,
+$X_i=\{\text{the coordinates }x_l\text{ of }\varepsilon(i)\}$, and $i\le j\iff\varepsilon(i)\preceq\varepsilon(j)$
+(\lean{ExistsAtlasOfAllCharts}, \lean{StableCharts/GaussExtensionCriteria.lean:65--67}).
+\end{lemma}
+\begin{proof}
+Apply \run{atlas, cor:sc32-actual-product-atlas} (the Lean \lean{ExistsAtlasAdjoinGaussTuple},
+\lean{StableCharts/GaussTupleAtlas.lean:9--14}, instance \lean{Charts.TrivialOnBase.existsAtlasAdjoinGaussTuple},
+\lean{ChartsOfValuations/TrivialOnBaseAtlas.lean:34--35}) with $N=0$; the run states that $N=0$ is allowed. Its hypotheses
+hold: $k$ is perfect, $\Omega$ is algebraically closed, $v$ is a rank-one function-field valuation and $K$ has local
+monomialization. The empty tuple is a unit Gauss tuple over $K$ (\lean{EmptyAtlas.isGaussTuple_fin_zero}): a polynomial in
+no variables is a constant $p=C(p_0)$, so the Gauss inequality reads $v(p_0)\cdot1\le v(p_0)$. The corollary gives an atlas
+on $K\vee k(\emptyset)=K$ indexed by the monomial charts, with rings $R\langle\emptyset\rangle_w$, boundary sets the
+coordinates $x$, and domination as order. Finally $R\langle\emptyset\rangle_w=(R_C)_w=R_C$
+(\lean{EmptyAtlas.localizationAtCenter_sup_adjoin_empty}): adjoining the empty tuple does not change $R_C$, and $R_C=B_w$ for
+an affine model $B$ is already equal to its own localization at the elements of valuation one, because a quotient
+$(g/h)/(g'/h')$ with $v(g'/h')=1$ equals $(gh')/(hg')$ with $v(hg')=1$
+(\lean{MonomialChart.localizationAtCenterSubalgebra_localRing}). Hence $R_i=R^K_{\varepsilon(i)}$.
+\end{proof}
+
+\subsection{Gauss points}
+
+\begin{lemma}\label{lem:gausspts}
+\leanloc{\lean{hasGaussPointsOverValuation_of_largeField}, \lean{GaussPointsOverValuation.lean:55--84}}
+If $\Omega$ is large over $k$, $K\subset\Omega$, and $K$ has a monomial chart $C$, then $K$ has Gauss points over $v$.
+\end{lemma}
+\begin{proof}
+The chart gives $\trdeg_kK=r+c+s<\aleph_0$ (field \lean{dim_eq}). The inclusion $K\hookrightarrow\Omega$ is a valuation point
+(\lean{isPointOverValuation_val}). Let $P$ be a valuation point and $e\in\mathbb N$. By Definition~\ref{def:large}(ii) applied
+to $L=K$ and $\sigma=P$, there is an isometric $k$-automorphism $j$ of $\Omega$ with $j|_K=P$. By (iii) with radii $1$ there
+is a Gauss tuple $b\in\Omega^e$ over $K$ with $\nrm{b_l}=1$. Put $s=j\circ b$. Then $\nrm{s_l}=\nrm{b_l}=1$. Let
+$p\in\OO_v[T_1,\dots,T_e]$ and $d$ an exponent. Since $j$ is a ring automorphism extending $P$,
+$j\bigl(p(b)\bigr)=\ev_{P|_{\OO_v},s}(p)$, where $p(b)$ is evaluation with the coefficients viewed in $K\subset\Omega$. Hence
+\[
+\nrm{P(p_d)}=v(p_d)\le\nrm{p(b)}=\nrm{j(p(b))}=\nrm{\ev_{P|_{\OO_v},s}(p)},
+\]
+where the inequality is the Gauss inequality for $b$ with all radii one, applied to $p$ with coefficients mapped into $K$.
+\end{proof}
+
+\begin{lemma}[Admissible and injective scaled points]\label{lem:adm}
+\leanloc{\lean{CenteredPoints.lean:143--199,247--253}}
+Let $\mathcal A$ be an atlas over $(K,v)$, $j$ an index and $\nu\in R_j$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item If $Q:R_j\to\Omega$ satisfies $\nrm{Q(r)}\le1$ and ($v(r)<1\Rightarrow\nrm{Q(r)}<1$) for all $r$, and $\nrm{s_l}\le1$,
+then $\ev_{Q,s}$ is admissible for $(A_{R_j},I_{R_j})$ (\lean{isAdmissible_evalPoint_of_norm_le_one}). In particular this holds
+for centred $Q$ (\lean{isAdmissible_evalPoint_of_mem_centredPoints}).
+\item For a valuation point $P$, $P|_{R_j}$ is centred on $R_j$ (\lean{restrictPoint_mem_centredPoints}).
+\item If $(P|_{\OO_v},s)$ is a Gauss point and $\nu\ne0$, then $\ev_{P|_{R_j},P(\nu)s}$ is admissible and injective
+(\lean{isAdmissible_and_injective_evalPoint_of_isGaussPoint}).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) A polynomial over $R_j$ with bounded coefficient images evaluated at a bounded tuple is bounded, by the ultrametric
+inequality (\lean{Overconvergence.norm_eval}\textsubscript{2}\lean{_le_one},
+\lean{HenselianFunctions/OverconvergentEvaluation.lean:107--114}, a file covered by \run{overconvergence}). The set of
+$a\in A_{R_j}$ with
+$\nrm{\ev_{Q,s}(a)}<1$ contains the generators $C(r)$, $v(r)<1$, of $I_{R_j}$, is closed under sums (ultrametric inequality)
+and under multiplication by arbitrary $a'\in A_{R_j}$ (since $\nrm{\ev_{Q,s}(a')}\le1$); so it contains $I_{R_j}$. Centred
+points satisfy the hypothesis on $Q$.
+
+(b) $P$ is $k$-linear; $\nrm{P(f)}=v(f)\le1$ on $R_j\subset\OO_v$, with strict inequality when $v(f)<1$; and
+$\nrm{P(x)}=v(x)$ for every $x$, in particular on $X_j$.
+
+(c) Admissibility: by (a) and (b), since $\nrm{P(\nu)s_l}\le\nrm{P(\nu)}\le1$. Injectivity: let $p\in A_{R_j}$ with
+$\ev_{P|_{R_j},P(\nu)s}(p)=0$. Let $\tilde p\in\OO_v[T]$ be the polynomial with coefficients $\tilde p_d=\nu^{|d|}p_d$
+(\lean{scaleVars} of the image of $p$). Then $\ev_{P|_{\OO_v},s}(\tilde p)=\ev_{P|_{R_j},P(\nu)s}(p)=0$
+(\lean{evalPoint_comp_scaleVars}, \lean{evalPoint_comp_map}). The Gauss property gives
+$\nrm{P(\nu^{|d|}p_d)}\le0$ for every $d$, so $P(\nu^{|d|}p_d)=0$; $P$ is injective (a field homomorphism), so
+$\nu^{|d|}p_d=0$, and $p_d=0$ because $\nu\ne0$. Hence $p=0$.
+\end{proof}
+
+\subsection{Comparison at Gauss points}
+
+\begin{lemma}\label{lem:eqgauss}
+\leanloc{\lean{ExistsLetterExtension.eq_of_eq_at_gaussPoints}, \lean{StableCharts/ResidueOneHenselianFunctions.lean:51--66}}
+Let $\Omega$ be complete, ultrametric and algebraically closed, $\mathcal A$ an atlas over $(K,v)$ such that $K$ has Gauss
+points over $v$, $j$ an index and $0\ne\nu\in R_j$. Let $f,g$ be henselian over $(A_{R_j},I_{R_j})$ with residues $a,b$.
+Suppose that $f(\ev_{P|_{R_j},P(\nu)s})=g(\ev_{P|_{R_j},P(\nu)s})$ for every valuation point $P$ and every $s$ such that
+$(P|_{\OO_v},s)$ is a Gauss point. Then $f(\pi)=g(\pi)$ for every admissible $\pi$.
+\end{lemma}
+\begin{proof}
+Choose a valuation point $P$ and a Gauss point $(P|_{\OO_v},s_0)$ (\lean{exists_isPointOverValuation_isGaussPoint},
+\lean{StableCharts/ExtensionData.lean:89--93}). By Lemma~\ref{lem:adm}(c), $\pi_0=\ev_{P|_{R_j},P(\nu)s_0}$ is admissible and
+injective. The function $f-g$ is henselian with residue $a-b$ (Lemma~\ref{lem:ops}\ref{O-ring}) and vanishes at $\pi_0$ by
+hypothesis. $R_j$ is an integrally closed domain (atlas field \lean{normal}), so $A_{R_j}$ is an integrally closed domain and
+$I_{R_j}$ is prime (Lemma~\ref{lem:prime-normal}). The identity principle \run{chart extension, thm:sc32-henselian-identity}
+(\lean{henselianFunctionIdentityPrinciple_of_closureProperties}, \lean{StableCharts/HenselianIdentityPrinciple.lean:57--103})
+gives $(f-g)(\pi)=0$ for every admissible $\pi$.
+\end{proof}
+
+\begin{lemma}[Residue-one powers and products]\label{lem:res1}
+\leanloc{\lean{ResidueOneHenselianFunctions.lean:13--42}}
+Over any $(A,I)$ with $\Omega$ as above: if $y$ is henselian with residue $1$, so are $y^n$ for $n\in\mathbb N$ and
+$y^n$ for $n\in\mathbb Z$ (with $0^{n}=0$ for $n<0$, as in a field); finite products of henselian functions with residue $1$
+have residue $1$.
+\end{lemma}
+\begin{proof}
+For $n\in\mathbb N$ by induction: $y^0$ agrees with the constant $1$ (\ref{O-const}, \ref{O-agree}); $y^{n+1}=y^n\cdot y$ has
+residue $1\cdot1$ (\ref{O-ring}). For $n=-(m+1)$, $y^n=(y^{m+1})^{-1}$ and $1\cdot1-1=0\in I$, so \ref{O-inv} gives residue
+$1$, and \ref{O-agree} transfers it. Products: induction on the finite index set with \ref{O-ring}; the empty product is the
+constant $1$.
+\end{proof}
+
+\subsection{Residues and residue-one factors of an action extension}
+In this subsection $\Omega$ is complete, ultrametric and algebraically closed; $\mathcal A$ is an atlas over $(K,v)$ such that
+$K$ has Gauss points over $v$; $\ell$ is a graded-trivial henselian point action of arity $e$; $i\le j$ are indices,
+$\nu\in R_j$, and $T$ is an action extension of $\ell$ from $i$ to $j$ at $\nu$ (Definition~\ref{def:ae}). For $b\in R_i$ we
+write $b'$ for $b$ viewed in $R_j$.
+
+\begin{lemma}\label{lem:act-near}
+\leanloc{\lean{ExistsLetterExtension.norm_act_sub_lt_one}, \lean{ResidueOneFactors.lean:15--21}}
+For a valuation point $P$, $s$ with $\nrm{s_l}\le1$, and $f\in K$ with $v(f)\le1$: $\nrm{\ell(P,s)(f)-P(f)}<1$.
+\end{lemma}
+\begin{proof}
+If $f=0$ both terms vanish. Otherwise graded triviality gives $\nrm{\ell(P,s)(f)-P(f)}<\nrm{P(f)}=v(f)\le1$.
+\end{proof}
+
+\begin{lemma}[The residue of $T$ is the identity]\label{lem:resid}
+\leanloc{\lean{isHenselianFunctionWithResidue_isActionExtension_apply}, \lean{ResidueOneFactors.lean:23--48}}
+For every $b\in R_i$, the function $\pi\mapsto T(\pi)(b)$ is henselian over $(A_{R_j},I_{R_j})$ with residue $C(b')$.
+\end{lemma}
+\begin{proof}
+By Definition~\ref{def:ae}(a) there is $c\in R_j$ with $\tau(b)=\overline{C(c)}$, and then $\pi\mapsto T(\pi)(b)$ has residue
+$C(c)$. By \ref{O-change} it suffices to show $C(c)-C(b')=C(c-b')\in I_{R_j}$, i.e.\ $v(c-b)<1$. Choose a valuation point $P$
+(Gauss points over $v$ exist). Put $\pi_0=\ev_{P|_{R_j},P(\nu)\cdot0}$, admissible by Lemma~\ref{lem:adm}(a),(b). By
+\ref{O-est}, $\nrm{T(\pi_0)(b)-\pi_0(C(c))}<1$. By Definition~\ref{def:ae}(c) with $s=0$, $T(\pi_0)(b)=\ell(P,0)(b)$, and
+$\pi_0(C(c))=P(c)$. By Lemma~\ref{lem:act-near} (as $b\in R_i\subset\OO_v$), $\nrm{\ell(P,0)(b)-P(b)}<1$. The ultrametric
+inequality applied to
+\[P(c)-P(b)=-\bigl(\ell(P,0)(b)-P(c)\bigr)+\bigl(\ell(P,0)(b)-P(b)\bigr)\]
+gives $\nrm{P(c-b)}<1$, and $v(c-b)=\nrm{P(c-b)}<1$ since $P$ is a valuation point.
+\end{proof}
+
+\begin{lemma}[Constants]\label{lem:const}
+\leanloc{\lean{isActionExtension_apply_algebraMap}, \lean{ResidueOneFactors.lean:59--67}}
+Assume $\nu\ne0$. If $b\in R_i$ is the image of $c\in k$, then $T(\pi)(b)=\pi(C(b'))$ for every admissible $\pi$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:eqgauss} to $f=(\pi\mapsto T(\pi)(b))$, with residue $C(b')$ by Lemma~\ref{lem:resid}, and to
+$g=(\pi\mapsto\pi(C(b')))$, with residue $C(b')$ by \ref{O-const}. At a scaled Gauss point,
+$f(\ev_{P|_{R_j},P(\nu)s})=\ell(P,s)(b)=\ell(P,s)(c)=c$ by Definition~\ref{def:ae}(c) and $k$-linearity of $\ell(P,s)$, while
+$g(\ev_{P|_{R_j},P(\nu)s})=P(b)=P(c)=c$ by $k$-linearity of $P$.
+\end{proof}
+
+\begin{definition}[Residue-one factors]
+\leanloc{\lean{IsResidueOneFactor}, \lean{ResidueOneFactors.lean:69--71}}
+For $g\in K$, a function $y:\Hom(A_{R_j},\Omega)\to\Omega$ is a \emph{residue-one factor} for $g$ (at $j$, $\nu$) if $y$ is
+henselian over $(A_{R_j},I_{R_j})$ with residue $1$ and $\ell(P,s)(g)=P(g)\,y(\ev_{P|_{R_j},P(\nu)s})$ for every valuation
+point $P$ and every $s$ with $\nrm{s_l}\le1$.
+\end{definition}
+
+\begin{lemma}[Units]\label{lem:unitfactor}
+\leanloc{\lean{exists_isResidueOneFactor_of_valuation_eq_one}, \lean{ResidueOneFactors.lean:73--92}}
+If $u\in R_i$ and $v(u)=1$, there is a residue-one factor $y$ for $u$ with $T(\pi)(u)=\pi(C(u'))\,y(\pi)$ for every ring map
+$\pi:A_{R_j}\to\Omega$.
+\end{lemma}
+\begin{proof}
+$u\ne0$, and $u^{-1}\in R_i\subset R_j$ by (A1) and the inclusion. Since $C(u')C(u^{-1})=1$ in $A_{R_j}$, put
+$y(\pi)=T(\pi)(u)\cdot\pi(C(u^{-1}))$. By Lemma~\ref{lem:resid} and \ref{O-const}, \ref{O-ring}, $y$ is henselian with residue
+$C(u')C(u^{-1})=1$. For every ring map $\pi$, $\pi(C(u'))\,y(\pi)=T(\pi)(u)\,\pi(C(u')C(u^{-1}))=T(\pi)(u)$. At
+$\pi=\ev_{P|_{R_j},P(\nu)s}$ this reads, by Definition~\ref{def:ae}(c), $\ell(P,s)(u)=P(u)\,y(\ev_{P|_{R_j},P(\nu)s})$.
+\end{proof}
+
+\begin{lemma}[From a descended multiplier]\label{lem:factor-from-mult}
+\leanloc{\lean{isResidueOneFactor_of_act_eq_mul}, \lean{ResidueOneOfMonomialFactor.lean:12--50}}
+Let $0\ne g\in K$, $c\in R_j$, and $f'$ henselian over $(A_{R_j},I_{R_j})$ with residue $0$, such that
+\[\ell(P,\sigma)(g)=P(g)\bigl(P(c)+f'(\ev_{P|_{R_j},P(\nu)\sigma})\bigr)\]
+for every valuation point $P$ and every $\sigma$ with $\nrm{\sigma_l}\le1$. Then $y=(\pi\mapsto\pi(C(c))+f'(\pi))$ is a
+residue-one factor for $g$.
+\end{lemma}
+\begin{proof}
+By \ref{O-const} and \ref{O-ring}, $y$ is henselian with residue $C(c)+0=C(c)$. By \ref{O-change} it suffices to show
+$C(c)-1=C(c-1)\in I_{R_j}$, that is $v(c-1)<1$. Choose a valuation point $P$ and put $\pi_0=\ev_{P|_{R_j},P(\nu)\cdot0}$,
+admissible by Lemma~\ref{lem:adm}. By \ref{O-est} for the residue $0$, $\nrm{f'(\pi_0)}<1$. Graded triviality at $g\ne0$ and
+the hypothesis with $\sigma=0$ give
+\[\nrm{P(g)}\,\nrm{P(c)+f'(\pi_0)-1}=\nrm{\ell(P,0)(g)-P(g)}<\nrm{P(g)},\]
+and $\nrm{P(g)}=v(g)>0$; hence $\nrm{P(c)+f'(\pi_0)-1}<1$. The ultrametric inequality applied to
+$P(c)-1=(P(c)+f'(\pi_0)-1)-f'(\pi_0)$ gives $\nrm{P(c-1)}<1$, so $v(c-1)<1$. The factor identity is the hypothesis, since
+$\ev_{P|_{R_j},P(\nu)s}(C(c))=P(c)$.
+\end{proof}
+
+\begin{lemma}[Monomials]\label{lem:monofactor}
+\leanloc{\lean{exists_residue_one_of_eq_mul_prod_zpow}, \lean{ResidueOneOfMonomialFactor.lean:61--84}}
+Assume $\nu\ne0$. Let $b\in R_i$ with $b=u\prod_{l=1}^rx_l^{a_l}$ in $K$ ($a\in\mathbb Z^r$), let $y_u$ be a residue-one factor
+for $u$ and $y_l$ a residue-one factor for $x_l$ ($1\le l\le r$). Then there is $Y$ henselian with residue $1$ such that
+$T(\pi)(b)=\pi(C(b'))\,Y(\pi)$ for every admissible $\pi$.
+\end{lemma}
+\begin{proof}
+Put $Y=y_u\prod_l y_l^{a_l}$; it has residue $1$ by Lemma~\ref{lem:res1} and \ref{O-ring}. The function
+$\pi\mapsto\pi(C(b'))Y(\pi)$ has residue $C(b')\cdot1$ (\ref{O-const}, \ref{O-ring}), and $\pi\mapsto T(\pi)(b)$ has residue
+$C(b')$ (Lemma~\ref{lem:resid}). By Lemma~\ref{lem:eqgauss} it suffices to compare them at $\pi=\ev_{P|_{R_j},P(\nu)s}$ for a
+valuation point $P$ and a Gauss point $(P|_{\OO_v},s)$ (so $\nrm{s_l}\le1$). There, by Definition~\ref{def:ae}(c) and since
+$\ell(P,s):K\to\Omega$ is a homomorphism of fields (so preserves integer powers),
+\[
+T(\pi)(b)=\ell(P,s)(u)\prod_l\ell(P,s)(x_l)^{a_l}
+=P(u)y_u(\pi)\prod_l\bigl(P(x_l)y_l(\pi)\bigr)^{a_l}
+=P(b)\,Y(\pi),
+\]
+using the factor identities for $u$ and the $x_l$, $(ab)^n=a^nb^n$ in the commutative group with zero $\Omega$, and
+$P(b)=P(u)\prod_lP(x_l)^{a_l}$; finally $\pi(C(b'))=P(b)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:pe}}
+\begin{proof}[Proof of Theorem~\ref{thm:pe}]
+We follow \lean{existsLetterExtension_of_isAlgClosed} line by line.
+
+\emph{Step 1 (setting).} By largeness, $\nrm c=1$ for $c\in k^\times$. Lemma~\ref{lem:allcharts} gives the atlas
+$\mathcal A_0$ of all monomial charts, and Lemma~\ref{lem:reindex} reindexes it as an atlas $\mathcal A$ whose indices are the
+monomial charts, with $R_D=R^K_D$, $X_D=\{x_l(D)\}$ and order $\preceq$ (lines 16--17). By Lemma~\ref{lem:gausspts}, $K$ has
+Gauss points over $v$ (line 18). There is $r\in K$ with $r\ne0$ and $v(r)<1$: take the $x$ with $v(x)\notin\{0,1\}$; if
+$v(x)<1$ put $r=x$, otherwise $r=x^{-1}$ (lines 19--25). The action $\ell$ is graded trivial in the sense of
+Definition~\ref{def:hpa} (line 26; the two Lean predicates \lean{IsGradedTrivial} are literally the same statement).
+
+\emph{Step 2 (the radius).} Write $x_1,\dots,x_r\in K$ for the boundary coordinates of $C$ (nonzero by
+\lean{monomialCoordinates_ne_zero}). For each $l$, \run{overconvergence, cor:sc31-overconv-letter-multiplier}
+(\lean{act_eq_mul_unit_add_henselianFunction}, \lean{StableCharts/ExtensionOnDominatingChart.lean:12--53}) applied to $g=x_l$
+gives $c_l\in\OO_v$ with $v(c_l)=1$ and $\rho_l<1$ such that for every $\nu'\in\OO_v$ with $\rho_l<v(\nu')$ there is a finite
+$S_l\subset K$ with $v\le1$ on $S_l$ and the following property: for every subring $R\subset\OO_v$ containing $S_l$ there is a
+henselian $f'_{l,R}$ over $(A_R,I_R)$ with residue $0$ such that
+\begin{equation}\label{eq:pe-mult}
+\ell(P,\sigma)(x_l)=P(x_l)\bigl(P(c_l)+f'_{l,R}(\ev_{P|_R,P(\nu')\sigma})\bigr)
+\end{equation}
+for every valuation point $P$ and every $\sigma$ with $\nrm{\sigma_m}\le1$ (line 29). The run's chart extension
+\run{chart extension, thm:sc32-dominating-chart-extension} (\lean{existsExtensionOnDominatingChart}), applied to $\mathcal A$,
+$e$, $\ell$, the Gauss points, the element $r$ and the index $C$, gives $\rho_0<1$ such that for every $\nu\in K$ with
+$\rho_0<v(\nu)\le1$ there is $j_0\succeq C$ with: for every $j\succeq j_0$, $\nu\in R_j$, $\nrm{\pi(\nu)}=v(\nu)$ for every
+centred $\pi$ on $R_j$, and an action extension of $\ell$ from $C$ to $j$ at $\nu$ exists (line 30). Put
+$\rho=\max(\rho_0,\rho_1,\dots,\rho_r)<1$ (lines 31--32).
+
+\emph{Step 3 (the threshold chart).} Let $\nu\in K$ with $\rho<\nrm\nu<1$. Then $v(\nu)=\nrm\nu$, $\rho_0<v(\nu)$,
+$\rho_l<v(\nu)$ for all $l$, $v(\nu)\le1$, and $\nu\ne0$ (lines 33--38). Step~2 gives $j_0\succeq C$ and the property $(\ast)$:
+for every $j\succeq j_0$, $\nu\in R_j$ and there is an action extension from $C$ to $j$ at $\nu$ (line 39). Regard $\nu$ as an
+element $\nu'$ of $\OO_v$; for each $l$ choose $S_l$ for $\nu'$ as in Step~2 (lines 40--41). Apply the finite monomialization
+(A5) of $\mathcal A$ at $j_0$ to the finite set
+\[\Psi=\Bigl(\bigcup_lS_l\cup\{c_1,\dots,c_r\}\Bigr)\setminus\{0\}\subset K^\times;\]
+it gives a chart $C_0$ with $j_0\preceq C_0$ such that every $\psi\in\Psi$ with $v(\psi)\le1$ lies in $R_{C_0}$ (lines 42--43).
+Then $C\preceq j_0\preceq C_0$ gives $C\preceq C_0$ (line 44).
+
+\emph{Step 4 (every later adapted chart).} Let $C'$ be a chart with $C_0\preceq C'$ on which $\nu$ is an adapted monomial.
+Then $j_0\preceq C'$ and $C\preceq C'$ (lines 45--46). By $(\ast)$, $\nu\in R_{C'}$ and there is an action extension $T$ of
+$\ell$ from $C$ to $C'$ at $\nu$ (line 47). Every element of $S_l$ lies in $R_{C'}$: zero lies in every ring; a nonzero
+element lies in $\Psi$, has $v\le1$, hence lies in $R_{C_0}\subset R_{C'}$ (lines 48--56). Likewise each $c_l$ (which is
+nonzero with $v(c_l)=1$) lies in $R_{C'}$ (lines 57--62). Step~2 with $R=R^K_{C'}$ gives residue-zero henselian functions
+$f'_l=f'_{l,R^K_{C'}}$ satisfying \eqref{eq:pe-mult} (line 63). By Lemma~\ref{lem:factor-from-mult} (with $g=x_l\ne0$,
+$c=c_l$), $y_l=(\pi\mapsto\pi(C(c_l))+f'_l(\pi))$ is a residue-one factor for $x_l$ at $(C',\nu)$ (lines 64--65).
+
+We now verify the six clauses of Definition~\ref{def:mae} for $T$ (line 66).
+\ref{M-le}: $C\preceq C'$.
+\ref{M-mono}: $\nu$ is an adapted monomial on $C'$, hence monomial.
+\ref{M-hf}: Lemma~\ref{lem:resid} (lines 67--69).
+\ref{M-const}: Lemma~\ref{lem:const}, as $\nu\ne0$ (lines 70--72).
+\ref{M-unit}: let $b\in R^K_C$ be monomial on $C$, $b=u_b\prod_lx_l^{a_l}$ with $u_b\in R_C$, $\nrm{u_b}=1$,
+$a\in\mathbb Z^r$ (lines 73--75). Then $u_b\in K$ (an element of the chart ring of $C$ lies in $K$,
+\lean{mem_field_of_mem_localRing}), $u_b\in R^K_C$ and $v(u_b)=1$ (lines 76--78). Lemma~\ref{lem:unitfactor}, applied to the
+action extension $T$ from $C$ to $C'$, gives a residue-one factor $y_{u_b}$ for $u_b$ at $(C',\nu)$ (line 79). The identity
+$b=u_b\prod_lx_l^{a_l}$ holds in $K$ (lines 80--84). Lemma~\ref{lem:monofactor} with $y_{u_b}$ and the $y_l$ (and $\nu\ne0$)
+gives the required $Y$ (line 85).
+\ref{M-act}: Definition~\ref{def:ae}(c) for $T$.
+\end{proof}
+
+\begin{remark}[Order of choices]
+$\rho$ depends only on $C$ and $\ell$; the threshold chart $C_0$ depends on $\nu$ but not on $C'$; and the conclusion holds for
+every $C'\succeq C_0$ on which $\nu$ is adapted. This is the quantifier order of \lean{ExistsLetterExtension}, which the
+uniform-radius tower (Section~\ref{sec:tower}) uses with one $\nu=r_A$ for all letters at once.
+\end{remark}
+
+%======================================================================
+\section{The uniform-radius tower}\label{sec:tower}
+%======================================================================
+
+The uniform-radius (bounded) tower is the Lean proposition \lean{ExistsTowerWithRadiusBound}
+(\lean{SemistableReduction/GoodOpenLoci/LetterTowerDefs.lean:53--66}), proved by
+\lean{existsTowerWithRadiusBound_of_existsEquivariantFlowLetter}
+(\lean{SemistableReduction/GoodOpenLoci/RadiusBoundTowerOfFlowLetter.lean:26--39}) from the flow letter. Throughout this
+section $k$ is perfect of characteristic $p$, $\kappa\supset k$ is algebraically closed of infinite transcendence degree over
+$k$, and $\Omega$ is the real Hahn field over $\kappa$ (\lean{AbsorbingWords.RealHahnSeries}); by \run{Hahn move system}
+(\lean{largeAndComplete}) and \lean{hahnSeriesIsAlgClosed}, $\Omega$ is large over $k$, complete and algebraically closed.
+These are the \emph{standing hypotheses} \lean{UnderStandingHypotheses} (\lean{EquivariantFamilies/ThetaActions.lean:45--47}).
+For an intermediate field $K$ we use $v=v_K$ as before; $K(a)$ is $K$ with the tuple $a$ adjoined (\lean{adjoinTuple}).
+
+\subsection{Families, letters, and the records of the tower}
+
+\begin{definition}\label{def:families}
+\leanloc{\lean{StableCharts/IsometricFamilies.lean:15--38}, \lean{StableCharts/DescentCharts.lean:16--18}}
+Let $a\in\Omega^N$. An \emph{isometric family} $\Phi$ over $(K,a)$ is an isometric $k$-automorphism $g=g_\Phi$ of $\Omega$
+fixing each $a_i$ and mapping the henselization (in the Lean sense \lean{Desingularization.henselization}: elements of
+$\Omega$ separable over $K(a)$ and approximable arbitrarily well by elements of $K(a)$) of $K(a)$ onto itself. For
+$Q,Q':K\to\Omega$, $\Phi$ \emph{moves} $Q$ to $Q'$ with parameter $a'$ and sign $b$ if there is an isometric
+$k$-automorphism $j$ of $\Omega$ with $j|_K=Q$, $j(a_i)=a'_i$ and $Q'=j\circ g^{\pm1}|_K$ ($+$ for $b$ true). Two embeddings
+$P,Q$ are \emph{near} if there is $\theta<1$ with $\nrm{Q(f)-P(f)}\le\theta\nrm{P(f)}$ for all $f$ (\lean{IsNear}). $\Phi$ has a
+\emph{group law} if there is $c\in K^N$ with $\nrm{c_i}\le1$ such that for all $a',a''$ with $(a',a'')$ a unit Gauss tuple over
+$K$, moves $K\to Q_1$ by $a'$, $Q_1\to Q_2$ by $a''$ and $K\to Q_3$ by $a'+a''+c\,a'a''$ give near $Q_2,Q_3$. $\Phi$ is
+\emph{graded trivial} if $\nrm{g(f)-f}<\nrm f$ for $0\ne f\in K$. $\Phi$ \emph{multiplies $z$ by the parameter field} if
+$g(z)=z\chi$ with $\chi\in k(a)$. A henselian point action $\ell$ of arity $1$ over $v_K$ is a \emph{letter of $\Phi$ at $j$}
+(\lean{IsLetterOfFamily}) if $\Phi$ is graded trivial, $\ell$ is graded trivial on points over the valuation, and every move
+$Q\to Q'$ of $\Phi$ (sign true, parameter $a'$) satisfies $Q'=\ell(Q,a'_j)$.
+\end{definition}
+
+\begin{definition}[Theta push axioms]
+\leanloc{\lean{ThetaPushAxioms}, \lean{StableCharts/ChartTowerCommutators.lean:93--113}}
+A pair $\Theta,\Theta^-$ of henselian point actions of arity $e$ over $v_K$ satisfies the \emph{theta push axioms} for
+$(K,a,(\Phi_t)_{t<n})$ if $e\ge1$, both are graded trivial, they are mutually inverse on points over the valuation and bounded
+parameters, they are continuous for nearness, additive up to nearness, not null, they commute up to nearness with the moves of
+every graded-trivial $\Phi_t$, and there are $D\in\mathbb N$ and polynomials $\psi_{t,l,j}\in\Omega[X]$ ($l<e$,
+$j\in\{1,\dots,e\}\sqcup\{1,\dots,e\}$) with coefficients in $K(a)$ of norm $\le1$, degree $\le D$, right leading matrix the
+identity and left leading matrix of determinant of norm one, such that small values of the additive system
+$\sum_j\sum_i\psi_{t,l,j,i}z_j^{p^i}$ imply the near-commutation of $\Theta$ with the moves of $\Phi_t$
+(the exact clauses are the Lean fields \lean{e_pos}, \lean{gr}, \lean{inv}, \lean{cont}, \lean{add}, \lean{notNull},
+\lean{comm}, \lean{D}, \lean{psi}, \lean{psi_mem}, \lean{psi_deg}, \lean{psi_lead}, \lean{psi_near}).
+\end{definition}
+
+The flow letter supplies these axioms: \run{flow letter, thm:sc31-actual-flow-letter} is \lean{ExistsEquivariantFlowLetter}
+(\lean{GoodOpenLoci/LetterTowerDefs.lean:11--44}) and \run{flow letter, cor:sc31-invariant-theta-push} is
+\lean{DominatingCharts.exists_thetaPushAxioms_act_eq_of_invariant} (\lean{GoodOpenLoci/InvariantPushAction.lean:12}).
+
+\begin{definition}[Chart tower data]\label{def:ctd}
+\leanloc{\lean{ChartTowerData}, \lean{StableCharts/MonomialActionExtensions.lean:43--118}}
+A \emph{chart tower datum} $X$ for $(p,K,a,(\Phi_t)_{t<n},(\ell^A_l)_{l<n_A})$ consists of: an arity $e$ and actions
+$\Theta,\Theta^-$ of arity $e$; monomial charts $C_1,C_2,C_3,C_4$ of $K$; reals $\rho>1$ and $\rho_A$; scales
+$\nu_A,\nu_2\in R^K_{C_2}$, $\nu_3\in R^K_{C_3}$, $\nu_4\in R^K_{C_4}$ with $\rho_A\nrm{\nu_A}\le1$ and $\rho\nrm{\nu_i}\le1$
+($i=2,3,4$); monomial action extensions (Definition~\ref{def:mae}) $T_2^\pm$ of $\Theta^{\pm}$ from $C_1$ to $C_2$ at $\nu_2$,
+$T_3^\pm$ from $C_2$ to $C_3$ at $\nu_3$, $T_4$ of $\Theta$ from $C_3$ to $C_4$ at $\nu_4$, and $T_A^l$ of $\ell^A_l$ from $C_1$
+to $C_2$ at $\nu_A$; with $\nu_2/\nu_3\in R_{C_3}$, $\nu_3/\nu_4\in R_{C_4}$; $\Theta$ not null at $K$ and $\Theta(P,0)$ near
+$P$; every $g_{\Phi_t}^{\pm1}$ maps $R_{C_1}$ into the local henselization of the product ring $(R_{C_2}[a])_w$; a real
+$\theta<(\text{infLogJac }C_1)^4$; nested level sets $\mathrm{Lev}_0\supset\mathrm{Lev}_1\supset\cdots$ of $k$-maps
+$(R_{C_1}[a])_w\to\Omega$, all centred, with the restrictions of centred points of $(R_{C_2}[a])_w$ in $\mathrm{Lev}_6$; move maps
+$m_\Theta^\pm(s,\cdot)$, $m_{\Phi_t}^\pm$, $m_{A,l}(c,\cdot)$ lowering levels by one (for $\nrm{s_i}\le\rho$, $\nrm c\le\rho_A$),
+fixing $a$ on $\mathrm{Lev}_1$, mutually inverse on $\mathrm{Lev}_2$, and computed by $T_2^\pm$, $T_A^l$ and $g_{\Phi_t}^{\pm1}$ on
+centred points; $D$, polynomials $\psi_{t,l,j}$ with coefficients in $(R_{C_2}[a])_w$, a constraint $\Psi_t$ defined by the
+additive system, a closeness relation (strict nearness, $\theta$-closeness on coordinates relative to the log normalizers, and
+equality on $a$); and the four approximate word relations \lean{close_add}, \lean{close_phi}, \lean{close_k}, \lean{close_A}
+on $\mathrm{Lev}_3$ and $\mathrm{Lev}_5$. It is \emph{group-law compatible} (\lean{IsGroupLawCompatible},
+\lean{StableCharts/DescentCharts.lean:117--127}) if for each $t$ the data of a group-law witness (Definition~\ref{def:gld})
+can be chosen with constants in $R_{C_1}$, an intermediate chart $C_1\preceq C\preceq C_2$, the henselization memberships, a
+monomial $\varpi$ on $C_2$ with $\nrm\varpi\le\theta$, and the quotients $(Q_2(f)-Q_3(f))/(\varpi\,n_i)$ at the coordinates of
+$C_1$ in the local henselization of $(R_{C_2}[a',a''])_w$.
+\end{definition}
+
+\begin{definition}[Group-law witnesses]\label{def:gld}
+\leanloc{\lean{DominatingCharts.GroupLawData}, \lean{StableCharts/GroupLaw.lean:11--31}}
+For an isometric family $\Phi$ over $(K,a)$, a group-law witness consists of $c\in K^N$ ($\nrm{c_i}\le1$), $a',a''\in\Omega^N$
+with $(a',a'')$ a unit Gauss tuple over $K$, embeddings $Q_1,Q_2,Q_3:K\to\Omega$, isometric automorphisms $j',j'',j_m$ of
+$\Omega$ ($j',j_m$ fixing $K$, $j''|_K=Q_1$, $j'(a)=a'$, $j''(a)=a''$, $j_m(a)=a'+a''+c\,a'a''$), with $Q_1=j'\circ g$,
+$Q_2=j''\circ g$, $Q_3=j_m\circ g$ on $K$, a real $\theta<1$ with $\nrm{Q_3(f)-Q_2(f)}\le\theta\nrm{Q_2(f)}$ for all $f\in K$, and
+$Q_2(f),Q_3(f)$ in the henselization of $K(a',a'')$.
+\end{definition}
+
+\begin{definition}[Towers over a chart]
+\leanloc{\lean{TowerOverChart}, \lean{StableCharts/ChartTowerCommutators.lean:29--91}}
+For a monomial chart $C_1$, a tower over $C_1$ is a record with $\rho>1$, a real $\theta$, a chart $C_{\mathrm{top}}\succeq C_1$,
+levels and move maps as in Definition~\ref{def:ctd} but with the identities \lean{mTheta_eq} and \lean{mA_eq} required for
+\emph{every} $\nu$ with $\nrm\nu<1$ on all charts beyond a threshold chart depending on $\nu$, the closeness relation, and
+the four approximate word relations.
+\end{definition}
+
+\subsection{Inputs not drafted here}
+The following statements are used with their Lean proofs; we state them and do not draft their proofs here.
+
+\begin{interface}[Letter tower]\label{int:lettertower}
+\leanloc{\lean{ExistsLetterTower}, \lean{StableCharts/ChartTowerCommutators.lean:115--122}}
+Under the standing hypotheses, let $K$ have a rank-one function-field valuation, local monomialization, a full valuation and
+positive corank; let $a$ be a unit Gauss tuple over $K$, $(\Phi_t)$ families, $(\ell^A_l)$ letters of families, and
+$\Theta,\Theta^-$ satisfy the theta push axioms. For every affine model $A$ of $K$, finite $S_1\subset K^\times$ and real
+$\theta_0<1$ there are a chart $C_1$ with monomial denominators over $A$ on which every $\psi\in S_1$ is an adapted monomial,
+and a tower $X_0$ over $C_1$ with $\theta_0<X_0.\theta<(\text{infLogJac }C_1)^4$.
+Lean proof: \lean{existsLetterTower_realHahnSeries} (\lean{RadiusBoundTowerOfFlowLetter.lean:19--24}) $=$
+\lean{existsLetterTower_of_henselizationInProductCharts} (\lean{StableCharts/LetterTowerOfHenselization.lean:10--12}) $=$
+\lean{TowerOverChart.of_letterActionsAgree_of_existsChartTowerData} (\lean{StableCharts/TowerOfChartTowerData.lean:55--64})
+applied to \lean{TowerOverChart.letterActionsAgreeWithExtensions}, \lean{TowerOverChart.existsChartTowerData}
+(\lean{StableCharts/ChartTowerDataExistence.lean}), the product-chart henselization (the run's) and
+Theorem~\ref{thm:dvg}. The construction itself is in \lean{ChartTowerDataExistence.lean} and its imports
+(\lean{ClosenessOfThetaActions}, \lean{PaddedLetters}, \lean{LetterTowerConditions}).
+\end{interface}
+
+\begin{interface}[Chart tower from a tower over a chart]\label{int:ctd}
+\leanloc{\lean{ChartTowerExistence.exists_chartTowerData_of_towerOverChart}, \lean{StableCharts/ChartTowerDataOfTowerOverChart.lean:15--116}}
+Let $\Omega$ be large over $k$; assume the point extension (Theorem~\ref{thm:pe}), the product-chart henselization, the
+trivial-on-base package of Interface~\ref{int:tob}, a rank-one function-field valuation with local monomialization on $K$, a
+dense value group ($\forall x<y\le1\ \exists r\in K: x<\nrm r<y$), a unit Gauss tuple $a$, the theta push axioms for
+$\Theta,\Theta^-$, group-law witnesses $G_t$ for all $\Phi_t$, a tower $X_0$ over $C_1$ with $X_0.\theta<(\text{infLogJac }C_1)^4$,
+all constants $c_{t,i}$ of the $G_t$ in $R_{C_1}$, an element $0\ne\varpi\in K$ with $\max(\theta_t,0)\le\nrm\varpi$ for all $t$
+and $\nrm\varpi\le X_0.\theta$, a real $\rho_A$ and $0\ne\nu_A\in K$ with $\nrm{\nu_A}<1$, $\rho_A\le X_0.\rho$,
+$\rho_A\nrm{\nu_A}\le1$, such that for each $l$, on all charts beyond some chart, adaptedness of $\nu_A$ implies a monomial
+action extension of $\ell^A_l$ from $C_1$ at $\nu_A$; a property $F$ of pairs of actions with $F(\Theta,\Theta^-)$; and finite
+$S_2\subset K^\times$. Then there is a chart tower datum $X$ with $X.C_1=C_1$, $X.\rho_A=\rho_A$, $X.\nu_A=\nu_A$, $1\le X.e$,
+every $\psi\in S_2$ adapted on $X.C_2$, $X$ group-law compatible, and $F(X.\Theta,X.\Theta^-)$.
+\end{interface}
+
+\begin{interface}[Group-law witnesses exist]\label{int:gl}
+\leanloc{\lean{DominatingCharts.nonempty_groupLawData}, \lean{StableCharts/GroupLaw.lean:33--38}}
+If $\Omega$ is large over $k$, the henselization is immediate and idempotent (Interface~\ref{int:tob}),
+$\trdeg_kK<\aleph_0$, $\trdeg_kK(a)<\aleph_0$, $a$ is a unit Gauss tuple over $K$ and $\Phi$ has a group law, then $\Phi$ has a
+group-law witness (via \lean{exists_isometries_of_isGroupLaw}).
+\end{interface}
+
+\begin{interface}[Trivial-on-base package]\label{int:tob}
+If $\nrm c=1$ for $c\in k^\times$ (\lean{ImmediateExtensions.IsTrivialOnBase}) then: (a) local monomialization is
+single-model and directed (\lean{LocalMonomializationSingleModelAndDirected},
+\lean{LocalMonomialization/LocalMonomializationProperties.lean:32--35}; Lean
+\lean{Charts.TrivialOnBase.localMonomializationSingleModel_of_isTrivialOnBase},
+\lean{ChartsOfValuations/TrivialOnBaseCharts.lean:80}); (b) the henselization is immediate and idempotent
+(\lean{ImmediateExtensions.HenselizationPropositions.henselizationIsImmediateIdempotent},
+\lean{AbhyankarInequality/HenselianValuationTheorems.lean:20}); (c) charts are henselization-closed
+(\lean{chartHenselizationClosed_of_chartsIntegrallyClosed}, \lean{StableCharts/ChartHenselizationClosed.lean:96}, with
+\lean{Charts.TrivialOnBase.chartsIntegrallyClosed_of_isTrivialOnBase}); (d) product charts exist
+(\lean{ExistsProductChart}, \lean{StableCharts/GaussExtensionCriteria.lean:9}; Lean \lean{existsProductChart}). The run's
+\run{atlas} and \run{product monomialization} components bear on (c) and (d); we do not match them here.
+\end{interface}
+
+\begin{interface}[Chart facts for the value group]\label{int:dvcharts}
+\leanloc{\lean{ChartsOfValuations/EpsilonNearness.lean:11--14}, \lean{ProductCharts.lean:22--27,62--79}, \lean{ChartExistenceProperties.lean:36--37}}
+Assume $\nrm c=1$ on $k^\times$ and $K$ has local monomialization. For a chart $C$ let $\varepsilon(C)$ be its infimal
+log-Jacobian valuation (\lean{infLogJacobianValuation}, \lean{MonomialCharts.lean:66}).
+\begin{enumerate}[label=\textup{(DV\arabic*)},leftmargin=*]
+\item $\varepsilon(C)\le1$; and if $v$ is full, for every $\vartheta<1$ there is $C'\succeq C$ with $\vartheta<\varepsilon(C')$
+(\lean{ExpNegEpsMonotoneTendstoOne}, instance \lean{expNegEpsMonotoneTendstoOne_of_isTrivialOnBase}).
+\item The coordinates $(x,y,W)$ of every chart are algebraically independent over $k$, in particular nonzero
+(\lean{ChartHasMonicStandardPresentation}, instance \lean{chartHasMonicStandardPresentation_of_isTrivialOnBase}).
+\item For a $k$-map $P_0:R_C\to\Omega$ with $\nrm{P_0(f)}\le1$ and $\nrm{P_0(f)}<1$ when $\nrm f<1$, and targets $T_i$ with
+$\nrm{T_i-P_0(\text{coord}_i)}<1$, there is a unique $k$-map $Q:R_C\to\Omega$ with $Q(\text{coord}_i)=T_i$ and
+$\nrm{Q(f)-P_0(f)}<1$ for all $f$ (\lean{ExistsUniquePointOfCoordinates}, instance
+\lean{existsUniquePointOfCoordinates_of_isTrivialOnBase}).
+\item If $P:K\to\Omega$ preserves $\nrm\cdot$, $Q:R_C\to\Omega$ is $\delta$-near $P|_{R_C}$ (strictly near everywhere, and
+$\nrm{Q(\text{coord}_i)-P(\text{coord}_i)}\le\delta\nrm{P(n_i)}$ with $n_i$ the log normalizer: $x_i$ for boundary
+coordinates, $1$ otherwise) and $\delta<\varepsilon(C)^2$, then $Q$ extends to $Q':K\to\Omega$ with
+$\nrm{Q'(f)-P(f)}\,\varepsilon(C)\le\delta\nrm{P(f)}$ for all $f\in K$ (\lean{ExistsLiftOfNearPoint}, instance
+\lean{existsLiftOfNearPoint_of_isTrivialOnBase}).
+\end{enumerate}
+\end{interface}
+
+\subsection{The dense value group}
+
+\begin{lemma}\label{lem:gap}
+\leanloc{\lean{NormValuation.nnnorm_le_div_of_gap}, \lean{StableCharts/DenseValueGroup.lean:28--53}}
+Let $0\le a<b\le1$ and suppose every $r\in K$ with $a<\nrm r$ satisfies $b\le\nrm r$. Then every $r\in K$ with $\nrm r<1$
+satisfies $\nrm r\le a/b$.
+\end{lemma}
+\begin{proof}
+Suppose $a/b<\nrm r<1$. Since $b>0$ and $\nrm r<1$, some power has $\nrm r^n<b$; let $n$ be the least. $n\ne0$ because
+$\nrm r^0=1\ge b$. Write $n=m+1$; minimality gives $b\le\nrm r^m$. Then
+$\nrm{r^{m+1}}=\nrm r^m\nrm r\ge b\nrm r>b\cdot(a/b)=a$, so the hypothesis applied to $r^{m+1}\in K$ gives
+$b\le\nrm r^{m+1}<b$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:cpos}
+\leanloc{\lean{NormValuation.numParameters_pos}, \lean{DenseValueGroup.lean:66--74}}
+If $K$ has positive corank ($\operatorname{ratrank}+\operatorname{resTrdeg}<\trdeg_kK$, \lean{HasPosCorank}), every monomial
+chart of $K$ has $c\ge1$.
+\end{lemma}
+\begin{proof}
+If $c=0$, the chart field $r+c+s=\trdeg_kK$ with $r=\operatorname{ratrank}$ and $s=\operatorname{resTrdeg}$ gives
+$\operatorname{ratrank}+\operatorname{resTrdeg}=\trdeg_kK$, contradicting positive corank.
+\end{proof}
+
+\begin{theorem}[Dense value group]\label{thm:dvg}
+\leanloc{\lean{denseValueGroup}, \lean{StableCharts/DenseValueGroup.lean:81--144}}
+Let $k$ be perfect, $\Omega$ complete, algebraically closed and large over $k$, and $K\subset\Omega$ with a rank-one
+function-field valuation, local monomialization, a full valuation and positive corank. For all reals $0\le a<b\le1$ there is
+$r\in K$ with $a<\nrm r<b$.
+\end{theorem}
+\begin{proof}
+Assume not. Then every $r\in K$ with $a<\nrm r$ has $b\le\nrm r$, and Lemma~\ref{lem:gap} gives $\nrm r\le\gamma:=a/b$ for
+every $r\in K$ with $\nrm r<1$; moreover $\gamma<1$. Largeness gives $\nrm c=1$ on $k^\times$
+(\lean{isTrivialOnBase_of_largeField}, \lean{DenseValueGroup.lean:60--64}). Fullness gives a chart $C_0$. As
+$\sqrt\gamma<1$, (DV1) gives a chart $C\succeq C_0$ with $\sqrt\gamma<\varepsilon:=\varepsilon(C)$, and $\varepsilon\le1$.
+By Lemma~\ref{lem:cpos}, $C$ has a parameter coordinate $y=y_1$; by (DV2) $y\ne0$; $y\in R_C\subset K$ and $\nrm y<1$, hence
+$\nrm y\le\gamma$.
+
+Let $P_0:R_C\to\Omega$ be the inclusion; it satisfies the hypothesis of (DV3) because $\nrm f\le1$ on $R_C$. Let $T$ be the
+coordinate tuple of $C$ with $y$ replaced by $0$. Then $\nrm{T_i-P_0(\text{coord}_i)}$ is $\nrm y<1$ at $y$ and $0$ elsewhere,
+so (DV3) gives $Q:R_C\to\Omega$ with $Q(y)=0$, $Q=\text{coord}_i$ at the other coordinates, and $\nrm{Q(f)-f}<1$. This $Q$ is
+$\nrm y$-near $P_0$: at $y$, whose log normalizer is $1$, $\nrm{0-y}=\nrm y\cdot1$; at the other coordinates the difference is
+$0$. Since $\nrm y\le\gamma=(\sqrt\gamma)^2<\varepsilon^2$, (DV4) with $P$ the inclusion $K\subset\Omega$ gives $Q':K\to\Omega$
+extending $Q$ with $\nrm{Q'(f)-f}\,\varepsilon\le\nrm y\,\nrm f$ for all $f\in K$. At $f=y$, $Q'(y)=0$, so
+$\nrm y\,\varepsilon\le\nrm y^2$, and $\nrm y>0$ gives $\varepsilon\le\nrm y$. As $\varepsilon\le1$, $\varepsilon^2\le\varepsilon$.
+Hence $\nrm y<\varepsilon^2\le\varepsilon\le\nrm y$, a contradiction.
+\end{proof}
+
+\subsection{Eventual properties of charts, and charts carrying extensions of $\Theta$ and $\Theta^-$}
+This subsection drafts the step of Interface~\ref{int:ctd} at which the point extension enters: the choice of a chart and a
+scale carrying monomial action extensions of $\Theta$ and $\Theta^-$ (used three times there, for $C_2$, $C_3$, $C_4$).
+
+\begin{definition}
+\leanloc{\lean{DominatingCharts.Eventually}, \lean{StableCharts/EventuallyInLocalHenselization.lean:10--11}}
+A property $\mathcal P$ of monomial charts of $K$ holds \emph{eventually} if there is a chart $C_0$ such that $\mathcal P(D)$
+for every $D\succeq C_0$.
+\end{definition}
+
+\begin{lemma}\label{lem:domadapted}
+\leanloc{\lean{DominatingCharts.exists_chart_dominating_adapted}, \lean{StableCharts/DominatingCharts.lean:15--29}}
+If $K$ has local monomialization, then for every chart $C$ and finite $\Psi\subset K^\times$ there is $C'\succeq C$ on which every
+$\psi\in\Psi$ is an adapted monomial.
+\end{lemma}
+\begin{proof}
+Choose an affine model $B$ with $R_C=B_w$ (\lean{exists_isAffineModel_localRing_eq}). Apply local monomialization to $B$ and
+$\Psi\cup\{x_1,\dots,x_r\}$ (the boundary coordinates of $C$ are nonzero elements of $K$). The resulting chart $C'$ has monomial
+denominators over $B$ and every element of $\Psi\cup\{x_i\}$ is adapted on $C'$. It dominates $C$: this is the argument of
+\run{atlas, proof of thm:sc32-finite-gauss-refinement}, first paragraph: $R_{C'}\supset B$ inverts the valuation-one elements of
+$B$, hence contains $R_C=B_w$ (\lean{localizationAtCenterSubalgebra_mono}); denominators over $B$ are denominators over $R_C$
+(\lean{HasMonomialDenominatorsOver.of_hasMonomialDenominator}); and the old boundary coordinates are monomial on $C'$.
+\end{proof}
+
+\begin{lemma}\label{lem:eventually}
+\leanloc{\lean{exists_chart_dominating_pair}, \lean{exists_chart_dominating_finset}, \lean{DominatingCharts.lean:31--47}; \lean{eventually_and}, \lean{eventually_forall}, \lean{exists_isAdaptedMonomial_of_eventually}, \lean{EventuallyInLocalHenselization.lean:13--40}}
+Assume local monomialization is single-model and directed (Interface~\ref{int:tob}(a)) and $K$ has local monomialization.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item Any two charts, and any finitely many charts together with a chart $C$, are dominated by a common chart dominating $C$.
+\item For every chart $C$, ``$C\preceq D$'' holds eventually. If $\mathcal P$ and $\mathcal Q$ hold eventually, so does
+$\mathcal P\wedge\mathcal Q$; if $\mathcal P_i$ ($i$ in a finite set) hold eventually, so does $\forall i\,\mathcal P_i$.
+\item If $\mathcal P$ holds eventually and $\Psi\subset K^\times$ is finite, some chart $D$ satisfies $\mathcal P(D)$ and has every
+$\psi\in\Psi$ adapted.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Two charts: the directedness clause of \lean{LocalMonomializationSingleModelAndDirected}. Finitely many: induction on the
+finite set, starting from $C$ itself (domination is reflexive) and at each step dominating the previous common chart and the new
+chart, using transitivity of domination (\run{atlas, lem:sc32-product-center-denominators}).
+(b) The first claim with $C_0=C$. For $\mathcal P\wedge\mathcal Q$ with witnesses $C_1,C_2$, take a common dominating chart $C$
+of $C_1,C_2$ by (a); every $D\succeq C$ dominates both by transitivity. The finite case uses the finite form of (a).
+(c) If $\mathcal P(D)$ for all $D\succeq C_0$, Lemma~\ref{lem:domadapted} gives $D\succeq C_0$ with $\Psi$ adapted.
+\end{proof}
+
+\begin{proposition}\label{prop:chartext}
+\leanloc{\lean{DominatingCharts.exists_chart_isMonomialActionExtension}, \lean{StableCharts/MonomialActionExtension.lean:10--45}}
+Let $\Omega$ be large over $k$; assume the point extension (Theorem~\ref{thm:pe}), single-model directed local monomialization,
+and let $K$ have a rank-one function-field valuation, local monomialization and a dense value group. Let $\Theta,\Theta^-$ be
+graded-trivial henselian point actions of arity $e$, $C_b$ a chart, $0\le\mathrm{lo}<1$, $\mathcal P(\nu,\cdot)$ properties of
+charts indexed by $\nu\in K$ such that $\mathcal P(\nu,\cdot)$ holds eventually whenever $\nrm\nu<1$, and $\Psi(\nu)$ finite sets
+with $\Psi(\nu)\subset K^\times$ whenever $\nu\ne0$. Then there are $\nu\in K$ and a chart $C$ with $\nu\in R_C$ and monomial
+action extensions $T^{+}$ of $\Theta$ and $T^{-}$ of $\Theta^-$ from $C_b$ to $C$ at $\nu$, such that
+$\mathrm{lo}<\nrm\nu<1$, $C_b\preceq C$, $\mathcal P(\nu,C)$, every element of $\Psi(\nu)$ is adapted on $C$, and $\nu$ is
+adapted on $C$.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:pe} for $\Theta$ and $C_b$ gives $r_1<1$ and its conclusion $H_1$; for $\Theta^-$ it gives $r_2<1$ and $H_2$
+(lines 22--23). The dense value group with $a=\max(\mathrm{lo},r_1,r_2)<1$ and $b=1$ gives $\nu\in K$ with
+$\max(\mathrm{lo},r_1,r_2)<\nrm\nu<1$; so $\nu\ne0$ and $\mathrm{lo}<\nrm\nu$ (lines 24--28). $H_1$ at $\nu$ (as $r_1<\nrm\nu<1$)
+gives a chart $C_{01}$ such that every $C'\succeq C_{01}$ on which $\nu$ is adapted contains $\nu$ and carries a monomial action
+extension of $\Theta$ from $C_b$ at $\nu$; $H_2$ gives $C_{02}$ likewise for $\Theta^-$ (lines 29--30). By
+Lemma~\ref{lem:eventually}(b) the conjunction of ``$C_b\preceq D$'', $\mathcal P(\nu,D)$ and these two properties holds
+eventually (lines 31--32). Lemma~\ref{lem:eventually}(c) with the finite set $\{\nu\}\cup\Psi(\nu)\subset K^\times$ gives a chart
+$C$ with all four properties on which $\nu$ and every element of $\Psi(\nu)$ are adapted (lines 33--38). As $\nu$ is adapted on
+$C$, the two properties give $\nu\in R_C$ and the extensions $T^{+}$, $T^{-}$; put $T(\mathrm{true})=T^+$,
+$T(\mathrm{false})=T^-$ (lines 39--45).
+\end{proof}
+
+\subsection{The tower with a uniform radius}
+
+\begin{proposition}\label{prop:uniform}
+\leanloc{\lean{ChartTowerExistence.exists_monomialChart_forall_exists_chartTowerData}, \lean{StableCharts/ChartTowerDataOverMonomialChart.lean:12--102}}
+Let $k$ be perfect of characteristic $p$ and $\Omega$ complete, algebraically closed and large over $k$. Assume the letter
+tower (Interface~\ref{int:lettertower}), the point extension (Theorem~\ref{thm:pe}), the product-chart henselization (the
+run's) and the dense value group (Theorem~\ref{thm:dvg}). Let $K$ have a rank-one function-field valuation, local
+monomialization, a full valuation and positive corank; $a$ a unit Gauss tuple over $K$; $(\Phi_t)_{t<n}$ families with group
+laws; $(\ell^A_l)_{l<n_A}$ henselian point actions of arity $1$, each a letter of some $\Phi_t$ at some parameter;
+$\Theta,\Theta^-$ of arity $e$ satisfying the theta push axioms; $F$ a property of pairs of actions with
+$F(\Theta,\Theta^-)$; $A$ an affine model of $K$; $S_1\subset K^\times$ finite; $\rho_0>1$; and $D\subset K$ finite with
+$d\ne0$ and $\nrm d\rho_0<1$ for $d\in D$. Then there are a chart $C_1$ and a real $\rho_A$ such that $C_1$ has monomial
+denominators over $A$, every $\psi\in S_1$ is adapted on $C_1$, $1<\rho_A\le\rho_0$, and for every finite $S_2\subset K^\times$
+there is a chart tower datum $X$ with $X.C_1=C_1$, $X.\rho_A=\rho_A$, $X.\rho_A\nrm{X.\nu_A}=1$, $d/X.\nu_A$ adapted on $X.C_2$
+for every $d\in D$, $1\le X.e$, every $\psi\in S_2$ adapted on $X.C_2$, $X$ group-law compatible, and $F(X.\Theta,X.\Theta^-)$.
+\end{proposition}
+\begin{proof}
+We follow the Lean proof line by line.
+
+\emph{Setting (lines 27--35).} Largeness gives $\nrm c=1$ on $k^\times$ (\lean{isTrivialOnBase_of_largeField}), hence the
+trivial-on-base package (Interface~\ref{int:tob}): single-model directed local monomialization, the immediate idempotent
+henselization, henselization-closed charts and product charts. Fullness gives a chart $C^0$; Interface~\ref{int:tob}(d) gives a
+product chart $D^0$ of $K(a)$. Their dimension fields give $\trdeg_kK<\aleph_0$ and $\trdeg_kK(a)<\aleph_0$
+(\lean{trdeg_finite_of_chart}). Interface~\ref{int:gl} gives a group-law witness $G_t$ for each $\Phi_t$, with constants
+$c_{t,i}$ and real $\theta_t<1$.
+
+\emph{The first chart and the letter tower (lines 36--49).} Let $S_c$ be the set of nonzero constants $c_{t,i}$; then every
+element of $S_1\cup S_c$ is a nonzero element of $K$. Put $\theta_0=\max_t\max(\theta_t,0)$; it is $<1$. Interface~\ref{int:lettertower}
+with $A$, $S_1\cup S_c$ and $\theta_0$ gives a chart $C_1$ with monomial denominators over $A$, on which every element of
+$S_1\cup S_c$ is adapted, and a tower $X_0$ over $C_1$ with $\theta_0<X_0.\theta<\varepsilon(C_1)^4$.
+
+\emph{The element $\varpi$ (lines 50--57).} By Theorem~\ref{thm:dvg} with $a=\theta_0$ and $b=\min(X_0.\theta,1)$ (indeed
+$\theta_0<b\le1$) there is $\varpi\in K$ with $\theta_0<\nrm\varpi<\min(X_0.\theta,1)$. Then $\varpi\ne0$,
+$\max(\theta_t,0)\le\theta_0<\nrm\varpi$ for every $t$, and $\nrm\varpi\le X_0.\theta$.
+
+\emph{Constants in the first chart (lines 58--64).} Each $c_{t,i}$ lies in $R_{C_1}$: zero trivially; a nonzero one is adapted
+on $C_1$ and $\nrm{c_{t,i}}\le1$, so it lies in $R_{C_1}$ (\lean{mem_localRing_of_isAdaptedMonomial}).
+
+\emph{The letter radii (lines 65--70).} Each $\ell^A_l$ is graded trivial (second clause of \lean{IsLetterOfFamily}).
+Theorem~\ref{thm:pe} applied to $\ell^A_l$ (arity $1$) and $C_1$ gives $\rho_l<1$ and the conclusion $H_l$ of that theorem.
+Hence $\max_l\rho_l<1$ and
+\[m:=\max\bigl(\max_l\rho_l,\ \rho_0^{-1},\ X_0.\rho^{-1}\bigr)<1,\]
+since $\rho_0>1$ and $X_0.\rho>1$.
+
+\emph{The uniform scale (lines 71--87).} Theorem~\ref{thm:dvg} with $a=m$, $b=1$ gives $r_A\in K$ with $m<\nrm{r_A}<1$; then
+$r_A\ne0$. From $m<\nrm{r_A}$: $\rho_l<\nrm{r_A}$ for every $l$, $\nrm{r_A}^{-1}<\rho_0$ and $\nrm{r_A}^{-1}<X_0.\rho$. For each
+$l$, $H_l$ at $\nu=r_A$ (admissible: $\rho_l<\nrm{r_A}<1$) gives a chart $C'_l$ such that every chart $D\succeq C'_l$ on which
+$r_A$ is adapted contains $r_A$ and carries a monomial action extension of $\ell^A_l$ from $C_1$ to $D$ at $r_A$; this is the
+\lean{Eventually} statement \lean{hEvA}. Put $\rho_A=\nrm{r_A}^{-1}$. Then $\rho_A\nrm{r_A}=1$, $1<\rho_A$ (as
+$0<\nrm{r_A}<1$), $\rho_A\le\rho_0$ and $\rho_A\le X_0.\rho$. This proves the first four claims for $(C_1,\rho_A)$.
+
+\emph{Every $S_2$ (lines 88--102).} Let $S_2\subset K^\times$ be finite and $S'_2=S_2\cup\{d/r_A:d\in D\}$, again a finite
+subset of $K^\times$. Interface~\ref{int:ctd} applies with all the data above: the tower $X_0$ with
+$X_0.\theta<\varepsilon(C_1)^4$, the constants in $R_{C_1}$, $\varpi$, $\rho_A$, $\nu_A=r_A$ (nonzero, of norm $<1$, with
+$\rho_A\le X_0.\rho$ and $\rho_A\nrm{r_A}\le1$), the eventual extensions \lean{hEvA}, $F$, and $S'_2$. It gives a chart tower
+datum $X$ with $X.C_1=C_1$, $X.\rho_A=\rho_A$, $X.\nu_A=r_A$, $1\le X.e$, every element of $S'_2$ adapted on $X.C_2$,
+group-law compatibility and $F(X.\Theta,X.\Theta^-)$. Then $X.\rho_A\nrm{X.\nu_A}=\rho_A\nrm{r_A}=1$, and for $d\in D$,
+$d/X.\nu_A=d/r_A\in S'_2$ is adapted on $X.C_2$.
+\end{proof}
+
+\begin{theorem}[Uniform-radius tower]\label{thm:tower}
+\leanloc{\lean{existsTowerWithRadiusBound_of_existsEquivariantFlowLetter}, \lean{GoodOpenLoci/RadiusBoundTowerOfFlowLetter.lean:26--39}}
+Assume the standing hypotheses and the flow letter \lean{ExistsEquivariantFlowLetter}. Let $K\subset\Omega$ have a rank-one
+function-field valuation, local monomialization, a full valuation and positive corank; let $a\in\Omega^N$ be a unit Gauss tuple
+over $K$; $(\Phi_t)_{t<n}$ isometric families over $(K,a)$ with group laws; $t_0<n$, $j_0<N$ and an additive action datum for
+$\Phi_{t_0}$ at $j_0$ (\lean{AdditiveActionData}, \lean{EquivariantFamilies/ThetaActions.lean:24--33}); $\omega\in K$ with
+$\nrm{g(\omega)}=1$ for every nonzero $g\in k[X]$, multiplied by the parameter field by every $\Phi_t$, and fixed by
+$\Phi_{t_0}$; $(\ell^A_l)_{l<n_A}$ henselian point actions of arity $1$, each a letter of some $\Phi_t$; $A$ an affine model of
+$K$; $S_1\subset K^\times$ finite; $\rho_0>1$; and $D\subset K^\times$ finite with $\nrm d\rho_0<1$. Then there are $C_1$ and
+$\rho_A$ as in Proposition~\ref{prop:uniform} (monomial denominators over $A$, $S_1$ adapted, $1<\rho_A\le\rho_0$) such that for
+every finite $S_2\subset K^\times$ there is a chart tower datum $X$ with all the conclusions of Proposition~\ref{prop:uniform}
+and, moreover, $X.\Theta(P,s)(f)=P(f)$ and $X.\Theta^-(P,s)(f)=P(f)$ for every $f\in K$ multiplied by the parameter field by
+all $\Phi_t$ and fixed by $\Phi_{t_0}$, every point $P$ over the valuation and every $s$ with $\nrm{s_i}\le1$. This is
+\lean{ExistsTowerWithRadiusBound}.
+\end{theorem}
+\begin{proof}
+Fix the data (line 27). By \run{Hahn move system}, $\Omega$ is large and complete, and it is algebraically closed (lines 29--31).
+By \run{flow letter, cor:sc31-invariant-theta-push} (\lean{DominatingCharts.exists_thetaPushAxioms_act_eq_of_invariant}), the
+flow letter applied to $K,a,(\Phi_t),t_0,j_0$, the additive action datum and $\omega$ gives $e$ and $\Theta,\Theta^-$ of arity
+$e$ satisfying the theta push axioms together with the fixing property $F(\Theta,\Theta^-)$: both fix every such $f$ at every
+point over the valuation and bounded $s$ (lines 32--33). Apply Proposition~\ref{prop:uniform} with: the letter tower
+\lean{existsLetterTower_realHahnSeries} (Interface~\ref{int:lettertower}), the point extension (Theorem~\ref{thm:pe}, whose
+hypotheses hold: $k$ is perfect, $\Omega$ complete, algebraically closed and large), the product-chart henselization
+\lean{henselizationInProductCharts_of_isAlgClosed} (the run's), the dense value group (Theorem~\ref{thm:dvg}), the data of the
+statement, $\Theta,\Theta^-$, and $F$ as just defined (lines 34--39). Its conclusion is the conclusion claimed, with
+$F(X.\Theta,X.\Theta^-)$ the fixing property.
+\end{proof}
+
+%======================================================================
+\section{The outer induction on the corank}\label{sec:induction}
+%======================================================================
+
+The outer induction is a strong induction on the corank of the field. Its Lean entry point is
+\lean{FlowStabilization.existsStableChart_of_existsTowerWithRadiusBound}
+(\lean{SemistableReduction/GoodOpenLoci/StableChartOfTowerBound.lean:82--83}); the induction itself is
+\lean{forall_flowStabilizationAtCorank} (\lean{StableCharts/FlowStabilizationAllCoranks.lean:13--20}). The standing hypotheses
+of Section~\ref{sec:tower} are in force whenever $\Omega$ is the real Hahn field.
+
+\subsection{Formal flows and flow stabilization}
+
+\begin{definition}[Formal flows]\label{def:ff}
+\leanloc{\lean{FormalFlow}, \lean{StableCharts/FormalFlows.lean:18--51}}
+A \emph{formal flow} $A$ on an intermediate field $L$ consists of a $k$-algebra homomorphism $\tau:L\to L[[X]]$ with constant
+term $\tau(f)(0)=f$; a cap $0<\mathrm{cap}<1$; a $k$-subalgebra $S_g=B_w$ (localization at the center of an affine model $B$
+of $L$) whose elements have all their coefficients $\mathrm{coeff}_e(f)$ in $S_g$; a finite tuple $t\in L^D$ in $S_g$ over
+whose field $L$ is separable; an element $\theta$ which is a root of a monic $G$ over $k[t]$ with $\nrm{G'(\theta)}=1$, with
+$S_g$ the localization at the center of $k[\theta,t]$; each $\tau(t_i)$ a polynomial; and a constant $c_A\in L$ with
+$\nrm{c_A}\le1$, $\tau(c_A)=c_A$, and the group-law identity
+$\mathrm{coeff}_{e_2}(\mathrm{coeff}_{e_1}\tau(f))=\sum_{e\le e_1+e_2}\mathrm{coeff}_e(f)\,[X_0^{e_1}X_1^{e_2}](X_0+X_1+c_AX_0X_1)^e$.
+$A$ is \emph{norm-nonincreasing on the disc of radius $t$} if $\nrm{\mathrm{coeff}_e(f)}t^e\le\nrm f$ for all $f,e$; its
+\emph{radius} is $\min(\mathrm{cap},\sup\{t\le1: A\text{ norm-nonincreasing at }t\})$; it is \emph{tight at $t$} if equality
+$\nrm{\mathrm{coeff}_e(f)}t^e=\nrm f\ne0$ holds for some $f$ and $e>0$.
+\end{definition}
+
+\begin{definition}[Flow configurations]\label{def:ffc}
+\leanloc{\lean{FormalFlowConfiguration}, \lean{FormalFlows.lean:69--85}}
+For $K_0$, $T\in\Omega^j$, $a\in\Omega^N$ and $n$: isometric families $\Phi_t$ ($t<n$) over $(K_0(T),a)$ with group laws, such that
+every $T_i$ has a torus family ($\Phi_t$ fixes $K_0$ and multiplies $T_i$ by $1+a_l$, fixing the other $T_{i'}$); formal flows
+$A_l$ ($l<m$) on $K_0(T)$ with a variable $\mathrm{var}(l)<j$, a family $\mathrm{fam}(l)$ and a parameter $\mathrm{par}(l)$ such
+that $\Phi_{\mathrm{fam}(l)}(f)=\sum_e\mathrm{coeff}_e(f)(T_{\mathrm{var}(l)}a_{\mathrm{par}(l)})^e$ on $S_g$ and $A_l$ fixes
+$T_{\mathrm{var}(l)}$; $\nrm{T_{\mathrm{var}(l)}}=\mathrm{radius}(A_l)$; a set $V$ of variables containing all
+$\mathrm{var}(l)$, fixed by all $A_l$ and multiplied by the parameter field by all $\Phi_t$; and a pinning predicate implying
+tightness at the radius.
+\end{definition}
+
+\begin{definition}[Flow stabilization]\label{def:fsc}
+\leanloc{\lean{FlowStabilizationConclusion}, \lean{FormalFlows.lean:90--104}}
+Given a configuration $St$ over $(K_0,T,a,n)$, an intermediate field $M\supset K_0(T)(a)$, a real $g$, an affine model $A$ and a
+finite $\Psi$, the \emph{flow stabilization conclusion} asserts: there are $s$, $u\in\Omega^s$, radii $c\in(0,1)^s$, a map
+$z:\{l<m\}\to\{i<j+s\}$, a monomial chart $C$ of $K_0(T)(u)$ and families $\Phi'_t$ over $(K_0(T)(u),a)$ such that $u$ is a
+Gauss tuple over $M\vee K_0(T)(a)$ with radii $c$; $C$ has monomial denominators over $A\vee k[u]$ and over $B\vee k[u]$ for
+every affine model $B$ with $S_g(A_l)=B_w$; every $\psi\in\Psi$ and every $u_i$ is adapted on $C$; $\Phi'_t$ agrees with
+$\Phi_t$ on $K_0(T)$, fixes $u$ and is stable at $C$ (\lean{StableAt}: $g$ preserves the local henselization of
+$R_C[a]$ and $g(x_i)/x_i$ lies in it); every torus family of $u_i$ over $K_0(T)(u)$ is stable at $C$; and for every $l$, with
+$w_l=(T,u)_{z(l)}$: $\nrm{w_l}\le\mathrm{cap}(A_l)$, $\nrm{w_l}<\mathrm{radius}(A_l)\,g$, $z(l)=\mathrm{var}(l)$ if $l$ is
+pinned, $z(l)$ is a variable in $V$ or a new variable $u_i$, and for every extension $A'$ of $A_l$ to $K_0(T)(u)$ fixing $u$,
+the scaled coefficients $w_l^e\mathrm{coeff}_e(f)$ (and their quotients by the boundary coordinates) lie in $R_C$
+(\lean{ScaledCoeffsInChart}), with a unit scaled coefficient (\lean{HasUnitScaledCoeff}) when $\nrm{w_l}<\mathrm{cap}(A_l)$.
+\end{definition}
+
+\begin{definition}\label{def:fsac}
+\leanloc{\lean{FlowStabilizationAtCorank}, \lean{FlowStabilizationAllCoranks}; \lean{StableCharts/FlowStabilization.lean:11--17,34--36}, \lean{FormalFlows.lean:106--112}}
+The corank of $K$ is $\trdeg_kK-(\operatorname{ratrank}+\operatorname{resTrdeg})$ (\lean{corank},
+\lean{StableCharts/DescentCharts.lean:13--14}). \emph{Flow stabilization at corank $c$} for $(k,\Omega)$ asserts: for every
+prime $p$ with $\operatorname{char}k=p$, $k$ perfect, $\Omega$ complete, algebraically closed and large; every $K_0$
+essentially of finite type over $k$ with local monomialization at all embeddings, every $T$ algebraically independent over
+$K_0$ with $K_0(T)$ of rank-one function-field valuation, full valuation and corank $c$; every unit Gauss tuple $a$ of length
+$N>0$ over $K_0(T)$; every configuration $St$; every $M\supset K_0(T)(a)$ of finite transcendence degree; every $g>1$; every
+affine model $A$ of $K_0(T)$ and finite $\Psi\subset K_0(T)^\times$: the flow stabilization conclusion holds. \emph{Flow
+stabilization at all coranks} is the same statement without the corank condition.
+\end{definition}
+
+\subsection{The induction}
+
+\begin{lemma}\label{lem:allc}
+\leanloc{\lean{flowStabilizationAllCoranks_of_forall}, \lean{FlowStabilizationAllCoranks.lean:8--11}}
+If flow stabilization holds at every corank $c$, it holds at all coranks.
+\end{lemma}
+\begin{proof}
+Given the data of flow stabilization at all coranks, apply flow stabilization at $c=\corank K_0(T)$; the corank condition holds
+by definition.
+\end{proof}
+
+\begin{lemma}[Strong induction]\label{lem:strong}
+\leanloc{\lean{forall_flowStabilizationAtCorank}, \lean{FlowStabilizationAllCoranks.lean:13--20}}
+If flow stabilization holds at corank $0$ and, for every $c$, flow stabilization at all $c'\le c$ implies it at $c+1$
+(\lean{FlowStabilizationCorankSucc}), then it holds at every corank.
+\end{lemma}
+\begin{proof}
+Strong induction on $c$. For $c=0$ use the base. For $c+1$, the induction hypothesis gives flow stabilization at every
+$c'<c+1$, that is at every $c'\le c$, and the step gives $c+1$.
+\end{proof}
+
+\begin{corollary}\label{cor:hahnall}
+\leanloc{\lean{forall_flowStabilizationAtCorank_realHahnSeries}, \lean{flowStabilizationAllCoranks_realHahnSeries}, \lean{FlowStabilizationAllCoranks.lean:22--30}}
+If, under the standing hypotheses, flow stabilization holds at corank $0$ (\lean{FlowStabilizationCorankZeroHahn}) and the step
+holds (\lean{FlowStabilizationCorankSuccHahn}), then under the standing hypotheses flow stabilization holds at all coranks for
+$(k,\Omega)$.
+\end{corollary}
+\begin{proof}
+Instantiate Lemma~\ref{lem:strong} at the given $(k,\kappa,p)$ and apply Lemma~\ref{lem:allc}.
+\end{proof}
+
+\subsection{Inputs of the induction not drafted here}
+
+\begin{interface}[Corank zero]\label{int:base}
+\leanloc{\lean{flowStabilizationCorankZeroHahn}, \lean{StableCharts/StableChartInduction.lean:21--28}}
+Under the standing hypotheses, flow stabilization holds at corank $0$. Lean: \lean{flowStabilizationCorankZero}
+(\lean{FlowStabilizationCorankZero.lean:7--10}) $=$ \lean{flowStabilizationCorankZero_of_toric}
+(\lean{StableCharts/CorankZeroFlowStabilization.lean:263}) fed by \lean{formalFlowRadiusProperties},
+\lean{scaledCoeffsInChartOfStable_of_isUltrametricDist}, \lean{hasUnitScaledCoeffOfMonomialWitness},
+\lean{NormValuationDescent.existsStableToricRefinement_normValuation},
+\lean{stabilityCriteriaHold_of_valuation_algebraMap_eq_one}, \lean{torusInvariantGaussAndLocalMonomialization_of_perfectBaseField}
+and \lean{Charts.TrivialOnBase.existsToricRefinement_of_isTrivialOnBase}. The run's checkpoint~27 component
+\lean{sc_proof/sc_translation.tex} expands \lean{CorankZeroFlowStabilization.lean:34--43} and related radius statements.
+\end{interface}
+
+\begin{interface}[Start configuration]\label{int:start}
+\leanloc{\lean{PushedInductionDatum.exists_flowConfiguration_with_invariant_semiInvariant_unit}, \lean{GoodOpenLoci/FlowConfigurationAdjoin.lean:60--75}}
+Under the standing hypotheses and the inputs \lean{ExistsStartFamilyGaussOverField}, \lean{FamiliesExtendToGaussExtensions},
+\lean{FormalFlowExtendsToGauss}, \lean{FormalFlowRadiusProperties}, \lean{TorusInvariantGaussAndLocalMonomialization} and
+\lean{StableAtOfTorusComposite}: for every configuration $St$ over $(K_0,T,a,n)$ satisfying the induction-datum condition
+(\lean{InductionDatumCondition}: $K_0$ essentially of finite type, $T$ algebraically independent, local monomialization at all
+embeddings, rank-one function-field valuation and full valuation on $K_0(T)$, $N>0$, $a$ a unit Gauss tuple) with positive
+corank, and ambient data $(M,g,A,\Psi)$ satisfying \lean{AmbientDataCondition}, there are $T'$, a configuration $St'$ over
+$(K_0,T',a,n')$, $t_0$, $j_0$, an additive action datum for $\Phi'_{t_0}$ at $j_0$, and $\omega\in K_0(T')$ with
+$\nrm{h(\omega)}=1$ for $0\ne h\in k[X]$, multiplied by the parameter field by all $\Phi'_t$ and fixed by $\Phi'_{t_0}$, such that
+$St'$ satisfies the induction-datum condition, $\corank K_0(T')=\corank K_0(T)$, and there are ambient data $(M',A',\Psi')$
+(same $g$) with: the flow stabilization conclusion for $St'$ implies the one for $St$.
+\end{interface}
+
+\begin{interface}[The chart of the corank induction]\label{int:chart}
+\leanloc{\lean{ChartOfCorankInduction.ExistsChartOfCorankInduction}, \lean{GoodOpenLoci/CorankInductionChart.lean:17--30}}
+Assume, for $\Omega$ the real Hahn field over $\kappa$: \lean{ExistsTowerOfNonTightLetters} (\lean{GoodOpenLoci/LetterTowerDefs.lean:72--95}),
+\lean{ExistsInductionDatumAtPushedValuation}, \lean{ExistsLaterInductionDatum}, \lean{StableChartAtExtendedField},
+\lean{TightTranslationRingConditions}, \lean{NonTightTranslationBallMoves}, \lean{ExistsToricRefinementForAxes},
+\lean{PreservedByToricRefinements}, \lean{LaterBallLifting}, \lean{ExistsDescentChartOfLaterExtension},
+\lean{FormalFlowExtendsToGauss}, \lean{FormalFlowRadiusProperties}, \lean{TorusInvariantGaussAndLocalMonomialization}, and
+infinite transcendence degree of $\kappa/k$. If flow stabilization holds at all coranks $c'\le c$, then for every prime $p$
+with the characteristic hypotheses, complete algebraically closed large $\Omega$, every configuration $St$ with $t_0,j_0$, an
+additive action datum, a unit-residue semi-invariant $\omega$ as in Interface~\ref{int:start}, the induction-datum condition,
+$\corank K_0(T)=c+1$, and ambient data satisfying \lean{AmbientDataCondition}, the flow stabilization conclusion holds. Lean
+proof: \lean{existsChartOfCorankInduction} $=$ \lean{flowStabilizationConclusion_of_invariant_semiInvariant_unit}
+(\lean{CorankInductionChart.lean:39--343}); the run's checkpoint~27 component expands \lean{CorankInductionChart.lean:61--118}.
+\end{interface}
+
+\begin{interface}[Inputs on the Hahn field]\label{int:hahninputs}
+\leanloc{\lean{GoodOpenLoci/FlowStabilizationCorankSucc.lean:65--82}, \lean{StableChartOfTowerBound.lean:37--80}}
+Under the standing hypotheses the following hold, by the Lean declarations named: \lean{FamiliesExtendToGaussExtensions}
+(\lean{EquivariantActions.familiesExtendToGaussExtensions}); \lean{StabilityCriteriaHold}
+(\lean{stabilityCriteriaHold_of_valuation_algebraMap_eq_one}); \lean{FormalFlowRadiusProperties}
+(\lean{formalFlowRadiusProperties} with \lean{existsChartExpNegEpsOneOfNotPosCorank}); \lean{FormalFlowExtendsToGauss}
+(\lean{formalFlowExtendsToGauss}); \lean{TorusInvariantGaussAndLocalMonomialization}
+(\lean{torusInvariantGaussAndLocalMonomialization_of_perfectBaseField}); \lean{HasSumCoordinateSeriesLetterExtension}
+(\lean{hasSumCoordinateSeriesLetterExtension}); \lean{ExistsTowerOfNonTightLetters} from the uniform-radius tower
+(\lean{existsTowerOfNonTightLetters_of_tower} with \lean{PushedValuationExistence.existsPushedValuation} and
+\lean{existsLetterOfCoordinateFamilyNotTight}); \lean{StableChartAtExtendedField} (\lean{stableChartAtExtendedField});
+\lean{TightTranslationRingConditions} (\lean{tightTranslationRingConditions} with
+\lean{scaledCoeffsInChartOfStable_of_isUltrametricDist} and \lean{hasUnitScaledCoeffOfMonomialWitness});
+\lean{NonTightTranslationBallMoves} (\lean{nonTightTranslationBallMoves_of_ballMoveTransfer} with
+\lean{ballMoveTransfer_true_of_hasSumCoordinateSeries}, \lean{ballMoveTransfer_false_of_hasSumCoordinateSeries},
+\lean{scaledCoeffsInChartIffBall}); \lean{ExistsToricRefinementForAxes} (\lean{existsToricRefinementForAxes} with
+\lean{ringAlphaBetaOfToricRefinement}, \lean{pointsExtendToToricRefinement_of_perfectBaseField});
+\lean{PreservedByToricRefinements} (\lean{preservedByToricRefinements_of_stabilityCriteriaHold});
+\lean{StableAtOfTorusComposite} (\lean{stableAtOfTorusComposite}); \lean{ExistsStartFamilyGaussOverField}
+(\lean{EquivariantActions.exists_start_family_gauss_over_field}); \lean{LaterBallLifting}
+(\lean{PushedValuationExistence.ballLiftingToGaussExtension}); \lean{ExistsInductionDatumAtPushedValuation}
+(\lean{underStandingHypotheses_existsDatumAtPushedValuation}, \lean{StableChartOfTowerBound.lean:37--47});
+\lean{ExistsLaterInductionDatum} (\lean{underStandingHypotheses_existsLaterInductionDatum}, lines 49--57); and
+\lean{ExistsDescentChartOfLaterExtension} (\lean{DescentChart.existsDescentChartOfLaterExtension_of_thetaMapsGaussBall}
+applied to \lean{underStandingHypotheses_thetaMapsIntoGaussBall} and \lean{underStandingHypotheses_thetaMapsOntoGaussBall},
+lines 59--80).
+\end{interface}
+
+\begin{interface}[From flow stabilization to stable charts]\label{int:conv}
+\leanloc{\lean{ChartCast.existsStableChartAdaptedToAxes_of_charP}, \lean{StableCharts/StableChartAdaptedToAxesCharP.lean:13--145}}
+Let $k$ be perfect of characteristic $p$ and $\Omega$ complete, algebraically closed and large. If flow stabilization holds at
+all coranks, and \lean{FormalFlowRadiusProperties}, \lean{FamiliesExtendToGaussExtensions}, \lean{FormalFlowExtendsToGauss}
+and \lean{ExistsTranslationDatumOfCoordinateTranslation} (\lean{StableCharts/CoordinateTranslationData.lean:11}) hold, then
+\lean{ExistsStableChartAdaptedToAxes}$(k,\Omega)$ (Theorem~\ref{thm:sc}) holds. Its Lean proof converts each coordinate
+translation into a formal flow (\lean{ExistsTranslationDatumOfCoordinateTranslation}), applies
+\lean{exists_gaussExtension_chart_scaledCoeffs} (\lean{StableCharts/GaussExtensionScaledCoefficients.lean}), and transports
+the resulting chart, families, tori and scaled-coefficient clauses along the field identities
+$K_0(T)(b)=K_0(T,b)$ and $K_0(T,b)(u')=K_0(T)(b,u')$ (\lean{castChart}, \lean{FamilyCast.cast}, \lean{castCoordinate}).
+\end{interface}
+
+\subsection{The successor step}
+
+\begin{proposition}\label{prop:succ}
+\leanloc{\lean{flowStabilizationCorankSucc_of_chartOfCorankInduction}, \lean{GoodOpenLoci/FlowStabilizationCorankSucc.lean:45--57}}
+Let $k$ be perfect and $\kappa\supset k$ algebraically closed of infinite transcendence degree, $\Omega$ the real Hahn field.
+Assume Interface~\ref{int:chart} (\lean{ExistsChartOfCorankInduction}) and the inputs it lists, and the inputs of
+Interface~\ref{int:start}. Then the step \lean{FlowStabilizationCorankSucc}$(k,\Omega)$ holds: for every $c$, flow
+stabilization at all $c'\le c$ implies flow stabilization at $c+1$.
+\end{proposition}
+\begin{proof}
+Let $c$ and the induction hypothesis \lean{hrec} be given, and the data of flow stabilization at corank $c+1$: $p$, the
+instances, largeness $hB$, $K_0,j,T$ with the induction-datum condition, corank $c+1$, $N,a$, $St$, and the ambient data
+$(M,g,A,\Psi)$ (line 51). Package the hypotheses as \lean{InductionDatumCondition} $hS$ and \lean{AmbientDataCondition} $hC$
+(lines 52--53). As $\corank K_0(T)=c+1>0$, Interface~\ref{int:start} gives $T'$, $St'$, $t_0$, $j_0$, an additive action datum,
+$\omega$ with its three properties, the induction-datum condition $hS'$ for $St'$, $\corank K_0(T')=\corank K_0(T)$, ambient
+data $(M',A',\Psi')$ with $hC'$, and the implication \lean{hback} from the conclusion for $St'$ to the conclusion for $St$
+(lines 54--55). Interface~\ref{int:chart}, applied to the listed inputs, \lean{hrec}, $p$, $hB$, $St'$, $t_0$, $j_0$, the action
+datum, $\omega$, $hS'$, the corank $\corank K_0(T')=\corank K_0(T)=c+1$ and $hC'$, gives the conclusion for $St'$; \lean{hback}
+gives the conclusion for $St$ (lines 56--57).
+\end{proof}
+
+\begin{proposition}\label{prop:succhahn}
+\leanloc{\lean{flowStabilizationCorankSuccHahn_of_chartOfCorankInduction}, \lean{FlowStabilizationCorankSucc.lean:61--82}}
+Assume \lean{ExistsChartOfCorankInduction}, \lean{ExistsInductionDatumAtPushedValuation} and \lean{ExistsLaterInductionDatum}
+under the standing hypotheses, \lean{ExistsDescentChartOfLaterExtension}, and the uniform-radius tower
+\lean{ExistsTowerWithRadiusBound} (Theorem~\ref{thm:tower}). Then the step holds under the standing hypotheses
+(\lean{FlowStabilizationCorankSuccHahn}).
+\end{proposition}
+\begin{proof}
+Fix $k,\kappa,p$ and the infinite transcendence degree (line 65). \run{Hahn move system} gives largeness and completeness, and
+$\Omega$ is algebraically closed; largeness gives $\nrm c=1$ on $k^\times$ (lines 66--70). The inputs of
+Interface~\ref{int:hahninputs} provide \lean{FamiliesExtendToGaussExtensions}, \lean{StabilityCriteriaHold},
+\lean{FormalFlowRadiusProperties}, \lean{FormalFlowExtendsToGauss}, \lean{TorusInvariantGaussAndLocalMonomialization} and
+\lean{HasSumCoordinateSeriesLetterExtension} (lines 71--76). Proposition~\ref{prop:succ} applies with
+\lean{ExistsChartOfCorankInduction}; \lean{ExistsTowerOfNonTightLetters} obtained from the uniform-radius tower by
+\lean{existsTowerOfNonTightLetters_of_tower}; the two induction data at $(k,\kappa,p)$; and the remaining inputs of
+Interface~\ref{int:hahninputs} (lines 77--82).
+\end{proof}
+
+\begin{theorem}\label{thm:ind}
+\leanloc{\lean{existsStableChartAdaptedToAxes_of_corankSucc_of_induction}, \lean{StableChartInduction.lean:35--41}; \lean{stableChartAdaptedToAxesOfInduction}, \lean{StableChartAdaptedToAxesInduction.lean:7--12}}
+If the step holds under the standing hypotheses (\lean{FlowStabilizationCorankSuccHahn}), then
+\lean{ExistsStableChartAdaptedToAxesInAllAmbients} holds (Theorem~\ref{thm:sc}).
+\end{theorem}
+\begin{proof}
+Fix $k,\kappa,p$ with the standing hypotheses. \run{Hahn move system} gives largeness and completeness; $\Omega$ is
+algebraically closed. Corollary~\ref{cor:hahnall}, with the base Interface~\ref{int:base} and the given step, gives flow
+stabilization at all coranks. \lean{stableChartAdaptedToAxesOfInduction} (the statement
+\lean{StableChartAdaptedToAxesOfInduction}, \lean{StableChartInduction.lean:31--33}) is Interface~\ref{int:conv} instantiated:
+given largeness, flow stabilization at all coranks, \lean{FormalFlowRadiusProperties} (\lean{formalFlowRadiusProperties} with
+\lean{existsChartExpNegEpsOneOfNotPosCorank}), \lean{FamiliesExtendToGaussExtensions}, \lean{FormalFlowExtendsToGauss} and
+\lean{ExistsTranslationDatumOfCoordinateTranslation} (\lean{existsTranslationDatumOfCoordinateTranslation_of_isAlgClosed}),
+it yields \lean{ExistsStableChartAdaptedToAxes}$(k,\Omega)$.
+\end{proof}
+
+\begin{proposition}\label{prop:indtower}
+\leanloc{\lean{existsStableChart_of_corankInduction_of_towerBound}, \lean{GoodOpenLoci/StableChartOfTowerBound.lean:23--35}}
+If \lean{ExistsChartOfCorankInduction}, the two induction data under the standing hypotheses, \lean{ThetaMapsIntoGaussBall} and
+\lean{ThetaMapsOntoGaussBall} for every chart tower datum and pushed valuation under the standing hypotheses, and
+\lean{ExistsTowerWithRadiusBound} hold, then \lean{ExistsStableChartAdaptedToAxesInAllAmbients} holds.
+\end{proposition}
+\begin{proof}
+\lean{DescentChart.existsDescentChartOfLaterExtension_of_thetaMapsGaussBall} turns the two Gauss-ball statements into
+\lean{ExistsDescentChartOfLaterExtension}. Proposition~\ref{prop:succhahn} then gives the step, and Theorem~\ref{thm:ind}
+gives the conclusion (line 35).
+\end{proof}
+
+\begin{theorem}\label{thm:towerinduction}
+\leanloc{\lean{FlowStabilization.existsStableChart_of_existsTowerWithRadiusBound}, \lean{StableChartOfTowerBound.lean:82--83}}
+The uniform-radius tower implies \lean{ExistsStableChartAdaptedToAxesInAllAmbients}.
+\end{theorem}
+\begin{proof}
+Apply Proposition~\ref{prop:indtower} with \lean{existsChartOfCorankInduction} (Interface~\ref{int:chart}),
+\lean{underStandingHypotheses_existsDatumAtPushedValuation}, \lean{underStandingHypotheses_existsLaterInductionDatum},
+\lean{underStandingHypotheses_thetaMapsIntoGaussBall} and \lean{underStandingHypotheses_thetaMapsOntoGaussBall}
+(Interface~\ref{int:hahninputs}).
+\end{proof}
+
+%======================================================================
+\section{The assembly of SC}\label{sec:assembly}
+%======================================================================
+
+\begin{definition}[Coordinate translations]
+\leanloc{\lean{CoordinateTranslation}, \lean{PolydiscInvariance/RegularLocalCharts.lean:31--48}}
+For an intermediate field $K$, a coordinate translation consists of a regular local chart $\sigma$ of $K$ (the record
+\lean{RegularLocalChart}, lines 9--24: coordinates $x,y,W$, a localized affine model $R$, with the chart fields), an index
+$l$ of its coordinates, a $k$-algebra homomorphism $\tau:K\to K[[X]]$ with constant term the identity, acting on the coordinates
+by $\tau(\text{coord}_i)=\text{coord}_i+[i=l]\,n_iX$ ($n_i$ the logarithmic parameter $x_i$, or $1$), and a cap in $(0,1)$. It
+is \emph{norm-nonincreasing at $t$} if $\nrm{\mathrm{coeff}_a\tau(f)}t^a\le\nrm f$ for all $f,a$. A homomorphism
+$\tau':L\to L[[X]]$ on $L\supset K$ is an \emph{extension} fixing $u$ if its coefficients on $K$ are those of $\tau$ and
+$\tau'(u_i)=u_i$.
+\end{definition}
+
+\begin{theorem}[SC]\label{thm:sc}
+\leanloc{\lean{existsStableChartAdaptedToAxesInAllAmbients}, \lean{StableCharts/StableChartsInAllAmbients.lean:76}}
+Let $k$ be perfect of characteristic $p$, $\kappa\supset k$ algebraically closed of infinite transcendence degree over $k$,
+and $\Omega$ the real Hahn field over $\kappa$. Let $K_0\subset\Omega$ be essentially of finite type over $k$, $T\in\Omega^j$
+algebraically independent over $K_0$, $K_0$ with local monomialization at all embeddings, and $K=K_0(T)$ with a full valuation.
+Let $N>0$ and $a\in\Omega^N$ a unit Gauss tuple over $K$; $(\Phi_t)_{t<n}$ isometric families over $(K,a)$ with group laws,
+every $T_i$ having a torus family; $(\mathrm{Ax}_l)_{l<m}$ coordinate translations of $K$; $g>1$; $A$ an affine model of $K$;
+$\Psi\subset K^\times$ finite. Then there are $s$, $u\in\Omega^s$, $c\in(0,1)^s$, $\ell:\{l<m\}\to\{i<s\}$, a monomial chart
+$C$ of $K(u)$, families $\Phi'_t$ and torus families $\mathrm{Tor}_i$ ($i<s$) over $(K(u),a)$ such that: $u$ is a Gauss tuple
+over $K(a)$ with radii $c$; $C$ has monomial denominators over $A\vee k[u]$; every $\psi\in\Psi$ and every $u_i$ is adapted on
+$C$; each $\Phi'_t$ agrees with $\Phi_t$ on $K$, fixes $u$, and is stable at $C$; each $\mathrm{Tor}_i$ is a torus family of
+$u_i$ over $K$ and is stable at $C$; and for each $l$: $c_{\ell(l)}\le\mathrm{cap}(\mathrm{Ax}_l)$; $c_{\ell(l)}<tg$ for every
+$t>0$ at which $\mathrm{Ax}_l$ is not norm-nonincreasing; and for every extension $\tau'$ of $\mathrm{Ax}_l$ to $K(u)$ fixing $u$,
+$u_{\ell(l)}^e\mathrm{coeff}_e\tau'(f)\in R_C$ for $f\in R_C$, $u_{\ell(l)}^e\mathrm{coeff}_e\tau'(x_i)/x_i\in R_C$, and, if
+$c_{\ell(l)}<\mathrm{cap}(\mathrm{Ax}_l)$, one of these scaled coefficients with $e>0$ has norm one.
+(This is \lean{ExistsStableChartAdaptedToAxes} of \lean{PolydiscInvariance/RegularLocalCharts.lean:52--72} under the
+standing hypotheses, \lean{ExistsStableChartAdaptedToAxesInAllAmbients},
+\lean{PolydiscInvariance/StableChartDescent.lean:5--7}.)
+\end{theorem}
+\begin{proof}
+The root theorem is defined in the Lean as \lean{exists_stableChart_adaptedToAxes_in_all_ambients}
+(\lean{GoodOpenLoci/StableChartAdaptedToAxes.lean:6}), which is
+\lean{FlowStabilization.existsStableChart_of_existsTowerWithRadiusBound} applied to \lean{existsTowerWithRadiusBound}
+(\lean{GoodOpenLoci/TowerWithRadiusBound.lean:7}). The latter is \lean{existsTowerWithRadiusBound_of_existsEquivariantFlowLetter}
+applied to the flow letter \lean{OneParameterFlows.existsEquivariantFlowLetter}, which is \run{flow letter,
+thm:sc31-actual-flow-letter}. Hence:
+\begin{enumerate}[leftmargin=*]
+\item the flow letter holds \run{flow letter, thm:sc31-actual-flow-letter};
+\item the uniform-radius tower holds, by Theorem~\ref{thm:tower} (which uses the point extension, Theorem~\ref{thm:pe}; the
+dense value group, Theorem~\ref{thm:dvg}; the product-chart henselization, the run's; and Interfaces~\ref{int:lettertower},
+\ref{int:ctd}, \ref{int:gl}, \ref{int:tob});
+\item the outer induction turns the tower into SC, by Theorem~\ref{thm:towerinduction} (which uses Lemma~\ref{lem:strong},
+Propositions~\ref{prop:succ}, \ref{prop:succhahn}, \ref{prop:indtower}, Theorem~\ref{thm:ind}, and
+Interfaces~\ref{int:base}--\ref{int:conv}).
+\end{enumerate}
+The wrapper \lean{CubeTranslations.ExistsStableChartAdaptedToAxesInAllAmbients} is by definition SC under the standing
+hypotheses (\lean{EquivariantActions.UnderStandingHypotheses}), so this is Theorem~\ref{thm:sc}.
+\end{proof}
+
+%======================================================================
+\section{What is drafted, and what is not}\label{sec:missing}
+%======================================================================
+
+\emph{Drafted in full here, relative to the run's components and the interfaces named:} the point extension
+(Theorem~\ref{thm:pe} with Lemmas~\ref{lem:ops}--\ref{lem:monofactor}); the dense value group (Theorem~\ref{thm:dvg}, relative to
+Interface~\ref{int:dvcharts}); the uniform-radius bookkeeping (Proposition~\ref{prop:uniform}, Theorem~\ref{thm:tower}); the
+charts carrying the extensions of $\Theta$ and $\Theta^-$ (Lemmas~\ref{lem:domadapted}, \ref{lem:eventually},
+Proposition~\ref{prop:chartext}, the first step of Interface~\ref{int:ctd}); the strong induction on the corank and the
+successor-step wiring (Lemmas~\ref{lem:allc}, \ref{lem:strong},
+Corollary~\ref{cor:hahnall}, Propositions~\ref{prop:succ}, \ref{prop:succhahn}, \ref{prop:indtower},
+Theorems~\ref{thm:ind}, \ref{thm:towerinduction}); and the assembly (Theorem~\ref{thm:sc}).
+
+\emph{Not drafted here} (each with its Lean declaration): Interfaces~\ref{int:lettertower} (the letter tower; its construction
+is \lean{TowerOverChart.existsChartTowerData} with \lean{letterActionsAgreeWithExtensions}), \ref{int:ctd}
+(\lean{exists_chartTowerData_of_towerOverChart}; its use of \lean{exists_chart_isMonomialActionExtension} is drafted as
+Proposition~\ref{prop:chartext}; not drafted:
+\lean{eventually_map_mem_localHenselization}, \lean{eventually_mem_localHenselization_of_mem_henselization},
+\lean{GroupLawData.div_mem_henselization_and_norm_le_one}, \lean{towerOfLetterTower}), \ref{int:gl}, \ref{int:tob},
+\ref{int:dvcharts}, \ref{int:base}, \ref{int:start}, \ref{int:chart}, \ref{int:hahninputs} and \ref{int:conv}. The product-chart
+henselization and the product monomialization are the run's. None of these is assumed in a claim of SC: the theorems above are
+implications from them, exactly as in the Lean.
+
+\emph{Lean build.} No step drafted here rests on a tactic script whose content cannot be read from the source: the proofs
+followed are term-mode or short tactic proofs whose steps (\lean{obtain}, \lean{refine}, \lean{rw}, \lean{nlinarith} on the
+displayed inequalities) are written out above. The one place where a build would confirm a reading is the injectivity
+computation in Lemma~\ref{lem:adm}(c), which uses \lean{evalPoint_comp_scaleVars} and \lean{HenselLemma.coeff_scaleVars}
+(\lean{HenselianFunctions/OverconvergentEvaluation.lean:136--145}, \lean{HenselOverconvergence.lean:22--31}) to identify
+$\ev_{P|_{R_j},P(\nu)s}(p)$ with $\ev_{P|_{\OO_v},s}(\tilde p)$, $\tilde p_d=\nu^{|d|}p_d$; we read these from their statements,
+not from their proofs.
+
+\end{document}

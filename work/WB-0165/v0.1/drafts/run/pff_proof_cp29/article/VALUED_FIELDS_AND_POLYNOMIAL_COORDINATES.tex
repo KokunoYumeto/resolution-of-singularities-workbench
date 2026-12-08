@@ -1,0 +1,4991 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  11pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{TeX Gyre Pagella}
+  \setsansfont[]{TeX Gyre Heros}
+  \setmonofont[]{Latin Modern Mono}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+\babelprovide[main,import]{british}
+\ifPDFTeX
+\else
+\babelfont{rm}[]{TeX Gyre Pagella}
+\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+\usepackage{xurl}
+\urlstyle{tt}
+\setlength{\emergencystretch}{3em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Valued fields and polynomial coordinates}
+\fancyhead[R]{\small 8 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\ifLuaTeX\pdfextension mapfile{+lm.map}\fi
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Valued field extensions and polynomial coordinates},
+  pdfauthor={Human-readable exposition: GPT-6 Astra (ChatGPT Pro mode)},
+  pdflang={en-GB},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Valued field extensions and polynomial coordinates}
+\author{Human-readable exposition: GPT-6 Astra (ChatGPT Pro mode)}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{1}
+\tableofcontents
+}
+\section{Abstract}\label{abstract}
+
+We give detailed proofs of valued-field and polynomial-coordinate
+constructions used in the polynomial-family argument of the anonymous
+Resolution project. The components construct large maximal valued
+fields, extend specified isometries, produce nearly orthogonal p-bases
+and whole virtual-coordinate polydiscs, and assemble the normalized
+initial state. We then explain tensor-norm multiplicativity, an integral
+p-th-root coordinate change, bounded Frobenius descent, and the
+polynomiality of an algebra with a dense triangular automorphism orbit.
+We also prove polynomial approximation from leading forms and the
+immediate-algebraic-closure property of a Gauss field. The latter proof
+makes the residue-dimension and polynomial-growth argument explicit. We
+credit classical tensor multiplicativity to Poineau and Ben Yaacov and
+place the Gauss-field argument within the human stability literature.
+The anonymous author receives credit for the formal proofs; the model
+named above supplies this source-exposed exposition and its stated
+reorganizations. These components belong to a consolidated proof: the
+remaining normalized-hull and descent arguments are not proved here.
+
+\section{Attribution and mathematical
+scope}\label{attribution-and-mathematical-scope}
+
+We follow the anonymous author's \emph{Resolution}, mirror commit
+\nolinkurl{32627f6d}, at the exact declarations and files cited in the
+component proofs. The anonymous author is credited for that formal work.
+Bhatt and Kollár are credited only for making the code public on 6
+December 2026. We do not use the LLM-written expositions posted beside
+the code as human sources. GPT-6 Astra (ChatGPT Pro mode) is responsible
+for this human-readable arrangement, the expanded estimates and the
+departures from the source implementation explicitly identified below.
+We have not performed a Lean kernel build, and the exposition is not an
+independent discovery of resolution.
+
+Classical human results keep their own credit. In particular, tensor
+multiplicativity is already Theorem 9, p.~3, of Itaï Ben Yaacov's
+\emph{Tensor products of valued fields}, arXiv:1302.1381v3, following
+Jérôme Poineau's earlier Corollary 3.14, p.~282, in \emph{Les espaces de
+Berkovich sont angéliques}. Our spherical special-case argument makes
+finite coefficient bounds explicit. The Gauss-field stability component
+is part of the classical stability theory described by Franz-Viktor
+Kuhlmann, \emph{Elimination of Ramification I}, Theorem 1, p.~2 of the
+author preprint dated 25 May 2008; the original Grauert--Remmert and
+Gruson sources identified there still require a direct historical
+comparison. Conrad's exact norm-extension statements are cited where
+they enter.
+
+We have separate explicit proofs of the completed interfaces printed
+below. We have not completed the later normalized-hull assembly,
+quotient and woundness descent, or the full polynomial-family theorem.
+This material is intended for one consolidated work with the other
+resolution components, not for a separate post. Its historical-source
+and publication review remains incomplete.
+
+\newpage
+
+\section{Construction of the maximal valued ambient
+field}\label{construction-of-the-maximal-valued-ambient-field}
+
+\subsection{Statement, scope, and
+attribution}\label{statement-scope-and-attribution}
+
+\noindent\textbf{PFF-MAX}\label{PFF-MAX}
+
+We translate the normed-ultrapower construction used by the anonymous
+author's Resolution project. We prove that every nonarchimedean
+real-valued field \(N\) embeds isometrically in a field \(P\) which is
+algebraically closed, spherically complete, and has
+
+\[
+ |P|=\mathbb R_{\geq0}.
+\]
+
+Thus \(P\) satisfies precisely \nolinkurl{IsMaximalValuedField}.
+Together with \nolinkurl{ISOMETRIC_EXTENSION_PROOF.md}, this closes the
+ambient existence and self-isometry extension inputs used in the PFF
+moving-coordinate argument. We do not infer the full PFF theorem from
+these two components alone.
+
+We use the source's bounded-sequence quotient, its explicit diagonal
+proof for nested balls, and its coefficientwise root construction. We
+simplify the preparatory algebraic extension by observing that the
+ultrapower lemmas require algebraic closedness, but do not require the
+input field to be complete. This observation removes an unnecessary
+second completion from the source's outer wrapper; it does not introduce
+an additional hypothesis.
+
+\subsection{1. An algebraically closed valued
+extension}\label{an-algebraically-closed-valued-extension}
+
+We first treat the case where \(N\) has a nontrivial absolute value. Its
+metric completion \(\widehat N\) is again a nonarchimedean valued field.
+Multiplication and the absolute value extend by limits; inversion
+extends on a Cauchy sequence with nonzero limit because its terms
+eventually have a common positive lower bound in norm.
+
+We choose an algebraic closure \(L\) of \(\widehat N\). Conrad's
+\emph{Some basics concerning absolute values}, Theorem 6.4, p.~11,
+extends the absolute value to \(L\). The proof supplies the
+nonarchimedean inequality for a nonarchimedean base. No discreteness or
+separability hypothesis is imposed. We inspected the precise statement
+and proof.
+\href{https://math.stanford.edu/~conrad/154Page/handouts/ostrowski.pdf}{Primary
+source}.
+
+We therefore have an isometric chain
+\(N\hookrightarrow\widehat N\hookrightarrow L\), where \(L\) is
+algebraically closed and nontrivially valued. We do not need to complete
+\(L\).
+
+If the absolute value on \(N\) is trivial, we first adjoin an
+indeterminate \(T\) and fix \(q>1\). On \(N(T)\), the formula
+
+\[
+ |f/g|=q^{\deg f-\deg g}\qquad(f,g\ne0)
+\]
+
+defines a nonarchimedean absolute value extending the trivial one.
+Degree is additive for products, and the degree of a sum is at most the
+maximum, so the two required inequalities follow immediately. We then
+apply the preceding construction to \(N(T)\). PFF only uses the
+nontrivial case, because its moving-coordinate data already contain an
+element of norm strictly between zero and one.
+
+The corresponding inspected source is
+\nolinkurl{Desingularization/CompleteValuedFields/IsometricAlgClosedExtension.lean:10–31,106–125}.
+Its outer wrapper also completes \(L\); none of the ultrapower arguments
+below uses that extra step.
+
+\subsection{2. Bounded sequences modulo
+infinitesimals}\label{bounded-sequences-modulo-infinitesimals}
+
+We choose a nonprincipal ultrafilter \(\mathcal U\) on \(\mathbb N\),
+extending the cofinite filter. We write
+
+\[
+ B=\{(a_k)_{k\geq0}\in L^{\mathbb N}:\sup_k|a_k|<\infty\}.
+\]
+
+This is a ring under coordinatewise operations. Each bounded real
+sequence \((|a_k|)\) has a unique \(\mathcal U\)-limit in a compact
+interval. We set
+
+\[
+ \lambda(a)=\lim_{k\to\mathcal U}|a_k|,
+ \qquad I=\{a\in B:\lambda(a)=0\}.
+\]
+
+Limits commute with multiplication and with the continuous maximum
+operation. Hence
+
+\[
+ \lambda(ab)=\lambda(a)\lambda(b),\qquad
+ \lambda(a+b)\leq\max(\lambda(a),\lambda(b)),\qquad
+ \lambda(1)=1.
+ \tag{2.1}
+\]
+
+These identities show that \(I\) is a proper ideal. The inequality
+
+\[
+ \bigl||a_k|-|b_k|\bigr|\leq|a_k-b_k|
+\]
+
+shows that \(\lambda(a)=\lambda(b)\) whenever \(a-b\in I\). We may
+therefore define
+
+\[
+ P=B/I,\qquad |[a]|=\lambda(a).
+ \tag{2.2}
+\]
+
+This quotient is a field. If \(\lambda(a)=\ell>0\), define
+
+\[
+ b_k=\begin{cases}a_k^{-1},&|a_k|>\ell/2,\\0,&|a_k|\leq\ell/2.\end{cases}
+\]
+
+The sequence \(b\) is bounded by \(2/\ell\). The first case holds on a
+set belonging to \(\mathcal U\), so \(a_kb_k-1\) vanishes there and
+belongs to \(I\). Thus \([b]=[a]^{-1}\). Equations (2.1)--(2.2) make
+\(P\) a nonarchimedean real-valued field. Constant sequences give an
+isometric embedding \(L\hookrightarrow P\).
+
+Sources:
+\nolinkurl{Desingularization/CompleteValuedFields/UltralimNorm.lean:10–143},
+\nolinkurl{NormedUltrapower.lean:13–142}, and
+\nolinkurl{UltrapowerAlgClosed.lean:13–30}.
+
+\subsection{3. Countable nested closed balls
+intersect}\label{countable-nested-closed-balls-intersect}
+
+Let \(c_n\in P\) and \(\rho_n\geq0\) satisfy
+
+\[
+ \rho_{n+1}\leq\rho_n,
+ \qquad |c_{n+1}-c_n|\leq\rho_n.
+ \tag{3.1}
+\]
+
+These conditions describe nested closed balls \(B(c_n,\rho_n)\). We
+choose bounded representatives \(f_n:\mathbb N\to L\) of the centers.
+For every \(j\), the set
+
+\[
+ A_j=\left\{k:
+ |f_{j+1}(k)-f_j(k)|<\rho_j+\frac1{j+1}
+ \right\}
+\]
+
+belongs to \(\mathcal U\), by (3.1) and the definition of the quotient
+norm. We define
+
+\[
+ N(k)=\max\{n\leq k:k\in A_j\text{ for every }j<n\},
+ \qquad x_k=f_{N(k)}(k).
+ \tag{3.2}
+\]
+
+The maximum exists because \(n=0\) is permitted. For each fixed \(m\),
+the set
+
+\[
+ \{k:k\geq m\}\cap\bigcap_{j<m}A_j
+\]
+
+belongs to \(\mathcal U\), and on this set \(N(k)\geq m\). Thus \(N(k)\)
+tends to infinity along \(\mathcal U\).
+
+When \(m\leq N(k)\), the ultrametric inequality applied to consecutive
+differences gives
+
+\[
+ |x_k-f_m(k)|
+ \leq\max_{m\leq j<N(k)}|f_{j+1}(k)-f_j(k)|
+ \leq\rho_m+\frac1{m+1}.
+ \tag{3.3}
+\]
+
+The empty maximum case means the left side is zero. In particular,
+taking \(m=0\) proves that \((x_k)\) is uniformly bounded: if
+\(|f_0(k)|\leq C\), then
+
+\[
+ |x_k|\leq\max(C,\rho_0+1).
+\]
+
+We may form \(x=[(x_k)]\in P\). Since (3.3) holds on a set in
+\(\mathcal U\) for each fixed \(m\),
+
+\[
+ |x-c_m|\leq\rho_m+\frac1{m+1}.
+ \tag{3.4}
+\]
+
+We remove the extra error rather than accepting enlarged balls. For
+fixed \(n\) and every \(m\geq n\), (3.1) gives \(|c_m-c_n|\leq\rho_n\),
+whence
+
+\[
+ |x-c_n|
+ \leq\max\left(\rho_m+\frac1{m+1},\rho_n\right)
+ \leq\rho_n+\frac1{m+1}.
+\]
+
+Letting \(m\to\infty\) gives \(|x-c_n|\leq\rho_n\). Thus \(x\) lies in
+every original ball.
+
+Source:
+\nolinkurl{Desingularization/CompleteValuedFields/UltrapowerNestedBalls.lean:42–128}.
+The diagonal index (3.2), the uniform boundedness check, and the final
+removal of \(1/(m+1)\) are all present in the inspected source proof.
+
+\subsection{4. Arbitrary nested families and
+completeness}\label{arbitrary-nested-families-and-completeness}
+
+We now pass from countable families to spherical completeness using the
+fact that the radii are real. Let \(\mathcal B\) be a nonempty
+pairwise-intersecting family of closed balls, with radii bounded below
+by zero.
+
+If a minimum radius occurs, the center of a ball with that radius lies
+in every ball: intersecting ultrametric balls are nested, and the one
+with smaller radius is contained in the other.
+
+If no minimum occurs, let \(r\) be the infimum of all radii. We choose a
+sequence of balls from the family whose radii decrease to \(r\). We can
+make the radii decreasing recursively, because no minimum exists. Their
+centers satisfy (3.1), so §3 gives a point \(x\) in all of them. Every
+ball in \(\mathcal B\) has radius greater than \(r\), and hence contains
+one of the chosen smaller balls. It contains \(x\). This proves
+spherical completeness.
+
+Ordinary completeness follows as well: we take nested balls of radii
+tending to zero around a suitably chosen subsequence of any Cauchy
+sequence. This is the completeness property needed by the maximal-graph
+argument.
+
+The source obtains this passage through
+\nolinkurl{Desingularization/CompleteValuedFields/MaximalImmediateExtension.lean:18–69}
+specialized to the entire field, as used in
+\nolinkurl{LogResolution/FFiniteResolution/GroundChange/IsometricAutomorphismMoving.lean:183–202}.
+For the entire-field specialization, the direct real-radius argument
+above avoids the unrelated maximal-immediate-subfield machinery.
+
+\subsection{5. Algebraic closedness}\label{algebraic-closedness}
+
+Let
+
+\[
+ f(X)=X^d+\sum_{i<d}b_iX^i\in P[X],\qquad d>0.
+\]
+
+We choose bounded representatives \(b_i(k)\in L\) for the finitely many
+coefficients. We fix a common bound \(R\geq1\) for all \(|b_i(k)|\).
+Since \(L\) is algebraically closed, for each \(k\) we choose a root
+\(y_k\in L\) of
+
+\[
+ X^d+\sum_{i<d}b_i(k)X^i.
+\]
+
+Every such root satisfies \(|y_k|\leq R\). If \(|y_k|>R\geq1\), then for
+every \(i<d\),
+
+\[
+ |b_i(k)y_k^i|\leq R|y_k|^i<|y_k|^{i+1}\leq|y_k|^d.
+\]
+
+The leading term would strictly dominate the sum of all other terms, so
+their total could not be zero. This proves the bound. Therefore
+\((y_k)\in B\), and its class \(y\in P\) satisfies \(f(y)=0\), since the
+equation holds coordinatewise. Every positive-degree monic polynomial
+over \(P\) has a root; hence \(P\) is algebraically closed.
+
+Source:
+\nolinkurl{Desingularization/CompleteValuedFields/UltrapowerAlgClosed.lean:36–127}.
+This proof does not use completeness of \(L\).
+
+\subsection{6. Every nonnegative real number is a
+norm}\label{every-nonnegative-real-number-is-a-norm}
+
+Since \(L\) is nontrivially valued, we choose \(c\in L\) with
+\(t=|c|>1\). Fix \(r>0\), and write \(s=\log_t r\). For each integer
+\(n\geq1\), algebraic closedness provides \(a_n\in L\) such that
+
+\[
+ a_n^n=c^{\lceil ns\rceil}.
+\]
+
+Taking absolute values yields
+
+\[
+ |a_n|=t^{\lceil ns\rceil/n},
+ \qquad r\leq|a_n|\leq r\,t^{1/n}\leq rt.
+\]
+
+Thus \((a_n)\) is bounded and its norms converge ordinarily to \(r\).
+Since \(\mathcal U\) contains all cofinite sets, the ultralimit is also
+\(r\). Its class in \(P\) has norm \(r\). Zero is the norm of zero, so
+the norm is onto \(\mathbb R_{\geq0}\).
+
+Source:
+\nolinkurl{LogResolution/FFiniteResolution/WeierstrassDivision/NonstandardHull.lean:93–161}.
+
+\subsection{7. Conclusion and reuse
+boundary}\label{conclusion-and-reuse-boundary}
+
+The composite \(N\hookrightarrow L\hookrightarrow P\) is isometric.
+Sections 4--6 show that \(P\) is spherically complete, algebraically
+closed, and has every nonnegative real norm. This proves the stated
+maximal-ambient existence result. In conjunction with
+\nolinkurl{ISOMETRIC_EXTENSION_PROOF.md}, it supplies the field and the
+automorphism needed in \nolinkurl{TAYLOR_RESIDUE_PROOF.md}, §2.
+
+We have not asserted any residue-cardinality largeness or the existence
+of arbitrary finite Gauss tuples inside this particular \(P\). Those are
+additional interfaces in other parts of the source and must be checked
+separately before reusing this ambient construction there. The PFF
+moving-coordinate self-isometry step does not require either additional
+interface.
+
+Our verification here consists of inspecting and translating the source
+bodies, checking the precise classical extension theorem, and spelling
+out the quotient, root bounds, and diagonal argument. We have not run
+Lean or claimed an independent resolution proof. The anonymous author
+receives credit for the formal source construction; the cited classical
+inputs retain their human credit.
+
+\newpage
+
+\section{Extension of a self-isometry in a maximal valued ambient
+field}\label{extension-of-a-self-isometry-in-a-maximal-valued-ambient-field}
+
+\subsection{Scope and attribution}\label{scope-and-attribution}
+
+\noindent\textbf{PFF-SELF}\label{PFF-SELF}
+
+We translate the maximal-graph argument in the anonymous author's
+Resolution source. We prove the branch needed by the PFF
+moving-coordinate argument: an isometric automorphism of a subfield
+extends to the ambient field. We do not yet infer the existence of that
+ambient field from this proposition, and we do not claim a kernel build
+or an independently discovered proof.
+
+We use a nonarchimedean absolute value with values in
+\(\mathbb R_{\geq 0}\). We write \(P^\circ=\{x:|x|\leq1\}\),
+\(P^{\circ\circ}=\{x:|x|<1\}\), and
+\(\widetilde P=P^\circ/P^{\circ\circ}\). We call \(P\) spherically
+complete when every nonempty pairwise-intersecting family of closed
+balls has nonempty intersection. For an ultrametric,
+pairwise-intersecting balls form a nested family after equal balls are
+identified.
+
+\textbf{Proposition.} Let \(P\) be algebraically closed and spherically
+complete, and suppose every \(r\in\mathbb R_{\geq0}\) occurs as \(|a|\)
+for some \(a\in P\). Let \(M\subseteq P\) be a subfield, and let
+\(\sigma:M\longrightarrow P\) be an isometric field embedding with
+\(\sigma(M)=M\). Then there is an isometric field automorphism
+\(g:P\longrightarrow P\) such that \(g|_M=\sigma\).
+
+These are exactly the second branch of \nolinkurl{IsometryExtends} and
+the three fields of \nolinkurl{IsMaximalValuedField} in
+\nolinkurl{IsometricExtensions/FiberSystem.lean:20–31}. The closing
+theorem is \nolinkurl{IsometricExtensions/IsometryExtension.lean:10–88}.
+All source paths below are relative to
+\nolinkurl{inputs/RESOLUTION_SOURCE/Resolution/Desingularization/LogResolution/}.
+
+\subsection{1. The classical input and
+completeness}\label{the-classical-input-and-completeness}
+
+We use the following classical fact: an absolute value on a complete
+field has at most one extension to each algebraic field extension. For
+finite extensions, any such extension is given by the field norm raised
+to the reciprocal of the degree. We inspected Brian Conrad, \emph{Some
+basics concerning absolute values}, Lemma 6.1, p.~10; its completeness
+input is Theorem 5.5, p.~9. The statement has no discreteness or
+perfection restriction.
+\href{https://math.stanford.edu/~conrad/154Page/handouts/ostrowski.pdf}{Primary
+source}.
+
+We only use uniqueness on a finite extension, and both absolute values
+to be compared already exist as pullbacks from \(P\). Existence of an
+extension of an arbitrary absolute value is therefore not hidden in this
+use.
+
+Spherical completeness implies ordinary completeness. Indeed, from a
+Cauchy sequence we choose a subsequence \(x_n\) for which the closed
+balls \(B(x_n,2^{-n})\) are nested. A point in their intersection is its
+limit, and hence is the limit of the original sequence. Thus \(P\), and
+then \(P\times P\) with the maximum metric, are complete.
+
+\subsection{2. A residue basis and the starting
+graph}\label{a-residue-basis-and-the-starting-graph}
+
+We regard \(\widetilde M\) as a subfield of \(\widetilde P\). Since
+\(\sigma(M)=M\) and \(\sigma\) preserves the absolute value, the
+residue-field images of the inclusion \(M\hookrightarrow P\) and of
+\(\sigma:M\to P\) are the same subfield. We choose a transcendence basis
+\(T\) of \(\widetilde P/\widetilde M\), and for each \(t\in T\) choose a
+lift \(a_t\in P^\circ\) with residue \(t\).
+
+For every polynomial \(f=\sum_I c_I X^I\in M[X_t:t\in T]\), involving
+only finitely many variables, we have the Gauss identity
+
+\[
+ \left|\sum_I c_I a^I\right|=\max_I|c_I|.
+ \tag{2.1}
+\]
+
+To prove it, we divide by a nonzero coefficient of maximal norm. The
+resulting coefficients have norms at most one, and their reductions form
+a nonzero polynomial. Algebraic independence of \(T\) makes its
+evaluation nonzero in \(\widetilde P\). The evaluated normalized
+polynomial therefore has norm one. The zero polynomial requires no
+normalization.
+
+Applying (2.1) to the coefficients \(\sigma(c_I)\) gives
+
+\[
+ \left|f(a_t)\right|
+ =\max_I|c_I|
+ =\max_I|\sigma(c_I)|
+ =\left|f^\sigma(a_t)\right|.
+ \tag{2.2}
+\]
+
+Consequently, the image \(G_0\) of
+
+\[
+ M[X_t:t\in T]\longrightarrow P\times P,
+ \qquad f\longmapsto\bigl(f(a_t),f^\sigma(a_t)\bigr)
+\]
+
+is a subring every element of which has coordinates of equal norm. It
+contains \((m,\sigma(m))\) for all \(m\in M\), and \((a_t,a_t)\) for all
+\(t\in T\). We have used a common residue basis because the two
+residue-field images agree; no cardinal largeness assumption is needed
+in this branch.
+
+Source: \nolinkurl{AlgebraicallyIndependentResidues.lean} and
+\nolinkurl{TranscendenceBasisCardinality.lean}, followed by
+\nolinkurl{IsometryExtension.lean:10–35}, all under
+\nolinkurl{IsometricExtensions/}.
+
+\subsection{3. Maximal isometric graphs are complete
+fields}\label{maximal-isometric-graphs-are-complete-fields}
+
+We call a subring \(G\subseteq P\times P\) an isometric graph when
+
+\[
+ (x,y)\in G\quad\Longrightarrow\quad |x|=|y|.
+ \tag{3.1}
+\]
+
+We order isometric graphs containing \(G_0\) by inclusion. The union of
+a chain is again such a graph, so Zorn's lemma gives a maximal one,
+denoted \(G\). The two coordinate projections \(\pi_1,\pi_2:G\to P\) are
+injective: if one coordinate is zero, (3.1) makes the other zero.
+
+The graph \(G\) is a field. In fact, its fraction field embeds
+coordinatewise in \(P\times P\), and for nonzero pairs \(z,w\in G\),
+
+\[
+ |\pi_1(z/w)|=|\pi_1(z)|/|\pi_1(w)|
+ =|\pi_2(z)|/|\pi_2(w)|=|\pi_2(z/w)|.
+\]
+
+Thus adjoining fractions gives another isometric graph, which maximality
+forces to equal \(G\).
+
+The topological closure of \(G\) in \(P\times P\) is also a subring
+satisfying (3.1), because both norms are continuous. Maximality
+therefore makes \(G\) closed. It is complete. On \(G\), the maximum
+product distance equals either coordinate distance, so \(\pi_1\) and
+\(\pi_2\) are isometries. In particular, both image fields
+\(F_i=\pi_i(G)\) are complete.
+
+We will repeatedly use the following elementary consequence of
+maximality. If \(b,y\in P\) satisfy
+
+\[
+ |q^{\pi_1}(b)|=|q^{\pi_2}(y)|
+ \qquad\text{for every }q\in G[X],
+ \tag{3.2}
+\]
+
+then adjoining \((b,y)\) to \(G\) preserves (3.1); hence \((b,y)\in G\).
+
+Source: \nolinkurl{IsometricGraph.lean} and
+\nolinkurl{MaximalIsometricGraph.lean:15–35}.
+
+\subsection{4. Algebraic closedness of the
+graph}\label{algebraic-closedness-of-the-graph}
+
+We show that every polynomial of positive degree over \(G\) has a root
+in \(G\). Let \(p\in G[X]\) have positive degree. Since \(P\) is
+algebraically closed, \(p^{\pi_1}\) has a root \(b\in P\). If
+\(b\in F_1\), its unique preimage in \(G\) is a root of \(p\), by
+injectivity of \(\pi_1\).
+
+Otherwise, let \(q\) be the minimal polynomial of \(b\) over the
+complete valued field \(F_1\), transported to \(G[X]\). Algebraic
+closedness of the second copy of \(P\) gives a root \(y\) of
+\(q^{\pi_2}\). The two embeddings
+
+\[
+ G[X]/(q)\longrightarrow P,
+ \qquad X\longmapsto b\quad\text{and}\quad X\longmapsto y
+\]
+
+give two absolute values on the same finite extension of \(G\). Both
+extend its given complete absolute value. By the classical uniqueness
+statement in §1 they agree. We obtain (3.2) for every polynomial, and
+maximality gives \((b,y)\in G\), contradicting \(b\notin F_1\).
+
+For completeness, if the absolute value on \(G\) is trivial, the same
+uniqueness conclusion is elementary. A nonzero algebraic element cannot
+have norm greater than one: in a monic minimal polynomial its leading
+term would strictly dominate all other terms. It cannot have norm less
+than one either, since the nonzero constant term would strictly
+dominate. Its norm is therefore one. This treats that case without a
+nontriviality convention on the cited lemma.
+
+Thus \(G\), and consequently both \(F_i\), are algebraically closed. In
+particular, factorization into linear factors shows that
+
+\[
+ |b-\pi_1(c)|=|y-\pi_2(c)|\quad(c\in G)
+ \quad\Longrightarrow\quad\text{(3.2)}.
+ \tag{4.1}
+\]
+
+Source: \nolinkurl{NormOfRoots.lean} and
+\nolinkurl{RelativelyAlgClosed.lean:13–79}.
+
+\subsection{5. The graph already represents every ambient
+value}\label{the-graph-already-represents-every-ambient-value}
+
+Let \(b\in P^\times\) and put \(r=|b|\). By surjectivity of the ambient
+norm, we choose \(y\in P\) with \(|y|=r\). We first show that
+
+\[
+ r^n=|\pi_1(c)|
+ \quad\text{for some }n>0\text{ and }c\in G^\times.
+ \tag{5.1}
+\]
+
+Suppose not. For a polynomial \(q=\sum_i c_iX^i\in G[X]\), the nonzero
+term norms \(|\pi_1(c_i)|r^i\) are pairwise distinct. An equality
+between the terms with indices \(i<j\) would give
+
+\[
+ r^{j-i}=|\pi_1(c_i/c_j)|,
+\]
+
+contrary to the supposition. The ultrametric inequality with a unique
+largest term gives
+
+\[
+ |q^{\pi_1}(b)|=\max_i |\pi_1(c_i)|r^i
+ =\max_i |\pi_2(c_i)|r^i=|q^{\pi_2}(y)|.
+\]
+
+By maximality, \((b,y)\in G\), which itself gives (5.1) with \(n=1\), a
+contradiction. This proves (5.1). Since \(G\) is algebraically closed,
+we choose \(d\in G\) with \(d^n=c\). Taking norms yields
+\(|\pi_1(d)|=r\).
+
+We have therefore proved \(|F_1^\times|=|P^\times|\); the identical
+argument gives \(|F_2^\times|=|P^\times|\). We have not assumed the
+graph to be immediate: we have derived its value-group equality.
+
+Source: \nolinkurl{MaximalIsometricGraph.lean:55–94} and
+\nolinkurl{MaximalGraphValues.lean:10–25}.
+
+\subsection{6. Algebraic residue extensions give no missing
+residues}\label{algebraic-residue-extensions-give-no-missing-residues}
+
+By construction, \(F_1\) contains \(M\) and every \(a_t\). Hence
+\(\widetilde F_1\) contains \(\widetilde M(T)\). Since \(T\) is a
+transcendence basis, \(\widetilde P\) is algebraic over
+\(\widetilde M(T)\), and therefore over \(\widetilde F_1\).
+
+Let \(u\in P\) have norm one. We choose a monic polynomial
+\(\bar f\in\widetilde F_1[X]\) of positive degree annihilating
+\(\bar u\). We lift its coefficients to elements of \(F_1^\circ\),
+producing a monic polynomial \(f\in F_1[X]\) with
+
+\[
+ |f(u)|<1.
+\]
+
+Since \(F_1\) is algebraically closed, we factor
+\(f=\prod_{j=1}^n(X-c_j)\) over \(F_1\). Then
+
+\[
+ \prod_{j=1}^n|u-c_j|=|f(u)|<1,
+\]
+
+so at least one factor has norm less than one. That root satisfies
+\(|c_j|\leq1\), and \(\bar c_j=\bar u\). Every residue of a unit is thus
+represented by \(F_1\); zero is represented by zero. Consequently
+\(\widetilde F_1=\widetilde P\).
+
+The same proof applies to \(F_2\), because its residue field contains
+the image of \(\widetilde M\) under \(\sigma\), which is the same field,
+together with the same basis \(T\).
+
+Source: \nolinkurl{ResidueRootLift.lean:35–96} and
+\nolinkurl{GraphSwap.lean}.
+
+\subsection{7. Spherical completeness forces
+surjectivity}\label{spherical-completeness-forces-surjectivity}
+
+Suppose that \(b\in P\setminus F_1\). For every \(c\in G\) we can
+improve the approximation \(\pi_1(c)\) to \(b\). Indeed, put
+\(r_c=|b-\pi_1(c)|>0\). By §5 choose \(e\in G\) with \(|\pi_1(e)|=r_c\).
+The element
+
+\[
+ u=\frac{b-\pi_1(c)}{\pi_1(e)}
+\]
+
+has norm one. By §6 there is \(d\in G\) such that \(|u-\pi_1(d)|<1\).
+For \(c'=c+ed\), we have
+
+\[
+ |b-\pi_1(c')|=r_c|u-\pi_1(d)|<r_c.
+ \tag{7.1}
+\]
+
+We consider the balls
+
+\[
+ B_c=\{y\in P:|y-\pi_2(c)|\leq r_c\}\qquad(c\in G).
+\]
+
+If \(r_c\leq r_d\), then
+
+\[
+ |\pi_2(c)-\pi_2(d)|
+ =|\pi_1(c)-\pi_1(d)|
+ \leq\max(r_c,r_d)=r_d.
+\]
+
+Thus the center of the smaller ball lies in the larger one, and the
+balls are nested. Spherical completeness supplies \(y\in\bigcap_c B_c\).
+
+In fact, every defining inequality is an equality. Fix \(c\), and choose
+\(c'\) as in (7.1). By the strict ultrametric equality,
+
+\[
+ |\pi_2(c')-\pi_2(c)|
+ =|\pi_1(c')-\pi_1(c)|=r_c.
+\]
+
+Since \(|y-\pi_2(c')|\leq r_{c'}<r_c\), another application of the
+strict ultrametric equality gives
+
+\[
+ |y-\pi_2(c)|=r_c=|b-\pi_1(c)|.
+\]
+
+By (4.1), all polynomial evaluations have matching norms. Maximality
+gives \((b,y)\in G\), contradicting \(b\notin F_1\). Hence \(F_1=P\).
+Swapping the two factors gives \(F_2=P\) by precisely the same argument.
+
+This step explains the role of spherical completeness: it realizes all
+distance constraints simultaneously. Ordinary completeness alone does
+not provide that conclusion when the limiting distance is positive.
+
+Source: \nolinkurl{RelativelyAlgClosed.lean:81–137},
+\nolinkurl{MaximalGraphValues.lean:59–89}, and
+\nolinkurl{GraphSwap.lean}.
+
+\subsection{8. The automorphism and the exact PFF
+use}\label{the-automorphism-and-the-exact-pff-use}
+
+Both projections \(\pi_i:G\to P\) are now isometric field isomorphisms.
+We define
+
+\[
+ g=\pi_2\circ\pi_1^{-1}.
+\]
+
+It is an isometric automorphism. Since the original graph contains
+\((m,\sigma(m))\), we have \(g(m)=\sigma(m)\) for every \(m\in M\). This
+proves the proposition.
+
+For the PFF moving-coordinate argument, the subfield is \(M=K_1(x)\),
+and the isometry is the translation \(x\mapsto x+\pi\), with
+coefficients in \(K_1\) fixed. Its image is again \(K_1(x)\), since
+\(x=(x+\pi)-\pi\). Thus the branch proved here applies without a
+residue-cardinality hypothesis. The isometry of that translation has
+been proved in \nolinkurl{TAYLOR_RESIDUE_PROOF.md}, §2, by the
+residue-transcendental Gauss norm argument.
+
+We have closed the extension theorem itself at this scope. The remaining
+ambient input is a construction of an algebraically closed, spherically
+complete isometric extension whose norm attains every nonnegative real
+number. We are checking the source's normed-ultrapower construction
+separately; the proposition above does not assume that construction as a
+new PFF hypothesis.
+
+\subsection{Verification boundary}\label{verification-boundary}
+
+We have read the named source proof bodies and translated their
+mathematical argument. We have checked the complete-field absolute-value
+uniqueness citation in its primary source. We have not run Lean, claimed
+formal verification in this session, or claimed that the present
+proposition alone completes PFF. The anonymous author receives credit
+for the formal source construction; the cited classical inputs retain
+their human credit.
+
+\newpage
+
+\section{Large ambient fields and embeddings of small valued
+extensions}\label{large-ambient-fields-and-embeddings-of-small-valued-extensions}
+
+\subsection{Scope}\label{scope}
+
+We extend the two completed ambient-field packets to the additional
+interfaces used in the PFF initial-state and hull constructions. We
+prove \nolinkurl{ExistsBigIsometricExtension},
+\nolinkurl{SmallExtensionEmbeds}, and the residue-cardinality branch of
+\nolinkurl{IsometryExtends}. We keep the stronger leading-term condition
+\(|g(x)-x|<|x|\) separate; that condition is addressed in the SC agent's
+source translation.
+
+We use the anonymous author's maximal-isometric-graph argument already
+written in \nolinkurl{ISOMETRIC_EXTENSION_PROOF.md} and the
+bounded-sequence construction in \nolinkurl{MAXIMAL_AMBIENT_PROOF.md}.
+For the existence of a large field, we give an elementary
+reorganization: we first adjoin sufficiently many Gauss variables and
+then apply the proved maximal-ambient construction. The source's outer
+wrapper instead chooses a Hahn field and embeds the given field into it.
+We record this change of route explicitly; its mathematical requirements
+are checked below.
+
+\subsection{1. Adjoining Gauss
+variables}\label{adjoining-gauss-variables}
+
+Let \(E\) be a nonarchimedean real-valued field, and let \(T\) be any
+set. On the polynomial ring \(E[X_t:t\in T]\), with every polynomial
+involving only finitely many variables, we put
+
+\[
+ \left|\sum_I a_I X^I\right|_{\mathrm G}=\max_I|a_I|.
+\]
+
+We verify multiplicativity. For nonzero polynomials \(f,g\), divide each
+by one of its coefficients of maximal norm. Their normalized
+coefficients lie in \(E^\circ\), and each normalized polynomial has a
+nonzero reduction in \(\widetilde E[X_t]\). This polynomial ring is a
+domain, so the product has nonzero reduction. Its Gauss norm is one.
+Rescaling gives \(|fg|_{\mathrm G}=|f|_{\mathrm G}|g|_{\mathrm G}\). The
+ultrametric inequality follows coefficientwise.
+
+We extend the norm to the fraction field \(E(T)\) by
+\(|f/g|=|f|_{\mathrm G}/|g|_{\mathrm G}\). Multiplicativity proves that
+this is well-defined. It restricts to the original norm on \(E\). The
+residues of the \(X_t\) are algebraically independent over
+\(\widetilde E\): a nonzero residue relation could be lifted to a
+polynomial of Gauss norm one whose value has norm below one,
+contradicting the definition.
+
+An isometric field embedding induces an injective map of residue fields,
+since it preserves both inequalities \(|x|\leq1\) and \(|x|<1\). Thus
+these residue variables stay algebraically independent after applying
+\nolinkurl{MAXIMAL_AMBIENT_PROOF.md} to \(E(T)\).
+
+\subsection{2. A large field with any prescribed residue-cardinality
+bound}\label{a-large-field-with-any-prescribed-residue-cardinality-bound}
+
+\noindent\textbf{PFF-BIG}\label{PFF-BIG}
+
+Suppose a field \(k\) embeds trivially valued in \(E\), and let \(c\) be
+an arbitrary cardinal. We choose a set \(T\) with
+
+\[
+ |T|>\max(\aleph_0,c,|E|).
+\]
+
+For example, the power set of a set of cardinality at least this maximum
+has the required strict inequality. We construct \(E(T)\) as in §1 and
+then a maximal valued ambient \(P\) as in the preceding packet. The
+composite \(E\hookrightarrow P\) is isometric and preserves the
+\(k\)-algebra structure.
+
+The field \(P\) is algebraically closed, spherically complete, and has
+norm onto \(\mathbb R_{\geq0}\). The norm on \(k\) remains trivial. The
+images \(x_t\in P\) form an uncountable set \(S\), and every nonzero
+polynomial in finitely many members of \(S\), with coefficients in
+\(k\), has norm one. Indeed, this is its Gauss norm in \(E(T)\),
+preserved by the embedding. Also,
+
+\[
+ |\widetilde P|\geq|T|>c.
+\]
+
+These are exactly the five clauses \nolinkurl{ac}, \nolinkurl{sph},
+\nolinkurl{onto}, \nolinkurl{triv}, and \nolinkurl{unc} of
+\nolinkurl{IsLargeValuedField} in
+\nolinkurl{Desingularization/CompleteValuedFields/NonarchimedeanPBasisDefs.lean:10–17},
+together with the extra cardinal bound in
+\nolinkurl{ExistsBigIsometricExtension} from
+\nolinkurl{LogResolution/IsometricExtensions/FiberSystem.lean}.
+
+We have therefore proved the large-extension interface needed for an
+initial PFF state. We have not yet proved the virtual-coordinate
+existence interface which that initial state also uses.
+
+\subsection{3. Closure of an algebraically closed
+subfield}\label{closure-of-an-algebraically-closed-subfield}
+
+We will need a precise closure fact. Let \(S\) be an algebraically
+closed nonarchimedean valued field and \(F\subseteq S\) an algebraically
+closed subfield. We claim that its topological closure \(B\) is
+algebraically closed, and indeed is relatively algebraically closed in
+\(S\).
+
+Let \(x\in S\) be a root of a monic polynomial
+
+\[
+ q(X)=X^n+\sum_{i<n}b_iX^i\in B[X],\qquad n>0.
+\]
+
+For any \(\varepsilon>0\), put \(R=\max(1,|x|)\). We choose \(a_i\in F\)
+with
+
+\[
+ |a_i-b_i|<\varepsilon^n/R^n.
+\]
+
+The monic polynomial \(f(X)=X^n+\sum_{i<n}a_iX^i\) splits over \(F\),
+and
+
+\[
+ |f(x)|
+ =\left|\sum_{i<n}(a_i-b_i)x^i\right|<\varepsilon^n.
+\]
+
+Writing \(f=\prod_{j=1}^n(X-c_j)\), we find some \(c_j\in F\) with
+\(|x-c_j|<\varepsilon\). Thus \(x\in\overline F=B\). We normalize a
+nonmonic nonzero polynomial by its leading coefficient to obtain the
+relative statement. Since \(S\) is algebraically closed, every
+positive-degree polynomial over \(B\) has a root in \(S\), hence in
+\(B\).
+
+This is the inspected argument in
+\nolinkurl{LogResolution/IsometricExtensions/RelativelyAlgClosedClosure.lean:10–114},
+also presented in
+\nolinkurl{CompleteValuedFields/AlgClosedClosure.lean}.
+
+\subsection{4. Small valued extensions embed over a specified common
+field}\label{small-valued-extensions-embed-over-a-specified-common-field}
+
+\noindent\textbf{PFF-SMALL}\label{PFF-SMALL}
+
+\textbf{Proposition.} Let \(P\) be algebraically closed and spherically
+complete with norm onto \(\mathbb R_{\geq0}\). Let
+\(i:M\hookrightarrow P\) and \(j:M\hookrightarrow E\) be isometric field
+embeddings, where \(E\) is a nonarchimedean real-valued field. Suppose
+
+\[
+ \aleph_0<|\widetilde P|,
+ \qquad |E|<|\widetilde P|.
+ \tag{4.1}
+\]
+
+Then there is an isometric embedding \(\iota:E\hookrightarrow P\)
+satisfying \(\iota\circ j=i\).
+
+We embed \(E\) isometrically in a complete algebraically closed valued
+field \(S\), using the already proved maximal-ambient construction. Let
+\(F\) be the relative algebraic closure of \(E\) in \(S\). It is
+algebraically closed, and
+
+\[
+ |F|\leq\max(|E|,\aleph_0)<|\widetilde P|.
+ \tag{4.2}
+\]
+
+To see the cardinal bound, each algebraic element is a root of a nonzero
+polynomial over \(E\); there are at most \(\max(|E|,\aleph_0)\) such
+polynomials and finitely many roots for each. Let
+\(B=\overline F\subseteq S\). By §3 it is algebraically closed; it is
+complete because it is closed in \(S\).
+
+We choose a maximal isometric graph \(G\subseteq B\times P\) containing
+
+\[
+ \{(j(m),i(m)):m\in M\},
+\]
+
+where we identify \(E\) with its image in \(S\). The arguments in
+\nolinkurl{ISOMETRIC_EXTENSION_PROOF.md}, §§3--5, apply with first
+ambient field \(B\) and second ambient field \(P\). They show that \(G\)
+is a complete algebraically closed field, that both projections are
+injective, and that \(F_1=\pi_1(G)\) represents every value occurring in
+\(B\). The proof of value representation needs only the target's
+norm-surjectivity, which is available in \(P\).
+
+We show that every residue of \(B\) is represented by \(F_1\). First,
+the residue field of \(F_2=\pi_2(G)\) has cardinality at most \(|F|\).
+For each residue class \(r\) in that field we choose an integral
+representative \(\pi_2(c_r)\), with \(c_r\in G\). Since
+\(\pi_1(c_r)\in B=\overline F\), we choose \(a_r\in F\) with
+
+\[
+ |\pi_1(c_r)-a_r|<1.
+\]
+
+The map \(r\mapsto a_r\) is injective: if \(a_r=a_{r'}\), the
+ultrametric inequality gives \(|\pi_1(c_r)-\pi_1(c_{r'})|<1\). Isometry
+gives the same inequality in the second coordinate, so the two residues
+agree. By (4.2), there is a residue of \(P\) not in \(\widetilde F_2\).
+It is nonzero, and we lift it to a unit \(y\in P\). Then
+
+\[
+ |y-\pi_2(c)|\geq1\qquad(c\in G).
+ \tag{4.3}
+\]
+
+If some unit \(u\in B\) had residue not represented by \(F_1\), we would
+likewise have \(|u-\pi_1(c)|\geq1\) for all \(c\). For a norm-one
+element with this property, the distance from \(z\) is exactly
+\(\max(1,|z|)\): for \(|z|>1\) this is the strict ultrametric equality,
+and for \(|z|\leq1\) the upper and lower bounds both equal one.
+Consequently,
+
+\[
+ |u-\pi_1(c)|=\max(1,|\pi_1(c)|)
+ =\max(1,|\pi_2(c)|)=|y-\pi_2(c)|.
+\]
+
+Since \(G\) is algebraically closed, factorization gives equality of the
+norms of all polynomial evaluations at \(u\) and \(y\). Maximality
+forces \((u,y)\in G\), contradicting the choice of \(u\). This proves
+residue surjectivity.
+
+We now apply the no-best-approximation argument of
+\nolinkurl{ISOMETRIC_EXTENSION_PROOF.md}, §7. If
+\(b\in B\setminus F_1\), equality of value groups and residue fields
+gives strictly better approximations to \(b\) from \(F_1\). Spherical
+completeness of the target \(P\) realizes all corresponding distance
+constraints. Factorization and maximality then force \(b\in F_1\), a
+contradiction. Thus \(\pi_1:G\to B\) is onto.
+
+We define
+
+\[
+ \iota=\pi_2\circ\pi_1^{-1}|_E.
+\]
+
+It is a field embedding and an isometry, and the original graph makes
+\(\iota j=i\). We have proved the proposition without requiring the
+completion of \(E\) itself to have small cardinality; the only counting
+step uses the algebraic field \(F\), before completion.
+
+This reproduces the substantive argument in
+\nolinkurl{LogResolution/IsometricExtensions/SmallExtensionEmbedding.lean:11–124}
+and closes \nolinkurl{SmallExtensionEmbeds} at its exact scope.
+
+\subsection{5. The general isometry-extension
+branch}\label{the-general-isometry-extension-branch}
+
+\noindent\textbf{PFF-ISO}\label{PFF-ISO}
+
+We also complete the first branch of \nolinkurl{IsometryExtends}. Let
+\(P\) be as above, let \(M\subseteq P\), and let
+\(\sigma:M\hookrightarrow P\) be isometric. We now assume
+
+\[
+ |M|<|\widetilde P|,
+ \qquad \aleph_0<|\widetilde P|,
+\]
+
+without assuming \(\sigma(M)=M\).
+
+Let \(k_1,k_2\subseteq\widetilde P\) be the residue-field images of the
+inclusion and \(\sigma\). Both have cardinality at most \(|M|\). Choose
+transcendence bases \(T_i\) of \(\widetilde P/k_i\). We have
+
+\[
+ |T_i|=|\widetilde P|.
+\]
+
+Indeed, \(\widetilde P\) is algebraic over \(k_i(T_i)\), so its
+cardinality is at most \(\max(\aleph_0,|k_i|,|T_i|)\). If
+\(|T_i|<|\widetilde P|\), all three terms would be smaller than
+\(|\widetilde P|\), a contradiction. The opposite inequality follows
+from \(T_i\subseteq\widetilde P\).
+
+We choose a bijection \(T_1\to T_2\), lift both bases to integral
+elements of \(P\), and pair corresponding lifts. The Gauss identity of
+\nolinkurl{ISOMETRIC_EXTENSION_PROOF.md}, §2, makes the polynomial graph
+over \(M\) isometric. We take a maximal graph containing it. Its two
+residue images contain the respective base fields and transcendence
+bases. Hence the residue extension in each projection is algebraic.
+Sections 3--8 of that packet now apply without alteration: the graph is
+a complete algebraically closed field, represents all values and
+residues in each factor, and both projections are onto. Their quotient
+is an isometric automorphism of \(P\) extending \(\sigma\).
+
+The cardinal calculation is exactly
+\nolinkurl{LogResolution/IsometricExtensions/TranscendenceBasisCardinality.lean:19–69};
+the closing argument is \nolinkurl{IsometryExtension.lean:10–88}.
+
+\subsection{6. Matching the separate SC large-field
+interface}\label{matching-the-separate-sc-large-field-interface}
+
+We can now check the exact \nolinkurl{LargeField} interface in
+\nolinkurl{Desingularization/SemistableReduction/StableCharts/IsometricFamilies.lean}.
+We construct \(P\) as in §2 with
+
+\[
+ |\widetilde P|>\max(|k|,\aleph_0).
+\]
+
+For every intermediate field \(L/k\) of finite transcendence degree, we
+have \(|L|\leq\max(|k|,\aleph_0)\): choose a finite transcendence basis,
+and use the cardinal bound for an algebraic extension. Thus §5 extends
+every isometric \(k\)-embedding \(L\to P\) to an automorphism of \(P\).
+The extension fixes \(k\), since it agrees with the given embedding on
+\(L\supseteq k\).
+
+We also obtain every requested finite Gauss tuple. Given positive radii
+\(r_1,\ldots,r_n\), choose \(a_i\in P\) with \(|a_i|=r_i\). The field
+\(L(a_1,\ldots,a_n)\) still has cardinality at most
+\(\max(|k|,\aleph_0)\), so its residue field is strictly smaller than
+\(\widetilde P\). The transcendence-basis calculation of §5 provides
+\(n\) algebraically independent residues over that field. Choose unit
+lifts \(u_i\in P\) and put \(b_i=a_i u_i\). The residue Gauss identity
+gives, for every polynomial \(f=\sum_I c_I X^I\in L[X_1,\ldots,X_n]\),
+
+\[
+ |f(b)|=\max_I\left(|c_I|\prod_i r_i^{I_i}\right).
+\]
+
+The case \(n=0\) is the empty tuple. We have checked precisely the
+\nolinkurl{triv}, \nolinkurl{ext}, and \nolinkurl{gauss} clauses of that
+SC interface. This corollary does not identify ordinary isometry with
+the separate strict leading-term-preserving extension condition.
+
+\subsection{Remaining PFF boundary}\label{remaining-pff-boundary}
+
+We have completed these valued-field interfaces and have supplied all
+internal steps used in the maximal-graph reductions. We still need the
+nearly orthogonal \(p\)-basis and virtual-coordinate construction for
+the initial state, and the substantive frame, quotient, and woundness
+arguments elsewhere in the PFF descent. Neither the large ambient field
+nor the small-extension theorem supplies those further conclusions
+automatically.
+
+We have not run Lean, created a proof-check event, or claimed a
+completed resolution proof. We credit the anonymous author for the
+Resolution results and source arguments; we identify our direct
+Gauss-variable reorganization as an explanatory derivation within this
+translation.
+
+\newpage
+
+\section{Nearly orthogonal p-bases and the Taylor coefficient
+estimate}\label{nearly-orthogonal-p-bases-and-the-taylor-coefficient-estimate}
+
+\subsection{Scope and attribution}\label{scope-and-attribution-1}
+
+We expand two source interfaces used to construct the initial PFF state:
+\nolinkurl{ExistsOrthoPBasisOfThick} and \nolinkurl{TaylorMapBound}. We
+use the anonymous author's triangular approximation, bounded tower
+expansion, and Frobenius coefficient argument. We give an equivalent
+completion-and-trace proof of the required purely inseparable distance
+bound. The source proves that bound through henselization and isometric
+conjugates; our reorganization uses the already inspected classical
+uniqueness of extension of an absolute value from a complete field.
+
+We work in characteristic \(p>0\), with \(p\) prime, over a perfect
+subfield \(k\). We write \(|\cdot|\) for a multiplicative real-valued
+nonarchimedean absolute value on \(K\). The source's
+\nolinkurl{IsSeparatingBasis} in
+\nolinkurl{UniformizationStates/PolynomialActions.lean:28–29} is defined
+to mean a finite \(p\)-basis. We retain that meaning here, without
+adding finite algebraicity over \(k(\tau)\).
+
+\subsection{1. The purely inseparable distance
+bound}\label{the-purely-inseparable-distance-bound}
+
+\noindent\textbf{PFF-DIST}\label{PFF-DIST}
+
+Let \(E\) be a valued subfield of an algebraically closed valued field,
+let \(z^p\in E\) with \(z\notin E\), and let \(\alpha\) be algebraic
+over \(E\) of degree strictly below \(p\). Put
+
+\[
+ \delta=\inf_{a\in E}|z-a|.
+\]
+
+We prove
+
+\[
+ \delta\leq|z-\alpha|,
+ \tag{1.1}
+\]
+
+and the inequality is strict if the infimum is not attained in \(E\).
+
+We may embed the whole valued field isometrically in the complete
+algebraically closed ambient constructed in
+\nolinkurl{MAXIMAL_AMBIENT_PROOF.md}. This preserves every displayed
+distance. Inside it, the closure \(\widehat E\) of \(E\) is a complete
+valued field. Taking a closure does not change the infimum distance,
+because the norm is continuous and \(E\) is dense in \(\widehat E\).
+
+If \(\delta=0\), (1.1) is immediate. Its strict version follows from
+\(z\ne\alpha\): the minimal polynomial of \(z\) over \(E\) is
+\(X^p-z^p\), since a purely inseparable element with \(p\)-th power in
+\(E\) has degree either one or \(p\), and the degree-one case is
+excluded. Thus \(z\) cannot have degree below \(p\).
+
+Suppose \(\delta>0\). Let \(m=[\widehat E(\alpha):\widehat E]\); then
+
+\[
+ 1\leq m\leq[E(\alpha):E]<p.
+\]
+
+Let \(\alpha_1,\ldots,\alpha_m\) be the roots of the monic minimal
+polynomial of \(\alpha\) over \(\widehat E\). Its degree is below \(p\),
+so it is separable. We extend each conjugacy embedding of
+\(\widehat E(\alpha)\) to the compositum \(\widehat E(\alpha,z)\),
+mapping \(z\) to itself: the purely inseparable element \(z\) is the
+unique \(p\)-th root of \(z^p\in\widehat E\), so this extension is well
+defined. The complete-field uniqueness of the extended absolute value on
+this finite compositum therefore gives
+
+\[
+ |z-\alpha_i|=|z-\alpha|\qquad(1\leq i\leq m).
+ \tag{1.2}
+\]
+
+We use here precisely the uniqueness input already recorded in
+\nolinkurl{ISOMETRIC_EXTENSION_PROOF.md}, §1: Conrad, Lemma 6.1, p.~10.
+We apply it to the algebraic extension of \(\widehat E\); both compared
+absolute values are restrictions or pullbacks of the existing ambient
+one.
+
+The element
+
+\[
+ a_0=\frac{\alpha_1+\cdots+\alpha_m}{m}
+\]
+
+lies in \(\widehat E\), by the coefficient formula for the sum of roots.
+Since \(1\leq m<p\), its image in the prime field is nonzero and has
+norm one. Equations (1.2) and the ultrametric inequality give
+
+\[
+ |z-a_0|
+ =\left|\frac1m\sum_i(z-\alpha_i)\right|
+ \leq|z-\alpha|.
+\]
+
+We obtain (1.1), since \(\delta\leq|z-a_0|\). If equality held in (1.1),
+then \(|z-a_0|=\delta\). Choose \(a\in E\) with \(|a-a_0|<\delta\). The
+strict ultrametric equality gives \(|z-a|=\delta\), contradicting
+nonattainment. This proves the full distance statement.
+
+The exact source interface is
+\nolinkurl{LogResolution/LocalMonomialization/ChartHenselizationProperties.lean:60–64},
+\nolinkurl{PurelyInsepDistBound}. The source's trace-of-conjugates
+argument is in
+\nolinkurl{LogResolution/UniformizationStates/AlgClosedValuedFieldReduction.lean:18–136}.
+We have replaced its henselization realization by the complete closure,
+and supplied both the \(\delta=0\) and nonattainment cases explicitly.
+
+\subsection{2. A one-variable coefficient
+estimate}\label{a-one-variable-coefficient-estimate}
+
+Let \(\tau^p\in E\), let
+
+\[
+ \delta=\inf_{a\in E}|\tau-a|>0,
+ \qquad |\tau|\leq c'\delta,
+ \qquad c'\geq1.
+\]
+
+For every polynomial \(Q(X)=\sum_j q_jX^j\in E[X]\) of degree below
+\(p\), we prove
+
+\[
+ |q_j|\,|\tau|^j\leq(c')^{p-1}|Q(\tau)|
+ \qquad(j\geq0).
+ \tag{2.1}
+\]
+
+The zero polynomial and indices above its degree are immediate. For a
+nonzero polynomial of degree \(d<p\), factor
+
+\[
+ Q(X)=a\prod_{\ell=1}^d(X-\alpha_\ell)
+\]
+
+in the valued algebraically closed ambient. Each root has degree at most
+\(d<p\) over \(E\), so §1 gives
+
+\[
+ \delta\leq|\tau-\alpha_\ell|.
+\]
+
+Consequently,
+
+\[
+ |\tau|\leq c'|\tau-\alpha_\ell|,
+ \qquad |\alpha_\ell|
+ \leq\max(|\tau|,|\tau-\alpha_\ell|)
+ \leq c'|\tau-\alpha_\ell|.
+\]
+
+Each elementary-symmetric summand for \(q_j\) contains \(d-j\) roots.
+Multiply its norm by \(|\tau|^j\), and use the first inequality on the
+remaining \(j\) indices. We obtain the bound
+
+\[
+ (c')^d|a|\prod_\ell|\tau-\alpha_\ell|
+ =(c')^d|Q(\tau)|
+ \leq(c')^{p-1}|Q(\tau)|.
+\]
+
+The ultrametric inequality gives the same bound for the coefficient sum.
+This proves (2.1), including the constant case.
+
+The source implements this step in
+\nolinkurl{UniformizationStates/ValuationDistanceBounds.lean} and
+\nolinkurl{DistanceToIntermediateField.lean:74–106}.
+
+\subsection{3. Bounded derivations force positive
+distances}\label{bounded-derivations-force-positive-distances}
+
+Suppose \(K\) has a finite \(p\)-basis \(\sigma_0,\ldots,\sigma_{n-1}\),
+and every \(k\)-derivation \(D:K\to K\) is bounded:
+
+\[
+ \exists C_D<\infty\quad |Dg|\leq C_D|g|
+ \qquad(g\in K).
+ \tag{3.1}
+\]
+
+Since \(k\) is perfect, \(k\subseteq K^p\). We have the presentation
+
+\[
+ K\simeq
+ K^p[X_0,\ldots,X_{n-1}]/
+ (X_0^p-\sigma_0^p,\ldots,X_{n-1}^p-\sigma_{n-1}^p).
+\]
+
+Indeed, both sides have the \(p^n\) monomials with exponents below \(p\)
+as a basis over \(K^p\), and the evaluation map is onto. Formal
+differentiation in \(X_i\) descends through these relations, since their
+derivatives vanish in characteristic \(p\). It gives a \(k\)-derivation
+\(D_i\) with \(D_i\sigma_j=\delta_{ij}\).
+
+Put
+
+\[
+ E_i=K^p(\sigma_0,\ldots,\sigma_{i-1})
+ \quad(0\leq i\leq n).
+\]
+
+The derivation \(D_i\) vanishes on \(E_i\). If \(C_i\) is its bound from
+(3.1), then \(C_i>0\), and for all \(a\in E_i\),
+
+\[
+ 1=|D_i(\sigma_i-a)|\leq C_i|\sigma_i-a|.
+\]
+
+Therefore
+
+\[
+ \delta_i=\inf_{a\in E_i}|\sigma_i-a|\geq C_i^{-1}>0.
+ \tag{3.2}
+\]
+
+The source constructs \(D_i\) from the first Taylor coefficients; the
+elementary presentation above gives the same derivation and avoids using
+the Taylor estimate before it is proved. The distance argument is
+\nolinkurl{UniformizationStates/DistanceViaDerivation.lean:39–51}.
+
+\subsection{4. A p-basis with an arbitrarily sharp orthogonality
+constant}\label{a-p-basis-with-an-arbitrarily-sharp-orthogonality-constant}
+
+\noindent\textbf{PFF-ORTHO}\label{PFF-ORTHO}
+
+Fix \(c>1\). We choose \(c'>1\) with
+
+\[
+ (c')^{n(p-1)}\leq c.
+ \tag{4.1}
+\]
+
+When \(n=0\), we use the empty \(p\)-basis and the assertion is
+immediate. Otherwise (4.1) follows by taking a sufficiently small
+positive real power of \(c\).
+
+For each \(i<n\), the definition of the positive infimum (3.2) gives
+\(h_i\in E_i\) with
+
+\[
+ |\sigma_i-h_i|<c'\delta_i.
+\]
+
+We put \(\tau_i=\sigma_i-h_i\). Translation by \(h_i\in E_i\) preserves
+the distance to \(E_i\), so
+
+\[
+ \inf_{a\in E_i}|\tau_i-a|=\delta_i,
+ \quad |\tau_i|\leq c'\delta_i,
+ \quad \tau_i^p\in E_i,
+ \quad E_{i+1}=E_i(\tau_i).
+\]
+
+The extension \(E_{i+1}/E_i\) has degree \(p\), as it did before the
+translation. Every \(g\in E_{i+1}\) has a unique expression
+
+\[
+ g=\sum_{j=0}^{p-1}a_j\tau_i^j,\qquad a_j\in E_i,
+\]
+
+and (2.1) gives
+
+\[
+ |a_j\tau_i^j|\leq(c')^{p-1}|g|.
+ \tag{4.2}
+\]
+
+We iterate (4.2) down the tower from \(E_n=K\) to \(E_0=K^p\). It gives
+a unique expansion
+
+\[
+ g=\sum_{I\in\{0,\ldots,p-1\}^n}\tau^I b_I^p,
+\]
+
+with
+
+\[
+ |\tau^I b_I^p|
+ \leq(c')^{n(p-1)}|g|
+ \leq c|g|.
+ \tag{4.3}
+\]
+
+Uniqueness follows from the basis property at every degree-\(p\) step
+and injectivity of Frobenius. Thus \(\tau\) is a \(p\)-basis. Formula
+(4.3) is exactly \nolinkurl{IsOrthoPBasis v p τ c}, including the
+independence clause. We have proved \nolinkurl{ExistsOrthoPBasisOfThick}
+at the source's bounded-derivations hypothesis, rather than confusing a
+fixed thickness constant with an arbitrarily sharp one.
+
+Sources:
+\nolinkurl{UniformizationStates/SeparatingOrthoPBasis.lean:12–117},
+\nolinkurl{TowerDecomposition.lean}, and
+\nolinkurl{BoundedTowerExpansion.lean:12–58}. The triangular shifts, the
+product of \(n\) coefficient losses, and the final \(p\)-basis
+independence are all explicit above.
+
+\subsection{5. The formal Taylor map attached to a
+p-basis}\label{the-formal-taylor-map-attached-to-a-p-basis}
+
+Let \(\tau_1,\ldots,\tau_n\) be any finite \(p\)-basis of \(K\). For
+each \(q=p^r\), iterating the \(p\)-basis expansion gives a unique
+expression
+
+\[
+ g=\sum_{0\leq J_i<q}\tau^J a_J^q.
+ \tag{5.1}
+\]
+
+We justify both existence and independence by induction on \(r\). Group
+an exponent by its lowest base-\(p\) digit, apply the unique \(p\)-basis
+expansion, and then apply the induction hypothesis to its coefficients.
+Frobenius is injective, so independence is preserved.
+
+Consequently, as a \(K^q\)-algebra,
+
+\[
+ K\simeq K^q[U_1,\ldots,U_n]/(U_i^q-\tau_i^q).
+\]
+
+In \(R_q=K[X_1,\ldots,X_n]/(X_1^q,\ldots,X_n^q)\), the substitutions
+\(U_i\mapsto\tau_i+X_i\) satisfy these relations. They define a ring
+homomorphism
+
+\[
+ T_q:K\longrightarrow R_q,
+ \qquad
+ T_q(g)=\sum_J(\tau+X)^J a_J^q.
+ \tag{5.2}
+\]
+
+It has constant term \(g\), fixes \(K^q\), and hence fixes \(k\). The
+maps are compatible as \(q\) increases through powers of \(p\). To check
+this, reduction of a larger map modulo \((X_i^q)\) fixes every \(q\)-th
+power: in characteristic \(p\), the \(q\)-th power of an augmented
+series has only its constant term modulo this ideal. It also sends each
+\(\tau_i\) to \(\tau_i+X_i\), so the presentation makes it equal to
+\(T_q\).
+
+Each formal coefficient therefore stabilizes, and the compatible maps
+give a \(k\)-algebra homomorphism
+
+\[
+ T:K\longrightarrow K[[X_1,\ldots,X_n]],
+ \quad T(g)|_{X=0}=g,
+ \quad T(\tau_i)=\tau_i+X_i.
+ \tag{5.3}
+\]
+
+Addition and multiplication hold coefficientwise because each
+coefficient is checked in a sufficiently large truncated ring. We have
+supplied the formal existence argument rather than assuming a convergent
+analytic Taylor map.
+
+Source: \nolinkurl{UniformizationStates/TaylorMapOfPBasis.lean:27–69},
+via \nolinkurl{FFiniteResolution/PBasis/PBasisLiftUniqueness.lean}. Our
+boxed Frobenius truncations give the same coefficientwise map; the
+source packages it through its formal filtration interface.
+
+\subsection{6. The quantitative Taylor coefficient
+bound}\label{the-quantitative-taylor-coefficient-bound}
+
+\noindent\textbf{PFF-TAYLOR}\label{PFF-TAYLOR}
+
+Suppose now that \(\tau\) satisfies (4.3) with constant \(c\geq1\).
+Write
+
+\[
+ T(g)=\sum_I D_I(g)X^I.
+\]
+
+We prove the exact source estimate
+
+\[
+ |D_I(g)|\prod_i|\tau_i|^{I_i}
+ \leq c^{2|I|}|g|.
+ \tag{6.1}
+\]
+
+Iterating the bounded \(p\)-expansion \(r\) times gives (5.1) with
+
+\[
+ |\tau^J a_J^{p^r}|
+ \leq c^{1+p+\cdots+p^{r-1}}|g|.
+ \tag{6.2}
+\]
+
+At one further expansion, the new coefficient bound is raised to
+\(p^r\), so its extra factor is \(c^{p^r}\); this proves (6.2) by
+induction. The expansion remains finite at each stage.
+
+Choose \(r\) with every \(I_i<p^r\). In the coefficient of \(X^I\),
+every factor \(T(a_J)^{p^r}\) contributes only its constant term.
+Equations (5.1) and (5.3) therefore give
+
+\[
+ D_I(g)
+ =\sum_{J\geq I}\binom{J}{I}\tau^{J-I}a_J^{p^r}.
+ \tag{6.3}
+\]
+
+Each nonzero binomial coefficient lies in the prime field and has norm
+one. After multiplying by \(\prod_i|\tau_i|^{I_i}\), each summand in
+(6.3) is bounded by the right side of (6.2). The ultrametric inequality
+gives the same bound for the sum.
+
+For \(I=0\), we have \(D_0(g)=g\), which proves (6.1). Otherwise take
+the smallest \(r\geq1\) with \(\max_i I_i<p^r\). Then
+\(p^{r-1}\leq\max_i I_i\leq|I|\), and
+
+\[
+ 1+p+\cdots+p^{r-1}
+ \leq2p^{r-1}\leq2|I|,
+\]
+
+since \(p\geq2\). With \(c\geq1\), (6.2) proves (6.1). This closes
+\nolinkurl{TaylorMapBound} with the source exponent \(2|I|\).
+
+Sources:
+\nolinkurl{UniformizationStates/PowerProductDecomposition.lean:11–130}
+and \nolinkurl{CoeffBoundedPowerProducts.lean}. The source chooses \(r\)
+using \(|I|\); the smallest admissible choice above gives the same
+bound.
+
+\subsection{Exact progress boundary}\label{exact-progress-boundary}
+
+We have supplied the purely inseparable distance argument, arbitrarily
+sharp nearly orthogonal \(p\)-basis construction, formal Taylor map, and
+quantitative Taylor coefficient estimate. They are internal proved
+components in the initial-state construction. We still need the source's
+passage from these Taylor charts to virtual coordinates, and the
+subsequent normal-frame, quotient, and woundness arguments. We do not
+regard those remaining obligations as allowable new assumptions of PFF.
+
+We have read the named source proof bodies and identified the elementary
+changes of presentation. We have not run Lean, created a proof-check
+ledger event, or claimed an independent resolution proof. The anonymous
+author receives credit for the formal Resolution arguments; the cited
+human results and the present model exposition have their distinct
+credits.
+
+\newpage
+
+\section{Virtual coordinates and their whole open
+polydisc}\label{virtual-coordinates-and-their-whole-open-polydisc}
+
+\subsection{Scope and source}\label{scope-and-source}
+
+We prove the full \nolinkurl{ExistsVirtualCoordinatesPolydisc} interface
+used in the initial PFF state. We follow the anonymous author's finite
+tensor seminorm, exact lift, formal inverse, and sharp-chart argument.
+We also expand the evaluation, uniqueness, surjectivity and recentering
+clauses. Our earlier \nolinkurl{NEARLY_ORTHOGONAL_PBASES_AND_TAYLOR.md}
+proves the nearly orthogonal Taylor charts used below, and
+\nolinkurl{MAXIMAL_AMBIENT_PROOF.md} supplies the spherical ambient when
+it is needed. We do not introduce these internal results as additional
+external assumptions in PFF.
+
+The closing declaration is
+\nolinkurl{LogResolution/UniformizationStates/VirtualCoordinatePolydisc.lean:10–26}.
+The construction is
+\nolinkurl{UniformizationStates/TaylorChart.lean:37–137}; its finite
+seminorm and coefficient estimates are expanded below from
+\nolinkurl{CompleteValuedFields/UltrametricSeminorm.lean},
+\nolinkurl{TruncTensorSeminorm.lean},
+\nolinkurl{LinearPartSeminorm.lean},
+\nolinkurl{MonomialSpanApprox.lean},
+\nolinkurl{WeightedCoeffBound.lean}, and
+\nolinkurl{SubstApproxCoeffBound.lean}.
+
+We write all arguments over a perfect ground field \(k\) of
+characteristic \(p>0\), with \(p\) prime. Let \(K/k\) have a finite
+\(p\)-basis of length \(n\), and let \(v\) be a real-valued
+nonarchimedean absolute value on \(K\), trivial on \(k\), for which the
+\(k\)-derivations are bounded. Let \(P\) be a spherically complete
+real-valued nonarchimedean field containing \(k\), and let
+\(\eta:K\hookrightarrow P\) be an isometric \(k\)-embedding. We assume
+that every nonnegative real number is a norm of an element of \(P\);
+this is an established clause of the ambient construction. Spherical
+completeness implies completeness, by applying it to nested closed balls
+along a Cauchy subsequence with radii tending to zero.
+
+For \(I=(I_1,\ldots,I_n)\), we write \(|I|=\sum I_i\). We put
+
+\[
+ R=P[[X_1,\ldots,X_n]],\qquad
+ \mathfrak b_N=(X_1^{p^N},\ldots,X_n^{p^N})\subset R.
+\]
+
+Equality modulo \(\mathfrak b_N\) means equality of every coefficient
+with \(0\leq I_i<p^N\). We call this the Frobenius box of level \(N\). A
+substitution with zero constant terms preserves \(\mathfrak b_N\): in
+characteristic \(p\), the \(p^N\)-th power of a zero-constant series has
+every monomial divisible by some \(X_i^{p^N}\).
+
+\subsection{1. The exact interface}\label{the-exact-interface}
+
+\noindent\textbf{PFF-VC}\label{PFF-VC}
+
+We construct a \(k\)-algebra homomorphism \(\Phi:K\to R\) satisfying all
+three conditions
+
+\[
+ \Phi(g)(0)=\eta(g),\qquad
+ |[X^I]\Phi(g)|\leq v(g),                                      \tag{1.1}
+\]
+
+and, for every \(N\), coordinate \(m\), and real \(c>1\), a finite
+presentation
+
+\[
+ X_m\equiv\sum_s a_s\Phi(h_s)\pmod{\mathfrak b_N},
+ \qquad |a_s|v(h_s)\leq c\quad\text{for every }s.               \tag{1.2}
+\]
+
+These are precisely the constant, contraction and generation clauses of
+\nolinkurl{IsVirtualCoordinates}. In particular we retain the entire
+box-generation clause, not merely an invertible linear part.
+
+We then prove that, for every such \(\Phi\), evaluation gives a
+bijection between the open unit polydisc and the \(k\)-embeddings
+\(Q:K\to P\) satisfying
+
+\[
+ \exists d<1\quad |Q(g)-\eta(g)|\leq d\,v(g)\qquad(g\in K).    \tag{1.3}
+\]
+
+Finally, translating \(\Phi\) by any point of that polydisc gives
+virtual coordinates centered at the resulting embedding, and their
+evaluations compose by addition of points.
+
+\subsection{2. Finite-dimensional ultrametric
+approximation}\label{finite-dimensional-ultrametric-approximation}
+
+We first supply the exact approximation result used to attain an
+infimum. Let \(V\) be a \(P\)-vector space equipped with a possibly
+degenerate ultrametric seminorm \(\nu\), so
+
+\[
+ \nu(x+y)\leq\max(\nu(x),\nu(y)),\qquad
+ \nu(ax)=|a|\nu(x).
+\]
+
+Every finite-dimensional subspace \(W\subset V\) is spherically complete
+for this seminorm, and for each \(x\in V\) there is \(s_0\in W\) with
+
+\[
+ \nu(x-s_0)\leq\nu(x-s)\qquad(s\in W).                         \tag{2.1}
+\]
+
+We prove these assertions by induction on a finite spanning list of
+\(W\). If \(W\) is already known to be spherically complete, the balls
+centered at \(s\in W\) with radii \(\nu(x-s)\) are pairwise compatible,
+since
+
+\[
+ \nu(s-s')\leq\max(\nu(x-s),\nu(x-s')).
+\]
+
+Their intersection contains \(s_0\); the ultrametric inequality gives
+(2.1). To enlarge \(W\) by \(e\), put \(f=e-s_0\). Minimality implies
+
+\[
+ \nu(w+af)=\max(\nu(w),|a|\nu(f))\qquad(w\in W,a\in P).       \tag{2.2}
+\]
+
+For \(a\ne0\), the inequality \(|a|\nu(f)\leq\nu(w+af)\) is (2.1) after
+dividing by \(a\); applying the ultrametric inequality to
+\(w=(w+af)-af\) gives the other lower bound. The upper bound is the
+seminorm inequality.
+
+If \(\nu(f)>0\), a compatible family of balls in \(W+Pf\) splits, by
+(2.2), into a compatible family in \(W\) and a family of scalar balls in
+\(P\), with radii divided by \(\nu(f)\). Intersect them separately. If
+\(\nu(f)=0\), the scalar coordinate is unrestricted, and only the \(W\)
+family matters. This proves spherical completeness of the enlarged
+space. The induction begins with the zero space. It also constructs an
+orthogonal spanning family. When the seminorm is a norm and the original
+list is a basis, that family is a basis. Since every positive real is a
+norm in \(P\), we may rescale its vectors to norm one.
+
+Thus a finite-dimensional normed \(P\)-space has an orthonormal basis
+\(x_m\), in the exact sense
+
+\[
+ \nu\left(\sum_m c_mx_m\right)=\max_m|c_m|.                    \tag{2.3}
+\]
+
+This argument includes degenerate seminorms when we use (2.1) later. It
+is the proof in \nolinkurl{UltrametricSeminorm.lean:40–198}; no general
+compactness assertion is used.
+
+\subsection{3. Tensor costs and exact compatible
+lifts}\label{tensor-costs-and-exact-compatible-lifts}
+
+Our proved Taylor estimate gives, for every \(c>1\), a \(c\)-orthogonal
+\(p\)-basis \(\tau\) and an augmented Taylor homomorphism \(T\) with
+
+\[
+ T(\tau_i)=\tau_i+X_i,\qquad
+ v([X^I]Tg)\prod_i v(\tau_i)^{I_i}\leq c^{2|I|}v(g).          \tag{3.1}
+\]
+
+For the first construction choose \(c=2\). Apply \(\eta\) to
+coefficients and replace \(X_i\) by \(\eta(\tau_i)X_i\). We obtain
+\(\Theta:K\to R\) with
+
+\[
+ \Theta(g)(0)=\eta(g),\quad
+ |[X^I]\Theta(g)|\leq4^{|I|}v(g),\quad
+ X_i=\eta(\tau_i)^{-1}\Theta(\tau_i)-\Theta(1).                \tag{3.2}
+\]
+
+The two summands in the last expression have costs exactly one, where
+the cost of \(a\Theta(h)\) is \(|a|v(h)\).
+
+For a series \(f\), define \(\nu_N(f)\) as the infimum of all \(c\geq0\)
+for which
+
+\[
+ f\equiv\sum_s a_s\Theta(h_s)\pmod{\mathfrak b_N},
+ \qquad |a_s|v(h_s)\leq c\quad\text{for all }s.                \tag{3.3}
+\]
+
+Every truncated polynomial has such a presentation: (3.2),
+multiplication, and addition give one for each monomial. The infimum is
+finite. Concatenating presentations proves the ultrametric inequality;
+scalar multiplication and then multiplication by the inverse scalar
+prove exact homogeneity. Consequently \(\nu_N\) is an ultrametric
+seminorm. It depends only on the level-\(N\) box, and
+\(\nu_N\leq\nu_{N+1}\). For each \(c>\nu_N(f)\), an actual presentation
+with cost at most \(c\) exists, by the definition of an infimum.
+
+For \(y\in P^n\), define \(\lambda(y)\) to be the infimum of the costs
+in (3.3) at level one among series with constant term zero and linear
+coefficient vector \(y\). The same operations show that \(\lambda\) is
+an ultrametric seminorm. Equation (3.2) gives an upper bound
+\(\lambda(y)\leq\max_i|y_i|\); its coefficient estimate gives
+
+\[
+ |y_i|\leq4\lambda(y).                                       \tag{3.4}
+\]
+
+Thus \(\lambda\) is a norm. Choose a \(\lambda\)-orthonormal basis
+\(x_m\) of \(P^n\), using §2.
+
+We now lift each \(x=x_m\) to a full series \(E\) with
+
+\[
+ E(0)=0,\qquad [X_i]E=x_i,\qquad \nu_N(E)\leq1\quad(N\geq0).  \tag{3.5}
+\]
+
+At level one, let \(x_0=\sum_i x_iX_i\) and let \(W\) be the span of the
+level-one box monomials of total degree at least two. By (2.1), choose a
+best approximation to \(x_0\) in \(W\), measured by \(\nu_1\). Its
+difference \(g_1\), truncated to the box, has the desired constant and
+linear terms. For each \(c>1\), the definition of \(\lambda(x)\leq1\)
+supplies another such truncated difference with \(\nu_1\leq c\).
+Minimality therefore gives \(\nu_1(g_1)\leq1\).
+
+Suppose a box polynomial \(g_N\) has \(\nu_N(g_N)\leq1\). Let \(W_N\) be
+the span of monomials in the level-\(N+1\) box but outside the
+level-\(N\) box. Choose a best approximation to \(g_N\) from \(W_N\),
+measured by \(\nu_{N+1}\), and truncate the difference to obtain
+\(g_{N+1}\). It agrees with \(g_N\) on the smaller box. For every
+\(c>1\), choose a cost-\(c\) presentation \(F=\sum a_s\Theta(h_s)\) of
+\(g_N\) on that smaller box. The difference between \(g_N\) and the
+larger truncation of \(F\) lies in \(W_N\). Best approximation now gives
+
+\[
+ \nu_{N+1}(g_{N+1})\leq\nu_{N+1}(F)\leq c.
+\]
+
+Letting \(c\downarrow1\) proves the next exact bound. The compatible
+\(g_N\) define \(E\) coefficient by coefficient; every coefficient is
+eventually unchanged. No topological limit of unbounded formal series is
+invoked. This proves (3.5), exactly as in
+\nolinkurl{MonomialSpanApprox.lean:80–198}.
+
+\subsection{4. Formal normalization and the exact coefficient
+bound}\label{formal-normalization-and-the-exact-coefficient-bound}
+
+Let \(E_m\) be the lifts in (3.5), and let \(A\) be their linear
+coefficient matrix, whose rows are \(x_m\). Orthonormality makes \(A\)
+invertible. There are zero-constant series \(G_i\), with linear matrix
+\(A^{-1}\), such that
+
+\[
+ E_m(G(X))=X_m.                                               \tag{4.1}
+\]
+
+For completeness, we construct them by degrees. Start with
+\(G=A^{-1}X\). Once \(E(G)-X\) vanishes below degree \(d\), subtract
+\(A^{-1}\) times its degree-\(d\) homogeneous part from \(G\). The
+linear term cancels the error, and changing a zero-constant input in
+degree \(d\) changes the nonlinear part only in degrees at least
+\(d+1\). Coefficients stabilize and give (4.1). This is the formal
+construction closed by \nolinkurl{VanishesBelowDegree.lean:247–293}.
+
+Set \(\Phi(g)=\Theta(g)(G(X))\). Its constant term is \(\eta(g)\). A
+cost-\(c\) presentation of \(E_m\) on any box, followed by substitution
+by \(G\), gives (1.2), because zero-constant substitution preserves that
+box ideal.
+
+We must still prove the exact coefficient bound in (1.1). It does not
+follow just from the first chart with growth constant four. Fix any real
+\(s>1\), and use a Taylor chart from (3.1) with \(c=\sqrt s\). Its
+rescaling \(\Theta_s\) satisfies
+
+\[
+ |[X^I]\Theta_s(g)|\leq s^{|I|}v(g).
+\]
+
+Put
+
+\[
+ D_i=\eta(\tau_i)^{-1}\bigl(\Phi(\tau_i)-\eta(\tau_i)\bigr).
+\]
+
+Then \(D_i(0)=0\), and
+
+\[
+ \Phi(g)=\Theta_s(g)(D(X)).                                  \tag{4.2}
+\]
+
+We justify this formal identity. Two augmented homomorphisms from \(K\)
+to \(R\) agreeing on a \(p\)-basis agree everywhere: expand an arbitrary
+element in \(p^r\)-monomials with \(p^r\)-power coefficients. Their
+values agree on the monomials, and equality of constant terms puts the
+difference of each coefficient's two values in \((X_1,\ldots,X_n)\).
+Raising it to \(p^r\) makes the difference vanish in every degree below
+\(p^r\). Let \(r\) increase. The two sides of (4.2) are augmented and
+have identical values on every \(\tau_i\), so this argument applies.
+
+The linear coefficients of every \(D_i\) have norm at most one. To see
+the precise reason, form
+
+\[
+ F_i=\eta(\tau_i)^{-1}\bigl(\Theta(\tau_i)-\eta(\tau_i)\bigr).
+\]
+
+This is a cost-one combination of \(\Theta(\tau_i)\) and \(\Theta(1)\),
+with constant zero. Its linear coefficient vector \(z_i\) therefore
+satisfies \(\lambda(z_i)\leq1\). The linear part of \(D_i=F_i(G)\)
+consists of the coordinates of \(z_i\) in the orthonormal row basis
+\(x_m\); (2.3) bounds each such coordinate by one.
+
+We spell out the remaining inverse estimate. Fix a box level \(N\geq1\).
+Use (1.2) with cost \(s\) to write each \(X_m\), modulo that box, as a
+combination of the \(\Phi(h)\). Replacing \(\Phi(h)\) by (4.2) gives
+series \(F_m\) such that
+
+\[
+ F_m(0)=0,\qquad |[X^I]F_m|\leq\beta^{|I|}\ (I\ne0),
+ \qquad F_m(D(X))\equiv X_m\pmod{\mathfrak b_N},
+ \quad \beta=s^2.                                           \tag{4.3}
+\]
+
+Indeed, a coefficient of positive degree \(d\) costs at most
+\(s^{d+1}\leq s^{2d}\). The constant term is zero by the box identity.
+Let \(M\) be the linear matrix of \(F\), and \(L\) that of \(D\). The
+degree-one identity gives \(ML=1\), hence \(LM=1\), and every entry of
+\(L\) has norm at most one.
+
+For every multi-index \(J\) in the box we claim
+
+\[
+ |[X^J]D_i|\leq \beta^{2(|J|-1)}\qquad(J\ne0).                \tag{4.4}
+\]
+
+We induct on \(|J|\). Degree one is already known. Write \(F=MX+H\),
+where \(H\) has no terms of degrees below two. In the coefficient of
+degree \(|J|\geq2\), every factor contributing to a monomial \(D^I\)
+with \(|I|\geq2\) has positive degree below \(|J|\). The induction
+hypothesis bounds its coefficient by
+
+\[
+ \beta^{2|J|-2|I|}.
+\]
+
+Multiplying by the bound \(\beta^{|I|}\) for \([X^I]H\) gives at most
+\(\beta^{2|J|-|I|}\leq\beta^{2(|J|-1)}\). The coefficient equation from
+(4.3), multiplied by \(L\), expresses \([X^J]D\) as \(-L[X^J]H(D)\).
+Since \(|L_{ij}|\leq1\), the ultrametric inequality proves (4.4). Only
+subindices of \(J\) occur, so the box restriction is respected
+throughout.
+
+Now fix any target coefficient \(J\) and choose a box containing it. In
+(4.2), (4.4) bounds the contribution from \(\Theta_s(g)\)'s index \(I\)
+by
+
+\[
+ s^{|I|}v(g)\,s^{4|J|-4|I|}
+ \leq s^{4|J|}v(g).
+\]
+
+The case of the constant monomial is immediate, and zero-constant
+substitution makes the coefficient sum finite. Thus
+
+\[
+ |[X^J]\Phi(g)|\leq s^{4|J|}v(g)
+ \qquad\text{for every }s>1.
+\]
+
+Let \(s\downarrow1\). We obtain (1.1). This is the full content of
+\nolinkurl{WeightedCoeffBound.lean:146–251} and
+\nolinkurl{SubstApproxCoeffBound.lean:46–113}, including the uniformity
+in the arbitrary sharp chart. The construction of virtual coordinates is
+complete.
+
+\subsection{5. Evaluation, distance and uniqueness of
+points}\label{evaluation-distance-and-uniqueness-of-points}
+
+If a series has coefficients bounded by \(C\), its evaluation converges
+at every point \(a\) with \(\rho=\max_i|a_i|<1\): its degree-\(d\) terms
+have norm at most \(C\rho^d\), and there are only finitely many
+monomials of each bounded degree. The ultrametric Cauchy criterion
+proves convergence. The same bounds justify addition and multiplication
+of these series under evaluation, by finite truncation followed by
+limits. Consequently
+
+\[
+ Q_a(g)=\Phi(g)(a)
+\]
+
+is a \(k\)-algebra homomorphism. It is a field embedding, since it is
+unital. The zero-constant part of \(\Phi(g)\) gives
+
+\[
+ |Q_a(g)-\eta(g)|\leq\rho v(g).                               \tag{5.1}
+\]
+
+If two points \(a,a'\) have identical evaluations on all \(\Phi(g)\),
+choose \(\rho<1\) bounding both. For each \(N,m\), take a presentation
+(1.2) of cost two and set
+
+\[
+ W=\sum_s a_s\Phi(h_s)-X_m.
+\]
+
+Its coefficients are bounded by two, and every nonzero monomial outside
+the box has total degree at least \(p^N\). Hence
+\(|W(a)|,|W(a')|\leq2\rho^{p^N}\). Equality of the evaluations of the
+combination gives
+
+\[
+ |a_m-a'_m|\leq2\rho^{p^N}\longrightarrow0.
+\]
+
+Thus \(a=a'\). These are the evaluation and injectivity arguments in
+\nolinkurl{VirtualCoordinateEvaluation.lean}.
+
+\subsection{6. Every uniformly close embedding is an
+evaluation}\label{every-uniformly-close-embedding-is-an-evaluation}
+
+Let \(Q\) satisfy (1.3). The inequality at \(1\) implies \(d\geq0\).
+Choose \(s>1\) so close to one that \(s^6d<1\), and choose an
+\(s\)-orthogonal \(p\)-basis \(\tau\) with its Taylor map. Define \(D\)
+by the formula in §4. Now the already proved contraction bound for
+\(\Phi\) gives
+
+\[
+ D_i(0)=0,\qquad |[X^I]D_i|\leq1\quad\text{for all }I.
+\]
+
+Again \(\Phi=\Theta_s\circ D\), where here the rescaled Taylor
+coefficients are bounded by \(s^{2|I|}v(g)\). Apply generation at level
+one with cost \(s\). The linear coefficient matrix \(M\) of the
+resulting combinations of \(\Theta_s(g)\) satisfies
+
+\[
+ ML=LM=1,\qquad |M_{ij}|\leq s^3,
+\]
+
+where \(L\) is the linear matrix of \(D\). The exponent three is exactly
+the product of the Taylor degree-one factor \(s^2\) and the presentation
+cost \(s\).
+
+Put \(\beta=s^3\), \(y_i=(Q\tau_i-\eta\tau_i)/\eta\tau_i\), and write
+\(D(X)=LX+H(X)\). Then \(|y_i|\leq d\), the coefficients of \(H\) have
+norm at most one, and its degrees are at least two. On the closed
+polydisc of radius \(r=\beta d\), consider
+
+\[
+ \mathcal T(a)=M\bigl(y-H(a)\bigr).
+\]
+
+We have \(\beta^2d<1\). The elementary product-difference identity gives
+
+\[
+ |H(a)|\leq r^2,\qquad
+ |H(a)-H(a')|\leq r\,|a-a'|
+\]
+
+in the maximum coordinate norm. Therefore \(\mathcal T\) preserves the
+radius-\(r\) polydisc and has Lipschitz constant at most
+\(\beta r=\beta^2d<1\). Starting at zero, its iterates have successive
+differences bounded by a fixed geometric sequence. Completeness gives a
+limit \(a\) in that closed polydisc; continuity gives
+\(a=\mathcal T(a)\). Multiplying by \(L\), we obtain \(D(a)=y\). Since
+\(r<1\), this is an open-polydisc point, and \(Q_a\) agrees with \(Q\)
+on every \(\tau_i\).
+
+We prove that this agreement determines the whole embedding under the
+stated distance bound. If a \(c\)-orthogonal \(p\)-basis \(\tau\) is
+fixed by two embeddings \(Q,Q'\), both uniformly \(d_0\)-close to
+\(\eta\), and \(d_0c<1\), then iterated \(p\)-basis expansion gives
+
+\[
+ g=\sum_s \tau^{E_s}g_s^{p^N},\qquad
+ v(\tau^{E_s}g_s^{p^N})\leq c^{p^N}v(g).                      \tag{6.1}
+\]
+
+We can use the sharper geometric-sum exponent proved in our Taylor
+packet; it is bounded by \(p^N\), so (6.1) follows. Uniform closeness
+and \(d_0<1\) imply \(|Qh|,|Q'h|\leq v(h)\) and
+\(|Qh-Q'h|\leq d_0v(h)\). Subtracting the evaluations of (6.1), with
+characteristic-\(p\) Frobenius and equality on \(\tau\), gives
+
+\[
+ |Qg-Q'g|\leq(d_0c)^{p^N}v(g)\longrightarrow0.
+\]
+
+For the constructed point, (5.1) gives \(d_0=\beta d\), and
+
+\[
+ d_0c=s^4d\leq s^6d<1.
+\]
+
+We conclude \(Q=Q_a\). This completes surjectivity and, with §5, the
+bijection. The exact source bodies are
+\nolinkurl{SeparatingBasisTaylorChart.lean:36–145},
+\nolinkurl{LowDegreeEvaluationBound.lean:61–137}, and
+\nolinkurl{OrthogonalTaylorChart.lean:39–185}.
+
+\subsection{7. Translation preserves the complete generation
+clause}\label{translation-preserves-the-complete-generation-clause}
+
+Fix an open-polydisc point \(a\), and define
+
+\[
+ \Phi_a(g)(X)=\Phi(g)(a+X),\qquad Q_a(g)=\Phi(g)(a).
+\]
+
+Translation of a bounded series is defined coefficientwise by the
+convergent binomial sums
+
+\[
+ [X^J]f(a+X)=\sum_{I\geq J}\binom IJ a^{I-J}[X^I]f.
+\]
+
+The norms of the integer binomial coefficients are at most one. For each
+fixed \(J\), the summands tend to zero by \(\max_i|a_i|<1\), so the
+coefficient sum converges and remains bounded by the coefficient bound
+of \(f\). On any smaller closed polydisc, the same estimates justify
+regrouping the double sums. We obtain a homomorphism under translation
+and the evaluation identity
+
+\[
+ \Phi_a(g)(b)=\Phi(g)(a+b).                                  \tag{7.1}
+\]
+
+Moreover, (5.1) and the strict ultrametric inequality give
+\(|Q_a(g)|=v(g)\). Thus the constant and contraction clauses for
+\(\Phi_a\) hold.
+
+We verify generation instead of assuming it survives a change of center.
+Fix a target box \(N\), coordinate \(m\), and cost \(c>1\). Put
+\(D=np^N\), choose \(c_1>1\) with \(c_1^D\leq c\), and choose
+\(0<\rho<1\) with \(|a_i|\leq\rho\). Choose a larger box \(N'\) so that
+
+\[
+ \delta=c_1\rho^{p^{N'}-D}<1,
+ \qquad p^{N'}\geq D.
+\]
+
+For each coordinate \(i\), generation of \(\Phi\) at level \(N'\) gives
+a combination \(U_i=\sum_s a_{is}\Phi(h_{is})\) of cost at most \(c_1\),
+with \(U_i-X_i\in\mathfrak b_{N'}\). Its coefficients are bounded by
+\(c_1\), and its nonzero terms have total degree at least \(p^{N'}\).
+Define
+
+\[
+ Y_i=\sum_s a_{is}\Phi_a(h_{is})-a_i\Phi_a(1).
+\]
+
+Then \(Y_i-X_i=(U_i-X_i)(a+X)\). For every target-box coefficient \(J\),
+whose degree is at most \(D\), the binomial formula gives
+
+\[
+ |[X^J](Y_i-X_i)|\leq c_1\rho^{p^{N'}-|J|}\leq\delta<1.      \tag{7.2}
+\]
+
+Consider the finite square matrix whose column indexed by a target-box
+monomial \(J\) is the coefficient vector, on the same box, of \(Y^J\).
+By expansion of products and (7.2), this matrix differs from the
+identity by entries of norm at most \(\delta\). In the maximum
+matrix-entry norm, multiplication is submultiplicative by the
+ultrametric inequality. Its inverse is therefore the convergent
+geometric series and has entries of norm at most one. Hence there are
+coefficients \(\sigma_J\), all of norm at most one, such that
+
+\[
+ X_m\equiv\sum_J\sigma_JY^J\pmod{\mathfrak b_N}.              \tag{7.3}
+\]
+
+Each \(Y_i\) has a presentation in \(\Phi_a(K)\) of cost at most
+\(c_1\), since \(|a_i|<1\). Expanding products gives a presentation of
+\(Y^J\) of cost at most \(c_1^{|J|}\leq c_1^D\leq c\). The factors
+multiply inside the field homomorphism \(\Phi_a\), and the costs
+multiply because \(v\) is multiplicative. Combining these presentations
+in (7.3) proves the required generation clause.
+
+When \(n=0\), all generation and coordinate clauses are vacuous, the
+sole polydisc point is the empty tuple, and the same iterated Frobenius
+uniqueness argument gives the asserted evaluation bijection. Thus no
+positive-dimension assumption has entered the interface.
+
+This is the complete recentering argument in
+\nolinkurl{Recentering.lean:64–109} and
+\nolinkurl{RecenteredVirtualCoordinates.lean:28–130}. Its finite matrix
+acts on the truncated coefficient vectors; we do not presume that a
+substitution with nonzero constant term preserves the Frobenius box
+ideal.
+
+\subsection{8. Closed interface and remaining PFF
+work}\label{closed-interface-and-remaining-pff-work}
+
+We have proved the existence, coefficient contraction, all-box
+generation, unique evaluation representation of every uniformly close
+embedding, and recentering clauses of
+\nolinkurl{ExistsVirtualCoordinatesPolydisc}. All analytic ingredients
+in this component have been expanded above or in the two named completed
+packets. We have not treated the subsequent normal-form, wound-frame,
+invariant and flat descent, or polynomial-action interfaces as
+consequences of this component alone. They remain separately tracked in
+the PFF ledger. Mathematical credit remains with the anonymous author;
+this document is a source-exposed proof translation and check, with no
+independent-discovery or kernel-build claim.
+
+\newpage
+
+\section{The normalized initial PFF
+state}\label{the-normalized-initial-pff-state}
+
+\subsection{Statement and dependency
+boundary}\label{statement-and-dependency-boundary}
+
+\noindent\textbf{PFF-INITIAL}\label{PFF-INITIAL}
+
+We close the source interface \nolinkurl{ExistsInitialState} from the
+exact normalization hypothesis already present in PFF. We use the
+completed large-ambient construction, nearly orthogonal Taylor argument,
+and whole virtual-coordinate polydisc proof. We expand the remaining
+value, residue and dimension arguments below. We do not assume any later
+normal-form or descent theorem.
+
+The exact statement is
+\nolinkurl{PurelyInseparableApproximation/DeckTransformation.lean:184–190};
+its construction is
+\nolinkurl{OrthonormalFrames/NormalFormEverywhere.lean:138–234}, and its
+prime-field closing wrapper is
+\nolinkurl{FFiniteResolution/GroundChange/InitialStateExistence.lean:45–46}.
+Mathematical credit belongs to the anonymous author of the Resolution
+project. We record a source-exposed proof translation, with no
+kernel-build or independent-discovery claim.
+
+Let \(K\) be a field of characteristic \(p>0\), and let \(v\) be a
+nontrivial multiplicative real-valued nonarchimedean absolute value. Let
+\(k\subset K\) be the perfect ground field on which \(v\) is trivial; in
+the prime-field application \(k=\mathbf F_p\). Let \(\kappa\subset K\)
+be the specified ground-constant field, also trivially valued, with
+finite \(p\)-degree, and assume \(K/\kappa\) is finitely generated.
+
+We are given the normalization data
+
+\[
+ \begin{gathered}
+ s_I=(s_1,\ldots,s_a),\quad W=(W_1,\ldots,W_b),\quad
+ x=(x_1,\ldots,x_c),\\
+ s'=(s'_1,\ldots,s'_d),\quad t''=(t''_1,\ldots,t''_M).
+ \end{gathered}                                              \tag{0.1}
+\]
+
+with these exact properties:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  The concatenation \(t=(s_I,W,x,s',t'')\) is a \(p\)-basis of \(K\).
+\item
+  The concatenation \((s_I,s')\) is a \(p\)-basis of \(\kappa\).
+\item
+  The units \(u=(s_I,W)\) form a residue \(p\)-basis: their residue
+  monomials with exponents below \(p\) form a basis over the \(p\)-th
+  powers in the residue field. Equivalently, unit-ball elements admit
+  approximation modulo the maximal ideal by \(\sum u^I a_I^p\), with
+  \(|a_I|\leq1\), and such a sum has norm below one only if every
+  \(|a_I|<1\).
+\item
+  The classes of the values of \(x_1,\ldots,x_c\) form a basis of the
+  value group modulo its subgroup of \(p\)-th powers.
+\item
+  The residues of \(W\) are algebraically independent over the residue
+  image of \(\kappa\). Thus every nonzero polynomial in \(W\) with
+  coefficients in \(\kappa\) has norm one.
+\end{enumerate}
+
+These are the five clauses of \nolinkurl{IsNormalizedGroundField}. We
+also assume the given thickness condition and positive corank
+
+\[
+ r+t_v<D,\qquad
+ r=\operatorname{rat.rank}(v),\quad
+ t_v=\operatorname{trdeg}_{\kappa}(\widetilde K),\quad
+ D=\operatorname{trdeg}_{\kappa}K.                            \tag{0.2}
+\]
+
+The desired initial state has
+
+\[
+ n=a+b+c+d+M,\qquad s=a+b+c,\qquad e'=d,
+\]
+
+the unchanged constant field \(\kappa\) with its reordered basis
+\((s_I,s')\), the valued \(p\)-basis frame \(t\), and a whole-field
+tangent model at level \(j=n\). In particular we must prove \(s+e'<n\).
+
+\subsection{1. The p-degree and positive remaining
+length}\label{the-p-degree-and-positive-remaining-length}
+
+We recall the elementary finite-generation formula
+
+\[
+ [K:K^p]=[\kappa:\kappa^p]p^D.                               \tag{1.1}
+\]
+
+We give the required argument, so the dimension comparison is not an
+unexplained additional input. A finite extension \(E/F\) preserves
+finite \(p\)-degree. Frobenius identifies the extensions \(E/F\) and
+\(E^p/F^p\), hence
+
+\[
+ [E^p:F^p]=[E:F].
+\]
+
+Computing the finite degree \([E:F^p]\) in the two towers gives
+
+\[
+ [E:F][F:F^p]=[E:E^p][E^p:F^p],
+\]
+
+and cancellation proves \([E:E^p]=[F:F^p]\). For a transcendental
+element \(z\), we have \(F(z)^p=F^p(z^p)\). A basis of \(F/F^p\) remains
+linearly independent over \(F^p(z^p)\): clear the polynomial
+denominators and compare coefficients of powers of the transcendental
+element. Together with \(1,z,\ldots,z^{p-1}\), it gives a basis of
+\(F(z)/F^p(z^p)\). Thus one transcendental adjunction multiplies the
+degree by \(p\). Choose a finite transcendence basis of the finitely
+generated extension \(K/\kappa\); the remaining extension is finite, and
+the two arguments prove (1.1).
+
+The supplied \(p\)-bases give
+
+\[
+ [\kappa:\kappa^p]=p^{a+d},\qquad [K:K^p]=p^{a+b+c+d+M}.
+\]
+
+Equation (1.1) yields
+
+\[
+ D=b+c+M.                                                    \tag{1.2}
+\]
+
+We next check the rank bounds used in (0.2). Write the value group
+additively. If integers \(m_i\) satisfy \(\sum_i m_i\gamma_i=0\), where
+\(\gamma_i\) is the value of \(x_i\), reduce the relation modulo
+\(p\Gamma\). Independence of the classes gives \(p\mid m_i\) for all
+\(i\). Dividing the relation by \(p\) is legitimate because \(\Gamma\)
+is a subgroup of \(\mathbb R\) and is torsion-free. Repeating shows each
+\(m_i\) is divisible by every \(p^N\); hence all \(m_i=0\). Thus the
+values are rationally independent, and \(c\leq r\).
+
+The residues of \(W\) are algebraically independent, so \(b\leq t_v\).
+These ranks are finite: any tuple of independent residues lifts to an
+algebraically independent tuple over \(\kappa\), since a nonzero
+polynomial relation would remain a nonzero residue relation. Any tuple
+of rationally independent values is algebraically independent over
+\(\kappa\), because distinct monomials have distinct norms, while
+nonzero constant coefficients have norm one; a largest term cannot
+cancel. Both kinds of tuples therefore have length at most \(D\).
+
+Combining the bounds with (0.2) and (1.2),
+
+\[
+ b+c\leq t_v+r<D=b+c+M.
+\]
+
+Consequently \(M>0\), and \(s+e'<n\), as required. This is the numerical
+argument in \nolinkurl{ValuationIndependence.lean:206–223}, with its
+\(p\)-degree input expanded from
+\nolinkurl{FFiniteResolution/PBasis/PDegreeTranscendenceDegree.lean}.
+
+\subsection{2. The first s elements give the graded
+p-basis}\label{the-first-s-elements-give-the-graded-p-basis}
+
+We prove the exact graded-basis property for \((u,x)=(s_I,W,x)\). For
+arbitrary coefficients \(A_{I,\beta}\in K\), with all components of
+\(I,\beta\) below \(p\), put
+
+\[
+ B_\beta=\sum_Iu^I A_{I,\beta}^p.
+\]
+
+If the \(\beta\)-column is nonzero, choose a coefficient of largest
+norm, say \(A_{I_0,\beta}\). Divide the column by it. The normalized
+coefficients all have norm at most one, and one has norm one. The
+residue-basis independence in (0.1) gives
+
+\[
+ |B_\beta|=|A_{I_0,\beta}|^p.                                \tag{2.1}
+\]
+
+The upper bound follows from the ultrametric inequality; if the
+normalized sum had norm below one, the independence clause would force
+every normalized coefficient to have norm below one, contradicting the
+chosen coefficient.
+
+For two distinct indices \(\beta,\beta'\), nonzero terms
+\(x^\beta B_\beta\) and \(x^{\beta'}B_{\beta'}\) cannot have the same
+norm. Indeed (2.1) would make the difference of the value combinations
+belong to \(p\Gamma\), contrary to independence of the chosen value
+classes. There is therefore a unique largest nonzero grouped term, and
+
+\[
+ \left|\sum_{\beta,I}x^\beta u^I A_{I,\beta}^p\right|
+ =\max_\beta |x^\beta B_\beta|
+ \geq |x^\beta u^I A_{I,\beta}^p|
+ \quad\text{for every }I,\beta.                              \tag{2.2}
+\]
+
+All elements of \(u\) are units, and every \(x_i\ne0\). Finally let
+\(g\ne0\). The value-basis spanning property gives an index \(\beta\)
+and \(z\ne0\) with \(|g|=|x^\beta z^p|\). Then \(h=g/(x^\beta z^p)\) is
+a unit. The residue-basis spanning property gives \(a_I\) with
+
+\[
+ \left|h-\sum_Iu^I a_I^p\right|<1.
+\]
+
+Multiplying by \(x^\beta z^p\) gives an approximation to \(g\) by a
+\(p\)-combination of \((u,x)\), with error strictly below \(|g|\).
+Together with (2.2), this proves all three clauses of
+\nolinkurl{IsGradedPBasis}, as implemented in
+\nolinkurl{OrthonormalFrames/ValuationPBasis.lean:135–250}.
+
+\subsection{3. The precise ground-field
+layout}\label{the-precise-ground-field-layout}
+
+The positions of the constant-field basis in \(t\) are exactly \(s_I\)
+first and \(s'\) immediately after the first \(s=a+b+c\) positions. Thus
+the layout parameters are \(e_0=a\), \(d_0=b\), \(r=c\), and \(e'=d\),
+with \(e_0+e'=a+d\).
+
+For a nonzero polynomial combination with coefficients in \(\kappa\),
+group terms according to the exponent \(\beta\) of \(x\):
+
+\[
+ \sum_{\alpha,\beta}c_{\alpha,\beta}W^\alpha x^\beta
+ =\sum_\beta P_\beta(W)x^\beta.
+\]
+
+Each nonzero \(P_\beta(W)\) has norm one by the residue algebraic
+independence. Distinct \(\beta\) give distinct norms of \(x^\beta\), by
+the rational independence proved in §1. Hence
+
+\[
+ \left|\sum_{\alpha,\beta}c_{\alpha,\beta}W^\alpha x^\beta\right|
+ =\max_{c_{\alpha,\beta}\ne0}|x^\beta|.                       \tag{3.1}
+\]
+
+Moreover \(|\prod x_i^{m_i}|=1\) for integers \(m_i\) implies all
+\(m_i=0\). These are the two additional exact norm clauses in
+\nolinkurl{ValuedPBasisFrame.lay}, rather than merely algebraic
+independence assertions. This is the argument in
+\nolinkurl{ValuationIndependence.lean:12–181}. The remaining frame
+clauses are the supplied nontrivial valuation, thickness, full
+\(p\)-basis, the graded-basis result in §2, and the inequalities
+established in §1.
+
+\subsection{4. Thickness gives the required bounded
+derivations}\label{thickness-gives-the-required-bounded-derivations}
+
+We retain the source's thickness definition: every finite family \(b_j\)
+linearly independent over \(K^p\) admits a real \(c>0\) such that
+
+\[
+ c|a_i|^p\leq\left|\sum_jb_ja_j^p\right|
+ \qquad\text{for every coefficient family and every }i.      \tag{4.1}
+\]
+
+Apply (4.1) to the \(p\)-monomials \(b_j\) of the full basis \(t\).
+Every \(g\in K\) has its unique expansion \(g=\sum b_ja_j^p\). For a
+\(k\)-derivation \(D\), characteristic \(p\) gives \(D(a_j^p)=0\), and
+therefore
+
+\[
+ Dg=\sum_j a_j^pD(b_j),\qquad
+ |Dg|\leq c^{-1}\max_j|D(b_j)|\,|g|.                         \tag{4.2}
+\]
+
+The maximum is over a finite set and is finite. Thus every derivation is
+bounded. This is the whole implication used in
+\nolinkurl{PFiniteValuedFrame.lean} and
+\nolinkurl{CoefficientFields/PowerSeriesCoefficients/ThickFinitePBasis.lean:32–74};
+it is not an additional analytic assumption.
+
+\subsection{5. The whole-field tangent
+model}\label{the-whole-field-tangent-model}
+
+Apply \nolinkurl{LARGE_AMBIENT_AND_SMALL_EMBEDDINGS.md}, §§1--2, with a
+cardinal strictly larger than both \(|K|\) and \(\aleph_0\). We obtain
+an isometric \(k\)-embedding \(\eta:K\hookrightarrow P\) into an
+algebraically closed, spherically complete real-valued nonarchimedean
+field whose norm takes every nonnegative real value. Its residue field
+has cardinality strictly above \(|\eta(K)|\) and \(\aleph_0\), and the
+required uncountable Gauss-independent family over \(k\) is already
+constructed there. Thus all clauses of \nolinkurl{IsLargeValuedField}
+and \nolinkurl{CardLtResidueField} hold.
+
+The full finite \(p\)-basis and (4.2) meet the hypotheses of
+\nolinkurl{NEARLY_ORTHOGONAL_PBASES_AND_TAYLOR.md} and
+\nolinkurl{VIRTUAL_COORDINATE_POLYDISC_PROOF.md}. We obtain
+\(\Phi:K\to P[[X_1,\ldots,X_n]]\) with the exact constant,
+coefficient-contraction and all-box generation properties.
+
+For the tangent model at level \(j=n\), take its intermediate field to
+be all of \(K\), its Frobenius exponent to be zero, and its map to be
+\(\Phi\). Every \(g^{p^0}=g\) belongs to that intermediate field, as do
+all the base elements. The variable-support condition refers to all
+\(n\) variables and is automatic.
+
+There are no fibre variables at this full level: the source's index
+condition is \(n\leq i<n\). Therefore the norm-detecting-fibre condition
+reduces to the coefficient identity for a constant polynomial in zero
+variables. Its empty family is the required witness. The
+fibre-close-to-constant clause asks for indices satisfying
+simultaneously \(s+b<n\) and \(n\leq s+b\); there are none. We use the
+displayed witness \(\rho=0<1\). This is an exact verification of the
+full-level clauses, not a continuation claim about lower levels.
+
+The reordered ground datum, the frame of §§1--3, this large ambient and
+this tangent model prove \nolinkurl{ExistsInitialState}, and hence the
+wrapper \nolinkurl{existsInitialState_zmod}. We have closed PFF-L01. The
+other PFF interfaces remain separate obligations; in particular this
+argument does not supply the later normalized hulls or the induction's
+lower-state transition.
+
+\newpage
+
+\section{Multiplicativity of the projective tensor norm and isometric
+amalgamation}\label{multiplicativity-of-the-projective-tensor-norm-and-isometric-amalgamation}
+
+\subsection{Scope and attribution}\label{scope-and-attribution-2}
+
+We prove the entire source interface
+\nolinkurl{TensorNormMultiplicative}, including its cardinality bound
+and its preservation of coefficient lower bounds. We follow the
+anonymous author's orthonormal-span and residue-domain argument. The
+finite-dimensional approximation used below has already been proved in
+\nolinkurl{../pff_proof/VIRTUAL_COORDINATE_POLYDISC_PROOF.md}, §2, and
+independently reviewed by the root agent. We include the required
+extension argument here to make the exact use clear. We do not infer the
+remaining PFF hull and normal-form construction from this one interface.
+This is a source-exposed translation and check, with no Lean
+kernel-build or independent-discovery claim.
+
+\subsection{Human result and exposition
+credit}\label{human-result-and-exposition-credit}
+
+Tensor multiplicativity is a known human theorem. We credit Itaï Ben
+Yaacov, \emph{Tensor products of valued fields}, arXiv:1302.1381v3,
+Theorem 9, p.~3, with Definition 6 and Lemmas 7--8, pp.~2--3. His
+introduction credits Jérôme Poineau's earlier proof: \emph{Les espaces
+de Berkovich sont angéliques}, Corollary 3.14, p.~282, with the
+definition of universal multiplicativity in Definition 3.2, p.~279. We
+have read those exact passages and all four pages of Ben Yaacov's
+article. Ben Yaacov's theorem does not require our
+spherical-completeness or norm-surjectivity assumptions; our proof uses
+them to attain finite orthonormal presentations. We separately derive
+the cardinality bound and the arbitrary coefficient lower-bound
+transport required by the source interface; we do not claim those
+clauses as new results in the literature.
+
+The anonymous Resolution author receives credit for the formal
+implementation at mirror commit 32627f6d. The present human-readable
+proof arrangement, the expanded coefficient-functional argument, and its
+presentation are by GPT-6 Astra (ChatGPT Pro mode). Neither the
+anonymous implementation nor this reconstruction replaces the human
+theorem's provenance.
+
+Primary sources: \url{https://arxiv.org/pdf/1302.1381} and
+\url{https://www.numdam.org/article/BSMF_2013__141_2_267_0.pdf} .
+
+\subsection{Printed interface
+PFF-TENSOR}\label{printed-interface-pff-tensor}
+
+\noindent\textbf{PFF-TENSOR}\label{PFF-TENSOR}
+
+\textbf{Theorem.} Let \(P\) be an algebraically closed, spherically
+complete real-valued nonarchimedean field, with
+\(|P|=\mathbb R_{\geq0}\). Let \(i:P\hookrightarrow E\) and
+\(j:P\hookrightarrow N\) be isometric field embeddings into real-valued
+nonarchimedean fields. Then there are a real-valued nonarchimedean field
+\(H\) and isometric embeddings \(a:E\hookrightarrow H\),
+\(b:N\hookrightarrow H\) such that
+
+\[
+ a\circ i=b\circ j,\qquad
+ |H|\leq\max(\aleph_0,|E|,|N|).
+ \tag{T.1}
+\]
+
+Here cardinalities in the second formula are cardinalities of sets.
+Moreover, for every finite tuple \(x_1,\ldots,x_r\in E\) satisfying
+
+\[
+ |c_s|\leq\left|\sum_{t=1}^r i(c_t)x_t\right|
+ \quad(c\in P^r,\ 1\leq s\leq r),                            \tag{T.2}
+\]
+
+we have the same lower bounds after amalgamation:
+
+\[
+ |d_s|\leq\left|\sum_{t=1}^r b(d_t)a(x_t)\right|
+ \quad(d\in N^r,\ 1\leq s\leq r).                            \tag{T.3}
+\]
+
+In addition, the construction is the fraction field of \(E\otimes_P N\),
+endowed with its multiplicative projective tensor norm. We use \(i,j\)
+to identify the scalar actions with those of \(P\) in the proof.
+
+The literal source interface is
+\nolinkurl{LogResolution/IsometricExtensions/FiberSystem.lean:36–43};
+the closing implementation is
+\nolinkurl{IsometricExtensions/BigIsometricExtension.lean:10–39}. The
+detailed norm construction is in \nolinkurl{ProjectiveTensorNorm.lean},
+\nolinkurl{ProjectiveTensorNormUltrametric.lean},
+\nolinkurl{ProjectiveTensorNormResidue.lean}, and
+\nolinkurl{ProjectiveTensorNormMultiplicative.lean} in that directory.
+All source paths are relative to
+\nolinkurl{inputs/RESOLUTION_SOURCE/Resolution/Desingularization/}.
+
+\subsection{1. Orthogonal finite spans and extension of an orthonormal
+tuple}\label{orthogonal-finite-spans-and-extension-of-an-orthonormal-tuple}
+
+We call \(u_1,\ldots,u_m\in E\) orthonormal if
+
+\[
+ \left|\sum_{t=1}^m c_tu_t\right|=\max_t|c_t|\qquad(c\in P^m).
+ \tag{1.1}
+\]
+
+Every finite-dimensional \(P\)-subspace is spherically complete, and
+every vector has a best approximation in it. We recall the induction.
+For a finite-dimensional subspace \(W\), the balls in \(W\) centered at
+\(w\), with radii \(|y-w|\), are compatible: the distance between two
+centers is at most the maximum of their radii. If \(W\) is spherically
+complete, their intersection gives a minimizer \(w_0\). Put \(e=y-w_0\).
+Minimality and the ultrametric inequality give
+
+\[
+ |w+ce|=\max(|w|,|c|\,|e|)\qquad(w\in W,c\in P).             \tag{1.2}
+\]
+
+Indeed, for \(c\ne0\), dividing by \(c\) shows \(|ce|\leq|w+ce|\); then
+\(|w|\leq\max(|w+ce|,|ce|)=|w+ce|\). The reverse inequality is
+ultrametric. Formula (1.2) also proves spherical completeness of
+\(W+Pe\): a nested family of balls separates into compatible families in
+\(W\) and in \(P\), and we intersect them separately. The induction
+begins with the zero space. When \(e\ne0\), choose \(\lambda\in P\) with
+\(|\lambda|=|e|\) and replace \(e\) by \(e/\lambda\).
+
+Consequently, a prescribed finite orthonormal tuple can be extended to
+an orthonormal basis of any larger finite-dimensional span. We add one
+vector at a time by the construction above. The new vectors remain in
+the span that is being constructed. This is the exact assertion used in
+\nolinkurl{OrthonormalFamily.lean:168–259}; its proof is written there
+by induction over the additional finite list.
+
+\subsection{2. Definition and attainment of the projective
+norm}\label{definition-and-attainment-of-the-projective-norm}
+
+For \(z\in E\otimes_P N\), put
+
+\[
+ \pi(z)=\inf\left\{\max_t\bigl(|e_t|\,|n_t|\bigr):
+                    z=\sum_{t=1}^m e_t\otimes n_t\right\}.   \tag{2.1}
+\]
+
+The empty representation has cost zero and represents zero. Every tensor
+has a finite representation, so the infimum is finite and nonnegative.
+Given any representation, choose an orthonormal basis \(u_1,\ldots,u_d\)
+for the span of its first factors and collect coefficients. We obtain
+
+\[
+ z=\sum_{s=1}^d u_s\otimes m_s.                              \tag{2.2}
+\]
+
+We prove the exact formula
+
+\[
+ \pi(z)=\max_s|m_s|.                                         \tag{2.3}
+\]
+
+The inequality \(\leq\) follows immediately from (2.2). For the reverse
+inequality, compare (2.2) with an arbitrary representation
+\(z=\sum_t e_t\otimes n_t\). Extend the tuple \(u\) to an orthonormal
+basis of the finite span of all \(u_s,e_t\). The coordinate functional
+\(\varphi_s\) for \(u_s\) on this span has norm at most one by (1.1).
+Extend it algebraically to all of \(E\); only its values on the
+specified finite span are used. Applying \(\varphi_s\otimes1\) to the
+tensor identity gives
+
+\[
+ m_s=\sum_t\varphi_s(e_t)n_t,
+ \qquad |m_s|\leq\max_t\bigl(|e_t|\,|n_t|\bigr).
+\]
+
+Take the infimum over all representations. This proves (2.3), including
+attainment by the orthonormal representation. Algebraic linear
+independence of \(u\) also shows that \(z=0\) if and only if every
+\(m_s=0\), by applying its coordinate functionals. Hence \(\pi(z)=0\) if
+and only if \(z=0\).
+
+The same formula gives the cross-norm identity
+
+\[
+ \pi(e\otimes n)=|e|\,|n|.                                  \tag{2.4}
+\]
+
+For \(e\ne0\), choose \(\lambda\in P\) of norm \(|e|\); then
+\(e/\lambda\) is a one-element orthonormal tuple and (2.3) applies. The
+zero case is immediate.
+
+\subsection{3. Ultrametricity, scalar homogeneity and
+submultiplicativity}\label{ultrametricity-scalar-homogeneity-and-submultiplicativity}
+
+Concatenating attained representations for \(z,z'\) proves
+
+\[
+ \pi(z+z')\leq\max(\pi(z),\pi(z')).                         \tag{3.1}
+\]
+
+For \(\lambda\in P\), scaling a representation gives
+\(\pi(\lambda z)\leq|\lambda|\pi(z)\); apply the same inequality to
+\(\lambda^{-1}\) when \(\lambda\ne0\) to obtain equality. For
+multiplication, if (2.2) and its primed version are attained, then
+
+\[
+ zz'=\sum_{s,t}u_su'_t\otimes m_sm'_t,
+\]
+
+and every first factor has norm one. Therefore
+
+\[
+ \pi(zz')\leq\pi(z)\pi(z').                                 \tag{3.2}
+\]
+
+No approximation to the infimum is needed at either step.
+
+\subsection{4. The residue field of an algebraically closed valued
+field}\label{the-residue-field-of-an-algebraically-closed-valued-field}
+
+We write \(P^\circ=\{x:|x|\leq1\}\), \(P^{\circ\circ}=\{x:|x|<1\}\), and
+\(\widetilde P=P^\circ/P^{\circ\circ}\), with analogous notation for
+\(E,N\). Isometric embeddings induce injective residue-field maps.
+
+The field \(\widetilde P\) is algebraically closed. Lift the
+coefficients of a monic polynomial of degree \(d>0\) over
+\(\widetilde P\) to \(P^\circ\). The resulting monic polynomial has a
+root \(\alpha\in P\). If \(|\alpha|>1\), its leading term has norm
+\(|\alpha|^d\), strictly greater than every lower term, so it cannot sum
+to zero. Thus \(|\alpha|\leq1\), and reduction gives a root of the
+original polynomial. This proves the assertion without a completeness or
+residue-characteristic restriction. It is the proof in
+\nolinkurl{NormResidueField.lean:132–184}.
+
+An orthonormal tuple \(u_s\) reduces to a linearly independent tuple
+over \(\widetilde P\). To see this, lift a purported nontrivial residue
+relation to coefficients \(c_s\in P^\circ\), at least one of norm one.
+The relation says that \(|\sum c_su_s|<1\), whereas (1.1) says that its
+norm is one.
+
+\subsection{5. Tensor products of domains over an algebraically closed
+field}\label{tensor-products-of-domains-over-an-algebraically-closed-field}
+
+We supply the precise algebraic assertion needed for the residue
+argument. If \(F\) is algebraically closed and \(A,B\) are
+\(F\)-domains, then \(A\otimes_F B\) is a domain.
+
+We use only the finite-type residue-field clause of the Hilbert
+Nullstellensatz: the residue field at a maximal ideal of a finite-type
+\(F\)-algebra is finite over \(F\), and hence is \(F\) when \(F\) is
+algebraically closed. We inspected the exact primary statement in the
+Stacks Project, Theorem 10.34.1, Tag
+\href{https://stacks.math.columbia.edu/tag/00FV}{00FV}, especially its
+extension from polynomial rings to arbitrary finite-type algebras. We do
+not use a geometric-integrality result as an unexplained additional
+input.
+
+Let \(x,y\in A\otimes_F B\) be nonzero. Their finite tensor
+representations lie in \(A_0\otimes_F B\), where \(A_0\subset A\) is a
+finitely generated \(F\)-subalgebra. The inclusion of these tensor
+products is injective: choose an \(F\)-basis of \(B\), and tensoring
+amounts to taking the direct sum of copies of \(A_0\hookrightarrow A\).
+Express \(x,y\) in that basis. At least one coefficient \(a\in A_0\) of
+\(x\) and one coefficient \(a'\in A_0\) of \(y\) are nonzero. Their
+product is nonzero because \(A_0\) is a domain.
+
+The finite-type localization \(A_0[1/(aa')]\) is nonzero. Choose a
+maximal ideal and apply the cited Nullstellensatz to obtain an
+\(F\)-algebra homomorphism to \(F\). Its restriction \(\chi:A_0\to F\)
+satisfies \(\chi(aa')\ne0\). Specializing the first tensor factor gives
+an algebra homomorphism
+
+\[
+ \theta:A_0\otimes_F B\longrightarrow B,
+ \qquad c\otimes b\longmapsto\chi(c)b.
+\]
+
+The selected basis coefficients of \(\theta(x)\), \(\theta(y)\) are
+nonzero, so both specialized elements are nonzero. Their product is
+nonzero in the domain \(B\), proving \(xy\ne0\). This is the finite-type
+specialization argument of
+\nolinkurl{HahnEmbedding/TensorProductDomain.lean:9–89}, with its
+Jacobson-ring step written as a localization followed by the same
+Nullstellensatz.
+
+We may apply this result to
+
+\[
+ \widetilde E\otimes_{\widetilde P}\widetilde N,               \tag{5.1}
+\]
+
+which is therefore a domain.
+
+\subsection{6. The multiplicative lower
+bound}\label{the-multiplicative-lower-bound}
+
+It remains to show \(\pi(zz')\geq\pi(z)\pi(z')\). The zero cases follow
+from nonnegativity. Otherwise, scalar homogeneity and norm-surjectivity
+on \(P\) let us normalize
+
+\[
+ \pi(z)=\pi(z')=1.
+\]
+
+Choose orthonormal representations \(z=\sum_su_s\otimes m_s\),
+\(z'=\sum_tu'_t\otimes m'_t\). Formula (2.3) says that all second
+factors have norm at most one and that, in each list, at least one
+factor has norm one. Therefore
+
+\[
+ \zeta=\sum_s\overline u_s\otimes\overline m_s,
+ \qquad
+ \zeta'=\sum_t\overline u'_t\otimes\overline m'_t
+\]
+
+are nonzero elements of (5.1): the first-factor tuples are
+residue-linearly independent by §4, and contraction by their coordinate
+functionals detects a nonzero second factor.
+
+Suppose \(\pi(zz')<1\). Choose an orthonormal basis
+\(w_1,\ldots,w_\ell\) for the span in \(E\) of the products \(u_su'_t\),
+and write
+
+\[
+ u_su'_t=\sum_q A_{stq}w_q,
+ \qquad d_q=\sum_{s,t}A_{stq}m_sm'_t.
+\]
+
+Every coefficient \(A_{stq}\) has norm at most one, since each product
+on the left has norm one. We have \(zz'=\sum_qw_q\otimes d_q\). Formula
+(2.3) now gives \(|d_q|<1\) for every \(q\). All the displayed
+coefficients and second factors are integral, so we may reduce their
+finite sums and products. In the residue tensor product,
+
+\[
+ \zeta\zeta'
+ =\sum_q\overline w_q\otimes
+          \left(\sum_{s,t}\overline A_{stq}
+                            \overline m_s\overline m'_t\right)
+ =\sum_q\overline w_q\otimes\overline d_q=0.
+\]
+
+This contradicts §5. Thus \(\pi(zz')\geq1\) in the normalized case.
+Rescaling and combining with (3.2) proves
+
+\[
+ \boxed{\pi(zz')=\pi(z)\pi(z').}                              \tag{6.1}
+\]
+
+We have not presumed a well-defined reduction map on an arbitrary tensor
+presentation. The argument reduces only the chosen finite integral
+expressions and uses their explicitly checked change-of-basis
+coefficients. This is the content of
+\nolinkurl{ProjectiveTensorNormResidue.lean:109–176}.
+
+\subsection{7. The amalgamated valued field and
+cardinality}\label{the-amalgamated-valued-field-and-cardinality}
+
+The multiplicative nondegenerate norm implies that \(E\otimes_P N\) is a
+domain. We form
+
+\[
+ H=\operatorname{Frac}(E\otimes_P N),\qquad
+ |z/w|_H=\pi(z)/\pi(w)\quad(w\ne0).
+\]
+
+Equation (6.1) makes this independent of the fraction representation.
+The ultrametric inequality descends after a common denominator. The
+embeddings \(a(e)=e\otimes1\), \(b(n)=1\otimes n\) are isometric by
+(2.4), and the tensor balancing relation gives \(a(i(c))=b(j(c))\).
+
+Every tensor is a finite sum of pure tensors, so its underlying set has
+cardinality at most \(\kappa=\max(\aleph_0,|E|,|N|)\). Fractions are
+represented by pairs of tensors, and \(\kappa^2=\kappa\) for this
+infinite cardinal. Hence \(|H|\leq\kappa\), proving (T.1). We have not
+completed \(H\); completion could alter its cardinality and is
+unnecessary for this interface.
+
+\subsection{8. Preservation of arbitrary coefficient lower
+bounds}\label{preservation-of-arbitrary-coefficient-lower-bounds}
+
+Suppose \(x_1,\ldots,x_r\) satisfy (T.2). They are linearly independent:
+a zero linear combination forces every coefficient to vanish. Let \(W\)
+be their span, and let \(\varphi_s:W\to P\) be the coordinate functional
+for \(x_s\). Hypothesis (T.2) says exactly that
+
+\[
+ |\varphi_s(w)|\leq|w|\qquad(w\in W).                         \tag{8.1}
+\]
+
+Choose an orthonormal basis \(u_q\) of \(W\) and write
+\(x_t=\sum_q A_{tq}u_q\). For a tuple \(d\in N^r\), put
+
+\[
+ z=\sum_tx_t\otimes d_t=\sum_qu_q\otimes m_q,
+ \qquad m_q=\sum_t A_{tq}d_t.
+\]
+
+Applying \(\varphi_s\otimes1\) gives \(d_s=\sum_q\varphi_s(u_q)m_q\).
+Equation (8.1) bounds every \(|\varphi_s(u_q)|\) by one. Thus
+
+\[
+ |d_s|\leq\max_q|m_q|=\pi(z)
+ =\left|\sum_tb(d_t)a(x_t)\right|_H.
+\]
+
+This is (T.3). No upper bound on the norms of the original \(x_t\) was
+assumed or used. The empty tuple causes no difficulty, since its
+requested coordinate inequalities are vacuous.
+
+\subsection{Exact progress boundary}\label{exact-progress-boundary-1}
+
+We have proved the complete \nolinkurl{TensorNormMultiplicative}
+interface, including its non-orthonormal coefficient-lower-bound clause.
+This closes one internal gate in the trivial-valued p-basis hull branch
+of PFF-L03. The existence of that hull, its unipotent dense-orbit
+description, the purely inseparable coordinate construction, and the
+later normalization/descent interfaces remain to be translated and
+checked. We do not promote any of these internal obligations to an
+external hypothesis of PFF.
+
+\newpage
+
+\section{An integral p-th-root coordinate
+chart}\label{an-integral-p-th-root-coordinate-chart}
+
+\subsection{Scope and attribution}\label{scope-and-attribution-3}
+
+We prove the anonymous author's \nolinkurl{ExistsPthRootChart} interface
+by separating Frobenius monomials and constructing an explicit integral
+formal inverse. We record all coefficient bounds and the nonzero linear
+coefficient. We prove a slightly more general statement over a perfect
+real-valued nonarchimedean field; the source's algebraically closed
+large ambient satisfies these hypotheses. We claim neither a new
+independent proof of Resolution nor a Lean kernel verification.
+
+\subsection{Printed interface
+PFF-ROOT}\label{printed-interface-pff-root}
+
+\noindent\textbf{PFF-ROOT}\label{PFF-ROOT}
+
+\textbf{Theorem.} Let \(P\) be a perfect real-valued nonarchimedean
+field of characteristic \(p>0\), and let \(f\in P[[X_1,\ldots,X_m]]\)
+have bounded coefficients. Fix \(i\in\{1,\ldots,m\}\), put
+\(\kappa=[X_i]f\), and suppose \(\kappa\ne0\) and
+
+\[
+ \bigl|[X^I]\partial_j f\bigr|\leq|\kappa|
+ \qquad(1\leq j\leq m,\ I\in\mathbb N^m).                   \tag{R.1}
+\]
+
+Let \(S_i\) denote substitution \(X_i\mapsto X_i^p\), fixing every other
+variable. Then we can construct a tuple \(c=(c_1,\ldots,c_m)\) and a
+bounded-coefficient series \(g\) with
+
+\[
+ c_j(0)=0,\qquad |[X^I]c_j|\leq1,\qquad
+ |\det Dc(0)|=1,                                             \tag{R.2}
+\]
+
+and
+
+\[
+ g^p=S_i(f\circ c),\qquad [X_i]g\ne0.                        \tag{R.3}
+\]
+
+In fact \(c_j=X_j\) for \(j\ne i\), \(\det Dc(0)=1\), and the inverse
+coordinate tuple also has zero constants and integral coefficients. We
+additionally obtain
+
+\[
+ f\circ c=\kappa X_i+h^p                                   \tag{R.4}
+\]
+
+for a bounded-coefficient series \(h\).
+
+The exact source interface is
+\nolinkurl{LogResolution/UniformizationStates/TangentModels.lean:57–66}.
+Its closing theorem is
+\nolinkurl{ContractionFlows/PthRootChart.lean:20–32}; its construction
+is \nolinkurl{ContractionFlows/PowVariableCoordinateChange.lean:74–132}.
+The accompanying files \nolinkurl{PthRootCoeffSeries.lean},
+\nolinkurl{SubstInverseLimit.lean}, and
+\nolinkurl{CoeffEqZeroBelowTotalDegree.lean} supply the coefficient and
+formal-limit arguments expanded below. All paths are relative to
+\nolinkurl{inputs/RESOLUTION_SOURCE/Resolution/Desingularization/}.
+
+\subsection{1. Separating the Frobenius
+monomials}\label{separating-the-frobenius-monomials}
+
+We write \(f=\sum_J a_JX^J\). Perfectness gives a unique \(p\)-th root
+of each coefficient, and we set
+
+\[
+ h_0=\sum_I a_{pI}^{1/p}X^I.
+\]
+
+In characteristic \(p\), Frobenius on formal power series acts
+coefficientwise and multiplies exponents by \(p\). Hence
+
+\[
+ h_0^p=\sum_I a_{pI}X^{pI}.
+\]
+
+We put
+
+\[
+ R=\kappa^{-1}(f-h_0^p),\qquad u=R-X_i.                      \tag{1.1}
+\]
+
+The constant coefficient of \(R\) vanishes, and \([X_i]R=1\). If every
+component of \(J\) is divisible by \(p\), then \([X^J]R=0\). Otherwise
+choose \(j\) with \(p\nmid J_j\). The coefficient of \(X^{J-e_j}\) in
+\(\partial_jf\) is \(J_ja_J\). The nonzero prime-field element \(J_j\)
+has norm one: its multiplicative order is finite, so its positive norm
+has a positive integral power equal to one. Thus (R.1) gives
+
+\[
+ |a_J|\leq|\kappa|,\qquad |[X^J]R|\leq1.                    \tag{1.2}
+\]
+
+Therefore every coefficient of \(u\) has norm at most one, \(u(0)=0\),
+and \([X_i]u=0\). The series \(u\) may have linear terms in the other
+variables; we retain them. Every monomial of \(u\) which involves
+\(X_i\) has total degree at least two. This weaker, exact condition is
+what the iteration requires.
+
+If \(|a_J|\leq B\) for all \(J\), then
+
+\[
+ |[X^I]h_0|\leq\max(1,B).                                   \tag{1.3}
+\]
+
+Indeed, a root of norm at most one satisfies this immediately; a root of
+norm above one has norm at most its \(p\)-th power, which is at most
+\(B\).
+
+\subsection{2. A formal contraction that improves total
+degree}\label{a-formal-contraction-that-improves-total-degree}
+
+For a zero-constant series \(y\), we write \(u[y]\) for the substitution
+that sends \(X_i\) to \(y\) and fixes all other variables. Suppose
+\(y,y'\) have zero constants and their difference has no monomials below
+total degree \(d\). Then
+
+\[
+ u[y]-u[y']\text{ has no monomials below degree }d+1.          \tag{2.1}
+\]
+
+For a monomial of \(u\) independent of \(X_i\), the difference is zero.
+For one of the form \(X_i^rX_{\ne i}^{J}\), with \(r\geq1\), we use
+
+\[
+ y^r-(y')^r=(y-y')\sum_{q=0}^{r-1}y^q(y')^{r-1-q}.
+\]
+
+The total degree of the resulting term is at least \(d+(r-1)+|J|\), and
+\(r+|J|\geq2\). This proves (2.1). Only finitely many monomials
+contribute to a prescribed coefficient after a zero-constant
+substitution, so the monomial calculation proves the assertion for the
+entire formal series.
+
+Starting from \(y_0=X_i\), define
+
+\[
+ y_{n+1}=X_i-u[y_n].                                         \tag{2.2}
+\]
+
+Every \(y_n\) has zero constant coefficient. The difference
+\(y_1-y_0=-u\) has degree at least one, and (2.1) inductively implies
+
+\[
+ y_{n+1}-y_n\text{ has no monomials below degree }n+1.         \tag{2.3}
+\]
+
+Thus each coefficient stabilizes after finitely many steps; let \(y\) be
+the coefficientwise limit. For a coefficient of degree \(d\), the value
+at stage \(d\) is already its final value. Passing coefficientwise in
+(2.2) gives
+
+\[
+ y+u[y]=X_i.                                                 \tag{2.4}
+\]
+
+We have used formal degree stabilization, with no completeness
+assumption on the valued field and no interchange of an infinite
+analytic sum with a limit.
+
+\subsection{3. Integral coefficients, the Jacobian and the
+inverse}\label{integral-coefficients-the-jacobian-and-the-inverse}
+
+Every coefficient of every \(y_n\) has norm at most one. This follows by
+induction from (2.2): a zero-constant substitution of integral series
+into an integral series is integral, because each output coefficient is
+a finite sum of products of integral coefficients. The same bound holds
+for the stabilized coefficients of \(y\).
+
+We define \(c_i=y\) and \(c_j=X_j\) for \(j\ne i\). Equation (2.4) is
+precisely
+
+\[
+ R\circ c=X_i.                                               \tag{3.1}
+\]
+
+The coefficient of \(X_i\) in \(y\) is one. Indeed, the degree-one part
+is fixed after the first iteration, and \([X_i]u=0\). The Jacobian of
+\(c\) is the identity matrix with only row \(i\) changed; its \(i\)-th
+diagonal entry is one. Thus its determinant is exactly one, even though
+its off-diagonal entries in that row may be nonzero.
+
+For completeness, we also identify the inverse. Let \(e_i=R\) and
+\(e_j=X_j\) for \(j\ne i\). These series have zero constants and
+integral coefficients by §1. Equation (3.1) gives
+\(e\circ c=\operatorname{id}\). To obtain the other identity without
+invoking an unproved inverse-function theorem, observe that two
+zero-constant series \(z,z'\) with \(R[z]=R[z']\) must coincide.
+Otherwise their difference has a least nonzero total degree \(d\),
+whereas
+
+\[
+ z-z'=-(u[z]-u[z'])
+\]
+
+and (2.1) puts the right side in degrees at least \(d+1\), a
+contradiction. Substituting \(e\) in (3.1) shows that
+\(R[c_i\circ e]=R[X_i]\), so this uniqueness gives \(c_i\circ e=X_i\).
+The other coordinates are unchanged. Hence
+\(c\circ e=\operatorname{id}\).
+
+\subsection{4. The p-th-root series}\label{the-p-th-root-series}
+
+Equation (1.1), followed by substitution by \(c\), gives
+
+\[
+ f\circ c=\kappa(R\circ c)+(h_0\circ c)^p
+          =\kappa X_i+h^p,
+ \qquad h=h_0\circ c.                                       \tag{4.1}
+\]
+
+Since \(h_0\) is bounded and \(c\) is integral with zero constants,
+\(h\) has the same coefficient bound as \(h_0\). The finite coefficient
+calculation used in §3 proves this assertion with a general bound \(B'\)
+in place of one.
+
+Let \(r=\kappa^{1/p}\ne0\), and define
+
+\[
+ g=rX_i+S_i(h).                                              \tag{4.2}
+\]
+
+The substitution \(S_i\) is integral and has zero constants, so \(g\) is
+bounded. Frobenius and (4.1) give
+
+\[
+ g^p=\kappa X_i^p+S_i(h)^p
+     =S_i(\kappa X_i+h^p)
+     =S_i(f\circ c).
+\]
+
+Every exponent of \(X_i\) occurring in \(S_i(h)\) is divisible by \(p\).
+Since \(p\geq2\), its coefficient of \(X_i\) is zero. Therefore
+\([X_i]g=r\ne0\). Equations (R.2)--(R.4) follow.
+
+\subsection{Exact progress boundary}\label{exact-progress-boundary-2}
+
+The complete p-th-root chart interface is now proved. Its use in a
+simple purely inseparable field extension additionally requires the
+universal-fibration transport, the relative-p-basis replacement and the
+bounded-coefficient decomposition supplied by
+\nolinkurl{SimpleRadicialExtension.lean}; we have inspected that
+construction but have not yet marked its complete human translation
+finished. The normalized hull and the other PFF-L03 dependencies remain
+separate obligations.
+
+\newpage
+
+\section{Bounded derivations descend through a bounded Frobenius
+exponent}\label{bounded-derivations-descend-through-a-bounded-frobenius-exponent}
+
+\subsection{Scope and attribution}\label{scope-and-attribution-4}
+
+We translate the anonymous author's \nolinkurl{ThickOfPowMem} interface,
+using the nearly orthogonal p-basis theorem already proved and reviewed
+in the earlier component packet. This is a source-exposed proof; it does
+not add a proof-ledger event or claim a Lean kernel build.
+
+\subsection{Printed interface
+PFF-THICK-DESCENT}\label{printed-interface-pff-thick-descent}
+
+\noindent\textbf{PFF-THICK-DESCENT}\label{PFF-THICK-DESCENT}
+
+\textbf{Theorem.} Let \(k\) be a perfect field of characteristic
+\(p>0\), let \(K/k\) have finite \(p\)-degree, and let \(v\) be a
+real-valued nonarchimedean absolute value on \(K\). Suppose every
+\(k\)-derivation \(K\to K\) is bounded for \(v\). Let
+\(k\subset M\subset K\), and suppose \(K^{p^a}\subset M\) for some
+integer \(a\geq0\). Then every \(k\)-derivation \(M\to M\) is bounded
+for the restricted absolute value.
+
+The literal interface is
+\nolinkurl{LogResolution/UniformizationStates/TangentModels.lean:52–55}.
+The closing theorem is
+\nolinkurl{ContractionFlows/PthRootChart.lean:10–18}; its expanded
+argument is
+\nolinkurl{ContractionFlows/OrthoPBasisRepresentation.lean:11–117}. All
+paths are relative to
+\nolinkurl{inputs/RESOLUTION_SOURCE/Resolution/Desingularization/}.
+
+\subsection{1. A uniformly bounded finite power
+expansion}\label{a-uniformly-bounded-finite-power-expansion}
+
+By the reviewed nearly orthogonal p-basis theorem, choose a finite
+p-basis \(\tau\) with orthogonality constant \(2\). Iterating its
+p-monomial expansion \(N\) times gives a finite list \((m_i)\) and a
+constant \(C_N>0\) such that every \(g\in K\) has an expansion
+
+\[
+ g=\sum_i m_i b_i^{p^N},\qquad
+ v(m_i b_i^{p^N})\leq C_N v(g).                              \tag{1.1}
+\]
+
+We give the induction explicitly. For \(N=0\), use the one-element list
+\(m_1=1\) and \(C_0=1\). Given (1.1), expand each
+\(b_i=\sum_J\tau^J c_{iJ}^p\) with each summand bounded by \(2v(b_i)\).
+Raise this sum to \(p^N\); characteristic \(p\) removes all mixed terms.
+The new list is \(m_i(\tau^J)^{p^N}\), the new exponent is \(p^{N+1}\),
+and the new constant is \(C_{N+1}=2^{p^N}C_N\). This proves (1.1). We
+remove any zero entries from the list; their terms contribute nothing.
+
+We use this expansion at \(N=a+1\), and put \(F=K^{p^{a+1}}\). Since
+\(K^{p^a}\subset M\), every element of \(F\) is a p-th power of an
+element of \(M\).
+
+\subsection{2. Extension as a linear map, followed by a uniform
+bound}\label{extension-as-a-linear-map-followed-by-a-uniform-bound}
+
+Fix a \(k\)-derivation \(D:M\to M\). It kills p-th powers, so it kills
+\(F\). Consequently \(D\), considered as a map \(M\to K\), is
+\(F\)-linear. Extend it to an \(F\)-linear map \(E:K\to K\), by
+extending an \(F\)-basis of \(M\) to a basis of \(K\) and assigning zero
+on the additional basis vectors. We do not assert that this extension is
+a derivation.
+
+For \(g\in M\), take (1.1) and use \(F\)-linearity:
+
+\[
+ Dg=Eg=\sum_i E(m_i)b_i^{p^{a+1}}.
+\]
+
+For each nonzero \(m_i\),
+
+\[
+ v\bigl(E(m_i)b_i^{p^{a+1}}\bigr)
+ =\frac{v(E(m_i))}{v(m_i)}\,
+   v\bigl(m_i b_i^{p^{a+1}}\bigr)
+ \leq C_{a+1}\frac{v(E(m_i))}{v(m_i)}v(g).
+\]
+
+The list is finite. Thus the ultrametric inequality gives
+
+\[
+ v(Dg)\leq C_{a+1}\max_i\frac{v(E(m_i))}{v(m_i)}\,v(g),
+ \qquad g\in M.                                             \tag{2.1}
+\]
+
+The constant may depend on \(D\), exactly as permitted by the
+bounded-derivation predicate. If the derivation is zero, a zero constant
+is allowed. The cases \(a=0\), a zero-length p-basis, and trivial
+valuation introduce no exception to the argument.
+
+\subsection{Exact progress boundary}\label{exact-progress-boundary-3}
+
+We have proved the entire \nolinkurl{ThickOfPowMem} interface. It
+supplies bounded derivations on the intermediate fields used by the
+virtual-coordinate and normal-form construction. It does not by itself
+construct the normalized hull or prove the later PFF descent steps.
+
+\newpage
+
+\section{An additive polynomial curve in the closure of an infinite
+additive
+subgroup}\label{an-additive-polynomial-curve-in-the-closure-of-an-infinite-additive-subgroup}
+
+\subsection{Scope and attribution}\label{scope-and-attribution-5}
+
+We translate the anonymous author's exact
+ZariskiClosureContainsAdditiveCurve interface. We use polynomial
+vanishing as the definition of closure, so no unproved assertion about
+identity components or connected algebraic groups enters the proof. The
+decisive source files are
+\nolinkurl{CompleteValuedFields/AdditiveRelation.lean,}
+\nolinkurl{ShearDegreeReduction.lean,}
+\nolinkurl{DeleteCoordinate.lean,} and
+\nolinkurl{LogResolution/UniformizationStates/AdditiveCurve.lean,} under
+\nolinkurl{inputs/RESOLUTION_SOURCE/Resolution/Desingularization/}. We
+have inspected their full proofs. The literal interface is
+\nolinkurl{LogResolution/UniformizationStates/AdditiveCurveInZariskiClosure.lean:6–11.}
+
+\subsection{Printed interface
+PFF-ADDCURVE}\label{printed-interface-pff-addcurve}
+
+\noindent\textbf{PFF-ADDCURVE}\label{PFF-ADDCURVE}
+
+\textbf{Theorem.} Let \(\kappa\) be algebraically closed of
+characteristic \(p>0\), and let \(A\subset\kappa^n\) be an infinite
+additive subgroup. Then there is a tuple
+
+\[
+ c(T)=(c_1(T),\ldots,c_n(T))\in\kappa[T]^n,\qquad c\ne0,
+\]
+
+of additive polynomials, meaning \(c_i(s+t)=c_i(s)+c_i(t)\), such that
+
+\[
+ f|_A=0\quad\Longrightarrow\quad
+ f(c(t))=0\quad\text{for every }t\in\kappa                    \tag{C.1}
+\]
+
+for every \(f\in\kappa[X_1,\ldots,X_n]\). Thus the nonconstant additive
+polynomial curve lies in the Zariski closure of \(A\). We claim no
+independent-discovery or kernel-verification status for this
+translation.
+
+\subsection{1. A minimal polynomial relation is
+additive}\label{a-minimal-polynomial-relation-is-additive}
+
+Suppose a nonzero polynomial vanishes on \(A\), and choose such an \(f\)
+of smallest total degree \(d\). We have \(d>0\), because \(0\in A\) and
+a nonzero constant cannot vanish there. For each \(a\in A\), the
+polynomial
+
+\[
+ f(X+a)-f(X)
+\]
+
+vanishes on \(A\) and has total degree below \(d\): the highest
+homogeneous part cancels under translation. Minimality therefore makes
+this polynomial identically zero.
+
+Now fix an arbitrary \(b\in\kappa^n\). The polynomial
+
+\[
+ h_b(X)=f(X+b)-f(X)-f(b)
+\]
+
+also has degree below \(d\). For \(a\in A\), the translation identity
+just proved, evaluated at \(b\), gives \(f(a+b)=f(b)\), while
+\(f(a)=0\). Thus \(h_b\) vanishes on \(A\), and minimality gives
+\(h_b=0\). We have proved
+
+\[
+ f(x+y)=f(x)+f(y)\qquad(x,y\in\kappa^n).                     \tag{1.1}
+\]
+
+Define \(\chi_i(T)=f(0,\ldots,T,\ldots,0)\). Equation (1.1) shows that
+each \(\chi_i\) is additive and
+
+\[
+ f(x)=\sum_i\chi_i(x_i).
+\]
+
+Because \(\kappa\) is infinite, equality of polynomial functions implies
+equality of polynomials; this follows by induction on the number of
+variables from the univariate root bound. Therefore not all \(\chi_i\)
+are zero, and
+
+\[
+ \sum_i\chi_i(a_i)=0\qquad(a\in A).                          \tag{1.2}
+\]
+
+We have obtained a nonzero additive relation without first asserting a
+classification of closed additive subgroups.
+
+\subsection{2. Additive polynomials and their
+degrees}\label{additive-polynomials-and-their-degrees}
+
+An additive univariate polynomial in characteristic \(p\) has the form
+
+\[
+ \chi(T)=\sum_e\alpha_eT^{p^e}.                              \tag{2.1}
+\]
+
+We give the coefficient argument. Additivity forces the constant
+coefficient to vanish. If the coefficient of \(T^d\) is nonzero,
+comparison in \(\chi(S+T)-\chi(S)-\chi(T)\) forces every intermediate
+binomial coefficient \(\binom dj\), \(0<j<d\), to vanish modulo \(p\).
+Write \(d=p^e r\) with \(p\nmid r\). In characteristic \(p\),
+
+\[
+ (1+T)^d=(1+T^{p^e})^r.
+\]
+
+The coefficient of \(T^{p^e}\) is \(r\ne0\). Unless \(r=1\), this is an
+intermediate coefficient, a contradiction. Thus \(d=p^e\). Conversely,
+every displayed monomial is additive by Frobenius. In particular every
+nonzero additive polynomial has positive degree equal to a power of
+\(p\).
+
+\subsection{3. Frobenius shears reduce a nonzero
+relation}\label{frobenius-shears-reduce-a-nonzero-relation}
+
+Suppose a relation (1.2) has two nonzero components \(\chi_i,\chi_j\),
+with
+
+\[
+ \deg\chi_i=p^a\geq p^b=\deg\chi_j.
+\]
+
+Let their leading coefficients be \(\alpha_i,\alpha_j\). Choose
+\(\lambda\in\kappa\) with \(\lambda^{p^b}=\alpha_i/\alpha_j\), using
+algebraic closedness. We make the additive polynomial coordinate change
+
+\[
+ y_j=x_j+\lambda x_i^{p^{a-b}},\qquad y_k=x_k\ (k\ne j).      \tag{3.1}
+\]
+
+Its inverse replaces the plus sign by a minus sign. It is an additive
+bijection and both it and its inverse are polynomial. The transformed
+subgroup is still infinite. Since \(x_j=y_j-\lambda y_i^{p^{a-b}}\), the
+new relation has
+
+\[
+ \chi'_i(T)=\chi_i(T)-\chi_j(\lambda T^{p^{a-b}}),\qquad
+ \chi'_k=\chi_k\ (k\ne i).                                  \tag{3.2}
+\]
+
+The highest term cancels, so \(\deg\chi'_i<\deg\chi_i\) when we give the
+zero polynomial degree zero for this finite descent. Every component
+remains additive, and \(\chi'_j=\chi_j\ne0\), so the relation remains
+nonzero. The sum of the component degrees strictly decreases. After
+finitely many shears, the relation therefore has exactly one nonzero
+component.
+
+The desired curve property is preserved when a polynomial additive
+coordinate change is undone. Indeed, if \(s\) is the shear and \(c'\)
+satisfies (C.1) for \(s(A)\), set \(c=s^{-1}\circ c'\). This tuple is
+additive and polynomial; it is nonzero because \(s\) is injective and
+fixes zero. If \(f\) vanishes on \(A\), then \(f\circ s^{-1}\) vanishes
+on \(s(A)\), so it vanishes on \(c'\). Hence \(f\) vanishes on \(c\).
+
+\subsection{4. Induction on the number of
+coordinates}\label{induction-on-the-number-of-coordinates}
+
+We now prove the theorem by induction on \(n\). There is no infinite
+subgroup when \(n=0\). Suppose \(n>0\).
+
+If no nonzero polynomial vanishes on \(A\), we take
+\(c(T)=(T,0,\ldots,0)\). Every polynomial vanishing on \(A\) is
+identically zero, so (C.1) holds.
+
+Otherwise, §§1--3 reduce, through finitely many invertible shears, to a
+nonzero univariate relation
+
+\[
+ \chi(a_i)=0\qquad(a\in A).
+\]
+
+The coordinate image \(\{a_i:a\in A\}\) is finite, by the root bound for
+\(\chi\). The subgroup
+
+\[
+ A_0=\{a\in A:a_i=0\}
+\]
+
+has finite index in \(A\), because its cosets are exactly the fibers of
+the coordinate homomorphism. It is infinite: otherwise finitely many
+finite cosets would make \(A\) finite. Deleting the \(i\)-th coordinate
+identifies \(A_0\) with an infinite subgroup of \(\kappa^{n-1}\).
+
+By induction, this subgroup has a nonzero additive curve satisfying the
+required polynomial-vanishing property. Insert a zero \(i\)-th
+coordinate to obtain a curve for \(A_0\). Every polynomial vanishing on
+\(A\) vanishes on \(A_0\), and its restriction to the zero-coordinate
+hyperplane vanishes on the curve by induction. Thus this inserted curve
+satisfies (C.1) for \(A\). Finally undo the finitely many shears, as
+justified in §3.
+
+This completes the proof for arbitrary infinite additive subgroups; no
+connectedness assumption is present. The source's exact simultaneous
+termination is the dimension induction together with the strictly
+decreasing sum of additive-relation degrees.
+
+\newpage
+
+\section{A central additive action from an infinite triangular
+automorphism
+group}\label{a-central-additive-action-from-an-infinite-triangular-automorphism-group}
+
+\subsection{Scope and attribution}\label{scope-and-attribution-6}
+
+We expand the central-action input used by the anonymous author's
+polynomiality theorem for a dense unipotent orbit. We prove it for the
+original group, so the finite-index subgroup permitted by the source
+interface may be taken to be the whole group. We use the completed and
+cross-reviewed arbitrary-subgroup curve theorem in
+\nolinkurl{ADDITIVE_CURVE_CLOSURE_PROOF.md.} All other steps are
+finite-dimensional matrix and polynomial calculations, written below.
+
+The source construction is
+\nolinkurl{LogResolution/IsometricExtensions/CentralAdditiveSubgroup.lean.}
+Its decisive dependencies are \nolinkurl{DepthFiltration.lean,}
+\nolinkurl{LowerBandMatrix.lean,} \nolinkurl{Coaction.lean} and
+\nolinkurl{CoactionBinomial.lean} in that directory, together with
+\nolinkurl{LogResolution/AdditivePolynomials/CommutingUnitriangularMatrices.lean,}
+\nolinkurl{GradedExponentialBasis.lean,} and
+\nolinkurl{ExponentialBasisPolynomial.lean.} We reorganize the
+product-exponential parametrization using powers of the finite nilpotent
+algebra; the source uses its matrix-band filtration. Both filtrations
+give the same finite lifting argument. Source paths are relative to
+\nolinkurl{inputs/RESOLUTION_SOURCE/Resolution/Desingularization/}.
+
+\subsection{Printed interface
+PFF-CENTRAL}\label{printed-interface-pff-central}
+
+\noindent\textbf{PFF-CENTRAL}\label{PFF-CENTRAL}
+
+\textbf{Theorem.} Let \(\kappa\) be algebraically closed of
+characteristic \(p>0\), let \(A\) be a \(\kappa\)-domain, and let
+\(\Gamma\subset\operatorname{Aut}_\kappa(A)\) be infinite. Suppose \(A\)
+is generated as a \(\kappa\)-algebra by a finite list \(a_1,\ldots,a_N\)
+and
+
+\[
+ g(a_j)-a_j\in\operatorname{span}_\kappa(a_1,\ldots,a_{j-1})
+ \qquad(g\in\Gamma).                                        \tag{G.1}
+\]
+
+Then there is a nontrivial \(\kappa\)-algebra homomorphism
+
+\[
+ \gamma:A\longrightarrow A[T],\qquad
+ \gamma(f)=\sum_{n\geq0}D_n(f)T^n,
+\]
+
+where each displayed sum is finite, such that
+
+\[
+ D_0(f)=f,\qquad
+ D_l(D_n(f))=\binom{l+n}{l}D_{l+n}(f),                        \tag{G.2}
+\]
+
+and
+
+\[
+ D_n(gf)=gD_n(f)\qquad(g\in\Gamma,n\geq0).                    \tag{G.3}
+\]
+
+Nontriviality means \(D_n(f)\ne0\) for some \(f\) and \(n>0\). Thus
+\(\gamma\) is a nontrivial additive-group coaction centralizing
+\(\Gamma\). It supplies the entire ExistsCentralAdditiveGroup interface
+in \nolinkurl{IsometricExtensions/HullOfGenerators.lean,} with
+\(\Gamma'=\Gamma\).
+
+\subsection{1. A faithful unitriangular matrix
+representation}\label{a-faithful-unitriangular-matrix-representation}
+
+We scan the list \(a_j\) in order, retaining an element precisely when
+it is linearly independent of those already retained. The resulting
+tuple \(b_1,\ldots,b_n\) is a basis of
+\(V=\operatorname{span}_\kappa(a_j)\). Every omitted \(a_j\) is a linear
+combination of retained elements whose original indices are at most
+\(j\). Consequently (G.1) induces the same strict flag condition on the
+tuple \(b\).
+
+Every \(g\in\Gamma\) preserves \(V\), and its inverse does also. The
+resulting representation \(\rho:\Gamma\to\operatorname{GL}(V)\) is
+faithful: two automorphisms agreeing on \(V\) agree on the algebra
+generators. In the ordered basis \(b\), its matrices are unitriangular.
+We use the usual column convention, giving upper triangular matrices;
+the source uses the transposed row convention. No commutator or
+nilpotence assertion depends on this choice. We henceforth identify
+\(\Gamma\) with its matrix image.
+
+\subsection{2. The center is infinite}\label{the-center-is-infinite}
+
+Let \(J_r\) be the subspace of strictly upper triangular matrices whose
+entries vanish unless the column index exceeds the row index by at least
+\(r\). Then
+
+\[
+ J_rJ_s\subset J_{r+s},\qquad J_n=0.
+\]
+
+Put \(U_r=1+J_r\) and \(\Gamma_r=\Gamma\cap U_r\). These are groups,
+since a strictly upper triangular matrix is nilpotent and the inverse of
+\(1+X\) is its finite geometric sum. We have
+
+\[
+ [\Gamma_r,\Gamma]\subset\Gamma_{r+1}.                       \tag{2.1}
+\]
+
+Indeed, modulo \(J_{r+1}\), an element of \(1+J_r\) commutes with every
+element of \(1+J_1\), because both products of the nonidentity parts
+belong to \(J_{r+1}\).
+
+Choose \(r\) for which \(\Gamma_r\) is infinite and \(\Gamma_{r+1}\) is
+finite. Such an \(r\) exists because \(\Gamma_1=\Gamma\) is infinite and
+\(\Gamma_n=\{1\}\). Choose finitely many matrices
+\(c_1,\ldots,c_t\in\Gamma\) spanning the \(\kappa\)-linear span of all
+matrices in \(\Gamma\). The map
+
+\[
+ x\longmapsto([x,c_1],\ldots,[x,c_t])
+ \quad\text{from }\Gamma_r\text{ to }\Gamma_{r+1}^t
+\]
+
+has finite target, so one of its fibers is infinite. Fix \(x_0\) in this
+fiber. For every other \(x\) in it, equality of commutators gives
+
+\[
+ x c_jx^{-1}=x_0c_jx_0^{-1},
+\]
+
+so \(x_0^{-1}x\) commutes with every \(c_j\). Commutation with a fixed
+matrix is linear in the other matrix; therefore \(x_0^{-1}x\) commutes
+with every matrix in \(\Gamma\). The map \(x\mapsto x_0^{-1}x\) is
+injective. Hence the center \(Z(\Gamma)\) is infinite.
+
+This is the finite-band and finite-pigeonhole argument of
+\nolinkurl{DepthFiltration.lean.} It does not assert the false general
+statement that every infinite abstract nilpotent group has infinite
+center.
+
+\subsection{\texorpdfstring{3. An infinite central subgroup of exponent
+\(p\)}{3. An infinite central subgroup of exponent p}}\label{an-infinite-central-subgroup-of-exponent-p}
+
+Every unitriangular \(n\times n\) matrix has order dividing \(p^e\) for
+any \(e\) with \(p^e\geq n\), because
+
+\[
+ (1+X)^{p^e}=1+X^{p^e}=1.
+\]
+
+The abelian group \(Z=Z(\Gamma)\) therefore has bounded \(p\)-power
+exponent. Its subgroup \(H=Z[p]=\{z:z^p=1\}\) is infinite. If \(H\) were
+finite, the homomorphism \(z\mapsto z^p\) would have finite fibers.
+Inductively each subgroup \(Z[p^d]\) would then be finite, starting from
+\(Z[p^0]=\{1\}\). At the exponent bound this would imply that \(Z\) is
+finite, a contradiction.
+
+Thus we have an infinite, pairwise commuting set \(H\) of central
+unitriangular matrices, all of order dividing \(p\).
+
+\subsection{4. Polynomial additive coordinates on the generated
+nilpotent
+algebra}\label{polynomial-additive-coordinates-on-the-generated-nilpotent-algebra}
+
+Let \(\mathfrak n\) be the nonunital \(\kappa\)-algebra generated by the
+matrices \(h-1\), \(h\in H\). It is finite-dimensional, commutative,
+consists of strictly upper triangular matrices, and satisfies
+
+\[
+ \mathfrak n^n=0,\qquad x^p=0\quad(x\in\mathfrak n).          \tag{4.1}
+\]
+
+The last identity follows from \((h-1)^p=h^p-1=0\): every element of
+\(\mathfrak n\) is a finite linear combination of products of these
+commuting generators, and Frobenius respects the finite sums and
+products.
+
+Choose, for each \(d\), lifts \(v_{d,j}\in\mathfrak n^d\) of a basis of
+\(\mathfrak n^d/\mathfrak n^{d+1}\). Their union is a basis of
+\(\mathfrak n\). For \(x^p=0\), put
+
+\[
+ \exp_p(tx)=\sum_{q=0}^{p-1}\frac{t^qx^q}{q!}.
+\]
+
+The denominators are nonzero in \(\kappa\). Direct coefficient
+multiplication shows
+
+\[
+ \exp_p(sx)\exp_p(tx)=\exp_p((s+t)x):
+\]
+
+terms of degree below \(p\) give the binomial identity, and all higher
+powers of \(x\) vanish. Because \(\mathfrak n\) is commutative, the
+finite product
+
+\[
+ E(t)=\prod_{d,j}\exp_p(t_{d,j}v_{d,j})                     \tag{4.2}
+\]
+
+is a polynomial group homomorphism from the additive group of a
+finite-dimensional affine space to \(1+\mathfrak n\). It satisfies
+\(E(0)=1\) and \(E(-t)=E(t)^{-1}\).
+
+We check injectivity and surjectivity explicitly. If all coordinates of
+levels below \(d\) vanish, then
+
+\[
+ E(t)\equiv1+\sum_jt_{d,j}v_{d,j}
+               \pmod{\mathfrak n^{d+1}}.                   \tag{4.3}
+\]
+
+If \(E(t)=1\), begin at \(d=1\) and use the independence of the selected
+quotient basis to show that all level-one coordinates vanish. Repeating
+(4.3) shows every coordinate vanishes. Thus \(E\) is injective.
+
+Conversely, let \(1+x\in1+\mathfrak n\). Choose its level-one
+coordinates from the class of \(x\) modulo \(\mathfrak n^2\), and
+multiply by the corresponding inverse \(E(-t_1)\). Formula (4.3) places
+the new residual in \(1+\mathfrak n^2\). Choose its level-two
+coordinates and continue. The procedure stops because
+\(\mathfrak n^n=0\), giving \(1+x=E(t)\). Each choice is projection onto
+a fixed finite-dimensional complement; all operations are polynomial. We
+have proved in particular that \(E\) is injective and contains every
+matrix of \(H\) in its image.
+
+This is the product-exponential construction of
+\nolinkurl{CommutingUnitriangularMatrices.lean} and
+\nolinkurl{GradedExponentialBasis.lean,} with powers of \(\mathfrak n\)
+replacing matrix-band levels. We have not used a global truncated
+logarithm, whose additive identity would require unjustified cross-term
+cancellation.
+
+\subsection{5. A nontrivial additive matrix curve in the central
+closure}\label{a-nontrivial-additive-matrix-curve-in-the-central-closure}
+
+Let \(B=E^{-1}(H)\). It is an additive subgroup because \(E\) is a group
+homomorphism, and it is infinite because \(E\) is injective and maps it
+onto \(H\). Apply PFF-ADDCURVE to obtain a nonzero additive-polynomial
+tuple \(c(T)\) in the polynomial closure of \(B\). Set
+
+\[
+ C(T)=E(c(T)).
+\]
+
+Its entries are polynomials, \(C(0)=1\), and
+
+\[
+ C(s+t)=C(s)C(t).                                           \tag{5.1}
+\]
+
+It is nontrivial: since \(\kappa\) is infinite, some \(c(t)\ne0\), and
+injectivity of \(E\) gives \(C(t)\ne1\).
+
+Every polynomial in matrix entries vanishing on \(H\) vanishes on
+\(C(t)\). Indeed, its composite with \(E\) vanishes on \(B\), so
+PFF-ADDCURVE applies. In particular \(C(t)\) commutes with each element
+of \(\Gamma\), since the entries of each commutator equation are
+polynomials vanishing on the central subgroup \(H\).
+
+\subsection{6. The matrix curve acts on the
+algebra}\label{the-matrix-curve-acts-on-the-algebra}
+
+We prescribe \(b_j\mapsto\sum_i C(t)_{ij}b_i\), consistently with the
+column convention. For a matrix \(M\), we write
+\(b^M_j=\sum_i M_{ij}b_i\). We must check that every algebraic relation
+is preserved. Let \(F(b)=0\), with \(F\) a polynomial over \(\kappa\).
+The expression \(F(b^M)\), for a variable matrix \(M\), has finitely
+many coefficients in \(A\). Choose a \(\kappa\)-basis of their finite
+linear span and write this expression as a finite linear combination of
+that basis, with scalar polynomials in the entries of \(M\).
+
+For \(M\in H\), the tuple \(b^M\) is obtained from an automorphism of
+\(A\), so \(F(b^M)=0\). Linear independence makes every scalar
+coordinate polynomial vanish on \(H\). By §5 they vanish at \(M=C(t)\).
+Hence
+
+\[
+ F(b^{C(t)})=0\qquad(t\in\kappa).
+\]
+
+The same expression is a polynomial in \(t\) with coefficients in a
+finite-dimensional \(\kappa\)-space. Since \(\kappa\) is infinite, it is
+the zero polynomial. Therefore the generator assignment defines a
+\(\kappa\)-algebra homomorphism
+
+\[
+ \gamma:A\longrightarrow A[T].
+\]
+
+Evaluating at \(t\) gives an endomorphism \(\alpha_t\) of \(A\).
+Equation (5.1), checked on the generators, gives
+\(\alpha_{s+t}=\alpha_s\alpha_t\) and \(\alpha_0=\operatorname{id}\).
+Thus every \(\alpha_t\) is an automorphism with inverse \(\alpha_{-t}\).
+The matrix centralizer equations show that \(\alpha_t\) commutes with
+every \(g\in\Gamma\), again by checking the generators.
+
+\subsection{7. Coefficient identities and
+nontriviality}\label{coefficient-identities-and-nontriviality}
+
+Write \(\gamma(f)=\sum_nD_n(f)T^n\). The identity at zero gives
+\(D_0(f)=f\). The action identity, viewed as an identity of polynomials
+in two variables, gives
+
+\[
+ \sum_{l,n}D_l(D_n(f))S^lT^n
+ =\sum_rD_r(f)(S+T)^r.
+\]
+
+It is legitimate to regard the pointwise identity as polynomial: each
+expression has finitely many coefficients in \(A\), and the preceding
+finite-dimensional coordinate argument reduces it to polynomial
+identities over the infinite field \(\kappa\). Comparing coefficients
+proves (G.2). Comparing coefficients in \(\gamma(gf)=g(\gamma(f))\)
+proves (G.3).
+
+Finally \(C(t)\ne1\) for some \(t\), and the basis \(b\) is linearly
+independent. Thus \(\alpha_t\) moves some \(b_j\), so
+\(\gamma(b_j)\ne b_j\) and a positive coefficient \(D_n(b_j)\) is
+nonzero. We have proved the complete central additive action.
+
+\subsection{Exact progress boundary}\label{exact-progress-boundary-4}
+
+This component supplies the central additive action for the
+polynomiality theorem. The subsequent argument must still produce a
+monic element of minimal positive coaction degree, split off its
+invariant polynomial factor, and iterate. Those steps are written
+separately in \nolinkurl{UNIPOTENT_DENSE_ORBIT_PROOF.md.} Neither
+component by itself completes the normalized PFF hull or its later
+descent steps.
+
+\newpage
+
+\section{Polynomiality of an algebra with a dense unipotent
+orbit}\label{polynomiality-of-an-algebra-with-a-dense-unipotent-orbit}
+
+\subsection{Scope and attribution}\label{scope-and-attribution-7}
+
+We prove the anonymous author's complete UnipotentDenseOrbitIsPolynomial
+interface. We use the central additive action already proved in
+\nolinkurl{CENTRAL_ADDITIVE_ACTION_PROOF.md} and its
+arbitrary-additive-subgroup curve dependency; we do not leave either
+assertion as an added hypothesis. We follow the source's minimal
+coaction degree, monic slice and invariant-ring induction.
+
+The exact interface is
+\nolinkurl{LogResolution/IsometricExtensions/HullOfGenerators.lean,}
+declaration UnipotentDenseOrbitIsPolynomial. The main source proof is
+\nolinkurl{AlgebraicIndependentGenerators.lean,} with
+\nolinkurl{DenseOrbit.lean,} \nolinkurl{WeightFiltration.lean,}
+\nolinkurl{UnipotentInvariants.lean,}
+\nolinkurl{MonicInvariantDegree.lean,}
+\nolinkurl{InvariantSubalgebra.lean,} and
+\nolinkurl{RestrictionToInvariants.lean} in that same directory. We have
+inspected these proof bodies. Source paths are relative to
+\nolinkurl{inputs/RESOLUTION_SOURCE/Resolution/Desingularization/}. We
+credit the anonymous author for this formal implementation at commit
+32627f6d. The underlying polynomiality conclusion has classical human
+provenance, specified below; GPT-6 Astra (ChatGPT Pro mode) supplies
+this source-exposed exposition and comparison. We make no Lean
+kernel-build, independent-discovery or mathematical-priority claim.
+
+\subsection{Classical provenance and scope
+comparison}\label{classical-provenance-and-scope-comparison}
+
+\noindent\textbf{PFF-UNIPOTENT-CLASSICAL}\label{PFF-UNIPOTENT-CLASSICAL}
+
+We credit the closed-orbit theorem to Kostant and Rosenlicht: J. S.
+Milne, \emph{Algebraic Groups} (2022), Theorem 17.64, printed p.~374
+(PDF p.~385), gives the statement and proof,
+\url{https://www.jmilne.org/math/Books/iAG2022.pdf}. For the
+affine-space conclusion we use the explicitly inspected modern source:
+Michel Brion, \emph{Homogeneous varieties under split solvable algebraic
+groups}, Theorem 1, p.~1; proof §5.1, p.~10; Remark 5.2(i), p.~13,
+\url{https://www-fourier.univ-grenoble-alpes.fr/~mbrion/splitsolvable.pdf}.
+Brion attributes the general homogeneous-space theorem to Rosenlicht
+(1963), Theorem 5. We have read those exact passages. We have not
+accessed the original 1961 Rosenlicht article, and do not claim to have
+checked its theorem numbering.
+
+We can compare the abstract-group formulation below with those classical
+statements. Choose a faithful finite-dimensional stable generating
+space, with the strict filtration used in §1. The reduced Zariski
+closure \(U\) of \(\Gamma\) in its unitriangular matrix group preserves
+all algebra relations: each such condition is a polynomial equation in
+matrix coefficients and holds on \(\Gamma\). Thus \(U\) acts on
+\(X=\operatorname{Spec}A\). Over the algebraically closed field, \(U\)
+is a smooth unipotent group. The orbit of \(o\) is dense by (U.2), and
+closed by Kostant--Rosenlicht, hence equals \(X\). The finitely many
+\(U^\circ\)-orbits inside that orbit are also closed; irreducibility
+forces one to be all of \(X\). Consequently \(X\) is homogeneous under
+the connected unipotent group \(U^\circ\). Brion's theorem and Remark
+5.2(i) give affine space: the torus quotient has dimension zero. This
+comparison is our deduction from the stated human results. The detailed
+argument below retains the anonymous formal proof's elementary coaction
+and invariant-ring route; it establishes no new priority for the
+polynomiality theorem.
+
+\subsection{Printed interface
+PFF-UNIPOTENT}\label{printed-interface-pff-unipotent}
+
+\noindent\textbf{PFF-UNIPOTENT}\label{PFF-UNIPOTENT}
+
+\textbf{Theorem.} Let \(\kappa\) be algebraically closed of
+characteristic \(p>0\), let \(A\) be a \(\kappa\)-domain generated by a
+finite list \(a_1,\ldots,a_N\), and let
+\(\Gamma\subset\operatorname{Aut}_\kappa(A)\). Suppose
+
+\[
+ g(a_j)-a_j\in\operatorname{span}_\kappa(a_1,\ldots,a_{j-1})
+ \qquad(g\in\Gamma),                                        \tag{U.1}
+\]
+
+and there is a \(\kappa\)-algebra homomorphism \(o:A\to\kappa\) with
+
+\[
+ \bigl(\forall g\in\Gamma,\ o(gf)=0\bigr)\quad\Longrightarrow
+ \quad f=0.                                                 \tag{U.2}
+\]
+
+Then there are finitely many algebraically independent elements
+\(x_1,\ldots,x_m\in A\) which generate \(A\) as a \(\kappa\)-algebra.
+Equivalently,
+
+\[
+ A\simeq\kappa[X_1,\ldots,X_m].
+\]
+
+Condition (U.2) is the exact polynomial-vanishing meaning of a dense
+orbit of the point \(o\). No transitivity, smoothness or prior
+description of an algebraic-group quotient is assumed.
+
+\subsection{1. An exhaustive unipotent
+filtration}\label{an-exhaustive-unipotent-filtration}
+
+Give \(a_j\) weight \(2^{j-1}\), and let \(F_wA\) be the span of
+monomials of weighted degree strictly below \(w\). Then \(F_0A=0\), the
+filtration is increasing and exhaustive, and each \(F_wA\) is
+finite-dimensional, because every generator has positive weight.
+
+The triangular rule (U.1) implies
+
+\[
+ (g-1)(F_{w+1}A)\subset F_wA\qquad(g\in\Gamma).              \tag{1.1}
+\]
+
+Indeed, replace each generator in a monomial by itself plus its strict
+lower-span difference. Every term in the resulting difference contains
+at least one replacement by a smaller-weight generator; it therefore has
+weighted degree strictly below the original monomial. Finite sums and
+scalar multiples give (1.1). Relations among the \(a_j\) do not affect
+this argument, since the filtration is defined as a span in \(A\).
+
+We will also use this formulation for an arbitrary increasing,
+exhaustive, finite-dimensional filtration satisfying (1.1), with
+\(F_0A=0\). Such a filtration supplies a finite triangular generating
+list whenever \(A\) is finitely generated: put a finite set of algebra
+generators inside some \(F_wA\), choose a basis adapted to the finite
+chain \(F_0A\subset\cdots\subset F_wA\), and order it by filtration
+level. Equation (1.1) sends the difference of each basis vector into the
+span of vectors at strictly earlier levels.
+
+\subsection{2. A stable nonzero linear subspace contains a nonzero
+scalar}\label{a-stable-nonzero-linear-subspace-contains-a-nonzero-scalar}
+
+Let \(I\subset A\) be a nonzero \(\Gamma\)-stable \(\kappa\)-linear
+subspace. Choose the smallest \(w\) for which \(I\cap F_wA\) contains a
+nonzero element \(u\). We have \(w>0\). For every \(g\in\Gamma\),
+
+\[
+ g(u)-u\in I\cap F_{w-1}A,
+\]
+
+so minimality forces \(g(u)=u\).
+
+Every \(\Gamma\)-invariant element of \(A\) is a scalar. In fact, if
+\(u\) is invariant, the element \(u-o(u)\) vanishes at every orbit
+point:
+
+\[
+ o(g(u-o(u)))=o(u)-o(u)=0.
+\]
+
+Condition (U.2) gives \(u=o(u)\in\kappa\). Since the chosen \(u\ne0\),
+it is a nonzero scalar. This is the invariant-vector argument used to
+normalize the coaction's leading coefficient; it requires neither
+averaging nor division by the group order.
+
+\subsection{3. The finite-group case}\label{the-finite-group-case}
+
+If \(\Gamma\) is finite, the map
+
+\[
+ A\longrightarrow\kappa^\Gamma,\qquad
+ f\longmapsto(o(gf))_{g\in\Gamma}
+\]
+
+is injective and \(\kappa\)-linear by (U.2). Hence \(A\) is
+finite-dimensional over \(\kappa\). A finite-dimensional domain over a
+field is a field: multiplication by a nonzero element is an injective
+endomorphism of a finite-dimensional vector space and is therefore
+surjective. Thus \(A/\kappa\) is a finite algebraic field extension.
+Algebraic closedness gives \(A=\kappa\), which is the polynomial algebra
+on the empty list.
+
+We may henceforth assume that \(\Gamma\) is infinite.
+
+\subsection{4. A central additive coaction and its degree
+identities}\label{a-central-additive-coaction-and-its-degree-identities}
+
+PFF-CENTRAL, applied to a triangular generating list, supplies a
+nontrivial homomorphism
+
+\[
+ \gamma:A\to A[T],\qquad
+ \gamma(f)=\sum_{n\geq0}D_n(f)T^n,
+\]
+
+with
+
+\[
+ D_0(f)=f,\qquad
+ D_lD_n(f)=\binom{l+n}{l}D_{l+n}(f),\qquad
+ D_n(gf)=gD_n(f).                                           \tag{4.1}
+\]
+
+For \(f\ne0\), write \(\nu(f)=\deg_T\gamma(f)\); we give zero degree
+\(-\infty\) in degree comparisons. Since \(D_0(f)=f\), nonzero \(f\) has
+nonzero image. Nontriviality supplies a positive degree. Let
+
+\[
+ q=\min\{\nu(f):\nu(f)>0\}.                                 \tag{4.2}
+\]
+
+For \(l\leq d=\nu(f)\), (4.1) gives
+
+\[
+ \nu(D_lf)\leq d-l,\qquad
+ D_{d-l}(D_lf)=\binom dlD_df.                                \tag{4.3}
+\]
+
+If \(\binom dl\ne0\) in characteristic \(p\), the nonzero leading
+coefficient \(D_df\) makes the second expression nonzero, and equality
+holds in the degree inequality.
+
+Also, every leading coefficient is invariant under the coaction:
+
+\[
+ \gamma(D_df)=D_df
+\]
+
+as a constant polynomial, because (4.1) gives \(D_lD_df=0\) for every
+\(l>0\).
+
+\subsection{\texorpdfstring{5. The minimal degree is a power of \(p\)
+and divides every
+degree}{5. The minimal degree is a power of p and divides every degree}}\label{the-minimal-degree-is-a-power-of-p-and-divides-every-degree}
+
+Write \(q=p^e r\), with \(p\nmid r\). In characteristic \(p\),
+
+\[
+ (1+T)^q=(1+T^{p^e})^r,
+\]
+
+so \(\binom q{p^e}\equiv r\not\equiv0\pmod p\). If \(r>1\), apply (4.3)
+to an element of degree \(q\), with \(l=p^e\). We obtain an element of
+degree \(q-p^e\), strictly between zero and \(q\), contradicting
+minimality. Thus
+
+\[
+ q=p^e.                                                     \tag{5.1}
+\]
+
+For any nonzero \(f\), write \(d=\nu(f)=qb+r\), with \(0\leq r<q\). The
+identity
+
+\[
+ (1+T)^d=(1+T^q)^b(1+T)^r
+\]
+
+shows \(\binom d{qb}\equiv1\pmod p\): to obtain degree \(qb\), the
+second factor must contribute its constant term, because its degree is
+below \(q\). Equation (4.3) therefore gives
+
+\[
+ \nu(D_{qb}f)=r.
+\]
+
+If \(r>0\), this contradicts (4.2). Hence
+
+\[
+ q\mid\nu(f)\qquad(f\ne0).                                  \tag{5.2}
+\]
+
+This includes invariant elements, whose degree is zero. We have supplied
+the needed binomial congruences directly, without assuming a
+characteristic-zero derivative argument.
+
+\subsection{6. A monic element of minimal positive
+degree}\label{a-monic-element-of-minimal-positive-degree}
+
+Consider the \(\kappa\)-linear subspace
+
+\[
+ I=\{D_qf:\deg_T\gamma(f)\leq q\}\subset A.
+\]
+
+It is a linear subspace because \(\gamma\) is \(\kappa\)-linear, and it
+is nonzero by the definition of \(q\). It is \(\Gamma\)-stable by the
+commutation identity in (4.1); the degree bound is preserved because
+automorphisms preserve the vanishing and nonvanishing of coefficients.
+
+Section 2 yields a nonzero scalar \(c\in I\). Choose \(f\) with degree
+at most \(q\) and \(D_qf=c\). Set \(S=c^{-1}f\). Then
+
+\[
+ \gamma(S)\text{ is monic of degree }q.                     \tag{6.1}
+\]
+
+This is the decisive global monic slice. We have not inverted a
+nonconstant leading coefficient or restricted the orbit to an open
+subset.
+
+\subsection{7. Splitting off the invariant polynomial
+factor}\label{splitting-off-the-invariant-polynomial-factor}
+
+Let
+
+\[
+ B=A^\gamma=\{b\in A:\gamma(b)=b\}
+\]
+
+be the invariant subalgebra, where the right side is a constant
+polynomial. We prove
+
+\[
+ A=B[S]\quad\text{and}\quad S\text{ is transcendental over }B.
+                                                                    \tag{7.1}
+\]
+
+First, take \(f\in A\). If \(\nu(f)=0\), then \(f\in B\). Otherwise put
+\(d=\nu(f)>0\), \(r=d/q\), and \(c=D_df\). Section 4 gives \(c\in B\).
+Since \(\gamma(S)\) is monic, \(\gamma(cS^r)\) has the same degree \(d\)
+and the same leading coefficient as \(\gamma(f)\). Consequently
+
+\[
+ \nu(f-cS^r)<\nu(f)
+\]
+
+unless the difference is zero. Induction on the nonnegative integer
+degree expresses \(f\) as a polynomial in \(S\) with coefficients in
+\(B\).
+
+For transcendence, suppose \(P(U)=\sum_{j=0}^r b_jU^j\in B[U]\) is
+nonzero, with \(b_r\ne0\). Then
+
+\[
+ \gamma(P(S))=\sum_j b_j\gamma(S)^j.
+\]
+
+Its highest term has degree \(rq\) and coefficient \(b_r\ne0\), by
+monicity and \(q>0\). It cannot vanish. Therefore \(P(S)\ne0\), proving
+(7.1).
+
+Thus evaluation \(U\mapsto S\) gives an isomorphism \(B[U]\simeq A\). In
+particular \(B\) is finitely generated over \(\kappa\): evaluating \(U\)
+at zero defines a surjective \(\kappa\)-algebra homomorphism \(A\to B\),
+so the images of any finite generating list generate \(B\).
+
+\subsection{\texorpdfstring{8. The inherited dense unipotent action on
+\(B\)}{8. The inherited dense unipotent action on B}}\label{the-inherited-dense-unipotent-action-on-b}
+
+Every \(g\in\Gamma\) preserves \(B\), because the coaction commutes with
+\(g\):
+
+\[
+ \gamma(gb)=g(\gamma(b))=gb\qquad(b\in B).
+\]
+
+The restrictions form a subgroup
+\(\Gamma_B\subset\operatorname{Aut}_\kappa(B)\). The intersections
+\(B\cap F_wA\) are increasing, exhaustive, finite-dimensional, have
+level zero equal to zero, and retain the lowering rule (1.1). Thus §1
+supplies a finite triangular generating list for \(B\).
+
+The point \(o_B=o|_B\) still has a dense orbit. If \(b\in B\) satisfies
+\(o_B(hb)=0\) for every \(h\in\Gamma_B\), this holds in particular for
+the restriction of every \(g\in\Gamma\). Hence \(o(gb)=0\) for all
+\(g\), and (U.2) gives \(b=0\).
+
+No surjectivity of an action on a quotient variety is needed; both the
+inherited filtration and the dense-orbit condition are checked directly
+in the invariant subalgebra.
+
+\subsection{9. Finite induction}\label{finite-induction}
+
+Because \(A\) is generated by finitely many elements as a
+\(\kappa\)-algebra, \(\operatorname{Frac}(A)\) has finite transcendence
+degree, at most the length of a generating list. The polynomial
+decomposition (7.1) gives
+
+\[
+ \operatorname{Frac}(A)=\operatorname{Frac}(B)(S),\qquad
+ \operatorname{trdeg}_\kappa\operatorname{Frac}(A)
+ =1+\operatorname{trdeg}_\kappa\operatorname{Frac}(B).        \tag{9.1}
+\]
+
+We induct on this finite integer. The finite-group branch is already
+settled by §3. In the infinite-group branch, §§4--8 produce a finitely
+generated domain \(B\) with all the same hypotheses and with strictly
+smaller transcendence degree. By induction it is generated by an
+algebraically independent tuple \(x_1,\ldots,x_{m-1}\). Equation (7.1)
+says that adjoining \(S\) gives \(A\); its transcendence over \(B\) says
+that the enlarged tuple is algebraically independent. This proves
+PFF-UNIPOTENT.
+
+Equivalently, one can bound the length of every algebraically
+independent tuple by the original number of generators and induct on
+that bound, as the source does. Each monic slice adds one independent
+element, so the process terminates for the same reason.
+
+\subsection{Exact progress boundary}\label{exact-progress-boundary-5}
+
+We have now supplied all internal proof steps of
+UnipotentDenseOrbitIsPolynomial: the arbitrary-subgroup additive curve,
+central matrix action, invariant monic slice, degree divisibility,
+polynomial splitting and finite induction. This closes that gate in the
+trivial-valued p-basis hull branch. The residue-generator construction,
+passage from leading forms to convergent hull coordinates, and remaining
+normal-form assembly are still separate PFF-L03 obligations; none is
+silently promoted to an external hypothesis.
+
+\section{Polynomial approximation from leading
+forms}\label{polynomial-approximation-from-leading-forms}
+
+We translate the anonymous Resolution author's argument. We have
+inspected the source bodies listed below; this is a source-exposed
+reconstruction, and we make no kernel-build or independent-discovery
+claim.
+
+\subsection{1. Printed interface
+PFF-APPROX}\label{printed-interface-pff-approx}
+
+\noindent\textbf{PFF-APPROX}\label{PFF-APPROX}
+
+Let \(P\subset E\) be an isometric extension of real-valued
+nonarchimedean fields, let \(y=(y_1,\ldots,y_m)\in E^m\), and let
+\(R\subset E\) be a \(P\)-subalgebra containing all \(y_i\). Suppose \[
+ |y_i|\leq1,\qquad
+ |G(y)|=\max_I|G_I|
+ \quad\text{for every }G=\sum_I G_I X^I\in P[X_1,\ldots,X_m].
+ \tag{1}
+\] Suppose also that every nonzero \(x\in R\) has a polynomial with the
+same leading form: \[
+ \exists G\in P[X_1,\ldots,X_m]\quad |x-G(y)|<|x|.
+ \tag{2}
+\] Then \[
+ R\cap\overline{P(y_1,\ldots,y_m)}
+ \subseteq \overline{P[y_1,\ldots,y_m]}.
+ \tag{PFF-APPROX}
+\] Here closures are taken in \(E\). In particular, for each \(x\) on
+the left and each \(\varepsilon>0\), we find \(G\) with
+\(|x-G(y)|<\varepsilon\).
+
+The source predicate includes surjectivity of the norm of \(P\) onto the
+nonnegative reals. We prove the displayed stronger statement without
+that assumption, exactly as the closing source proof leaves its
+norm-surjectivity argument unused. Neither completeness nor algebraic
+closedness is needed.
+
+We use the Gauss norm \(\|G\|_{\mathrm G}=\max_I|G_I|\). Hypothesis (1)
+identifies it with \(|G(y)|\); in particular evaluation is injective.
+
+\subsection{2. Bounded division by an integral
+polynomial}\label{bounded-division-by-an-integral-polynomial}
+
+Fix a monomial order, and let \(b_1\) be a polynomial whose coefficients
+have norm at most one and whose leading coefficient has norm one. Write
+\(\mu\) for its leading exponent. For every polynomial \(e\), we can
+divide to obtain \[
+ e=qb_1+r,\qquad
+ X^\mu\nmid X^I\quad(I\in\operatorname{supp}r),\qquad
+ \|q\|_{\mathrm G}\leq\|e\|_{\mathrm G}.
+ \tag{3}
+\]
+
+We include the norm control. If \(e=0\), take \(q=r=0\). Otherwise
+divide \(e\) by a coefficient of maximal norm. The resulting polynomial
+lies over the valuation ring \(P^\circ\). The leading coefficient of
+\(b_1\) is a unit of that ring. Single-polynomial division over
+\(P^\circ\) is therefore legitimate: at each cancellation we divide by
+this unit, and the leading monomial strictly decreases in the fixed
+monomial order. We obtain a quotient and remainder over \(P^\circ\).
+Scaling back proves (3). This uses finite polynomial division, with no
+infinite division or convergence assertion.
+
+Now write \(b=b_1+b_2\) and put \(\delta=|b_2(y)|\). Iterating (3), for
+every integer \(n\geq0\) we obtain polynomials \(Q_n,r_n,e_n\)
+satisfying \[
+ a=Q_n b+r_n+e_n,\qquad
+ X^\mu\nmid X^I\quad(I\in\operatorname{supp}r_n),\qquad
+ |e_n(y)|\leq\delta^n|a(y)|.
+ \tag{4}
+\] For \(n=0\), take \(Q_0=r_0=0,e_0=a\). If \(e_n=qb_1+r\), set \[
+ Q_{n+1}=Q_n+q,\quad r_{n+1}=r_n+r,\quad e_{n+1}=-qb_2.
+\] The identities are immediate, and (1), (3) give \[
+ |e_{n+1}(y)|=|q(y)|\,|b_2(y)|
+ \leq |e_n(y)|\,\delta.
+\] The remainder condition survives addition. Thus (4) follows by
+induction.
+
+\subsection{3. A coefficient that cannot
+cancel}\label{a-coefficient-that-cannot-cancel}
+
+Suppose \(b\) has integral coefficients, \(\|b\|_{\mathrm G}=1\), and
+let \(\mu\) be the largest exponent, in our monomial order, among its
+coefficients of norm one. Suppose \(G\neq0\), and put
+\(\rho=\|G\|_{\mathrm G}>0\). Choose the largest exponent \(\nu\) at
+which \(|G_\nu|=\rho\).
+
+We claim \[
+ |(Gb)_{\nu+\mu}|=\rho.
+ \tag{5}
+\] The summand \(G_\nu b_\mu\) has norm \(\rho\). Consider another
+summand \(G_Ib_J\) with \(I+J=\nu+\mu\). If \(|b_J|<1\), its norm is
+smaller than \(\rho\). Otherwise \(J\leq\mu\) in the monomial order.
+Equality would force \((I,J)=(\nu,\mu)\), so for another summand
+\(J<\mu\), whence \(I>\nu\), by compatibility of the monomial order with
+addition. The defining maximality of \(\nu\) then gives \(|G_I|<\rho\).
+Again the summand has norm smaller than \(\rho\). The sum is finite, so
+the unique maximal-norm summand proves (5). Moreover \(\mu\leq\nu+\mu\)
+componentwise.
+
+\subsection{4. A fixed positive approximation barrier is
+impossible}\label{a-fixed-positive-approximation-barrier-is-impossible}
+
+Let \(x\in R\cap\overline{P(y)}\). Suppose, towards a contradiction,
+that some \(\varepsilon>0\) satisfies \[
+ |x-G(y)|\geq\varepsilon
+ \quad\text{for every }G\in P[X].
+ \tag{6}
+\] Because \(x\) is in the closure of \(P(y)\), choose polynomials
+\(a,b\), with \(b(y)\neq0\), such that \[
+ \left|x-\frac{a(y)}{b(y)}\right|<\varepsilon.
+\] Scale both \(a\) and \(b\) by the inverse of a maximal-norm
+coefficient of \(b\). We then have \(\|b\|_{\mathrm G}=|b(y)|=1\), and
+\[
+ |x b(y)-a(y)|<\varepsilon.
+ \tag{7}
+\]
+
+Let \(b_1\) be the sum of precisely the monomials of \(b\) whose
+coefficients have norm one; put \(b_2=b-b_1\). Then \(b_1\neq0\), its
+leading coefficient has norm one, and \(\delta=|b_2(y)|<1\). The last
+inequality follows from the finite support and (1). Let \(\mu\) be the
+leading exponent of \(b_1\); it is exactly the exponent used in §3.
+
+Use (4), with \(n\) large enough, to obtain \[
+ a=Qb+r+e,\quad |e(y)|<\varepsilon,\quad
+ X^\mu\nmid X^I\ (I\in\operatorname{supp}r).
+\] Set \(x'=x-Q(y)\). We have \(x'\in R\), and (6) gives \[
+ \rho:=|x'|\geq\varepsilon>0.
+\] Together with (7), the division identity gives \[
+ |x'b(y)-r(y)|<\varepsilon.
+ \tag{8}
+\] By (2), choose \(G\) with \(|x'-G(y)|<\rho\). The ultrametric
+inequality gives \(|G(y)|=\rho\), hence \(\|G\|_{\mathrm G}=\rho\) by
+(1). Using (8) and \(|b(y)|=1\), we obtain \[
+ |(r-Gb)(y)|
+ \leq\max\{|x'b(y)-r(y)|,\ |x'-G(y)|\}
+ <\rho.
+ \tag{9}
+\]
+
+But §3 supplies an exponent \(K=\nu+\mu\), componentwise at least
+\(\mu\), for which \(|(Gb)_K|=\rho\). The remainder condition forces
+\(r_K=0\). Thus \[
+ |(r-Gb)_K|=\rho,
+\] contradicting (1) and (9). This rules out (6), and proves PFF-APPROX.
+
+\subsection{5. Exact dependency and source
+record}\label{exact-dependency-and-source-record}
+
+We have used finite polynomial division, the ultrametric inequality and
+the elementary fraction-field description of \(P(y)\). We have proved
+the approximation and coefficient-obstruction steps above; no geometric
+or analytic input remains hidden inside PFF-APPROX.
+
+The exact interface is in \[
+ \text{IsometricExtensions/HullOfGenerators.lean:84--92}.
+\] The inspected bodies, relative to the recovered
+Desingularization/LogResolution directory, are:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Source
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Role
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\nolinkurl{IsometricExtensions/AevalNormBounds.lean} & Gauss estimates,
+subalgebra membership and rational approximation \\
+\nolinkurl{IsometricExtensions/DivisionWithRemainder.lean} & Integral
+single-divisor division and coefficient control \\
+\nolinkurl{IsometricExtensions/ApproximateDivision.lean} & Geometric
+error iteration and the unique dominant product coefficient \\
+\nolinkurl{IsometricExtensions/LeadingFormObstruction.lean} &
+Contradiction to a positive polynomial approximation barrier \\
+\nolinkurl{IsometricExtensions/ApproxByLeadingForms.lean} & Closing
+normalization of the rational denominator \\
+\end{longtable}
+
+This closes the complete source predicate
+ApproxByPolynomialsOfLeadingForms. It does not assert the separate
+ImmediateAlgebraicMemClosure input, the existence of the normalized
+hull, or the full PFF theorem.
+
+\newpage
+
+\section{Immediate algebraic extensions of a Gauss
+field}\label{immediate-algebraic-extensions-of-a-gauss-field}
+
+We reconstruct the anonymous Resolution author's
+immediate-algebraic-closure input at its complete consumer scope. We
+have read the source bodies identified in §9. We specialize the source's
+more general orthonormal-family argument to its actual use here, where
+the coefficient field is algebraically closed. This permits an explicit
+perfect-residue-field proof of the coordinate bound. We claim a
+source-exposed mathematical translation and check, not an independent
+proof or a Lean kernel build.
+
+\subsection{Human stability context and exposition
+credit}\label{human-stability-context-and-exposition-credit}
+
+The separable Gauss-field stability in §4 is part of the classical
+stability theory of valued fields. We have read Franz-Viktor Kuhlmann,
+\emph{Elimination of Ramification I: The Generalized Stability Theorem},
+author preprint dated 25 May 2008, Theorem 1 on p.~2, and its historical
+discussion on pp.~2--3. That discussion credits the algebraically closed
+complete rank-one case to Grauert--Remmert, its extension to Gruson, and
+directs the reader to Bosch--Güntzer--Remmert, §5.3.2, Theorem 1. We
+have not yet opened those earlier original statements, nor read
+Kuhlmann's complete proof. We record that precise limit; we do not claim
+novelty or a completed nearest-work audit. Our proof below writes the
+special case it uses rather than importing a stability theorem without
+its proof.
+
+The anonymous author is credited for the Resolution formal proof, mirror
+commit 32627f6d. GPT-6 Astra (ChatGPT Pro mode) is credited for this
+exposition and the three explicitly stated reorganizations in §9,
+including the perfect-residue denominator matrix and the
+Newton-plus-determinant generator argument. The exact human norm inputs
+are Conrad's statements listed in §9.
+
+The primary Kuhlmann text we opened is
+\url{https://fvkuhlmann.de/elragst.pdf} . The publisher PDF was
+inaccessible through the retrieval tool; the author's own preprint was
+read in its place. Theorem numbering here refers to that preprint, not
+the later journal layout.
+
+\subsection{1. Printed interface
+PFF-IMMEDIATE}\label{printed-interface-pff-immediate}
+
+\noindent\textbf{PFF-IMMEDIATE}\label{PFF-IMMEDIATE}
+
+Let \(P\subset E\) be an isometric extension of nonarchimedean
+real-valued fields of characteristic \(p>0\). Suppose that \(P\) is
+algebraically closed and spherically complete, and that \[
+ |P|=\mathbb R_{\geq0}.
+\] Let \(y=(y_1,\ldots,y_e)\in E^e\) satisfy \[
+ |G(y)|=\max_I|G_I|
+ \qquad(G\in P[X_1,\ldots,X_e]).
+ \tag{1}
+\] Put \(F_0=P(y)\). Suppose that \(E/F_0\) is algebraic and that \[
+ \forall x\in E^\times\quad
+ \exists c\in F_0\quad |x-c|<|x|.
+ \tag{2}
+\] Then \[
+ E\subseteq\overline{F_0}^{\,E}.
+ \tag{PFF-IMMEDIATE}
+\] The source states \(|y_i|\leq1\) and a coefficient lower bound
+separately; together they are exactly (1).
+
+We will prove the finite separable stability assertion needed here,
+rather than take it as an additional hypothesis. The other main step is
+an explicit orthogonal Frobenius decomposition.
+
+\subsection{2. A uniform denominator for integral
+elements}\label{a-uniform-denominator-for-integral-elements}
+
+We first prove a purely algebraic lemma. Let \(\kappa\) be a perfect
+field of characteristic \(p\), let \[
+ R=\kappa[X_1,\ldots,X_e],\qquad F=\operatorname{Frac}R,
+\] and let \(\Lambda/F\) be finite, with fixed \(F\)-basis
+\(b_1,\ldots,b_f\). There is \(0\neq\Delta\in R\) such that \[
+ x\in\Lambda,\ x\text{ integral over }R
+ \quad\Longrightarrow\quad
+ \Delta x=\sum_{i=1}^{f}c_i b_i,\quad c_i\in R.
+ \tag{3}
+\]
+
+For a finite separable extension, choose an \(F\)-basis \(\beta_j\) of
+integral elements, by multiplying any basis by a common nonzero element
+of \(R\). The trace pairing is nondegenerate. Its matrix \[
+ T_{ij}=\operatorname{Tr}_{\Lambda/F}(\beta_i\beta_j)
+\] has entries in \(R\): each trace is integral over \(R\), lies in
+\(F\), and \(R\) is integrally closed. If \(x\) is integral, the entries
+\(\operatorname{Tr}(x\beta_j)\) also lie in \(R\). Cramer's rule gives a
+common denominator \(\det T\) for the coordinates of \(x\) in the
+\(\beta\)-basis. A fixed change of basis and one further denominator
+prove (3) for the prescribed basis. We recall why the algebraic facts
+used here apply: a polynomial ring over a field is a unique
+factorization domain and hence integrally closed; for a separable finite
+field extension the trace matrix is nondegenerate, as follows by writing
+the embedding matrix in a primitive-element basis and taking its
+Vandermonde determinant. Integrality is preserved under products and
+sums, including the sum over conjugates defining the trace.
+
+For a general finite extension, let \(\Lambda_s/F\) be its maximal
+separable subextension. Choose \(q=p^a\) such that
+\(\Lambda^q\subseteq\Lambda_s\). Such an exponent exists: a sufficiently
+large \(p\)-power of each of finitely many field generators is separable
+over \(F\). Fix a basis \(\beta_j\) of \(\Lambda_s/F\), and use the
+separable case to choose \(0\neq D\in R\) for its integral coordinates.
+Write \[
+ D b_i^q=\sum_j A_{ji}\beta_j,\qquad A_{ji}\in F.
+\] Since \(\kappa\) is perfect, the monomials \(X^I\),
+\(0\leq I_\ell<q\), form a basis of \(F\) over \(F^q\). Thus there are
+unique \(a_{jiI}\in F\) such that \[
+ A_{ji}=\sum_I X^I a_{jiI}^{\,q}.
+\] The matrix \(M=(a_{jiI})_{(j,I),i}\) has column rank \(f\). Indeed,
+\(M v=0\) implies \[
+ D\Bigl(\sum_i v_i b_i\Bigr)^q=0,
+\] so \(v=0\), by the basis property and injectivity of Frobenius.
+
+Now let \(x=\sum_i v_i b_i\) be integral over \(R\). Then \(x^q\) is
+integral and belongs to \(\Lambda_s\). Hence \[
+ \sum_i A_{ji}v_i^q=P_j\in R.
+\] Each \(P_j\) has its polynomial Frobenius expansion \[
+ P_j=\sum_I X^I P_{jI}^{\,q},\qquad P_{jI}\in R.
+\] Uniqueness of the \(F^q\)-basis expansion, followed by injectivity of
+Frobenius, gives \[
+ \sum_i a_{jiI}v_i=P_{jI}.
+\] Choose an invertible \(f\times f\) minor of \(M\), and clear the
+denominators of its inverse. The resulting fixed \(\Delta\neq0\)
+satisfies \(\Delta v_i\in R\) for every integral \(x\). This proves (3),
+including inseparable extensions.
+
+\subsection{3. A coordinate degree
+bound}\label{a-coordinate-degree-bound}
+
+In the preceding setting there are fixed \(\Delta\neq0\) and \(C\geq0\)
+with the following property. If \(x\in\Lambda\) satisfies a monic
+equation \[
+ x^n+\sum_{j<n}g_j x^j=0,\qquad
+ g_j\in R,\quad \deg g_j\leq(n-j)d,
+ \tag{4}
+\] then \[
+ \Delta x=\sum_i c_i b_i,\qquad
+ c_i\in R,\quad \deg c_i\leq d+C.
+ \tag{5}
+\] Here \(d\) varies, while \(\Delta,C\) depend only on the field
+extension and the chosen basis.
+
+For \(e=0\), all polynomial degrees are zero and (3) suffices. For
+\(e>0\), retain the denominator \(\Delta\) of §2. Use the other
+polynomial coordinate chart \[
+ Z_1=X_1^{-1},\qquad Z_i=X_i/X_1\quad(i>1),\qquad
+ R'=\kappa[Z_1,\ldots,Z_e]\subset F.
+\] The same lemma, with the same basis \(b_i\) and this new polynomial
+ring, gives a denominator \(D'\in R'\setminus\{0\}\).
+
+Multiplying (4) by \(Z_1^{dn}\) shows that \(Z_1^d x\) is integral over
+\(R'\). Indeed, \[
+ Z_1^{d(n-j)}g_j(X_1,\ldots,X_e)\in R'
+\] by the degree bound. Write \(x=\sum_i v_i b_i\), and
+\(c_i=\Delta v_i\in R\). We therefore have \[
+ D' Z_1^d\,\frac{c_i}{\Delta}\in R'.
+\] For a nonzero polynomial \(h\in R\), its order along \(Z_1=0\) after
+this substitution is exactly \(-\deg h\): its top homogeneous part
+becomes a nonzero polynomial in \(1,Z_2,\ldots,Z_e\). Taking this order
+yields \[
+ 0\leq\operatorname{ord}_{Z_1}(D')+d-\deg c_i+\deg\Delta.
+\] Thus (5) holds with \[
+ C=\deg\Delta+\operatorname{ord}_{Z_1}(D').
+\] Zero coordinates require no separate bound. This is the source's
+homogenization argument expressed through the order at the
+first-coordinate infinity divisor.
+
+\subsection{4. Finite separable extensions of the completed Gauss
+field}\label{finite-separable-extensions-of-the-completed-gauss-field}
+
+Let \(K\) be the completion of \(F_0=P(y)\), and let \(L/K\) be a finite
+separable extension, supplied with an extending absolute value. We prove
+\[
+ [L:K]=[\widetilde L:\widetilde K].
+ \tag{6}
+\] Tildes denote residue fields. We will not appeal to a general
+stability theorem.
+
+The residue field \(\kappa=\widetilde P\) is algebraically closed and
+hence perfect. To see the first assertion directly, lift a monic residue
+polynomial to a monic polynomial over \(P^\circ\). It has a root in
+\(P\). Every such root has norm at most one, since a root of norm
+greater than one would give a unique dominant leading term. Reducing a
+root proves algebraic closedness of \(\kappa\).
+
+The Gauss identity (1) shows that the residues
+\(\sigma_i=\widetilde y_i\) are algebraically independent over
+\(\kappa\), and \[
+ \widetilde K=\kappa(\sigma_1,\ldots,\sigma_e).
+ \tag{7}
+\] For the rational field this follows by scaling numerator and
+denominator to norm one and reducing. Completion changes no residue: any
+nonzero element can be approximated relatively closely by an element of
+the dense field.
+
+Write \(n=[L:K]\). The residue extension has degree \(f\leq n\). Indeed,
+lift any finite residue-linearly-independent family to unit-norm
+elements of \(L\). A \(K\)-linear relation can be scaled by an element
+of \(P\) so that its maximal coefficient norm is one; reduction
+contradicts residue independence. There cannot be more than \(n\) such
+lifts. A maximal such finite family is therefore a basis of the residue
+extension, proving its finiteness.
+
+\subsubsection{4.1 A polynomial generator with controlled
+coefficients}\label{a-polynomial-generator-with-controlled-coefficients}
+
+We can choose a generator \(t\) of \(L/K\) satisfying a monic equation
+\[
+ G(t)=0,\qquad G\in P[Y_1,\ldots,Y_e][T],\qquad \deg_TG=n.
+ \tag{8}
+\] We spell out the approximation step. Start with a primitive element
+\(\theta\) and its separable monic minimal polynomial \(g\in K[T]\).
+Approximate its coefficients sufficiently closely by coefficients in
+\(F_0\), obtaining a monic \(g'\) of degree \(n\). There is then a root
+\(\theta'\in L\) arbitrarily close to \(\theta\).
+
+For completeness, we justify this assertion quantitatively by Newton
+iteration inside the complete field \(L\). Write \(h\) for the
+approximating polynomial \(g'\), and let \(h_{\mathrm{der}}\) denote its
+derivative. Coefficient closeness makes \[
+ a:=|h_{\mathrm{der}}(\theta)|=|g_{\mathrm{der}}(\theta)|>0.
+\] All Taylor coefficients of degree at least two at \(\theta\) have a
+common bound \(B>0\), chosen uniformly for sufficiently close
+coefficient approximations. Choose \(0<\delta_0\leq1\) with
+\(B\delta_0<a\), and make the approximation close enough that \[
+ r:=|h(\theta)|/a<\delta_0.
+\] Throughout the ball of radius \(\delta_0\), the derivative has norm
+\(a\): its difference from the derivative at \(\theta\) has norm at most
+\(B\delta_0<a\). The higher Taylor coefficients at every point of that
+ball remain bounded by \(B\), by the binomial expansion and
+\(|\delta_0|\leq1\). For the updates \[
+ x_{v+1}=x_v-\frac{h(x_v)}{h_{\mathrm{der}}(x_v)},\qquad x_0=\theta,
+\] the first displacement has norm \(r\); if a displacement has norm
+\(r_v\), the next residual has norm at most \(B r_v^2\), and the next
+displacement has norm at most \((B/a)r_v^2\). Since \(Br/a<1\), the
+displacements decrease geometrically, all iterates stay in the chosen
+ball, and completeness gives a root \(\theta'\) with
+\(|\theta'-\theta|\leq r\). We may make \(r\) arbitrarily small. For
+sufficiently close \(\theta'\), the elements
+\(1,\theta',\ldots,\theta'^{n-1}\) remain a \(K\)-basis: express them in
+the fixed basis \(1,\theta,\ldots,\theta^{n-1}\); the change-of-basis
+determinant is continuous and equals one at \(\theta\). Thus
+\(L=K(\theta')\). Completeness of finite extensions and continuity of
+their coordinate maps follow from the complete-field absolute-value and
+finite-dimensional norm results stated explicitly in §9.
+
+Clear a common polynomial denominator \(h(y)\neq0\) in the coefficients
+of \(g'\), and set \(t=h(y)\theta'\). Multiplying \(g'(\theta')=0\) by
+\(h(y)^n\) gives (8). Its degree is \(n\), since \(t\) still generates
+\(L\). Let \(c\) bound the total \(Y\)-degree of every coefficient of
+\(G\).
+
+\subsubsection{4.2 Large finite polynomial
+spans}\label{large-finite-polynomial-spans}
+
+For \(d\geq0\), let \[
+ W_d=\operatorname{span}_P\{y^I t^j:\ |I|\leq d,\ 0\leq j<n\}.
+\] These displayed elements are \(P\)-linearly independent: a relation
+would be a relation among \(1,t,\ldots,t^{n-1}\) over \(K\), and then
+(1) annihilates each polynomial coefficient. Hence \[
+ \dim_P W_d=nN_e(d),\qquad
+ N_e(d)=\#\{I\in\mathbb N^e:|I|\leq d\}=\binom{d+e}{e}.
+ \tag{9}
+\] Spherical completeness of \(P\), together with its full value group,
+provides an orthonormal \(P\)-basis of \(W_d\), consisting of vectors of
+norm one. The precise finite-dimensional orthogonalization proof is
+already included in our projective tensor-norm component: best
+approximation to a finite orthogonal span exists by intersecting nested
+balls, and subtracting a best approximation extends an orthogonal basis;
+norm surjectivity normalizes its vectors.
+
+The residues of this basis are linearly independent over \(\kappa\). If
+a nonzero residue relation existed, lift its scalar coefficients to
+\(P^\circ\), with at least one of norm one; orthonormality makes the
+corresponding sum have norm one, contrary to its zero residue.
+
+\subsubsection{4.3 Uniform integral equations for these
+residues}\label{uniform-integral-equations-for-these-residues}
+
+Every \(w\in W_d\) has a presentation \[
+ w=\sum_{j<n} a_j(y)t^j,\qquad \deg a_j\leq d.
+\] Use the companion matrix \(T_G\) of the monic polynomial \(G\). Its
+entries have degree at most \(c\). Multiplication by \(w\), in the
+\(K\)-basis \(1,t,\ldots,t^{n-1}\), is represented by \[
+ A_w=\sum_{j<n} a_j T_G^{\,j},
+\] whose polynomial entries have degree at most \(d+nc\). Its
+characteristic polynomial \[
+ H_w(U)=U^n+\sum_{j<n} H_{w,j}(Y)U^j
+\] therefore satisfies \[
+ \deg H_{w,j}\leq(n-j)(d+nc).
+ \tag{10}
+\] This follows by expanding the characteristic determinant: the
+coefficient of \(U^j\) is a sum of products of \(n-j\) matrix entries.
+
+If \(|w|=1\), every coefficient \(H_{w,j}(y)\) has norm at most one.
+Over an algebraic closure, the characteristic roots are the
+\(K\)-conjugates of \(w\), with their multiplicities. Every conjugate
+has the same absolute value as \(w\), because \(K\) is complete and its
+absolute value has a unique extension to each finite extension. Their
+elementary symmetric polynomials have norm at most one. By (1), every
+coefficient of \(H_{w,j}\) in \(P[Y]\) is integral.
+
+We can consequently reduce the characteristic equation. The residue
+\(\bar w\in\widetilde L\) satisfies a monic equation over
+\(\kappa[\sigma]\), with the degree bounds (10). Apply §3 to the fixed
+finite field extension \[
+ \widetilde L/\kappa(\sigma)
+\] and a fixed basis \(b_1,\ldots,b_f\). We find a nonzero
+\(\Delta\in\kappa[\sigma]\) and a constant \(C_0\), independent of
+\(d,w\), such that \[
+ \Delta\bar w\in
+ \operatorname{span}_{\kappa}
+ \{\sigma^I b_j:\ |I|\leq d+C_0,\ 1\leq j\leq f\}.
+ \tag{11}
+\] We absorb \(nc\) into \(C_0\).
+
+Apply (11) to the orthonormal basis of \(W_d\). Its \(nN_e(d)\) residues
+are independent, and multiplication by \(\Delta\neq0\) preserves
+independence. We obtain \[
+ nN_e(d)\leq fN_e(d+C_0).
+ \tag{12}
+\] For \(e=0\), this already gives \(n\leq f\). For \(e>0\), divide by
+\(N_e(d)\) and let \(d\) tend to infinity. The explicit product
+expression for the binomial coefficient gives \[
+ \frac{N_e(d+C_0)}{N_e(d)}
+ =\prod_{j=1}^{e}\frac{d+C_0+j}{d+j}\longrightarrow1.
+\] Thus \(n\leq f\); together with \(f\leq n\), we have proved (6).
+
+\subsection{5. The separable immediate
+case}\label{the-separable-immediate-case}
+
+Embed \(E\) into its metric completion \(\widehat E\), and let
+\(K=\overline{F_0}^{\,\widehat E}\). This is a complete subfield. Let
+\(\theta\in E\) be separable over \(F_0\). It is separable over \(K\) as
+well, since its minimal polynomial over \(K\) divides a separable
+polynomial over \(F_0\). Put \(L=K(\theta)\subset\widehat E\).
+
+The field \(F_0(\theta)\subset E\) is dense in \(L\): approximate the
+finitely many \(K\)-coefficients of a rational expression in \(\theta\)
+by coefficients of \(F_0\), keeping its nonzero denominator nonzero. For
+\(z\in L^\times\), first choose \(z_0\in F_0(\theta)\) with
+\(|z-z_0|<|z|\); then use (2) to choose \(c\in F_0\) with
+\(|z_0-c|<|z_0|\). We obtain \(|z-c|<|z|\). Thus \[
+ \widetilde L=\widetilde K=\kappa(\sigma).
+\] The finite separable stability result (6) gives \([L:K]=1\). Hence
+\(\theta\in K\), proving the required closure assertion for all elements
+separable over \(F_0\).
+
+\subsection{\texorpdfstring{6. Orthogonal Frobenius decomposition in
+\(K\)}{6. Orthogonal Frobenius decomposition in K}}\label{orthogonal-frobenius-decomposition-in-k}
+
+Because \(P\) is perfect, every \(f\in F_0\) has a unique decomposition
+\[
+ f=\sum_{I\in\{0,\ldots,p-1\}^{e}} y^I c_I^p,\qquad c_I\in F_0,
+\] and \[
+ |f|=\max_I |c_I|^p.
+ \tag{13}
+\] For a polynomial this is the grouping of monomials according to their
+exponent vectors modulo \(p\), taking the unique \(p\)-th roots of
+coefficients in \(P\). For a fraction \(A/B\), apply the polynomial
+grouping to \(AB^{p-1}\), then divide by \(B^p\). The supports of the
+grouped polynomial terms are disjoint, and the Gauss identity gives
+(13).
+
+The same decomposition and norm identity hold in \(K\). Indeed,
+approximate an element of \(K\) by a Cauchy sequence \(f_r\in F_0\). By
+(13), each sequence of coefficient roots \(c_{I,r}\) is Cauchy, because
+\[
+ |c_{I,r}-c_{I,s}|^p\leq|f_r-f_s|.
+\] Taking limits in the complete field \(K\) gives existence; (13)
+passes to the limit and gives uniqueness.
+
+\subsection{7. Purely inseparable
+descent}\label{purely-inseparable-descent}
+
+We claim that if \(z\in E\) and \(z^p\in K\), then \(z\in K\). Decompose
+\[
+ z^p=a_0^p+\sum_{I\neq0}y^I a_I^p
+\] by §6, and put \(w=z-a_0\in\widehat E\). Suppose \(w\neq0\).
+Approximate \(a_0\) by \(a\in F_0\) with \(|a-a_0|<|w|\). Then
+\(z-a\in E^\times\), has norm \(|w|\), and differs from \(w\) by less
+than that norm. By (2), there is \(c\in F_0\) with \[
+ |w-c|<|w|,\qquad |c|=|w|.
+\] But (13), now in \(K\), gives \[
+ |w^p-c^p|
+ =\left|-c^p+\sum_{I\neq0}y^I a_I^p\right|
+ \geq |c|^p=|w|^p.
+\] This contradicts \(|w^p-c^p|=|w-c|^p<|w|^p\). Hence \(w=0\), so
+\(z=a_0\in K\).
+
+\subsection{8. Completion of
+PFF-IMMEDIATE}\label{completion-of-pff-immediate}
+
+For arbitrary \(x\in E\), algebraicity over \(F_0\) supplies \(a\geq0\)
+such that \(x^{p^a}\) is separable over \(F_0\): remove the maximal
+common \(p\)-power from the exponents in its irreducible polynomial.
+Section 5 places this power in \(K\). Applying §7 repeatedly places
+\(x\) in \(K\).
+
+Finally \(K=\overline{F_0}^{\,\widehat E}\), and the isometric embedding
+\(E\hookrightarrow\widehat E\) identifies its intersection with \(E\)
+with \(\overline{F_0}^{\,E}\). Thus PFF-IMMEDIATE follows at its full
+stated scope.
+
+\subsection{9. Source correspondence and exact classical
+inputs}\label{source-correspondence-and-exact-classical-inputs}
+
+The exact consumer predicate is
+\nolinkurl{IsometricExtensions/HullOfGenerators.lean:76–82.} Its closing
+source proof is
+\nolinkurl{IsometricExtensions/ImmediateAlgebraicClosure.lean.} We have
+read the full latter proof, the relevant closing family construction and
+the following argument bodies:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Source relative to Desingularization
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Corresponding argument
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\nolinkurl{LogResolution/UniformizationStates/DenseOrthonormalFamily.lean}
+& Transport of the residually independent finite basis and dense
+approximation \\
+\nolinkurl{LogResolution/UniformizationStates/IntegralCoordinateDegreeBound.lean}
+& Exact coordinate-bound and dense-family predicates \\
+\nolinkurl{LogResolution/UniformizationStates/CoordinateDegreeBound.lean}
+& Conversion to a fraction-field basis \\
+\nolinkurl{CompleteValuedFields/IntegralBasisRepr.lean} & Separable
+trace-pairing denominator \\
+\nolinkurl{LogResolution/UniformizationStates/IntegralCommonDenominator.lean}
+& Inseparable denominator reduction \\
+\nolinkurl{LogResolution/UniformizationStates/CommonDenominatorDegreeBound.lean}
+& Second affine chart and degree bound \\
+\nolinkurl{LogResolution/UniformizationStates/SeparableRootInAdjoin.lean}
+& Polynomial generator obtained from close coefficients \\
+\nolinkurl{LogResolution/UniformizationStates/RootsOfClosePolynomials.lean}
+& Source root-lifting and Krasner route \\
+\nolinkurl{LogResolution/UniformizationStates/MonicResidueRoot.lean} &
+Companion matrix, characteristic equation and residue degree bounds \\
+\nolinkurl{LogResolution/UniformizationStates/ResidueMonomialRelations.lean}
+& Transfer of the coefficient-field \(p\)-basis to residues \\
+\nolinkurl{LogResolution/UniformizationStates/MvPolyIndependence.lean} &
+Maximal residue basis and coordinate bound \\
+\nolinkurl{LogResolution/UniformizationStates/MonomialCountGrowth.lean}
+& Comparison of polynomial growth \\
+\nolinkurl{LogResolution/UniformizationStates/ResiduallyIndependentBasis.lean}
+& The equality of extension and residue degrees \\
+\nolinkurl{LogResolution/IsometricExtensions/FrobeniusCoefficients.lean}
+& Disjoint Frobenius monomial classes \\
+\nolinkurl{LogResolution/IsometricExtensions/ClosureOfFrobenius.lean} &
+The immediate purely inseparable descent \\
+\end{longtable}
+
+We explicitly reorganize three source steps. We use the perfectness of
+\(\widetilde P\) to write the inseparable denominator matrix directly,
+instead of the general finite-\(p\)-basis polynomial-lattice machinery.
+We express the coordinate degree bound by the \(Z_1\)-order in the
+source's inverse-coordinate chart. We use Newton iteration and openness
+of the basis determinant for the close-polynomial generator, instead of
+its source Krasner route. The required estimates and algebraic
+conclusions of all three are proved above.
+
+Our inspected classical norm reference is Brian Conrad, \emph{Some
+basics concerning absolute values}, Lemma 6.1 and Theorem 6.4, pages
+10--11, for uniqueness and existence of extensions over a complete
+nontrivially valued field, together with Theorem 5.5, page 9, for
+finite-dimensional norm equivalence. The public source is
+\url{https://math.stanford.edu/~conrad/154Page/handouts/ostrowski.pdf} .
+We use the already reconstructed finite spherical orthogonalization from
+\nolinkurl{PROJECTIVE_TENSOR_NORM_PROOF.md.} All algebraic denominator,
+degree-growth and Frobenius-descent arguments are written here.
+
+This proves the complete ImmediateAlgebraicMemClosure input consumed by
+the PFF hull construction. It does not claim the more general
+dense-family theorem for arbitrary imperfect coefficient fields, nor the
+normalized-hull or full PFF theorem.
+
+\end{document}

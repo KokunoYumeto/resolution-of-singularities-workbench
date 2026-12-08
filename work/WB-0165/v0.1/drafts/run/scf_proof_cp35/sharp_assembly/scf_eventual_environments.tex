@@ -1,0 +1,483 @@
+\section{One finite control set for the admissible environments}
+\label{sec:scf-eventual-environments}
+
+We now supply the finite-control order in the anonymous author's
+admissible-environment construction.  We credit the formal result and
+proof to the anonymous author of \emph{Resolution}, mirror commit
+32627f6d.  We expand the argument as GPT-6 Astra (ChatGPT Pro mode).
+Our principal source is
+\path{HahnFieldEmbeddings/AdmissibleLocalSubalgebra.lean}, especially
+\path{exists_superset_of_norm_preserving_coeffs} and
+\path{existsAdmissibleLocalSubalgebra}, lines 40--61 and 63--86.
+All source paths in this section are relative to
+\path{Desingularization/LogResolution/}.  We prove a uniform statement
+about given specializations; we do not construct the dynamical tower or
+assert the existence of its good specializations here.
+
+\subsection{Weighted Gauss extensions and the closure of a field}
+
+\paragraph{Weighted Gauss notation.}
+\label{def:scf-weighted-gauss}
+Let \(E\subset\Omega\) be a valued subfield and let
+\(z=(z_1,\ldots,z_m)\).  For positive real numbers
+\(r=(r_1,\ldots,r_m)\), we call \(z\) a Gauss tuple of radii \(r\)
+if
+\[
+ \left|\sum_\alpha a_\alpha z^\alpha\right|
+   =\max_\alpha |a_\alpha|r^\alpha
+ \qquad(a_\alpha\in E),\qquad r^\alpha=\prod_i r_i^{\alpha_i}.
+ \tag{E1}\label{eq:scf-weighted-gauss}
+\]
+We set the maximum of the empty polynomial equal to zero.
+Positive radii make the tuple algebraically independent.  The source
+uses the corresponding coefficient inequalities together with
+\(|z_i|=r_i\); the ultrametric inequality supplies the other direction
+of (E1).
+
+We recall two elementary consequences, including their proofs because
+we use the order of the field extensions below.  If \(x\) is Gauss over
+\(E\), and \(y\) is Gauss over \(E(x)\), then \((x,y)\) is jointly
+Gauss: we write a polynomial as \(\sum_\beta P_\beta(x)y^\beta\),
+apply the Gauss equality first in \(y\), and then to every
+\(P_\beta(x)\).  Conversely, the joint equality gives the equality
+for \(y\) over \(E(x)\).  Indeed, we clear one common nonzero
+polynomial denominator of its finitely many coefficients, apply the
+joint equality, and divide by the norm of that denominator.  The joint
+formula is unchanged by permuting the variables.  Thus we can reorder
+jointly Gauss tuples and move any initial subtuple into the ground field.
+These are statements about the given elements, not the existence of new
+Gauss tuples.
+
+\paragraph{The coefficient bound called thickness.}
+\label{def:scf-full-thickness}
+In characteristic \(p>0\), we call \(E\) thick if, for every finite
+\(p\)-independent tuple \(b_1,\ldots,b_q\) in \(E\), there is a
+constant \(C>0\) such that
+\[
+ |a_i|^p\leq C\left|\sum_j b_j a_j^p\right|
+ \qquad(a_j\in E,\ 1\leq i\leq q).
+ \tag{E2}\label{eq:scf-thickness-recalled}
+\]
+Here \(p\)-independence means linear independence over \(E^p\).
+This is precisely the source's \path{IsFull} definition in
+\path{LocalMonomialization/ValuationCharts.lean}, lines 88--92, after
+replacing its positive lower constant by its reciprocal.  We are not
+inferring this property from a rank equality.
+
+\begin{lemma}[Thickness under a Gauss extension of arbitrary radii]
+\label{lem:scf-weighted-gauss-thickness}
+Let \(E\) be thick of characteristic \(p>0\), with a finite field
+\(p\)-basis \(t=(t_1,\ldots,t_d)\).  If \(z\) is a Gauss tuple over
+\(E\) of positive radii \(r\), then \((t,z)\) is a field
+\(p\)-basis of \(E(z)\), and \(E(z)\) is thick.
+\end{lemma}
+
+\begin{proof}
+Choose \(M\geq1\) such that the root coordinates for the basis
+\(t^I\), \(0\leq I_i<p\), satisfy
+\[
+ f=\sum_{I<p}t^I a_I^p
+ \quad\Longrightarrow\quad |a_I|^p\leq M|f|.
+ \tag{E3}\label{eq:scf-original-root-bound}
+\]
+For a polynomial \(P(z)\), expand every coefficient in this basis and
+group the exponent of each \(z_i\) modulo \(p\).  We obtain
+\[
+ P(z)=\sum_{I<p,\ J<p}t^I z^J A_{I,J}(z)^p,
+ \qquad A_{I,J}\in E[z].
+ \tag{E4}\label{eq:scf-weighted-root-expansion}
+\]
+Writing \(P_\alpha\) for a coefficient of \(P\), the coefficient
+of \(z^\beta\) in \(A_{I,J}\) has \(p\)-th power of norm at most
+\(M|P_{p\beta+J}|\), by (E3).  Therefore (E1) gives
+\[
+ |A_{I,J}(z)|^p
+ \leq M r^{-J}\max_\beta |P_{p\beta+J}|r^{p\beta+J}
+ \leq M r^{-J}|P(z)|.
+ \tag{E5}\label{eq:scf-weighted-root-bound}
+\]
+For \(f=P(z)/Q(z)\), with \(Q\ne0\), we apply (E4) to
+\(PQ^{p-1}\), then divide every root coordinate by \(Q(z)\).
+This yields the same expansion for \(f\), with coordinates satisfying
+\[
+ |a_{I,J}|^p\leq Mr^{-J}|f|.
+ \tag{E6}\label{eq:scf-weighted-rational-bound}
+\]
+We used the equality
+\(|P(z)Q(z)^{p-1}|=|P(z)|\,|Q(z)|^{p-1}\) in the ambient field.
+
+We also verify independence.  In a relation between the proposed
+\(p\)-monomials with coefficients in \(E(z)^p\), we clear a common
+\(p\)-th-power denominator.  We then have a polynomial identity in
+the algebraically independent variables \(z\).  The distinct
+residue classes of their exponents modulo \(p\) separate the indices
+\(J\).  At every remaining exponent, independence of the
+\(t^I\) over \(E^p\) makes all root coefficients zero.  Thus the
+expansion is unique, and \((t,z)\) is a field \(p\)-basis.
+
+The finite maximum \(M'=M\max_{J<p}r^{-J}\) bounds all its root
+coordinates.  Let \(b_1,\ldots,b_q\) be any finite tuple independent
+over \(E(z)^p\).  Extend it to a basis of the finite-dimensional
+space \(E(z)\) over \(E(z)^p\).  The inverse change-of-basis matrix
+from the monomials \(t^Iz^J\) has finitely many entries in
+\(E(z)^p\).  If \(C_0\) bounds their norms, (E6) and the
+ultrametric inequality give
+\[
+ |a_i|^p\leq C_0M'\left|\sum_{j=1}^q b_j a_j^p\right|.
+\]
+We may increase \(C_0\) to a positive constant.  This proves (E2)
+for the arbitrary tuple and hence thickness.
+\end{proof}
+
+The anonymous formal theorem is
+\path{ThickLocalUniformization/PBasisAppend.lean},
+\path{isPBasisAppendAndThickIffOfGauss}, lines 19--99.  We have expanded
+its coefficient and denominator steps, and have proved only the
+forward thickness direction needed here.  The unit-radius case agrees
+with Lemma~\ref{lem:scf-gauss-thickness}.
+
+\begin{lemma}[Implicit values remain in the coefficient-field closure]
+\label{lem:scf-implicit-coefficient-closure}
+Let \(\Omega\) be a complete nonarchimedean real-valued field and let
+\(E\subset\Omega\) be a subfield.  Consider one of the full implicit
+presentations used in Theorem~\ref{thm:scf-admissible-identity}.
+Suppose that, at the coefficient point in question, all polynomial
+coefficients, ground-series coefficients and approximate-root
+coordinates lie in \(E\).  Suppose also that the evaluated point is
+admissible for that presentation.  Its implicit solution and every
+polynomial output then belong to the closure \(\overline E\) in
+\(\Omega\).
+
+Consequently, if \(R\subset E\) has fraction field \(K\), and a field
+embedding \(\vartheta:K(u,b)\to\Omega\) sends every element of \(R\)
+to such an implicit value over \(E=K(u,b)\) and fixes \(u,b\), then
+\(\vartheta(E)\subset\overline E\).
+\end{lemma}
+
+\begin{proof}
+The closure \(\overline E\) is a subfield: addition and
+multiplication preserve closure by continuity; for inversion, if
+\(x\ne0\) is a limit of elements of \(E\), sufficiently close
+approximants have norm \(|x|\), and their inverses tend to
+\(x^{-1}\).  It is a complete valued field, because it is a closed
+subset of the complete metric space \(\Omega\).
+
+We perform the implicit Newton construction inside \(\overline E\).
+At a tuple of arguments of norms strictly below one, every ground
+series is the limit of its finite total-degree truncations.  Its
+coefficients lie in \(E\), so its value and all the derivative values
+lie in \(\overline E\).  The initial approximate root lies there as
+well.  Admissibility makes the initial residual strictly small and the
+Jacobian determinant a unit of norm one, exactly as in the implicit
+solution calculation of Section~\ref{sec:scf-sharp-ring}.  Matrix
+inversion and each Newton correction therefore take place in
+\(\overline E\).  The corrections tend to zero geometrically, while
+the designated small arguments remain small.  Completeness puts the
+limit in \(\overline E\).  The same contraction-uniqueness argument
+in \(\Omega\) identifies this limit with the value prescribed by the
+presentation.  Polynomial outputs also lie in the closed subfield.
+No algebraic-closedness assumption on \(\overline E\) is needed.
+
+For the consequence, the preceding paragraph puts
+\(\vartheta(R)\) in \(\overline E\).  Every element of \(K\) is a
+quotient of elements of \(R\), and the embedding sends a nonzero
+denominator to a nonzero element.  Since \(\overline E\) is a field,
+\(\vartheta(K)\subset\overline E\).  The fixed elements \(u,b\)
+already belong to \(E\), which proves the assertion for their
+adjoined field.
+\end{proof}
+
+We match the latter argument with
+\path{FormalFlows/ArrowParameterValues.lean},
+\path{mem_topologicalClosure_of_isSpecialisationAt}, lines 18--28.
+Our proof uses the displayed implicit Newton construction; it does not
+assert that every formal-ground-series value is algebraic over its
+coefficient field.
+
+\subsection{The finite set is chosen before the specialization}
+
+\paragraph{Centers and product centers.}
+\label{def:scf-eventual-center-notation}
+For a bounded subring \(B\subset\Omega\), we write
+\[
+ B_v=\{f/g:f,g\in B,\ |g|=1\}.
+\]
+For a bounded local chart ring \(R\) and a unit Gauss tuple \(d\)
+over its fraction field, we write \(R\langle d\rangle_v\) for
+\((R[d])_v\).  Its norm-one elements are units.  We use the finite
+ring and field \(p\)-basis supplied by the finite-center chart, as
+proved in the earlier chart-ring component; adjoining \(d\) gives
+the product-chart basis.
+
+\paragraph{The family of candidate specializations.}
+\label{def:scf-eventual-specialization-family}
+Let \(F\subset\Omega\) have characteristic \(p>0\), let
+\(\kappa\subset F\) be \(F\)-finite, and let
+\(B=\kappa[H_0]\subset F\) be a domain generated by a finite set
+\(H_0\), with fraction field \(F\).  Fix an embedding
+\(Q:F\hookrightarrow\Omega\).  We suppose that \(Q(B)\) is
+bounded by one, that \(E=Q(F)\) is thick, and that
+\(R=(Q(B))_v\) is a finite-center valuation chart over \(Q(\kappa)\).
+Let \(d\) be a finite unit Gauss tuple over \(E\).
+
+A candidate consists of an embedding
+\(\vartheta:F\hookrightarrow\Omega\), a finite-center valuation
+chart
+\(R_\vartheta=(\vartheta(B))_v\) over
+\(\vartheta(\kappa)\), and a unit Gauss tuple
+\(d_\vartheta\) over \(\vartheta(F)\) of the same length as \(d\).
+In particular \(\vartheta(B)\) is bounded by one.  This definition
+specifies the candidates to which the next theorem applies; it does not
+assert that a candidate exists.
+
+\begin{theorem}[Uniform finite control of the admissible environment]
+\label{thm:scf-eventual-admissible-environment}
+In the preceding setting, for every finite set
+\(U\subset R\langle d\rangle_v\) there is a finite
+\(H\subset F\), containing \(H_0\), with the following property.
+For every candidate \((\vartheta,R_\vartheta,d_\vartheta)\) satisfying
+\[
+ |\vartheta(h)|=|Q(h)|\qquad(h\in H),
+ \tag{E7}\label{eq:scf-finite-control-hypothesis}
+\]
+there are a bounded Noetherian ring
+\(A\subset R\langle d\rangle_v\) and an admissible ring homomorphism
+\(\psi:A\to\Omega\) such that:
+\begin{enumerate}
+\item \(A\) contains \(Q(B)\), the tuple \(d\), and \(U\), and has
+      the identity principle over \(Q(\kappa)\).
+\item \(|\psi(u)|=|u|\) for every \(u\in U\), and
+      \(|\psi(f)|=1\) implies \(f^{-1}\in A\).
+\item If \(Q(f)\in A\) for \(f\in F\), then
+      \(\psi(Q(f))=\vartheta(f)\in R_\vartheta\), and
+      \(\psi(d_i)=d_{\vartheta,i}\).
+\item Let \(S\subset\Omega\) be a bounded subring containing
+      \(R_\vartheta\), and let \(\pi:S\to\Omega\) be a ring
+      homomorphism for which one \(0\leq\eta<1\) satisfies
+      \(|\pi(s)-s|\leq\eta\) for all \(s\in S\).  For every
+      finite tuple \(d'\) with
+      \(|d'_i-d_{\vartheta,i}|<1\), there is a ring homomorphism
+      \(\chi:A\to\Omega\), uniformly within some constant strictly
+      below one of \(\psi\), such that
+      \[
+       \chi(Q(f))=\pi(\vartheta(f))\quad(Q(f)\in A),
+       \qquad \chi(d_i)=d'_i.
+      \]
+\end{enumerate}
+The finite set \(H\) is chosen before \(\vartheta\), its target
+chart, its Gauss tuple, \(S\), \(\pi\), and \(d'\).
+\end{theorem}
+
+\begin{proof}
+We first choose the finite data.  The ring \(B\) is Noetherian, since
+it is a finitely generated algebra over the field \(\kappa\).
+We use the Stacks Project, \emph{Algebra}, version ed88ff78,
+Lemma 10.31.1, Tag 00FN, p.~63, for this classical assertion.
+The subset
+\[
+ I_Q=\{b\in B:|Q(b)|<1\}
+\]
+is an ideal: all elements of \(Q(B)\) have norm at most one.  Choose
+finite generators \(h_1,\ldots,h_r\) of \(I_Q\).
+
+For every \(u\in U\), write \(u=P_u(d)/Q_u(d)\) with
+\(P_u,Q_u\in R[D]\) and \(|Q_u(d)|=1\).  Each of the finitely
+many coefficients of these polynomials is a fraction of elements of
+\(Q(B)\) with denominator of norm one.  Multiplying numerator and
+denominator by the product of those denominators gives
+\[
+ u=\widetilde P_u(d)/\widetilde Q_u(d),\qquad
+ \widetilde P_u,\widetilde Q_u\in Q(B)[D],\qquad
+ |\widetilde Q_u(d)|=1.
+ \tag{E8}\label{eq:scf-preselected-fractions}
+\]
+We choose in \(B\) the preimages under \(Q\) of every nonzero
+coefficient in (E8).  Let \(H\) be their union with
+\(H_0\) and \(\{h_1,\ldots,h_r\}\).  This is a finite subset of
+\(F\), fixed before we choose a candidate.  Zero coefficients need
+no extra control.
+
+Fix a candidate satisfying (E7).  If \(b\in I_Q\), write
+\(b=\sum_j b_jh_j\) with \(b_j\in B\).  Boundedness of
+\(\vartheta(B)\), together with (E7), gives
+\[
+ |\vartheta(b)|\leq\max_j|\vartheta(b_j)|\,|\vartheta(h_j)|<1.
+ \tag{E9}\label{eq:scf-smallness-uniform-ideal}
+\]
+If \(I_Q=0\), there are no ideal generators and (E9) is immediate
+for its sole element zero.  Thus the field isomorphism
+\(\sigma:Q(F)\to\vartheta(F)\),
+\(\sigma(Q(f))=\vartheta(f)\), takes every strictly small element
+of \(Q(B)\) to a strictly small element, while both models are
+bounded.  The Gauss tuples give its unique extension
+\[
+ \tau:E(d)\xrightarrow{\sim}\vartheta(F)(d_\vartheta),
+ \qquad \tau(d_i)=d_{\vartheta,i}.
+\]
+We put
+\[
+ A=\tau^{-1}\bigl(R_\vartheta\langle d_\vartheta\rangle_v\bigr),
+ \qquad\psi=\tau|_A.
+ \tag{E10}\label{eq:scf-eventual-environment-ring}
+\]
+
+We apply Theorem~\ref{thm:scf-admissible-pullback-ring} with base model
+\(Q(B)\).  We check each substantive hypothesis.  The smallness
+condition is (E9), and the target model is
+\((\sigma(Q(B)))_v=R_\vartheta\).  Both tuples are unit Gauss by
+assumption.  The source field \(E\) is thick and has a finite
+\(p\)-basis supplied by its chart; therefore \(E(d)\) is thick by
+Lemma~\ref{lem:scf-weighted-gauss-thickness}.  The target product chart
+is Noetherian and has its ring and field \(p\)-basis.  Transport by
+\(\tau\) gives the same algebraic properties for \(A\).
+The theorem consequently puts \(A\) in
+\(R\langle d\rangle_v\), makes \(\psi\) admissible, and gives
+its identity principle.  In particular, we have not assumed
+Noetherianity merely from the fact that \(A\) is a subring of a
+Noetherian ring.
+
+The target chart contains \(\sigma(Q(B))\), and the target product
+chart contains every \(d_{\vartheta,i}\), so \(A\) contains
+\(Q(B)\) and \(d\).  For the fractions (E8), each coefficient has
+exactly the same norm after applying \(\sigma\), by construction of
+\(H\).  The two Gauss equalities therefore give equal source and
+target numerator norms and give target denominator norm one.  This
+proves \(u\in A\) and \(|\psi(u)|=|u|\).  If
+\(|\psi(f)|=1\), its image is a unit of the target local product
+ring; its inverse pulls back to \(f^{-1}\in A\).
+
+For \(f\in F\) with \(Q(f)\in A\), the intersection statement
+of Theorem~\ref{thm:scf-admissible-pullback-ring} gives
+\(\sigma(Q(f))\in R_\vartheta\).  For completeness, it follows
+by writing this element as a ratio of polynomials in the Gauss tuple
+\(d_\vartheta\) with a unit denominator.  Comparing coefficients
+in the identity obtained after multiplication, and choosing a
+unit coefficient of that denominator, places the constant ratio in
+\(R_\vartheta\).  This proves the third assertion.
+
+Finally, the finite tuple \(d'\) has one common error bound
+\(\epsilon<1\).  Apply
+Lemma~\ref{lem:scf-gauss-near-point-lift} to the restriction of the
+\emph{ring homomorphism} \(\pi\) to \(R_\vartheta\), and to
+\(d'\).  It extends to the target product localization with
+uniform error at most \(\max(\eta,\epsilon)<1\).  Composing with
+\(\tau|_A\) gives \(\chi\) and all the asserted equalities.
+The previously proved intersection statement ensures that
+\(\pi(\vartheta(f))\) is defined.  This completes every assertion
+using the one preselected set \(H\).
+\end{proof}
+
+\subsection{The actual arrow tuple}
+
+\begin{corollary}[The arrow parameters supply the required candidates]
+\label{cor:scf-arrow-eventual-environment}
+We use the finite-control setting of
+Theorem~\ref{thm:scf-eventual-admissible-environment}.  Suppose its
+original field is \(F=K(u,b)\).  We index \(v\), \(s'\),
+and the polynomial and translation tuples \((q_i)_i\) and \((e_i)_i\)
+by one common finite set, so that \(d=(a,v)\) and
+\(d_\vartheta=(a,s'-e)\) have the same length.  The given
+tuples have the following properties:
+\begin{enumerate}
+\item \(a\) is unit Gauss over \(K\), and
+      \((u,s',v)\) is Gauss over \(K(a)\), with radii
+      \((r_u,1,1)\), where \(r_u>0\).
+\item \(b\) is Gauss of positive radii over a field containing
+      \(K(a,u,s',v)\) and the range of the original pushed embedding.
+      Its \(j\)-th radius is \(r_u\).
+\item The tuple \(d=(a,v)\) is unit Gauss over \(Q(F)\), and
+      \(Q(F)\) is thick.  The source center \(R=(Q(B))_v\) is the
+      specified finite-center chart.
+\item Every candidate \(\vartheta:F\hookrightarrow\Omega\) fixes
+      \(u,b\).  On a chart ring with fraction field \(K\), its
+      values are those of full implicit letter presentations over
+      \(K\), evaluated with polynomial parameters in \(F\) at
+      admissible points.  Its target chart is
+      \(R_\vartheta=(\vartheta(B))_v\).
+\end{enumerate}
+For polynomials \(q_i\) over the prime field, put
+\[
+ e_i=q_i(b_j/u),\qquad d_\vartheta=(a,s'-e).
+ \tag{E11}\label{eq:scf-actual-arrow-tuple}
+\]
+Then \(d_\vartheta\) is unit Gauss over \(\vartheta(F)\).
+For every finite \(U\subset R\langle d\rangle_v\), the one set
+\(H\) from the theorem therefore supplies all its admissible
+environments and point lifts for these candidates satisfying (E7).
+\end{corollary}
+
+\begin{proof}
+The joint Gauss calculation preceding
+Lemma~\ref{lem:scf-weighted-gauss-thickness} gives that
+\((a,u,s',v)\) is jointly Gauss over \(K\).  Adjoining the tuple
+\(b\), and then reordering and discarding unused variables, shows
+that \((a,s')\) is unit Gauss over \(F=K(u,b)\).  In this step the
+Gauss property of \(b\) over the larger specified field restricts to
+the subfield \(K(a,u,s',v)\), which is exactly what the joint
+calculation needs.
+
+Since \(|b_j|=|u|=r_u\), their ratio has norm one.  Every nonzero
+prime-field coefficient has norm one: it and its inverse are sums of
+ones in a nonarchimedean field of characteristic \(p\).  Thus
+\(|e_i|\leq1\).  Bounded translation over \(F\) preserves the
+unit Gauss norm, because substitution by the constants and its inverse
+both do not increase the maximum coefficient norm.  Hence
+\((a,s'-e)\) is unit Gauss over \(F\).
+
+Lemma~\ref{lem:scf-implicit-coefficient-closure} gives
+\(\vartheta(F)\subset\overline F\).  The unit Gauss property
+persists when the ground is enlarged to a subfield of
+\(\overline F\), by the finite-coefficient approximation argument
+of Lemma~\ref{lem:scf-gauss-over-closure}.  This proves the asserted
+Gauss property over \(\vartheta(F)\).  All candidate conditions of
+Theorem~\ref{thm:scf-eventual-admissible-environment} now hold, so the
+same preselected finite set applies.
+\end{proof}
+
+\paragraph{Exact match to the given SCF tower data.}
+We take \(F=K(u,b)\), \(Q=Q_b\), \(v=Y.c\), and the polynomial
+tuple \(q=c\) in the source notation.  The actual Gauss hypotheses
+are the initial and second Gauss-tuple fields of
+\path{StableChartRefinement/GaussExtension.lean}, together with its
+Gauss extension field; the source spells out their rearrangement in
+\path{StableChartRefinement/GaussBaseField.lean},
+\path{gaussTuplesOfAdjunctions}, lines 53--81.  The original pushed
+field is thick by the \path{full} field of the given pushed data.
+Its extension by \(b\) remains thick by
+Lemma~\ref{lem:scf-weighted-gauss-thickness}.  Its range is exactly
+\(Q_b(F)\), since \(Q_b\) extends the pushed embedding and fixes
+\(b\).
+
+For the closure hypothesis, the specialized first-chart values are
+precisely the presentations \(T_2\) in the given chart tower.  The
+coefficient point is inclusion of the second chart, and its parameter
+images are
+\(\nu_2q_i(b_j/u)/u\in F\).  The tower bounds
+\(\rho|\nu_2|\leq1<\rho|u|\) imply
+\(|\nu_2q_i(b_j/u)/u|<1\), so this is an admissible evaluation of
+the full presentations.  The first chart ring has fraction field \(K\), and
+the specialization fixes the adjoined Gauss coordinates.  These are
+exactly the premises checked in
+\path{FormalFlows/ArrowParameterValues.lean}, lines 18--40; the
+closure argument above proves them directly.
+
+The good-specialization definition supplies the target finite-center
+chart \((\vartheta(B))_v\) and identifies its local sharp ring
+\(S\), which contains that chart.  A point in its unit ball supplies
+one uniform bound \(|\pi(s)-s|\leq\eta<1\) on all of \(S\).
+The finite set \(H\) is formed from the small-ideal generators and
+the coefficient preimages of (E8) before choosing the polynomial tuple
+or specialization.  Thus the quantifier is exactly
+\path{EventuallyAtGoodSpecializations}, not a separate finite set
+chosen after each specialization.  Because the source ground \(k\)
+is the prime field, all our ring homomorphisms are automatically
+\(k\)-algebra homomorphisms.  The four clauses of
+Theorem~\ref{thm:scf-eventual-admissible-environment} give every clause
+of \path{ExistsAdmissibleLocalSubalgebra},
+\path{HahnFieldEmbeddings/LocalSubalgebraPrinciples.lean}, lines 43--54.
+
+We have therefore supplied this conditional environment interface for
+the given tower and pushed/Gauss data.  We have not proved that the
+required tower, pushed data, or good specializations exist.  The actual
+forward and inverse shifted-ball maps and the final SCF assembly remain
+separate tasks.

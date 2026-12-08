@@ -1,0 +1,445 @@
+\section{Nearby points and finite monomial bounds for the SCF descent}
+\label{sec:scf-ball-foundations}
+
+We reconstruct a complete part of the anonymous author's SCF proof.
+The arguments below prove the displayed intermediate
+statements; they do not prove SCF in its entirety. We distinguish
+the finite monomial bound proved here from the later construction of
+the sharp-henselian descended chart.
+
+The relevant anonymous source is
+\path{Desingularization/LogResolution/ThickLocalUniformization/}:
+\path{BallLiftDefs.lean}, \path{UnitBallSubring.lean},
+\path{AdaptedCoordinateDefs.lean}, \path{MonomialIdeal.lean}, and
+\path{MonomialNormsOnBall.lean}. We also follow
+\path{StableChartRefinement/HenselizationInCharts/CenterRingClosure.lean},
+\path{MonomialNormalizedCoefficients.lean},
+\path{TranslationEvaluation.lean}, and \path{FlowTranslate.lean}.
+All these paths are relative to the anonymous source's
+\path{Desingularization/LogResolution/} directory where appropriate.
+We give a direct Frobenius expansion proof of the coordinate-lifting
+step instead of citing the source's adic lifting theorem.
+
+\subsection{Uniform interpolation along a finite ring \texorpdfstring{$p$}{p}-basis}
+
+Let $p$ be prime. A finite tuple $t=(t_1,\ldots,t_d)$ in a commutative
+ring $R$ of characteristic $p$ is a ring $p$-basis in the precise
+sense used here if every $f\in R$ has a unique expression
+\[
+ f=\sum_{I\in\{0,\ldots,p-1\}^{d}}t^I a_I^p,
+ \qquad a_I\in R.
+\]
+Uniqueness includes the coefficients $a_I$ themselves, not only their
+$p$th powers. In particular Frobenius on $R$ is injective: apply
+uniqueness to a constant-index expansion of zero. Iterating the
+expansion gives, for every $q=p^n$, a unique expression
+\begin{equation}\label{eq:scf-q-expansion}
+ f=\sum_{I\in\{0,\ldots,q-1\}^{d}}t^I a_{I,n}(f)^q.
+\end{equation}
+Existence follows by expanding the coefficients once more; uniqueness
+follows by grouping indices according to their base-$p$ digits and
+successively using the original uniqueness statement. For $n=0$ we
+use the one-term expression $f=f$.
+
+\begin{theorem}[Uniform coordinate interpolation]
+\label{thm:scf-coordinate-interpolation}
+Let $\Omega$ be a complete nonarchimedean real-valued field of
+characteristic $p$, let $t$ be a finite ring $p$-basis of $R$, and let
+$P:R\to\Omega$ be a unital ring homomorphism such that
+$|P(f)|\leq1$ for every $f\in R$. Suppose $0\leq\delta<1$ and
+$b_1,\ldots,b_d\in\Omega$ satisfy
+\[
+ |b_i-P(t_i)|\leq\delta.
+\]
+There is a ring homomorphism $\sigma:R\to\Omega$ such that
+\[
+ \sigma(t_i)=b_i,\qquad |\sigma(f)|\leq1,
+ \qquad |\sigma(f)-P(f)|\leq\delta\quad(f\in R).
+\]
+It is the unique such homomorphism among bounded homomorphisms
+uniformly within some distance strictly below one of $P$ and taking
+the values $b_i$ on the $t_i$.
+\end{theorem}
+
+\begin{proof}
+The ultrametric inequality gives $|b_i|\leq1$. For $q=p^n$ define
+\[
+ \sigma_n(f)=\sum_{0\leq I<q}b^I P(a_{I,n}(f))^q.
+\]
+Every term has norm at most one, so $|\sigma_n(f)|\leq1$.
+For any multi-index $I$, the difference-of-products identity gives
+$|b^I-P(t)^I|\leq\delta$, because every coordinate involved has
+norm at most one. Hence
+\begin{equation}\label{eq:scf-interpolation-close}
+ |\sigma_n(f)-P(f)|\leq\delta
+ \quad\text{for all }f,n.
+\end{equation}
+
+Write each coefficient of the $q$-expansion as
+$a_{I,n}(f)=\sum_{0\leq J<p}t^J c_{I,J}^{p}$.
+The $(pq)$-expansion has coefficients $c_{I,J}$ at the indices
+$I+qJ$. Therefore
+\[
+ \begin{split}
+ \sigma_{n+1}(f)&=\sum_{I,J}b^I b^{qJ}P(c_{I,J})^{pq},\\
+ \sigma_n(f)&=\sum_{I,J}b^I P(t)^{qJ}P(c_{I,J})^{pq}.
+ \end{split}
+\]
+In characteristic $p$ we have
+$b^{qJ}-P(t)^{qJ}=(b^J-P(t)^J)^q$. It follows that
+\begin{equation}\label{eq:scf-interpolation-cauchy}
+ |\sigma_{n+1}(f)-\sigma_n(f)|\leq\delta^{p^n}
+ \quad\text{for every }f.
+\end{equation}
+The bounds tend to zero uniformly in $f$. Completeness gives a limit
+$\sigma(f)$, and the bounds in \eqref{eq:scf-interpolation-close}
+pass to the limit. For $n\geq1$ the expansion of a coordinate has
+coefficient one at its single coordinate index, so
+$\sigma_n(t_i)=b_i$. Also $\sigma_n(1)=1$.
+
+Additivity holds at each finite stage. Indeed, the coefficients in
+\eqref{eq:scf-q-expansion} for $f+g$ are the sums of the coefficients
+for $f$ and $g$, since the $q$th power map is additive and the
+expansion is unique. We check multiplicativity by a bound that tends
+to zero. Write $I+J=L+qH$ coordinatewise, where $0\leq L<q$ and
+every entry of $H$ is zero or one. Multiplying the expansions of
+$f$ and $g$ shows that
+\[
+ \begin{split}
+ \sigma_n(fg)&=
+ \sum_{I,J} b^L P(t)^{qH}
+          P(a_{I,n}(f))^qP(a_{J,n}(g))^q,\\
+ \sigma_n(f)\sigma_n(g)&=
+ \sum_{I,J} b^L b^{qH}
+          P(a_{I,n}(f))^qP(a_{J,n}(g))^q.
+ \end{split}
+\]
+To justify the first identity, group the products with the same $L$;
+the corresponding coefficient is
+$\sum_{I+J=L+qH}t^H a_{I,n}(f)a_{J,n}(g)$ before taking its $q$th
+power. Uniqueness identifies it with the coefficient of $fg$.
+Thus
+\[
+ |\sigma_n(fg)-\sigma_n(f)\sigma_n(g)|\leq\delta^{p^n}.
+\]
+Passing to the limit proves multiplicativity.
+
+For uniqueness let $\sigma$ and $\tau$ have the required coordinate
+values and satisfy uniform bounds
+$|\sigma(f)-P(f)|\leq\eta_1<1$ and
+$|\tau(f)-P(f)|\leq\eta_2<1$. Set
+$\eta=\max(\eta_1,\eta_2,0)<1$. Using the $q$-expansion and the
+common coordinate values, we obtain
+\[
+ |\sigma(f)-\tau(f)|
+ \leq\max_I|\sigma(a_{I,n}(f))-\tau(a_{I,n}(f))|^q
+ \leq\eta^q.
+\]
+Let $n$ tend to infinity. This gives equality for every $f$.
+When $\delta=0$, the construction is constantly $P$, so the zero
+case is included.
+\end{proof}
+
+\begin{lemma}[The coordinate bound controls the entire ring]
+\label{lem:scf-coordinate-bound}
+Suppose merely that the $p$-monomials in $t$ span $R$ over the
+$p$th powers. Let $P,Q:R\to\Omega$ be bounded ring homomorphisms.
+If $|Q(f)-P(f)|\leq\theta<1$ for every $f$, and
+$|Q(t_i)-P(t_i)|\leq\epsilon$ for every $i$, where
+$\epsilon\geq0$, then $|Q(f)-P(f)|\leq\epsilon$ for every $f$.
+\end{lemma}
+\begin{proof}
+If $\epsilon\geq1$ the assertion follows from boundedness. Otherwise,
+iterated spanning gives a $q$-expansion, without any need of
+uniqueness. The difference of its images is bounded by
+$\max(\epsilon,\theta^q)$: the monomial-coordinate difference is at
+most $\epsilon$, and the coefficient $q$th-power difference is at
+most $\theta^q$. All other factors have norm at most one. Letting
+$q=p^n$ tend to infinity gives the result.
+\end{proof}
+
+\subsection{Monomial bounds detected by nearby points}
+
+We now suppose that $R$ is Noetherian and local, with maximal ideal
+\[
+ \mathfrak m=(x_1,\ldots,x_r,y_1,\ldots,y_c),
+\]
+and that
+\[
+ t=(x_1,\ldots,x_r,y_1,\ldots,y_c,W_1,\ldots,W_s)
+\]
+is a ring $p$-basis. Let $P:R\to\Omega$ be bounded. We assume
+$0<|P(x_i)|<1$, $|P(y_j)|<1$, and that the map
+$\alpha\mapsto|P(x^\alpha)|$, for $\alpha\in\mathbf N^r$, is
+injective. We also assume that the norm of $\Omega$ attains every
+positive real number. These are precisely the substantive conditions
+of the source's \texttt{AdaptedCoordinatePoint}, with the maximal
+ideal condition written in ordinary local-ring language.
+
+Let $\mathcal B_y(P)$ consist of bounded ring homomorphisms
+$\sigma:R\to\Omega$ satisfying
+\[
+ \sup_{f\in R}|\sigma(f)-P(f)|<1,\qquad
+ \sigma(x_i)=P(x_i),\qquad \sigma(W_l)=P(W_l).
+\]
+We use the supremum notation only for the assertion that one uniform
+constant strictly below one bounds all differences.
+
+\begin{lemma}[Radii with distinct monomial values]
+\label{lem:scf-distinct-radii}
+For any $0\leq\theta<1$ there are real numbers
+$\theta<\rho_j<1$ such that
+\[
+ (\alpha,\beta)\longmapsto
+ |P(x^\alpha)|\prod_j\rho_j^{\beta_j}
+ \quad(\alpha\in\mathbf N^r,\ \beta\in\mathbf N^c)
+\]
+is injective.
+\end{lemma}
+\begin{proof}
+We adjoin the radii one at a time. Suppose the values already chosen
+form an injective positive-valued function on a countable index set.
+A collision after adjoining one radius $\rho$ either has equal
+exponents of $\rho$, in which case old injectivity excludes it, or
+forces $\rho^m=v/v'$ for two old positive values and an integer
+$m>0$. Each such equation has at most one positive solution, and
+there are only countably many equations. The interval $(\theta,1)$
+is uncountable, so we can avoid them all. Finite induction completes
+the construction. This includes an empty tuple of additional radii.
+\end{proof}
+
+\begin{theorem}[A finite monomial bound]
+\label{thm:scf-monomial-hull}
+For every $g\in R$ there is a finite set $E\subset\mathbf N^r$ such
+that
+\[
+ g\in(x^\alpha:\alpha\in E),
+\]
+and, for every real $B$,
+\[
+ \bigl(|\sigma(g)|\leq B\text{ for all }\sigma\in\mathcal B_y(P)\bigr)
+ \quad\Longrightarrow\quad
+ |P(x^\alpha)|\leq B\text{ for all }\alpha\in E.
+\]
+If $g\ne0$, we may take $E\ne\varnothing$. Moreover, if $g\ne0$ and
+$|\sigma(g)|\leq|P(g)|$ for all such $\sigma$, then
+\[
+ |P(g)|=\max_{\alpha\in E}|P(x^\alpha)|.
+\]
+\end{theorem}
+
+\begin{proof}
+Put $z=(x,y)$. We first explain finite expansions modulo powers of
+$\mathfrak m$. For every $N$ we can write
+\begin{equation}\label{eq:scf-unit-expansion}
+ g=\sum_{\gamma\in T_N}u_\gamma z^\gamma+r_N,
+ \qquad |\gamma|<N,\quad u_\gamma\in R^\times,\quad
+ r_N\in\mathfrak m^N,
+\end{equation}
+with $T_N$ finite. We can make the sets nested and keep the old
+coefficients when increasing $N$. Start with an empty sum at $N=0$.
+Write the remainder of order $N$ as a finite sum of degree-$N$
+monomials with coefficients in $R$. Keep the terms whose coefficients
+are units. Every remaining coefficient lies in $\mathfrak m$ and
+therefore contributes to $\mathfrak m^{N+1}$. These new degree-$N$
+indices are distinct from the old ones, proving the induction.
+
+Fix an index $\gamma=(\alpha,\beta)$ occurring in one such
+expansion and a real $\lambda<1$. Choose $0<\theta<1$ sufficiently
+close to one that $\theta^{|\beta|}>\lambda$; when $\beta=0$ any
+$\theta$ works. Choose the radii of Lemma~\ref{lem:scf-distinct-radii}
+above $\theta$, and choose $b_j\in\Omega$ with $|b_j|=\rho_j$.
+There is one $\delta<1$ bounding the finitely many norms
+$|P(x_i)|$, $|P(y_j)|$, and $|b_j|$. Theorem
+\ref{thm:scf-coordinate-interpolation}, applied to the coordinate
+values $(P(x),b,P(W))$, gives $\sigma\in\mathcal B_y(P)$ with
+$\sigma(y_j)=b_j$. All $z$-coordinates have norm at most $\delta$.
+
+Every unit of $R$ has image of norm one under $\sigma$: its inverse
+also has norm at most one, and their product is one. The monomials
+in \eqref{eq:scf-unit-expansion} have pairwise distinct positive
+norms by our choice of radii. Refine the expansion to an order
+$M$ so large that
+$\delta^M<|\sigma(z^\gamma)|$, retaining this index.
+The remainder has norm at most $\delta^M$, because it lies in
+$\mathfrak m^M$ and every coefficient of a finite ideal expression
+has image of norm at most one. The finite sum has norm equal to
+the largest norm of its summands; cancellation is impossible among
+summands of distinct norms. Hence
+\begin{equation}\label{eq:scf-near-monomial-detection}
+ |\sigma(g)|\geq|\sigma(z^\gamma)|
+ =|P(x^\alpha)|\prod_j\rho_j^{\beta_j}
+ >\lambda|P(x^\alpha)|.
+\end{equation}
+
+Let $E_\infty$ be the set of all $\alpha$ admitting the weaker
+inequality with $\geq$ in
+\eqref{eq:scf-near-monomial-detection} for every $\lambda<1$ and
+some $\sigma\in\mathcal B_y(P)$. Every $x$-part of every index in
+every expansion belongs to $E_\infty$. Put
+$I=(x^\alpha:\alpha\in E_\infty)$. Equation
+\eqref{eq:scf-unit-expansion} gives $g\in I+\mathfrak m^N$ for
+every $N$. The module $R/I$ is finite over the Noetherian local
+ring $R$, and Krull's intersection theorem gives
+\[
+ \bigcap_N\mathfrak m^N(R/I)=0.
+\]
+Thus $g\in I$. A particular finite ideal expression for $g$ uses
+only a finite set $E\subset E_\infty$. If $g\ne0$, this finite
+set cannot be empty.
+
+If every $|\sigma(g)|$ is at most $B$, then
+$\lambda|P(x^\alpha)|\leq B$ for every $\lambda<1$ and each
+$\alpha\in E$. Let $\lambda$ increase to one. This proves the
+bound. Finally the ideal expression for $g$, evaluated under $P$,
+gives $|P(g)|\leq\max_E|P(x^\alpha)|$; applying the proved bound
+with $B=|P(g)|$ gives the reverse inequality.
+\end{proof}
+
+The only classical commutative-algebra input in this proof is Krull's
+intersection theorem for a finite module over a Noetherian local ring,
+in the form of Stacks Project, Tag
+\href{https://stacks.math.columbia.edu/tag/00IP}{00IP}. We checked
+that locator. We did not assume that a completed chart ring embeds
+in the valued field, nor that arbitrary bounded series are algebraic.
+
+\begin{corollary}[Passing a monomial bound to an overring]
+\label{cor:scf-hull-division}
+Suppose $R\subset\Omega$ and $P$ is the inclusion. For the finite set
+$E$ above, let $T\subset\Omega$ be any subring containing $R$, and
+let $\mu\in\Omega^\times$. If $x^\alpha/\mu\in T$ for every
+$\alpha\in E$, then $g/\mu\in T$.
+\end{corollary}
+\begin{proof}
+Write $g=\sum_{\alpha\in E}r_\alpha x^\alpha$ with
+$r_\alpha\in R$, divide by $\mu$, and use closure under finite
+sums and products in $T$.
+\end{proof}
+
+\paragraph{Exact relation to a valuation chart.}
+In the SCF source, the chart ring $C.R$ is a Noetherian local ring
+whose maximal ideal is generated by its $x$ and $y$ coordinates,
+whose full tuple $(x,y,W)$ is a ring $p$-basis, and whose boundary
+values are multiplicatively independent. The proof of these chart
+ring assertions is a separate input to the application, not a
+consequence of the abstract theorem above. Once these assertions are
+available, every point in $\mathcal B_y(P)$ is in the chart's unit
+ball: its boundary coordinates are fixed, so the required strict
+relative inequalities hold. Because the SCF scalar field $k$ is
+the prime field, every ring homomorphism used here is automatically
+$k$-linear. Thus bounds on all chart unit-ball points imply exactly
+the bounds in Theorem~\ref{thm:scf-monomial-hull}.
+
+\subsection{Integral scaled flows act on the unit ball}
+
+We give a second complete component, which translates integral
+coefficient conditions into nearby points. Let $R\subset\Omega$
+be a subring with $|f|\leq1$ for every $f\in R$, and fix nonzero
+boundary elements $x_1,\ldots,x_r\in R$. We call a ring
+homomorphism $\pi:R\to\Omega$ a unit-ball point if one
+$0\leq\eta<1$ bounds $|\pi(f)-f|$ for every $f\in R$, and
+\[
+ |\pi(x_i)-x_i|<|x_i|\quad(1\leq i\leq r).
+\]
+This definition implies $|\pi(f)|\leq1$ for all $f\in R$ and
+$|\pi(x_i)|=|x_i|$ for every boundary element.
+
+\begin{lemma}[Monomial norms are preserved]
+\label{lem:scf-ball-monomial-norm}
+If $f\in R$ has a presentation $f=e\prod_i x_i^{a_i}$ in
+$\Omega$, with $a_i\in\mathbf Z$, $e\in R$, and $|e|=1$, then
+every unit-ball point satisfies $|\pi(f)|=|f|$.
+\end{lemma}
+\begin{proof}
+The bound $|\pi(e)-e|<1$ implies $|\pi(e)|=1$. Put
+$a_i^+=\max(a_i,0)$ and $a_i^-=\max(-a_i,0)$. The equality
+\[
+ f\prod_i x_i^{a_i^-}=e\prod_i x_i^{a_i^+}
+\]
+holds inside $R$. Apply $\pi$ and absolute values, use the boundary
+norm equalities, and cancel the nonzero product of the negative
+boundary powers. This gives the claimed equality, even if some
+inverse boundary elements do not belong to $R$.
+\end{proof}
+
+Let $L\subset\Omega$ be a field containing $R$, let $k\subset R$
+be a subfield, and let
+\[
+ \tau:L\longrightarrow L[[T]],\qquad
+ \tau(f)=\sum_{n\geq0}\tau_n(f)T^n,
+\]
+be a $k$-algebra homomorphism with $\tau_0=\mathrm{id}$. We impose
+no iterative or group law on $\tau$ in the following result. Fix
+$z\in R$ and suppose
+\begin{equation}\label{eq:scf-scaled-integral}
+ z^n\tau_n(f)\in R\quad(f\in R,n\geq0),\qquad
+ \frac{z^n\tau_n(x_i)}{x_i}\in R\quad(i,n).
+\end{equation}
+
+\begin{theorem}[Evaluation of a scaled integral flow]
+\label{thm:scf-scaled-flow-evaluation}
+For every unit-ball point $\pi$ and $c\in\Omega$ with $|c|<1$,
+\[
+ \pi_c(f)=\sum_{n\geq0}\pi\bigl(z^n\tau_n(f)\bigr)c^n
+ \quad(f\in R)
+\]
+defines another unit-ball point. It is a $k$-algebra homomorphism
+when $\pi$ is one, and satisfies
+\[
+ |\pi_c(f)-\pi(f)|\leq|c|\quad(f\in R),\qquad
+ |\pi_c(x_i)-\pi(x_i)|\leq|x_i|\,|c|<|x_i|.
+\]
+Every $f\in R$ with $\tau(f)=f$ is fixed relative to $\pi$:
+$\pi_c(f)=\pi(f)$. If a subring $S\subset R$ is stable under every
+$\tau_n$, then for $f\in S$ this evaluation is equivalently
+\[
+ \pi_c(f)=\sum_{n\geq0}\pi(\tau_n(f))\bigl(\pi(z)c\bigr)^n.
+\]
+\end{theorem}
+
+\begin{proof}
+All evaluated coefficients in the defining sum have norm at most
+one by \eqref{eq:scf-scaled-integral} and boundedness of $\pi$.
+Completeness therefore gives convergence when $|c|<1$. Additivity
+follows termwise. The product identity
+\[
+ z^n\tau_n(fg)=
+ \sum_{i+j=n}\bigl(z^i\tau_i(f)\bigr)
+                  \bigl(z^j\tau_j(g)\bigr)
+\]
+and convergence of the two geometric majorants justify the Cauchy
+product and prove multiplicativity. The constant and scalar
+identities follow from those of $\tau$ and $\pi$.
+
+The constant term is $\pi(f)$, and all positive-degree terms have
+norm at most $|c|^n\leq|c|$. The ultrametric inequality, first for
+partial sums and then for their limit, proves the first bound.
+For a boundary element put
+$u_{i,n}=z^n\tau_n(x_i)/x_i\in R$.
+The positive-degree tail factors as
+\[
+ \pi_c(x_i)-\pi(x_i)
+ =\pi(x_i)\sum_{n\geq1}\pi(u_{i,n})c^n,
+\]
+so its norm is at most $|x_i|\,|c|$. Combining this with the
+existing strict relative bound on $\pi(x_i)-x_i$ proves the
+strict boundary inequality for $\pi_c$. On all of $R$ the
+uniform difference from the inclusion is bounded by
+$\max(\eta,|c|)<1$, proving that $\pi_c$ is a unit-ball point.
+If $\tau(f)=f$, all positive coefficients vanish. On the invariant
+subring $S$, the formula follows by applying $\pi$ to
+$z^n\tau_n(f)$ and using multiplicativity.
+\end{proof}
+
+\paragraph{Where this leaves the SCF proof.}
+The preceding proofs establish the uniform coordinate interpolation,
+the finite monomial bounds, the preservation of monomial norms and
+the integral-flow-to-unit-ball implication. They supply actual
+arguments behind the corresponding anonymous declarations, rather
+than treating those declarations as new axioms. To complete SCF we
+still need the sharp-henselian chart descent, including its finite
+presentation and approximation assertions; the converse extraction
+of integral coefficients after a toric refinement; the stability
+refinement for the given automorphism families; the bounded additive
+action and chart tower; and their assembly in the corank induction.
+We do not infer any of those assertions from this component alone.

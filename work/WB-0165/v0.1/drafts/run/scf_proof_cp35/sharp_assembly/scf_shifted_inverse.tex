@@ -1,0 +1,703 @@
+\section{The actual inverse shifted-ball map}
+\label{sec:scf-shifted-inverse}
+
+We reconstruct the anonymous author's inverse shifted-map argument in
+\path{LiftedPoints/ShiftedDynamicsSurjective.lean},
+\path{shiftedDynamicsSurjects_of_henselianCommutesWithPoint},
+with its finite-denominator and
+second-chart arguments in
+\path{HahnFieldEmbeddings/ArrowTargetInverseDomain.lean},
+\path{LocalizationNormBounds.lean},
+\path{NearAdmissibleLocalization.lean}, and
+\path{SecondChartAgreement.lean}.  Paths in this section are relative to
+\path{Desingularization/LogResolution/} in the anonymous author's
+\emph{Resolution}, mirror commit \texttt{32627f6d}.  We credit those
+formal results and proofs to that author.  We supply the following
+English reconstruction as GPT-6 Astra (ChatGPT Pro mode).  We retain
+the full uniform bound between the two polynomial-ring evaluations;
+this gives a uniform bound on their represented inverse outputs.
+We also verify the required level membership from the actual centered
+second-chart extension.  These are explicit choices in our exposition,
+with no claim of historical priority.
+
+\subsection{The given inverse data}
+
+\paragraph{Notation and hypotheses.}
+\label{def:scf-inverse-data}
+We keep exactly the given tower, pushed data, Gauss extension,
+dynamics, good specialization, and notation of Section~13.
+In particular, none of those structures is constructed here.
+In addition to the forward inclusions written there, the actual
+\path{MapsCenterToHenselization} hypothesis says
+\[
+ g(R)\cup g^{-1}(R)\subset E,\qquad
+ \frac{g(x_i)}{x_i}\in E,
+ \qquad E=\bigl(R\langle a,v\rangle_v\bigr)^\sharp_{\kappa_Q}.
+ \tag{I1}\label{eq:scf-inverse-sharp-data}
+\]
+The two inclusions are both present in the source hypothesis; we
+do not infer the inverse inclusion from the forward one.
+We write
+\[
+ B=R[a,v],\qquad T=B_v=R\langle a,v\rangle_v,
+ \qquad \mathscr R=R\langle a\rangle_v.
+ \tag{I2}\label{eq:scf-inverse-polynomial-ring}
+\]
+The ring \(B\) is the polynomial ring in the actual jointly unit
+Gauss tuple \((a,v)\), before center localization.  It is bounded,
+Noetherian, and has the ring \(p\)-basis obtained by adjoining
+\((a,v)\) to that of \(R\).  This is a field \(p\)-basis of the
+thick field \(Q(F)(a,v)\), by
+Lemma~\ref{lem:scf-weighted-gauss-thickness}.
+
+The inverse letter has the full presentation \(T_2^-\) supplied by
+the \texttt{false} branch of the given \(T_2\).  We write
+\(\Theta_t^-\) for the corresponding inverse move and
+\(\Theta_t^+\) for the forward move.  These symbols denote the
+actual maps of the given dynamics; they are not inverses on arbitrary
+points without a level hypothesis.  The tower states
+\[
+ \Theta_t^-\Theta_t^+(P)=P,\qquad
+ \Theta_t^+\Theta_t^-(P)=P
+ \quad\text{if }P_C\in\mathrm{Lev}_2,\quad |t_i|\leq\rho.
+ \tag{I3}\label{eq:scf-inverse-level-law}
+\]
+The auxiliary coordinates are unchanged.  A centered extension to
+\(\mathscr C_2\) puts its restriction in \(\mathrm{Lev}_6\),
+and the levels decrease.  We shall verify this extension wherever
+we use (I3).
+
+\begin{lemma}[The invariant sharp ring and inverse unit factors]
+\label{lem:scf-inverse-sharp-units}
+Under the given hypotheses, \(g(E)=E=g^{-1}(E)\).  If
+\(y\in R\) is a nonzero chart monomial, with an integer exponent
+vector and a norm-one unit coefficient, then
+\[
+ g^{-1}(y)=y w_y,\qquad w_y\in E^\times,\qquad |w_y|=1.
+ \tag{I4}\label{eq:scf-inverse-unit-factor}
+\]
+In particular this holds for every \(x_i\) and for the image under
+\(Q\) of every second-chart boundary coordinate.
+\end{lemma}
+
+\begin{proof}
+The sharp ring is local, with its strictly small elements as maximal
+ideal.  Indeed, a sharp value has a residue representative in \(T\);
+if its norm is one, that representative is a unit of \(T\), and
+appending the equation \(YV-1=0\) to its presentation represents
+its inverse.  This is also the unit construction in
+Section~\ref{sec:scf-sharp-ring}.
+
+The inclusions in (I1), and the fact that \(g\) fixes \(a,v\),
+give \(g^{\pm1}(B)\subset E\).  Every denominator inverted in
+\(T=B_v\) has norm one.  Its images under \(g^{\pm1}\) have norm
+one by isometry, and therefore are units of \(E\).  Thus
+\(g^{\pm1}(T)\subset E\).  The given uniform ground bound for
+\(g\) also holds for its inverse, since
+\[
+ |g^{-1}(c)-c|=|c-g(c)|\qquad(c\in\kappa_Q).
+\]
+An isometry carries a convergent formal ground series to the series
+with the transported coefficients.  Transporting each finite implicit
+presentation therefore gives
+\(g(E)=\mathcal H_{g(\kappa_Q)}(g(T))\), and the analogous inverse
+identity.  Apply Theorem~\ref{thm:scf-change-ground} to each of
+\(g(T),g^{-1}(T)\subset E\).  We obtain both inclusions
+\(g(E),g^{-1}(E)\subset E\), hence the asserted equalities.
+
+Set \(w_i^+=g(x_i)/x_i\).  It belongs to \(E\) by (I1),
+and has norm one by isometry.  Applying \(g^{-1}\) to
+\(g(x_i)=x_iw_i^+\) gives
+\[
+ g^{-1}(x_i)=x_i\bigl(g^{-1}(w_i^+)\bigr)^{-1}.
+\]
+The factor on the right is a norm-one unit of \(E\).
+If \(y=\epsilon\prod_i x_i^{m_i}\), with
+\(\epsilon\in R^\times\), \(|\epsilon|=1\), and \(m_i\in\mathbb Z\),
+then
+\[
+ w_y=\frac{g^{-1}(\epsilon)}{\epsilon}
+       \prod_i\left(\frac{g^{-1}(x_i)}{x_i}\right)^{m_i}
+\]
+is a norm-one unit of \(E\), and gives (I4).  Negative powers
+here are powers of units.  The given domination of the third chart
+and the \texttt{above} clause of the Gauss extension make each
+\(Q(x_{C_2,i})\) a monomial of \(R\), so the last assertion follows.
+\end{proof}
+
+The corresponding source proofs are
+\path{StableChartRefinement/InvariantHenselizationExistence.lean},
+\path{nonempty_invariantHenselization}, and
+\path{HahnFieldEmbeddings/MonomialUnitFactorization.lean}.
+
+\begin{lemma}[A pushed centered point extends to the second chart]
+\label{lem:scf-inverse-second-chart-pullback}
+Every centered \(L:\mathscr R\to\Omega\) induces a centered
+point \(L_2:\mathscr C_2\to\Omega\), characterized by
+\[
+ L_2(f)=L(Qf)\quad(f\in C_2),\qquad L_2(a_i)=L(a_i).
+ \tag{I5}\label{eq:scf-inverse-second-pullback}
+\]
+If \(L\) lies over a point \(P\), this induced point restricts
+to \(P_C\) on \(\mathscr C_1\).  In particular
+\(P_C\in\mathrm{Lev}_6\).
+\end{lemma}
+
+\begin{proof}
+We first check the coefficient map.  The \texttt{above} clause gives
+\(Q(C_2)\subset R\), because \(C_2\subset C_3\).  If \(f\in C_2\)
+is strictly small, that clause says that \(Qf\) is divisible in
+\(R\) by the full product of its boundary coordinates.  There is
+at least one such coordinate: otherwise the nonzero monomial \(u\)
+would have norm one, contrary to \(0<|u|<1\).  The product has
+norm below one, so \(|Qf|<1\).  A norm-one element of \(C_2\)
+is a unit there; its image and the image of its inverse belong to
+the bounded ring \(R\), and hence its image has norm one.
+
+For a boundary \(y=x_{C_2,i}\), the original domination makes
+\(y\) a monomial in \(C_3\).  The unit clause of the fourth
+letter gives \(Qy=yU\), where the evaluated unit presentation has
+residue one.  Its parameter is \(\nu_4s'/u\), whose norm is at
+most one because \(\rho|\nu_4|\leq1<\rho|u|\).  The coefficient
+point is inclusion and is admissible.  Consequently \(|U|=1\),
+so \(|Qy|=|y|\).  Also \(Qy\) is a monomial in \(R\).
+A centered \(L\) preserves the norm of every such monomial:
+it preserves the boundary norms and sends a unit and its inverse
+to bounded elements.  Thus \(|L(Qy)|=|y|\).
+
+The unit Gauss tuple \(a\) is algebraically independent over both
+\(F\) and \(Q(F)\).  We can therefore define the coefficientwise
+map
+\[
+ C_2[a]\longrightarrow R[a],\qquad
+ \sum_J f_Ja^J\longmapsto\sum_J Q(f_J)a^J.
+\]
+Its target is contained in \(\mathscr R\).  For a polynomial of
+norm one, the Gauss equality supplies a coefficient of norm one;
+that coefficient retains norm one under \(Q\).  The image
+polynomial has norm one by the Gauss equality over \(Q(F)\).
+It is therefore a unit in \(\mathscr R\).  We may invert all
+the denominators defining \(\mathscr C_2\) and compose with
+\(L\), obtaining (I5).
+
+Boundedness follows from the same polynomial and denominator
+calculation.  If a numerator has norm below one, every one of its
+finitely many coefficients is small by the Gauss equality.  Its
+images under \(Q\), and then under \(L\), are small, so the
+numerator evaluation is small.  Denominators have image norm one.
+This proves admissibility of \(L_2\); the boundary computation
+above proves centeredness.  When \(L\) lies over \(P\), (I5)
+agrees with \(P_C\) on \(C_1\) and on \(a\).  It agrees on the
+center localization as well, by cancellation of its unit
+denominators.  The given \texttt{lev\_top} clause now applies.
+\end{proof}
+
+This expands
+\path{StableChartRefinement/EvalThroughSecondChart.lean},
+\path{SecondChartAdjoinPoint.lean}, and
+\path{ExtendedSecondChartPoint.lean}; we have retained the
+boundary-norm clause, not merely the existence of a ring map.
+
+\begin{lemma}[The inverse presentation is the actual inverse letter]
+\label{lem:scf-inverse-represented-letter}
+Let \(A\subset T\) contain \(R,a,v\), and let \(\psi:A\to\Omega\)
+be admissible.  Suppose its restriction to \(R\) equals that of
+a centered \(L:\mathscr R\to\Omega\), and
+\[
+ \psi(v_i)=t_iL(u),\qquad L(u)\ne0,\qquad |t_i|\leq\rho.
+ \tag{I6}\label{eq:scf-inverse-parameter-evaluation}
+\]
+For each \(f\in C_1\), pull back the full \(T_2^-\)-presentation
+along the coefficient map \(r\mapsto Qr\) and variable map
+\(V_i\mapsto Q(\nu_2)v_i/u\).  The resulting presented function
+has inclusion value \(g^{-1}(Qf)\).  If \(L\) lies over \(P\),
+its evaluation at \(\psi\) is
+\[
+ \Theta_t^-(P)_C(f).
+ \tag{I7}\label{eq:scf-inverse-actual-evaluation}
+\]
+\end{lemma}
+
+\begin{proof}
+The normalized coefficient \(Q(\nu_2)/u\) belongs to \(R\).
+The same polynomial coefficient substitution as in
+Lemma~\ref{lem:scf-forward-represented-letter} therefore gives a
+full presentation over \(A\).  Small coefficient elements map to
+small elements by the preceding lemma, and the transported ground
+is \(\kappa_Q\), so the residue and ground-series conditions are
+preserved.
+
+We check the inverse inclusion value carefully.  The given
+compatible \(g\) agrees with the pushed automorphism \(h\) on
+\(Q(K(u))(a,v)\).  The record for \(h\) preserves that field's
+sharp closure.  Every element of this sharp closure lies in its
+valuation closure: apply
+Lemma~\ref{lem:scf-implicit-coefficient-closure} to its local
+implicit presentation, and then to the field operations in the
+definition of the closure.  Two isometries agreeing on the field
+agree on its valuation closure, by continuity.  Hence they agree
+at \(h^{-1}(Qf)\), and
+\[
+ g(h^{-1}(Qf))=h(h^{-1}(Qf))=Qf.
+\]
+Thus \(g^{-1}(Qf)=h^{-1}(Qf)\).  The inverse clause of the
+given \(\Theta_{\mathrm p}\) identity \texttt{\_eq} is exactly the inclusion
+evaluation of the pulled \(T_2^-\)-presentation.
+
+The point \(L\) induces \(L_2\) from the preceding lemma, and
+\(\psi Q|_{C_2}=L_2|_{C_2}\).  Applying \(\psi\) to
+\((Q(\nu_2)v_i/u)u=Q(\nu_2)v_i\), then cancelling
+\(\psi(u)=L(u)\ne0\), gives
+\[
+ \psi(Q(\nu_2)v_i/u)=L_2(\nu_2)t_i.
+\]
+The coefficient homomorphism in the evaluated presentation is
+therefore exactly the one in the given inverse letter formula.
+Since \(L_2\) is centered and restricts to \(P_C\), that formula
+proves (I7).  No identification of inverse automorphisms outside
+the specified closure was used.
+\end{proof}
+
+The source is
+\path{HahnFieldEmbeddings/PulledPointFunctionInverse.lean},
+particularly \path{symm_apply_embedding} and
+\path{pulledPointFunction_apply_val_eq_symm}.
+
+\subsection{Denominators selected before specialization}
+
+\begin{lemma}[Finite denominators for inverse presentations]
+\label{lem:scf-inverse-finite-denominators}
+For every finite \(Z_0\subset E\), there is a finite
+\(D_q\subset B\), consisting of elements of norm one, with the
+following property.  If \(\sigma_0:B\to\Omega\) is admissible
+and \(|\sigma_0(q)|=1\) for every \(q\in D_q\), put
+\[
+ A=B[\{q\in B:|\sigma_0(q)|=1\}^{-1}].
+ \tag{I8}\label{eq:scf-inverse-unit-localization}
+\]
+Every \(z\in Z_0\) has a full presentation over \(A\), with
+inclusion value \(z\), residue representative \(z_0\in A\),
+and \(|z-z_0|<1\).  If \(|z_0|=1\), then \(z_0^{-1}\in A\).
+The set \(D_q\) depends on \(Z_0\), not on \(\sigma_0\).
+\end{lemma}
+
+\begin{proof}
+Choose the finite coefficient, approximate-root, residue, and
+inverse-Jacobian data for the finitely many presentations, using
+Lemma~\ref{lem:scf-finite-presentation-data}.  They lie in
+\(T=B_v\); a second center localization is the same ring.
+For each datum \(d\), choose \(d=p_d/q_d\) with
+\(p_d,q_d\in B\) and \(|q_d|=1\).  Put all \(q_d\) in
+\(D_q\).  If \(|p_d|=1\), put \(p_d\) there as well.
+This is a finite choice made from the original presentations.
+
+For any \(\sigma_0\) in the statement, every \(q_d\) is
+inverted in (I8), so every datum belongs to \(A\).  If
+\(|d|=1\), then \(|p_d|=1\), and \(d^{-1}=q_d/p_d\)
+also belongs to \(A\).  All elements of \(A\) are bounded:
+admissibility of \(\sigma_0\) implies that a denominator with
+unit image has original norm one.  The ring contains the entire
+ground \(\kappa_Q\), since it contains \(R\).  These are exactly
+the data and unit conditions of the finite-presentation lemma.
+The same full presentations consequently work over \(A\), with
+their original inclusion values and residues.  Formal ground-series
+coefficients require no additional finite truncation: they are
+already all in \(\kappa_Q\subset A\).
+\end{proof}
+
+This is the explicit finite choice in
+\path{HahnFieldEmbeddings/LocalizationNormBounds.lean},
+\path{exists_finset_isPresentedFunctionWithResidue}.
+
+\begin{lemma}[Eventual unit control at the shifted reference point]
+\label{lem:scf-inverse-eventual-denominators}
+For each finite norm-one set \(D_q\subset B\), there is a
+finite \(H_q\subset F\), chosen before the good specialization,
+with the following property.  Suppose its norm equalities hold.
+Let \(P_0\) be lifted from inclusion of \(S\), extend to a
+centered point on \(\mathscr C_2\), and fix \(a\).  Let
+\(L_0:\mathscr R\to\Omega\) be any centered lift of
+\(\Theta_t^+(P_0)\).  Define
+\[
+ \sigma_0|_R=L_0|_R,\qquad
+ \sigma_0(a)=a,\qquad \sigma_0(v)=s'-e.
+ \tag{I9}\label{eq:scf-inverse-reference-evaluation}
+\]
+Then \(|\sigma_0(q)|=1\) for every \(q\in D_q\).
+\end{lemma}
+
+\begin{proof}
+Write each \(q\in D_q\) as a polynomial in \((a,v)\),
+and let \(T_q\subset R\) be the finite union of its coefficient
+sets.  By Lemma~\ref{lem:scf-inverse-sharp-units}, the finite set
+\(g(T_q\cup D_q)\) lies in \(E\).  Choose full presentation
+data for those elements and add to them \(z\), \(Q(\nu_2)/u\),
+and the \(Q\)-images of finite affine generators of \(C_2\).
+Theorem~\ref{thm:scf-eventual-admissible-environment} gives a
+finite \(H_q\) and, after its norm equalities hold, an
+environment \(A_0,\psi\).  It preserves the norms on all these
+finite data, contains their unit inverses when required, and has
+\[
+ \psi(Qf)=\vartheta(f),\qquad \psi(a,v)=(a,s'-e).
+\]
+The whole second chart belongs to this environment by
+Lemma~\ref{lem:scf-forward-contains-second-chart}.
+
+Use the represented-image homomorphism on the bounded ring
+generated by \(Q(B_1)\), \(z,a,v,T_q,D_q\), representing
+\(g\) there.  Call its evaluation at \(\psi\) \(\Gamma^+\).
+The actual forward formula gives
+\(\Gamma^+(Qf)=\Theta_t^+(P_0)_C(f)=L_0(Qf)\)
+for \(f\in B_1\).  Both maps agree on \(z\), since \(g\)
+fixes it and the forward move leaves the auxiliary tuple of
+\(P_0\) equal to \(z\).  Monomial-denominator cancellation,
+Lemma~\ref{lem:scf-forward-monomial-equalizer}, therefore gives
+\(\Gamma^+|_{T_q}=L_0|_{T_q}\).  The constant presentations
+of \(a,v\) evaluate to \(a,s'-e\).  Evaluating the chosen
+polynomials shows
+\(\Gamma^+(q)=\sigma_0(q)\) for every \(q\in D_q\).
+
+The presentation of \(g(q)\) has a residue \(z_q\) with
+\(|g(q)-z_q|<1\).  Isometry and \(|q|=1\) give
+\(|z_q|=1\).  The environment was chosen to preserve this
+residue's norm, so its presented evaluation has norm one.
+This is \(\Gamma^+(q)=\sigma_0(q)\), as desired.
+Every choice used to define \(H_q\) preceded \(c,\vartheta,S\),
+\(P_0\), and \(L_0\).  The proof works for every centered
+lift \(L_0\), not just for a selected one.
+\end{proof}
+
+This expands
+\path{HahnFieldEmbeddings/ArrowTargetInverseDomain.lean},
+\path{arrowTargetMemInverseDomain_of_existsAdmissibleLocalSubalgebra}.
+
+\begin{lemma}[Uniformly close evaluations for the inverse map]
+\label{lem:scf-inverse-two-evaluations}
+Let \(L_0,L_1:\mathscr R\to\Omega\) be centered, with
+\(L_1\) in the chart ball of \(L_0\), and suppose
+\(L_0(a)=a\), \(L_0(u)=u\).  Define \(\sigma_0\) by (I9), and
+define \(\sigma_1:B\to\Omega\) by
+\[
+ \sigma_1|_R=L_1|_R,\qquad
+ \sigma_1(a)=L_1(a),\qquad \sigma_1(v)=tL_1(u).
+ \tag{I10}\label{eq:scf-inverse-second-evaluation}
+\]
+They are admissible, and there is a single \(0\leq\eta<1\)
+such that \(|\sigma_1(b)-\sigma_0(b)|\leq\eta\) for all \(b\in B\).
+They extend to admissible \(\psi_0,\psi_1\) on the ring \(A\)
+of (I8), with the same bound, and \(A\) has the identity
+principle.  Moreover \(L_1(u)\ne0\).
+\end{lemma}
+
+\begin{proof}
+The chart-ball definition supplies \(\eta_0<1\) for all elements
+of \(\mathscr R\) and a strict relative inequality at each
+boundary.  Since \(u\) is a nonzero monomial of \(R\), unit
+and monomial multiplication, with negative powers cleared, give
+\[
+ |L_1(u)-u|<|u|,\qquad |L_1(u)|=|u|>0.
+\]
+Here a unit coefficient has norm one under both points, and its
+difference has norm below one.  Thus, coordinatewise,
+\[
+ |t_iL_1(u)-(s'_i-e_i)|
+ =\left|\frac{s'_i-e_i}{u}(L_1(u)-u)\right|<1,
+\]
+because \(|s'_i-e_i|\leq1\).  Both assigned tuples in (I9)
+and (I10) are bounded by one.  A single \(\eta<1\), taken as
+the maximum of \(0,\eta_0\) and their finitely many coordinate
+differences, bounds all coefficient and variable differences.
+Polynomial telescoping in the bounded variables then gives
+\[
+ |\sigma_1(b)-\sigma_0(b)|\leq\eta\qquad(b\in B).
+ \tag{I11}\label{eq:scf-inverse-uniform-polynomial}
+\]
+The degree of the polynomial introduces no constant in this
+nonarchimedean estimate.
+
+For admissibility, the original unit Gauss equality says that a
+strictly small polynomial in \(B=R[a,v]\) has only strictly
+small coefficients.  The centered points send each of the finitely
+many coefficients to a small element, so either evaluation of that
+polynomial is small.  Boundedness is immediate.  We can now apply
+Theorem~\ref{thm:scf-near-unit-localization} to the Noetherian
+ring \(B\), its stated ring and field \(p\)-basis, and the
+thick field \(Q(F)(a,v)\).  It gives precisely the two
+extensions, their common bound, and the identity principle.
+\end{proof}
+
+The source localization is
+\path{HahnFieldEmbeddings/NearAdmissibleLocalization.lean},
+\path{exists_localization_with_near_admissible_points}; its parameter
+calculation is in \path{LiftedPoints/ShiftedParameterValues.lean}.
+The uniform estimate (I11) is written explicitly here, so no
+pointwise-to-uniform inference is needed later.
+
+\subsection{Surjectivity with the original quantifier order}
+
+\begin{theorem}[The inverse shifted map covers the whole chart ball]
+\label{thm:scf-actual-shifted-surjectivity}
+For the given source data, there is a finite \(H\subset F\),
+chosen before \(c,\vartheta,R',S\), with the following property.
+Suppose the specialization is good,
+\[
+ |\vartheta(h)|=|Q(h)|\quad(h\in H),\qquad
+ \vartheta(C_1)\subset S.
+ \tag{I12}\label{eq:scf-inverse-finite-control}
+\]
+Let \(P_0\) be lifted from inclusion of \(S\), extend to a
+centered point on \(\mathscr C_2\), and fix \(a\).
+For every \(Q''\) in the same chart ball as
+\(\Theta_t^+(P_0)\), there are a point \(\pi:S\to\Omega\)
+in the unit ball of inclusion and a point \(P\) such that
+\(P\) is lifted from \(\pi\), its chart point extends to a
+centered point on \(\mathscr C_2\), and
+\[
+ \Theta_t^+(P)=Q''.
+ \tag{I13}\label{eq:scf-inverse-surjectivity}
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Finite data and their order.}
+Choose a bounded affine model \(B_2=\kappa[G_2]\) with
+\(C_2=(B_2)_v\), where \(G_2\) is finite.  Let \(H_f\subset R\)
+be the finite union of
+\[
+ Q(G_2),\quad Q(H_0),\quad \{z_i\},\quad\{x_i\},
+ \quad\{Q(x_{C_2,i})\}.
+\]
+All these elements lie in \(R\) by the given data.
+Lemma~\ref{lem:scf-inverse-sharp-units} provides norm-one units
+\(w_y=g^{-1}(y)/y\) for
+\(y\in\{x_i,Q(x_{C_2,i})\}\).
+Apply Lemma~\ref{lem:scf-inverse-finite-denominators} to
+\[
+ Z_0=g^{-1}(H_f)\ \cup\
+ \{w_y:y\in\{x_i,Q(x_{C_2,i})\}\},
+\]
+obtaining \(D_q\).  Then
+Lemma~\ref{lem:scf-inverse-eventual-denominators} supplies \(H_q\).
+
+We make one further finite choice.  For every generator in
+\(G_1\) and every coordinate of \(z\), its \(Q\)-image is in
+\(R=(\kappa_Q[Q(H_0)])_v\).  Choose a fraction
+\(Q(r)/Q(q)\) for this image, with \(r,q\in\kappa[H_0]\)
+and \(|Q(q)|=1\).  Add these finitely many \(q\) to a set
+\(H_c\).  Set \(H=H_q\cup H_c\).  No member depends on
+the specialization, either point, or a ball lift.
+
+Fix data satisfying (I12), and choose the given centered
+extension \(P_{20}\) of \(P_0\).  Cancellation through the
+first-chart monomial denominators gives
+\[
+ \vartheta|_{C_2}=P_{20}|_{C_2}.
+ \tag{I14}\label{eq:scf-inverse-theta-second-chart}
+\]
+The norm equalities for \(H_c\) put \(\vartheta(G_1)\)
+and \(z\) in \(R'\), hence \(\vartheta(B_1)\subset R'\).
+For a norm-one \(q\in B_1\), both \(q\) and \(q^{-1}\)
+are in \(C_2\); (I14) makes \(|\vartheta(q)|=1\).
+It can be inverted in \(R'\).  Consequently
+\[
+ \vartheta(C_1)\subset R',\qquad z\subset R'.
+ \tag{I15}\label{eq:scf-inverse-target-membership}
+\]
+This finite-control conclusion uses the specified \(P_0\);
+we do not assume that every uncontrolled specialization has it.
+
+\emph{The two lifts and their evaluation ring.}
+If \(Q''=\Theta_t^+(P_0)\), take \(\pi\) to be inclusion
+and \(P=P_0\).  Otherwise the definition of the chart ball
+provides a centered \(L_0:\mathscr R\to\Omega\) lying over
+\(\Theta_t^+(P_0)\), and \(L_1\) in its unit ball lying over
+\(Q''\).  The latter is centered because the uniform bound
+preserves boundedness and smallness, and the relative inequalities
+preserve the boundary norms.  The point \(P_0\) belongs to level
+six by its given centered extension.  The forward move fixes \(a\)
+and the auxiliary coordinates.  Thus
+\(L_0(a)=a\) and \(L_0(z)=z\).
+Lemma~\ref{lem:scf-inverse-eventual-denominators} gives unit
+values for \(D_q\) at \(\sigma_0\), and
+Lemma~\ref{lem:scf-inverse-two-evaluations} gives
+\(A,\psi_0,\psi_1\) and a single \(0\leq\eta<1\).
+The finite presentations of all elements of \(Z_0\), with
+unit-residue inverses, are available over this same \(A\).
+
+\emph{Representing the inverse automorphism.}
+Let
+\[
+ \mathcal D=\kappa_Q[H_f,Q(C_1)]\subset R\subset Q(F).
+ \tag{I16}\label{eq:scf-inverse-output-ring}
+\]
+We have full presentations for \(g^{-1}(H_f)\) by construction.
+For every \(f\in C_1\),
+Lemma~\ref{lem:scf-inverse-represented-letter} gives a presentation
+of \(g^{-1}(Qf)\) over \(A\).  It includes the ground elements,
+since \(\kappa\subset C_1\).  The represented-image theorem
+therefore supplies homomorphisms
+\(\Gamma_0,\Gamma_1:\mathcal D\to\Omega\), obtained by
+evaluating these inverse images at \(\psi_0,\psi_1\).
+The uniform-output theorem gives
+\[
+ |\Gamma_1(h)-\Gamma_0(h)|\leq\eta
+ \qquad(h\in\mathcal D).
+ \tag{I17}\label{eq:scf-inverse-output-uniform}
+\]
+Every output is bounded.  This estimate is uniform on the entire
+ring, including its whole ground field.
+
+\emph{Identifying both inverse evaluations.}
+Lemma~\ref{lem:scf-inverse-second-chart-pullback} applies to
+both \(L_0\) and \(L_1\).  Their underlying points
+\(\Theta_t^+(P_0)\) and \(Q''\) therefore have centered
+second-chart extensions.  In particular \(Q''_C\in\mathrm{Lev}_6\).
+The parameter equations in (I9)--(I10), and the nonvanishing of
+\(L_i(u)\), allow
+Lemma~\ref{lem:scf-inverse-represented-letter} at both points.
+The inverse law (I3), applied to \(P_0\), gives
+\[
+ \Gamma_0(Qf)=P_{0,C}(f)=\vartheta(f),\qquad
+ \Gamma_1(Qf)=\Theta_t^-(Q'')_C(f)
+ \quad(f\in C_1).
+ \tag{I18}\label{eq:scf-inverse-coordinate-identifications}
+\]
+Since \(g^{-1}\) fixes \(z\), its constant presentations give
+\(\Gamma_0(z)=z=\vartheta(z)\) and
+\(\Gamma_1(z)=L_1(z)=Q''_z\).
+
+The two maps \(\Gamma_0\) and \(\vartheta Q^{-1}\) agree
+on \(Q(B_1[u,b])\), whose fraction field is \(Q(F)\).
+For \(h\in\mathcal D\), choose \(r,s\) in this subring
+with \(s\ne0\) and \(sh=r\).  Both \(r,s\) belong to
+\(\mathcal D\), and
+\(\Gamma_0(s)=\vartheta(Q^{-1}s)\ne0\), because
+\(\vartheta\) is a field embedding.  Cancelling in that
+product identity proves
+\[
+ \Gamma_0(h)=\vartheta(Q^{-1}h)
+ \qquad(h\in\mathcal D).
+ \tag{I19}\label{eq:scf-inverse-reference-identification}
+\]
+This argument identifies the entire reference ring map; it is not
+an inference from agreement on an unspecified collection of
+coordinates.
+
+\emph{Relative estimates at both boundary sets.}
+For each \(y\in\{x_i,Q(x_{C_2,i})\}\), the selected presentation
+\(W_y\) of \(w_y\) has a residue \(z_y\) of norm one and
+\(z_y^{-1}\in A\).  Therefore
+\(|W_y(\psi_0)|=|W_y(\psi_1)|=1\), and their difference is
+at most \(\eta\).  The identity principle applied to
+\(g^{-1}(y)=yw_y\) gives
+\[
+ \Gamma_i(y)=\psi_i(y)W_y(\psi_i)\qquad(i=0,1).
+\]
+The chart-ball estimates imply
+\(|\psi_1(y)-\psi_0(y)|<|\psi_0(y)|\): for \(x_i\) this
+is a defining inequality, and for \(Q(x_{C_2,i})\) it follows
+from its monomial expression in \(R\), with the unit estimate
+and negative powers cleared.  Subtracting the last two products
+therefore gives
+\[
+ |\Gamma_1(y)-\Gamma_0(y)|<|\Gamma_0(y)|
+ \quad\bigl(y=x_i\text{ or }Q(x_{C_2,i})\bigr).
+ \tag{I20}\label{eq:scf-inverse-relative-output}
+\]
+
+\emph{The point on the target sharp ring.}
+Transport \(\Gamma_1\) on \(\kappa_Q[Q(H_0)]\) through the
+field isomorphism \(\vartheta Q^{-1}\).  This gives a
+homomorphism on \(\vartheta(\kappa)[\vartheta(H_0)]\) uniformly
+within \(\eta\) of inclusion, by (I17)--(I19).
+Every denominator of norm one has image of norm one.  We can
+therefore extend it to \(R'\).  The subtraction-of-fractions
+formula, with norm-one denominators and bounded numerators, keeps
+the same bound \(\eta\).  The extension is bounded and sends
+strictly small elements to strictly small elements.
+
+It agrees with \(\Gamma_1(h)\) whenever
+\(h\in\mathcal D\) and \(\vartheta(Q^{-1}h)\in R'\).
+Indeed, write that target element as a center fraction over
+\(\vartheta(\kappa)[\vartheta(H_0)]\), pull the fraction back
+to \(\kappa_Q[Q(H_0)]\subset\mathcal D\), and cancel its
+denominator of nonzero image under \(\Gamma_1\).
+At the target boundary coordinates, (I20) is therefore the
+required strict relative estimate, because those coordinates
+are the specified transports of the \(x_i\).
+
+Corollary~\ref{cor:scf-sharp-point-extension} extends this
+admissible point uniquely to \(\pi:S\to\Omega\).
+Every element of \(S\) has a full presentation over \(R'\).
+Theorem~\ref{thm:scf-implicit-uniform-lipschitz}, applied to the
+point on \(R'\) and inclusion, keeps the same bound \(\eta\)
+on all of \(S\).  The boundary estimates are unchanged.
+Thus \(\pi\) is in the unit ball of inclusion, with
+\[
+ \pi(\vartheta(f))=\Gamma_1(Qf)\ (f\in C_1),
+ \qquad \pi(z)=Q''_z.
+ \tag{I21}\label{eq:scf-inverse-target-point}
+\]
+Membership of these arguments in \(R'\) was proved in (I15).
+
+\emph{Extending the inverse-moved point to the second chart.}
+Put \(P=(\Theta_t^-(Q'')_C,Q''_z)\).
+The point \(Q''_C\) is in level six, as checked above, so
+the inverse move fixes \(a\).  Hence
+\[
+ P_C(a)=Q''_C(a)=L_1(a),\qquad |P_C(a_i)-a_i|\leq\eta<1.
+\]
+Equations (I18) and (I21) verify the other two clauses of
+liftedness: agreement on \(C_1\) and the auxiliary-coordinate
+identity.  We must still produce a centered extension of \(P_C\).
+
+On \(Q(B_2)\subset\mathcal D\), the map \(\Gamma_1\) is
+uniformly within \(\eta\) of \(\vartheta\), hence of
+\(P_{20}\), by (I14).  A norm-one denominator \(s\in B_2\)
+has \(|P_{20}(s)|=1\), since \(s^{-1}\in C_2\).
+Thus \(|\Gamma_1(Qs)|=1\), and the map extends to
+\(\Lambda:C_2\to\Omega\), uniformly within \(\eta\) of
+\(P_{20}|_{C_2}\).  It is bounded and small-element preserving.
+At every second-chart boundary, the fraction cancellation just
+used makes its value equal to \(\Gamma_1(Qx_{C_2,i})\).
+Equation (I20), together with (I14), gives
+\(|\Lambda(x_{C_2,i})|=|x_{C_2,i}|\).
+
+Adjoin the values \(P_C(a)=L_1(a)\).  Since \(a\) is
+algebraically independent over \(K\), this defines a map on
+\(C_2[a]\).  Compared with the restriction of \(P_{20}\),
+which sends \(a\) to \(a\), polynomial telescoping gives the
+same bound \(\eta\).  Every norm-one denominator inverted in
+\(\mathscr C_2\) has image norm one under \(P_{20}\),
+because its inverse already belongs to that ring.  It therefore
+has image norm one under the new map as well.  We obtain an
+extension \(P_2:\mathscr C_2\to\Omega\), still uniformly
+within \(\eta\) of \(P_{20}\), and thus admissible.  Its
+boundary norms were just checked, so it is centered.
+On \(C_1\) it agrees with \(P_C\) by (I18) and fraction
+cancellation; on \(a\) it agrees by construction.  Cancellation
+of the center denominators makes the restrictions agree on all
+of \(\mathscr C_1\).
+
+Finally, the level-two inverse law applies to \(Q''_C\), since
+we proved it is in level six.  It yields
+\(\Theta_t^+(\Theta_t^-(Q'')_C)=Q''_C\); the auxiliary
+tuple is unchanged.  This is (I13), with every required
+property of \(\pi,P\) verified.
+\end{proof}
+
+\paragraph{Exact scope and remaining constructions.}
+The theorem proves the original predicate
+\path{ShiftedDynamicsSurjects} in
+\path{StableChartRefinement/ShiftedDynamics.lean}, under its given
+\path{DynamicsHypotheses} and the unit Gauss hypothesis on \(a\)
+used by the source proof.  The control set is selected before all
+good-specialization and point choices, as required by
+\path{EventuallyAtGoodSpecializations}.  The final argument expands
+the source's \path{SecondChartAgreement.lean} and
+\path{LiftedPoints/LiftedPointThetaMap.lean} rather than postulating
+that the inverse point has a second-chart extension.
+We have proved the given-data inverse interface.  We have not
+constructed the chart tower, the pushed valuation and its families,
+the good specializations, or the complete stable-translation chart
+asserted by SCF.

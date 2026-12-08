@@ -1,0 +1,569 @@
+\section{Sharp-ring containment and monomial denominators}
+\label{sec:scf-sharp-containment}
+
+We reconstruct the stronger pushed-chart conclusion of the anonymous
+author's \emph{Resolution}, mirror commit \texttt{32627f6d}.
+The formal results and proofs belong to that anonymous author.
+We supply the following expanded human-readable arguments as
+GPT-6 Astra (ChatGPT Pro mode), without a historical-priority claim.
+Our principal sources are
+\path{StableChartRefinement/ThetaInverseExtension.lean},
+\path{StableChartRefinement/ProductChartInLocalHenselization.lean},
+and \path{StableChartRefinement/PushDownChartDenominators.lean}.
+We prove the sharp-ring and denominator clauses, as well as their
+finite-control quantifiers, rather than identify a wrapper alone.
+
+\paragraph{The given data (Definition 19.A).}
+We retain all the data and standing hypotheses of Definition 18.A,
+including the original unit-Gauss tuple \(a\) over \(K\).
+We retain the original valued-function-field ground \(\kappa\)
+and the given tower, pushed data and Gauss extension \(X,Y,Z\).
+Write \(R_i=X.C_i.R\), let \(x^{(i)}\) be the boundary of \(X.C_i\),
+and write
+\[
+ F=K(v),\quad v=(u,b),\quad Q=Z.Qb,\quad C_0=Z.R_1,\quad
+ x^0=C_0.x,\quad \mu_0=\prod_i x_i^0 .
+\]
+The repeated symbol \(R_1\) here denotes the first \emph{original}
+tower ring; the pushed ring is always denoted \(C_0.R\).
+The Gauss record supplies a finite-type \(\kappa\)-algebra
+\(B\subset F\), namely the source's \texttt{adjoinVars}, with
+\[
+ Q(B)\subset C_0.R,\qquad
+ C_0.\mathrm{HasMonomialDenominators}(Q(B)).
+ \tag{S1}\label{eq:scf-sharp-old-denominators}
+\]
+The chart \(C_0\) is a center of finite type over \(Q(\kappa)\).
+For a finite chart-generating set \(H_0\), put \(A=\kappa[H_0]\).
+Whenever \(\vartheta\) is a specialization and \(C'\) is an
+image-center chart with transported boundary, write
+\[
+ R'=C'.R=(\vartheta(A))_{|\cdot|=1},\quad
+ z=C'.x,\quad \mu=\prod_i z_i,\quad
+ \kappa'=\vartheta(\kappa),\quad S=\mathcal H_{\kappa'}(R').
+ \tag{S2}\label{eq:scf-sharp-target-ring}
+\]
+The predicate \texttt{IsImageCenterChart} includes thickness and
+the finite-type-center condition. Thus the completion and sharp-ring
+results of Sections 3 and 4 apply to \(R'\). In particular \(S\)
+is a bounded local subring, contains \(R'\), and contains the inverse
+of each of its elements of norm one. The boundary coordinates are
+nonzero, so \(\mu\ne0\), also when their tuple is empty.
+
+\begin{lemma}[Finite generators of the pushed center]
+\label{lem:scf-sharp-finite-generators}
+There is a finite \(H_0\subset F\) with
+\[
+ C_0.R=(Q(\kappa[H_0]))_{|\cdot|=1}.
+ \tag{S3}\label{eq:scf-sharp-generator-existence}
+\]
+\end{lemma}
+
+\begin{proof}
+Choose the affine \(Q(\kappa)\)-model supplied by the finite-type
+center condition for \(C_0\). Choose its finitely many algebra
+generators \(s_1,\ldots,s_n\). Its fraction field is \(Q(F)\),
+so each \(s_i\) is \(Q(t_i)\) for \(t_i\in F\).
+Take \(H_0=\{t_1,\ldots,t_n\}\).
+The image of \(\kappa[H_0]\) is exactly the chosen affine model;
+localization at its norm-one elements gives (S3).
+This also permits the empty set of generators.
+\end{proof}
+
+\begin{lemma}[One finite control transfers finitely many quotients]
+\label{lem:scf-sharp-finite-quotients}
+Fix \(H_0\) as in (S3), and fix \(t_i\in F\) with \(Q(t_i)=x_i^0\).
+Given finitely many elements whose \(Q\)-images lie in \(C_0.R\),
+finitely many whose \(Q\)-images are divisible there by \(\mu_0\),
+and finitely many whose \(Q\)-images are monomials of \(C_0\),
+there is a finite \(H\subset F\) with the following property.
+For every field embedding \(\vartheta\), every corresponding
+image-center chart \(C'\) with transported boundary, and preservation
+of the \(Q\)-norms on \(H\), the first family maps into \(R'\),
+the second family maps into \(\mu R'\), and the third family maps
+to monomials of \(C'\). The norms of the first family can also
+be required to equal their \(Q\)-norms.
+\end{lemma}
+
+\begin{proof}
+If \(Q(f)\in C_0.R\), choose \(n,d\in A\), with \(|Q(d)|=1\),
+and \(Q(f)=Q(n)/Q(d)\). Injectivity gives \(f=n/d\).
+Putting \(d\) and, when needed, \(f\) into the control set gives
+\(\vartheta(f)\in R'\) and the desired norm. The image of \(A\)
+lies in \(R'\) by its defining center equality.
+
+For the second family apply this argument to
+\(f/\prod_i t_i\). The transported-boundary identity identifies
+the image of its denominator with \(\mu\), independently of
+the indexing equivalence used to identify the two boundaries.
+For the third family write
+\[
+ Q(f)=\epsilon\prod_i(x_i^0)^{\alpha_i},\qquad
+ \epsilon\in C_0.R,\quad|\epsilon|=1,\quad\alpha_i\in\mathbb Z.
+\]
+Apply the first argument to \(f/\prod_i t_i^{\alpha_i}\), including
+that element itself in the control set. Its image is a norm-one
+unit of \(R'\), giving the required monomial expression.
+The union of these finitely many controls is selected solely from
+the original \(Q,C_0,H_0\) and the specified finite families.
+It precedes \(\vartheta\), \(c\), and \(C'\).
+\end{proof}
+
+\paragraph{Presented values and residue errors (Definition 19.B).}
+We use the finite implicit presentations of Sections 4 and 9:
+polynomial equations in finitely many unknowns and formal series
+over a ground field, a specified residue lift, and an invertible
+chain-rule Jacobian modulo the specified ideal.
+A presented function with residue \(a_0\) means that its polynomial
+output at the initial tuple and the constant terms of those series
+is congruent to \(a_0\) modulo that ideal. In the next theorem
+\(\mathcal F(\pi)\) denotes the unique prescribed solution's output,
+not an arbitrarily selected zero.
+
+\begin{theorem}[Presented values preserve divisibility of the residue error]
+\label{thm:scf-sharp-presented-divisibility}
+Let \(S=\mathcal H_{\kappa'}(R')\) as in (S2).
+Let \(D\) be an algebra over a field \(\kappa_D\), let \(I\) be an
+ideal of \(D\), and let \(\mathcal F\) be a presented function with
+residue \(a_0\in D\). Suppose a ring homomorphism
+\(\pi:D\to\Omega\) satisfies \(\pi(D)\subset S\) and
+\(|\pi(I)|<1\). Suppose there is a field isomorphism
+\(e:\kappa_D\to\kappa'\) and one \(\eta<1\) such that
+\[
+ |\pi(c)-e(c)|\leq\eta\qquad(c\in\kappa_D).
+ \tag{S4}\label{eq:scf-sharp-presented-ground}
+\]
+Then \(\mathcal F(\pi)\in S\).
+For every \(\lambda\in\Omega^\times\), if
+\(\pi(b)/\lambda\in S\) for every \(b\in I\), then
+\[
+ \frac{\mathcal F(\pi)-\pi(a_0)}{\lambda}\in S .
+ \tag{S5}\label{eq:scf-sharp-presented-division}
+\]
+\end{theorem}
+
+\begin{proof}
+The map \(\pi\) is injective on the ground field.
+Its ground image is uniformly close to \(\kappa'\), via
+\(\pi e^{-1}\), by (S4), and lies in \(S\).
+Theorem~\ref{thm:scf-change-ground} therefore applies to the
+finite transported presentation with coefficient ring \(\pi(D)\).
+It places every solution coordinate, each evaluated series, and
+the polynomial output in \(S\). The actual residuals are small
+and the actual initial Jacobian is a unit, because their formal
+residue conditions map into \(\pi(I)\).
+Uniqueness on the specified residue ball identifies this value
+with \(\mathcal F(\pi)\).
+
+We prove the divisibility assertion algebraically inside \(S\);
+we do not assume that a general ideal is closed under infinite sums.
+Let \(y\) be the solution, let \(y^0\) be its initial tuple, and put
+\[
+ w=y-\pi(y^0),\qquad
+ M=\{s\in S:s/\lambda\in S\},\qquad W=(w_1,\ldots,w_d)S.
+\]
+The set \(M\) is an ideal, and the hypothesis gives \(\pi(I)\subset M\).
+The solution is on the residue ball, so \(W\) lies in the maximal
+ideal \(\mathfrak n\) of \(S\). All evaluated argument coordinates
+belong to \(M+W\), since their initial values belong to \(I\).
+
+Every series has the exact identities
+\(\phi(Z)-\phi(0)\in(Z)\) and
+\(\phi(Z)-\phi(0)-\sum_i[Z_i]\phi\,Z_i\in(Z)^2\).
+The finitely many coefficient series in these identities also
+evaluate in \(S\), by the same ground-change and finite-presentation
+argument. Thus these are algebraic ideal identities after evaluation.
+Expand the polynomial equations and use their invertible residue
+Jacobian \(J\). We obtain
+\[
+ Jw\in\bigl(M+(M+W)^2\bigr)^d.
+\]
+The determinant of \(J\) has norm one and is invertible in \(S\).
+Since \((M+W)^2\subset M+W^2\) and \(W^2\subset\mathfrak nW\),
+we conclude \(W\subset M+\mathfrak nW\).
+
+Here is the finite Nakayama step without a Noetherian assumption on
+\(S\). For each generator \(w_i\), choose an expression
+\(w_i=m_i+\sum_j b_{ij}w_j\), with \(m_i\in M\) and
+\(b_{ij}\in\mathfrak n\). The determinant of the matrix
+\((\delta_{ij}-b_{ij})\) has norm one, so its inverse matrix has
+entries in \(S\). Consequently every \(w_i\) belongs to \(M\).
+The evaluated series arguments therefore lie in \(M\), and the
+first exact series identity reduces each series to its constant
+term modulo \(M\). Reduce the polynomial output modulo \(M\).
+The prescribed residue condition differs from \(a_0\) by an element
+of \(I\), whose image belongs to \(M\). We obtain
+\(\mathcal F(\pi)-\pi(a_0)\in M\), which is precisely (S5).
+\end{proof}
+
+\begin{proposition}[The original second chart lies in the new sharp ring]
+\label{prop:scf-sharp-inverse-second-chart}
+Fix \(H_0\) as in (S3). There is a finite control set
+\(H_{\mathrm{inv}}\subset F\), selected before \(c,\vartheta,C'\),
+such that every specialization preserving its \(Q\)-norms, and every
+image-center chart with transported boundary, has
+\[
+ R_2\subset S,\qquad
+ \frac{f-\vartheta(f)}{\mu}\in S\quad(f\in R_2),\qquad
+ \frac{f}{\mu}\in S\quad(f\in R_2,\ |f|<1).
+ \tag{S6}\label{eq:scf-sharp-second-ring}
+\]
+Here and below we regard \(K\) as its given subfield of \(F\).
+For each monomial \(f\in R_2\), there is \(U_f\in S\),
+\(|U_f|=1\), with \(f=\vartheta(f)U_f\).
+Moreover \(v_l,v_l/\mu\in S\), and every old boundary coordinate
+\(x_j^{(2)}\) and every \(v_l\) is a norm-one element of \(S\)
+times an integral-exponent monomial in \(z\).
+\end{proposition}
+
+\begin{proof}
+We first specify all finite controls. Choose an affine
+\(\kappa\)-model of \(R_3\). Its finitely many generators have
+\(Q\)-images in \(C_0.R\), by the given domination in \(Z\).
+Lemma~\ref{lem:scf-sharp-finite-quotients} puts their images in
+\(R'\). Every norm-one element of \(R_3\) keeps norm one under
+the actual specialization, by the relative-unit estimate in
+Proposition~\ref{prop:scf-transport-actual-density}.
+Inverting the denominators of the original center localization
+therefore gives
+\[
+ \vartheta(R_3)\subset R'.
+ \tag{S7}\label{eq:scf-sharp-third-image}
+\]
+This step controls the whole local ring with finitely many model
+generators; it does not put its infinitely many units into a finite set.
+
+The given \(Z\)-record makes the \(Q\)-images of
+\(x^{(3)},y^{(3)},v\) multiples of the full old boundary
+\(\mu_0\). It also makes the \(Q\)-images of
+\(x^{(2)},v\) monomials. Finally \(Q(\nu_3/u)\in C_0.R\)
+by its stated full-monomial condition. Apply
+Lemma~\ref{lem:scf-sharp-finite-quotients} to these finite families.
+For their union of controls we have
+\[
+ \frac{\vartheta(x_i^{(3)})}{\mu},\quad
+ \frac{\vartheta(y_j^{(3)})}{\mu},\quad
+ \frac{v_l}{\mu},\quad\vartheta(\nu_3/u)\ \in R',
+ \tag{S8}\label{eq:scf-sharp-controlled-families}
+\]
+and \(\vartheta(x^{(2)})\) and \(v\) are monomials of \(C'\).
+We used the specialization identity \(\vartheta(v)=v\).
+These choices depend only on the given data and \(H_0\).
+
+Put \(\omega=b_j/u\). The equal-radius condition gives
+\(|b_j|=|u|\). Since both are monomials of \(C'\), rational
+independence of its boundary values forces the exponent vector
+of their quotient to be zero. Thus \(\omega\) is a norm-one
+unit of \(R'\). The tuple \(w=c(\omega)\) lies in \(R'\),
+because the prime-base ground has norm at most one. Set \(r=w/u\).
+Then
+\[
+ \vartheta(\nu_3)r_i=\vartheta(\nu_3/u)w_i\in R'.
+ \tag{S9}\label{eq:scf-sharp-inverse-parameters}
+\]
+The original radius inequalities make these parameter values
+admissible; in particular they are bounded by one.
+
+Consider the polynomial coefficient algebra
+\(D=R_3[T_1,\ldots,T_e]\) and the ideal
+\(I=\mathfrak m_3D\). This is the extension of the coefficient
+maximal ideal: we do \emph{not} add the parameter variables to it.
+Define \(\pi\) by \(\pi|_{R_3}=\vartheta\) and
+\(\pi(T_i)=\vartheta(\nu_3)r_i\).
+Equations (S7)--(S9) give \(\pi(D)\subset R'\).
+Every \(b\in\mathfrak m_3\) is a combination of
+\(x^{(3)},y^{(3)}\) with coefficients in \(R_3\).
+It follows from (S7)--(S8) that
+\[
+ \pi(I)/\mu\subset R'\subset S.
+ \tag{S10}\label{eq:scf-sharp-inverse-ideal}
+\]
+The point is admissible: for a coefficient \(b\in\mathfrak m_3\),
+the original letter's strict estimate gives
+\(|\vartheta(b)-b|<1\), hence \(|\vartheta(b)|<1\);
+bounded polynomial multiples and finite sums preserve this strict bound.
+On the ground \(\kappa\), the map is exactly the isomorphism
+onto \(\kappa'=\vartheta(\kappa)\). Thus (S4) holds with
+\(\eta=0\).
+
+For \(f\in R_2\), the tower supplies the inverse third-chart
+presented function with residue the coefficient \(f\in R_3\).
+The exact inverse-composition theorem of Section 16, applied to
+the identity point and the parameter \(r\), says that its value
+at \(\pi\) is \(f\). Its hypotheses include the standing
+valued-function-field and unit-Gauss assumptions, which we retain.
+Theorem~\ref{thm:scf-sharp-presented-divisibility}, with (S10),
+therefore gives \(f\in S\) and
+\((f-\vartheta(f))/\mu\in S\).
+If \(|f|<1\), the inclusion \(R_2\subset R_3\) and (S10)
+also give \(\vartheta(f)/\mu\in R'\). Adding the two quotients
+proves the third assertion of (S6).
+
+For a monomial \(f\in R_2\), the tower further supplies a
+presented unit factor of residue one. Its value \(U_f\) lies in
+\(S\) by the same theorem, and its strict residue estimate gives
+\(|U_f-1|<1\), hence \(|U_f|=1\). The actual factorization and
+inverse-composition identity give \(f=\vartheta(f)U_f\).
+In particular \(x^{(2)}\) is a unit of \(S\) times its already
+controlled new monomial. Each \(v_l\) is fixed by specialization,
+is a controlled new monomial, and \(v_l/\mu\in R'\).
+Multiplication by \(\mu\in R'\) also gives \(v_l\in R'\).
+All required conclusions follow from the single finite union chosen
+at the beginning.
+\end{proof}
+
+\begin{lemma}[Norm-one Laurent monomials and the Gauss norm]
+\label{lem:scf-sharp-unit-laurent-orthogonal}
+Let \(x\) have rationally independent nonzero values in \(K\),
+and let \(v\) be a Gauss tuple of positive radii over \(K\).
+For distinct Laurent monomials \(q=x^\alpha v^\beta\) of norm one
+and any finitely many coefficients \(a_q\in K\), we have
+\[
+ \left|\sum_q a_q q\right|=\max_q|a_q|.
+ \tag{S11}\label{eq:scf-sharp-unit-gauss}
+\]
+If every coordinate of \(x,v\) is a norm-one element of \(S\)
+times a Laurent monomial in the rationally independent boundary
+\(z\), then every norm-one Laurent monomial in \(x,v\) lies
+in \(S\) and is a unit there.
+\end{lemma}
+
+\begin{proof}
+Two norm-one monomials with the same \(v\)-exponent have
+\(|x^{\alpha-\alpha'}|=1\). Rational independence gives
+\(\alpha=\alpha'\), so distinct terms have distinct
+\(v\)-exponents. Multiplying by one Laurent monomial in \(v\)
+clears all negative \(v\)-exponents. Apply the polynomial Gauss
+norm identity and divide by the norm of that common monomial.
+The contribution of each term is \(|a_q||q|=|a_q|\), proving
+(S11), including the empty sum with maximum zero.
+
+For the last assertion substitute the given unit-monomial
+expressions. Their unit factors and all integer powers lie in
+\(S\), since a norm-one element is invertible in \(S\).
+We obtain \(q=U z^\gamma\), with \(U\in S\), \(|U|=1\).
+The equality \(|q|=1\) and rational independence of the boundary
+values force \(\gamma=0\). Hence \(q=U\), as required.
+\end{proof}
+
+\paragraph{The given product chart (Definition 19.C).}
+We retain the full product-chart input of \texttt{PushDownChartExists}.
+Thus \(A_2\) is an affine \(\kappa\)-model of \(R_2\), and
+\(C_2'\) is the given product chart on \(F\), with affine model
+\(A_2'\), local ring \(R_2'=C_2'.R\), and boundary \(\xi\).
+We retain its stated expressions
+\[
+ \xi_i=e_i(x^{(2)})^{\alpha_i}v^{\beta_i},\qquad
+ e_i\in R_2,\quad |e_i|=1,
+ \tag{S12}\label{eq:scf-sharp-product-boundary}
+\]
+with integer exponents. We also retain the finite set \(Z_1\)
+of norm-one Laurent monomials in \(x^{(2)},v\) and the exact equality
+\[
+ R_2'=\bigl(\kappa[A_2,v,\xi,Z_1]\bigr)_{|\cdot|=1}.
+ \tag{S13}\label{eq:scf-sharp-product-center}
+\]
+Every \(Q(\xi_i)\) is a multiple of \(\mu_0\) in \(C_0.R\).
+These are the supplied product-chart hypotheses, including its
+finite monomial description; we do not assume the new sharp-ring
+conclusions we will prove.
+
+\begin{theorem}[The product chart lies in the new sharp ring]
+\label{thm:scf-sharp-product-containment}
+There is a finite \(H_{\mathrm{prod}}\subset F\), chosen before
+\(c,\vartheta,C'\), such that every actual specialization
+preserving its \(Q\)-norms and every image-center chart with
+transported boundary satisfies
+\[
+ R_2'\subset S,\qquad
+ f/\mu\in S\quad(f\in R_2',\ |f|<1).
+ \tag{S14}\label{eq:scf-sharp-product-containment}
+\]
+For each \(i\), there is \(\gamma_i\in\mathbb Z^{\#z}\) with
+\[
+ \xi_i/z^{\gamma_i}\in S,\qquad
+ |\xi_i/z^{\gamma_i}|=1.
+ \tag{S15}\label{eq:scf-sharp-product-units}
+\]
+In particular \(A_2'\subset S\). These conclusions give all
+three clauses of the actual \texttt{PushedChartHenselizationContains}
+consumer under its inherited hypotheses.
+\end{theorem}
+
+\begin{proof}
+Take the control set of
+Proposition~\ref{prop:scf-sharp-inverse-second-chart} and add the
+finite controls of Lemma~\ref{lem:scf-sharp-finite-quotients}
+which give \(\vartheta(\xi_i)/\mu\in R'\).
+For \(e_i\) in (S12), the original letter-unit estimate and (S7)
+give \(\vartheta(e_i)\in R'\) with norm one. Thus
+\(e_i/\vartheta(e_i)\) is a norm-one unit of \(S\).
+The same proposition gives
+\(x_j^{(2)}=\vartheta(x_j^{(2)})U_j\) with \(U_j\) a
+norm-one unit of \(S\); the variables \(v\) are fixed.
+Substituting in (S12), and using closure of the units under
+negative integer powers, gives
+\[
+ \xi_i=\vartheta(\xi_i)V_i,\qquad V_i\in S,\quad|V_i|=1.
+\]
+Consequently \(\xi_i/\mu\in S\) and \(\xi_i\in S\).
+
+All elements of \(A_2\) lie in \(R_2\subset S\), and
+\(v\subset S\). Lemma~\ref{lem:scf-sharp-unit-laurent-orthogonal}
+puts \(Z_1\) in \(S\). Hence the algebra
+\(B_2=\kappa[A_2,v,\xi,Z_1]\) lies in \(S\).
+Its norm-one elements are invertible in \(S\); (S13) therefore
+gives \(R_2'\subset S\), and the affine-model inclusion gives
+\(A_2'\subset S\).
+
+We check division by the full boundary, where boundedness alone
+would not suffice. Take \(g\in B_2\) with \(|g|<1\).
+Write a polynomial expression for \(g\) in the indicated
+generators, and set its \(v,\xi\) variables to zero in that
+expression. Denote the resulting element of
+\(\kappa[A_2,Z_1]\) by \(g_0\).
+Each monomial in \(g-g_0\) contains a factor from \(v\) or
+\(\xi\). Each such factor has norm strictly less than one,
+belongs to \(S\), and is divisible by \(\mu\) in \(S\).
+All other factors are bounded elements of \(S\). Thus
+\[
+ (g-g_0)/\mu\in S,\qquad |g-g_0|<1,
+\]
+and the ultrametric inequality implies \(|g_0|<1\).
+The construction uses one polynomial expression; it does not
+assert an evaluation homomorphism on the quotient algebra.
+
+Combine equal Laurent monomials to write
+\(g_0=\sum_q a_q q\), with distinct norm-one Laurent monomials
+\(q\) in \(x^{(2)},v\) and coefficients \(a_q\in A_2\).
+The original boundary values are rationally independent, and
+the actual \(v\) is a positive-radius Gauss tuple over \(K\).
+Equation (S11) yields \(|a_q|<1\) for every coefficient.
+Proposition~\ref{prop:scf-sharp-inverse-second-chart} gives
+\(a_q/\mu\in S\), and each \(q\in S\). Therefore
+\(g_0/\mu\in S\) and then \(g/\mu\in S\).
+For \(f=g/d\in R_2'\) with \(|d|=1\) and \(|f|<1\),
+we have \(|g|<1\), and \(d^{-1}\in S\). Multiplication gives
+\(f/\mu\in S\), proving (S14).
+
+Finally, every coordinate of \(x^{(2)},v\) is already a
+norm-one element of \(S\) times a Laurent monomial in \(z\).
+Substitute these expressions in (S12). The factor \(e_i\)
+also has norm one in \(S\), so we obtain
+\(\xi_i=W_i z^{\gamma_i}\) with \(W_i\in S\), \(|W_i|=1\).
+The coordinates of \(z\) are nonzero, so division gives (S15).
+All controls were fixed before the specialization and target chart.
+\end{proof}
+
+\begin{theorem}[Monomial denominators survive specialization]
+\label{thm:scf-sharp-denominators}
+Fix \(H_0\) as in (S3). There is a finite set
+\(H_{\mathrm{den}}\subset F\), selected before
+\(c,\vartheta,C'\), such that every specialization preserving
+its \(Q\)-norms and every image-center chart with transported
+boundary satisfies
+\[
+ \vartheta(B)\subset R',\qquad
+ \forall f\in R'\ \exists b\in\vartheta(B):\quad
+ b\text{ is a monomial of }C',\quad fb\in\vartheta(B).
+ \tag{S16}\label{eq:scf-sharp-denominators}
+\]
+Thus \(C'\) has monomial denominators over the image of the
+original \texttt{adjoinVars} algebra, exactly as in
+\texttt{PushedChartDenOver}.
+\end{theorem}
+
+\begin{proof}
+Choose finitely many \(\kappa\)-algebra generators of \(B\).
+Their \(Q\)-images lie in \(C_0.R\), by (S1).
+Lemma~\ref{lem:scf-sharp-finite-quotients} selects a finite
+control ensuring that their \(\vartheta\)-images lie in \(R'\).
+The ground image also lies there, so \(\vartheta(B)\subset R'\).
+
+For each \(h\in H_0\), the old monomial-denominator property
+provides \(\beta_h\in B\) with \(h\beta_h\in B\) and
+\(Q(\beta_h)\) a monomial of \(C_0\). Indeed \(Q(h)\in C_0.R\);
+we pull its denominator and numerator back through the injective
+map \(Q\). Apply Lemma~\ref{lem:scf-sharp-finite-quotients}
+to this finite family so that each \(\vartheta(\beta_h)\)
+is a monomial of \(C'\). Put \(P=\prod_{h\in H_0}\beta_h\).
+Then \(P\in B\), and \(\vartheta(P)\) is a nonzero monomial.
+For every \(g\in A=\kappa[H_0]\), there is an integer
+\(m\geq0\) with \(gP^m\in B\). To see this, write a
+polynomial in the finite generators \(H_0\): each generator
+times \(P\) lies in \(B\), and \(\kappa\subset B\).
+Taking \(m\) at least the polynomial's total degree clears
+every monomial simultaneously. The empty set \(H_0\), with
+\(P=1\), is included.
+
+Given \(f\in R'\), choose \(n,d\in A\) with
+\(f=\vartheta(n)/\vartheta(d)\) and \(|\vartheta(d)|=1\).
+Choose \(m_n,m_d\geq0\) clearing \(n,d\), respectively, and set
+\[
+ b=\vartheta\bigl(dP^{m_d+m_n}\bigr).
+\]
+It belongs to \(\vartheta(B)\). It is a monomial because
+\(\vartheta(d)\in R'\) has norm one and \(\vartheta(P)\)
+is a monomial. The nonzero denominator permits cancellation, giving
+\[
+ fb=\vartheta\bigl(nP^{m_n+m_d}\bigr)\in\vartheta(B).
+\]
+This proves (S16). All controls came from the two fixed finite
+families, before any \(c,\vartheta,C'\) was chosen.
+\end{proof}
+
+\begin{theorem}[The full transported-chart construction]
+\label{thm:scf-full-push-down-chart}
+Under the given data of Definitions 19.A and 19.C, including
+the original valued-function-field and unit-Gauss hypotheses,
+there are finite \(H_0,H\subset F\) satisfying (S3) such that
+every actual specialization \(\vartheta\) at any polynomial
+tuple \(c\), preserving the \(Q\)-norms on \(H\), admits a
+linked thick image-center chart \(C'\) with transported boundary
+and all the following properties:
+\[
+ \begin{gathered}
+ A_2'\subset\mathcal H_{\vartheta(\kappa)}(C'.R),\qquad
+ f/\mu\in\mathcal H_{\vartheta(\kappa)}(C'.R)
+       \quad(f\in R_2',\ |f|<1),\\
+ C'\text{ has monomial denominators over }\vartheta(B),\\
+ \forall i\ \exists\gamma_i\in\mathbb Z^{\#z}:\quad
+ \xi_i/z^{\gamma_i}\in\mathcal H_{\vartheta(\kappa)}(C'.R),
+ \quad |\xi_i/z^{\gamma_i}|=1.
+ \end{gathered}
+ \tag{S17}\label{eq:scf-sharp-full-target}
+\]
+This is the complete \texttt{PushDownChartExists} conclusion
+for the actual source data and quantifier order.
+\end{theorem}
+
+\begin{proof}
+Choose \(H_0\) by Lemma~\ref{lem:scf-sharp-finite-generators}.
+For this fixed \(H_0\), Theorem~\ref{thm:scf-transported-chart-exists}
+supplies a finite set \(H_{\mathrm{chart}}\) which constructs
+the linked thick image-center chart and its transported boundary.
+Theorems~\ref{thm:scf-sharp-product-containment} and
+\ref{thm:scf-sharp-denominators} supply
+\(H_{\mathrm{prod}}\) and \(H_{\mathrm{den}}\).
+Take their finite union as \(H\).
+
+Now let \(c,\vartheta\) be arbitrary with the stated properties.
+Norm preservation restricts to each of the three subsets.
+The first theorem constructs \(C'\); the other two theorems
+apply to every such image-center chart and give exactly (S17).
+Thus the same constructed chart satisfies every clause.
+We selected \(H_0\) and \(H\) before both \(c\) and
+\(\vartheta\); we did not choose them from a subsequent chart.
+The concrete interface is
+\path{StableChartRefinement/DynamicsBallAndTransport.lean},
+definition \texttt{PushDownChartExists}, lines 21--37.
+\end{proof}
+
+\paragraph{Scope of this assembly.}
+We have supplied the stronger sharp-ring and denominator consumer,
+including its finite-control construction. The intermediate tower,
+pushed valuation and Gauss-extension records remain the given
+inputs to this local interface. Their existence in the outer SCF
+argument, the dynamics-ball identification, and the final corank
+assembly still require their own proofs. We do not infer a proof
+of SCF or of resolution from the local assembly above.

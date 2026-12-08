@@ -1,0 +1,2286 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  10pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=24mm]{geometry}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+\babelprovide[main,import]{english}
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+\usepackage{xurl}
+\urlstyle{tt}
+\setlength{\emergencystretch}{3em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Polynomial hulls and dense orbits}
+\fancyhead[R]{\small 8 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\ifLuaTeX\pdfextension mapfile{+lm.map}\fi
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Polynomial hulls from the anonymous Resolution project using Poineau and Ben Yaacov tensor products and Rosenlicht orbits},
+  pdfauthor={Exposition by GPT-6 Astra (ChatGPT Pro mode)},
+  pdflang={en},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Polynomial hulls from the anonymous Resolution project using
+Poineau and Ben Yaacov tensor products and Rosenlicht orbits}
+\author{Exposition by GPT-6 Astra (ChatGPT Pro mode)}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Using Poineau's and Ben Yaacov's tensor-product theorem and Rosenlicht's
+unipotent orbit theorem, we reconstruct the polynomial hull step of the
+anonymous Resolution project. We first construct a fixed finite
+separable dense model, establish universal fibre-system comparison and
+prove attainment of coefficient suprema. We then enlarge the coefficient
+field, construct a dense orbit preserving all finite coefficient norms,
+obtain polynomial generators of the reduction, and lift them to a
+restricted-series hull. We give explicit controls for the decisive
+hypotheses and distinguish the anonymous formal proofs from our changed
+derivations and exposition. The hull statement retains its
+coefficient-subfield, strict-coefficient and ambient-field assumptions.
+It does not establish the later descent and fixing-data steps of the
+polynomial-family theorem. This component is intended for integration
+into one consolidated resolution paper. The source and provenance
+inventories record incomplete independent checks; we make no
+kernel-verification claim and do not claim readiness for publication.
+\end{abstract}
+
+{
+\setcounter{tocdepth}{1}
+\tableofcontents
+}
+\section{Scope, credit and
+dependencies}\label{scope-credit-and-dependencies}
+
+We use the anonymous Resolution author's formal construction at mirror
+commit 32627f6d. Poineau and Ben Yaacov supply the classical
+multiplicativity theorem for valued tensor products, and Rosenlicht
+supplies the unipotent homogeneous-space conclusion. We state those
+credits where the inputs enter and record exact primary locators below.
+GPT-6 Astra (ChatGPT Pro mode) prepared this
+exposition and the explicitly identified changed arguments; we make no
+new mathematical priority claim.
+
+This focused component follows the previously written proofs of the
+large valued-field ambient, the strict leading-term extension theorem,
+projective tensor estimates, immediate Gauss closure,
+rational-to-polynomial approximation and the unitriangular dense-orbit
+theorem. Their exact artifacts and review receipts remain in the
+adjoining CP28 and CP29 component packets. They are proved dependencies,
+not hypotheses introduced to hide an unfinished step. The present
+article gives the next coefficient-subfield hull chain. The later full
+PFF descent, fixing data and closed-polydisc action clauses remain
+outside its conclusion.
+
+We print stable statement labels beside local theorem numbers. The exact
+nine-column provenance ledger, source receipts and literal statement
+inventory accompany this article. A component-level mathematical review
+does not certify the consolidated paper's provenance, novelty or
+publication gates.
+
+\section{The anonymous Resolution project's separable dense models and
+residue
+relations}\label{the-anonymous-resolution-projects-separable-dense-models-and-residue-relations}
+
+We translate the anonymous author's finite \(p\)-basis and
+nonarchimedean Newton argument into ordinary mathematics. We use the
+Stacks Project's separability criterion at its exact indicated place.
+The mathematical project source is \emph{Resolution}, mirror commit
+32627f6d; the present exposition and the single-denominator arrangement
+in Proposition 1 are by GPT-6 Astra (ChatGPT Pro mode). We make no claim
+of an independently discovered proof or of a kernel build. This
+component is part of the unfinished consolidated RES paper.
+
+\subsection{\texorpdfstring{Proposition 1. A finite algebra with the
+prescribed ring \(p\)-basis
+{[}PFF-RING-PBASIS{]}}{Proposition 1. A finite algebra with the prescribed ring p-basis {[}PFF-RING-PBASIS{]}}}\label{proposition-1.-a-finite-algebra-with-the-prescribed-ring-p-basis-pff-ring-pbasis}
+
+\label{PFF-RING-PBASIS}
+
+Let \(L/k\) be a finitely generated field extension of characteristic
+\(p>0\). Suppose that \(k\) has a finite \(p\)-basis and that
+\(\tau=(\tau_1,\ldots,\tau_N)\) is a \(p\)-basis of \(L\). For any
+finite subset \(S\subset L\), we can find finitely many elements
+\(h_1,\ldots,h_M\in L\), including every element of \(S\) and every
+\(\tau_i\), such that \[
+ A=k[h_1,\ldots,h_M],\qquad \operatorname{Frac}(A)=L,\qquad
+ A=\bigoplus_{I\in\{0,\ldots,p-1\}^{N}}\tau^I A^p.
+\] The direct-sum assertion means that each element of \(A\) has a
+unique expression \(\sum_I\tau^I a_I^p\), with all \(a_I\in A\).
+
+\label{PFF-RING-PBASIS-END}
+
+\subsubsection{Proof}\label{proof}
+
+We choose a finitely generated \(k\)-subalgebra \(B\subset L\)
+containing \(S\) and \(\tau\), with fraction field \(L\). It is finite
+over \(B^p\): if \(s\) is a finite \(p\)-basis of \(k\), and
+\(b_1,\ldots,b_v\) generate \(B\) over \(k\), the finitely many
+monomials \(s^Jb^K\), with all exponents less than \(p\), span \(B\)
+over \(B^p\). We choose such a finite spanning list \(v_a\).
+
+In the field \(L\), we write \[
+ v_a=\sum_I\tau^I c_{aI}^{\,p}.
+\] We choose one nonzero common denominator \(d\in B\) such that every
+\(c_{aI}\) lies in \(A=B[d^{-1}]\). Put \(C=\sum_I\tau^I A^p\subset A\).
+This is a subring: products of \(p\)-box monomials are reduced back to
+the \(p\)-box by moving powers \(\tau_j^p\) into the \(p\)-th-power
+coefficient. It contains every \(v_a\), and therefore \(B\), because
+\(B^p\subset A^p\subset C\). Finally \[
+ d^{-1}=d^{p-1}(d^{-1})^p\in C.
+\] Thus \(A=C\). Uniqueness follows from the \(L^p\)-linear independence
+of the monomials \(\tau^I\) in \(L\). We obtain the list \(h\) by
+adjoining \(d^{-1}\) to our chosen generators, retaining the prescribed
+elements as entries.
+
+\subsection{Theorem 2. A separable approximation that retains a dense
+field
+{[}PFF-SEPARABLE-APPROX{]}}\label{theorem-2.-a-separable-approximation-that-retains-a-dense-field-pff-separable-approx}
+
+\label{PFF-SEPARABLE-APPROX}
+
+Let \(E\) be a complete real-valued nonarchimedean field of
+characteristic \(p>0\), and let \(K_0\subset E\) be a subfield. Let
+\(k\) be a field with finite \(p\)-basis \(s=(s_0,s_1)\), and let
+\(\chi:k\hookrightarrow E\) be a field embedding. We assume:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  The entries \(\chi(s_{0,i})\) lie in \(K_0\).
+\item
+  There is a map \(a:k\to K_0\) and a number \(0\leq\rho<1\) such that,
+  for every \(c\in k\), \[
+  |a(c)|\leq1,\qquad |\chi(c)-a(c)|\leq\rho.
+  \] We do not require this map to be a homomorphism in this theorem.
+\item
+  There are a finite tuple \(g=(g_1,\ldots,g_r)\in E^r\), a finite set
+  \(J\), coefficients \(T_I\in K_0\), and polynomials
+  \(P_{jI}\in k[X_1,\ldots,X_r]\), indexed by the coordinates of
+  \(v_0=(g,\chi(s_1))\), such that \[
+  (v_0)_j=\sum_{I\in J}T_I\,P_{jI}^{\chi}(g)^p.
+  \tag{1}
+  \]
+\end{enumerate}
+
+Let \(R_0\subset E\) be a subring containing \(g\), \(\chi(k)\),
+\(a(k)\), and every \(T_I\). For every \(\delta>0\), there are tuples
+\(h'\) and \(z'\) such that \[
+ |h'_i-g_i|<\delta,\qquad
+ |z'_b-(\chi(s_{1,b})-a(s_{1,b}))|<\delta;
+ \tag{2}
+\] all their entries lie in \(\overline{R_0}\) and are separable
+algebraic over \(K_0\); and, for the single finite separable extension
+\[
+ K_1=K_0(h',z')\subset E,
+\] we have \[
+ g_i\in\overline{K_1}\quad\text{for every }i,\qquad
+ \chi(k)\subset\overline{K_1}.
+ \tag{3}
+\] All closures are taken in \(E\). In particular, we do not assume that
+\(K_0\) is complete or perfect.
+
+\label{PFF-SEPARABLE-APPROX-END}
+
+\subsubsection{1. Polynomial approximations to all coefficient-field
+elements}\label{polynomial-approximations-to-all-coefficient-field-elements}
+
+For every \(c\in k\), we use its unique \(p\)-basis expansion \[
+ c=\sum_{I\in\{0,\ldots,p-1\}^{|s|}}s_0^{I_0}s_1^{I_1}c_I^p.
+\] We define polynomials \(A_{n,c}(U)\in K_0[U_1,\ldots,U_{|s_1|}]\) by
+\[
+ A_{0,c}=a(c),\qquad
+ A_{n+1,c}(U)=\sum_I\chi(s_0)^{I_0}U^{I_1}A_{n,c_I}(U)^p.
+ \tag{4}
+\] Our assumptions give \(|\chi(c)|\leq1\) for every \(c\), by the
+ultrametric inequality. Every coefficient in (4) has norm at most one.
+Hence, on the closed unit polydisc, \[
+ |A_{n,c}(U)|\leq1,\qquad
+ |A_{n,c}(U)-A_{n,c}(U')|\leq\max_b|U_b-U'_b|.
+ \tag{5}
+\] The second assertion follows by telescoping each monomial; the norm
+of an integer is at most one. Substituting \(U_0=\chi(s_1)\) in (4),
+characteristic \(p\) and induction give \[
+ |A_{n,c}(U_0)-\chi(c)|\leq\rho^{p^n}\leq\rho^{n+1}.
+ \tag{6}
+\] The first inequality is also valid when \(\rho=0\). The estimate is
+uniform over all \(c\in k\), although the polynomials themselves depend
+on \(c\).
+
+\subsubsection{2. A uniformly contracting family of polynomial
+maps}\label{a-uniformly-contracting-family-of-polynomial-maps}
+
+We replace each coefficient \(c\) of each \(P_{jI}(X)\) by
+\(A_{n,c}(U)\). Let the resulting polynomial be
+\(Q_{n,jI}(X,U)\in K_0[X,U]\), and set \[
+ F_{n,j}(X,U)=\sum_{I\in J}T_IQ_{n,jI}(X,U)^p.
+ \tag{7}
+\] Write \(d(V,V')=\max_j|V_j-V'_j|\), and choose \[
+ B=\max(1,\max_i|g_i|),\quad
+ D=\max_{j,I}\deg P_{jI},\quad L=B^D,\quad
+ T=\max(1,\max_I|T_I|),
+\] \[
+ r_0=\min\left(1,\frac1{2TL^p}\right)>0.
+\] We interpret maxima over empty sets as zero and choose \(D=0\) if all
+polynomials vanish. In the closed ball \(d(V,v_0)\leq r_0\), the
+\(X\)-coordinates have norm at most \(B\), and the \(U\)-coordinates
+have norm at most one. By (5) and the monomial telescoping identity, \[
+ |Q_{n,jI}(V)-Q_{n,jI}(V')|\leq Ld(V,V').
+\] As \(p\geq2\) and \(d(V,V')\leq r_0\leq1\), we obtain \[
+ d(F_n(V),F_n(V'))\leq T(Ld(V,V'))^p
+ \leq\tfrac12d(V,V').
+ \tag{8}
+\] Indeed, \(d^p\leq dr_0\), and \(TL^pr_0\leq1/2\). At the centre, (1)
+and (6) give \[
+ d(F_n(v_0),v_0)\leq\varepsilon_n,\qquad
+ \varepsilon_n=T(L\rho^{n+1})^p\longrightarrow0.
+ \tag{9}
+\] The radius \(r_0\) and contraction factor \(1/2\) are independent of
+\(n\).
+
+\subsubsection{3. Complete-field iteration, including its closure
+assertion}\label{complete-field-iteration-including-its-closure-assertion}
+
+We record the exact iteration argument that we use twice. Suppose \(F\)
+satisfies (8) on the radius-\(r_0\) ball and
+\(d(F(v_0),v_0)\leq\varepsilon\leq r_0\). For any starting point \(V_0\)
+in that ball, its iterates \(V_{q+1}=F(V_q)\) stay in the ball, since \[
+ d(F(V),v_0)\leq
+ \max\bigl(\tfrac12d(V,v_0),\varepsilon\bigr).
+\] Their successive distances are at most \(r_0/2^q\); the ultrametric
+inequality gives the same bound between \(V_q\) and any later iterate.
+Completeness gives a limit \(Y\), and (8) gives \(F(Y)=Y\). Moreover \[
+ d(Y,v_0)\leq
+ \max\bigl(\tfrac12d(Y,v_0),\varepsilon\bigr)
+ \quad\Longrightarrow\quad d(Y,v_0)\leq\varepsilon.
+ \tag{10}
+\] If the starting point has coordinates in a subring \(R\) containing
+the coefficients of \(F\), every iterate lies in \(R\), so every
+coordinate of \(Y\) lies in \(\overline R\). We also obtain uniqueness
+of a fixed point in the ball from (8). This proof requires only
+completeness of \(E\), not spherical completeness.
+
+\subsubsection{4. Separability of the chosen fixed
+point}\label{separability-of-the-chosen-fixed-point}
+
+We choose \(N\) with \(\varepsilon_N<\min(\delta,r_0)\), and iterate
+\(F_N\) starting from \(v_0\in R_0^{r+|s_1|}\). Its coefficients lie in
+\(R_0\), by construction. We obtain a fixed point
+\(Y\in\overline{R_0}^{\,r+|s_1|}\) satisfying
+\(d(Y,v_0)\leq\varepsilon_N<\delta\).
+
+Every entry of \(F_N\) is a sum of scalar multiples of \(p\)-th powers.
+Consequently, the Jacobian of the polynomial system \(V-F_N(V)\) is the
+identity matrix. Let \(K_Y=K_0(Y)\). Differentiating the equations
+\(Y-F_N(Y)=0\) in \(\Omega_{K_Y/K_0}\) gives \(dY_j=0\) for every
+coordinate. As these coordinates generate \(K_Y\) as a field,
+\(\Omega_{K_Y/K_0}=0\). We now use the Stacks Project, Lemma 10.158.1,
+tag 090W: a finitely generated field extension with zero module of
+relative differentials is finite separable. We have read its entire
+statement and proof, and verified the current chapter PDF locator, Lemma
+158.1, printed page 431 (version ed88ff78, compiled 14 July 2026). Thus
+\(K_Y/K_0\) is finite separable.
+
+We define \(h'_i=Y_i\) on the \(g\)-coordinates and
+\(z'_b=Y_b-a(s_{1,b})\) on the remaining coordinates. The estimates (2)
+and the closure assertions follow. We also have \[
+ K_0(h',z')=K_0(Y)=K_Y,
+\] because all the subtracted entries \(a(s_{1,b})\) belong to \(K_0\).
+This proves the asserted separable algebraicity.
+
+\subsubsection{5. Why the same finite field is dense in the original
+data}\label{why-the-same-finite-field-is-dense-in-the-original-data}
+
+We fix the preceding \(N\) and the resulting field \(K_1=K_0(Y)\). We do
+not enlarge \(K_1\) when improving the accuracy. Given any \(\eta>0\),
+choose \(N'\) with \(\varepsilon_{N'}<\min(\eta,r_0)\). We iterate
+\(F_{N'}\), this time starting from the fixed point \(Y\) chosen above.
+This start lies in the same radius-\(r_0\) ball, and all its coordinates
+lie in \(K_1\). Since \(F_{N'}\) has coefficients in \(K_0\subset K_1\),
+its limit \(Y_{N'}\) lies in \(\overline{K_1}\). Equation (10), with the
+original centre \(v_0\), gives \[
+ d(Y_{N'},v_0)\leq\varepsilon_{N'}<\eta.
+\] Because \(\overline{K_1}\) is closed, all the coordinates of
+\(v_0=(g,\chi(s_1))\) belong to it. Finally, the evaluations
+\(A_{n,c}(\chi(s_1))\) lie in \(\overline{K_1}\) and converge to
+\(\chi(c)\) by (6). This proves (3).
+
+\subsection{Corollary 3. The exact separable dense-model interface
+{[}PFF-DENSE-MODEL{]}}\label{corollary-3.-the-exact-separable-dense-model-interface-pff-dense-model}
+
+\label{PFF-DENSE-MODEL}
+
+Let \(E\) be as in Theorem 2, let \(K'\subset E\) be a subfield, and let
+\(L/k\) be finitely generated. We assume that \(k\) has a finite
+\(p\)-basis \(s=(s_0,s_1)\), that \((t_1,\ldots,t_l,y_1,\ldots,y_m)\) is
+a \(p\)-basis of \(L\), and that every \(s_{0,i}\) occurs among the
+\(t_j\). Let \(x:L\hookrightarrow E\) be a field embedding, with
+\(x(t_j)\in K'\). Suppose a map \(\alpha:k\to K'\) satisfies \[
+ |\alpha(c)|\leq1,\qquad |x(c)-\alpha(c)|\leq\rho<1
+ \quad(c\in k).
+\] Suppose that \(h=(h_1,\ldots,h_M)\) generates a ring
+\(A=k[h]\subset L\) with fraction field \(L\), includes all \(t_j,y_j\),
+and has \((t,y)\) as a ring \(p\)-basis. Put \[
+ K_0=K'(x(y_1),\ldots,x(y_m)),\qquad
+ C_R=\overline{K'[x(L)]}.
+\] For every \(\delta>0\), there are \(h'_i,z'_b\in C_R\), separable
+algebraic over \(K_0\), with \[
+ |h'_i-x(h_i)|<\delta,\qquad
+ |z'_b-(x(s_{1,b})-\alpha(s_{1,b}))|<\delta,
+ \qquad x(L)\subset\overline{K_0(h',z')}.
+\]
+
+\label{PFF-DENSE-MODEL-END}
+
+\subsubsection{Proof}\label{proof-1}
+
+Every element \(h_i\) and every \(s_{1,b}\in k\subset A\) has a ring
+\(p\)-basis expansion \[
+ a=\sum_{I\in\{0,\ldots,p-1\}^{l+m}}(t,y)^I a_I^{\,p},
+ \qquad a_I\in A.
+\] We write each of these finitely many coefficients \(a_I\) as a
+polynomial in \(h\) over \(k\). Applying \(x\), these are precisely the
+relations (1), with \(g=x(h)\) and \(T_I=x(t,y)^I\in K_0\). We apply
+Theorem 2 to \(a=\alpha\) and \(R_0=K'[x(L)]\). All its coefficients and
+starting points lie in \(R_0\). It gives the required approximation and
+places \(x(h)\) and \(x(k)\) in \(\overline{K_0(h',z')}\). The closure
+of a subfield in a normed field is a subfield: addition and
+multiplication are continuous, and if a convergent sequence tends to a
+nonzero element, its inverses converge to the inverse. Since
+\(L=\operatorname{Frac}(k[h])\), the final density assertion follows.
+
+The source interface is the subcase in which \(K'\) is closed,
+\(\alpha\) is a field embedding, and \(\alpha(s_{0,i})=x(s_{0,i})\). The
+displayed result is stronger: its proof uses only the bounded
+approximation map and the fact that \(x(s_0)\subset K_0\), which follows
+from \(s_0\subset t\). We do not need those three extra assumptions.
+Proposition 1 supplies the required \(h\) while retaining any finite
+prescribed subset of \(L\).
+
+\subsection{\texorpdfstring{Corollary 4. A nontrivial residue relation
+on \(m+1\) integral elements
+{[}PFF-REDUCTION-RELATION{]}}{Corollary 4. A nontrivial residue relation on m+1 integral elements {[}PFF-REDUCTION-RELATION{]}}}\label{corollary-4.-a-nontrivial-residue-relation-on-m1-integral-elements-pff-reduction-relation}
+
+\label{PFF-REDUCTION-RELATION}
+
+Under the data of Corollary 3, put \[
+ C=\overline{K'(x(L))}\subset E.
+\] For any \(a_0,\ldots,a_m\in C\) of norm at most one, there is a
+polynomial \(G\in K'[Z_0,\ldots,Z_m]\) such that all its coefficients
+have norm at most one, at least one coefficient has norm exactly one,
+and \[
+ |G(a_0,\ldots,a_m)|<1.
+\]
+
+\label{PFF-REDUCTION-RELATION-END}
+
+\subsubsection{Proof}\label{proof-2}
+
+We use Proposition 1 and Corollary 3, for instance with \(\delta=1\).
+The field \(K_1=K_0(h',z')\) is finite separable over \(K_0=K'(x(y))\),
+and \(x(L)\subset\overline{K_1}\). Hence \(C\subset\overline{K_1}\). Its
+transcendence degree satisfies \[
+ \operatorname{trdeg}_{K'}K_1=\operatorname{trdeg}_{K'}K_0\leq m.
+\] We choose \(b_i\in K_1\) with \(|a_i-b_i|<1\). Then \(|b_i|\leq1\).
+Since there are \(m+1\) elements, they are algebraically dependent over
+\(K'\): there is a nonzero polynomial \(P\in K'[Z_0,\ldots,Z_m]\) with
+\(P(b)=0\). We divide \(P\) by one of its nonzero coefficients having
+maximal norm. The resulting polynomial \(G\) has integral coefficients,
+one of norm one, and \(G(b)=0\).
+
+For two tuples in the unit polydisc, a polynomial with integral
+coefficients satisfies \[
+ |G(a)-G(b)|\leq\max_i|a_i-b_i|.
+\] Indeed, we telescope each monomial and use the ultrametric
+inequality; the finite sum causes no factor depending on the number of
+terms. Therefore \(|G(a)|<1\). This argument also covers \(m=0\).
+
+\subsection{Scope, exact sources, and the remaining
+consumer}\label{scope-exact-sources-and-the-remaining-consumer}
+
+We have proved the four displayed interfaces, including the fixed finite
+field in Theorem 2. We have not proved the full polynomial-family
+theorem here. In the hull construction, Corollary 4 is used next to
+force attainment of suitable power-series coefficient suprema; the
+passage from that fact to the hull still requires its own argument.
+
+We read the following anonymous-author source bodies completely, at
+mirror commit 32627f6d, under Desingularization/LogResolution/:
+
+\begin{itemize}
+\tightlist
+\item
+  \nolinkurl{FFiniteResolution/GroundChange/PBasisPowSpan.lean:}
+  existsRingPBasisGenerators and its power-span subring lemmas.
+\item
+  \nolinkurl{FFiniteResolution/GroundChange/CompletedCompositum.lean:}
+  the complete declarations DenseModelData, IsRingPBasisGenerators,
+  ExistsSeparableDenseModel, and ExistsReductionRelation; this file
+  contains further interfaces beyond those used here.
+\item
+  \nolinkurl{FFiniteResolution/PBasis/NonarchimedeanNewtonMethod/TruncatedExpansion.lean,}
+  \nolinkurl{TruncatedExpansionValuation.lean,}
+  \nolinkurl{ExpandedSystem.lean,}
+  \nolinkurl{ContractingMapIteration.lean,}
+  \nolinkurl{JacobianSeparability.lean,}
+  \nolinkurl{SeparableApproximation.lean,} and
+  \nolinkurl{SeparableDenseModel.lean:} the full relevant
+  polynomial-contraction and separability proof bodies, in particular
+  exists\_separable\_approximation\_of\_pBasis and
+  existsSeparableDenseModel\_normed.
+\item
+  \nolinkurl{FFiniteResolution/GroundChange/ReductionRelation.lean:}
+  \nolinkurl{existsReductionRelation_of_existsRingPBasisGenerators} and
+  its complete supporting proof.
+\end{itemize}
+
+The human classical input at the separability step is the Stacks Project
+authors, \emph{The Stacks Project}, Commutative Algebra, Lemma 10.158.1,
+tag 090W, chapter numbering Lemma 158.1, printed p.431 of version
+ed88ff78 compiled 14 July 2026. We inspected the whole statement and its
+proof at \url{https://stacks.math.columbia.edu/tag/090W} and
+\href{https://stacks.math.columbia.edu/download/algebra.pdf}{\nolinkurl{https://stacks.math.columbia.edu/download/algebra.pdf}}
+on 8 December 2026. We use only the finite-generation/zero-differentials
+equivalence there; the contraction and density argument above are
+explicitly written, not attributed to that lemma.
+
+\subsection{Checks and boundaries}\label{checks-and-boundaries}
+
+Our first exact control is a fixed-point system over
+\(\mathbf F_p((t))\), \(F(X)=t+X^p\), on a sufficiently small ball. Its
+derivative is zero, while \(X-F(X)\) has derivative one; the fixed point
+is the convergent series \(t+t^p+t^{p^2}+\cdots\). Thus the separability
+conclusion uses the Jacobian of the equation \(X-F(X)\), not that of the
+right-hand side. Our false control is the equation \(X^p-t=0\) over
+\(\mathbf F_p(t)\): its root is purely inseparable and the equation has
+zero derivative, so the invertible-Jacobian step cannot be omitted.
+These are exact symbolic controls, not floating-point experiments.
+
+The writer has checked the estimates and the source-interface match. A
+nonwriter review of this new component has not yet been received. We
+therefore leave its provenance check cells incomplete and all paper
+gates open; this document is not a ready paper.
+
+\section{The anonymous Resolution project's universal formal fibre
+systems}\label{the-anonymous-resolution-projects-universal-formal-fibre-systems}
+
+We give the complete formal argument for the fibre-system interface used
+in the polynomial-family hull construction. The anonymous author of
+\emph{Resolution}, mirror commit 32627f6d, is credited for the formal
+proofs named below. The present exposition is by GPT-6 Astra (ChatGPT
+Pro mode). All substitutions in this component have zero constant term.
+We do not appeal to analytic convergence, ambient cardinality, spherical
+completeness or algebraic closedness.
+
+\subsection{Definitions}\label{definitions}
+
+We fix fields \(k\subset L\) of characteristic \(p>0\), a real-valued
+nonarchimedean field \(P\) with a \(k\)-algebra structure, and a
+\(k\)-embedding \(\eta:L\to P\). An intermediate field \(B\) lies
+between \(k\) and \(L\). A tuple \(y=(y_1,\ldots,y_m)\) is a relative
+\(p\)-basis for \(B\) if there is a finite tuple \(t\) with \[
+ B=k(t),\qquad (t,y)\text{ an absolute }p\text{-basis of }L.
+\] We say that a \(k\)-homomorphism \(\Psi:L\to P[[X_1,\ldots,X_m]]\) is
+a contracting polydisc over \(B\), centred at \(\eta\), if \[
+ [X^0]\Psi(h)=\eta(h),\qquad
+ |[X^I]\Psi(h)|\leq|\eta(h)|\quad(h\in L,I\in\mathbf N^m),
+ \qquad \Psi(b)=\eta(b)\quad(b\in B).
+\] We regard elements of \(P\) as constant series. Put \[
+ J_y(\Psi)=\det\bigl([X_j]\Psi(y_i)\bigr)_{1\leq i,j\leq m}.
+\]
+
+A \emph{fibre system} for \((B,y,\eta)\) is a contracting polydisc
+\(\Psi\) with \(J_y(\Psi)\ne0\) and the following universal property.
+For every isometric \(k\)-embedding \(i:P\to Q\) into any nonarchimedean
+field, every finite set of variables \(Z\), and every contracting
+polydisc \(\Psi':L\to Q[[Z]]\) over \(B\) centred at \(i\eta\), we have
+\[
+ \Psi'(h)=i_*\Psi(h)(\tau)\quad(h\in L)
+ \tag{1}
+\] for a tuple \(\tau\in Q[[Z]]^m\) with zero constant terms and every
+coefficient of norm at most one. Here \(i_*\) means applying \(i\)
+coefficientwise.
+
+We say that a \(k\)-algebra homomorphism
+\(\Phi:L\to P[[X_1,\ldots,X_m]]\) gives \emph{virtual coordinates} at
+\(\eta\) if it has the stated constant terms and coefficient bounds, and
+for every \(N\geq0\), coordinate \(j\), and real \(c>1\), there are
+finitely many \(a_s\in P\), \(h_s\in L\) such that \[
+ |a_s|\,|\eta(h_s)|\leq c
+ \quad\text{for every }s,
+ \qquad
+ [X^I]\left(X_j-\sum_s a_s\Phi(h_s)\right)=0
+ \quad\text{whenever }0\leq I_l<p^N\text{ for all }l.
+ \tag{2}
+\] We call \(c\) the bound of this particular finite combination. For
+any total-degree cutoff \(D\), choosing \(N\) with \(p^N\geq D\) in (2)
+also gives an approximation modulo \((X)^D\) with the same bound.
+
+\subsection{Lemma 1. Formal uniqueness, inversion and coefficient bounds
+{[}PFF-FORMAL-PBASIS{]}}\label{lemma-1.-formal-uniqueness-inversion-and-coefficient-bounds-pff-formal-pbasis}
+
+\label{PFF-FORMAL-PBASIS}
+
+We use three formal facts, with the following complete proofs.
+
+\textbf{Uniqueness on a \(p\)-basis.} If \(\tau\) is a finite
+\(p\)-basis of a characteristic-\(p\) ring \(R\), and two ring maps
+\(\phi,\psi:R\to Q[[Z]]\) have the same constant terms and agree on
+\(\tau\), then \(\phi=\psi\). Here a ring \(p\)-basis means that every
+element has a unique expansion \(\sum_I\tau^I c_I^p\).
+
+Indeed, their differences have order at least one. If every difference
+has order at least \(r\), the \(p\)-basis expansion and characteristic
+\(p\) give \[
+ \phi(h)-\psi(h)
+   =\sum_I\phi(\tau)^I\bigl(\phi(c_I)-\psi(c_I)\bigr)^p
+   \in (Z)^{pr}.
+\] Induction gives order at least \(p^q\) for every \(q\), and hence
+zero. Multiplying by the possibly nonzero constant terms of
+\(\phi(\tau)^I\) cannot lower order.
+
+\textbf{Formal inversion.} Let
+\(F(X)=AX+\text{terms of degree at least }2\) be a finite tuple of
+series over a field, with \(A\) invertible. There is a unique
+zero-constant tuple \(G\) satisfying \(F(G)=X\); it also satisfies
+\(G(F)=X\). We solve for its degree-one coefficients using \(A^{-1}\).
+At every later degree, the unknown homogeneous term is multiplied by
+\(A\), while all other terms were determined at lower degrees. This
+proves existence and uniqueness degree by degree. Applying uniqueness
+after composition proves the second inverse identity. If the
+coefficients of \(F\) have norm at most one and \(|\det A|=1\), all
+coefficients of \(A^{-1}\) have norm at most one by the adjugate
+formula; the same recursion proves that all coefficients of \(G\) have
+norm at most one.
+
+\textbf{A coefficient bound from virtual generation.} Suppose \(\Phi\)
+gives virtual coordinates, and a zero-constant tuple \(\tau\) over an
+isometric extension \(Q/P\) satisfies \(\Psi'(h)=i_*\Phi(h)(\tau)\),
+where \(\Psi'\) is contracting at \(i\eta\). Then every coefficient of
+every \(\tau_j\) has norm at most one.
+
+To prove this, fix a multi-index \(I\) in the target variables and
+\(c>1\). Choose a finite combination in (2) with error of total order
+greater than \(|I|\). Coefficient mapping and substitution by a
+zero-constant tuple preserve that order. We therefore have \[
+ [Z^I]\tau_j=\sum_s i(a_s)[Z^I]\Psi'(h_s).
+\] Its norm is at most \(\max_s|a_s||\eta(h_s)|\leq c\). This holds for
+every real \(c>1\), so the coefficient norm is at most one. We did not
+assume the desired coefficient bounds on \(\tau\) when preserving order.
+
+\label{PFF-FORMAL-PBASIS-END}
+
+\subsection{Proposition 2. Virtual coordinates have the universal fibre
+property
+{[}PFF-VC-FIBER{]}}\label{proposition-2.-virtual-coordinates-have-the-universal-fibre-property-pff-vc-fiber}
+
+\label{PFF-VC-FIBER}
+
+Suppose \(y\) is a relative \(p\)-basis for \(B=k\), and \(\Phi\) gives
+virtual coordinates at \(\eta\) in \(m\) variables. Then \(\Phi\) is a
+fibre system for \((k,y,\eta)\).
+
+\label{PFF-VC-FIBER-END}
+
+\subsubsection{Proof of the nonzero
+Jacobian}\label{proof-of-the-nonzero-jacobian}
+
+We choose \(t\subset k\) such that \((t,y)\) is an absolute \(p\)-basis
+of \(L\). If the Jacobian matrix were singular, there would be a nonzero
+column \(v=(v_j)\in P^m\) with \[
+ \sum_j v_j[X_j]\Phi(y_i)=0\quad\text{for every }i.
+\] Define \[
+ D(h)=\sum_jv_j[X_j]\Phi(h).
+\] The product formula for linear coefficients gives the twisted Leibniz
+rule \[
+ D(hh')=\eta(h)D(h')+D(h)\eta(h').
+\] We have \(D(k)=0\), \(D(y)=0\), and \(D(h^p)=0\). Expanding any \(h\)
+in the \(p\)-basis \((t,y)\) therefore gives \(D(h)=0\). On the other
+hand, (2) at any cutoff including all linear monomials expresses each
+coordinate row as a finite linear combination of the linear coefficient
+rows of \(\Phi(h)\). Applying that combination to \(v\) gives \(v_j=0\)
+for every \(j\), a contradiction. Thus \(J_y(\Phi)\ne0\).
+
+\subsubsection{Proof of universality}\label{proof-of-universality}
+
+Let \(\Psi'\) be any contracting polydisc over \(k\), centred at
+\(i\eta\), in any finite number of variables over an isometric extension
+\(i:P\to Q\). The tuple \[
+ F(X)=\bigl(i_*\Phi(y_j)(X)-i\eta(y_j)\bigr)_j
+\] has zero constant term and invertible linear matrix. Its formal
+inverse gives a unique zero-constant tuple \(\tau\) such that \[
+ F(\tau)=\bigl(\Psi'(y_j)-i\eta(y_j)\bigr)_j.
+\] The maps \(\Psi'\) and \(h\mapsto i_*\Phi(h)(\tau)\) agree on \(y\),
+on \(t\subset k\), and on all constant terms. Lemma 1's \(p\)-basis
+uniqueness proves their equality on \(L\). Its final coefficient-bound
+argument proves that \(\tau\) is integral coefficientwise. The other
+contracting-polydisc axioms follow directly from the definition of
+virtual coordinates and \(k\)-linearity. This proves the proposition,
+including all target fields and all finite target variable sets.
+
+\subsection{Theorem 3. Base change, relative bases, maximal volume and
+virtuality
+{[}PFF-FIBER-VOLUME{]}}\label{theorem-3.-base-change-relative-bases-maximal-volume-and-virtuality-pff-fiber-volume}
+
+\label{PFF-FIBER-VOLUME}
+
+Let \(y\) be a relative \(p\)-basis for \(B\), and let \(\Psi\) be a
+fibre system for \((B,y,\eta)\). Then:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For every isometric \(k\)-embedding \(i:P\to Q\), the coefficientwise
+  map \(i_*\Psi\) is a fibre system for \((B,y,i\eta)\).
+\item
+  If \(y'\) is any other relative \(p\)-basis for \(B\) with \(m\)
+  entries, the same \(\Psi\) is a fibre system for \((B,y',\eta)\).
+\item
+  For every contracting polydisc \(\Psi':L\to P[[X_1,\ldots,X_m]]\) over
+  \(B\) at \(\eta\), \[
+  |J_y(\Psi')|\leq|J_y(\Psi)|.
+  \tag{3}
+  \] If the reverse inequality also holds, then \(\Psi'\) is itself a
+  fibre system for \((B,y,\eta)\).
+\item
+  If \(B=k\) and at least one virtual-coordinate system \(\Phi\) in
+  \(m\) variables exists at \(\eta\), then \(\Psi\) also gives virtual
+  coordinates at \(\eta\).
+\end{enumerate}
+
+\label{PFF-FIBER-VOLUME-END}
+
+\subsubsection{1. Coefficientwise base
+change}\label{coefficientwise-base-change}
+
+Isometry preserves all coefficient inequalities and constant terms. The
+Jacobian maps to \(i(J_y(\Psi))\), which is nonzero. To check the
+universal property after base change, we compose a further isometric
+embedding \(Q\to Q'\) with \(P\to Q\) and apply the original universal
+property of \(\Psi\). The resulting factorization is exactly the
+required factorization of \(i_*\Psi\), because coefficientwise mappings
+compose. This proves the first assertion.
+
+\subsubsection{\texorpdfstring{2. A change of relative
+\(p\)-basis}{2. A change of relative p-basis}}\label{a-change-of-relative-p-basis}
+
+Only the Jacobian axiom depends on the chosen tuple \(y\). If the
+Jacobian for \(y'\) were singular, we would obtain a nonzero vector
+\(v\) and a twisted derivation \[
+ D(h)=\sum_jv_j[X_j]\Psi(h)
+\] vanishing on \(y'\). It vanishes on \(B\), since \(\Psi\) is constant
+there. Choosing \(t'\) with \(B=k(t')\) and \((t',y')\) a \(p\)-basis,
+the same expansion as in Proposition 2 gives \(D=0\) on \(L\). In
+particular, the original invertible Jacobian for \(y\) kills \(v\), a
+contradiction.
+
+\subsubsection{3. The volume inequality and its equality
+case}\label{the-volume-inequality-and-its-equality-case}
+
+Universality gives \(\Psi'(h)=\Psi(h)(\tau)\), where \(\tau\) has zero
+constant terms and integral coefficients. The formal chain rule at the
+origin gives \[
+ J_y(\Psi')=J_y(\Psi)\det A_\tau,\qquad
+ A_\tau=([X_j]\tau_i)_{i,j}.
+ \tag{4}
+\] Every entry of \(A_\tau\) has norm at most one, so
+\(|\det A_\tau|\leq1\). This proves (3). If the reverse inequality
+holds, the nonzero number \(|J_y(\Psi)|\) cancels from (4), yielding
+\(|\det A_\tau|=1\). Lemma 1 gives an integral formal inverse
+\(\tau^{-1}\).
+
+We now check universality for \(\Psi'\), rather than merely its nonzero
+Jacobian. Let any other contracting polydisc over any isometric
+extension factor as \(i_*\Psi(\rho)\), using the universality of
+\(\Psi\). Since \(\Psi'= \Psi(\tau)\), we can rewrite it as \[
+ i_*\Psi' \bigl((i_*\tau)^{-1}(\rho)\bigr).
+\] The new substitution tuple has zero constant terms and integral
+coefficients. This proves the universal property for \(\Psi'\), while
+(4) proves its nonzero Jacobian.
+
+\subsubsection{4. Transfer of the exact virtual-coordinate generation
+estimates}\label{transfer-of-the-exact-virtual-coordinate-generation-estimates}
+
+By Proposition 2, the given virtual-coordinate system \(\Phi\) is a
+fibre system for the same data. The two universal properties give
+integral zero-constant tuples \(\tau,\tau'\) with \[
+ \Psi(h)=\Phi(h)(\tau),\qquad
+ \Phi(h)=\Psi(h)(\tau')\quad(h\in L).
+ \tag{5}
+\] Composing these equalities on the entries of \(y\) and subtracting
+the constant terms shows that the invertible formal coordinate tuple \[
+ \bigl(\Psi(y_j)-\eta(y_j)\bigr)_j
+\] is unchanged by substitution with \(\tau'(\tau)\). Formal inversion
+therefore gives \[
+ \tau'(\tau)=X.
+ \tag{6}
+\]
+
+We fix the requested \(p^N\)-box, a coordinate \(j\), and \(c>1\). If
+\(m=0\), there is no coordinate to check. Otherwise set \[
+ K=mp^N>0,\qquad c_1=c^{1/K}>1.
+\] For each coordinate \(X_l\), virtual generation for \(\Phi\) gives a
+finite combination approximating \(X_l\) modulo \((X)^K\), with bound
+\(c_1\). Products of these combinations approximate \(X^I\) modulo
+\((X)^K\), with bound \(c_1^{|I|}\): we expand products using
+\(\Phi(h)\Phi(h')=\Phi(hh')\) and \[
+ |a_sa'_{s'}|\,|\eta(h_sh'_{s'})|
+ =\bigl(|a_s||\eta(h_s)|\bigr)
+  \bigl(|a'_{s'}||\eta(h'_{s'})|\bigr).
+\] Thus every monomial of degree at most \(K\) has an approximation with
+bound at most \(c\). Finite sums preserve that bound by concatenating
+the finite lists; multiplying by an integral coefficient preserves it as
+well.
+
+The degree-\(<K\) truncation of \(\tau'_j\) is a finite polynomial with
+integral coefficients. Applying the preceding construction term by term
+gives a finite combination \(W=\sum_sa_s\Phi(h_s)\) with bound \(c\) and
+\[
+ W-\tau'_j\in(X)^K.
+\] We substitute \(\tau\). Its zero constant terms preserve \((X)^K\),
+and (5)--(6) give \[
+ \sum_sa_s\Psi(h_s)-X_j\in(X)^K.
+\] Every multi-index in the desired \(p^N\)-box has total degree at most
+\(m(p^N-1)<K\). We have therefore proved (2), with exactly the requested
+bound \(c\), for \(\Psi\). This completes the fourth assertion and the
+theorem.
+
+\subsection{Exact scope and source
+credit}\label{exact-scope-and-source-credit}
+
+Theorem 3 proves all four clauses of the source predicate
+FiberSystemBaseChangeAndVolume. The source's enclosing
+ForallFiberSystems carries a large-valued-field hypothesis and a
+residue-cardinality hypothesis; the inspected proof does not use either.
+We have therefore stated the interface at the weaker assumptions
+actually used. This observation does not remove those hypotheses from
+any later hull theorem that uses them elsewhere. We have not proved here
+that a fibre system exists for arbitrary input data.
+
+We read the exact source definitions and complete relevant proof bodies
+under \nolinkurl{Desingularization/LogResolution/IsometricExtensions/:}
+
+\begin{itemize}
+\tightlist
+\item
+  \nolinkurl{FiberSystem.lean:} IsContractingPolydisc, IsFiberSystem,
+  IsRelativePBasis, ForallFiberSystems and
+  FiberSystemBaseChangeAndVolume.
+\item
+  \nolinkurl{PBasisTwistedDerivation.lean:} ringHom\_eq\_of\_isPBasis,
+  twistedDerivation\_eq\_zero\_of\_isPBasis,
+  exists\_subst\_eq\_of\_isPBasis,
+  \nolinkurl{isFiberSystem_of_isVirtualCoordinates_of_isPBasis,} and
+  their supporting proofs.
+\item
+  \nolinkurl{VirtualCoordinatesJacobian.lean:} finite coefficient
+  combinations obtained from virtual generation.
+\item
+  \nolinkurl{CoefficientMapSubst.lean:} coeffNormLeOne\_of\_contracting
+  and its full proof.
+\item
+  \nolinkurl{FiberSystemOfRelativePBasis.lean:}
+  exists\_isFiberSystem\_map, isFiberSystem\_of\_isRelativePBasis, and
+  norm\_jacobianAtOrigin\_le\_and\_isFiberSystem.
+\item
+  \nolinkurl{ApproximationBySpan.lean:} sums, products and powers of
+  bounded finite combinations.
+\item
+  \nolinkurl{VirtualCoordinatesOfFiberSystem.lean:}
+  isVirtualCoordinates\_of\_isFiberSystem.
+\item
+  \nolinkurl{VirtualCoordinatesFiberSystem.lean:}
+  fiberSystemBaseChangeAndVolume, its closing four-clause application.
+\end{itemize}
+
+The source author supplies the formal proofs. We have written the
+order-filtration, inverse-recursion and bounded-combination arguments
+explicitly. We have not yet completed a nearest-human-source search for
+these formal-coordinate arguments, so no claim of novelty or completed
+human-provenance gate is made.
+
+\subsection{Exact controls and review
+boundary}\label{exact-controls-and-review-boundary}
+
+For \(L=k(t)\), perfect \(k\), and the trivial norm, the Taylor map
+\(\Phi(t)=t+X\) satisfies the displayed virtual-coordinate equations,
+with \(X=\Phi(t)-t\). For a false control, we instead take any perfect
+nontrivially valued field \(k\) of characteristic \(p\), choose
+\(0<|a|<1\), and embed \(L=k(t)\) in the completion \(P\) of its
+Gauss-valued field, with \(|t|=1\) and transcendental residue. The same
+Taylor map is contracting: for a polynomial its coefficients satisfy the
+Gauss bound, and for its reciprocal the zero-term norm equals the Gauss
+norm, so formal geometric inversion gives the reciprocal bound.
+Replacing \(X\) by \(aX\) lowers the Jacobian norm by \(|a|\). To
+recover the original Taylor map from the new one, its value on \(t\)
+forces the substitution \(a^{-1}X\), whose coefficient is not integral.
+Thus the new contracting map is not universal, and the equality
+hypothesis in the volume-to-universality implication cannot be dropped.
+
+Likewise, the formal map \(X\mapsto X^p\) has zero Jacobian and no
+formal inverse; equality on constant terms alone cannot provide the
+nonzero-Jacobian step. These controls are exact algebraic statements,
+not numerical simulations. A nonwriter review of this new component has
+not yet been received, and it remains part of an unfinished paper.
+
+\section{Coefficient supremum attainment in the anonymous Resolution
+project's fibre
+spans}\label{coefficient-supremum-attainment-in-the-anonymous-resolution-projects-fibre-spans}
+
+We prove the exact supremum-attainment input used by the
+polynomial-family hull construction. We follow the anonymous
+\emph{Resolution} source at mirror commit 32627f6d. The present
+exposition is by GPT-6 Astra (ChatGPT Pro mode). We use the separable
+dense-model and residue-relation component already written in this
+continuation; we do not insert its conclusion as a new hypothesis.
+
+\subsection{Lemma 1. The norm on bounded formal series is multiplicative
+{[}PFF-BOUNDED-GAUSS{]}}\label{lemma-1.-the-norm-on-bounded-formal-series-is-multiplicative-pff-bounded-gauss}
+
+\label{PFF-BOUNDED-GAUSS}
+
+Let \(P\) be any real-valued nonarchimedean field and let \[
+ \mathcal B_m(P)=
+ \left\{\sum_{I\in\mathbf N^m}a_IX^I:
+       \sup_I|a_I|<\infty\right\},\qquad
+ \|f\|=\sup_I|[X^I]f|.
+\] Then \(\mathcal B_m(P)\) is a \(P\)-algebra, this norm is
+multiplicative, and its fraction field embeds in a complete
+nonarchimedean field \(E\) so that each bounded series has norm exactly
+its coefficient supremum. The embedded constant field \(P\) is closed in
+\(E\) if \(P\) is complete.
+
+\label{PFF-BOUNDED-GAUSS-END}
+
+\subsubsection{Proof}\label{proof-3}
+
+The coefficientwise ultrametric inequality and the finite convolution
+formula show \[
+ \|f+g\|\leq\max(\|f\|,\|g\|),\qquad
+ \|fg\|\leq\|f\|\|g\|.
+\] For \(0<r<1\), put \(\|f\|_r=\sup_I|f_I|r^{|I|}\). If \(f\ne0\), this
+supremum is a positive maximum, attained on a finite set: bounded
+coefficients and \(r^n\to0\) exclude all sufficiently large degrees.
+Choose the lexicographically largest maximizing multi-index \(I\) for
+\(f\), and similarly \(J\) for \(g\). In the coefficient of degree
+\(I+J\), the product \(f_Ig_J\) is the unique term of largest weighted
+norm. Indeed, any other pair \(I',J'\) with the same sum either has one
+factor below its maximum, or satisfies \(I'\leq_{\rm lex}I\),
+\(J'\leq_{\rm lex}J\), with at least one strict inequality; the latter
+case contradicts \(I'+J'=I+J\). All terms at this fixed coefficient have
+the same weight. Thus \[
+ \|fg\|_r=\|f\|_r\|g\|_r.
+\] Letting \(r\uparrow1\) gives multiplicativity of \(\|\cdot\|\),
+because each \(\|f\|_r\) increases to \(\|f\|\). The zero cases are
+immediate.
+
+The norm is zero only on the zero series, so the algebra is a domain and
+the formula \(|f/g|=\|f\|/\|g\|\) defines a multiplicative absolute
+value on its fraction field. We take its metric completion. The field
+operations extend; inversion extends near every nonzero point since \[
+ |u^{-1}-v^{-1}|=\frac{|u-v|}{|u||v|},
+\] and the norms of a sequence converging to a nonzero point are
+eventually equal to the limit norm. Hence the completion is a valued
+field and the inclusion is isometric. The constants embed isometrically;
+a complete metric subspace is closed. This proves every assertion.
+
+\subsection{Theorem 2. Attainment in a contracting span with a finite
+coefficient field
+{[}PFF-SUPNORM-ATTAINED{]}}\label{theorem-2.-attainment-in-a-contracting-span-with-a-finite-coefficient-field-pff-supnorm-attained}
+
+\label{PFF-SUPNORM-ATTAINED}
+
+Let \(k\subset L\) be fields of characteristic \(p>0\), let \(P\) be a
+real-valued nonarchimedean field with value set \(\mathbb R_{\geq0}\),
+and let \(\eta:L\to P\) be a \(k\)-embedding. Let \((t,y)\), with \(y\)
+of length \(m\), be a finite \(p\)-basis of \(L\). Put \(B=k(t)\), and
+let \[
+ \Psi:L\longrightarrow P[[X_1,\ldots,X_m]]
+\] be a contracting polydisc over \(B\), centred at \(\eta\), in the
+sense defined in the fibre-system component. Write \[
+ V=\operatorname{span}_P\Psi(L).
+\] Suppose there is a subfield \(\kappa\subset L\) such that:
+
+\begin{itemize}
+\tightlist
+\item
+  \(L/\kappa\) is finitely generated;
+\item
+  \(\kappa\) has a finite \(p\)-basis \(s=(s_0,s_1)\), with
+  \(s_0\subset B\);
+\item
+  \(|\eta(c)|=1\) for every \(0\ne c\in\kappa\);
+\item
+  for some \(0\leq\rho<1\), \[
+  \|\Psi(s_{1,b})-\eta(s_{1,b})\|\leq\rho
+  \quad\text{for every }b.
+  \tag{1}
+  \]
+\end{itemize}
+
+Suppose also that there are \(\xi_1,\ldots,\xi_m\in V\), each with
+integral coefficients, for which \[
+ \forall H\in P[Z_1,\ldots,Z_m]\ \forall I\
+ \exists J:\quad |H_I|\leq|[X^J]H(\xi)|.
+ \tag{2}
+\] Then every \(f\in V\) attains its coefficient supremum: \[
+ \exists I:\quad |[X^I]f|=\|f\|.
+ \tag{3}
+\]
+
+This statement uses the full coefficientwise independence condition (2),
+not merely algebraic independence in the fraction field.
+
+\label{PFF-SUPNORM-ATTAINED-END}
+
+\subsubsection{1. Uniform control of the whole coefficient
+field}\label{uniform-control-of-the-whole-coefficient-field}
+
+We first show \[
+ \|\Psi(c)-\eta(c)\|\leq\rho\qquad(c\in\kappa).
+ \tag{4}
+\] Every coefficient of \(\Psi(c)\) has norm at most one by contraction
+and triviality of the norm on \(\eta(\kappa)\). The same is true of its
+constant value. For each basis entry, its difference from its constant
+value has coefficient norms at most \(\rho\): this is (1) for \(s_1\)
+and constancy on \(B\) for \(s_0\). The identity \[
+ \Psi(ab)-\eta(ab)
+ =(\Psi(a)-\eta(a))\Psi(b)
+   +\eta(a)(\Psi(b)-\eta(b))
+\] extends this bound to every monomial in the entries of \(s\).
+
+Fix a coefficient index \(J\), and choose \(N\) with \(p^N>|J|\).
+Iterated \(p\)-basis expansion expresses any \(c\in\kappa\) as a finite
+sum of terms \(s^I b_I^{p^N}\), with \(b_I\in\kappa\). For each term, \[
+ \Psi(s^Ib_I^{p^N})-\eta(s^Ib_I^{p^N})
+ =
+ (\Psi(s^I)-\eta(s^I))\eta(b_I)^{p^N}
+ +\Psi(s^I)(\Psi(b_I)-\eta(b_I))^{p^N}.
+\] The second summand has order at least \(p^N\), so contributes nothing
+at \(J\). The first has coefficient norm at most \(\rho\). The finite
+sum has the same bound. As \(J\) was arbitrary, we obtain (4).
+
+\subsubsection{2. The residue relation in a complete field of
+series}\label{the-residue-relation-in-a-complete-field-of-series}
+
+We apply Lemma 1 and embed \(\mathcal B_m(P)\) in its complete fraction
+field \(E\). We identify constants with the isometric image of \(P\);
+the strengthened dense-model theorem does not require that image to be
+closed. Write \(x(h)=\Psi(h)\), now considered as an element of \(E\),
+and \(\alpha(c)=\eta(c)\) for \(c\in\kappa\). These are field
+embeddings: each is a nonzero homomorphism from a field. Constancy on
+\(B\) gives \(x(t)\subset P\). Equation (4) gives the uniform bound \[
+ |x(c)-\alpha(c)|\leq\rho<1\qquad(c\in\kappa).
+\] We apply the proved dense-model and residue-relation result with
+coefficient field \(P\), ground field \(\kappa\), full \(p\)-basis
+\((t,y)\) of \(L\), and all entries of the \(p\)-basis of \(\kappa\)
+assigned to its moving list. The fixed list is empty; no compatibility
+of \(s_0\) with the tuple \(t\) is required at this step.
+
+Every element of \(V\) lies in the field \(P(x(L))\), since it is a
+finite \(P\)-linear combination of elements \(x(h)\). Therefore every
+\(m+1\) elements of \(V\) having series norm at most one satisfy a
+polynomial relation modulo norm \(<1\), with coefficients in \(P\) of
+norm at most one and at least one coefficient of norm one.
+
+\subsubsection{3. Excluding a nonattained
+norm}\label{excluding-a-nonattained-norm}
+
+The zero series satisfies (3). Suppose a nonzero \(f\in V\) does not.
+Surjectivity of the value set gives \(a\in P^\times\) with
+\(|a|=\|f\|\). Set \(w=a^{-1}f\). Then \[
+ \|w\|=1,\qquad |[X^I]w|<1\quad\text{for every }I.
+ \tag{5}
+\] Applying the preceding residue relation to \(w,\xi_1,\ldots,\xi_m\),
+we obtain \[
+ Q(Y,Z)=\sum_{j=0}^d H_j(Z)Y^j\in P[Y,Z_1,\ldots,Z_m]
+\] with integral coefficients, at least one coefficient of norm one, and
+\[
+ \|Q(w,\xi)\|<1.
+ \tag{6}
+\] Let \(j_0\) be the least \(j\) for which \(H_j\) has a coefficient of
+norm one. For each \(j<j_0\), all the finitely many coefficients of
+\(H_j\) have norms strictly less than one. Since the \(\xi_i\) have
+integral coefficients, this gives the uniform bound \(\|H_j(\xi)\|<1\).
+
+We successively remove the constant term in the variable \(Y\) and
+divide by \(Y\). More explicitly, if \(Q=H_0+YQ_1\), with
+\(\|H_0(\xi)\|<1\), (6) gives \[
+ \|wQ_1(w,\xi)\|<1.
+\] Lemma 1 and \(\|w\|=1\) imply \(\|Q_1(w,\xi)\|<1\). Repeating \(j_0\)
+times, we reduce to a polynomial whose constant term \(H_0\) has a
+coefficient of norm one, while its evaluation still has norm \(<1\).
+
+By (2), some coefficient of \(H_0(\xi)\) has norm at least one and hence
+exactly one. All coefficients of \(Q_1(w,\xi)\) have norm at most one.
+For a fixed multi-index, the convolution defining a coefficient of
+\(wQ_1(w,\xi)\) is finite. Each summand has norm strictly less than one
+by (5), so that coefficient also has norm strictly less than one. At the
+selected coefficient of \(H_0(\xi)\), the sum \[
+ H_0(\xi)+wQ_1(w,\xi)
+\] therefore has norm one. This contradicts (6), and proves (3).
+
+\subsection{Scope, sources and
+controls}\label{scope-sources-and-controls}
+
+Theorem 2 proves the source consumer SupNormAttainedOfCoeffSubfield. In
+that consumer, the large valued field supplies all positive real values,
+and the essentially finite-type extension of fields is finitely
+generated. We have not needed the fibre-system universal property,
+completeness of \(P\), algebraic closedness, spherical completeness or
+the residue-cardinality bound in this particular theorem. We have not
+proved here that the independent coordinates (2) exist.
+
+We read the anonymous source's full relevant proofs:
+
+\begin{itemize}
+\tightlist
+\item
+  \nolinkurl{Desingularization/CompleteValuedFields/SupNormMul.lean:}
+  supNorm\_mul and its complete weighted-leading-coefficient argument.
+\item
+  \nolinkurl{Desingularization/CompleteValuedFields/BoundedSeriesFractionField.lean:}
+  fractionFieldValuation, CompletedBoundedSeriesField, and
+  norm\_boundedSeriesToCompletion.
+\item
+  \nolinkurl{Desingularization/LogResolution/FFiniteResolution/GroundChange/GaussVariables.lean,}
+  lines 1--500: norm\_coeff\_sub\_C\_le\_of\_isPBasis,
+  not\_supNorm\_polynomialEval\_lt\_one,
+  \nolinkurl{exists_isPBasis_subfield_of_isContractingPolydisc,}
+  \nolinkurl{supNormAttained_of_hasTriviallyValuedCoeffSubfield,} and
+  \nolinkurl{supNormAttainedOfCoeffSubfield_of_gaussFieldExists.}
+\item
+  The exact predicates in
+  \nolinkurl{GroundChange/CompletedCompositum.lean} and
+  \nolinkurl{IsometricExtensions/HullOfGenerators.lean.}
+\end{itemize}
+
+For a positive control, an actual polynomial has finitely many nonzero
+coefficients, so its norm is attained. For a precise obstruction to any
+blanket claim about all bounded series, take a real-exponent Hahn valued
+field with \(|t^\gamma|=e^{-\gamma}\). The bounded series \[
+ f(X)=\sum_{n\geq1}t^{1/n}X^n
+\] has norm one, while every coefficient has norm strictly less than
+one. Our theorem excludes such a series from the specified constrained
+span by using the finite coefficient-field data and the full
+independent-coordinate condition. The example alone is not claimed to
+isolate the necessity of one individual hypothesis.
+
+We claim the complete written component proof at its displayed
+hypotheses. Its targeted nonwriter review and its nearest-human-source
+provenance check remain pending, and all paper gates remain open.
+
+\section{Polynomial hulls in the anonymous Resolution
+project}\label{polynomial-hulls-in-the-anonymous-resolution-project}
+
+We connect the finite separable dense model, immediate Gauss closure and
+leading-form approximation to the exact restricted-series hull. We
+follow the anonymous \emph{Resolution} source, mirror commit 32627f6d.
+The present exposition is by GPT-6 Astra (ChatGPT Pro mode). The inputs
+named below refer to complete written component proofs, not to
+additional unproved assumptions. We do not claim the full
+polynomial-family theorem.
+
+\subsection{Common data}\label{common-data}
+
+Let \(k\subset L\) be fields of characteristic \(p>0\). Let \(P\) be an
+algebraically closed, spherically complete real-valued nonarchimedean
+field whose value set is \(\mathbb R_{\geq0}\), with a \(k\)-algebra
+structure. Let \(\eta:L\to P\) be a \(k\)-embedding, let \((t,y)\) be a
+finite \(p\)-basis of \(L\), with \(y\) of length \(m\), and set
+\(B=k(t)\). We assume that \[
+ \Psi:L\to P[[X_1,\ldots,X_m]]
+\] is a contracting polydisc over \(B\), centred at \(\eta\): its
+constant term is \(\eta\), all coefficients of \(\Psi(h)\) have norm at
+most \(|\eta(h)|\), and \(\Psi\) is constant on \(B\).
+
+We assume the coefficient-field data actually used by the source: a
+subfield \(\kappa\subset L\), a finite \(p\)-basis \(s=(s_0,s_1)\) of
+\(\kappa\), and \(0\leq\rho<1\), such that \[
+ L/\kappa\text{ is finitely generated},\quad
+ s_0\subset B,\quad |\eta(c)|=1\ (c\in\kappa^\times),\quad
+ \|\Psi(s_{1,b})-\eta(s_{1,b})\|\leq\rho.
+ \tag{1}
+\] The norm on bounded series is the coefficient supremum. Put \[
+ R=\operatorname{span}_P\Psi(L).
+\] It is a \(P\)-subalgebra: products of two finite combinations are
+again finite combinations, because \(\Psi(h)\Psi(h')=\Psi(hh')\).
+
+We use the isometric embedding of the bounded-series algebra in a
+complete field \(E\) proved in PFF-BOUNDED-GAUSS, and regard
+\(P,R,\Psi(L)\) as subsets of \(E\). Put \[
+ T=\overline{\operatorname{Frac}(R)}^{\,E}.
+\] It is a closed subfield. We use \(\widetilde F\) for the residue
+field of a valued field \(F\).
+
+\subsection{Theorem 1. Finite residue degree over any full Gauss tuple
+{[}PFF-RESIDUE-FINITE{]}}\label{theorem-1.-finite-residue-degree-over-any-full-gauss-tuple-pff-residue-finite}
+
+\label{PFF-RESIDUE-FINITE}
+
+If \(w=(w_1,\ldots,w_m)\in T^m\) is a Gauss tuple over \(P\), meaning \[
+ |H(w)|=\max_I|H_I|\qquad(H\in P[Z_1,\ldots,Z_m]),
+\] then \[
+ [\widetilde T:\widetilde P(\widetilde w_1,\ldots,\widetilde w_m)]<\infty.
+ \tag{2}
+\] In particular, for finitely many integral \(b_1,\ldots,b_d\in T\),
+every integral \(a\in T\) admits polynomials
+\(Q,P_1,\ldots,P_d\in P^\circ[Z]\), with \(Q\) having at least one unit
+coefficient, such that \[
+ \left|Q(w)a-\sum_{i=1}^{d}P_i(w)b_i\right|<1.
+ \tag{3}
+\]
+
+\label{PFF-RESIDUE-FINITE-END}
+
+\subsubsection{Proof}\label{proof-4}
+
+The uniform coefficient-field bound and the separable dense-model
+construction give a finitely generated field \(N/P\), contained in
+\(T\), such that \[
+ \overline N=T,\qquad
+ N/P(\Psi(y))\text{ is finite separable},\qquad
+ \operatorname{trdeg}_P N\leq m.
+ \tag{4}
+\] We justify both inclusions in the closure equality. The dense-model
+generators belong to the closure of the ring \(P[\Psi(L)]=R\), hence to
+\(T\); conversely, its fixed finite field contains \(\Psi(L)\) in its
+closure, hence also the fraction field of \(R\). This proves (4).
+
+We choose \(w'_i\in N\) with \(|w_i-w'_i|<1\). A polynomial with
+integral coefficients is 1-Lipschitz on the unit polydisc. Normalizing
+any nonzero polynomial by a coefficient of maximal norm therefore gives
+\[
+ |H(w)-H(w')|<\max_I|H_I|=|H(w)|.
+\] Consequently \(w'\) is also a Gauss tuple, with the same residues as
+\(w\). Its entries are algebraically independent over \(P\), so
+\(\operatorname{trdeg}_P N=m\). Since \(N/P\) is finitely generated,
+\(N/P(w')\) is finite. We write its degree as \(d_0\).
+
+The residue extension \(\widetilde N/\widetilde{P(w')}\) has degree at
+most \(d_0\). Indeed, lift any finite residue-linearly-independent
+family to unit-norm elements of \(N\). A linear relation over \(P(w')\)
+can be divided by one of its nonzero coefficients of maximal norm,
+yielding integral coefficients with one of norm one. Reducing
+contradicts residue independence. There can therefore be at most \(d_0\)
+independent residue elements. Density gives
+\(\widetilde N=\widetilde T\): an integral element of \(T\) can be
+approximated within norm \(<1\) by an element of \(N\). The Gauss
+identity gives \[
+ \widetilde{P(w')}=\widetilde P(\widetilde w')
+                =\widetilde P(\widetilde w).
+\] This proves (2).
+
+Choose unit-norm lifts \(b_i\) of a basis of this finite residue
+extension. We express \(\widetilde a\) in that basis, clear the finitely
+many rational-function denominators in \(\widetilde P[\widetilde w]\),
+and lift the resulting polynomial coefficients to \(P^\circ\). The
+nonzero common denominator has a coefficient whose lift has norm one.
+Reducing the lifted equality gives exactly (3).
+
+\subsection{Theorem 2. Arbitrarily accurate polynomial approximation
+{[}PFF-HULL-APPROX{]}}\label{theorem-2.-arbitrarily-accurate-polynomial-approximation-pff-hull-approx}
+
+\label{PFF-HULL-APPROX}
+
+Suppose \(v=(v_1,\ldots,v_m)\in R^m\) has zero constant terms and
+integral coefficients, and its coefficientwise reductions are
+algebraically independent. Equivalently, we assume the explicit
+coefficient lower bound \[
+ \forall H\in P[Z]\ \forall I\
+ \exists J:\quad |H_I|\leq|[X^J]H(v)|.
+ \tag{5}
+\] Suppose also that every nonzero \(a\in R\) has a leading polynomial
+approximation: \[
+ \exists H\in P[Z]:\qquad |a-H(v)|<|a|.
+ \tag{6}
+\] Then every \(a\in R\) is in the norm closure of \(P[v]\): \[
+ \forall\varepsilon>0\quad
+ \exists H\in P[Z]:\quad \|a-H(v)\|<\varepsilon.
+ \tag{7}
+\]
+
+\label{PFF-HULL-APPROX-END}
+
+\subsubsection{1. A fixed nearby algebraic Gauss
+model}\label{a-fixed-nearby-algebraic-gauss-model}
+
+The upper coefficient bound and (5) show that \(v\) is a Gauss tuple in
+\(E\). We use the fixed dense field \(N\) from (4), and choose
+\(v'\in N^m\) with \[
+ \max_i|v_i-v'_i|\leq\tfrac12.
+ \tag{8}
+\] As in Theorem 1, it is a Gauss tuple and \(N/P(v')\) is finite.
+
+For every rational function \(q\in P(Z)\), the two Gauss tuples satisfy
+\[
+ |q(v)|=|q(v')|,\qquad
+ |q(v)-q(v')|\leq\tfrac12|q(v)|.
+ \tag{9}
+\] For polynomials this follows from the same Lipschitz bound, now with
+the explicit constant \(1/2\). For \(q=A/B\), both denominator
+evaluations are nonzero and have equal norm; the identity \[
+ \frac a b-\frac {a'}{b'}
+ =\frac{a(b'-b)+(a-a')b}{bb'}
+\] gives (9).
+
+\subsubsection{2. Immediacy of the algebraic
+model}\label{immediacy-of-the-algebraic-model}
+
+For \(0\ne u\in N\), density of \(\operatorname{Frac}(R)\) in \(T\)
+supplies \(a/b\), with \(a,b\in R\), relatively closer than \(|u|\).
+Hypothesis (6), applied to the numerator and denominator, gives a
+rational function \(q(v)\) with \[
+ |u-q(v)|<|u|.
+\] The denominator is nonzero and the quotient estimate follows from the
+displayed identity; its norm equals \(|u|\). Equation (9) then gives \[
+ |u-q(v')|<|u|.
+\] Thus \(N/P(v')\) is immediate in the exact relative-approximation
+sense used by PFF-IMMEDIATE.
+
+We apply the complete immediate-algebraic Gauss-closure theorem already
+proved, at its verified hypotheses: \(P\) is algebraically closed and
+spherically complete with full real value set, \(v'\) is Gauss,
+\(N/P(v')\) is algebraic, and we have just proved its relative
+approximation property. We conclude \[
+ N\subset\overline{P(v')}.
+ \tag{10}
+\] This use does not assume the desired polynomial approximation.
+
+\subsubsection{3. Returning to the original Gauss tuple with a uniform
+contraction}\label{returning-to-the-original-gauss-tuple-with-a-uniform-contraction}
+
+Let \(0\ne u\in T\). By density of \(N\) and (10), we can choose a
+rational function \(q(v')\) with \[
+ |u-q(v')|<\tfrac12|u|.
+\] Its norm is \(|u|\). Applying (9) in the reverse direction gives \[
+ |u-q(v)|\leq\tfrac12|u|.
+ \tag{11}
+\] We apply (11) successively to the residual error, which stays in
+\(T\) because \(P(v)\subset T\). After \(r\) steps, the finite sum of
+rational approximants is again a rational function of \(v\), and the
+error is at most \(2^{-r}|u|\). Hence \[
+ T\subset\overline{P(v)}.
+ \tag{12}
+\] We now use the completely proved leading-form approximation interface
+PFF-APPROX: in an isometric field extension, a \(P\)-subalgebra
+containing a Gauss tuple and satisfying (6) has \[
+ R\cap\overline{P(v)}\subset\overline{P[v]}.
+\] Together with (12), it gives (7). Its polynomial division and
+leading-form obstruction were proved in the earlier component, not
+assumed anew here.
+
+\subsection{Theorem 3. The restricted-series hull and its Jacobian
+{[}PFF-HULL-FROM-GENERATORS{]}}\label{theorem-3.-the-restricted-series-hull-and-its-jacobian-pff-hull-from-generators}
+
+\label{PFF-HULL-FROM-GENERATORS}
+
+Under the hypotheses of Theorem 2, assume in addition that \(\Psi\) is a
+fibre system for \((B,y,\eta)\), and that \[
+ |[X^I]\Psi(h)|<|\eta(h)|
+ \qquad(0\ne h\in L,\ I\ne0).
+ \tag{13}
+\] Then there is a unique \(k\)-homomorphism \[
+ {\rm ex}:L\longrightarrow P\langle Z_1,\ldots,Z_m\rangle
+\] into the restricted power-series algebra such that \[
+ {\rm ex}(h)(v)=\Psi(h)\quad(h\in L).
+ \tag{14}
+\] It satisfies \[
+ {\rm ex}(h)(0)=\eta(h),\qquad
+ |[Z^I]{\rm ex}(h)|<|\eta(h)|
+ \quad(0\ne h,\ I\ne0),\qquad
+ |\det([X_j]v_i)|=1.
+ \tag{15}
+\] Moreover, \({\rm ex}\), viewed as a formal-series map, is a fibre
+system for \((B,y,\eta)\), and finite \(P\)-linear combinations have the
+same coefficient supremum before and after the change of coordinates.
+
+\label{PFF-HULL-FROM-GENERATORS-END}
+
+\subsubsection{1. Completion of polynomial
+substitution}\label{completion-of-polynomial-substitution}
+
+We recall the exact completion argument. The restricted algebra
+\(P\langle Z\rangle\) consists of series whose coefficients tend to zero
+away from finite sets. Because \(P\) is complete, it is the
+supremum-norm completion of \(P[Z]\). Indeed, polynomial Cauchy
+sequences converge coefficientwise and uniformly, with a restricted
+limit; conversely, truncations of a restricted series converge
+uniformly. The bounded-series algebra \(\mathcal B_m(P)\) is also
+complete: a supremum-norm Cauchy sequence has coefficientwise limits,
+and uniform Cauchy estimates pass to their suprema.
+
+By the Gauss property of \(v\), substitution \(H\mapsto H(v)\) is
+isometric on polynomials. It therefore extends to an isometric algebra
+map \[
+ P\langle Z\rangle\longrightarrow\mathcal B_m(P).
+\] Because each \(v_i\) has zero constant term, this extension agrees
+coefficient by coefficient with formal substitution: a coefficient of
+fixed total degree depends on only finitely many terms of the
+substituted series. Its image is exactly the closure of \(P[v]\), by
+completeness and density. Theorem 2 now provides a unique preimage
+\({\rm ex}(h)\) for every \(\Psi(h)\). Injectivity of substitution
+proves that \({\rm ex}\) is a \(k\)-homomorphism and preserves every
+constant value on \(B\). It also gives \[
+ \left\|\sum_s c_s{\rm ex}(h_s)\right\|
+ =
+ \left\|\sum_s c_s\Psi(h_s)\right\|.
+ \tag{16}
+\]
+
+\subsubsection{2. Strict coefficient
+bounds}\label{strict-coefficient-bounds}
+
+The supremum-attainment theorem PFF-SUPNORM-ATTAINED applies, using
+\(v\) as its independent coordinates. The series \(\Psi(h)-\eta(h)\)
+belongs to \(R\). Its constant term is zero, and all its other
+coefficients have norm strictly below \(|\eta(h)|\) by (13). As its
+supremum is attained, \[
+ \|\Psi(h)-\eta(h)\|<|\eta(h)|\qquad(h\ne0).
+\] The isometry of substitution gives the same strict inequality for
+\({\rm ex}(h)-\eta(h)\), proving the strict part of (15). Constant terms
+are preserved because \(v(0)=0\), and contraction follows from (16).
+Thus \({\rm ex}\) is a contracting polydisc over \(B\) at \(\eta\).
+
+\subsubsection{3. Why the hull Jacobian has norm
+one}\label{why-the-hull-jacobian-has-norm-one}
+
+The universal property of \(\Psi\), applied to \({\rm ex}\), gives an
+integral zero-constant tuple \(\tau\) such that \[
+ {\rm ex}(h)=\Psi(h)(\tau).
+\] Combining with (14), we find \[
+ \Psi(y)=\Psi(y)(\tau(v)).
+\] Taking Jacobians at the origin and cancelling the nonzero number
+\(J_y(\Psi)\), we obtain \[
+ \det A_\tau\cdot\det A_v=1.
+\] Both determinants have norm at most one, since both tuples have
+integral coefficients. Their norms are therefore both one, proving the
+last clause of (15). The chain rule also gives
+\(|J_y({\rm ex})|=|J_y(\Psi)|\). The maximal-volume equality clause of
+PFF-FIBER-VOLUME proves that \({\rm ex}\) is a fibre system. This proves
+all stated assertions.
+
+\subsection{Consumer scope, provenance and remaining
+work}\label{consumer-scope-provenance-and-remaining-work}
+
+Theorem 1 proves the source ResidueFieldFiniteOverGauss interface,
+including its polynomial-denominator representation. Theorems 2--3 prove
+the two exact consumers exists\_mvPolynomial\_supNorm\_sub\_aeval\_lt
+and ExistsHullOfCoeffSubfield, once the stated reduction generators are
+supplied. We have not proved in this component that such generators
+exist. That requires the dense-orbit and reduced-algebra construction;
+these remain separate steps, not hidden hypotheses of the full PFF
+theorem. The later closed-unit-polydisc action clauses of
+HullFiberProperties are also not claimed here.
+
+We read the complete relevant body of
+\nolinkurl{Desingularization/LogResolution/FFiniteResolution/GroundChange/GaussVariables.lean}
+through its final line, including the first residue-span bound, the
+nearby tuple \(v'\), the uniform \(1/2\) rational iteration and the hull
+Jacobian cancellation. The exact source predicates are in
+\nolinkurl{GroundChange/CompletedCompositum.lean} and
+\nolinkurl{IsometricExtensions/HullOfGenerators.lean.} For the
+restricted-series completion and expansion interface, we give the full
+ordinary proof above; the source's named consumer is
+\nolinkurl{IsometricExtensions/ExpansionAlgHom.lean:} expansionAlgHom
+and isRestricted\_expansion\_and\_subst\_eq.
+
+The immediate-closure component uses Brian Conrad's \emph{Some basics
+concerning absolute values}, Theorem 5.5 p.9, Lemma 6.1 p.10 and Theorem
+6.4 p.11; these exact statements and proofs were read. Its mathematical
+stability context is Franz-Viktor Kuhlmann's \emph{Elimination of
+Ramification I}, Theorem 1 p.2 of the 25 May 2008 author preprint, with
+the Grauert--Remmert/Gruson history on pp.2--3. We have read that
+statement and history, but not the complete general proof or the earlier
+original works, and retain that provenance limitation. The dense-model
+component uses the Stacks Project Lemma 10.158.1, tag 090W, printed
+p.431 of Commutative Algebra version ed88ff78; the full statement and
+proof were read.
+
+An exact positive control is the ordinary Taylor coordinate \(v=X\):
+polynomial approximation gives the usual restricted subalgebra and the
+Jacobian is one. An exact false control for omitting the
+leading-generation condition is \(v=X^p\). The series \(X\) cannot be
+approximated in supremum norm by any polynomial in \(X^p\), because the
+coefficient of \(X\) in the difference is always one; its Jacobian is
+zero. The tuple still has the Gauss norm property, but it fails (6) for
+the element \(X\). Thus the Gauss property alone cannot replace leading
+generation.
+
+This component has not yet received a targeted nonwriter review. We
+retain ready=false and all paper-wide gates open.
+
+\section{Poineau and Ben Yaacov tensor products in the anonymous
+Resolution project's dense-orbit
+construction}\label{poineau-and-ben-yaacov-tensor-products-in-the-anonymous-resolution-projects-dense-orbit-construction}
+
+We prove the exact enlarged-field dense-orbit input for polynomial
+hulls. We use the complete tensor-amalgamation proof and the
+maximal-ambient embedding proof already written, together with the
+reviewed strict leading-term extension theorem. Tensor multiplicativity
+is a human result of Jérôme Poineau and Itaï Ben Yaacov at the exact
+locators below. The anonymous \emph{Resolution} author retains
+formal-proof credit at mirror commit 32627f6d; the present exposition,
+including the direct Jacobian comparison in §4, is by GPT-6 Astra
+(ChatGPT Pro mode).
+
+\subsection{Lemma 1. Taylor coordinates on the completed field of
+bounded series
+{[}PFF-GAUSS-TAYLOR{]}}\label{lemma-1.-taylor-coordinates-on-the-completed-field-of-bounded-series-pff-gauss-taylor}
+
+\label{PFF-GAUSS-TAYLOR}
+
+Let \(P\) be a perfect real-valued nonarchimedean field of
+characteristic \(p>0\). Let \(E\) be the completion of the fraction
+field of the bounded-series algebra \(\mathcal B_m(P)\), with its
+multiplicative coefficient-supremum norm. We identify bounded series and
+constants with their images in \(E\). Then \(X_1,\ldots,X_m\) are an
+orthonormal \(p\)-basis of \(E\). There is a unique \(P\)-homomorphism
+\[
+ T:E\longrightarrow E[[U_1,\ldots,U_m]]
+\] with constant term the identity and \(T(X_i)=X_i+U_i\). It satisfies
+\[
+ |[U^J]T(a)|\leq|a|\quad(a\in E),
+ \qquad [U^J]T(f)=D_Jf\quad(f\in\mathcal B_m(P)),
+ \tag{1}
+\] where \[
+ D_Jf=\sum_{I\geq J}\binom I J f_IX^{I-J}
+\] is the bounded Hasse-derivative series, viewed as an element of
+\(E\).
+
+\label{PFF-GAUSS-TAYLOR-END}
+
+\subsubsection{Proof}\label{proof-5}
+
+For each \(q=p^N\), perfectness of \(P\) lets us group the coefficients
+of a bounded series uniquely as \[
+ f=\sum_{0\leq I_i<q}X^I f_I^q,\qquad
+ \|f\|=\max_I\|f_I\|^q.
+ \tag{2}
+\] The exponents in these summands are disjoint, and the coefficientwise
+\(q\)-th roots are bounded. The same decomposition holds in the fraction
+field: for \(f/g\), expand \(fg^{q-1}\) and divide each root coefficient
+by \(g\). Multiplicativity of the norm proves the same orthogonal
+identity. It extends to the completion, because for a Cauchy sequence
+its finitely many root coordinates are Cauchy: \[
+ |a-a'|=\max_I|a_I-a'_I|^q.
+\] Their limits give (2) in \(E\), with uniqueness and the norm identity
+retained.
+
+Modulo \((U_1^q,\ldots,U_m^q)\), define \[
+ T_q(a)=\sum_{I<q}(X+U)^I a_I^q.
+\] It is a homomorphism: the \(p\)-box multiplication relations are
+respected since \((X_i+U_i)^q=X_i^q\) in that quotient. The maps are
+compatible as \(N\) increases. Explicitly, refining the root coordinates
+adds powers \(X^{qJ}\), while \((X+U)^{qJ}\equiv X^{qJ}\) modulo the
+smaller box. Every fixed coefficient therefore stabilizes and defines
+\(T\). The orthogonal bound in (2), \(|X_i|=1\), and the integral
+binomial coefficients prove (1)'s inequality. Perfectness makes \(T\)
+fix \(P\): each \(c\in P\) is a \(q\)-th power in \(P\) for every \(q\).
+Uniqueness follows from the \(p\)-basis order-filtration argument
+already proved in PFF-FORMAL-PBASIS.
+
+For a bounded series \(f\), applying \(D_J\) to (2), with
+\(q>\max_iJ_i\), kills all positive Hasse derivatives of the
+\(q\)-th-power factors at these indices. The remaining finite expression
+is exactly the coefficient of \(T_q(f)\). This proves the second
+equality in (1). We have used no substitution of a nonzero constant into
+an arbitrary formal series.
+
+\subsection{Lemma 2. Taylor recentering preserves arbitrary scalar
+combinations
+{[}PFF-TAYLOR-SPAN-ISOMETRY{]}}\label{lemma-2.-taylor-recentering-preserves-arbitrary-scalar-combinations-pff-taylor-span-isometry}
+
+\label{PFF-TAYLOR-SPAN-ISOMETRY}
+
+Suppose \(P\) is also spherically complete with full real value set. Let
+\(R\subset\mathcal B_m(P)\) be a \(P\)-linear subspace on which every
+coefficient supremum is attained. For isometric embeddings \(i:P\to Q\),
+\(\xi:E\to Q\) with \(\xi|_P=i\), define \(\Theta(f)=\xi_*T(f)\). Then
+for every finite list \(f_s\in R,c_s\in Q\), \[
+ \left\|\sum_sc_s\Theta(f_s)\right\|
+ =
+ \left\|\sum_sc_s i_*f_s\right\|.
+ \tag{3}
+\]
+
+\label{PFF-TAYLOR-SPAN-ISOMETRY-END}
+
+\subsubsection{Proof}\label{proof-6}
+
+Choose an orthonormal \(P\)-basis \(e_1,\ldots,e_d\) of the finite span
+of the \(f_s\), using the explicit spherical orthogonalization proved in
+the reduction-generator component. Each \(e_b\) has integral
+coefficients. Their reductions are linearly independent over
+\(\widetilde P\): a nontrivial residue relation would lift to a
+combination of norm one by orthonormality, with all coefficients of norm
+\(<1\), contradicting attainment in \(R\).
+
+Consequently, there are \(d\) coefficient indices \(I_1,\ldots,I_d\) for
+which the coefficient minor \[
+ M_0=([X^{I_a}]e_b)_{a,b}
+\] has determinant of norm one. The assertion follows by
+finite-dimensional linear algebra: if no such coefficient rows spanned
+the dual space after reduction, a nonzero vector would annihilate every
+coefficient row.
+
+Consider the matrix of bounded series \(M(X)=(D_{I_a}e_b)_{a,b}\). Its
+entries are integral and its constant matrix is \(M_0\). Hence its
+determinant has supremum norm exactly one. Under \(\xi\), it becomes the
+corresponding \(U\)-coefficient minor of \(\Theta(e_b)\), by Lemma 1,
+and its determinant still has norm one.
+
+A matrix with integral entries and unit-norm determinant has integral
+inverse. Therefore each of the two families \(i_*e_b\) and
+\(\Theta(e_b)\) has \[
+ \left\|\sum_bd_b e'_b\right\|=\max_b|d_b|
+ \qquad(d_b\in Q):
+\] the upper bound follows from integral coefficients, and the selected
+invertible minor gives the lower bound. Expanding the \(f_s\) in the
+\(e_b\)-basis proves (3). The argument works for every \(\xi\); no
+generic-position condition is used in this lemma.
+
+\subsection{Theorem 3. Dense orbit after a sufficiently large isometric
+extension
+{[}PFF-DENSE-ORBIT{]}}\label{theorem-3.-dense-orbit-after-a-sufficiently-large-isometric-extension-pff-dense-orbit}
+
+\label{PFF-DENSE-ORBIT}
+
+Let \(P\) be an algebraically closed, spherically complete
+nonarchimedean field of characteristic \(p>0\), with full real value set
+and a \(k\)-algebra structure. Let \(\Psi:L\to P[[X_1,\ldots,X_m]]\) be
+a fibre system for \((B,y,\eta)\). Suppose that every series in
+\(R=\operatorname{span}_P\Psi(L)\) attains its coefficient supremum, and
+\[
+ |[X^I]\Psi(h)|<|\eta(h)|\qquad(0\ne h\in L,\ I\ne0).
+ \tag{4}
+\] Let \(i:P\to Q\) be an isometric \(k\)-embedding, where \(Q\) is
+likewise algebraically closed, spherically complete and has full real
+value set. If \(m>0\), assume \[
+ |P[[X_1,\ldots,X_m]]|<|\widetilde Q|.
+ \tag{5}
+\] Set \(\Psi_Q=i_*\Psi\). Then for every finite \(c_s\in Q,h_s\in L\),
+there is a \(k\)-automorphism \(\rho\) of \(Q\) such that \[
+ |\rho(a)-a|<|a|\quad(a\ne0),\qquad
+ \rho(i\eta(b))=i\eta(b)\quad(b\in B),
+ \tag{6}
+\] \[
+ \left\|\sum_s\rho(d_s)\Psi_Q(g_s)\right\|
+   =\left\|\sum_sd_s\Psi_Q(g_s)\right\|
+ \quad\text{for every finite }d_s\in Q,g_s\in L,
+ \tag{7}
+\] and \[
+ \left|\sum_sc_s\rho(i\eta(h_s))\right|
+   =\left\|\sum_sc_s\Psi_Q(h_s)\right\|.
+ \tag{8}
+\] For \(m=0\), the same conclusion holds with the identity automorphism
+and without (5).
+
+\label{PFF-DENSE-ORBIT-END}
+
+\subsubsection{1. An embedding that preserves the chosen coefficient
+bound}\label{an-embedding-that-preserves-the-chosen-coefficient-bound}
+
+We assume \(m>0\). Let \(E\) be the field in Lemma 1. Its cardinality is
+at most \(|P[[X]]|\): the bounded-series algebra and its fraction field
+have at most that cardinality, and the completion is represented by
+sequences of pairs of series. A finite positive number of variables has
+countably many monomials, and \[
+ (|P|^{\aleph_0})^{\aleph_0}=|P|^{\aleph_0}.
+\] Thus (5) makes \(E\), \(P\), and every field obtained by adjoining
+finitely many elements to \(i(P)\), small compared with
+\(\widetilde Q\).
+
+Choose an orthonormal basis \(e_b\) for the finite \(P\)-span of the
+chosen \(\Psi(h_s)\), and write \[
+ \Psi(h_s)=\sum_bD_{sb}e_b,\qquad
+ c'_b=\sum_sc_si(D_{sb}).
+\] We construct an isometric \(\xi:E\to Q\), fixing \(P\) through \(i\),
+such that \[
+ \left|\sum_bc'_b\xi(e_b)\right|=\max_b|c'_b|.
+ \tag{9}
+\] Here is the complete use of the already proved interfaces. Put
+\(N=i(P)(c'_1,\ldots,c'_d)\subset Q\). The tensor-amalgamation theorem
+PFF-TENSOR gives a valued field \(H\) containing compatible isometric
+copies of \(E\) and \(N\), of cardinality at most \(|P[[X]]|\), in which
+the \(P\)-orthonormal coefficient inequalities for the \(e_b\) remain
+valid for coefficients in \(N\). The small-extension embedding theorem
+embeds \(H\) isometrically into \(Q\), fixing \(N\); its exact cardinal
+hypotheses follow from (5). Composing the \(E\)-embedding gives \(\xi\).
+The inherited coefficient inequalities give the lower bound in (9);
+\(|e_b|=1\) gives the upper bound. This is precisely where tensor
+multiplicativity and its proved coefficient-bound extension enter.
+
+\subsubsection{2. A strict leading-term
+automorphism}\label{a-strict-leading-term-automorphism}
+
+Put \(\eta_1(h)=\xi(\Psi(h))\). Since every \(\Psi(h)-\eta(h)\) lies in
+\(R\), attainment and (4) give \[
+ \|\Psi(h)-\eta(h)\|<|\eta(h)|\qquad(h\ne0).
+\] Consequently, \[
+ |\eta_1(h)-i\eta(h)|<|i\eta(h)|.
+\] The reviewed strict leading-term extension theorem extends the
+partial embedding \[
+ i\eta(h)\longmapsto\eta_1(h)
+\] to an automorphism \(\rho\) of \(Q\) satisfying the first part of (6)
+globally. Its domain contains the image of \(k\), on which the embedding
+is the identity, so \(\rho\) is a \(k\)-automorphism. It fixes
+\(i\eta(B)\), because \(\Psi\) is constant on \(B\) and \(\xi\) fixes
+\(P\). This proves (6).
+
+\subsubsection{3. A Taylor fibre system at the moved
+centre}\label{a-taylor-fibre-system-at-the-moved-centre}
+
+Define \(\Theta(h)=\xi_*T(\Psi(h))\). Lemma 1 proves that it is a
+contracting polydisc centred at \(\eta_1\) and constant on \(B\). The
+coefficientwise map \(\Psi^\rho=\rho_*\Psi_Q\) is a fibre system with
+the same centre, by the already proved base-change property.
+
+The first Taylor coefficients are the ordinary first Hasse derivatives.
+Therefore \[
+ J_y(\Theta)=
+ \xi\!\left(\det\bigl(\partial_{X_j}\Psi(y_i)\bigr)_{i,j}\right).
+\] Its norm is the coefficient supremum of that determinant series, and
+hence is at least \(|J_y(\Psi)|\). On the other hand, the maximal-volume
+inequality for the fibre system \(\Psi^\rho\), applied to the
+contracting polydisc \(\Theta\), gives \[
+ |J_y(\Theta)|\leq |J_y(\Psi^\rho)|=|J_y(\Psi)|.
+\] Thus equality holds, and its equality clause proves that \(\Theta\)
+is a fibre system. This direct two-sided comparison is our expository
+replacement for the source's earlier constant-Jacobian-norm detour; it
+uses only the already proved four-clause fibre-system interface.
+
+\subsubsection{4. Preservation of every scalar
+combination}\label{preservation-of-every-scalar-combination}
+
+Any two fibre systems with the same centre and base field factor through
+one another by integral zero-constant substitutions. Such substitution
+cannot increase the coefficient supremum of a bounded series: each
+output coefficient is a finite sum of integral multiples of input
+coefficients. Applying both factorizations shows that their finite
+linear combinations have equal suprema.
+
+Apply this to \(\Theta\) and \(\Psi^\rho\), with coefficients
+\(\rho(d_s)\), and apply Lemma 2 to \(\Theta\) and \(\Psi_Q\) with the
+same coefficients. We obtain \[
+ \left\|\sum_s\rho(d_s)\Psi_Q(g_s)\right\|
+ =
+ \left\|\sum_s\rho(d_s)\Theta(g_s)\right\|
+ =
+ \left\|\sum_s\rho(d_s)\Psi^\rho(g_s)\right\|
+ =
+ \left\|\rho_*\left(\sum_sd_s\Psi_Q(g_s)\right)\right\|.
+\] The last norm equals the original norm because \(\rho\) is isometric.
+This proves (7) for every finite list, not only the list used to choose
+\(\xi\).
+
+\subsubsection{5. The selected evaluation
+equality}\label{the-selected-evaluation-equality}
+
+By the definition of \(\rho\) on \(\eta(L)\), \[
+ \sum_sc_s\rho(i\eta(h_s))
+   =\sum_bc'_b\xi(e_b).
+\] Equation (9) gives norm \(\max_b|c'_b|\). The coefficient-minor
+argument of Lemma 2 shows that the base-changed family \(i_*e_b\) is
+orthonormal over \(Q\). Hence the right side of (8) has the same norm.
+This proves (8).
+
+When \(m=0\), every series is constant and \(\Psi(h)=\eta(h)\). The
+identity automorphism satisfies (6)--(8) immediately.
+
+\subsection{Corollary 4. The coefficient-subfield dense-orbit interface
+{[}PFF-COEFFICIENT-DENSE-ORBIT{]}}\label{corollary-4.-the-coefficient-subfield-dense-orbit-interface-pff-coefficient-dense-orbit}
+
+\label{PFF-COEFFICIENT-DENSE-ORBIT}
+
+Under the finite coefficient-field assumptions and
+independent-coordinate hypothesis of PFF-SUPNORM-ATTAINED, and the fibre
+and strict coefficient assumptions in Theorem 3, every sufficiently
+large \(Q/P\) in (5) has the exact dense-orbit property used by
+PFF-REDUCTION-GENERATORS. The independent coordinates also persist under
+base change.
+
+\label{PFF-COEFFICIENT-DENSE-ORBIT-END}
+
+Indeed, PFF-SUPNORM-ATTAINED supplies attainment without a new
+hypothesis. To check the last assertion, reduce the independent tuple
+coefficientwise. Every finite list of distinct monomials in those
+reductions is linearly independent over \(\widetilde P\), and therefore
+has a nonzero finite coefficient minor. That same minor remains nonzero
+after extending scalars to \(\widetilde Q\). Thus the monomials remain
+independent, and normalizing a polynomial by a coefficient of maximal
+norm gives the full coefficientwise lower bound over \(Q\). This proves
+the precise source DenseOrbitOfCoeffSubfield interface.
+
+\subsection{Exact control for the formal Taylor
+construction}\label{exact-control-for-the-formal-taylor-construction}
+
+The bounded series \(f(X)=\sum_{n\geq0}X^n=(1-X)^{-1}\) illustrates why
+we use the \(p\)-box construction. Under a Gauss-field embedding,
+\(|\xi(X)|=1\), so the terms \(\xi(X)^n\) do not tend to zero; their
+infinite sum does not converge. Nevertheless, \(T(f)=(1-X-U)^{-1}\) is a
+well-defined formal Taylor series, and its constant coefficient maps to
+\((1-\xi(X))^{-1}\). The proof never replaces this field value by the
+divergent numerical geometric series.
+
+\subsection{Human sources, project sources and remaining
+boundary}\label{human-sources-project-sources-and-remaining-boundary}
+
+Tensor multiplicativity is due to Poineau, \emph{Les espaces de
+Berkovich sont angéliques}, Bulletin de la Société Mathématique de
+France 141 (2013), Corollary 3.14, printed p.282, with Definition3.2
+p.279 and the inspected supporting proof chain through Proposition3.9,
+Corollary3.11 and Proposition3.12. We also read Itaï Ben Yaacov,
+\emph{Tensor products of valued fields}, arXiv:1302.1381v3 (12 October
+2014), Definition6 p.2, Lemmas7--8 pp.2--3 and Theorem9 p.3, including
+the full four-page proof. His introduction explicitly credits Poineau.
+The present cardinality and arbitrary coefficient-bound extension is
+separately proved in PFF-TENSOR and is not silently assigned to those
+shorter statements. Exact primary texts are
+\href{https://www.numdam.org/article/BSMF_2013__141_2_267_0.pdf}{\nolinkurl{https://www.numdam.org/article/BSMF_2013__141_2_267_0.pdf}}
+and
+\href{https://math.univ-lyon1.fr/~begnac/articles/ValuedTensorProduct.pdf}{\nolinkurl{https://math.univ-lyon1.fr/~begnac/articles/ValuedTensorProduct.pdf}}.
+
+We read the complete relevant anonymous project bodies in
+\nolinkurl{IsometricExtensions/TaylorSupNormIdentity.lean,}
+\nolinkurl{IsometricRingHomExtension.lean} and
+\nolinkurl{PowerSeriesCardinality.lean,} and the full consumer
+denseOrbit\_of\_card\_lt\_normResidueField and
+denseOrbitOfCoeffSubfield\_of\_gaussFieldExists in
+\nolinkurl{FFiniteResolution/GroundChange/GaussVariables.lean.} The
+strict extension input is the complete reviewed proof in the SC
+component, matching \nolinkurl{HahnEmbedding/LeadingTermGraph.lean.} We
+do not infer that ordinary isometric extension alone proves strict
+leading-term extension.
+
+Together with the already written reduction-generator and hull
+components, this closes the displayed enlarged-field
+coefficient-subfield hull construction. It does not complete the entire
+PFF fixing-data, descent and composition argument. This new component
+awaits targeted nonwriter review, and all paper gates remain open.
+
+\section{Rosenlicht's unipotent orbit theorem and the anonymous
+Resolution project's reduction
+generators}\label{rosenlichts-unipotent-orbit-theorem-and-the-anonymous-resolution-projects-reduction-generators}
+
+We prove the finite reduced-algebra step that produces polynomial
+reduction generators from the exact dense-orbit property. We use the
+complete unitriangular dense-orbit argument written in the earlier PFF
+component. Its polynomial-space conclusion is classical: we retain
+Rosenlicht's credit, the exact inspected Milne and Brion sources below,
+and the anonymous \emph{Resolution} author's formal-proof credit at
+mirror commit 32627f6d. The present exposition is by GPT-6 Astra
+(ChatGPT Pro mode).
+
+\subsection{Data and the exact dense-orbit
+hypothesis}\label{data-and-the-exact-dense-orbit-hypothesis}
+
+We take the common data of the polynomial-hull component: \(P\) is
+algebraically closed, spherically complete and real-valued with full
+real value set; \(\Psi:L\to P[[X_1,\ldots,X_m]]\) is a contracting
+polydisc over \(B=k(t)\), centred at \(\eta\); \((t,y)\) is a
+\(p\)-basis of \(L\); and the finite trivially valued coefficient
+subfield satisfies the displayed uniform displacement conditions. Put
+\(R=\operatorname{span}_P\Psi(L)\). We assume that \(R\) contains \(m\)
+integral series \(\xi\) with the full coefficientwise independence bound
+\[
+ \forall H\in P[Z]\ \forall I\
+ \exists J:\quad |H_I|\leq |[X^J]H(\xi)|.
+ \tag{1}
+\] The complete supremum-attainment proof therefore applies to every
+element of \(R\).
+
+Let \(G\) be the group of \(k\)-automorphisms \(g\) of \(P\) satisfying
+\[
+ |g(a)-a|<|a|\quad(a\ne0),\qquad
+ g(\eta(b))=\eta(b)\quad(b\in B),
+ \tag{2}
+\] and \[
+ \left\|\sum_sg(c_s)\Psi(h_s)\right\|
+   =\left\|\sum_sc_s\Psi(h_s)\right\|
+ \quad\text{for every finite list }c_s\in P,\ h_s\in L.
+ \tag{3}
+\] We assume exactly the source's dense-orbit property: \[
+ \text{for every such finite list, some }g\in G\text{ satisfies }
+ \left|\sum_sc_sg(\eta(h_s))\right|
+   =\left\|\sum_sc_s\Psi(h_s)\right\|.
+ \tag{4}
+\] We do not claim in this component that (4) has already been derived
+from the initial PFF data.
+
+\subsection{Lemma 1. A stable subalgebra with the same fractions is the
+whole algebra
+{[}PFF-STABLE-SUBALGEBRA{]}}\label{lemma-1.-a-stable-subalgebra-with-the-same-fractions-is-the-whole-algebra-pff-stable-subalgebra}
+
+\label{PFF-STABLE-SUBALGEBRA}
+
+Let \(F\) be a field, \(A\) an \(F\)-domain, \(\Gamma\) a group of
+\(F\)-algebra automorphisms, and \(o:A\to F\) a point whose orbit
+detects every nonzero element: \[
+ [\,o(\gamma f)=0\text{ for all }\gamma\in\Gamma\,]
+ \quad\Longrightarrow\quad f=0.
+ \tag{5}
+\] Assume that every finite subset of \(A\) lies in a finite-dimensional
+\(\Gamma\)-stable subspace admitting one common unitriangular basis. If
+a \(\Gamma\)-stable \(F\)-subalgebra \(A_0\subset A\) has
+\(\operatorname{Frac}(A_0)=\operatorname{Frac}(A)\), then \(A_0=A\).
+
+\label{PFF-STABLE-SUBALGEBRA-END}
+
+\subsubsection{Proof}\label{proof-7}
+
+We first note two elementary consequences. A \(\Gamma\)-fixed element
+\(u\in A\) equals \(o(u)\): the element \(u-o(u)\) is zero at every
+orbit point, so (5) kills it. Also, a nonzero stable subspace of a
+finite unitriangular representation contains a nonzero fixed vector. To
+see this, intersect it with the unitriangular flag and take the first
+nonzero intersection; differences \(\gamma u-u\) lie in the preceding,
+zero intersection.
+
+Fix \(f\in A\), and choose a finite-dimensional stable unitriangular
+subspace \(W\) containing it. The denominator set \[
+ I=\{d\in A_0:dW\subset A_0\}
+\] is an \(F\)-linear subspace of \(A\). It is nonzero: we write a basis
+of \(W\) as fractions of elements of \(A_0\), and multiply their
+finitely many nonzero denominators. It is \(\Gamma\)-stable, since both
+\(A_0\) and \(W\) are stable under \(\Gamma\) and its inverses. Choose
+\(0\ne d\in I\), and a finite stable unitriangular subspace \(W'\)
+containing \(d\). Then \(I\cap W'\) is nonzero and stable, so it
+contains a nonzero fixed vector \(u\). The first observation gives
+\(u=o(u)\in F^\times\). Hence \(1\in I\), and therefore \(f\in A_0\). As
+\(f\) was arbitrary, we have proved the lemma.
+
+\subsection{Theorem 2. Existence of polynomial reduction generators
+{[}PFF-REDUCTION-GENERATORS{]}}\label{theorem-2.-existence-of-polynomial-reduction-generators-pff-reduction-generators}
+
+\label{PFF-REDUCTION-GENERATORS}
+
+Under (1)--(4) and the displayed common data, there are
+\(v_1,\ldots,v_m\in R\) with zero constant terms and integral
+coefficients such that:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  their coefficientwise reductions are algebraically independent,
+  equivalently they satisfy the full lower bound (1);
+\item
+  every \(0\ne f\in R\) has a leading polynomial approximation, \[
+  \exists H\in P[Z_1,\ldots,Z_m]:
+  \quad \|f-H(v)\|<\|f\|.
+  \tag{6}
+  \]
+\end{enumerate}
+
+Thus they are precisely the source's IsReductionGenerators.
+
+\label{PFF-REDUCTION-GENERATORS-END}
+
+\subsubsection{1. The reduced algebra and its
+automorphisms}\label{the-reduced-algebra-and-its-automorphisms}
+
+Write \(F=\widetilde P\). Let \(R^\circ=\{f\in R:\|f\|\leq1\}\), and
+reduce its series coefficientwise. Its image is an \(F\)-subalgebra \[
+ A\subset F[[X_1,\ldots,X_m]].
+\] It is a domain, and evaluation at the origin gives \(o:A\to F\).
+Supremum attainment identifies the kernel of reduction: \[
+ \overline f=0\quad\Longleftrightarrow\quad\|f\|<1
+ \qquad(f\in R^\circ).
+ \tag{7}
+\] The forward implication uses attainment; without it, strict smallness
+of every coefficient need not imply a strictly smaller supremum.
+
+For \(g\in G\), define a semilinear map on \(R\) by \[
+ S_g\left(\sum_sc_s\Psi(h_s)\right)
+       =\sum_sg(c_s)\Psi(h_s).
+\] It is well defined: (3) sends any zero relation to another zero
+relation. It is an algebra automorphism, with inverse \(S_{g^{-1}}\),
+and preserves the norm. Conditions (2) imply that \(g\) is isometric and
+induces the identity on the residue field. Equation (7) therefore lets
+\(S_g\) descend to an \(F\)-algebra automorphism of \(A\). We write
+\(\Gamma\) for the group of all these descended automorphisms.
+
+Property (4) gives orbit detection (5). Indeed, let
+\(0\ne\overline f\in A\), with \(f=\sum_sc_s\Psi(h_s)\in R^\circ\). Then
+\(\|f\|=1\). Choose \(g\) from (4). The constant term of \(S_{g^{-1}}f\)
+is \[
+ \sum_sg^{-1}(c_s)\eta(h_s)
+    =g^{-1}\left(\sum_sc_sg(\eta(h_s))\right),
+\] of norm one. Its reduction has nonzero value at the origin, proving
+(5). We have used the inverse here so that the action on the scalar
+coefficients and the moved evaluation point match exactly.
+
+\subsubsection{2. Common finite unitriangular
+flags}\label{common-finite-unitriangular-flags}
+
+We show that every finite subset of \(A\) lies in a finite stable
+subspace with a common unitriangular basis. Lift the finite set to
+\(R^\circ\), choose finitely many \(h_1,\ldots,h_N\) spanning those
+lifts, and consider \[
+ V_j=\operatorname{span}_P(\Psi(h_1),\ldots,\Psi(h_j)).
+\] Each \(S_g\) preserves this flag and fixes each named generator.
+
+We recall the precise finite-dimensional orthogonalization fact used
+here. Every finite-dimensional normed space over a spherically complete
+field has an orthogonal basis adapted to a prescribed flag. Inductively,
+an already orthogonal subspace is a finite product of scaled copies of
+\(P\), hence spherically complete. The balls consisting of points whose
+distance to a new vector is at most \(r\), for all attainable \(r\)
+above the infimum, are nested and have a common point. It gives a best
+approximation. Subtracting it leaves a vector orthogonal to the old
+subspace: best approximation gives the lower bound in the
+equal-or-smaller norm case, and the ultrametric inequality gives
+equality when the old component has larger norm. The infimum is positive
+for a vector outside the old subspace, since that subspace is complete
+and closed. Full real values let us normalize each new vector to norm
+one.
+
+Accordingly, when the dimension rises, choose \[
+ e_j=c_j^{-1}\bigl(\Psi(h_j)-u_j\bigr),
+ \qquad u_j\in V_{j-1},
+\] of norm one and orthogonal to \(V_{j-1}\). The reductions of these
+normalized pivots form a basis for the reductions of the integral
+vectors in \(V_j\). Indeed, their orthogonal expansion has norm the
+maximum of its coefficient norms, so an integral vector has integral
+expansion coefficients.
+
+Modulo \(V_{j-1}\), we have \[
+ S_g(e_j)\equiv\frac{c_j}{g(c_j)}e_j.
+\] Both sides have norm one; their difference lies in the integral part
+of \(V_{j-1}\). Moreover, \(c_j/g(c_j)\) has residue one by (2). Thus
+the action on the reduced pivot is the identity modulo preceding pivots.
+This proves one common unitriangular flag for all of \(\Gamma\). It also
+covers dependent steps of the original list, by simply omitting them.
+
+\subsubsection{3. Finiteness of the reduced
+algebra}\label{finiteness-of-the-reduced-algebra}
+
+Using (7), the reduced algebra \(A\) embeds in the residue field of \[
+ T=\overline{\operatorname{Frac}(R)}
+\] inside the complete field of bounded series. The reductions
+\(\overline\xi\) are algebraically independent by (1). The already
+proved finite-residue-degree theorem gives \[
+ [\widetilde T:F(\overline\xi)]<\infty.
+\] Therefore the intermediate field \(\operatorname{Frac}(A)\) is finite
+over \(F(\overline\xi)\).
+
+We choose a basis \(b_1,\ldots,b_d\in A\) of this finite extension. Such
+a basis can be chosen in \(A\): the \(F(\overline\xi)\)-linear span of
+\(A\) is a finite-dimensional domain algebra, hence a field and equal to
+\(\operatorname{Frac}(A)\). Choose a finite stable unitriangular
+subspace \(U\subset A\) containing the \(\overline\xi_i\) and the
+\(b_j\), and put \(A_0=F[U]\). It is stable and has the same fraction
+field as \(A\). In fact, for any \(a\in A\), we express \(a\) as a
+linear combination of the \(b_j\) with coefficients in
+\(F(\overline\xi)\), then clear the polynomial denominators to get
+\(0\ne q\in A_0\) with \(qa\in A_0\). Lemma 1 gives \(A=A_0\).
+
+Thus \(A\) is a finitely generated \(F\)-domain with a finite
+unitriangular generating list and an orbit-detecting point. The residue
+field \(F\) is algebraically closed because \(P\) is: lift a monic
+residue polynomial, take a root in \(P\), observe from the
+unique-dominant-term argument that its norm is at most one, and reduce
+it. The complete unitriangular dense-orbit theorem PFF-UNIPOTENT now
+applies and gives \[
+ A=F[z_1,\ldots,z_r]
+\] with the \(z_i\) algebraically independent. Since its fraction field
+is finite over \(F(\overline\xi_1,\ldots,\overline\xi_m)\), we have
+\(r=m\).
+
+\subsubsection{4. Centred lifts and strict improvement of leading
+forms}\label{centred-lifts-and-strict-improvement-of-leading-forms}
+
+Replace \(z_i\) by \(z_i-o(z_i)\), preserving the polynomial algebra.
+Choose integral lifts \(u_i\in R^\circ\), and set \[
+ v_i=u_i-u_i(0).
+\] Their constant terms are zero, their coefficients are integral, and
+their reductions are the centred \(z_i\), because \(o(z_i)=0\). They are
+therefore algebraically independent after reduction.
+
+We explain the full coefficient lower bound. For a nonzero polynomial
+\(H\), divide by a coefficient of maximal norm. Its reduced polynomial
+is nonzero, and algebraic independence of the \(\overline v_i\) makes
+its evaluation nonzero. Some series coefficient of that evaluation has
+nonzero residue, hence norm one. Scaling back gives (1), even for an
+arbitrary chosen coefficient of \(H\).
+
+For \(0\ne f\in R\), supremum attainment gives a nonzero coefficient
+\(c\) with \(|c|=\|f\|\). The reduction of \(c^{-1}f\) is a polynomial
+in the \(z_i\). Lift that polynomial's coefficients to \(P^\circ\),
+obtaining \(H_0\). Then \[
+ c^{-1}f-H_0(v)\in R
+\] has every coefficient of norm strictly less than one. Its supremum is
+attained, so its norm is strictly less than one. Multiplying by \(c\)
+proves (6).
+
+\subsection{Exact false control for the orbit-detection
+hypothesis}\label{exact-false-control-for-the-orbit-detection-hypothesis}
+
+We take \(A=F[x,x^{-1}]\), \(A_0=F[x]\), the trivial group, and
+\(o(x)=1\). Every finite subset lies in a trivially acted-on
+finite-dimensional subspace, and the two fraction fields agree. But
+\(A_0\ne A\): the element \(x^{-1}\) is missing. Orbit detection fails,
+since \(x-1\ne0\) vanishes at the only orbit point. Thus Lemma 1 cannot
+discard its dense-point hypothesis.
+
+\subsection{Exact human credit and source
+boundary}\label{exact-human-credit-and-source-boundary}
+
+The polynomial-space conclusion used in §3 is Rosenlicht's classical
+homogeneous-space result together with the closed-orbit theorem for
+unipotent affine actions. We read J. S. Milne, \emph{Algebraic Groups},
+2022, Theorem 17.64 (Kostant--Rosenlicht), printed p.374, physical PDF
+p.385, including its proof. We also read Michel Brion, \emph{Homogeneous
+varieties under split solvable algebraic groups}, 2021 author version,
+Theorem 1 p.1, its proof in §5.1 p.10, and Remark 5.2(i) p.13. Brion
+explicitly attributes the unipotent special case to Rosenlicht's 1963
+Theorem 5. The original Rosenlicht journal pages could not be opened
+through the available primary retrieval routes; we use the explicitly
+identified Brion author text as the inspected alternative. We do not
+represent the original pages as read. Primary URLs are
+\url{https://www.jmilne.org/math/Books/iAG2022.pdf} and
+\href{https://www-fourier.univ-grenoble-alpes.fr/~mbrion/splitsolvable.pdf}{\nolinkurl{https://www-fourier.univ-grenoble-alpes.fr/~mbrion/splitsolvable.pdf}}.
+
+The earlier PFF-UNIPOTENT component writes the full abstract-group
+reduction and coaction proof; its conclusion is not claimed as a new
+anonymous or model result. What this component adds as an exposition is
+the explicit finite denominator argument, the semilinear-to-reduced flag
+passage and their assembly with the dense-model residue bound. The
+anonymous source's matching formal arguments are:
+
+\begin{itemize}
+\tightlist
+\item
+  \nolinkurl{IsometricExtensions/StableSubalgebra.lean:}
+  subalgebra\_eq\_top\_of\_stable, whose full proof we read.
+\item
+  \nolinkurl{IsometricExtensions/ReducedSpanFlag.lean:}
+  eq\_zero\_of\_forall\_constantCoeffAlgHom\_eq\_zero and
+  exists\_flag\_reducedSpanSubalgebra, whose full proofs we read.
+\item
+  \nolinkurl{FFiniteResolution/GroundChange/GaussVariables.lean:}
+  \nolinkurl{exists_bound_of_linearIndependentOverPolynomials} and
+  \nolinkurl{existsReductionGeneratorsOfCoeffSubfield_of_gaussFieldExists,}
+  complete relevant bodies.
+\item
+  \nolinkurl{IsometricExtensions/HullOfGenerators.lean:} DenseOrbit,
+  IsReductionGenerators and UnipotentDenseOrbitIsPolynomial, exact
+  predicates.
+\end{itemize}
+
+We prove the complete reduction-generator consumer under its stated
+dense-orbit hypothesis. We have not proved the dense-orbit construction
+here, or the later polynomial-family fixing-data argument. The new
+component awaits targeted nonwriter review, and all paper-wide gates
+remain open.
+
+\section{The assembled coefficient-subfield
+hull}\label{the-assembled-coefficient-subfield-hull}
+
+\subsection{Corollary 1. A restricted polynomial hull after enlargement
+{[}PFF-ENLARGED-COEFFICIENT-HULL{]}}\label{corollary-1.-a-restricted-polynomial-hull-after-enlargement-pff-enlarged-coefficient-hull}
+
+\label{PFF-ENLARGED-COEFFICIENT-HULL}
+
+Let \(k\subset L\) have characteristic \(p>0\). Let \(P\) be
+algebraically closed, spherically complete and nonarchimedean, with real
+value set \(\mathbb R_{\geq0}\), and let \(\eta:L\to P\) be a
+\(k\)-embedding. Let \((t,y)\) be a finite \(p\)-basis of \(L\), with
+\(y\) of length \(m\), and put \(B=k(t)\). Suppose that
+\(\Psi:L\to P[[X_1,\ldots,X_m]]\) is a fibre system over \(B\), centred
+at \(\eta\), and satisfies:
+
+\begin{itemize}
+\tightlist
+\item
+  There is a subfield \(\kappa\subset L\) such that \(L/\kappa\) is
+  finitely generated, \(\kappa\) has finite \(p\)-basis \((s_0,s_1)\)
+  with \(s_0\subset B\), \(\eta(\kappa)\) is trivially valued, and, for
+  some \(\rho<1\), every \(\Psi(s_{1,b})-\eta(s_{1,b})\) has coefficient
+  supremum at most \(\rho\).
+\item
+  The \(P\)-span of \(\Psi(L)\) contains \(m\) integral series whose
+  coefficientwise reductions are algebraically independent.
+\item
+  For \(h\ne0\) and \(I\ne0\), \(|[X^I]\Psi(h)|<|\eta(h)|\).
+\end{itemize}
+
+Let \(i:P\to Q\) be an isometric \(k\)-embedding into a field with the
+same three ambient properties. If \(m>0\), assume
+\(|P[[X]]|<|\widetilde Q|\). Then there exist \(m\) integral
+zero-constant series \(v_j\) in the \(Q\)-span of \(i_*\Psi(L)\) and a
+\(k\)-homomorphism \[
+ {\rm ex}:L\to Q\langle Z_1,\ldots,Z_m\rangle
+\] such that \[
+ |\det([X_j]v_i)|=1,\qquad
+ {\rm ex}(h)(v)=i_*\Psi(h),\qquad
+ {\rm ex}(h)(0)=i\eta(h),
+\] \[
+ |[Z^I]{\rm ex}(h)|<|i\eta(h)|
+ \quad(h\ne0,\ I\ne0).
+\] The map \({\rm ex}\) is a fibre system over \(B\), centred at
+\(i\eta\), and every finite \(Q\)-linear combination has the same
+coefficient supremum in the original and the new coordinates. For a
+chosen \(v\), the expansion map is unique. We do not assert that the
+choice of \(v\) is unique.
+
+\label{PFF-ENLARGED-COEFFICIENT-HULL-END}
+
+\subsubsection{Proof}\label{proof-8}
+
+The coefficient-subfield and strict-coefficient assumptions persist
+under the isometric coefficient mapping. Fibre-system base change was
+proved in PFF-FIBER-VOLUME. The independent reductions persist by the
+finite-minor argument in PFF-COEFFICIENT-DENSE-ORBIT. The
+supremum-attainment theorem applies both before and after base change.
+The dense-orbit theorem then gives the full dense-orbit property over
+\(Q\). Applying PFF-REDUCTION-GENERATORS over \(Q\) gives the centred
+integral \(v_j\) and their leading polynomial approximation property.
+PFF-HULL-APPROX and PFF-HULL-FROM-GENERATORS now give precisely the
+displayed expansion, Jacobian, coefficient and fibre assertions. All the
+indicated interfaces have complete written proofs in the present
+components or the earlier explicitly credited valued-field components.
+
+\subsubsection{What this corollary does not
+assert}\label{what-this-corollary-does-not-assert}
+
+The conclusion is the coefficient-subfield hull step of the anonymous
+Resolution construction. It does not by itself establish the
+polynomial-family predicate PFF, the later fixing-data and descent
+argument, or the full PF/SC/SCF statements. The complete
+closed-unit-polydisc action clauses of HullFiberProperties are also
+beyond the two fibre consequences stated here. We have not run a Lean
+kernel build.
+
+The anonymous Resolution author receives credit for the formal hull
+programme at mirror commit32627f6d. Poineau and Ben Yaacov receive
+credit for the tensor multiplicativity input, and Rosenlicht for the
+unipotent homogeneous-space conclusion. The current model, GPT-6 Astra
+(ChatGPT Pro mode), receives credit for this explicit assembly and its
+human-readable exposition. Mathematical priority is not inferred from
+that exposition.
+
+\section{Human sources and exact reading
+scope}\label{human-sources-and-exact-reading-scope}
+
+We use the following primary sources, with their scopes recorded in the
+accompanying ledger.
+
+\begin{itemize}
+\tightlist
+\item
+  The anonymous author, \emph{Resolution} (2026), mirror commit
+  32627f6d, provides the formal proof programme. We credit the author
+  alone for that programme; publication and hosting do not constitute
+  authorship. The source receipts give the exact Lean files,
+  declarations and hashes inspected.
+\item
+  The Stacks Project Authors, \emph{Commutative Algebra}, version
+  ed88ff78, Lemma 10.158.1, tag 090W, printed and physical PDF page 431,
+  supplies the finite-generation and vanishing-differentials criterion
+  for finite separability. We read its complete statement and proof:
+  \url{https://stacks.math.columbia.edu/tag/090W} and
+  \href{https://stacks.math.columbia.edu/download/algebra.pdf}{\nolinkurl{https://stacks.math.columbia.edu/download/algebra.pdf}}.
+\item
+  Brian Conrad, \emph{Some basics concerning absolute values}, Theorem
+  5.5, page 9; Lemma 6.1, page 10; Theorem 6.4, page 11. We inspected
+  the cited complete passages concerning finite-extension norms:
+  \href{https://math.stanford.edu/~conrad/154Page/handouts/ostrowski.pdf}{\nolinkurl{https://math.stanford.edu/~conrad/154Page/handouts/ostrowski.pdf}}.
+\item
+  Jérôme Poineau, \emph{Les espaces de Berkovich sont angéliques},
+  Bulletin de la Société Mathématique de France 141 (2013), 267--297,
+  Definition 3.2, page 279, and Corollary 3.14, page 282, with the
+  supporting proof chain through Proposition 3.9, Corollary 3.11 and
+  Proposition 3.12. We read that chain:
+  \href{https://www.numdam.org/article/BSMF_2013__141_2_267_0.pdf}{\nolinkurl{https://www.numdam.org/article/BSMF_2013__141_2_267_0.pdf}}.
+\item
+  Itaï Ben Yaacov, \emph{Tensor products of valued fields},
+  arXiv:1302.1381v3 (12 October 2014), Definition 6, page 2; Lemmas 7
+  and 8, pages 2--3; Theorem 9, page 3. We read the complete proof,
+  including both valuation branches. The introduction credits Poineau's
+  earlier result:
+  \href{https://math.univ-lyon1.fr/~begnac/articles/ValuedTensorProduct.pdf}{\nolinkurl{https://math.univ-lyon1.fr/~begnac/articles/ValuedTensorProduct.pdf}}.
+\item
+  Maxwell Rosenlicht, \emph{Questions of rationality for solvable
+  algebraic groups over nonperfect fields}, Annali di Matematica Pura ed
+  Applicata 62 (1963), 97--120, Theorem 5. We have not accessed the
+  original theorem's page. The precise inspected alternate is Michel
+  Brion, \emph{Homogeneous varieties under split solvable algebraic
+  groups} (2021), Theorem 1, page 1, the proof in Section 5.1, page 10,
+  and Remark 5.2(i), page 13:
+  \href{https://www-fourier.univ-grenoble-alpes.fr/~mbrion/splitsolvable.pdf}{\nolinkurl{https://www-fourier.univ-grenoble-alpes.fr/~mbrion/splitsolvable.pdf}}.
+  We read those complete passages and retain Rosenlicht's attribution.
+\item
+  J. S. Milne, \emph{Algebraic Groups} (2022), Theorem 17.64, printed
+  page 374 and physical PDF page 385, supplies the closed-orbit theorem
+  in the unipotent setting. We read the theorem and proof:
+  \url{https://www.jmilne.org/math/Books/iAG2022.pdf}.
+\item
+  F.-V. Kuhlmann, \emph{Elimination of Ramification I: The Generalized
+  Stability Theorem}, author preprint of 25 May 2008, Theorem 1, page 2,
+  and historical discussion, pages 2--3:
+  \url{https://fvkuhlmann.de/elragst.pdf}. We inspected the statement
+  and historical comparison only, not its full proof; this item does not
+  certify an imported proof gate.
+\end{itemize}
+
+\end{document}

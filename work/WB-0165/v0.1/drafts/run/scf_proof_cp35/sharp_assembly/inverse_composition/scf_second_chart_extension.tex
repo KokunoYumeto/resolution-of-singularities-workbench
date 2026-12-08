@@ -1,0 +1,683 @@
+\section{Inverse composition and the second chart after a move}
+
+We reconstruct the anonymous author's inverse-composition and
+second-chart extension arguments in \emph{Resolution}, mirror commit
+\texttt{32627f6d}.  Our principal sources are
+\path{InverseOnUnitPolydisc/LeftInverseOnUnitPolydisc.lean},
+\path{InverseOnUnitPolydisc/InverseExtensionComposition.lean},
+\path{StableChartRefinement/ThirdChartSpecialization.lean}, and
+\path{StableChartRefinement/BallPointLevelsOfSpecialization.lean}.
+Paths are relative to \path{Desingularization/LogResolution/}.
+We credit the formal results and proofs to the anonymous author.
+We supply this expanded exposition as GPT-6 Astra (ChatGPT Pro mode).
+The completion argument below gives a direct proof of the required
+polydisc identity principle; we make no claim of historical priority.
+For the completion quotient used in that argument, we use the Stacks
+Project, \emph{Commutative Algebra}, Lemma 10.97.4, Tag \texttt{031C},
+p.~227 of the supplied chapter PDF.  Its cited Lemma 10.96.3,
+Tag \texttt{05GG}, p.~224, credits Matlis for the theorem and
+Bjorn Poonen for the displayed proof.  We use precisely this
+completion statement, not an attribution of our chart argument
+to those authors.
+We retain the given intermediate tower data throughout.  We do not
+construct that tower in this section.
+
+\subsection{A faithful evaluation of the completed polynomial ring}
+
+\paragraph{The coefficient setting (Definition 16.A).}
+Let \(R\subset L\subset\Omega\) be a bounded Noetherian ring in a
+valued field, with \(\Omega\) complete.  Put
+\(\mathfrak m=\{r\in R:|r|<1\}\).
+We suppose that the conclusion of
+Theorem~\ref{thm:scf-bounded-ring-completion} holds: the
+\(\mathfrak m\)-adic completion \(C\) is the valuation closure of
+\(R\), with its indicated injective map to \(\Omega\), and every
+admissible point of \(R\) extends to \(C\).
+In our application \(R\) is a finite-center chart ring in a thick
+field, so the ring \(p\)-basis and thickness hypotheses establishing
+this conclusion were proved in Section~3.
+For a finite variable tuple \(Z=(Z_1,\ldots,Z_e)\), put
+\[
+ A=R[Z],\qquad J=\mathfrak m A,\qquad
+ \mathcal C=C\langle Z\rangle_{\mathfrak m}.
+\]
+Here the last notation means the series
+\(\sum_I c_I Z^I\) with \(c_I\in C\) such that, for every \(n\),
+all but finitely many \(c_I\) belong to \(\mathfrak m^nC\).
+We use the presented functions defined in Section~9, with ground
+\(\kappa\subset R\) and small ideal \(J\).  In particular the
+variables \(Z_i\) need only be bounded at an admissible point;
+we do not put them in the small ideal.
+
+\begin{lemma}[Completion with bounded variables]
+\label{lem:scf-restricted-polynomial-completion}
+In Definition 16.A the \(J\)-adic completion of \(A\) is
+\(\mathcal C\).  Every admissible point
+\(\chi:R\to\Omega\) and tuple \(z\) with \(|z_i|\leq1\)
+give a continuous homomorphism
+\[
+ \operatorname{ev}_{\chi,z}:\mathcal C\longrightarrow\Omega,
+ \qquad
+ \sum_I c_IZ^I\longmapsto
+ \sum_I\widehat\chi(c_I)z^I.
+ \tag{C1}
+\]
+Every presented function over \((A,J,\kappa)\) has a representative
+in \(\mathcal C\), and its value at \((\chi,z)\) is (C1) applied
+to that representative.
+\end{lemma}
+\begin{proof}
+For each \(n\), the quotient
+\(A/J^n\) is \((R/\mathfrak m^n)[Z]\).
+A compatible sequence of such polynomials gives, coefficient by
+coefficient, an element \(c_I\in C\), and finite support modulo
+\(\mathfrak m^n\) gives the stated decay condition.  Conversely
+that condition gives a polynomial modulo every
+\(\mathfrak m^nC\), and the usual completion identification
+\(C/\mathfrak m^nC=R/\mathfrak m^n\) (Stacks Tag \texttt{031C})
+recovers a compatible
+sequence.  These constructions preserve coefficients of sums and
+products, so they give the asserted ring identification.
+
+Choose generators \(b_1,\ldots,b_v\) of \(\mathfrak m\).
+For an admissible \(\chi\), choose \(0\leq q_\chi<1\)
+bounding \(|\chi(b_j)|\); for the zero ideal any such bound works.
+Then \(\widehat\chi(\mathfrak m^nC)\) has norm at most
+\(q_\chi^n\).  Indeed an element is a finite sum of degree-\(n\)
+products of the generators times elements of \(C\), whose images
+are bounded by one.  Thus the summands in (C1) tend to zero.
+They converge in the complete nonarchimedean field, and reduction
+modulo \(J^n\), followed by passage to the limit, proves
+additivity and multiplicativity.  The same estimate proves continuity.
+
+For the last assertion we carry out the proof of
+Theorem~\ref{thm:scf-admissible-identity} in the complete ring
+\(\mathcal C\) with ideal \(\mathfrak m\mathcal C\).
+The selected formal-series arguments of the approximate root are
+in that ideal.  Every omitted degree-\(n\) tail lies in its
+\(n\)-th power.  The actual residual and Jacobian are congruent
+modulo this ideal to the prescribed residual and full chain-rule
+Jacobian.  Its determinant is invertible: the prescribed inverse
+modulo the ideal is corrected by a convergent geometric series.
+Newton iteration therefore has corrections in
+\(\mathfrak m^{2^n}\mathcal C\), converges, and gives a polynomial
+output \(\widehat f\in\mathcal C\).
+
+Evaluation by (C1) commutes with the formal ground series, because
+their tails have the displayed uniform geometric bounds.
+The image of the solution is consequently a solution of the
+evaluated finite system within distance less than one of its
+approximate root.  The Jacobian difference argument in Section~9
+proves that this is the unique such solution.  This identifies
+the presented-function value with
+\(\operatorname{ev}_{\chi,z}(\widehat f)\), as required.
+\end{proof}
+
+\begin{theorem}[A small Gauss point detects every bounded parameter]
+\label{thm:scf-positive-radius-identity}
+In Definition 16.A, let \(P:L\to\Omega\) be an isometric field
+embedding, and let \(z_0\) be a Gauss tuple over \(P(L)\), of
+radii \(0<r_i\leq1\).  Then
+\(\operatorname{ev}_{P,z_0}:\mathcal C\to\Omega\) is injective.
+If two presented functions over \((A,J,\kappa)\) agree at
+\((P,z_0)\), they agree at every admissible coefficient point and
+every bounded parameter tuple.
+\end{theorem}
+\begin{proof}
+The isometry \(P\) extends uniquely to the closure of \(R\).
+The finite-polynomial Gauss formula also holds with coefficients
+in that closure.  To see this, approximate the finitely many
+coefficients by elements of \(R\).  For a polynomial having
+positive weighted maximum \(M\), choose the errors so that every
+weighted error is below \(M\).  The Gauss formula for the
+approximating polynomial, and the ultrametric inequality, then
+give the same norm \(M\) for the limit polynomial.  A zero
+polynomial causes no exception.
+
+Let \(F=\sum c_IZ^I\in\mathcal C\) be nonzero.
+The numbers \(|P(c_I)|r^I\) tend to zero: the coefficient
+condition implies valuation convergence, and \(r^I\leq1\).
+They therefore have a positive maximum \(M\), attained at a
+finite index.  Choose a finite partial sum containing every
+index whose weighted norm is at least \(M/2\), for example.
+Its evaluated norm is \(M\), whereas the evaluated tail has
+norm strictly below \(M\).  Hence
+\[
+ \left|\operatorname{ev}_{P,z_0}(F)\right|
+   =\max_I|P(c_I)|r^I>0.
+ \tag{C2}
+\]
+This proves injectivity.  The difference of the two representatives
+supplied by the preceding lemma has zero evaluation, and hence is
+zero.  Evaluating it at any other admissible point proves the
+identity assertion.  Positivity of every radius is used here;
+an evaluation at a zero coordinate would not be injective.
+\end{proof}
+
+\paragraph{Finite composition with a moving ground.}
+We record the exact presentation rule used below, including its
+uniform ground condition.  The proof is the finite block-system
+construction underlying the ground-twist calculation in Section~4;
+it does not assert closure under arbitrary infinite coefficient
+substitution.
+
+\begin{lemma}[Ground-linked finite composition]
+\label{lem:scf-ground-linked-finite-composition}
+Let \((A,J,\kappa)\) and \((B,I,\kappa')\) be grounded
+presentation data, with \(\kappa,\kappa'\) finite over their
+subfields of \(p\)-th powers.  Suppose that
+\(\iota:\kappa'\to\kappa\) is a field isomorphism,
+\(\tau:B\to A/J\) is a ring homomorphism, and, for every
+admissible \(\chi:A\to\Omega\), we have a ring homomorphism
+\(T_\chi:B\to\Omega\).  Assume that
+\(\tau(I)=0\), that \(T_\chi(b)\) is a presented function with
+residue \(\tau(b)\) for every \(b\in B\), and that
+\[
+ \tau(c)=\overline{\iota(c)}\quad(c\in\kappa'),\qquad
+ \forall\chi\ \exists\,0\leq\eta_\chi<1\
+ \forall c\in\kappa',\
+ |T_\chi(c)-\chi(\iota(c))|\leq\eta_\chi.
+ \tag{C3}
+\]
+Then \(T_\chi\) is admissible.  Substituting \(T_\chi\) into any
+presented function over \((B,I,\kappa')\) gives a presented
+function over \((A,J,\kappa)\), with the residue transported by
+\(\tau\).
+\end{lemma}
+\begin{proof}
+Every value \(T_\chi(b)\) differs by less than one from the
+value of a lift of \(\tau(b)\), and is bounded by one.
+If \(b\in I\), we choose the zero lift.  Its image is strictly
+small.  This proves admissibility.
+
+We now take the finite system and polynomial output of the
+function to be composed.  Choose lifts in \(A\) of the residues
+of its finitely many coefficients and approximate-root entries.
+Include finite presentations for their \(T_\chi\)-images in
+one joint system, using disjoint unknown tuples.  Their diagonal
+Jacobian blocks are invertible modulo \(J\).
+Choose a finite \(p\)-basis \(s_1,\ldots,s_d\) of \(\kappa'\).
+Include presentations, of residue zero, for
+\[
+ \delta_j(\chi)=T_\chi(s_j)-\chi(\iota(s_j)).
+ \tag{C4}
+\]
+Such presentations are obtained by subtracting the indicated
+constant output.  The finite \(p\)-basis Taylor identity from
+Section~4 expresses every coefficient of a ground series after
+the field map \(T_\chi|_{\kappa'}\) as its Taylor expansion over
+\(\chi\circ\iota\), with variables \(\delta_j(\chi)\).
+The common strict bound (C3) is precisely the hypothesis that
+identifies that Taylor twist with the given field map.
+
+Apply the coefficient Taylor identity to each of the finitely many
+formal ground series in the outer system.  It produces a formal
+series over \(\kappa\) in its original small arguments and the
+finitely many new arguments (C4).  At the approximate root all
+these arguments lie in \(J\).  Reduction modulo \(J\) recovers
+the original outer system with its coefficients transported by
+\(\tau\); its full chain-rule Jacobian is invertible there.
+Order the unknowns with all the inner systems first and the
+outer unknowns last.  The total Jacobian is block triangular
+with the invertible inner blocks and this invertible outer block.
+The residue condition and the small-argument conditions therefore
+give a valid finite implicit presentation over \((A,J,\kappa)\).
+
+At an admissible \(\chi\), its inner solutions are the specified
+coefficient values and (C4), by uniqueness.  The convergent
+coefficient Taylor identity then turns the outer equations into
+exactly the equations evaluated under \(T_\chi\).  Their unique
+nearby solution and polynomial output are the desired composite.
+This proves the assertion, including its residue.  We have used
+only finitely many inner presentations; (C3) controls the
+infinitely many coefficients through the proved Taylor identity.
+\end{proof}
+
+\subsection{The actual inverse composition}
+
+\paragraph{The tower setting (Definition 16.B).}
+We use the original \(X,Y,Z,D\), grounds, Gauss tuples, and
+four chart rings \(R_i=C_i.R\) of Sections~13--15.
+We retain the given local facts
+\(\operatorname{IsValuedFunctionFieldOverGround}(\kappa,K)\)
+and that \(a\) is a unit Gauss tuple over \(K\).
+The former is the field \texttt{vff} of the given tower;
+the latter follows by restricting the joint Gauss tuple in
+\texttt{DynamicsHypotheses}, and is also explicit in the
+source's chart-descent consumer.  We add neither as a new
+existence obligation.
+We write \(\Theta,\Theta^{-}\) for the two field letters,
+\(m^+,m^-\) for their chart-point maps, and \(T_2^\pm,T_3^\pm,T_4\)
+for their given chart presentations.
+For \(r\in R_i\), the notation \(T(\chi,z)(r)\) means evaluation
+with coefficient point \(\chi\) and normalized parameter \(z\).
+The relevant source data include
+\[
+ R_1\subset R_2\subset R_3\subset R_4,\qquad
+ \frac{\nu_2}{\nu_3}\in R_3,\quad
+ \frac{\nu_3}{\nu_4}\in R_4,\qquad \nu_i\ne0.
+ \tag{C5}
+\]
+The normalized presentations have residue the original element,
+and their ground maps satisfy the uniform ground-link condition.
+They agree with the corresponding field action at isometric
+coefficient points and parameters of norm at most one.
+All these are fields of the given tower, not additional
+existence assumptions.
+
+\begin{lemma}[The field letters are inverse on the unit polydisc]
+\label{lem:scf-field-letter-unit-inverse}
+For every isometric \(P:K\to\Omega\) and \(|s_i|\leq1\),
+\[
+ \Theta^{-}\bigl(\Theta(P,s),s\bigr)=P.
+ \tag{C6}
+\]
+\end{lemma}
+\begin{proof}
+Put \(P'=\Theta(P,s)\); the given letter axioms make \(P'\)
+isometric.  The fields \(P(K)\) and \(P'(K)\) are small, as is
+their compositum.  The largeness hypothesis supplies a unit
+Gauss tuple \(\alpha\) of the same length as \(a\) over that
+compositum.  The maps
+\[
+ K(a)\longrightarrow P(K)(\alpha),\quad (f,a)\longmapsto(Pf,\alpha),
+ \qquad
+ K(a)\longrightarrow P'(K)(\alpha),\quad(f,a)\longmapsto(P'f,\alpha)
+\]
+are isometries by the Gauss formula for polynomial numerators and
+denominators.  The given isometric-extension property of the
+large ambient field extends them to ambient isometries
+\(\iota,\iota'\).
+
+Restrict these isometries to \((R_2[a])_v\).
+They give centered points \(\pi_2,\pi'_2\).  Their restrictions
+\(Q,Q'\) to \((R_1[a])_v\) lie at level six, hence at levels
+one and two.  The compatibility of \(m^+\) with \(T_2^+\),
+and of \(T_2^+\) with the field action, shows that
+\(m^+(s,Q)\) and \(Q'\) agree on \(R_1\).
+They agree on \(a\) as well: both have value \(\alpha\), since
+the chart move fixes \(a\) at level one.
+Agreement extends to \(R_1[a]\) and its unit-denominator
+localization.  Thus \(m^+(s,Q)=Q'\).
+
+The given level-two inverse law now gives \(m^-(s,Q')=Q\).
+Using the \(T_2^-\) compatibility and its isometric field-action
+clause, we conclude that the two sides of (C6) agree on \(R_1\).
+Every element of \(K\) is a quotient of elements of \(R_1\);
+the two field embeddings therefore agree on \(K\).  All uses
+of the chart inverse law are within their verified level and
+radius, because \(1<\rho\) and \(|s_i|\leq1\).
+\end{proof}
+
+\begin{theorem}[The inverse composition at every admissible point]
+\label{thm:scf-actual-inverse-extension-composition}
+For every admissible coefficient point \(\chi:R_4\to\Omega\)
+and tuple \(s\) with \(|\chi(\nu_4)s_i|\leq1\), put
+\[
+ \lambda=T_4\bigl(\chi,(\chi(\nu_4)s_i)_i\bigr):R_3\to\Omega.
+\]
+Then, for every \(b\in R_2\),
+\[
+ T_3^-\bigl(\lambda,(\lambda(\nu_3)s_i)_i\bigr)(b)
+       =\chi(b).
+ \tag{C7}
+\]
+Moreover, under the same normalized bound, \(T_2^+\) and \(T_4\)
+agree on \(R_1\):
+\[
+ T_2^+\bigl(\chi|_{R_2},(\chi(\nu_2)s_i)_i\bigr)(b)
+       =T_4\bigl(\chi,(\chi(\nu_4)s_i)_i\bigr)(b)
+       \quad(b\in R_1).
+ \tag{C8}
+\]
+In particular (C7) is the source predicate
+\(\operatorname{ThetaInverseExtensionComp}\).
+\end{theorem}
+\begin{proof}
+Work over \(A=R_4[Z]\) and \(J=\mathfrak m_{R_4}A\).
+The thick chart \(R_4\) satisfies Definition 16.A.
+Set \(r=\nu_3/\nu_4\in R_4\).
+The tower's unit factor for the monomial \(\nu_3\) gives a
+presented function \(U\), of residue one, such that
+\[
+ T_4(\chi,z)(\nu_3)=\chi(\nu_3)U(\chi,z).
+ \tag{C9}
+\]
+It follows that the coefficient map \(T_4(\chi,z)\) and the
+normalized variable tuple
+\[
+ z_i^-(\chi,z)=\chi(r)U(\chi,z)z_i
+ \tag{C10}
+\]
+are presented functions, with residues respectively the
+coefficient inclusion and \(rZ_i\).
+The residue map kills the small ideal of \(R_3\).
+The ground-link condition for \(T_4\) is exactly (C3), with the
+same ground embedded in both chart rings.
+Lemma~\ref{lem:scf-ground-linked-finite-composition} therefore
+shows that
+\[
+ G_b(\chi,z)=T_3^-\bigl(T_4(\chi,z),z^-(\chi,z)\bigr)(b)
+\]
+is presented over \(A\), of residue \(b\).
+Its arguments are admissible: (C10) is bounded by one, and
+the coefficient map preserves strict smallness by its residue
+property.  The constant output \(F_b(\chi,z)=\chi(b)\)
+has the same residue.
+
+Choose a unit Gauss tuple \(s_0\) over \(K\), using largeness
+and smallness of \(K\), and set \(z_0=\nu_4s_0\).
+It is a Gauss tuple of positive radii \(|\nu_4|\leq1\).
+At this point the action clauses for \(T_4\) and \(T_3^-\),
+together with (C9)--(C10), identify \(G_b\) with
+\(\Theta^{-}(\Theta(K\hookrightarrow\Omega,s_0),s_0)(b)\).
+This equals \(b\) by (C6).
+Theorem~\ref{thm:scf-positive-radius-identity} now gives
+\(G_b=F_b\) at every admissible point of \(A\).
+
+For the point in the theorem substitute
+\(z_i=\chi(\nu_4)s_i\).
+The identity \(r\nu_4=\nu_3\) and (C9) give
+\[
+ z_i^-(\chi,z)=\chi(r)U(\chi,z)\chi(\nu_4)s_i
+             =\lambda(\nu_3)s_i.
+ \tag{C11}
+\]
+This proves (C7), including when \(\chi(\nu_4)=0\):
+we used the multiplication identity and made no division by
+its image.
+
+For (C8) use \(\nu_2/\nu_4\in R_4\), which follows by
+multiplying the ratios in (C5).
+The \(T_2^+\)-presentation pulled back with normalized
+variables \((\nu_2/\nu_4)Z_i\) and the \(T_4\)-presentation
+are both presented over \(A\).  At \(z_0=\nu_4s_0\) their
+action clauses give the same field value \(\Theta(P,s_0)(b)\).
+The same identity theorem proves their equality at all
+admissible points, and the same multiplication cancellation
+identifies the variables in (C8).
+\end{proof}
+
+\subsection{Finite controls and the moved second-chart point}
+
+\begin{proposition}[The required specialization properties]
+\label{prop:scf-eventual-specialization-properties}
+For the given tower, pushed data, and Gauss extension, there is
+a finite set \(H\subset K(u,b)\), chosen before
+\(c,\vartheta,C',S\) and all points, such that every good
+specialization preserving its pushed norms has, with
+\(S=\mathcal H_{\vartheta(\kappa)}(C'.R)\),
+\[
+ \frac{\nu_2}{u}\in S,\qquad
+ \vartheta(f)\in S,\quad |\vartheta(f)-f|<1
+      \quad(f\in R_2),
+ \tag{C12}
+\]
+and, for every boundary coordinate \(x_{2,j}\),
+\[
+ |\vartheta(x_{2,j})|=|x_{2,j}|,\qquad
+ \vartheta(x_{2,j})=\epsilon_j
+       \prod_\ell(x'_\ell)^{a_{j\ell}},
+ \quad \epsilon_j\in S,\quad|\epsilon_j|=1,\quad
+ a_{j\ell}\in\mathbb Z.
+ \tag{C13}
+\]
+These are precisely
+\(\operatorname{EventuallySpecializationProperties}\).
+\end{proposition}
+\begin{proof}
+We first explain the finite transfer used here.
+Write the pushed chart ring as
+\[
+ R=(\kappa_Q[Q(H_0)])_v
+\]
+using its supplied finite generator set.  For any finite family
+\(f\in K(u,b)\) whose pushed images lie in \(R\), choose one
+fraction for each image, with numerator and denominator in
+\(\kappa_Q[Q(H_0)]\) and denominator of norm one.
+Pull back the finitely many denominator polynomials through
+the field isomorphism \(Q\).  Norm preservation on these
+denominators makes their specializations units in \(C'.R\).
+The specialized numerators already lie in its affine model.
+Thus \(\vartheta(f)\in C'.R\).  Adding the finitely many
+elements \(f\) themselves to \(H\) also preserves their
+norms when that is required.  All choices precede
+\(c,\vartheta,C'\).
+
+Choose an affine model for \(R_3\) over \(\kappa\) and apply
+this transfer to its finite generators.  Their pushed images
+belong to \(R\) by the given domination.
+Formula (C8) and the defining equality for the specialization
+give \(\vartheta=T_4(\mathrm{id},\nu_4 c(b_j/u)/u)\) on
+\(R_1\).  They agree on all of \(R_3\): express an element
+as a quotient of elements of \(R_1\), multiply by its
+nonzero denominator, and cancel its nonzero image under the
+field embedding \(\vartheta\).
+The normalized argument is admissible, because
+\(|b_j/u|=1\), \(|c_i(b_j/u)|\leq1\), and
+\(|\nu_4|/|u|<1\) by the tower and pushed-radius inequalities.
+Consequently
+\[
+ |\vartheta(f)-f|<1\quad(f\in R_3).
+ \tag{C14}
+\]
+A norm-one denominator in the affine model of \(R_3\)
+therefore remains norm one.  This extends membership from the
+finite generators to all of \(\vartheta(R_3)\subset C'.R\).
+
+Next apply finite transfer to \(\nu_3/u,\nu_2/u,b_j/u\).
+Their pushed images lie in \(R\): the first is a full-monomial
+multiple by the given Gauss-extension clause; the second is
+the product of the first with the pushed image of
+\(\nu_2/\nu_3\in R_3\); the last is a norm-one quotient of
+the given Gauss monomials, hence lies in the chart ring.
+Since \(\vartheta\) fixes \(u,b_j\), we obtain
+\[
+ \frac{\vartheta(\nu_3)}u,\quad
+ \frac{\vartheta(\nu_2)}u,\quad
+ \frac{b_j}u\in C'.R.
+ \tag{C15}
+\]
+All polynomial values \(c_i(b_j/u)\) belong to \(C'.R\),
+because the prime base field lies in that ring.
+
+Evaluate the inverse \(T_3^-\)-presentation with coefficient
+map \(\vartheta|_{R_3}\) and variables
+\(\vartheta(\nu_3)c_i(b_j/u)/u\).
+By (C15) these belong to \(C'.R\).
+The coefficient map sends strictly small elements to strictly
+small elements by (C14).
+Its ground image is exactly \(\vartheta(\kappa)\).
+Mapping the coefficients and ground series of each finite
+presentation into \(C'.R\) therefore gives a sharp value in
+\(S\).  Formula (C7) identifies this value, for \(f\in R_2\),
+with the original element \(f\).
+For the monomial \(\nu_2\), the inverse presentation's unit
+factor gives
+\[
+ \nu_2=\vartheta(\nu_2)V,\qquad V\in S,\quad |V|=1.
+ \tag{C16}
+\]
+Together with (C15), this proves \(\nu_2/u\in S\).
+Membership \(\vartheta(R_2)\subset S\) and the strict
+pointwise difference in (C12) follow from
+\(R_2\subset R_3\) and (C14).
+
+For a boundary coordinate \(x_{2,j}\), the pushed domination
+expresses \(Q(x_{2,j})\) as a norm-one chart unit times an
+integer monomial in the pushed boundary coordinates.
+Choose their preimages under \(Q\).  Apply finite transfer
+to the quotient of \(x_{2,j}\) by this preimage monomial,
+including its norm-one condition.  The transported coordinates
+are the boundary coordinates of \(C'\); this gives the
+factorization in (C13) with \(\epsilon_j\in C'.R\subset S\).
+Finally \(x_{2,j}\) is a monomial of \(R_3\).  Its \(T_4\)
+unit factor has residue one, so its value has norm one.
+This gives
+\(|\vartheta(x_{2,j})|=|x_{2,j}|\), independently of any
+unproved assertion that (C14) preserves the norm of every
+small element.
+
+Take the union of the finite sets just chosen.  No generator,
+denominator, unit coefficient, or boundary preimage in this
+union depends on the later polynomial tuple or specialization.
+This proves the claimed quantifier order as well as (C12)--(C13).
+\end{proof}
+
+\begin{lemma}[Evaluating the actual forward move on the first chart]
+\label{lem:scf-forward-value-second-chart}
+Assume the specialization conditions of the preceding proposition.
+Let \(\pi:S\to\Omega\) be in the unit chart ball, and let
+\(\pi_2:(R_2[a])_v\to\Omega\) be centered and agree with
+\(\pi\) on \(R_2\).  Let \(Q\) be its restricted first-chart
+point, with auxiliary coordinates given by \(\pi(u,b)\).
+Suppose these auxiliary coordinates have their original norms.
+Put
+\[
+ s_i(Q)=\frac{c_i(Q(b_j)/Q(u))}{Q(u)}.
+ \tag{C17}
+\]
+Then the first-chart value of the actual forward move is
+\[
+ m^+(s(Q),Q)(f)=\pi(\vartheta(f))\qquad(f\in R_1).
+ \tag{C18}
+\]
+\end{lemma}
+\begin{proof}
+The auxiliary norm condition gives \(Q(u)\ne0\) and
+\(|Q(b_j)/Q(u)|=1\).  Hence
+\(|c_i(Q(b_j)/Q(u))|\leq1\), and
+\[
+ |s_i(Q)|\leq |u|^{-1}<\rho.
+ \tag{C19}
+\]
+Let \(t_i=\nu_2c_i(b_j/u)/u\).
+By (C12), \(t_i\in S\); the monomial quotient argument also
+puts \(b_j/u\) in \(S\).
+The original inequalities
+\(\rho|\nu_2|\leq1<\rho|u|\) give \(|t_i|<1\).
+Since \(\pi\) is a ring homomorphism, the identities
+\((b_j/u)u=b_j\) and
+\(t_iu=\nu_2c_i(b_j/u)\), together with \(Q(u)\ne0\),
+give
+\[
+ \pi(t_i)=\pi_2(\nu_2)s_i(Q).
+ \tag{C20}
+\]
+
+Take the \(T_2^+\)-presentation for a fixed \(f\in R_1\),
+with coefficients in \(R_2\) and normalized variables \(t_i\).
+All its finitely many coefficient and argument values belong
+to \(S\), by the good-specialization clause \(R_2\subset S\)
+and the calculation above.  The coefficient ideal maps to
+strictly small elements.  The original ground \(\kappa\)
+and the ground \(\vartheta(\kappa)\) of \(S\) are related
+by the uniform strict bound of the given linked-chart data.
+Use the finite ground-twist construction of Section~4 and
+Lemma~\ref{lem:scf-ground-linked-finite-composition} to
+express this finite substituted system over \(C'.R\).
+Equivalently, choose the finitely many sharp presentations
+of its inputs in \(S\), adjoin their systems first, and
+then the \(T_2^+\)-system, with the finite ground-twist
+arguments.  The block Jacobian remains invertible.
+
+At inclusion its value is \(\vartheta(f)\), by the definition
+of the specialization.  Evaluating this sharp output at
+\(\pi\) gives \(\pi(\vartheta(f))\), by the represented-image
+and point-extension statements of Sections~4 and 9.
+On the other hand, (C20) and agreement on \(R_2\) identify
+the evaluated system with the \(T_2^+\)-presentation at
+coefficient point \(\pi_2|_{R_2}\) and normalized parameters
+\(\pi_2(\nu_2)s_i(Q)\).
+The point's given second-chart extension puts \(Q\) at
+level six, and (C19) is within the allowed radius.
+The tower's point-map compatibility now identifies this
+value with the left side of (C18).
+\end{proof}
+
+\begin{theorem}[The forward-moved ball point extends to the second chart]
+\label{thm:scf-theta-ball-second-chart-extension}
+For the original given tower data, the source predicate
+\(\operatorname{ThetaBallPointsExtend}\) holds.
+More explicitly, a finite control set is chosen before
+\(c,\vartheta,C',S,Q,\pi\).  At every good specialization
+preserving those norms, suppose \(Q\) is an original ball
+point for \(\pi\), extends to a centered second-chart point
+agreeing with \(\pi\) on \(R_2\), and has the required
+auxiliary norms.  Then
+\(m^+(s(Q),Q)\) is the restriction of a centered point on
+\((R_2[a])_v\).
+\end{theorem}
+\begin{proof}
+Use the finite set of
+Proposition~\ref{prop:scf-eventual-specialization-properties}.
+Define the coefficient homomorphism
+\[
+ P:R_2\longrightarrow\Omega,\qquad P(f)=\pi(\vartheta(f)).
+ \tag{C21}
+\]
+For each \(f\in R_2\), the two differences
+\(\pi(\vartheta(f))-\vartheta(f)\) and
+\(\vartheta(f)-f\) have norm strictly below one.
+Their sum gives \(|P(f)-f|<1\).
+This assertion is pointwise; we do not infer a common strict
+bound on the whole ring from it.
+Formula (C13) and the chart-ball condition imply
+\[
+ |P(x_{2,j})|=|\vartheta(x_{2,j})|=|x_{2,j}|.
+ \tag{C22}
+\]
+Indeed a unit in the bounded sharp ring and its inverse both
+have bounded images, hence norm-one images; negative powers
+of the nonzero boundary coordinates can be cleared before
+applying the ring homomorphism.  Their boundary-relative
+ball estimates preserve the monomial norm.
+
+Set \(a'_i=Q(a_i)\), so \(|a'_i-a_i|<1\).
+Because \(a\) is a Gauss tuple over \(K\), the polynomial
+algebra \(R_2[a]\) is freely generated by \(a\).
+Map its coefficients by \(P\) and send \(a_i\) to \(a'_i\).
+For every fixed polynomial, there are only finitely many
+coefficient and variable differences.  Their maximum is
+less than one, and telescoping products shows that the
+polynomial value changes by less than one.
+In particular every denominator of original norm one
+has image of norm one.  We may therefore extend this
+homomorphism to a point
+\[
+ P_2:(R_2[a])_v\longrightarrow\Omega.
+\]
+The same fraction estimate shows
+\(|P_2(h)-h|<1\) for every \(h\) of this ring:
+write \(h=f/q\) with \(|q|=|P_2(q)|=1\) and use
+\[
+ \left|\frac{P_2(f)}{P_2(q)}-\frac f q\right|
+ \leq
+ \max\{|P_2(f)-f|,\ |f|\,|P_2(q)-q|\}<1.
+ \tag{C23}
+\]
+Boundedness follows, and a strictly small element remains
+strictly small.  Equation (C22) verifies the boundary norms,
+so \(P_2\) is centered.
+
+By Lemma~\ref{lem:scf-forward-value-second-chart},
+the restriction of \(P_2\) and the moved point agree on
+\(R_1\).  They agree on \(a\), because \(P_2(a)=Q(a)\)
+and the tower move fixes \(a\) at level one and within the
+radius (C19).  The supplied second-chart extension puts
+\(Q\) at level six, hence at level one.
+Agreement on \(R_1[a]\) extends across every
+unit denominator.  Thus the restriction is exactly
+\(m^+(s(Q),Q)\), proving the required predicate.
+No new norm controls were chosen after the specialization
+or after the point.
+\end{proof}
+
+\paragraph{Exact scope.}
+We have supplied the inverse-composition identity used by the source
+and the centered second-chart extension of a forward-moved ball
+point.  The proof retains the whole-ring intersection, auxiliary
+norms, uniform ground link, finite-control quantifier order, and
+actual level restrictions.  We have not constructed the good
+specialization chart, the intermediate tower, or the outer
+corank induction.  Those remain separate obligations for SCF.

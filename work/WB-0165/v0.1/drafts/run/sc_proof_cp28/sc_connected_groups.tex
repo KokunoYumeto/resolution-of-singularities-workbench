@@ -1,0 +1,714 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}\setsansfont{TeX Gyre Heros}\setmonofont{Latin Modern Mono}
+\usepackage[english]{babel}\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=26mm]{geometry}\usepackage{xurl}
+\usepackage[hypertexnames=false]{hyperref}\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{plain}
+\newcommand{\src}[1]{\par\smallskip{\footnotesize Exact source: \nolinkurl{#1}.}\par\smallskip}
+\newcommand{\acl}{\operatorname{acl}}\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\trdeg}{\operatorname{trdeg}}\newcommand{\ind}{\mathrel{\perp}}
+\newcommand{\orb}{\operatorname{Orb}}\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\rk}{\operatorname{rk}}
+\title{Connected finite-support groups and the nilpotence step}
+\author{Mathematical proof: anonymous author\\Translation and documented checks: continuation of 8 December 2026}
+\date{Working component, 8 December 2026}
+\begin{document}\maketitle
+\noindent\textbf{Scope.}
+We expand the finite-rank group argument used in the SC and SCF word
+constructions.  We state the exact abstract independence and support
+interface, prove the group consequences, and separate its verification for
+the concrete Hahn point classes.  The existence of those classes and their
+action is not added as a hypothesis to SC.  This is source-exposed
+translation work, with mathematical proof credit retained by the anonymous
+author.  We make no Lean kernel-verification claim.
+
+\section{Independence and least supports}
+
+We use a closure geometry with finite integer ranks, written
+$\acl(A)$, $d(C/A)$ and $C\ind_A B$, and a group $\Gamma$ preserving
+closure and ranks.  We assume the following three properties on finite-rank
+sets, precisely as in the source's homogeneous-matroid action.
+\begin{enumerate}[label=(\roman*)]
+\item We can move $C$ by an element fixing $A$ so that its image is
+  independent from any prescribed $B$ over $A$.
+\item If $A$ is closed, $\sigma$ fixes $A$, and $C$ and $\sigma C$ are
+  independent from $B$ over $A$, an element fixing $A\cup B$ agrees with
+  $\sigma$ on $C$.
+\item If $A,B$ are closed subsets of $D$, and $C$ is independent from $D$
+  over both $A$ and $B$, it is independent from $D$ over $A\cap B$.
+\end{enumerate}
+The first two properties for algebraic closure in an algebraically closed
+field are proved in our absorbing-word component.  We record a proof of the
+third, because it is needed for least supports.
+
+\begin{lemma}[Intersection of bases for field independence]\label{lem:sc28-field-independence-intersection}
+Property (iii) holds for the algebraic-closure geometry of an algebraically
+closed field.
+\end{lemma}
+\begin{proof}
+Write $E=A\cap B$ and choose a transcendence basis $w$ for $C$ over $E$.
+Its monomials are linearly independent over $E$.  Independence of $C$ from
+$D$ over $A$, and linear disjointness over the algebraically closed field
+$A$, say that every family of these monomials independent over $A$ remains
+independent over $\acl(D)$.  The same is true with $B$ in place of $A$.
+
+Choose a maximal $\acl(D)$-linearly independent subfamily $J$ of the
+monomials.  If a monomial $m$ were missing, $J\cup\{m\}$ would be
+dependent over $\acl(D)$, hence over $A$ and over $B$ by the two preceding
+implications.  Since $J$ is independent over both smaller fields, normalize
+each dependence so the coefficient of $m$ is $1$.  The two dependences are
+equal: subtracting them gives a relation over $\acl(D)$ on $J$.  Their
+coefficients therefore belong to $A\cap B=E$, contradicting independence
+of all the monomials over $E$.  Thus no monomial is missing, $w$ stays
+algebraically independent over $D$, and $d(C/E)=d(C/D)$.
+\end{proof}
+\src{Desingularization/HahnEmbedding/LinearIndepWithCoeffsIn.lean:1--159;
+Desingularization/HahnEmbedding/AlgebraicMatroidClosureField.lean:1--137}
+
+Let $\Gamma$ act on a set $Y$.  We say $A$ supports $y$ when every element
+of $\Gamma$ fixing $A$ pointwise fixes $y$.  Suppose every $y$ has a
+finite-rank closed support, of rank at most one fixed integer $n$.
+
+\begin{lemma}[An intersection criterion]\label{lem:support-intersection}
+Suppose closed finite-rank sets $A,B$ support $y$, and
+\[
+ d(\sigma B/B)\leq d(B/A)
+ \quad\text{for every }\sigma\text{ fixing }A.
+                                                               \tag{1.1}
+\]
+Then $A\cap B$ supports $y$.
+\end{lemma}
+\begin{proof}
+Set $C=A\cap B$ and $m=d(B/A)$.  Move $B$ over $A$ to a copy $B'$
+independent from $B$ over $A$.  Then $d(B'/A\cup B)=m$.
+Condition (1.1) and monotonicity force $d(B'/B)=m$, so $B'$ is independent
+from $A\cup B$ over both $A$ and $B$.  Property (iii) gives independence
+over $C$.  The moving element fixes $C$, and hence
+\[
+ d(B/C)=d(B'/C)=m=d(B/A).                                    \tag{1.2}
+\]
+
+Take any $\tau$ fixing $C$.  Move $B$ over $A$ to a copy $B''$
+independent from $\tau A$ over $A$.  Since the moving element fixes $y$,
+$B''$ still supports $y$.  Equation (1.2), which is preserved by this
+move, gives $B''\ind_C A\cup\tau A$.  By symmetry, both $A$ and
+$\tau A$ are independent from $B''$ over $C$.  Property (ii) gives
+$\rho$ fixing $C\cup B''$ and agreeing with $\tau$ on $A$.
+The element $\rho$ fixes $y$ because $B''$ supports it, and
+$\rho^{-1}\tau$ fixes $y$ because it fixes $A$.  Thus $\tau y=y$.
+\end{proof}
+
+\begin{proposition}[Least support]\label{prop:least-support}
+Every $y$ has a unique least closed finite-rank support $S_y$, and
+$S_y\subset\acl(D)$ for every finite-rank support $D$ of $y$.
+Moreover $\rk S_y\leq n$ and $S_{\sigma y}=\sigma S_y$.
+\end{proposition}
+\begin{proof}
+Choose the least rank $e$ of a closed support of $y$.  Among pairs $A,B$
+of rank-$e$ closed supports, maximize $d(B/A)$; such a maximum exists
+between $0$ and $e$.  If $\sigma$ fixes $A$, then $\sigma B$ is another
+rank-$e$ support, so maximality gives (1.1).  The intersection criterion
+says $A\cap B$ supports $y$.  Its rank is therefore at least $e$, and
+its containment in the rank-$e$ closed set $B$ forces $A\cap B=B$.
+Thus the maximum of $d(B/A)$ is zero.  All rank-$e$ closed supports are
+equal; call the common one $S_y$.
+
+Let $D$ be any finite-rank support.  Move $S_y$ by an element fixing $D$
+to make its image independent from $S_y$ over $D$.  This image is another
+rank-$e$ support of $y$, so it equals $S_y$.  A set independent from itself
+over $D$ is contained in $\acl(D)$; this proves the required containment.
+In particular $S_y$ is the least closed support and has rank at most $n$.
+Equivariance follows either from this least property or by transporting
+all supporting sets by $\sigma$ and $\sigma^{-1}$.
+\end{proof}
+\src{Desingularization/HahnEmbedding/LeastSupport.lean:1--289}
+
+\section{Generic elements of an orbit-ratio subgroup}
+
+We now suppose $G$ is a group and $\Gamma$ acts on $G$ by automorphisms,
+with the same bounded-support hypothesis.  We write $S_g$ for its least
+support, $r_A(g)=d(S_g/A)$, and $g\ind_A B$ for $S_g\ind_A B$.
+We have
+\[
+ S_{gh}\subset\acl(S_g\cup S_h),\qquad S_{g^{-1}}=S_g.
+                                                               \tag{2.1}
+\]
+Indeed, a common supporting set fixes the product, and fixing an element
+is equivalent to fixing its inverse.  Consequently, if $S_h\subset\acl(B)$,
+then $r_B(hg)=r_B(gh)=r_B(g)$; one inequality follows from (2.1), and the
+other follows by multiplying by $h^{-1}$.
+
+For a finite-rank closed set $A$, let $O_A(g)$ be the orbit under the
+pointwise fixer $\Gamma_A$.  We define
+\[
+ H_A(g)=\langle xy^{-1}:x,y\in O_A(g)\rangle.
+\]
+We call a subgroup \emph{connected} in this component if it equals
+$H_A(g)$ for some such $A,g$.  This is the source's algebraic-support
+notion, not a topology on $G$.
+
+\begin{lemma}[Stationarity for group elements]\label{lem:element-stat}
+If $x,y$ belong to the same $\Gamma_A$ orbit and both are independent from
+$D$ over $A$, then they belong to the same $\Gamma_{A\cup D}$ orbit.
+\end{lemma}
+\begin{proof}
+Choose $\sigma\in\Gamma_A$ with $\sigma x=y$.  Property (ii) gives
+$\tau\in\Gamma_{A\cup D}$ agreeing with $\sigma$ on $S_x$.
+The element $\sigma^{-1}\tau$ fixes $S_x$ and hence $x$, so $\tau x=y$.
+\end{proof}
+
+\begin{lemma}[The orbit stabilizer]\label{lem:orbit-stabilizer}
+For one orbit $O=O_A(x_0)$, let
+\[
+ T(O)=\{h\in G: hx\in O\text{ whenever }x\in O,
+                                  \ x\ind_A S_h\}.
+\]
+This is a subgroup.  If a single $x\in O$ is independent from $S_h$ over
+$A$ and $hx\in O$, then $h\in T(O)$.
+\end{lemma}
+\begin{proof}
+The final assertion follows from Lemma~\ref{lem:element-stat}, using an
+element fixing $A\cup S_h$ to transport one independent $x$ to another.
+We use also the following rank observation.  If $x\ind_A D$,
+$S_h\subset D$, and $r_A(hx)\leq r_A(x)$, then $hx\ind_A D$.
+Indeed,
+\[
+ r_{A\cup D}(hx)=r_{A\cup D}(x)=r_A(x)\geq r_A(hx),
+\]
+and the reverse inequality is rank monotonicity.
+
+For $h,j\in T(O)$, choose $x\in O$ independent from
+$S_h\cup S_j\cup S_{hj}$ over $A$.  First $jx\in O$.  Its rank equals
+that of $x$, so the observation makes it independent from $S_h$ as well.
+Then $hjx\in O$, and the final assertion proves $hj\in T(O)$.
+For inverses, take $x\in O$ independent from $S_h$.  Then $hx\in O$
+and the observation makes $hx$ independent from $S_h$.
+Stationarity gives $\tau$ fixing $A\cup S_h$ with $\tau(hx)=x$.
+It follows that $h\tau(x)=x$, so $h^{-1}x=\tau(x)\in O$.
+Again the final assertion gives $h^{-1}\in T(O)$.  The identity plainly
+belongs to $T(O)$.
+\end{proof}
+
+\begin{lemma}[A ratio enters the orbit stabilizer]\label{lem:ratio-stabilizer}
+Suppose $a,a'$ belong to one $\Gamma_A$ orbit, $x\in O$,
+$x\ind_A S_a$, $a'\ind_A S_a\cup S_x$, and
+$r_A(a'a^{-1}x)\leq r_A(x)$.  Then $a'a^{-1}\in T(O)$.
+\end{lemma}
+\begin{proof}
+Put $u=a^{-1}x$.  Its support lies in $\acl(S_a\cup S_x)$, so
+$a'\ind_A S_u$.  Calculating ranks over $A\cup S_{a'}$ gives
+\[
+ r_A(u)=r_{A\cup S_{a'}}(u)
+       =r_{A\cup S_{a'}}(a'u)
+       \leq r_A(a'u)\leq r_A(x).
+\]
+The observation in the preceding proof, applied to $a^{-1}$, now gives
+$u\ind_A S_a$.  Stationarity sends $a$ to $a'$ while fixing $u$, so
+it sends $x=au$ to $a'u$.  Hence $a'a^{-1}x\in O$.
+The two original independence assertions and the rank chain rule imply
+$x\ind_A S_a\cup S_{a'}$, hence independence from $S_{a'a^{-1}}$ by
+(2.1).  Lemma~\ref{lem:orbit-stabilizer} finishes the proof.
+\end{proof}
+
+\begin{proposition}[Generic properties of a connected subgroup]\label{prop:generic}
+Let $H=H_A(g)$.  There is an integer $e\leq n$ such that, for every
+finite-rank closed $B\supset A$:
+\begin{enumerate}[label=(\roman*)]
+\item $r_B(h)\leq e$ for all $h\in H$, and some element has rank $e$;
+\item all rank-$e$ elements of $H$ form one $\Gamma_B$ orbit;
+\item every $h\in H$ equals $yz^{-1}$ with $y,z\in H$ of rank $e$ over
+  $B$;
+\item for any rank-$e$ element $x$, $H_B(x)=H$.
+\end{enumerate}
+We call these rank-$e$ elements generic over $B$ and write $\dim H=e$.
+The value is intrinsic:
+\[
+ \dim H=\min_C\max_{h\in H} r_C(h),                       \tag{2.2}
+\]
+where $C$ ranges over finite-rank closed sets.
+\end{proposition}
+\begin{proof}
+Choose $x_0\in H$ maximizing $r_A(x_0)$, and put $e=r_A(x_0)\leq n$.
+We first show $H\subset T(O_A(x_0))$.  Given $a,b\in O_A(g)$, choose
+$x\in O_A(x_0)$ independent from $S_a\cup S_b$, and then choose
+$c\in O_A(g)$ independent from $S_a\cup S_b\cup S_x$.
+Both $ca^{-1}x$ and $cb^{-1}x$ belong to $H$, so their ranks are at most
+$r_A(x)=e$.  Lemma~\ref{lem:ratio-stabilizer} puts $ca^{-1}$ and
+$cb^{-1}$ in $T(O_A(x_0))$.  Their ratio
+$(cb^{-1})^{-1}(ca^{-1})=ba^{-1}$ also belongs to this subgroup.
+These ratios generate $H$.
+
+We will need the resulting assertion over a larger base.  If $x\in H$,
+$r_B(x)=e$ and $x\ind_B S_h$ with $h\in H$, then
+\[
+ hx\in O_B(x).                                             \tag{2.3}
+\]
+Indeed, rank monotonicity and maximality give $r_A(x)=e$, so
+$x\ind_A B$.  Combining this with $x\ind_B S_h$ gives
+$x\ind_A B\cup S_h$.  The argument just given, with $x$ in place of
+$x_0$, puts $H$ in $T(O_A(x))$, hence $hx\in O_A(x)$.
+The rank observation in Lemma~\ref{lem:orbit-stabilizer} shows that $hx$
+is independent from $B$ over $A$ too.  Stationarity then yields (2.3).
+
+We obtain a rank-$e$ element over $B$ by moving $x_0$ independently away
+from $B$ over $A$.  It remains in $H$, because $H$ is preserved by
+$\Gamma_A$.  Rank monotonicity bounds every rank by $e$.  The same free
+placement shows that for any other finite-rank closed $C$ some element of
+$H$ has rank at least $e$ over $C$.  This proves (i) and (2.2).
+
+Fix a generic $x$ over $B$ and $h\in H$.  Choose a copy $z$ of $x$
+over $B$ independent from $S_h$.  Formula (2.3) gives $hz\in O_B(z)$.
+Both $z$ and $hz$ are generic, and $h=(hz)z^{-1}$.  Thus (iii) holds,
+and since $O_B(x)\subset H$, the same argument gives (iv).
+
+Finally, let $x,y$ both be generic over $B$ and choose $z\in O_B(x)$
+independent from $S_y$.  Put $h=yz^{-1}\in H$.
+Over $B\cup S_z$ we have
+$r_{B\cup S_z}(h)=r_{B\cup S_z}(y)=e$, while $r_B(h)\leq e$.
+Thus $h\ind_B S_z$, and by symmetry $z\ind_B S_h$.
+Formula (2.3) gives $y=hz\in O_B(z)=O_B(x)$, proving (ii).
+\end{proof}
+\src{Desingularization/HahnEmbedding/TypeStabilizer.lean:1--257}
+
+\begin{lemma}[Independent enlargement of the defining base]\label{lem:base-change}
+If $H=H_A(g)$, $B\supset A$ is closed of finite rank, and
+$g'\in O_A(g)$ is independent from $B$ over $A$, then $H_B(g')=H$.
+\end{lemma}
+\begin{proof}
+Containment in $H$ is immediate.  Conversely, write a generic element
+$x_0\in H$ as a finite product of ratios of elements of $O_A(g)$ and their
+inverses.  Let $D$ contain the supports of all the finitely many elements
+appearing, together with $S_{x_0}$.  Move $D$ independently away from $B$
+over $A$.  Stationarity makes every moved orbit element belong to $O_B(g')$,
+so the moved $x_0$ belongs to $H_B(g')$.  It is generic over $B$, since its
+rank is unchanged by the free move.  Proposition~\ref{prop:generic}(iv)
+says its orbit-ratio subgroup is all of $H$, giving the reverse containment.
+\end{proof}
+
+\section{Dimension, joins, commutators, and powers}
+
+\begin{proposition}[Strict dimension and finite joins]\label{prop:dimension}
+If connected subgroups $J\subset H$ have equal dimension, then $J=H$.
+A connected subgroup of dimension zero is trivial, and a finite connected
+subgroup is trivial.  Arbitrary joins of connected subgroups are connected
+and equal to the join of finitely many of them.
+\end{proposition}
+\begin{proof}
+We may enlarge the finite defining bases and work over one common closed
+base $B$: Proposition~\ref{prop:generic}(iv) expresses either subgroup
+over any such base.  A generic element of $J$ has rank $\dim J$ and lies
+in $H$, proving $\dim J\leq\dim H$.  If equality holds, that element is
+generic in both groups, and its orbit ratios generate both.
+If the dimension is zero, a generic element has support contained in $B$,
+so its orbit is a singleton and its orbit ratios are trivial.
+If $H$ is finite, adjoin the supports of all its elements to $B$; all ranks
+are then zero, and (2.2) gives $\dim H=0$.
+
+For two connected groups $H,J$, choose generics $x\in H,y\in J$ over a
+common base $B$, independent over $B$.  We claim
+\[
+ H\vee J=H_B(xy).                                         \tag{3.1}
+\]
+Enlarge the base by $S_y$.  Independence and
+Lemma~\ref{lem:base-change} show that orbit ratios of $x$ over this enlarged
+base still generate $H$.  In ratios of the corresponding copies of $xy$,
+the common factor $y$ cancels.  Thus $H\subset H_B(xy)$.
+Enlarging instead by $S_x$, the same calculation puts $xJx^{-1}$ in
+$H_B(xy)$.  Since $x\in H\subset H_B(xy)$, this also puts $J$ there.
+The reverse inclusion follows because every conjugate of $xy$ over $B$
+lies in $HJ\subset H\vee J$.  This proves (3.1).
+
+Finite joins are consequently connected.  Choose a finite join of maximal
+dimension among finite joins from a given family; dimensions are integers
+at most $n$.  Adjoining any further member cannot strictly enlarge this
+join, by the strict-dimension assertion.  This finite join is therefore
+the join of the whole family and is connected.
+\end{proof}
+
+\begin{proposition}[Connected commutators]\label{prop:commutators}
+If $H$ is connected and $b\in G$, then
+$C_b(H)=\langle[h,b]:h\in H\rangle$ is connected.
+For any subgroup $J$, the subgroup $[H,J]$ is connected, and there is a
+finite set $S\subset J$ such that
+\[
+ [H,J]=\langle[h,s]:h\in H,\ s\in S\rangle.             \tag{3.2}
+\]
+We use the convention $[a,b]=aba^{-1}b^{-1}$.
+\end{proposition}
+\begin{proof}
+Choose a finite closed base $B$ over which $H$ is connected and which
+contains $S_b$.  Choose a generic $x\in H$ over $B$, and put
+$D=H_B([x,b])$.  For every generic $y$, stationarity says
+$[y,b]\in O_B([x,b])$.
+
+We first show that $H$ normalizes $D$.  Fix $h\in H$ and choose a generic
+$y$ over $B'=\acl(B\cup S_h)$.  Then $[y,b]\ind_B B'$, by support
+containment and independence of $y$, so
+Lemma~\ref{lem:base-change} gives $D=H_{B'}([y,b])$.
+For $\sigma,\tau\in\Gamma_{B'}$, both $h\sigma y$ and $h\tau y$ are
+generic over $B$; multiplying by the fixed element $h$ preserves rank
+over $B'$.  Hence
+$[h\sigma y,b][h\tau y,b]^{-1}\in D$.  The identity
+\[
+ [hu,b][hv,b]^{-1}=h[u,b][v,b]^{-1}h^{-1}
+\]
+shows that $h$ conjugates each generator of $H_{B'}([y,b])$ into $D$.
+Applying this also to $h^{-1}$ proves normalization.
+
+For an arbitrary $h\in H$, write $h=yz^{-1}$ with $y,z$ generic over
+$B$.  Their inverses are generic too, by equality of the inverse supports.
+The identity
+\[
+ [yz^{-1},b]=y\bigl([z^{-1},b][y^{-1},b]^{-1}\bigr)y^{-1}
+\]
+puts $[h,b]$ in $D$.  Conversely, each generator of $D$ is a ratio of
+two commutators with elements of $H$, and so lies in $C_b(H)$.
+Thus $C_b(H)=D$, which is connected.
+
+Now $[H,J]$ is the join of $C_b(H)$ for $b\in J$.  The finite-join
+assertion in Proposition~\ref{prop:dimension} proves both its connectedness
+and (3.2).
+\end{proof}
+
+\begin{proposition}[Connected power-commutator subgroup]\label{prop:powers}
+If $H$ is connected and $p$ is a positive integer, then
+\[
+ \Phi_p(H)=\langle h^p:h\in H\rangle[H,H]
+\]
+is connected.
+\end{proposition}
+\begin{proof}
+Choose a generic $x\in H$ over a defining base $B$.
+Every $h\in H$ equals $yz^{-1}$ with $y,z$ generic.
+Modulo $[H,H]$ we have $h^p=y^p(z^p)^{-1}$.
+Since $y^p,z^p$ belong to the orbit of $x^p$, we obtain
+\[
+ \Phi_p(H)=H_B(x^p)\vee[H,H].
+\]
+The reverse inclusion in this equality follows directly from the definition
+of $\Phi_p(H)$.  Both groups on the right are connected, and their join
+is connected by Proposition~\ref{prop:dimension}.
+\end{proof}
+\src{Desingularization/HahnEmbedding/ConnectedSubgroup.lean:1--166;
+Desingularization/HahnEmbedding/ConnectedSubgroupSup.lean:1--81;
+Desingularization/HahnEmbedding/ConnectedSubgroupCommutator.lean:1--147}
+
+\section{The elementary group-theoretic nilpotence criterion}
+
+\begin{lemma}[Commuting nilpotent operators]\label{lem:nilpotent-operators}
+Let $V$ be an abelian group, let $T_1,\ldots,T_q$ be commuting nilpotent
+endomorphisms, and let $W\subset V$ be stable under them.  If
+\[
+ V=W+\sum_iT_i(V),
+\]
+then $V=W$.
+\end{lemma}
+\begin{proof}
+We induct on $q$.  For the last operator $T_q$, set $W'=W+T_q(V)$.
+The other operators preserve $W'$ by commutation.  The induction hypothesis
+therefore gives $V=W'$.  Substituting $V=W+T_q(V)$ repeatedly and using
+$T_q(W)\subset W$ gives $V=W+T_q^m(V)$ for every $m$.  A sufficiently
+large power is zero, so $V=W$.
+\end{proof}
+
+\begin{lemma}[A finite commutator generation obstruction]\label{lem:abelian-obstruction}
+Let $Q$ have exponent dividing $p^m$, with $p$ prime.  Let $A$ be a normal
+abelian subgroup and $S\subset Q$ finite.  Suppose every $[b,c]$, $b,c\in S$,
+centralizes $A$.  If $A$ is generated by $[a,b]$ with $a\in A,b\in S$,
+then $A=1$.
+\end{lemma}
+\begin{proof}
+Write $A$ additively and let $U_b$ be conjugation by $b$ on $A$.
+The hypothesis makes the operators $U_b$ commute.  Each $U_b-1$ is
+nilpotent: $U_b^{p^m}=1$ and $p^mA=0$, while the binomial identity shows
+$(U_b-1)^{p^m}$ is divisible by $p$ in $\operatorname{End}(A)$.
+Indeed all intermediate coefficients of $(X+1)^{p^m}$ are divisible by
+$p$, and the two endpoint terms cancel using $U_b^{p^m}=1$.
+Raising this identity to the $m$th power gives
+$(U_b-1)^{mp^m}=0$; if $m=0$, then $Q$ is already trivial.
+The subgroup generated by the commutators $[a,b]$ is the sum of the images
+of $U_b-1$ (using $a^{-1}$ if necessary for the commutator convention).
+Lemma~\ref{lem:nilpotent-operators}, with $W=0$, proves $A=0$.
+\end{proof}
+
+\begin{lemma}[A solvable group cannot sustain a finite commutator core]
+\label{lem:solvable-core}
+Let $Q$ be solvable of exponent dividing $p^m$ and let $N\triangleleft Q$
+satisfy $N=[N,Q]$.  Suppose that for every subgroup $D\subset Q$, a finite
+$S\subset D$ generates $[N,D]$ by the commutators $[a,s]$, $a\in N$.
+Then $N=1$.
+\end{lemma}
+\begin{proof}
+Let $D_i$ be the derived series of $Q$.  We prove
+\[
+ N\subset[N,D_i][N,N]                                      \tag{4.1}
+\]
+by induction.  The case $i=0$ is $N=[N,Q]$.
+Set $M=[N,D_{i+1}][N,N]$ and work in $Q/M$.  This is a quotient group:
+both factors are normal.  The image $\bar N$ is abelian.  By the inductive
+hypothesis and the finite-generation assumption, it is generated by
+$[\bar a,\bar s]$ for a finite set $S\subset D_i$.
+The commutator of two elements of $S$ belongs to $D_{i+1}$ and consequently
+centralizes $\bar N$.  Lemma~\ref{lem:abelian-obstruction} gives
+$\bar N=1$, proving (4.1) at $i+1$.
+
+For sufficiently large $i$, $D_i=1$, and (4.1) says $N=[N,N]$.
+A subgroup of a solvable group is solvable; a perfect solvable group is
+trivial, because all terms of its derived series equal the whole group.
+Thus $N=1$.
+\end{proof}
+
+\begin{theorem}[Connected solvable bounded-exponent groups are nilpotent]
+\label{thm:nilpotent}
+In the finite-support setting above, a connected solvable subgroup $H$ of
+exponent dividing $p^m$ is nilpotent.
+\end{theorem}
+\begin{proof}
+Its lower central series consists of connected subgroups by
+Proposition~\ref{prop:commutators}.  A strict inclusion lowers dimension,
+so that series eventually stabilizes at a normal subgroup $N$ with
+$N=[N,H]$.  Formula (3.2), applied to this connected $N$ and every
+subgroup of $H$, gives the finite commutator generation required by
+Lemma~\ref{lem:solvable-core}.  The lemma makes $N$ trivial.  Hence the
+lower central series reaches $1$, which is the definition of nilpotence.
+\end{proof}
+\src{Desingularization/HahnEmbedding/NilpotencyCriteria.lean:1--151;
+Desingularization/HahnEmbedding/SolvablePrimePowerExponent.lean:1--40}
+
+\section{The concrete Hahn permutation group}
+
+We now take a prime $p$, a field $k$ of characteristic $p$, a finitely
+generated extension $K/k$ with $\trdeg_kK\leq n$, and subfields
+$k\subset\kappa_0\subset\kappa$, where $\kappa$ is algebraically closed
+of infinite transcendence degree over $\kappa_0$.
+Set $F=\kappa((t^{\mathbb R}))$.  Fix a $k$-embedding $P:K\to F$ all of
+whose coefficients belong to $\kappa_0$.
+
+Two $k$-embeddings $P_1,P_2:K\to F$ are \emph{uniformly near} if there is
+$\theta<1$ such that
+\[
+ |P_2(f)-P_1(f)|\leq\theta|P_1(f)|\quad(f\in K).
+\]
+We write $[P_1]$ for the equivalence class under this relation.  They have
+the \emph{same graded map} if only the pointwise strict inequalities
+$|P_2(f)-P_1(f)|<|P_1(f)|$ for nonzero $f$ are required.
+Uniform nearness implies the latter relation, but we do not identify them.
+Let $X$ be the set of uniform-nearness classes of embeddings having the
+same graded map as $P$, and let $o=[P]$.
+
+Let $N$ be the group of all $k$-automorphisms $g$ of $F$ satisfying
+$|g(z)-z|<|z|$ for every $z\ne0$.  Let $G$ be the group of permutations of
+$X$ commuting with $N$.  The group
+$\Gamma=\Aut_{\kappa_0}(\kappa)$ acts coefficientwise on $F$, fixes $P$
+exactly, and hence acts by conjugation on $G$.  These definitions agree
+with the source's \texttt{sameGradedClasses},
+\texttt{equivariantPerm}, and coefficient-automorphism action.
+
+\begin{lemma}[Transitivity and bounded support]\label{lem:concrete-support}
+The group $N$ acts transitively on $X$, and evaluation at $o$ is injective
+on $G$.  The action of $\Gamma$ on $G$ has closed supports of rank at most
+$n$ in the algebraic-closure geometry over $\kappa_0$.
+\end{lemma}
+\begin{proof}
+For a representative $Q$ with the same graded map as $P$, the map
+$P(f)\mapsto Q(f)$ is a leading-term-preserving embedding of $P(K)$ into
+$F$.  The strong extension theorem proved in our leading-term component
+extends it to $\rho\in N$; it is a $k$-automorphism because $P,Q$ are
+$k$-embeddings.  Thus $\rho o=[Q]$, proving transitivity.  If two elements
+of $G$ agree at $o$, their commutation with $N$ makes them agree at every
+$\rho o$, so they are equal.
+
+For $\gamma\in G$, put $y=\gamma o$.  Every element of $N$ fixing
+$P(K)$ fixes $o$ and therefore fixes $y$.  The finite-coefficient-support
+proposition in the leading-term component gives a closed set $A\subset
+\kappa$ of rank at most $n$ over $\kappa_0$ which supports $y$ under
+coefficient automorphisms.  Since these automorphisms also fix $o$,
+conjugating $\gamma$ by one fixing $A$ does not change its value at $o$.
+Evaluation injectivity shows it does not change $\gamma$.  Thus $A$
+supports $\gamma$ as required.
+\end{proof}
+\src{Desingularization/HahnEmbedding/GradedTrivialAutomorphisms.lean:1--265;
+Desingularization/HahnEmbedding/FixingPairSubgroup.lean:12--47;
+Desingularization/SemistableReduction/EquivariantFamilies/SupportRankBound.lean:1--62}
+
+We now use the closed-support geometry from the preceding sections with
+this action.  Its independent placement and stationarity are field
+independence, and its intersection property was proved in Section~1.
+
+\begin{definition}\label{def:sc28-coefficient-fixing-pairs}
+For $T\subset K$, let
+\[
+ \mathcal F_T=\{(\gamma,g)\in G\times N:
+       \gamma(go)=o,\quad g(P(t))=P(t)\ (t\in T)\},
+ \qquad H_T=\operatorname{pr}_1(\mathcal F_T).
+\]
+These are subgroups.  In multiplying two pairs we use that $\gamma$
+commutes with every member of $N$; the fixing conditions are plainly
+preserved.  Transitivity of $N$ shows $H_{\varnothing}=G$.
+\end{definition}
+
+\begin{lemma}[The last fixing subgroup is finite]\label{lem:last-finite}
+If $K$ is algebraic over $k(T)$, then $H_T$ is finite.
+\end{lemma}
+\begin{proof}
+There are finitely many $k$-embeddings $Q:K\to F$ agreeing with $P$ on
+$T$.  Indeed, choose finitely many field generators of $K/k$; each is
+algebraic over $k(T)$ and can be sent only to a root of a fixed nonzero
+polynomial with coefficients transported by $P$.  Their finitely many
+possible images determine $Q$.
+
+For $(\gamma,g)\in\mathcal F_T$, we have
+$\gamma^{-1}o=go=[gP]$, one of the classes just described.  The map
+$\gamma\mapsto\gamma^{-1}o$ is injective by
+Lemma~\ref{lem:concrete-support}.  Hence $H_T$ is finite.
+\end{proof}
+
+Fix $t\in K$, write $z=P(t)$, and take $r\geq0$.  Let
+\[
+ \mathcal F_{T,t,r}=
+ \{(\gamma,g)\in\mathcal F_T:|g(z)-z|\leq r\},
+ \qquad D_{<r}=\{a\in F:|a|<r\}\cup\{0\}.
+\]
+The first is a subgroup, by the ultrametric inequality and isometry of
+$g$; the second is an additive subgroup, including at $r=0$.
+
+\begin{lemma}[The displacement quotient]\label{lem:displacement}
+The map
+\[
+ \delta:\mathcal F_{T,t,r}\longrightarrow (F/D_{<r},+),
+ \qquad (\gamma,g)\longmapsto g(z)-z\pmod {D_{<r}}
+\]
+is a group homomorphism.  Suppose every $e$ with $|e|<r$ can be realized
+as $h(z)-z=e$ by a pair $(1,h)\in\mathcal F_T$.
+Then, for every subgroup
+$J\subset\operatorname{pr}_1(\mathcal F_{T,t,r})$, we have
+\[
+ \Phi_p(J)\subset H_{T\cup\{t\}}.                        \tag{5.1}
+\]
+\end{lemma}
+\begin{proof}
+For $g,h$ from two bounded pairs, the error from additivity is
+\[
+ gh(z)-z-(g(z)-z)-(h(z)-z)=g(h(z)-z)-(h(z)-z).
+\]
+It is zero if $h(z)-z=0$, and otherwise has norm strictly smaller than
+$|h(z)-z|\leq r$, since $g\in N$.  This proves additivity of $\delta$.
+
+If a pair lies in $\ker\delta$, its displacement $e$ is zero or has norm
+less than $r$.  In the first case it already belongs to
+$\mathcal F_{T\cup\{t\}}$.  In the second, choose the stipulated
+$(1,h)$ with $h(z)=z+e=g(z)$.  The pair
+$(1,h)^{-1}(\gamma,g)$ fixes $z$ and all $P(T)$, and retains first
+coordinate $\gamma$.  Thus the first projection of $\ker\delta$ is
+contained in $H_{T\cup\{t\}}$.
+The target of $\delta$ is abelian of exponent $p$, so both commutators and
+$p$th powers of bounded pairs lie in its kernel.  Lifting the generators
+of $\Phi_p(J)$ proves (5.1).
+\end{proof}
+\src{Desingularization/HahnEmbedding/FixingPairSubgroup.lean:49--179}
+
+\begin{lemma}[Choosing the displacement radius from a generic pair]
+\label{lem:radius-pair}
+Let $J$ be a connected subgroup contained in $H_T$, and let $t\in K$.
+There is a radius $r\geq0$ such that
+$J\subset\operatorname{pr}_1(\mathcal F_{T,t,r})$ and every displacement
+$e$ with $|e|<r$ is realized by a pair $(1,h)\in\mathcal F_T$.
+\end{lemma}
+\begin{proof}
+Choose a finite-rank closed set $A$ over which $J$ is connected, and a
+generic $\gamma\in J$ over $A$.  Then $J=H_A(\gamma)$.
+Choose a lift $(\gamma,g)\in\mathcal F_T$ and put $b=g^{-1}(z)$, where
+$z=P(t)$.  We identify the closed set $A$ with its algebraically closed
+subfield containing $\kappa_0$.
+
+If every coefficient of $b$ belongs to $A$, take $r=0$.
+Otherwise let $\eta$ be the first exponent whose coefficient lies outside
+$A$, and take $r=e^{-\eta}$.  For every coefficient automorphism
+$a_\sigma$ induced by $\sigma\in\Aut(\kappa/A)$, we have
+\[
+ |a_\sigma(b)-b|\leq r.                                   \tag{5.2}
+\]
+For $r=0$ this is equality to zero.  Otherwise it follows because all
+coefficients below $\eta$ are fixed.
+
+Coefficient automorphisms fix $P(K)$, and conjugation carries the chosen
+pair to
+\[
+ (\sigma\gamma,a_\sigma g a_\sigma^{-1})\in\mathcal F_T.
+\]
+For two such automorphisms, let $g_\sigma=a_\sigma g a_\sigma^{-1}$.
+Because $a_\sigma(z)=z$, we have $g_\sigma^{-1}(z)=a_\sigma(b)$ and
+\[
+ |g_\sigma g_{\sigma'}^{-1}(z)-z|
+   =|a_{\sigma'}(b)-a_\sigma(b)|\leq r.
+\]
+Consequently every orbit ratio
+$(\sigma\gamma)(\sigma'\gamma)^{-1}$ is in the first projection of
+$\mathcal F_{T,t,r}$.  Those ratios generate $J$, proving the first
+assertion.
+
+If $r=0$, the displacement assertion is vacuous.  Otherwise take $|e|<r$.
+The series $b+g^{-1}(e)$ agrees with $b$ through exponent $\eta$.
+The coefficient-moving proposition in our leading-term component gives
+$\rho\in N$ fixing $A((t^{\mathbb R}))$ and sending $b$ to that series.
+It fixes $P(K)$, so $(1,\rho)\in\mathcal F_T$.
+Conjugating this pair by $(\gamma,g)$ gives
+$(1,g\rho g^{-1})\in\mathcal F_T$, and
+\[
+ g\rho g^{-1}(z)=g\rho(b)=g(b+g^{-1}(e))=z+e.
+\]
+This proves the assertion for every required displacement.
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/FixingPairSubgroup.lean:1--140}
+
+\begin{theorem}[Nilpotence and the precise exponent bound for Hahn classes]\label{thm:sc28-hahn-class-nilpotence-exponent}
+Every connected subgroup $J\subset G$ is nilpotent, and
+\[
+ h^{p^n}=1\qquad(h\in J).
+\]
+\end{theorem}
+\begin{proof}
+Every iterate $J_i=\Phi_p^{\,i}(J)$ is connected by
+Proposition~\ref{prop:powers}.  We prove, for every finite subset
+$T\subset K$, that
+\[
+ J_{|T|}\subset H_T.                                      \tag{5.3}
+\]
+For the empty set this is $H_{\varnothing}=G$.  Suppose it holds for $T$
+and take $t\notin T$.  Lemma~\ref{lem:radius-pair} applies to the connected
+subgroup $J_{|T|}\subset H_T$, and
+Lemma~\ref{lem:displacement} then puts its $\Phi_p$ in
+$H_{T\cup\{t\}}$.  This proves the induction.
+
+Take a transcendence basis $T$ of $K/k$, of size $d\leq n$.
+Lemma~\ref{lem:last-finite} makes $H_T$ finite, so (5.3) makes the
+connected group $J_d$ finite.  It is trivial by
+Proposition~\ref{prop:dimension}.
+Since $[J_i,J_i]\subset J_{i+1}$, the derived series of $J$ reaches
+$1$ by step $d$, so $J$ is solvable.  Since $p$th powers in $J_i$ belong
+to $J_{i+1}$, every $h\in J$ satisfies $h^{p^d}=1$, and hence
+$h^{p^n}=1$.  Theorem~\ref{thm:nilpotent} now proves nilpotence.
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/FixingPairSubgroup.lean:1--140;
+Desingularization/SemistableReduction/EquivariantFamilies/ConnectedSubgroupNilpotent.lean:1--11;
+Desingularization/HahnEmbedding/HahnSeriesAutomorphismConditions.lean:1--42}
+
+\section{Use in the SC move system}
+
+We have now proved the source's
+\texttt{ConnectedSubgroupNilpotentExponent} statement for the concrete Hahn
+permutation group, including bounded support and the exponent $p^n$.
+The legal move system uses a fiber of graded embedding classes and the
+stabilizer of a uniform-nearness class.  Our companion Hahn move-system
+component proves the transfer to that fiber by an injective equivariant
+permutation map and a finite coefficient-field enlargement.  Our balanced-word
+component proves the generic conjugate construction from the precise
+special-family composition interface.  That composition interface,
+the additive algebraic cover, and the remaining tower and chart arguments
+remain obligations in the complete SC translation.
+\end{document}

@@ -1,0 +1,341 @@
+\section{Commutation with the specialized henselian letter}
+
+We prove the evaluation identity used in the anonymous author's
+\path{HahnFieldEmbeddings/SpecializedParameterBound.lean}, theorem
+\texttt{isLiftedPoint\_thetaMap}, and its wrapper
+\path{HahnFieldEmbeddings/BoundaryParameterPreimages.lean}, theorem
+\path{henselianCommutesWithPoint_of_henselianFunctionValues}.
+Paths are relative to \path{Desingularization/LogResolution/} in the
+anonymous author's \emph{Resolution}, mirror commit \texttt{32627f6d}.
+The formal results and proofs belong to the anonymous author.  We supply
+the following expanded human-readable arguments as GPT-6 Astra (ChatGPT
+Pro mode).  The source uses its chart's finite boundary preimages to
+impose the norm equalities appearing below; we retain that condition
+explicitly when identifying the actual interface.
+
+\subsection{Evaluation after a uniformly small change of ground}
+
+\begin{lemma}[Presented functions commute with sharp points]
+\label{lem:scf-cross-ground-naturality}
+Let \(R'\) be a thick finite-center chart ring, let
+\(S=\mathcal H_{\kappa'}(R')\), and let \(A\) be a
+\(\kappa\)-algebra with ideal \(I\).  Suppose
+\(\alpha:A\to S\) is a ring homomorphism, bounded at the inclusion
+in \(\Omega\), with \(|\alpha(I)|<1\).  Suppose that \(\kappa\)
+is \(F\)-finite and there is a field isomorphism
+\(\lambda:\kappa\to\kappa'\) and one \(0\leq\rho<1\) such
+that
+\[
+ |\alpha(c)-\lambda(c)|\leq\rho\qquad(c\in\kappa).
+ \tag{H1}\label{eq:scf-cross-ground-bound}
+\]
+Let \(F\) be an implicit presented function over \(\kappa\) and
+\(I\).  Its value \(z=F(\iota\circ\alpha)\), where
+\(\iota:S\hookrightarrow\Omega\), belongs to \(S\).
+For every bounded ring point \(\pi:S\to\Omega\) which carries all
+strictly small elements of \(S\) to strictly small elements,
+\[
+ F(\pi\circ\alpha)=\pi(z).
+ \tag{H2}\label{eq:scf-cross-ground-naturality}
+\]
+\end{lemma}
+
+\begin{proof}
+We give the finite conversion which makes the infinite coefficients
+legitimate.  Choose a finite \(p\)-basis \(s\) of \(\kappa\),
+and put \(\delta_i=\alpha(s_i)-\lambda(s_i)\in S\).  Every
+\(\delta_i\) is strictly small.  Apply the uniform ground-twist
+identity to the map
+\(\alpha\circ\lambda^{-1}:\kappa'\to\Omega\).  The common
+bound (H1) supplies its essential hypothesis.  For every
+\(c\in\kappa\), it gives
+\[
+ \alpha(c)=\sum_J\lambda(\theta_J(c))\delta^J,
+ \tag{H3}\label{eq:scf-coefficient-ground-conversion}
+\]
+where \(\theta_J\) are the Taylor coefficients for the chosen
+\(p\)-basis of \(\kappa\).  Thus a formal ground series
+\(\phi(Z)=\sum_\nu c_\nu Z^\nu\) is replaced by the one formal
+series over \(\kappa'\)
+\[
+ \widetilde\phi(Z,U)
+   =\sum_{\nu,J}\lambda(\theta_J(c_\nu))Z^\nu U^J.
+ \tag{H4}\label{eq:scf-two-block-series}
+\]
+At small \(Z\) and \(U=\delta\), this converges and equals the
+original series with coefficient images under \(\alpha\).  Both
+assertions follow by total-degree tails: all coefficients have norm at
+most one, and one constant below one bounds all the finitely many
+arguments.  We therefore do not rearrange a nonconvergent double sum.
+
+Only finitely many elements \(\alpha(a)\) of \(S\) occur as
+polynomial coefficients, approximate-root coordinates, and a witness
+for the inverse reduced Jacobian in the presentation of \(F\).
+Together with the finitely many \(\delta_i\), they each have an
+implicit presentation over \(R'\) and \(\kappa'\), by the
+definition of \(S\).  We combine these presentations in disjoint
+finite blocks.  A small value can be assigned residue zero: any of its
+original residues differs from zero by a small element of \(R'\).
+Consequently the variables representing the \(\delta_i\), and all
+arguments required to be small, have zero residue whenever needed.
+
+Append the unknowns of the original presentation, replace its finitely
+many coefficients by the preceding outputs, and replace each ground
+series by (H4).  We choose for the approximate new unknowns the residues
+in \(R'\) of the presented elements \(\alpha(y_0)\).  The residual
+equations are small because the actual images of the old residual
+equations were small.  Their residue computations involve only the
+constant and linear coefficients of the formal series.  Including the
+presented image of the old Jacobian-inverse witness shows that the new
+Jacobian determinant is a unit modulo the maximal ideal of \(R'\).
+The total Jacobian is block triangular: the coefficient blocks do not
+depend on the final unknowns.  Its diagonal determinants are precisely
+the invertible determinants of those blocks and the converted old
+system.  We have constructed a finite implicit presentation over
+\(R'\).  Its inclusion output is \(z\), by solution uniqueness,
+so \(z\in S\).
+
+We finally check evaluation, including the coefficients.  The point
+\(\pi\) restricts to an admissible point of \(R'\).
+Corollary~\ref{cor:scf-sharp-point-extension} identifies its bounded,
+unit-preserving extension to \(S\) uniquely with evaluation of
+implicit presentations.  The given \(\pi\) is unit-preserving:
+if \(a,a^{-1}\in S\), boundedness of both images forces their norms
+to be one.  Thus it is this canonical extension.  It evaluates the
+coefficient blocks at \(\pi(\alpha(a))\), the small-ground blocks
+at \(\pi(\delta_i)\), and the combined presentation at \(\pi(z)\).
+Applying the same evaluation statement to the special presentation
+(H3) shows that its infinite coefficient sum becomes
+\(\pi(\alpha(c))\), not an unjustified application of \(\pi\)
+to an arbitrary convergent sequence.  Formula (H4) therefore becomes
+exactly the ground series for the point \(\pi\circ\alpha\).
+The final unknowns solve the required old system at that point, with
+the correct residue.  Uniqueness proves (H2).
+\end{proof}
+
+The source's corresponding evaluation interface is
+\path{HahnFieldEmbeddings/AlgHomNormBounds.lean},
+\path{isPresentedFunctionWithResidue_comm_algHom}, lines 28--39,
+used in \path{HahnFieldEmbeddings/SpecializedParameterBound.lean}.
+We retain the uniform ground hypothesis available in the actual linked
+chart data; we do not claim the full weaker abstract interface from a
+pointwise ground bound alone.  Our proof
+has displayed the finite coefficient blocks, the ground Taylor block,
+and the point-extension uniqueness on which that commutation depends.
+
+\begin{lemma}[A sharp ball preserves monomial-unit norms]
+\label{lem:scf-sharp-monomial-unit-norm}
+Let \(S=\mathcal H_{\kappa'}(R')\) and let
+\(\pi:S\to\Omega\) be in its chart unit ball.  If
+\(u=e\prod_i x_i^{n_i}\in S\), where \(e\in S\) has norm one
+and \(n_i\in\mathbf Z\), then \(\pi(u)\ne0\) and
+\(|\pi(u)|=|u|\).  If two such elements \(u,b\) have the same
+norm and the boundary values are rationally independent, then
+\(b/u\in S\) is a unit and
+\[
+ \pi(b/u)=\pi(b)/\pi(u).
+ \tag{H5}\label{eq:scf-sharp-ratio-evaluation}
+\]
+\end{lemma}
+
+\begin{proof}
+The local sharp ring is closed under inverses of norm-one elements,
+as proved in the sharp-ring construction.  Thus \(e\) and \(e^{-1}\)
+belong to \(S\), and boundedness of \(\pi\) gives
+\(|\pi(e)|=1\).  The strict relative boundary inequalities give
+\(\pi(x_i)\ne0\) and \(|\pi(x_i)|=|x_i|\).
+We multiply the monomial equation by the negative-exponent part, apply
+the ring homomorphism, and divide by its nonzero image.  This gives
+\(\pi(u)=\pi(e)\prod_i\pi(x_i)^{n_i}\), proving the first
+assertion.
+
+Write \(b=e'\prod_i x_i^{m_i}\).  Equality of the norms gives
+\(\prod_i|x_i|^{m_i-n_i}=1\).  Rational independence forces
+\(m_i=n_i\) for every \(i\).  Therefore \(b/u=e'/e\) is a
+unit of \(S\), and applying \(\pi\) to
+\((b/u)u=b\) proves (H5).
+\end{proof}
+
+\begin{lemma}[Transporting an integral monomial by its value]
+\label{lem:scf-integral-monomial-transport}
+Let \(R,R'\) be finite-center chart rings with boundary tuples
+\(x,\xi\) of the same length and \(|x_i|=|\xi_i|\).
+Let \(S=\mathcal H_{\kappa'}(R')\). Suppose
+\(z\in R\) is a unit times a Laurent monomial in \(x\), and
+\(w\in\Omega\) is a unit of \(S\) times a Laurent monomial in
+\(\xi\). If \(|w|=|z|\), then \(w\in S\).
+\end{lemma}
+
+\begin{proof}
+Write \(z=e x^n\), with \(e\) a norm-one element of \(R\).
+We first verify \(n_i\geq0\). Work in the chart ring \(R\),
+where the coordinate ideals are prime by
+Theorem~\ref{thm:scf-prime-coordinate}. Distinct boundary parameters
+do not belong to one another's principal ideals: they are distinct
+members of the regular parameter system, so their classes in the
+cotangent space are linearly independent. If \(n_i<0\), multiply \(e^{-1}z=x^n\) by the negative
+part of the monomial. The left side is divisible by \(x_i\), while
+the right side is a product of the other boundary coordinates.
+Primality makes that impossible. Thus every exponent is nonnegative.
+
+Write \(w=e'\xi^m\), with \(e'\) a norm-one unit of \(S\).
+The equality of norms and the boundary norm matching give
+\(\prod_i|\xi_i|^{m_i-n_i}=1\). Rational independence forces
+\(m=n\). Hence \(w=e'\xi^n\in S\).
+\end{proof}
+
+\subsection{The actual parameter identity}
+
+We state the letter calculation without a hidden evaluation convention.
+Let \(R_0\subset R_1\subset\Omega\) be bounded rings containing
+an \(F\)-finite field \(\kappa\).  Put
+\(A=R_1[T_1,\ldots,T_e]\) and
+\(I=I_{R_1}A\).  Suppose that for each \(f\in R_0\), a presented
+function \(F_f\) over \(\kappa,I\) defines the value of a
+henselian letter: at a bounded point \(P:R_1\to\Omega\) and a
+parameter \(s\), its normalized parameter algebra point is
+\[
+ \operatorname{ev}_{P,s}(T_i)=P(\nu)s_i,
+ \qquad \operatorname{ev}_{P,s}|_{R_1}=P,
+ \tag{H6}\label{eq:scf-letter-normalized-parameter}
+\]
+and the letter value on \(f\) is
+\(F_f(\operatorname{ev}_{P,s})\).  We require this point to be
+admissible when the letter is used.  This is the source's presentation
+of a henselian letter with scale \(\nu\); it is not an assumption
+that the resulting chart is already stable.
+
+\begin{theorem}[Specialization commutes with the letter]
+\label{thm:scf-specialized-letter-commutation}
+Let \(R'\) be a thick finite-center chart and
+\(S=\mathcal H_{\kappa'}(R')\).  Suppose that \(R_1\subset S\)
+and that \(\lambda:\kappa\xrightarrow{\sim}\kappa'\) satisfies
+one uniform bound \(|c-\lambda(c)|\leq\rho_0<1\) for
+\(c\in\kappa\).  Let nonzero \(u,b\in S\) be monomial units
+as in Lemma~\ref{lem:scf-sharp-monomial-unit-norm}, with
+\(|b|=|u|\).  Suppose \(\nu\in R_1\), \(\nu/u\in S\), and
+\(|\nu/u|\leq1\).  Let \(c_i(Z)\in\mathbf F_p[Z]\), and put
+\[
+ s_i^0=\frac{c_i(b/u)}{u},\qquad
+ \alpha(T_i)=\frac\nu u c_i(b/u),\qquad
+ \alpha|_{R_1}=\operatorname{id}.
+ \tag{H7}\label{eq:scf-specialization-substitution}
+\]
+For the henselian letter just specified, set
+\(\vartheta(f)=F_f(\iota\circ\alpha)\), for \(f\in R_0\).
+Then \(\vartheta(f)\in S\), and every point \(\pi\) in the
+chart unit ball of \(S\) satisfies
+\[
+ F_f(\operatorname{ev}_{\pi|_{R_1},s(\pi)})
+       =\pi(\vartheta(f)),\qquad
+ s_i(\pi)=\frac{c_i(\pi(b)/\pi(u))}{\pi(u)}.
+ \tag{H8}\label{eq:scf-actual-letter-commutation}
+\]
+If the allowed letter radius is \(R_{\mathrm{par}}\) and
+\(1/|u|\leq R_{\mathrm{par}}\), then
+\(|s_i(\pi)|\leq R_{\mathrm{par}}\) for every \(i\).
+\end{theorem}
+
+\begin{proof}
+The ratio \(b/u\) is a norm-one element of \(S\) by the preceding
+lemma.  Since the polynomials have coefficients in the prime field,
+their values on that ratio are bounded by one.  Thus \(\alpha\)
+maps the entire parameter algebra into \(S\) and is bounded at the
+inclusion.  It carries \(I\) into strictly small elements: every
+element of \(I\) is a finite sum of small elements of \(R_1\)
+times polynomials whose images are bounded.  Lemma
+\ref{lem:scf-cross-ground-naturality} therefore applies, and gives
+\(\vartheta(f)\in S\) and
+\(F_f(\pi\circ\alpha)=\pi(\vartheta(f))\).
+
+We check the parameter point exactly.  The preceding lemma gives
+\(\pi(u)\ne0\), \(|\pi(u)|=|u|\), and
+\(|\pi(b)|=|b|\).  Applying \(\pi\) to
+\((\nu/u)u=\nu\) gives
+\(\pi(\nu/u)=\pi(\nu)/\pi(u)\).  Formula (H5) gives the
+corresponding identity for \(b/u\).  A ring homomorphism fixes the
+prime field, so
+\[
+ (\pi\circ\alpha)(T_i)
+  =\frac{\pi(\nu)}{\pi(u)}
+       c_i\!\left(\frac{\pi(b)}{\pi(u)}\right)
+  =\pi(\nu)s_i(\pi).
+\]
+The two points agree also on \(R_1\); hence the universal property
+of the polynomial algebra identifies
+\(\pi\circ\alpha=\operatorname{ev}_{\pi|_{R_1},s(\pi)}\).
+This proves (H8).  This point is admissible: boundedness follows from
+the bounded images in \(S\), and a chart-ball point sends a small
+element \(a\in S\) to a small element, because
+\(|\pi(a)|\leq\max(|a|,\eta)<1\) for its one uniform ball
+bound \(\eta<1\).
+
+Finally \(|\pi(b)/\pi(u)|=1\).  The prime-field polynomials have
+norm at most one on this ratio, so
+\(|s_i(\pi)|\leq1/|\pi(u)|=1/|u|\leq R_{\mathrm{par}}\).
+We have checked both the evaluation identity and its radius condition.
+\end{proof}
+
+\paragraph{Match to the formal SCF data.}
+We take \(R_0\) and \(R_1\) to be the source tower's first and
+second chart rings, \(\nu=\nu_2\), and \(u=Y.u\),
+\(b=Z.b_j\).  The condition \(Z.r_j=Y.r_u\) gives
+\(|b|=|u|\).  The good-specialization predicate explicitly places
+the second chart in \(S\), gives monomial-unit expressions for the
+Gauss variables, and supplies the uniformly close moved ground.  The
+source's radius inequality is \(1<R_{\mathrm{par}}|u|\), which
+implies the weak inequality used above.  Its remaining scale condition
+\(\nu_2/u\in S\) follows from the preceding monomial transport
+lemma as follows. In the source third chart, both \(\nu_2\) and
+\(\nu_3\) are monomials and \(\nu_2/\nu_3\) belongs to that
+chart. The extended point \(Q\) sends this quotient to an integral
+monomial of the pushed chart. The Gauss-extension data also make
+\(Q(\nu_3/u)\) an integral monomial there. Multiplication gives
+the integral monomial \(Q(\nu_2/u)\). This point fixes \(u\) and
+preserves the norm of the monomial \(\nu_2\), so its norm equals
+\(|\nu_2/u|\). On the specialized side, the old second-chart
+boundary coordinates and \(u\) have unit-times-Laurent-monomial
+expressions in the new boundaries. The old scale \(\nu_2\) is a
+unit times a product of those second-chart boundaries, so
+\(\nu_2/u\) has the required unit-times-Laurent-monomial expression.
+Matching boundary norms therefore proves membership in \(S\).
+This verifies the scale condition from the stated tower and
+good-specialization data. The exact formal sources for these steps are
+\path{HahnFieldEmbeddings/ExtendedPointGaussVariable.lean},
+\path{exists_norm_secondScale_div_eq_norm_monomial}, lines 40--85,
+and \path{HahnFieldEmbeddings/LocalHenselizationMembership.lean},
+\path{secondScale_div_gaussVariable_mem}, lines 31--90.
+The definition of specialization identifies the inclusion value
+\(F_f(\iota\alpha)\) with \(\vartheta(f)\).
+Thus (H8) is the ring-coordinate part of the claimed lifted point.
+We also justify the use of the second-chart point. The given first-chart
+point is the restriction of a centered point \(P_1\) of the second
+chart. For every \(f\in R_1\), the monomial-denominator property gives
+\(b\in R_0\) with \(fb\in R_0\), where \(b\) is a nonzero
+monomial of the second chart. The points \(P_1\) and \(\pi|_{R_1}\)
+agree on \(R_0\), and centeredness gives \(P_1(b)\ne0\).
+Their equality on \(fb\) and \(b\) therefore gives equality on \(f\)
+by cancellation. This is the entire extra point-identification argument
+in \path{HahnFieldEmbeddings/CenteredPointInclusion.lean},
+\path{isCentredPoint_apply_inclusion_eq}, lines 14--44.
+
+The tower's top-level clause puts this restricted centered point in
+level six, hence in level one by the stated decreasing-level property.
+At the verified parameter radius its letter therefore fixes the
+adjoined family parameters. Their given distances below one from the
+original \(a_i\) remain unchanged. The appended Gauss-variable
+coordinates are unchanged by the definition of the point letter.
+Together with (H8), these are all three clauses of
+\path{IsLiftedPoint} in
+\path{StableChartRefinement/ShiftedDynamics.lean}, lines 17--22.
+
+Finally, the finitely many needed boundary norm equalities can be imposed
+before specialization. Each pushed boundary \(x_i\) lies in the field
+range of the extended point \(Q\); choose one preimage \(h_i\).
+The transported boundary is \(\vartheta(h_i)\), so the finite
+conditions \(|\vartheta(h_i)|=|Q(h_i)|\) give exactly the norm
+matching used above. This proves the source's eventual commutation
+predicate from its written tower and good-specialization data, with no
+extra infinite list of conditions. We have not proved the existence of
+that tower here. The forward and inverse shifted-ball constructions and
+the final bounded-tower assembly remain distinct obligations.

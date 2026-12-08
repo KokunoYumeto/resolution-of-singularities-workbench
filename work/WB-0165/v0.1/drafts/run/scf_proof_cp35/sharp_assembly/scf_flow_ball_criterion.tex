@@ -1,0 +1,483 @@
+\section{The complete coefficient and ball criterion for a formal flow}
+\label{sec:scf-flow-ball-criterion}
+
+We prove the coefficient-extraction step and its boundary-unit
+criterion. We retain the exact valuation and denominator hypotheses.
+The source is the anonymous author's
+\path{StableChartRefinement/HenselizationInCharts/} branch.
+
+\subsection{A finite ground model from monomial denominators}
+
+\begin{lemma}[Recovering a finite ground model]
+\label{lem:scf-grounded-monomial-center}
+Let \(C=(R;x,y,W)\) be a chart of \(K\), and let \(A\)
+be an affine model of \(K/\kappa\), with \(\kappa\) of
+finite Frobenius degree. If \(C\) has monomial denominators
+over \(A\), then \(R=B_v\) for a finitely generated
+\(\kappa\)-algebra \(A\subset B\subset R\).
+\end{lemma}
+
+\begin{proof}
+The chart tuple \(t=(x,y,W)\) is a ring \(p\)-basis of \(R\)
+and a field \(p\)-basis of \(K\). Put \(A_1=A[t]\).
+Every element of \(R\) has a monomial denominator over \(A\),
+so all root coefficients of all elements of \(A_1\) lie in
+the monomial-denominator ring \(D_x(A_1)\).
+The finite-conductor lemma of the finite-center component gives
+a monomial \(j\in A_1\) with its coefficient-conductor property.
+The finite coefficient-closure lemma then gives a finite
+\(\kappa\)-algebra \(B\), with
+\(A_1\subset B\subset R\), closed under the \(t\)-root
+coefficients. The hypotheses of those lemmas hold here because
+\(\kappa\) has finite Frobenius degree, \(A_1\) is finite over
+that ground in the sense of finite generation as an algebra,
+and the displayed coefficient denominators are available.
+No assertion of module-finiteness of \(A_1/\kappa\) is used.
+
+Set \(R_0=B_v\subset R\). The tuple \(t\) is a ring
+\(p\)-basis of both rings, and \(R_0\) is Noetherian and
+local. The local parameter-division lemma applies to each
+boundary coordinate \(x_i\).
+If \(b\in R_0\) is a monomial in \(R\), write
+\(b=u x^a\), \(u\in R^\times\). Clearing negative exponents
+and dividing repeatedly by the positive boundary factors puts
+\(u\) in \(R_0\). Its norm is one, so \(u^{-1}\in R_0\).
+For \(f\in R\), choose a monomial \(b\in A\) with
+\(bf\in A\). We have \(b=u x^a\) with \(u\in R_0^\times\).
+Thus \(x^{a_+}f=bf\,u^{-1}x^{a_-}\in R_0\).
+Repeated local parameter division puts \(f\) in \(R_0\).
+Hence \(R=R_0\), as claimed.
+\end{proof}
+
+\subsection{Precise notation and the scalar coefficient bound}
+
+We retain the complete algebraically closed valued field
+\(\Omega\), now with surjective real norm as in the toric
+component. Let \(C=(R;x,y,W)\) be a chart of \(K\).
+We use a ring homomorphism
+\[
+ \tau:K\longrightarrow K[[T]],\qquad
+ \tau(f)=\sum_{e\geq0}\tau_e(f)T^e,\qquad \tau_0(f)=f.
+\]
+The source's \texttt{PowerSeriesFlow} supplies such a map,
+as well as additional polynomiality and group-law data. The
+argument in this section only needs the displayed ring map.
+We have a subring \(S_g\subset R\), containing an affine
+model \(A_0\) of \(K/\kappa\), such that
+\(\tau_e(S_g)\subset S_g\) for every \(e\).
+We assume \(C\) has monomial denominators over \(A_0\).
+Lemma~\ref{lem:scf-grounded-monomial-center} shows that \(R\)
+is centered on an affine model over this \(\kappa\).
+In particular \(\kappa\subset A_0\subset S_g\).
+
+Fix a nonzero small chart monomial \(z\in R\), and put
+\[
+ F(f)=\tau(f)(zT)=\sum_{e\geq0}z^e\tau_e(f)T^e.
+ \tag{F1}\label{eq:scf-flow-scaled-series}
+\]
+This is a ring homomorphism with constant coefficient \(f\).
+For \(d\ne0\), put \(U_d=F(d)/d\); its constant coefficient
+is one and \(U_{d^{-1}}=U_d^{-1}\).
+
+A chart-unit-ball point \(\pi:R\to\Omega\) is uniformly
+within a fixed distance less than one of inclusion and satisfies
+\(|\pi(x_i)-x_i|<|x_i|\).
+A flow translate at \(c\in\Omega\) is another such point
+\(\pi'\), fixing the prescribed \(\tau\)-constant elements
+\(Z\subset R\), and satisfying
+\[
+ \pi'(f)=\sum_{e\geq0}\pi(\tau_e(f))(\pi(z)c)^e
+ \qquad(f\in S_g).
+ \tag{F2}\label{eq:scf-flow-translate}
+\]
+For \(|c|\leq1\), these series converge: their coefficients
+are bounded, and \(|\pi(z)|=|z|<1\). The equality of norms
+uses the preservation of monomial norms by unit-ball points.
+
+\begin{lemma}[Recovering coefficients from values]
+\label{lem:scf-flow-coefficient-maximum}
+Suppose \(|a_e|\leq Mq^e\) for some \(M\geq0\) and
+\(0<q<1\). If
+\( |\sum_{e\geq0}a_ec^e|\leq D\) for every \(|c|<1\),
+where \(D\geq0\), then \(|a_e|\leq D\) for every \(e\).
+\end{lemma}
+
+\begin{proof}
+We recall the elementary maximum argument, including its residue
+input. The residue field of an algebraically closed valued field
+is algebraically closed: lift a monic polynomial over the residue
+field to a monic polynomial with bounded coefficients. Any root
+in \(\Omega\) is bounded, because a root of norm greater than
+one would make its leading term uniquely dominant. Its reduction
+is a root of the original polynomial. In particular the residue
+field is infinite.
+
+Fix \(0<s<1\), attained by \(b\in\Omega\).
+The coefficients \(a_eb^e\) tend to zero. If they are not all
+zero, their norms attain a positive maximum \(H\).
+Divide by a coefficient of norm \(H\). Reduction gives a
+nonzero polynomial, since only finitely many normalized
+coefficients have norm one. Choose a residue unit avoiding its
+finitely many roots, and lift it to a unit \(v\in\Omega\).
+Then \(|\sum a_e(bv)^e|=H\).
+The value hypothesis gives \(|a_e|s^e\leq H\leq D\).
+Let \(s\) tend to one to obtain the desired inequality.
+The zero series is immediate. Surjectivity of the norm supplies
+the radii \(s\); alternatively, roots of one nonzero small
+element give a sequence of available radii tending to one.
+\end{proof}
+
+The scalar maximum principle used here is the classical result stated
+by Brian Conrad, \emph{Several approaches to non-archimedean geometry},
+Exercise~1.1.3(3), p.~3; parts (1)--(2) on that page give the Banach
+and multiplicative Gauss-norm properties used below. We have read
+that statement and the reduction proof in Ben Heuer's
+\emph{Rigid Analytic Geometry}, scribed by Matthew Stevens,
+Proposition~38, pp.~13--14 (20 July 2022). Our lemma applies that
+principle after rescaling and letting the radius approach one; we do
+not claim the maximum principle as a new result. The source documents
+are \url{https://math.stanford.edu/~conrad/papers/aws.pdf} and
+\url{https://www.math.uni-bonn.de/people/heuer/lecture_notes.pdf}.
+
+\subsection{From interior translations to all scaled coefficients}
+
+We write \(\alpha(C,z)\) for the two exact coefficient conditions
+\[
+ F(R)\subset R[[T]],\qquad U_{x_i}\in R[[T]]\quad\text{for all }i.
+ \tag{F3}\label{eq:scf-flow-alpha}
+\]
+We first explain the formal algebra used below. If \(U\in R[[T]]\)
+has constant term one, its inverse belongs to \(R[[T]]\): the
+coefficient of each degree is obtained recursively from the
+finitely many smaller degrees. Hence the set of nonzero elements
+\(d\) for which \(U_d\in R[[T]]\) is closed under products
+and integer powers. Under \(\alpha(C,z)\), it contains every
+chart monomial, since it contains the boundary coordinates and
+the units of \(R\).
+
+\begin{theorem}[The interior coefficient criterion]
+\label{thm:scf-flow-interior-criterion}
+Under the standing hypotheses, the following assertions hold.
+\begin{enumerate}
+\item If \(\alpha(C,z)\) holds, every unit-ball point has a
+flow translate at every \(|c|<1\).
+\item If every unit-ball point has a flow translate at every
+\(|c|<1\), there is a toric refinement \(C^*\) with
+\(\alpha(C^*,z)\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For the first assertion we apply \(\pi\) coefficientwise to
+\(F(f)\) for \(f\in R\), and evaluate at \(c\).
+The coefficients are bounded by one, so evaluation converges
+for \(|c|<1\), preserves sums and products, and defines a
+ring homomorphism \(\pi_c\).
+We have \(|\pi_c(f)-\pi(f)|\leq|c|\) for every \(f\in R\).
+The normalized series for \(x_i\) similarly give
+\(|\pi_c(x_i)-\pi(x_i)|\leq|\pi(x_i)||c|\).
+Combining these with the uniform and relative bounds for \(\pi\)
+puts \(\pi_c\) in the unit ball. A \(\tau\)-constant element
+is fixed, and on \(S_g\) the series is exactly
+\eqref{eq:scf-flow-translate}.
+
+For the converse, first take \(f\in R\), a monomial
+\(d\in S_g\cap R\) with \(fd\in S_g\), and a monomial
+\(\mu\in R\) such that
+\[
+ |\pi'(f)|\leq|\mu|
+ \quad\text{for every unit-ball point }\pi'.
+ \tag{F4}\label{eq:scf-flow-bounded-element}
+\]
+The two sequences
+\(g_e=z^e\tau_e(fd)\) and \(h_e=z^e\tau_e(d)\)
+belong to \(R\), by coefficient stability of \(S_g\).
+Fix a unit-ball point \(\pi\). We have
+\(|\pi(g_e)|,|\pi(h_e)|\leq|z|^e\).
+For every \(|c|<1\), a translate \(\pi'\) gives
+\[
+ \sum_e\pi(g_e)c^e=\pi'(f)\pi'(d),\qquad
+ \sum_e\pi(h_e)c^e=\pi'(d).
+\]
+The norm of \(\pi'(d)\) is \(|d|\).
+Lemma~\ref{lem:scf-flow-coefficient-maximum} therefore gives
+\[
+ |\pi(g_e)|\leq|d\mu|,
+ \qquad |\pi(h_e)|\leq|d|
+ \quad\text{for every }e\text{ and every }\pi.
+ \tag{F5}\label{eq:scf-flow-numerator-bounds}
+\]
+
+We need one finite refinement for all degrees. For any sequence
+\((a_e)\) in the Noetherian ring \(R\), the ideal generated
+by all its terms is generated by finitely many of them. Thus,
+for finitely many such sequences and fixed monomial denominators,
+it suffices to make the finitely many chosen terms divisible by
+their corresponding monomials. The other quotients are then
+\(R\)-linear combinations of these finite quotients.
+Apply Theorem~\ref{thm:scf-toric-monomialization-on-ball} to
+the finite coefficients selected from \eqref{eq:scf-flow-numerator-bounds}.
+Units in the monomial expressions for \(d\) and \(\mu\)
+are already invertible in \(R\); therefore the theorem gives
+one toric refinement with
+\[
+ \frac{F(fd)}{d\mu}\in R^*[[T]],
+ \qquad U_d=\frac{F(d)}d\in R^*[[T]].
+\]
+The constant term of \(U_d\) is one, so
+\[
+ \frac{F(f)}\mu=
+ \frac{F(fd)}{d\mu}\,U_d^{-1}\in R^*[[T]].
+ \tag{F6}\label{eq:scf-flow-denominator-removal}
+\]
+This argument works simultaneously for every member of any
+finite list of pairs \((f,\mu)\) satisfying
+\eqref{eq:scf-flow-bounded-element}.
+
+Choose a finite affine \(\kappa\)-model with center \(R\).
+For each of its algebra generators take \(\mu=1\), and for
+each boundary coordinate \(f=x_i\) take \(\mu=x_i\).
+These satisfy \eqref{eq:scf-flow-bounded-element}.
+Monomial denominators over \(A_0\subset S_g\) supply the
+corresponding \(d\) and \(fd\) in \(S_g\).
+The preceding finite construction gives \(F(f)\in R^*[[T]]\)
+for all selected algebra generators and
+\(U_{x_i}\in R^*[[T]]\) for all old boundary coordinates.
+For \(c\in\kappa\subset S_g\), every \(\tau_e(c)\)
+already lies in \(S_g\subset R\), so \(F(c)\in R^*[[T]]\).
+
+Every new boundary coordinate is a Laurent monomial in the
+old ones. The multiplicative and inverse rules for the series
+\(U\) therefore give \(U_{x_j^*}\in R^*[[T]]\), and hence
+\(F(x_j^*)\in R^*[[T]]\).
+These elements together with the old affine generators generate
+an algebra whose valuation-center localization is \(R^*\).
+On that algebra the ring-map identities give all coefficients
+in \(R^*\). For a norm-one localization denominator \(b\),
+the constant coefficient of \(F(b)\) is the unit \(b\) of
+\(R^*\); its formal inverse also has coefficients in \(R^*\).
+Thus \(F(R^*)\subset R^*[[T]]\), and the already established
+normalized boundary conditions prove \(\alpha(C^*,z)\).
+\end{proof}
+
+\subsection{The boundary-unit criterion}
+
+Under \(\alpha(C,z)\), write \(\beta(C,z)\) for existence
+of a positive-degree coefficient of norm one in either
+\(F(f)\), for some \(f\in R\), or \(U_{x_i}\), for some
+boundary coordinate. These are exactly the source's ordinary
+and logarithmic unit-witness alternatives.
+
+\begin{theorem}[Finite exceptional residues at the boundary]
+\label{thm:scf-flow-boundary-criterion}
+Assume \(\alpha(C,z)\). Then \(\beta(C,z)\) is equivalent
+to the following statement: there is a finite \(E\subset\Omega\),
+with \(|s|\leq1\) for every \(s\in E\), such that for every
+unit-ball point \(\pi\) and every \(c\) with
+\[
+ |c|=1,\qquad |c-s|=1\quad(s\in E),
+ \tag{F7}\label{eq:scf-flow-boundary-avoidance}
+\]
+there is no flow translate of \(\pi\) at \(c\).
+\end{theorem}
+
+\begin{proof}
+First suppose there is a unit witness. We put \(\mu=1\)
+for an ordinary witness \(f\in R\), or \(f=\mu=x_i\)
+for a boundary witness. Then
+\[
+ H=F(f)/\mu\in R[[T]]
+\]
+has a positive-degree coefficient of norm one, and its constant
+coefficient \(h_0=f/\mu\) belongs to \(R\).
+Choose a monomial \(d\in A_0\) with \(fd\in A_0\).
+Define
+\[
+ D=F(d)/d,
+ \qquad N=F(fd)/(d\mu)=HD.
+ \tag{F8}\label{eq:scf-flow-witness-fraction}
+\]
+All coefficients of \(D\) and \(N\) lie in \(R\): this
+holds for \(D\) by the monomial rule and for \(N\) by the
+displayed product. They are restricted series as \(\Omega\)-series,
+because coefficient stability in \(S_g\) gives
+\[
+ |[T^e]D|\leq |d|^{-1}|z|^e,
+ \qquad |[T^e]N|\leq|d\mu|^{-1}|z|^e.
+\]
+Their reductions are therefore polynomials. Since
+\(\overline D(0)=1\), the polynomial
+\[
+ P=\overline N-\overline h_0\,\overline D
+\]
+is nonzero. Indeed, \(P=0\) would imply
+\(\overline H=\overline h_0\) in the residue formal-series
+ring, contradicting the positive-degree unit coefficient of \(H\).
+Choose bounded lifts in \(\Omega\) of the finitely many roots
+of \(P\) in the ambient residue field, and let \(E\) be this
+finite set.
+
+For a unit-ball point \(\pi\), its action on each coefficient
+of \(R\) preserves the ambient residue, since
+\(|\pi(r)-r|<1\). Apply \(\pi\) coefficientwise to \(N,D\).
+The resulting series \(N_\pi,D_\pi\) still converge on
+\(|c|\leq1\). To see the required uniform tail bound, multiply
+each coefficient by \(\pi(d\mu)\) or \(\pi(d)\) and use
+its defining numerator in \(S_g\). Monomial norm preservation
+and \(|\pi(z)|=|z|\) give the same geometric estimates as above.
+Thus their reductions are exactly \(\overline N,\overline D\).
+For \(c\) satisfying \eqref{eq:scf-flow-boundary-avoidance},
+\[
+ |N_\pi(c)-\pi(h_0)D_\pi(c)|=1.
+ \tag{F9}\label{eq:scf-flow-witness-obstruction}
+\]
+
+If a translate \(\pi'\) existed, applying its defining
+series equalities to \(fd,d\in S_g\) would give
+\[
+ N_\pi(c)=\frac{\pi'(fd)}{\pi(d)\pi(\mu)},
+ \qquad D_\pi(c)=\frac{\pi'(d)}{\pi(d)}.
+\]
+These identities follow coefficientwise from the multiplicative
+relations defining \(N,D\); all denominator images are nonzero
+because they are monomials. Consequently
+\[
+ N_\pi(c)-\pi(h_0)D_\pi(c)
+ =\frac{\pi'(d)}{\pi(d)}
+   \frac{\pi'(f)-\pi(f)}{\pi(\mu)}.
+\]
+The first factor has norm one. In the ordinary case \(\mu=1\),
+the second factor has norm less than one because both points
+are uniformly near inclusion. In the boundary case \(f=\mu=x_i\),
+its norm is less than one by their two strict relative boundary
+bounds. This contradicts
+\eqref{eq:scf-flow-witness-obstruction}, proving the obstruction.
+
+For the converse, suppose that \(\beta(C,z)\) fails.
+All positive-degree coefficients of \(F(f)\), \(f\in R\),
+and of \(U_{x_i}\) then have norm strictly below one.
+For every chart monomial \(d=u x^a\), this implies the same
+strict bound for the positive-degree coefficients of \(U_d\).
+In fact \(F(u)/u\) reduces to one because \(|u|=1\), each
+\(U_{x_i}\) reduces to one, and products and inverses of
+these formal series reduce to one.
+
+We show that \(F(f)\) is restricted for every \(f\in R\).
+Choose a monomial \(d\in A_0\) with \(fd\in A_0\).
+Both \(F(fd)/d\) and \(U_d=F(d)/d\) are restricted by
+their geometric coefficient bounds. The positive-degree
+coefficients of \(U_d\) are all small and tend to zero,
+so their maximum is some \(q_d<1\).
+The inverse of \(U_d=1+V\) is restricted: in the Gauss norm,
+\(\sum_{m\geq0}(-V)^m\) converges since
+\(\|V^m\|\leq q_d^m\), and its product with \(1+V\) is
+one. For completeness, the ring of coefficient sequences tending
+to zero is complete in the supremum norm: a uniformly Cauchy
+sequence has coefficientwise limits, and a common finite tail
+bound passes to that limit. The Cauchy product is continuous
+because its norm is bounded by the product of the two norms.
+Thus this inverse argument uses only completeness of \(\Omega\).
+Equation \(F(f)=(F(fd)/d)U_d^{-1}\) proves the claim.
+Dividing by a fixed nonzero boundary coordinate also shows that
+each \(U_{x_i}\) is restricted.
+
+For any \(|c|=1\), evaluate these restricted series and put
+\(\pi_c(f)=F(f)(c)\). Continuous evaluation of restricted
+series and the ring-map identities make \(\pi_c:R\to\Omega\)
+a homomorphism. Its coefficients give
+\(|\pi_c(f)|\leq1\), and, for each fixed \(f\), the maximum
+norm of its positive-degree coefficients is less than one.
+Hence \(|\pi_c(f)-f|<1\). The same argument for \(U_{x_i}\)
+gives \(|\pi_c(x_i)-x_i|<|x_i|\).
+
+We check the essential uniform bound on the entire ring.
+For every \(a\in\kappa\subset S_g\), coefficient stability
+gives \(|\pi_c(a)-a|\leq|z|<1\), uniformly in \(a\).
+Write \(R=B_v\), with \(B=\kappa[b_1,\ldots,b_m]\)
+as in Lemma~\ref{lem:scf-grounded-monomial-center}.
+Take a common \(\eta<1\) bounding \(|z|\) and the finitely
+many \(|\pi_c(b_j)-b_j|\).
+The difference-of-products identity bounds
+\(|\pi_c(b)-b|\) by \(\eta\) for every polynomial
+\(b\in B\), since all coefficients and variables are bounded.
+For a norm-one denominator, the inverse difference formula
+preserves this same bound. Thus
+\(|\pi_c(f)-f|\leq\eta<1\) for all \(f\in R\), and
+\(\pi_c\) belongs to the unit ball.
+It is a flow translate of inclusion at \(c\), fixes every
+prescribed \(\tau\)-constant element, and satisfies
+\eqref{eq:scf-flow-translate} on \(S_g\).
+
+Finally, for every finite bounded set \(E\), the infinite
+ambient residue field has a nonzero element outside its finite
+set of residues. Any unit lift \(c\) satisfies
+\eqref{eq:scf-flow-boundary-avoidance}.
+The translate just constructed contradicts the proposed finite
+obstruction. This proves the reverse implication.
+\end{proof}
+
+\subsection{Persistence through further toric refinements}
+
+\begin{theorem}[Persistence of integrality and a unit witness]
+\label{thm:scf-flow-toric-persistence}
+If \(C^*\) is a toric refinement of \(C\), then
+\(\alpha(C,z)\) implies \(\alpha(C^*,z)\).
+Under that hypothesis, \(\beta(C,z)\) implies
+\(\beta(C^*,z)\).
+\end{theorem}
+
+\begin{proof}
+The normalized series for the old boundaries have integral
+coefficients. Since every new boundary is a Laurent monomial
+in the old ones, its normalized series also has coefficients
+in \(R\subset R^*\). Multiplying by the new boundary puts
+its unnormalized series in \(R^*[[T]]\).
+The ring \(R^*\) is the valuation-center localization of
+\(R[x^*]\). Addition, multiplication and inversion of series
+whose constant coefficients are norm-one units now give
+\(F(R^*)\subset R^*[[T]]\). This proves \(\alpha(C^*,z)\).
+
+Suppose that \(\beta(C^*,z)\) failed. Positive-degree
+coefficients of all \(F(f)\), \(f\in R^*\), and all
+\(U_{x_j^*}\) would then be small. An ordinary unit witness
+in \(R\) is already one in \(R^*\), so none could occur
+in the old ring. Since the refined chart dominates the old one,
+each old boundary is \(x_i=u_i(x^*)^{a_i}\), with
+\(u_i\in(R^*)^\times\). The formal reduction of
+\(F(u_i)/u_i\) is one, and so is that of every
+\(U_{x_j^*}\). Products and integer powers show that
+\(\overline{U_{x_i}}=1\). Hence no old logarithmic unit
+witness could occur either. This contradicts \(\beta(C,z)\).
+\end{proof}
+
+\subsection{Exact source correspondence and remaining tasks}
+
+The three parts of the source's \texttt{RingAlphaBetaBallCriterion}
+are defined in \path{ChartCriteria.lean}: interior evaluation,
+interior-to-integral toric refinement, and equivalence between a
+unit coefficient and a finite exceptional set for boundary
+translations. We have proved all three under the actual SCF
+ambient hypotheses, including availability of the radii used by
+the finite toric component. We have also proved the source's
+\texttt{ThickUniformizationToricStable} conclusion.
+
+We read \path{PowerSeriesFlow.lean}, \path{PowerScaledCoefficients.lean},
+\path{ToricRefinement.lean}, \path{ElementWithDenominator.lean},
+\path{ScaledCoefficientMembership.lean},
+\path{ScaledCoefficientsOfAdjoin.lean},
+\path{ToricRefinementScaledCoefficients.lean},
+\path{WitnessPolynomial.lean}, \path{FlowTranslateObstruction.lean},
+\path{DecayingCoefficients.lean}, \path{IdentityFlowTranslate.lean}
+and \path{UnitNormScaledCoefficient.lean}.
+The finite-ground lemma matches
+\path{ValuationCharts/FFiniteCharts/MonomialDenominators.lean}.
+The latter path is relative to \path{Desingularization/LogResolution/};
+the other paths are relative to its
+\path{StableChartRefinement/HenselizationInCharts/} directory.
+
+The higher SCF argument must still produce the required interior
+translations, the finite boundary obstruction or radius witnesses,
+and stable family actions from its bounded tower. This section
+does not assume those outputs have been constructed, and it does
+not assert the full SCF theorem. We have not run a local Lean
+kernel check.

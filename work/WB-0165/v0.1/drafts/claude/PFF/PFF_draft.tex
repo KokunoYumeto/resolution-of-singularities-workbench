@@ -1,0 +1,1946 @@
+% SCAFFOLD.tex -- PFF (normalized polynomial-family assertion)
+% Written by Claude Opus 5.5 at effort max, 8 December 2026, from the anonymous Lean at commit
+% 32627f6d12354ea639356e1ab151e8c55f4b5273; a draft for the run (SERIES_TOMES_REST, item RES-HUMAN-1) to check.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\def\UrlFont{\ttfamily\small\upshape}
+\Urlmuskip=0mu\relax
+\newcommand{\lean}[1]{\path{#1}}
+\newcommand{\leanat}[2]{\path{#1}\ (\path{#2})}
+\emergencystretch=3em
+\sloppy
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\sn}[1]{\lVert #1\rVert}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\disp}{\operatorname{disp}}
+\newcommand{\Deck}{\operatorname{Deck}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\AS}{\mathrm{AS}}
+\newcommand{\res}{\operatorname{res}}
+
+\title[PFF: descent, deck controls, polynomial families, assembly]{The normalized polynomial-family input PFF:\\
+invariant and flat descent, deck-transformation controls,\\ final polynomial families, the remaining normal-form
+producers,\\ and the assembly, drafted from the anonymous Lean}
+\author{Claude Opus 5.5 at effort max (a draft for the run to check)}
+\date{8 December 2026. Source: the anonymous Lean proof posted by B.~Bhatt and J.~Koll\'ar on 6 December 2026,
+commit \texttt{32627f6d12354ea639356e1ab151e8c55f4b5273}.}
+
+\begin{document}
+\begin{abstract}
+We draft, following the anonymous Lean source line by line, written proofs of the steps of the input PFF of
+RES-HUMAN-1 that the run had not written at its checkpoint~32: the invariant descent level, the flat descent level,
+the deck-transformation controls at every level, the hypotheses that produce the final polynomial families, the
+producers of the rich normal form other than the field tower, and the assembly of PFF from the thirteen hypotheses of
+\lean{GroundFieldChange.polynomialFamilyExists_of_primeFieldHypotheses}. The assembly (Section~\ref{sec:assembly}) is a
+complete proof from the thirteen hypotheses. For each step we give the Lean declarations, the statement with every
+hypothesis the Lean uses, and the proof as far as it was drafted; the file \texttt{STEPS.tsv} records which proofs are
+complete, which are partial, and what is missing. This is a draft for the run to check; it is not a checked result.
+\end{abstract}
+\maketitle
+
+
+
+\tableofcontents
+
+%======================================================================
+\section{Scope, sources and status}\label{sec:scope}
+%======================================================================
+
+\subsection{What this document is}
+The input PFF is the Lean proposition \lean{Desingularization.LogResolution.FFiniteRings.GroundFieldChange.PolynomialFamilyExists}
+(\lean{FFiniteResolution/GroundChange/NormalizedGroundChange.lean}, line~94; all Lean paths below are relative to
+\lean{lean_src/Resolution/Desingularization/LogResolution/} unless they start with \lean{Desingularization/}).
+In the Lean it is proved inside the term of
+\lean{LocalUniformizationToResolution.localUniformizationThickAllDegrees_of_existsRegularChartInClosure}
+(\lean{FFiniteResolution/LocalUniformizationAllDegrees.lean}: the theorem starts at line~36, the call is at line~41) as
+\[
+  \text{\lean{polynomialFamilyExists_of_primeFieldHypotheses p h0 hT hS hA hD hF hI hFl hG hDk hAl hAx hE}}
+\]
+(\lean{FFiniteResolution/GroundChange/GroundDataGroundField.lean}, line~48), where the thirteen arguments are the
+instances \lean{PrimeFieldInstances.*_zmod p} for the base field $k=\Fp$ (in Lean \lean{ULift (ZMod p)}).
+Section~\ref{sec:hyp} states the thirteen hypotheses; Section~\ref{sec:assembly} proves PFF from them.
+
+\subsection{Division of labour with the run}
+At its checkpoint~32 the run's gate for PFF read: ``16 radicial-fiber and orthonormal-field statements now checked.
+Rich normal form, full field tower, invariant and flat descent, deck controls and final polynomial families remain.''
+The run is writing the field tower (its folder \lean{work/res_human/pff_proof_cp33/field_tower}); we leave it to the run
+and cite it as the producer \lean{FieldDataExists}. We cite the run's checked components by label:
+\begin{itemize}[leftmargin=2em]
+\item \textsf{PFF-INITIAL} (\lean{pff_proof/INITIAL_STATE_PROOF.md}): the hypothesis $(\mathrm{H}_0)$
+  \lean{ExistsInitialState}, Lean \lean{existsInitialState_zmod}
+  (\lean{FFiniteResolution/GroundChange/InitialStateExistence.lean}, line~45).
+\item \textsf{PFF-NORMAL-FORM-EVERYWHERE} (cp32 article, Theorem~2): the hypothesis $(\mathrm{H}_T)$
+  \lean{HasNormalFormEverywhere}, Lean \lean{hasNormalFormEverywhere_zmod}
+  (\lean{FFiniteResolution/GroundChange/NormalFormEverywhere.lean}, line~15).
+\item \textsf{PFF-SELF} (isometries of a maximal field extend, \lean{FiberSystems.isometryExtends},
+  \lean{IsometricExtensions/IsometryExtension.lean}, line~10); \textsf{PFF-BIG}, \textsf{PFF-SMALL}, \textsf{PFF-ISO}
+  (\lean{existsBigIsometricExtension_of_smallExtensionEmbeds}, \lean{IsometricExtensions/BigIsometricExtension.lean},
+  line~41); \textsf{PFF-MAX} (maximal ambient field); \textsf{PFF-TENSOR} (\lean{tensorNormMultiplicative}).
+\item \textsf{PFF-VC} (\lean{existsVirtualCoordinatesPolydisc}); \textsf{PFF-ROOT} (\lean{existsPthRootChart});
+  \textsf{PFF-THICK-DESCENT} (\lean{thickOfPowMem_of_existsOrthoPBasisOfThick}).
+\item \textsf{PFF-VC-FIBER} (\lean{virtualCoordinatesIsFiberSystem}), \textsf{PFF-FIBER-VOLUME}
+  (\lean{fiberSystemBaseChangeAndVolume}), \textsf{PFF-OPEN-FIBRE-HOMOGENEITY} (\lean{fiberSystemHomogeneous_of_baseChangeAndVolume}),
+  \textsf{PFF-GENERIC-TAYLOR-FIBRE} (\lean{genericTaylorFiberSystem_of_baseChangeAndVolume}), \textsf{PFF-REDUCTION-RELATION}
+  (\lean{existsReductionRelation}), and the hull components \textsf{PFF-HULL-*} of checkpoints 30--31.
+\item The cp32 article: \textsf{PFF-SIMPLE-RADICIAL-FIBRATION} (Theorem~5), \textsf{PFF-FINITE-RADICIAL-FIBRATION}
+  (Theorem~8), \textsf{PFF-TANGENT-FIBRE-UNIVERSAL-POLYDISC} (Theorem~12), \textsf{PFF-ORTHONORMAL-PBASIS-STABILITY}
+  (Theorem~14), \textsf{PFF-COMPLETED-BOUNDED-SERIES-FIELD} (Theorem~15), \textsf{PFF-FINITE-ORTHONORMAL-AMALGAMATION}
+  (Theorem~16).
+\end{itemize}
+Where we cite one of these we name the label; we do not redraft it.
+
+\subsection{How the proofs are written}
+We follow the Lean and write no argument the Lean does not make. At each step we name the Lean declaration
+followed. A statement in this document that is used but whose proof is not drafted here is marked
+\emph{(proof not drafted here; Lean: \dots)}; such statements are \emph{partial} rows of \texttt{STEPS.tsv}.
+Published human results are cited with author, title and statement number where we could name them, and otherwise
+marked ``(human source to be located)''.
+
+%======================================================================
+\section{Conventions and the objects}\label{sec:conv}
+%======================================================================
+
+Throughout, $p$ is a prime, $k$ is a field of characteristic $p$ (in the root theorem $k=\Fp$), and all normed fields
+are nonarchimedean: $|x+y|\le\max(|x|,|y|)$. For a normed field $P$ we write $|\cdot|$ for its norm.
+
+\subsection{Polydisc series}
+\begin{definition}[Polydisc series]\label{def:series}
+\emph{Lean:} \lean{Desingularization/CompleteValuedFields/GaussField.lean}, lines 12--22;
+\lean{Desingularization/CompleteValuedFields/NonarchimedeanPBasisDefs.lean}, lines 21--31.
+
+Let $P$ be a normed field and $j\in\N$.
+\begin{enumerate}[label=(\alph*)]
+\item $\cS_j(P)=P[[X_1,\dots,X_j]]$ (\lean{PolydiscSeries j P}); for $f\in\cS_j(P)$ and a multi-index $I$ we write
+  $f_I$ for the coefficient of $X^I$, and $f(0)=f_0$.
+\item $f$ is \emph{bounded} if $\sup_I|f_I|<\infty$ (\lean{HasBoundedCoeffs}); then $\sn f=\sup_I|f_I|$ (\lean{supNorm}).
+  $f$ is \emph{integral} if $|f_I|\le1$ for all $I$ (\lean{HasIntegralCoeffs}, also \lean{CoeffNormLeOne}).
+  $f$ \emph{has constant norm} if $f(0)\ne0$ and $|f_I|\le|f(0)|$ for all $I$ (\lean{HasConstantNorm}).
+\item A point $a\in P^j$ is in the \emph{open unit polydisc} if $|a_m|<1$ for all $m$ (\lean{InOpenUnitPolydisc}).
+  For such $a$ and bounded $f$ we write $f(a)=\sum_I f_Ia^I$ (\lean{evalTsum a f}, an unconditional sum which
+  converges when $P$ is complete).
+\item For a tuple $\tau=(\tau_1,\dots,\tau_j)$ of series we write $f\circ\tau$ for the coefficientwise sum
+  $\sum_I f_I\tau^I$ (\texttt{comp $\tau$ f}); when every $\tau_m(0)=0$ this is the formal substitution
+  $f(\tau)$ (\texttt{subst $\tau$ f}, Lean \lean{comp_eq_subst}). For tuples we compose coordinatewise:
+  $(\delta'\circ\delta)_m=\delta'_m\circ\delta$ (in Lean \texttt{fun m => comp $\delta$ ($\delta'$ m)}).
+  $X=(X_1,\dots,X_j)$ is the identity tuple (\lean{idTuple}).
+\item $\Jac(\tau)=\det(\partial\tau_a/\partial X_b)_{a,b}$ (\lean{jacobian}), and $\Jac_0(\tau)$ its constant term
+  (\lean{jacobianAtOrigin}).
+\item $\tau$ is a \emph{polydisc automorphism} (\lean{IsPolydiscAutomorphism}) if every $\tau_m$ is integral with
+  $|\tau_m(0)|<1$ and $|\Jac(\tau)(0)|=1$. It \emph{fixes the origin} (\lean{IsAutFixingOrigin}) if moreover
+  $\tau_m(0)=0$ for all $m$.
+\item The \emph{displacement} of a tuple $\delta$ is $\disp(\delta)=\max_m\sn{\delta_m-X_m}$ (\lean{displacement},
+  \lean{PurelyInseparableApproximation/DeckTransformation.lean}, line~47).
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Quotient polydisc]\label{def:quotientpolydisc}
+\emph{Lean:} \lean{IsQuotientPolydisc}, \lean{Desingularization/CompleteValuedFields/GaussField.lean}, line~21.
+
+A tuple $w\in\cS_j(P)^j$ is a \emph{quotient polydisc} if
+(i) every $w_m$ is integral with $w_m(0)=0$;
+(ii) $\Jac(w)$ has constant norm;
+(iii) there are $d\in\N$ and integral $b_1,\dots,b_d\in\cS_j(P)$ such that every bounded $f$ can be written
+$f=\sum_i c_i(w)\,b_i$ with bounded $c_i$, and for every family of bounded $c_i$ and every $i$,
+$\sn{c_i}\le\sn{\sum_{i'}c_{i'}(w)b_{i'}}$;
+(iv) there are $e\in\N$ and $c<1$ such that for every integral $f$ there is an integral $g$ with
+$\sn{f^{p^e}-g(w)}\le c$.
+\end{definition}
+
+\begin{definition}[Artin--Schreier towers]\label{def:astower}
+\emph{Lean:} \lean{IsometricExtensions/ArtinSchreierTowerFlattening.lean}, lines 12--31.
+
+For $a\in\{1,\dots,j\}$ and $\pi\in P$ let $\AS_{a,\pi}$ be the tuple with
+$(\AS_{a,\pi})_a=X_a^p-\pi^{p-1}X_a$ and $(\AS_{a,\pi})_m=X_m$ for $m\ne a$ (\lean{artinSchreierSubst}).
+The predicate ``$w$ is an Artin--Schreier tower of length $r$'' (\lean{IsArtinSchreierTower p r w}) is the least
+predicate such that: every polydisc automorphism $v$ fixing the origin is a tower of length $0$; and if $w$ is a tower of
+length $r$, $0\ne\pi$, $|\pi|<1$, and $v$ is a polydisc automorphism fixing the origin, then the tuple
+$w'_m=\bigl(v_m(\AS_{a,\pi})\bigr)(w)$ is a tower of length $r+1$.
+For a set $\Delta$ of tuples, ``\emph{the $\Delta$-invariants are the series in $w$}''
+(\texttt{InvariantsAreSeriesIn $\Delta$ w}) means: for every bounded $f$, $f\circ\delta=f$ for all $\delta\in\Delta$ if and
+only if $f=g(w)$ for a bounded $g$.
+A set $\Delta$ is a \emph{free automorphism group of displacement $\rho$} (\texttt{IsFreeAutGroup $\Delta$ $\rho$}) if
+$\Delta$ is finite, $X\in\Delta$, every $\delta\in\Delta$ is a polydisc automorphism with $\sn{\delta_m-X_m}\le\rho$
+for all $m$, $\delta,\delta'\in\Delta$ implies $\delta'\circ\delta\in\Delta$, and $\delta\in\Delta$ with
+$\delta(0)=0$ implies $\delta=X$.
+\end{definition}
+
+\begin{definition}[Valued fields]\label{def:large}
+\emph{Lean:} \lean{Desingularization/CompleteValuedFields/NonarchimedeanPBasisDefs.lean}, line~10;
+\lean{IsometricExtensions/FiberSystem.lean}, lines 11--50.
+
+Let $P$ be a normed $k$-algebra which is a field.
+\begin{enumerate}[label=(\alph*)]
+\item $P$ is \emph{maximal} (\lean{IsMaximalValuedField}) if it is algebraically closed, spherically complete and
+  $|P|=\R_{\ge0}$.
+\item $P$ is \emph{large over $k$} (\lean{IsLargeValuedField k P}) if it is maximal, $|c|=1$ for $0\ne c\in k$, and
+  there is an uncountable $S\subset P$ such that $|G(S)|=1$ for every nonzero polynomial $G$ over $k$ in the
+  variables $S$.
+\item For a subset $S\subset P$, \lean{CardLtResidueField S} means $\#S<\#\widetilde P$ and $\aleph_0<\#\widetilde P$,
+  where $\widetilde P$ is the residue field of $P$.
+\item A \emph{big isometric extension} of $P$ (\lean{BigIsometricExtension k P},
+  \lean{PurelyInseparableApproximation/GroundFieldApproximation.lean}, line~15) is a large normed $k$-field $Q$ with an
+  isometric $k$-embedding $i:P\to Q$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Valued function fields, frames and grounds}
+\begin{definition}\label{def:pbasis}
+\emph{Lean:} \lean{ThickLocalUniformization/LocalUniformizationThick.lean}, lines 11--24;
+\lean{Desingularization/LocalUniformization/ResolutionAndUniformization.lean}, lines 13--40.
+
+Let $K$ be a field of characteristic $p$ and $v:K\to\R_{\ge0}$ a (rank one) valuation.
+\begin{enumerate}[label=(\alph*)]
+\item A finite family $t$ is a \emph{$p$-basis} of a ring $R$ (\lean{IsPBasis p t}) if every $f\in R$ has a unique
+  expansion $f=\sum_{I}t^Ia_I^p$, $I$ ranging over exponent vectors with entries in $\{0,\dots,p-1\}$, $a_I\in R$.
+\item $(K,v)$ is \emph{thick} (\lean{IsThick p v}) if for every $p$-independent $b_1,\dots,b_m\in K$ there is $c>0$
+  with $c\,v(a_i)^p\le v(\sum_jb_ja_j^p)$ for all $a\in K^m$ and all $i$.
+\item $v$ is a \emph{rank-one function-field valuation over $k$} (\lean{IsRankOneFunctionFieldValuation k v}) if $K/k$
+  is essentially of finite type, $v(c)=1$ for $0\ne c\in k$, and $v$ is nontrivial.
+\item $\rk(v)$ is the rational rank and $\trdeg_k(v)$ the residue transcendence degree (\lean{rationalRank},
+  \lean{residueTrdeg}); the extension has \emph{positive corank} if $\rk(v)+\trdeg_k(v)<\trdeg_kK$
+  (\lean{HasPosCorank}, \lean{LocalMonomialization/ValuationCharts.lean}, line~101).
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Grounds]\label{def:ground}
+\emph{Lean:} \lean{UniformizationStates/ValuedPBasisFrames.lean}, lines 12--37;
+\lean{FFiniteResolution/GroundChange/AnchorData.lean}, line~13.
+
+A \emph{ground} $G$ of $(K,v)$ (\lean{GroundField p K v}, equivalently \lean{AnchorMovingBasis.Ground p K v}) is a
+subfield $\kappa_G\subset K$ (\lean{kap}) with a finite $p$-basis $s_1,\dots,s_e$ of $\kappa_G$, such that $K$ is
+generated as a field by $\kappa_G$ and finitely many elements, and $v(c)=1$ for $0\ne c\in\kappa_G$.
+$G$ is \emph{normalized} (\lean{IsNormalizedGroundField}, \lean{PurelyInseparableApproximation/DeckTransformation.lean},
+line~162) if there are tuples $s^I,s'$ in $\kappa_G$ and $W,x',t''$ in $K$ such that $(s^I,W,x',s',t'')$ is a $p$-basis of
+$K$, $(s^I,s')$ is a $p$-basis of $\kappa_G$, $(s^I,W)$ is a residue $p$-basis, $x'$ is a value-group-mod-$p$ basis
+(the predicates \lean{IsResiduePBasis}, \lean{IsValueGroupModPBasis} of \lean{FFiniteResolution/GroundChange/NormalizedGroundChange.lean},
+lines 15--27), and the residues of $W$ are algebraically independent over $\kappa_G$.
+A \emph{valued $p$-basis frame} $(v,G,t,s,e')$ (\lean{ValuedPBasisFrame}, line~22) consists of: $v$ nontrivial, $(K,v)$
+thick, $t=(t_1,\dots,t_n)$ a $p$-basis of $K$ whose first $s$ entries form a \emph{graded $p$-basis}
+(\lean{IsGradedPBasis}, \lean{Desingularization/CompleteValuedFields/NonarchimedeanPBasisDefs.lean}, line~117),
+$s\le n$, and a layout $(e_0,d_0,r)$ with $e_0+e'=e$, $s=e_0+d_0+r$, $s+e'<n$, the ground $p$-basis placed at the
+positions $<e_0$ and $s,\dots,s+e'-1$ of $t$, together with two valuation-independence clauses on the positions
+$e_0,\dots,s-1$. The assembly uses only: $t$ is a $p$-basis of $K$ (field \lean{sep}), $v$ is nontrivial
+(\lean{vff}), $(K,v)$ is thick (\lean{thick}), and $s+e'<n$ (from \lean{lay}).
+\end{definition}
+
+\subsection{Tangent models, blocks and deck transformations}
+Fix a field extension $K/k$, a normed $k$-field $P$, a $k$-embedding $\iota:K\to P$, $t\in K^n$ and $j\le n$.
+We call $X_1,\dots,X_j$ the \emph{base variables} and $X_{j+1},\dots,X_n$ the \emph{fibre variables}.
+
+\begin{definition}[Virtual coordinates]\label{def:vc}
+\emph{Lean:} \lean{IsVirtualCoordinates},
+\lean{Desingularization/CompleteValuedFields/NonarchimedeanPBasisDefs.lean}, line~50.
+
+A $k$-algebra homomorphism $\Phi:F\to P[[X_\sigma]]$ gives \emph{virtual coordinates} at $\eta:F\to P$ if
+$\Phi(h)(0)=\eta(h)$, $|\Phi(h)_I|\le|\eta(h)|$ for all $h,I$, and for every $N\in\N$, every variable $X_m$ and every
+$c>1$ there are $h_1,\dots,h_r\in F$ and $a_1,\dots,a_r\in P$ with $|a_s|\,|\eta(h_s)|\le c$ such that
+$\sum_sa_s\Phi(h_s)$ and $X_m$ have the same coefficient at every $I$ with all $I_{m'}<p^N$.
+\end{definition}
+
+\begin{definition}[Tangent model at level $j$]\label{def:tangent}
+\emph{Lean:} \texttt{TangentModelData p $\iota$ t j},
+\lean{UniformizationStates/TangentModels.lean}, lines 18--50.
+
+A \emph{tangent model} $S$ at level $j$ consists of an intermediate field $k\subset M_S\subset K$ and $a\in\N$ with
+$K^{p^a}\subset M_S$ and $t_m\in M_S$ for $m\le j$, and a $k$-algebra homomorphism $\Phi_S:M_S\to\cS_n(P)$ giving
+virtual coordinates at $\iota|_{M_S}$, such that $\Phi_S(t_m)$ involves only the base variables for $m\le j$.
+\begin{enumerate}[label=(\alph*)]
+\item $S$ has \emph{norm-detecting fibres} (\lean{HasNormDetectingFibers}) if the $P$-span of the fibre restrictions
+  $\Phi_S(h)|_{X_{\le j}=0}$ contains $n-j$ integral series $y_l$ in the fibre variables such that for every polynomial
+  $G$ over $P$ and every $I$ some coefficient of $G(y)$ has norm $\ge|G_I|$.
+\item $S$ has \emph{fibre close to constant for $(s,e')$} (\lean{HasFiberCloseToConstant k p S s e'}) if there is
+  $\rho<1$ such that for every $b<e'$ with $s+b<n$ and $j\le s+b$, the fibre restriction of
+  $\Phi_S(t_{s+b}^{p^a})-\iota(t_{s+b}^{p^a})$ has $\sn{\cdot}\le\rho$.
+\item A \emph{tangent-model state at level $j$ for $(v,t,s,e')$} (\lean{ExistsTangentModelState k p v t j s e'}) is a
+  large normed $k$-field $P$, a $k$-embedding $\iota$ with $|\iota(g)|=v(g)$ and \lean{CardLtResidueField} for
+  $\iota(K)$ (written out: $\#\iota(K)<\#\widetilde P$ and $\aleph_0<\#\widetilde P$), and a tangent model $S$ at level
+  $j$ with norm-detecting fibres and fibre close to constant for $(s,e')$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Base map, blocks, deck transformations]\label{def:deck}
+\emph{Lean:} \lean{PurelyInseparableApproximation/GroundFieldApproximation.lean}, lines 29--81.
+
+Let $S$ be a tangent model at level $j$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{base map} is $\beta=(\beta_1,\dots,\beta_j)\in\cS_j(P)^j$, $\beta_m=\Phi_S(t_m)$ viewed as a series in the
+  base variables (\lean{baseMap S hj m}: the fibre-degree-$0$ part of $\Phi_S(t_m)$).
+\item For $a$ in the open unit polydisc of $P^j$ and $h\in M_S$, $\Phi_S(h)|_a$ is the series in the fibre variables
+  obtained by evaluating the base variables at $a$ (\lean{restrictToFiberAt}). The \emph{block norm} of
+  $(c,h)\in P^r\times M_S^r$ at $a$ is $\sn{\sum_sc_s\Phi_S(h_s)|_a}$ (\lean{blockNorm}), and the \emph{tensor norm} of
+  bounded $c\in\cS_j(P)^r$ and $h\in M_S^r$ is $\sn{\sum_sc_s(X_{\le j})\Phi_S(h_s)}$ (\lean{tensorNorm}).
+\item $a,a'$ have the \emph{same $\beta$-values} (\lean{SameBetaValues}) if both are in the open unit polydisc and
+  $\beta(a)=\beta(a')$; they are in the \emph{same block} (\lean{SameBlock}) if moreover all block norms at $a$ and $a'$
+  agree.
+\item A \emph{deck transformation} of $S$ (\lean{IsDeckTransformation}) is a polydisc automorphism $\delta$ with
+  $\beta_m\circ\delta=\beta_m$ for all $m$ and with $\mathrm{tensor}(c\circ\delta,h)=\mathrm{tensor}(c,h)$ for all bounded
+  $c$ and all $h$. \lean{DeckTransformationsFinite S} means that there are finitely many.
+\item The quotient relations (\lean{QuotientRel}): $\mathrm{top}$: $a$ is in the open unit polydisc and $a=a'$;
+  $\mathrm{inv}$: same block; $\mathrm{flat}$: same $\beta$-values.
+\item A tangent model $S'$ for $i\circ\iota$ over a big isometric extension $i:P\to Q$ is a \emph{base change} of $S$
+  (\lean{IsBaseChange}) if $M_{S'}=M_S$ and $\Phi_{S'}=i_*\Phi_S$ (coefficientwise).
+\item $(w,\beta')$ are \emph{quotient coordinates of kind $\kappa\in\{\mathrm{top},\mathrm{inv},\mathrm{flat}\}$}
+  (\texttt{IsQuotientCoordinates S hj $\kappa$ w $\beta'$}, line~72) if: $w$ is a quotient polydisc; $w$ is an
+  Artin--Schreier tower of some length; every $\beta'_m$ is bounded and $\beta_m=\beta'_m(w)$; for $a,a'$ in the open
+  unit polydisc of $P^j$, $w(a)=w(a')$ if and only if $a,a'$ are in the relation $\kappa$ for $S$; and the same holds
+  for $i_*w$ and every base change $S'$ over every big isometric extension. \texttt{HasQuotientCoordinates S hj $\kappa$}
+  means that such $(w,\beta')$ exist.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Deck-transformation properties]\label{def:deckprops}
+\emph{Lean:} \lean{DeckTransformProperties S hj},
+\lean{PurelyInseparableApproximation/DeckTransformation.lean}, lines 49--58.
+
+Write $\Deck(S)$ for the set of deck transformations and $\Deck_\rho(S)=\{\delta\in\Deck(S):\disp(\delta)\le\rho\}$.
+$S$ has the \emph{deck-transformation properties} if:
+\begin{description}[leftmargin=2em,style=nextline]
+\item[(ex)] if $a,a'$ are in the same block, there is a unique $\delta\in\Deck(S)$ with $a'=\delta(a)$;
+\item[(same)] if $\delta\in\Deck(S)$ and $a$ is in the open unit polydisc, then $a$ and $\delta(a)$ are in the same block;
+\item[(mul)] $\delta,\delta'\in\Deck(S)$ implies $\delta'\circ\delta\in\Deck(S)$;
+\item[(disp)] $\disp(\delta)<1$ for every $\delta\in\Deck(S)$;
+\item[(fin)] $\Deck_\rho(S)$ is finite for every $\rho<1$;
+\item[(hom)] for every $\rho$, $\beta$ is \emph{homogeneous everywhere for $\Deck_\rho(S)$} (Definition~\ref{def:homog});
+\item[(bc)] for every big isometric extension $i:P\to Q$ and every base change $S'$: $\Deck(S')=\{i_*\delta:\delta\in\Deck(S)\}$,
+  and $a,a'\in Q^j$ are in the same block for $S'$ if and only if $a$ is in the open unit polydisc and $a'=\delta'(a)$ for
+  some $\delta'\in\Deck(S')$.
+\end{description}
+\end{definition}
+
+\begin{definition}[Conjugate pairs and homogeneity]\label{def:homog}
+\emph{Lean:} \lean{Desingularization/CompleteValuedFields/GaussField.lean}, lines 50--62.
+
+Let $Q$ be a normed field, $g$ a ring automorphism of $Q$, $\tau,\beta,\beta'$ tuples in $\cS_j(Q)$ and $\Delta,\Delta'$
+sets of tuples. $(g,\tau)$ is a \emph{conjugate pair} for $(\beta,\beta',\Delta,\Delta')$ (\lean{IsConjugatePair}) if
+$g$ is isometric, $\tau$ is a polydisc automorphism, $\beta'_m\circ\tau=g_*\beta_m$ for all $m$, and for every
+$\delta\in\Delta$ there is $\delta'\in\Delta'$ with $\delta'_m\circ\tau=\tau_m\circ g_*\delta$ for all $m$, and
+conversely for every $\delta'\in\Delta'$ there is such a $\delta\in\Delta$.
+A tuple $\beta\in\cS_j(P)^j$ is \emph{homogeneous everywhere for $\Delta$} (\texttt{IsHomogeneousEverywhere k $\beta$ $\Delta$})
+if for every large normed $k$-field $Q$, every isometric ring embedding $i:P\to Q$ and every $a$ in the open unit polydisc
+of $Q^j$, there is a conjugate pair $(g,\tau)$ for $(i_*\beta,i_*\beta,i_*\Delta,i_*\Delta)$ with $\tau(0)=a$.
+\end{definition}
+
+\begin{definition}[Descent levels]\label{def:descentlevel}
+\emph{Lean:} \texttt{DescentLevel p $\eta$ t j hj $\kappa$},
+\lean{PurelyInseparableApproximation/DeckTransformation.lean}, lines 60--159.
+
+A \emph{descent level of kind $\kappa$ at level $j$ for $(\eta,t)$} is a record with about ninety fields. The assembly
+uses only the following: a \emph{base} tangent model $S_0=Y.S_0$ for a $k$-embedding $\iota_0:K\to P_0$ into a large
+field, with $|\iota_0|=|\eta|$; a tangent model $Y.S$ at level $j$ for $\eta$, with norm-detecting fibres ($Y.J$);
+integers $Y.s_F$, $Y.e_F$ with $Y.S$ having fibre close to constant for $(Y.s_F,Y.e_F)$ (field
+\lean{fiberCloseToConstant}); and a \emph{setting with hull} $Y.T$ (\texttt{SettingWithHull p $\eta$ n 0 j (n-j)},
+\lean{GroundFieldApproximation.lean}, line~182), whose ambient field is large (\lean{Y.T.big}), whose ground
+approximation has a subfield $Y.T.\mathrm{an}.\kappa$ (\lean{Y.T.an.kap}), and which has countable fibre components
+(\lean{Y.cnt}: \lean{SettingWithHull.HasCountableFiberComponents}, line~196). For a setting $T$ we use the predicates
+\lean{OrthonormalOverUnitBall} (line~251), the type of \emph{orthonormal flag frames} \lean{OrthonormalFlagFrame T}
+(line~205), the type of \emph{Frobenius-finite frame data} \lean{FrobeniusFiniteFrameDatum F} on a frame $F$
+(line~257), and the predicate \lean{IsWound} on such data (line~283).
+A descent level $Y$ is \emph{admissible for $(v,G,t,s,e',j)$} if $|\eta(g)|=v(g)$ for all $g$, $(v,G,t,s,e')$ is a valued
+$p$-basis frame, $s\le j$, $Y.s_F=s$, $Y.e_F=e'$ and $Y.T.\mathrm{an}.\kappa=\kappa_G$
+(this is the quantifier \lean{ForallDescentLevel}, line~176).
+\end{definition}
+
+\begin{definition}[Small isometric points]\label{def:smallpoint}
+\emph{Lean:} \lean{ForallSmallIsometricPoint}, \lean{PurelyInseparableApproximation/DeckTransformation.lean}, line~170.
+
+A \emph{small isometric point} is $(K,P,v,G,\eta)$ with $K/k$ a field, $P$ a normed $k$-field, $v$ a valuation on $K$,
+$G$ a ground of $(K,v)$ and $\eta:K\to P$ a $k$-embedding, such that $v$ is nontrivial, $(K,v)$ is thick,
+$|\eta(g)|=v(g)$ for all $g$, and \lean{CardLtResidueField} holds for $\eta(K)$.
+\end{definition}
+
+\begin{definition}[Polynomial families]\label{def:family}
+\emph{Lean:} \lean{FFiniteResolution/GroundChange/NormalizedGroundChange.lean}, lines 29--41.
+
+Let $v$ be a valuation on $K$. A pair $(\theta,\Lambda)$, $\theta:K\to K[[T]]$ a ring homomorphism and $\Lambda\in\R_{>0}$,
+is a \emph{convergent family} (\lean{IsConvergentFamily}) if $\theta_0(g)=g$; $v(\theta_m(g))\Lambda^m<v(g)$ for $g\ne0$,
+$m>0$; there is $c<1$ with $v\bigl(\theta_m(\theta_l(g))-\binom{m+l}{l}\theta_{m+l}(g)\bigr)\Lambda^{m+l}\le c\,v(g)$ for
+all $g,l,m$; and for every $\Lambda_1>\Lambda$ there are $g\ne0$, $m>0$ with $v(g)\le v(\theta_m(g))\Lambda_1^m$. Here
+$\theta_m(g)$ is the coefficient of $T^m$ in $\theta(g)$.
+$(K,v)$ \emph{has a polynomial family} (\lean{HasPolynomialFamily p v}) if there is a convergent family $(\theta,\Lambda)$
+with $v(\theta_m(g))\Lambda^m\to0$ for every $g$, and a finite $p$-basis $\tau_1,\dots,\tau_N$ of $K$ with every
+$\theta(\tau_i)$ a polynomial in $T$.
+\end{definition}
+
+%======================================================================
+\section{PFF and the thirteen hypotheses}\label{sec:hyp}
+%======================================================================
+
+\begin{theorem}[PFF]\label{thm:PFF}
+\emph{Lean:} \lean{PolynomialFamilyExists p}, \lean{FFiniteResolution/GroundChange/NormalizedGroundChange.lean}, lines 94--97.
+
+Let $\Omega$ be an algebraically closed field of characteristic $p$ with a rank-one valuation $w$ for which $\Omega$ is
+complete (\lean{IsCompleteValuation w}). Let $\kappa\subset\Omega$ be a subfield and $L$ an intermediate field
+$\kappa\subset L\subset\Omega$, and write $w_L=w|_L$. Assume:
+(i) $\kappa$ is $F$-finite, i.e.\ $[\kappa:\kappa^p]<\infty$ (\texttt{IsFFinite $\kappa$ p});
+(ii) $w_L$ is a rank-one function-field valuation over $\kappa$;
+(iii) $(L,w_L)$ is thick;
+(iv) $(\kappa,L)$ is normalized (\texttt{IsNormalized p w $\kappa$ L}, line~44; the same clauses as
+  Definition~\ref{def:ground} with $\kappa_G$ replaced by the image of $\kappa$);
+(v) $L/\kappa$ has positive corank: $\rk(w_L)+\trdeg_\kappa(w_L)<\trdeg_\kappa L$.
+Then $(L,w_L)$ has a polynomial family.
+\end{theorem}
+
+The following thirteen statements are the hypotheses of \lean{polynomialFamilyExists_of_primeFieldHypotheses}; all are
+stated in \lean{PurelyInseparableApproximation/DeckTransformation.lean}, lines 184--254. In each, the field $k$ is
+arbitrary of characteristic $p$; the Lean applies them with $k=\Fp$. ``Admissible'' refers to
+Definition~\ref{def:descentlevel} and ``small isometric point'' to Definition~\ref{def:smallpoint}.
+
+\begin{hypothesis}[$\mathrm{H}_0$]\label{hyp:H0}
+\emph{Lean:} \lean{ExistsInitialState}, line~184.
+
+Let $v$ be a valuation on $K$ with $v(c)=1$ for $0\ne c\in k$, $v$ nontrivial, $(K,v)$ thick, $G$ a normalized ground
+with $\rk(v)+\trdeg_{\kappa_G}(v)<\trdeg_{\kappa_G}K$. Then there are a ground $G'$ with $\kappa_{G'}=\kappa_G$, and
+$n,t,s,e'$ such that $(v,G',t,s,e')$ is a valued $p$-basis frame and there is a tangent-model state at level $n$ for
+$(v,t,s,e')$.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_T$]\label{hyp:HT}
+\emph{Lean:} \lean{HasNormalFormEverywhere}, line~192.
+
+For every small isometric point $(K,P,v,G,\eta)$ with $P$ large, every $n$, $t\in K^n$, $j\le n$ and every tangent model
+$S$ at level $j$ for $(\eta,t)$, $S$ has quotient coordinates of kind $\mathrm{top}$.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_S$]\label{hyp:HS}
+\emph{Lean:} \lean{NormalFormExists}, line~195.
+
+Let $(K,P,v,G,\eta)$ be a small isometric point, $(v,G,t,s,e')$ a valued $p$-basis frame, $s\le j\le n$, $P$ large, $S$ a
+tangent model at level $j$ for $(\eta,t)$ with norm-detecting fibres and fibre close to constant for $(s,e')$, and
+$\kappa$ a kind such that $S$ has quotient coordinates of kind $\kappa$ and, if $\kappa=\mathrm{inv}$, $S$ has the
+deck-transformation properties. Then there are a normed $k$-field $Q$, a $k$-embedding $\eta_1:K\to Q$ with
+$|\eta_1(g)|=v(g)$ and \lean{CardLtResidueField} for $\eta_1(K)$, and a descent level $Y$ of kind $\kappa$ at level $j$
+for $(\eta_1,t)$ with $Y.s_F=s$, $Y.e_F=e'$, $Y.T.\mathrm{an}.\kappa=\kappa_G$, such that:
+(d1) if $S$ has the deck-transformation properties, so does $Y.S_0$; and
+(d2) if $\Deck(Y.S_0)$ is finite and $S$ has the deck-transformation properties, then $\Deck(S)$ is finite.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_A$]\label{hyp:HA}
+\emph{Lean:} \lean{OrthonormalFrameExtension}, line~203.
+
+For every small isometric point $(K,P,v,G,\eta)$ and every setting with hull $T$ for $\eta$: $T$ is orthonormal over the
+unit ball, and for every $r$ and $h_0=1,h_1,\dots,h_r\in K$ with $\eta(h_0),\dots,\eta(h_r)$ linearly independent over
+$T.K'$, there is an orthonormal flag frame $F$ of $T$ whose first $r+1$ elements are $h_0,\dots,h_r$.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_D(\kappa)$]\label{hyp:HD}
+\emph{Lean:} \texttt{FrameEnlargesToDatum $\kappa$}, line~208.
+
+For every admissible descent level $Y$ of kind $\kappa$ and every orthonormal flag frame $F$ of $Y.T$ there is an
+orthonormal flag frame $F'\supset F$ (an injection of index sets preserving the elements) which carries a
+Frobenius-finite frame datum.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_F$]\label{hyp:HF}
+\emph{Lean:} \lean{FinitePairsOfWound}, line~211.
+
+For every admissible descent level $Y$ of kind $\mathrm{inv}$ such that $Y.S_0$ has the deck-transformation properties:
+if some orthonormal flag frame $F$ of $Y.T$ carries a wound Frobenius-finite datum, then the set of $a$ having the same
+$\beta$-values as $0$ for $Y.S$ is finite.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_I$]\label{hyp:HI}
+\emph{Lean:} \lean{ExistsInvariantDescentLevel}, line~224.
+
+For every small isometric point $(K,P,v,G,\eta)$, every $n$, $t\in K^n$, $j\le n$ and tangent model $S$ at level $j$
+for $(\eta,t)$: if $P$ is large, $t$ is a $p$-basis of $K$, $S$ has the deck-transformation properties and $\Deck(S)$ is
+finite, then $S$ has quotient coordinates of kind $\mathrm{inv}$.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_{Fl}$]\label{hyp:HFl}
+\emph{Lean:} \lean{ExistsFlatDescentLevel}, line~227.
+
+For every small isometric point, $n$, $t$, $j\le n$, tangent model $S$: if $P$ is large, $t$ is a $p$-basis of $K$ and
+the set of $a$ with the same $\beta$-values as $0$ is finite, then $S$ has quotient coordinates of kind $\mathrm{flat}$.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_G$]\label{hyp:HG}
+\emph{Lean:} \lean{PolyActOfCountable}, line~230.
+
+For every small isometric point $(K,P,v,G,\eta)$, every setting with hull $T$, every orthonormal flag frame $F$ of $T$
+and Frobenius-finite datum $\Delta$ on $F$: if $T$ is orthonormal over the unit ball, $T$ has countable fibre components
+and $\Delta$ is not wound, then $(K,v)$ has a polynomial family.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_{Dk}$]\label{hyp:HDk}
+\emph{Lean:} \lean{DeckTransformPropertiesAtAllLevels}, line~233.
+
+For every admissible descent level $Y$ of kind $\mathrm{top}$, $Y.S$ has the deck-transformation properties.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_{Al}$]\label{hyp:HAl}
+\emph{Lean:} \lean{PolynomialFamilyOfDeckTransformationProperties}, line~235.
+
+For every admissible descent level $Y$ of kind $\mathrm{top}$: if $Y.S_0$ and $Y.S$ have the deck-transformation
+properties, $\Deck(Y.S_0)$ is infinite, $Y.T$ is orthonormal over the unit ball and $Y.T$ has an orthonormal flag frame,
+then $(K,v)$ has a polynomial family.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_{Ax}$]\label{hyp:HAx}
+\emph{Lean:} \lean{PolyActOrNextState}, line~246.
+
+Let $(K,P,v,G,\eta)$ be a small isometric point, $(v,G,t,s,e')$ a valued $p$-basis frame, $s\le j$, $j+1\le n$, and $Y$ a
+descent level of kind $\mathrm{flat}$ at level $j+1$ with $Y.s_F=s$, $Y.e_F=e'$, $Y.T.\mathrm{an}.\kappa=\kappa_G$, $Y.T$
+orthonormal over the unit ball, with a frame $F$ and a wound Frobenius-finite datum $\Delta$ on $F$. Then $(K,v)$ has a
+polynomial family, or there is a tangent-model state at level $j$ for $(v,t,s,e')$.
+\end{hypothesis}
+
+\begin{hypothesis}[$\mathrm{H}_E$]\label{hyp:HE}
+\emph{Lean:} \lean{NotWoundAtEnd}, line~251.
+
+For every admissible descent level $Y$ of kind $\mathrm{top}$ at level $j$ with $j=s<n$ and $Y.S_0$ having the
+deck-transformation properties: for every orthonormal flag frame $F$ of $Y.T$ and Frobenius-finite datum $\Delta$ on $F$,
+if $Y.T$ is orthonormal over the unit ball then $\Delta$ is not wound.
+\end{hypothesis}
+
+\begin{remark}[Instances in the Lean]\label{rem:instances}
+The instances with $k=\Fp$ are: $\mathrm{H}_0$ \lean{existsInitialState_zmod} (run: \textsf{PFF-INITIAL});
+$\mathrm{H}_T$ \lean{hasNormalFormEverywhere_zmod} (run: cp32 Theorem~2); $\mathrm{H}_S$ \lean{normalFormExists_zmod}
+(Section~\ref{sec:normalform}); $\mathrm{H}_A$ \lean{orthonormalFrameExtension_zmod}
+(\lean{FFiniteResolution/GroundChange/TateSpanOfFlagBasis.lean}, line~25); $\mathrm{H}_D$ \lean{frameEnlargesToDatum_zmod}
+(\lean{FrameEnlargesToDatumZMod.lean}, line~12); $\mathrm{H}_F$ \lean{finitePairsOfWound_zmod}
+(\lean{FinitePairsOfWound.lean}, line~215); $\mathrm{H}_I$ \lean{existsInvariantDescentLevel_zmod}
+(Section~\ref{sec:inv}); $\mathrm{H}_{Fl}$ \lean{existsFlatDescentLevel_zmod} (Section~\ref{sec:flat}); $\mathrm{H}_G$
+\lean{polyActOfCountable_zmod} (Section~\ref{sec:poly}); $\mathrm{H}_{Dk}$ \lean{deckTransformProperties_zmod}
+(Section~\ref{sec:deck}); $\mathrm{H}_{Al}$ \lean{polyActOfDeckTransforms_zmod} (Section~\ref{sec:poly}); $\mathrm{H}_{Ax}$
+\lean{polyActOrNextState_zmod} (\lean{PolyActOrNextState.lean}, line~162; Section~\ref{sec:poly}); $\mathrm{H}_E$
+\lean{notWoundAtEnd_zmod} (\lean{NotWoundAtEndZMod.lean}, line~5). All files in
+\lean{FFiniteResolution/GroundChange/}.
+\end{remark}
+
+%======================================================================
+\section{Step 1: the invariant descent level}\label{sec:inv}
+%======================================================================
+
+\subsection{The Lean chain}
+The instance is
+\lean{existsInvariantDescentLevel_zmod p := FlatDescentAndHulls.existsInvariantDescentLevel_via_quotientIsTower}
+(\lean{FFiniteResolution/GroundChange/InvariantDescentLevel.lean}, line~7), and in
+\lean{IsometricExtensions/FiberFinitenessAndFlatDescent.lean}:
+\lean{existsInvariantDescentLevel_via_quotientIsTower} (line~91) is
+\lean{existsInvariantDescentLevel_of_orderPAutIsTranslation k p orderPAutIsTranslation} (line~78), which is
+\lean{FiberSystems.existsInvariantDescentLevel} (\lean{IsometricExtensions/DescentLevels.lean}, line~62) applied to
+\begin{itemize}[leftmargin=2em]
+\item \lean{quotientIsTower_of_towerProperties towerProperties orderPAutIsTranslation constantDisplacementOnQuotient}
+  (\lean{IsometricExtensions/QuotientIsTower.lean}, line~7), giving Proposition~\ref{prop:QIT} below;
+\item \lean{invariantsBaseChange_of_towerProperties towerProperties} (\lean{IsometricExtensions/InvariantsBaseChange.lean},
+  line~7), giving Proposition~\ref{prop:IBC};
+\item \lean{towerProperties} (\lean{IsometricExtensions/ArtinSchreierTowerStructure.lean}, line~7), giving
+  Proposition~\ref{prop:TP}.
+\end{itemize}
+We state these three inputs, prove $\mathrm{H}_I$ from them (Theorem~\ref{thm:inv}), and then prove the inputs as far as
+we drafted them.
+
+\subsection{The three inputs}
+\begin{proposition}[Tower properties]\label{prop:TP}
+\emph{Lean:} \lean{TowerProperties} (\lean{IsometricExtensions/ArtinSchreierTowerFlattening.lean}, line~35), proved by
+\lean{towerProperties}.
+
+Let $P$ be a maximal normed field of characteristic $p$ and $w$ an Artin--Schreier tower of length $r$ over $P$. Then:
+\begin{enumerate}[label=(TP\arabic*)]
+\item $w$ is a quotient polydisc (Definition~\ref{def:quotientpolydisc});
+\item for every bounded $g$, $g(w)$ is bounded and $\sn{g(w)}=\sn g$;
+\item for every Artin--Schreier tower $w'$ of length $r'$, the tuple $(w'_m(w))_m$ is an Artin--Schreier tower of length
+  $r+r'$;
+\item for every complete normed field $Q$ and isometric ring embedding $i:P\to Q$: $i_*w$ is an Artin--Schreier tower of
+  length $r$ over $Q$; for every $z\in Q^j$ the fibre $\{a\in Q^j\text{ open}: (i_*w)(a)=z\}$ has at most $p^r$ elements;
+  and if $Q$ is algebraically closed and $z$ is in the open unit polydisc, it has exactly $p^r$ elements.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[The quotient by a free $p$-group is a tower]\label{prop:QIT}
+\emph{Lean:} \lean{QuotientIsTower} (\lean{ArtinSchreierTowerFlattening.lean}, line~63), proved by
+\lean{quotientIsTower_of_towerProperties}.
+
+Let $P$ be large over $k$, $\beta\in\cS_j(P)^j$, $\rho<1$, and $\Delta$ a free automorphism group of displacement $\rho$
+such that $\beta$ is homogeneous everywhere for $\Delta$. Then there are $r\in\N$ and an Artin--Schreier tower $w$ of
+length $r$ with $\#\Delta=p^r$, such that the $\Delta$-invariants are the series in $w$, and, if $r\ne0$,
+$|\Jac_0(w)|\le\rho^{p-1}$.
+\end{proposition}
+
+\begin{proposition}[Invariants and fibres after base change]\label{prop:IBC}
+\emph{Lean:} \lean{InvariantsBaseChange} (\lean{ArtinSchreierTowerFlattening.lean}, line~69), proved by
+\lean{invariantsBaseChange_of_towerProperties}.
+
+Let $P$ be maximal of characteristic $p$, $\rho<1$, $\Delta$ a free automorphism group of displacement $\rho$, $w$ an
+Artin--Schreier tower of length $r$ with $\#\Delta=p^r$ whose series are the $\Delta$-invariants. Let $Q$ be maximal and
+$i:P\to Q$ an isometric ring embedding. Then the $i_*\Delta$-invariants are the series in $i_*w$, and for $a,a'$ in the
+open unit polydisc of $Q^j$:
+\[
+  (i_*w)(a)=(i_*w)(a')\iff \exists\,\delta\in\Delta:\ a'=(i_*\delta)(a).
+\]
+\end{proposition}
+
+\subsection{Proof of the invariant descent level from the three inputs}
+
+\begin{lemma}[The identity is a deck transformation]\label{lem:Xdeck}
+\emph{Lean:} \lean{BaseChangeMap.isDeckTransformation_X} (\lean{IsometricExtensions/BaseChangeBaseMap.lean}, line~70);
+\lean{BaseChangeMap.hasBoundedCoeffs_baseMap} (line~13).
+
+For every tangent model $S$, the identity tuple $X$ is a deck transformation, and every $\beta_m$ is bounded.
+\end{lemma}
+\begin{proof}
+$X$ is a polydisc automorphism: each $X_m$ is integral with $X_m(0)=0$ and $\Jac(X)=1$
+(\lean{isPolydiscAutomorphism_X}, line~31). For every series $f$, $f\circ X=f$ (\lean{comp_X_self}); this gives
+$\beta_m\circ X=\beta_m$ and the tensor-norm condition. Finally $|(\beta_m)_I|\le|\iota(t_m)|$ by the contraction clause of
+virtual coordinates (Definition~\ref{def:vc}), so $\beta_m$ is bounded.
+\end{proof}
+
+\begin{theorem}[$\mathrm{H}_I$: invariant descent level]\label{thm:inv}
+\emph{Lean:} \lean{FiberSystems.existsInvariantDescentLevel} (\lean{IsometricExtensions/DescentLevels.lean}, lines 62--121).
+
+Assume Propositions~\ref{prop:TP}, \ref{prop:QIT}, \ref{prop:IBC}. Let $(K,P,v,G,\eta)$ be a small isometric point
+(the base field $k$ has characteristic $p$), $t\in K^n$, $j\le n$, and $S$ a tangent model at level $j$ for $(\eta,t)$.
+If $P$ is large, $t$ is a $p$-basis of $K$, $S$ has the deck-transformation properties and $\Deck(S)$ is finite, then $S$
+has quotient coordinates of kind $\mathrm{inv}$.
+\end{theorem}
+
+\begin{proof}
+$P$ has characteristic $p$ (it contains $k$) and is maximal (Definition~\ref{def:large}: a large field is algebraically
+closed, spherically complete and has $|P|=\R_{\ge0}$). Write $\Delta=\Deck(S)$.
+
+\emph{Step 1: $\Delta$ is a free automorphism group.} By Lemma~\ref{lem:Xdeck}, $X\in\Delta$; $\Delta$ is finite by
+hypothesis. Choose $\delta_0\in\Delta$ of maximal displacement and put $\rho=\disp(\delta_0)$; then $\rho<1$ by (disp),
+and $\sn{\delta_m-X_m}\le\disp(\delta)\le\rho$ for all $\delta\in\Delta$ and all $m$ (Lean: \lean{le_ciSup} and the
+maximality \lean{hmax}). The axioms of Definition~\ref{def:astower}: finiteness; $X\in\Delta$; each $\delta\in\Delta$ is a
+polydisc automorphism with displacement $\le\rho$; closure under composition is (mul); freeness: let $\delta\in\Delta$
+with $\delta(0)=0$. By (same) with $a=0$, the points $0$ and $\delta(0)=0$ are in the same block; by (ex) there is a unique
+$\delta_1\in\Deck(S)$ with $0=\delta_1(0)$. Both $\delta$ and $X$ have this property, so $\delta=X$.
+
+\emph{Step 2: homogeneity.} $\{\delta\in\Deck(S):\disp(\delta)\le\rho\}=\Delta$ by the choice of $\rho$, so (hom) at
+$\rho$ says that $\beta$ is homogeneous everywhere for $\Delta$.
+
+\emph{Step 3: the tower.} Proposition~\ref{prop:QIT} for $(\beta,\Delta,\rho)$ gives $r$ and an Artin--Schreier tower $w$
+of length $r$ with $\#\Delta=p^r$ whose series are exactly the $\Delta$-invariants. By (TP1), $w$ is a quotient polydisc.
+Each $\beta_m$ is bounded (Lemma~\ref{lem:Xdeck}) and $\Delta$-invariant (definition of a deck transformation), so there
+is a bounded $\beta'_m$ with $\beta_m=\beta'_m(w)$.
+
+\emph{Step 4: the separation clauses.} Proposition~\ref{prop:IBC} applies to $(\Delta,\rho,r,w)$. For $a,a'$ in the open
+unit polydisc of $P^j$, Proposition~\ref{prop:IBC} with $Q=P$, $i=\id$ gives $w(a)=w(a')$ iff $a'=\delta(a)$ for some
+$\delta\in\Delta$. If $a'=\delta(a)$ then $a,a'$ are in the same block by (same); conversely if they are in the same
+block, (ex) gives $\delta\in\Delta$ with $a'=\delta(a)$. This is the clause \lean{sep} for the relation $\mathrm{inv}$.
+For a big isometric extension $i:P\to Q$ and a base change $S'$: $Q$ is maximal, so Proposition~\ref{prop:IBC} gives
+$(i_*w)(a)=(i_*w)(a')$ iff $a'=(i_*\delta)(a)$ for some $\delta\in\Delta$. By (bc), $\Deck(S')=i_*\Deck(S)$, and $a,a'$ are
+in the same block for $S'$ iff $a$ is in the open unit polydisc and $a'=\delta'(a)$ for some $\delta'\in\Deck(S')$. The
+two conditions coincide (given that $a$ is in the open unit polydisc), which is the clause \lean{sepE}.
+
+Hence $(w,\beta')$ are quotient coordinates of kind $\mathrm{inv}$.
+\end{proof}
+
+\subsection{The group of a free automorphism set}
+
+Throughout this subsection $P$ is complete and $\Delta$ is a free automorphism group of displacement $\rho$.
+We write $\delta\cdot\delta'=\delta'\circ\delta$ (in Lean \lean{x * y = comp x y}).
+
+\begin{lemma}[Group structure]\label{lem:group}
+\emph{Lean:} \lean{AdmissibleSeriesGroup.group} (\lean{IsometricExtensions/AdmissibleTupleGroup.lean}, line~145), with
+\lean{exists_left_inverse_mem} (line~129) and \lean{comp_pow} (line~157).
+
+$(\Delta,\cdot)$ is a group with neutral element $X$, and $f\circ(x^n)=f\circ x\circ\cdots\circ x$ ($n$ times) for every
+bounded $f$.
+\end{lemma}
+\begin{proof}
+The product lies in $\Delta$ by the composition axiom, and is associative because composition of admissible tuples is
+associative (\lean{comp_assoc}); $X$ is a left unit (\lean{idTuple_comp}). Left inverses: let $\delta\in\Delta$ and let
+$\sigma'$ be a two-sided compositional inverse of the polydisc automorphism $\delta$
+(\lean{exists_inverse_of_isPolydiscAutomorphism}; proof not drafted here). The map $F:\Delta\to\Delta$,
+$y\mapsto y\cdot\delta$, is injective: if $y\cdot\delta=y'\cdot\delta$, compose with $\sigma'$ and use associativity and
+$\delta\cdot\sigma'=X$. As $\Delta$ is finite, $F$ is surjective, so some $y$ has $y\cdot\delta=X$. The axioms of a group
+from left unit and left inverses (\lean{Group.ofLeftAxioms}) conclude. The last formula is induction on $n$, using
+$x^{n+1}=x^n\cdot x$ and associativity of composition on bounded series.
+\end{proof}
+
+\begin{lemma}[The displacement estimate]\label{lem:dispest}
+\emph{Lean:} \lean{norm_evalTsum_sub_sub_constantCoeff_le} (\lean{IsometricExtensions/PrimePowerCardinality.lean}, line~14).
+
+Let $\delta\in\Delta$, $0\le R\le1$, $\rho\ge0$, and $y$ in the open unit polydisc with $|y_m|\le R$ for all $m$. Then
+$|\delta_m(y)-y_m-\delta_m(0)|\le\rho R$ for every $m$.
+\end{lemma}
+\begin{proof}
+Put $g=\delta_m-X_m-\delta_m(0)$. Then $g_0=0$, and for $I\ne0$, $|g_I|=|(\delta_m-X_m)_I|\le\sn{\delta_m-X_m}\le\rho$.
+Hence $|g_Iy^I|\le\rho R^{|I|}\le\rho R$ for $I\ne0$ (as $R\le1$), so $|g(y)|\le\rho R$ (the Lean phrases this as the
+coefficient bound \texttt{IsCoeffBoundedPow R $\rho$ 1 g} and \lean{norm_evalTsum_le_of_isCoeffBoundedPow}). Finally
+$\delta_m(y)=y_m+\delta_m(0)+g(y)$ by additivity of evaluation.
+\end{proof}
+
+\begin{lemma}[$\Delta$ is a $p$-group]\label{lem:pgroup}
+\emph{Lean:} \lean{natCast_eq_zero_of_pow_eq_one} (line~48) and \lean{card_eq_prime_pow} (line~104) of
+\lean{PrimePowerCardinality.lean}.
+
+Assume $\rho<1$, $P$ has characteristic $p$, and $|n|=1$ for every integer $n$ which is nonzero in $P$. If $x\in\Delta$,
+$x\ne X$ and $x^n=X$, then $n=0$ in $P$. Consequently $\#\Delta=p^N$ for some $N$.
+\end{lemma}
+\begin{proof}
+Put $\pi_m=x_m(0)$. Some $\pi_m\ne0$, since otherwise $x=X$ by freeness. Choose $a_0$ with $|\pi_{a_0}|$ maximal and put
+$R=|\pi_{a_0}|$; then $0<R<1$ (polydisc automorphism) and $\rho\ge0$, so $\rho R\le R$. Let $y_t=x^t(0)$; then
+$y_{t+1}=x(y_t)$ (Lean \lean{evalPoint_pow}). We show by induction on $t$:
+\[
+  |y_{t,m}|\le R\ \text{for all }m,\qquad |y_{t,a_0}-t\,\pi_{a_0}|\le\rho R.
+\]
+For $t=0$ both hold since $y_0=0$. For the step, apply Lemma~\ref{lem:dispest} to $y=y_t$: the error
+$e_m=x_m(y_t)-y_{t,m}-\pi_m$ has $|e_m|\le\rho R\le R$; hence $|y_{t+1,m}|=|y_{t,m}+\pi_m+e_m|\le R$, and
+$y_{t+1,a_0}-(t+1)\pi_{a_0}=(y_{t,a_0}-t\pi_{a_0})+e_{a_0}$ has norm $\le\rho R$.
+If $x^n=X$ then $y_n=0$, so $|n\,\pi_{a_0}|\le\rho R<R$. If $n\ne0$ in $P$, then $|n|=1$ and $|n\pi_{a_0}|=R$, a
+contradiction. So $n=0$ in $P$.
+For the cardinality: $\Delta$ is a finite group (Lemma~\ref{lem:group}). If a prime $d$ divides $\#\Delta$, Cauchy's theorem
+gives $x$ of order $d$; then $x\ne X$ and $x^d=X$, so $d=0$ in $P$, i.e.\ $p\mid d$, so $d=p$. Hence $\#\Delta$ is a power of
+$p$ (\lean{Nat.eq_prime_pow_of_unique_prime_dvd}).
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:QIT}}
+We use two further inputs, stated here and proved (as far as drafted) in Subsections~\ref{ssec:OPT}--\ref{ssec:CD}.
+
+\begin{proposition}[An automorphism of order $p$ is a translation]\label{prop:OPT}
+\emph{Lean:} \lean{OrderPAutIsTranslation} (\lean{ArtinSchreierTowerFlattening.lean}, line~46), proved by
+\lean{AlgClosedValuedFields.orderPAutIsTranslation} (\lean{UniformizationStates/OrderPAutomorphismTranslation.lean}, line~22).
+
+Let $P$ be maximal of characteristic $p$, $\tau$ a polydisc automorphism and $a_0$ an index with $\tau_{a_0}(0)\ne0$,
+$\sn{\tau_m-X_m}\le|\tau_{a_0}(0)|$ for all $m$, and $X_m\circ\tau^{p}=X_m$ (that is, $\tau$ composed $p$ times with
+itself is the identity). Then there are a polydisc automorphism $v$ fixing the origin, an index $a$ and $\pi\in P$ with
+$|\pi|=|\tau_{a_0}(0)|$, such that $v_m\circ\tau=v_m+[m=a]\,\pi$ for all $m$, and the $\{\tau\}$-invariants are the series
+in the tuple $u=(\AS_{a,\pi})(v)$, $u_m=(\AS_{a,\pi})_m(v)$.
+\end{proposition}
+
+\begin{proposition}[Constant displacement on the quotient]\label{prop:CD}
+\emph{Lean:} \lean{ConstantDisplacementOnQuotient} (\lean{ArtinSchreierTowerFlattening.lean}, line~54), proved by
+\lean{constantDisplacementOnQuotient_of_towerProperties} (\lean{IsometricExtensions/ConstantDisplacement.lean}, line~217).
+
+Let $P$ be large over a perfect field $k$ of characteristic $p$, $\beta\in\cS_j(P)^j$, $\rho<1$, $\Delta$ a free
+automorphism group of displacement $\rho$ with $\beta$ homogeneous everywhere for $\Delta$, $\Gamma\subset\Delta$ also a
+free automorphism group of displacement $\rho$, $w$ an Artin--Schreier tower of length $r$ whose series are the
+$\Gamma$-invariants, $\sigma\in\Delta\setminus\Gamma$ normalizing $\Gamma$ (for $\gamma\in\Gamma$ there is $\gamma'\in\Gamma$
+with $\sigma_m\circ\gamma=\gamma'_m\circ\sigma$, in Lean \texttt{comp $\gamma$ ($\sigma$ m) = comp $\sigma$ ($\gamma'$ m)}). Then
+there are a polydisc automorphism $\tau$ and an index $a_0$ with $w_m\circ\sigma=\tau_m(w)$ for all $m$,
+$\tau_{a_0}(0)\ne0$, $|\tau_{a_0}(0)|\le\rho$ and $\sn{\tau_m-X_m}\le|\tau_{a_0}(0)|$ for all $m$.
+\end{proposition}
+
+\begin{lemma}[One Artin--Schreier step]\label{lem:ASstep}
+\emph{Lean:} \lean{AdmissibleSeriesGroup.exists_isArtinSchreierTower_succ}
+(\lean{IsometricExtensions/ArtinSchreierTowerExtension.lean}, lines 7--99).
+
+Let $P$ be large of characteristic $p$, $\rho<1$, $\Delta$ free of displacement $\rho$ with $\beta$ homogeneous everywhere
+for $\Delta$, $\Gamma\subset\Delta$ free of displacement $\rho$, $w$ a tower of length $r$ whose series are the
+$\Gamma$-invariants, $\sigma\in\Delta\setminus\Gamma$ normalizing $\Gamma$, with $w_m\circ\sigma^{p}=w_m$ for all $m$
+($\sigma$ composed $p$ times), and let $\Gamma'$ be a set such that a bounded $f$ is $\Gamma'$-invariant iff it is
+$\Gamma$-invariant and $\sigma$-invariant. Assume Propositions~\ref{prop:TP}, \ref{prop:OPT}, \ref{prop:CD}. Then there is
+a tower $w'$ of length $r+1$ whose series are the $\Gamma'$-invariants, with $|\Jac_0(w')|\le\rho^{p-1}$.
+\end{lemma}
+\begin{proof}
+$P$ is complete (spherically complete) and maximal. Proposition~\ref{prop:CD} gives $\tau$ and $a_0$ with
+$w_m\circ\sigma=\tau_m(w)$, $\tau_{a_0}(0)\ne0$, $|\tau_{a_0}(0)|\le\rho$, $\sn{\tau_m-X_m}\le|\tau_{a_0}(0)|$. By (TP1) the
+$w_m$ are integral with $w_m(0)=0$, so $g(w)=g\circ w$ for every $g$ (\lean{comp_eq_subst}).
+
+\emph{(a) Chain rule.} For bounded $g$: $g(w)\circ\sigma=g\circ(w\circ\sigma)=g\circ(\tau(w))=(g\circ\tau)(w)$, by
+associativity of composition of admissible tuples (\lean{comp_comp}).
+
+\emph{(b) Injectivity.} If $a,b$ are bounded and $a(w)=b(w)$, then $(a-b)(w)=0$, so $\sn{a-b}=\sn{(a-b)(w)}=0$ by (TP2),
+hence $a=b$.
+
+\emph{(c) Iteration.} By induction on $i$, $g\circ\tau^{i}$ is bounded and $g(w)\circ\sigma^{i}=(g\circ\tau^{i})(w)$, from
+(a). With $g=X_m$ and $i=p$: $(X_m\circ\tau^p)(w)=w_m\circ\sigma^p=w_m=X_m(w)$, so by (b) $X_m\circ\tau^p=X_m$.
+
+\emph{(d) The translation.} Proposition~\ref{prop:OPT} applies to $\tau,a_0$ and gives $v,a,\pi$ with $v$ fixing the origin,
+$|\pi|=|\tau_{a_0}(0)|$, $v_m\circ\tau=v_m+[m=a]\pi$, and $\tau$-invariants $=$ series in $u=(\AS_{a,\pi})(v)$. Since
+$\tau_{a_0}(0)\ne0$, $\pi\ne0$; and $|\pi|\le\rho<1$. The tuple $u$ is a tower of length $1$: it is the step
+construction of Definition~\ref{def:astower} applied to the length-$0$ tower $v$, to $(a,\pi)$ and to the automorphism
+$X$ (Lean: \texttt{IsArtinSchreierTower.step 0 v a $\pi$ X}).
+
+\emph{(e) The new tower.} Put $w'_m=u_m(w)$. By (TP3) it is a tower of length $r+1$.
+
+\emph{(f) Invariants.} Let $f$ be bounded. If $f$ is $\Gamma'$-invariant, it is $\Gamma$-invariant and $\sigma$-invariant;
+then $f=g(w)$ with $g$ bounded, and $(g\circ\tau)(w)=f\circ\sigma=f=g(w)$, so $g\circ\tau=g$ by (b); hence $g=h(u)$ with $h$
+bounded, and $f=h(u)(w)=h(w')$ (substitution is associative, \lean{subst_comp_subst_apply}). Conversely let $f=h(w')$ with
+$h$ bounded. Then $h(u)$ is bounded by (TP2) applied to $u$, $f=h(u)(w)$ is a series in $w$ hence $\Gamma$-invariant, and
+$f\circ\sigma=(h(u)\circ\tau)(w)=h(u)(w)=f$ because $h(u)$ is $\tau$-invariant; so $f$ is $\Gamma'$-invariant.
+
+\emph{(g) Jacobian.} With $w(0)=0$ and $v(0)=0$, the chain rule at the origin (\lean{jacobianAtOrigin_comp}) gives
+$\Jac_0(w')=\Jac_0(u)\Jac_0(w)$ and $\Jac_0(u)=\Jac_0(\AS_{a,\pi})\Jac_0(v)$. In characteristic $p$,
+$\partial(X_a^p-\pi^{p-1}X_a)/\partial X_a=-\pi^{p-1}$, so $\Jac_0(\AS_{a,\pi})=-\pi^{p-1}$
+(\lean{jacobianAtOrigin_artinSchreierSubst}); $|\Jac_0(v)|=1$ ($v$ is a polydisc automorphism); and $|\Jac_0(w)|\le1$
+since $w$ is integral (\lean{norm_jacobianAtOrigin_le_one}). Hence $|\Jac_0(w')|\le|\pi|^{p-1}\le\rho^{p-1}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:QIT}]
+\emph{Lean:} \lean{quotientIsTower_of_towerProperties} (\lean{QuotientIsTower.lean}, lines 7--24) and
+\lean{exists_isArtinSchreierTower_of_card_eq_pow} (\lean{ArtinSchreierTowerOfPGroup.lean}, lines 7--93).
+$P$ is complete and has characteristic $p$; every integer $n$ nonzero in $P$ is the image of a nonzero element of $k$, so
+$|n|=1$ (largeness). By Lemma~\ref{lem:pgroup}, $\#\Delta=p^N$. For a subgroup $H$ of $(\Delta,\cdot)$ write $\Delta_H$
+for the set of its elements as tuples (\lean{seriesTuples}); it is again a free automorphism group of displacement $\rho$
+(\lean{isFreeAutGroup_seriesTuples}), and a bounded $f$ is $\Delta_H$-invariant iff $H$ lies in the stabilizer of $f$
+(\lean{forall_mem_seriesTuples_comp_eq_iff_le_stabilizer}; the stabilizer is a subgroup by Lemma~\ref{lem:group}).
+
+We prove by induction on $n\le N$: \emph{there is a subgroup $H$ of order $p^n$ and a tower $w$ of length $n$ whose series
+are the $\Delta_H$-invariants, with $|\Jac_0(w)|\le\rho^{p-1}$ if $n\ne0$.}
+For $n=0$ take $H=\{X\}$ and $w=X$ (a tower of length $0$, since $X$ fixes the origin); every bounded $f$ is
+$\{X\}$-invariant and equals $f(X)$ (\lean{invariantsAreSeriesIn_seriesTuples_bot}).
+For the step $n\to n+1\le N$, let $(H,w)$ be given. Since $p^{n+1}$ divides $\#\Delta$, Sylow's theorem gives a subgroup
+$K\supset H$ of order $p^{n+1}$ (\lean{Sylow.exists_subgroup_card_pow_succ}). Then $H\ne K$; pick $\sigma\in K\setminus H$.
+$H$ has index $p$ in $K$, the least prime divisor of $\#K$, so $H$ is normal in $K$
+(\lean{Subgroup.normal_of_index_eq_minFac_card}); the image of $\sigma$ in $K/H$ has order dividing $p$, so
+$\sigma^p\in H$. Normality gives, for $\gamma\in H$, the element $\gamma'=\sigma^{-1}\gamma\sigma\in H$ with
+$\gamma\sigma=\sigma\gamma'$, i.e.\ $\sigma_m\circ\gamma=\gamma'_m\circ\sigma$. By (TP1) the $w_m$ are integral, hence bounded,
+and $w_m=X_m(w)$ is a series in $w$, hence $\Delta_H$-invariant; with Lemma~\ref{lem:group},
+$w_m\circ\sigma^{p}=w_m\circ(\sigma^p)=w_m$. Next, a bounded $f$ is $\Delta_K$-invariant iff it is $\Delta_H$-invariant
+and $\sigma$-invariant: ``only if'' as $H\le K$ and $\sigma\in K$; for ``if'', the subgroup $H\vee\langle\sigma\rangle$ lies
+in $K$ and strictly contains $H$, so its order is a power of $p$ between $p^{n+1}$ and $p^{n+1}$, hence it equals $K$, and
+it fixes $f$. Lemma~\ref{lem:ASstep} with $\Gamma=\Delta_H$, $\Gamma'=\Delta_K$ gives $w'$ of length $n+1$ as required.
+At $n=N$, $\#H=\#\Delta$, so $H=\Delta$, $\Delta_H=\Delta$, and $r=N$ works, with $\#\Delta=p^r$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:IBC}}
+\begin{lemma}[Orbits are fibres]\label{lem:orbitfibre}
+\emph{Lean:} \lean{TranslateCoordinate.evalTsum_eq_iff_exists_evalPoint_eq}
+(\lean{IsometricExtensions/PolydiscAutomorphismEvaluation.lean}, lines 29--56).
+
+Let $Q$ be complete, $w\in\cS_j(Q)^j$ integral with $w(0)=0$ and $\Jac(w)$ of constant norm, $D$ a set of $N$ polydisc
+automorphisms $\delta$ with $w_m\circ\delta=w_m$, and assume every fibre of $w$ in the open unit polydisc has at most $N$
+points. Then for $a,a'$ in the open unit polydisc, $w(a)=w(a')$ iff $a'=\delta(a)$ for some $\delta\in D$.
+\end{lemma}
+\begin{proof}
+If $a'=\delta(a)$, then $w_m(a')=(w_m\circ\delta)(a)=w_m(a)$ (\lean{evalTsum_comp_of_isPolydiscAutomorphism}).
+Conversely, let $F$ be the fibre of $w$ through $a$ and $O=\{\delta(a):\delta\in D\}$. Each $\delta(a)$ is in the open unit
+polydisc (\lean{inOpenUnitPolydisc_evalPoint}) and in $F$ by the first part, so $O\subset F$. The map $\delta\mapsto\delta(a)$
+is injective on $D$: two polydisc automorphisms preserving $w$ which agree at one point of the open polydisc are equal
+(\lean{polydiscAutomorphism_eq_of_evalTsum_eq}, \lean{IsometricExtensions/TranslateSubst.lean}, line~35; uses that
+$\Jac(w)$ has constant norm; proof not drafted here). So $\#O=N\ge\#F$, hence $O=F\ni a'$.
+\end{proof}
+
+\begin{lemma}[Functions constant on fibres]\label{lem:constfibre}
+\emph{Lean:} \lean{TranslateCoordinate.exists_eq_comp_of_isArtinSchreierTower}
+(\lean{IsometricExtensions/ArtinSchreierTowerPoints.lean}, lines 43--99).
+
+Let $Q$ be maximal of characteristic $p$, $w$ a tower of length $r$ over $Q$, and $f$ bounded with $f(x)=f(y)$ whenever
+$x,y$ are in the open unit polydisc and $w(x)=w(y)$. Then $f=g\circ w$ for a bounded $g$.
+\end{lemma}
+\begin{proof}
+Induction on the tower. Length $0$: $w=v$ fixes the origin; take its inverse $u$ (\lean{exists_inverse_of_isAutFixingOrigin};
+proof not drafted here) and $g=f\circ u$; then $g\circ v=f\circ(u\circ v)=f$. Step: $w'=v\circ\AS_{a,\pi}\circ w$ (as maps of
+polydiscs). The hypothesis for $w'$ implies the hypothesis for $w$, so by induction $f=f_1\circ w$ with $f_1$ bounded.
+Then $f_1$ is constant on the fibres of $v\circ\AS_{a,\pi}$ in the open unit polydisc: given $b,b'$ there with equal images,
+write $b=w(x)$, $b'=w(y)$ (every point of the open polydisc is a value of $w$, by the exact fibre count (TP4) over the
+algebraically closed $Q$; Lean \lean{exists_evalPoint_eq_of_isArtinSchreierTower}), and apply the hypothesis to $x,y$.
+Now $\AS_{a,\pi}(b+\pi e_a)=\AS_{a,\pi}(b)$, because in characteristic $p$,
+$(b_a+\pi)^p-\pi^{p-1}(b_a+\pi)=b_a^p-\pi^{p-1}b_a$ (\lean{evalPoint_artinSchreierSubst_single_add}); so
+$f_1\circ T_{\pi e_a}-f_1$ vanishes at every point of the open polydisc, where $T_{\pi e_a}$ is the translation
+$X\mapsto X+\pi e_a$. A bounded series vanishing on the whole open polydisc of a field with $|Q|=\R_{\ge0}$ is zero
+(\lean{eq_zero_of_forall_evalTsum_eq_zero_of_surjective_norm}; proof not drafted here). So $f_1$ is invariant under
+the translation, hence $f_1=f_2\circ\AS_{a,\pi}$ with $f_2$ bounded (\lean{exists_eq_comp_artinSchreierSubst_of_comp_translateCoord};
+proof not drafted here). With $u$ the inverse of $v$, $g=f_2\circ u$ satisfies $g\circ w'=f$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:IBC}]
+\emph{Lean:} \lean{invariantsBaseChange_of_towerProperties} (\lean{InvariantsBaseChange.lean}, lines 7--54).
+Both fields are complete. Each $w_m$ is a series in $w$, hence $\Delta$-invariant. By (TP4), $i_*w$ is a tower of length $r$
+over $Q$ whose fibres have at most $p^r$ points, and (TP1) for $i_*w$ over the maximal $Q$ gives that $i_*w$ is integral,
+$i_*w(0)=0$, and $\Jac(i_*w)$ has constant norm. Put $D=i_*\Delta$. Each $i_*\delta$ is a polydisc automorphism
+(\lean{QuotientPolydiscHomogeneity.isPolydiscAutomorphism_map}) and $(i_*w_m)\circ(i_*\delta)=i_*(w_m\circ\delta)=i_*w_m$
+(\lean{QuotientPolydiscHomogeneity.map_comp}, for isometric $i$). The map $\delta\mapsto i_*\delta$ is injective ($i$ is
+injective on coefficients), so $\#D=p^r$. Lemma~\ref{lem:orbitfibre} gives the displayed equivalence.
+Invariants: if $f$ over $Q$ is bounded and $D$-invariant, it is constant on the fibres of $i_*w$ (two points of a fibre
+differ by some $i_*\delta$), so $f=g\circ i_*w$ with $g$ bounded by Lemma~\ref{lem:constfibre}. Conversely
+$(g\circ i_*w)\circ i_*\delta=g\circ(i_*w\circ i_*\delta)=g\circ i_*w$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:TP}}\label{ssec:TP}
+\emph{Lean:} \lean{towerProperties} (\lean{ArtinSchreierTowerStructure.lean}, lines 7--17).
+(TP1) and (TP2) come from the record \lean{ArtinSchreierTower.TowerProperties}
+(\lean{IsometricExtensions/ArtinSchreierTowerProperties.lean}, line~16): an admissible substitution with
+$\Jac$ of constant norm, a finite \emph{pullback orthonormal basis}, a \emph{radicial} exponent, and the \emph{pullback
+isometry} $\sn{g\circ w}=\sn g$. By \lean{towerProperties_of_isArtinSchreierTower} (lines 29--49) these hold for every
+tower, by induction: for the length-$0$ case from the corresponding facts for polydisc automorphisms fixing the origin, and
+for a step from their stability under composition (\lean{isPullbackIsometry_comp}, \lean{isPullbackOrthonormalBasis_comp},
+\lean{isRadicial_comp}, \lean{hasConstantNorm_mul} with the chain rule \lean{jacobian_comp}) and the facts for
+$\AS_{a,\pi}$ with $0<|\pi|<1$: $\Jac(\AS_{a,\pi})=-\pi^{p-1}$ has constant norm, the basis $1,X_a,\dots,X_a^{p-1}$, the
+radicial exponent $1$, and the pullback isometry (\lean{isPullbackIsometry_artinSchreierSubst},
+\lean{isPullbackOrthonormalBasis_artinSchreierSubst}, \lean{isRadicial_artinSchreierSubst}). Then
+\lean{isQuotientPolydisc_of_towerProperties} (line~51) reads off Definition~\ref{def:quotientpolydisc} and
+\lean{supNorm_subst_eq_of_towerProperties} (line~63) gives (TP2). The proofs of the cited stability and
+Artin--Schreier facts (\lean{IsometricExtensions/RadicialSubstitution.lean}, \lean{ArtinSchreierSubstitution.lean},
+\lean{ArtinSchreierTower.lean}) are not drafted here. (TP3) is \lean{isArtinSchreierTower_subst}
+(\lean{IsometricExtensions/ArtinSchreierTowerMap.lean}, line~39) and the first clause of (TP4) is
+\lean{isArtinSchreierTower_map} (line~111); not drafted here. We draft the fibre counts.
+
+\begin{lemma}[Fibres of a tower]\label{lem:fibrecount}
+\emph{Lean:} \lean{ArtinSchreierTower.encard_fiberInPolydisc_le} and \lean{encard_fiberInPolydisc_eq}
+(\lean{IsometricExtensions/ArtinSchreierFiberCount.lean}, lines 87--148).
+
+Let $Q$ be complete and $w$ a tower of length $r$ over $Q$. Every fibre $\{a\text{ open}:w(a)=z\}$ has at most $p^r$
+points; if $Q$ is algebraically closed of characteristic $p$ and $z$ is in the open unit polydisc, it has exactly $p^r$
+points.
+\end{lemma}
+\begin{proof}
+Induction on the tower. Length $0$: $w=v$ fixes the origin and has an inverse $u$ (\lean{exists_inverse_of_isAutFixingOrigin});
+$v$ is injective on the open polydisc (\lean{eq_of_evalPoint_eq}), so fibres have at most one point, and for $z$ in the
+open polydisc the fibre is $\{u(z)\}$.
+Step: $w'=v\circ\AS_{a,\pi}\circ w$ as maps of open polydiscs (\lean{evalPoint_subst_subst_artinSchreierSubst}). The map
+$x\mapsto w(x)$ sends the fibre of $w'$ over $z$ into $B=\{b\text{ open}:v(\AS_{a,\pi}(b))=z\}$, and its fibre over $b\in B$ is
+the fibre of $w$ over $b$, of size $\le p^r$ by induction. Since $v$ is injective on the open polydisc, $B$ lies in
+$\{b:\AS_{a,\pi}(b)=y\}$ for a single $y$; two such $b$ differ only in the coordinate $a$, where $b_a$ is a root of
+$X^p-\pi^{p-1}X-y_a$, a polynomial with at most $p$ roots (\lean{encard_artinSchreierPoly_solutions_le}). So
+$\#B\le p$ and the fibre of $w'$ has at most $p\cdot p^r$ points (\lean{encard_le_mul_of_mapsTo}).
+For the equality, $z$ open and $Q$ algebraically closed of characteristic $p$: $B=\{b:\AS_{a,\pi}(b)=u(z)\}$ with $u(z)$
+open; the polynomial $X^p-\pi^{p-1}X-u(z)_a$ has derivative $-\pi^{p-1}\ne0$, hence $p$ distinct roots
+(\lean{encard_artinSchreierPoly_solutions_eq}), all of norm $<1$ since $|\pi^{p-1}|<1$ and $|u(z)_a|<1$
+(\lean{norm_lt_one_of_pow_sub_mul_eq}); so $\#B=p$, and every $b\in B$ is open with fibre of exactly $p^r$ points by
+induction. Hence the fibre of $w'$ has exactly $p^{r+1}$ points (\lean{encard_eq_mul_of_mapsTo}).
+\end{proof}
+
+\subsection{On Proposition~\ref{prop:OPT}}\label{ssec:OPT}
+\emph{Lean:} \lean{orderPAutIsTranslation} (\lean{UniformizationStates/OrderPAutomorphismTranslation.lean}, lines 22--26)
+packages the hypotheses as \texttt{DifferenceQuotients.IsPeriodicContraction p $\tau$ a$_0$}
+(\lean{UniformizationStates/PeriodicContraction.lean}, line~29: $\tau$ integral, $c=\tau_{a_0}(0)\ne0$, $|c|<1$,
+$\sn{\tau_m-X_m}\le|c|$, $\tau^p=\id$) and takes $v=$ \lean{H.coordinates} (\lean{UniformizationStates/PivotCoordinates.lean},
+line~35), $a=a_0$, $\pi=c$; the four conclusions are \lean{H.isAutFixingOrigin_coordinates}, $|\pi|=|c|$ (by
+\lean{rfl}), \lean{H.comp_coordinates} (\lean{PivotCoordinates.lean}, line~54) and \lean{H.invariantsAreSeriesIn}
+(\lean{UniformizationStates/CoordinateChange.lean}, line~59). The coordinates are built from the divided-difference
+operator $D f=(f\circ\tau-f)/c$ (\lean{IsPeriodicContraction.ordP}, \lean{PeriodicContraction.lean}, line~44, a
+\lean{DividedDifferenceData} structure on bounded series with $|[X^J]Df|\le\sn f$, line~62). The construction of
+\lean{coordinates} and the proofs of the three properties (files \lean{PivotCoordinates.lean}, \lean{CoordinateChange.lean}
+and the \lean{DividedDifferenceStructure} files they import) are not drafted here.
+
+\subsection{On Proposition~\ref{prop:CD}}\label{ssec:CD}
+\emph{Lean:} \lean{ConstantDisplacement.constantDisplacementOnQuotient_of_maximumModulusPrinciple}
+(\lean{IsometricExtensions/ConstantDisplacement.lean}, lines 63--214) with the inputs
+\lean{existsInverseOfIsAut} (line~51) and \lean{maximumModulusPrinciple} (line~56). We follow the Lean.
+
+\begin{proof}[Proof of Proposition~\ref{prop:CD}]
+$P$ is complete, of characteristic $p$, algebraically closed and maximal. By (TP1), (TP2) and (TP4) (with $Q=P$, $i=\id$):
+$w$ is integral with $w(0)=0$, $\Jac(w)$ has constant norm, $g\mapsto g(w)=g\circ w$ preserves $\sn\cdot$, and every point
+$z$ of the open polydisc is $w(a)$ for some open $a$ (the fibre has $p^r\ge1$ points). Also $j\ge1$: if $j=0$ every tuple
+equals $X$, so $\sigma\in\Gamma$.
+
+\emph{(a) The tuple $\tau$.} For each $m$, $w_m\circ\sigma$ is bounded and $\Gamma$-invariant: for $\gamma\in\Gamma$,
+$(w_m\circ\sigma)\circ\gamma=w_m\circ(\sigma\circ\gamma)=w_m\circ(\gamma'\circ\sigma)=(w_m\circ\gamma')\circ\sigma=w_m\circ\sigma$
+(normalization, and $w_m$ is $\Gamma$-invariant being a series in $w$). Hence $w_m\circ\sigma=\tau_m(w)=\tau_m\circ w$ with
+$\tau_m$ bounded. Then $\sn{\tau_m}=\sn{\tau_m\circ w}=\sn{w_m\circ\sigma}\le\sn{w_m}\le1$, so $\tau_m$ is integral.
+Evaluating $w\circ\sigma=\tau\circ w$ at $0$ gives $\tau_m(0)=w_m(\sigma(0))$. Since
+$|\sigma_l(0)|\le\sn{\sigma_l-X_l}\le\rho$, and $w_m$ is integral with $w_m(0)=0$, $|\tau_m(0)|\le\rho<1$
+(\lean{norm_evalTsum_sub_evalTsum_le}).
+\emph{(b) $\tau$ is a polydisc automorphism.} Taking Jacobians at $0$ in $w\circ\sigma=\tau\circ w$ (\lean{jacobian_comp}):
+$\Jac(w)(\sigma(0))\cdot\Jac(\sigma)(0)=\Jac(\tau)(0)\cdot\Jac(w)(0)$. As $\Jac(w)$ has constant norm and $\sigma(0)$ is open,
+$|\Jac(w)(\sigma(0))|=|\Jac(w)(0)|\ne0$ (\lean{norm_evalTsum_of_hasConstantNorm}), and $|\Jac(\sigma)(0)|=1$; so
+$|\Jac(\tau)(0)|=1$.
+\emph{(c) $\tau(0)\ne0$.} By \lean{exists_comp_invariant_evalTsum_ne_of_not_mem} (\lean{IsometricExtensions/SeparatingInvariants.lean},
+line~88; uses that $P$ is infinite and that polydisc automorphisms have inverses; proof not drafted here) there is a bounded
+$\Gamma$-invariant $f$ with $f(\sigma(0))\ne f(0)$. Write $f=g\circ w$. If all $\tau_m(0)=0$ then
+$w(\sigma(0))=\tau(0)=0=w(0)$ and $f(\sigma(0))=g(w(\sigma(0)))=g(0)=f(0)$, a contradiction. Choose $a_0$ with
+$|\tau_{a_0}(0)|$ maximal; then $\delta_0:=|\tau_{a_0}(0)|>0$ and $\delta_0\le\rho$.
+\emph{(d) The gap.} Put $h_m=\tau_m-X_m$, integral with $h_m(0)=\tau_m(0)$, so $|h_m(0)|\le\delta_0$. Let
+$\mathcal I(\Gamma)$ be the integral $\Gamma$-invariant series and, for points $x,y$,
+$\mathrm{ID}_\Gamma(x,y)=\sup_{f\in\mathcal I(\Gamma)}|f(x)-f(y)|$ (\lean{invariantDisplacement},
+\lean{IsometricExtensions/InvariantDisplacement.lean}, line~12). The set
+$\mathcal T=\{\mathrm{ID}_{\Gamma_0}(\sigma_0(0),0):\Gamma_0\subset\Delta,\ \sigma_0\in\Delta\}$ is finite. Choose $s_1>\delta_0$
+such that every element of $\mathcal T$ is $\le\delta_0$ or $\ge s_1$ (\lean{exists_gt_and_forall_le_or_ge_of_finite}).
+Claim: if $z$ is open, $t<s_1$ and $|h_m(z)|\le t$ for all $m$, then $|h_m(z)|\le\delta_0$ for all $m$. Write $z=w(a)$.
+Then $|w_m(\sigma(a))-w_m(a)|=|\tau_m(w(a))-w_m(a)|=|h_m(z)|$, and this is $\le\mathrm{ID}_\Gamma(\sigma(a),a)$ since $w_m\in\mathcal
+I(\Gamma)$. On the other hand, for $f=g\circ w\in\mathcal I(\Gamma)$ ($g$ integral by (TP2)),
+$|f(\sigma(a))-f(a)|=|g(\tau(z))-g(z)|\le t$ (\lean{norm_evalTsum_sub_evalTsum_le}, as $|\tau_l(z)-z_l|=|h_l(z)|\le t$); so
+$\mathrm{ID}_\Gamma(\sigma(a),a)\le t<s_1$. By homogeneity of $\beta$ for $\Delta$,
+$\mathrm{ID}_\Gamma(\sigma(a),a)=\mathrm{ID}_{\Gamma_0}(\sigma_0(0),0)$ for some $\Gamma_0\subset\Delta$, $\sigma_0\in\Delta$
+(\lean{exists_invariantDisplacement_eq_at_zero}, \lean{InvariantDisplacement.lean}, line~56; proof not drafted here), so it
+lies in $\mathcal T$ and is $<s_1$, hence $\le\delta_0$; so $|h_m(z)|\le\delta_0$.
+\emph{(e) Conclusion.} The coefficient lemma \lean{norm_coeff_le_of_norm_constantCoeff_le}
+(\lean{IsometricExtensions/MaximumModulusPrinciple.lean}, line~128; it uses the maximum modulus principle
+\lean{maximumModulusPrinciple}: a bounded series whose values on the open polydisc of a large field are $\le c$ has all
+coefficients $\le c$; proofs not drafted here), applied to $h$ with constants $\delta_0<s_1$ and the gap of (d), gives
+$|(h_m)_I|\le\delta_0$ for all $m,I$, i.e.\ $\sn{\tau_m-X_m}\le|\tau_{a_0}(0)|$.
+\end{proof}
+
+%======================================================================
+\section{Step 2: the flat descent level}\label{sec:flat}
+%======================================================================
+
+\subsection{The Lean chain}
+The instance is \lean{existsFlatDescentLevel_zmod p := FlatDescentAndHulls.existsFlatDescentLevel_via_flatteningTower}
+(\lean{FFiniteResolution/GroundChange/FlatDescentLevel.lean}, line~6). In \lean{FiberFinitenessAndFlatDescent.lean}:
+\lean{existsFlatDescentLevel_via_flatteningTower} (line~97) $=$
+\lean{existsFlatDescentLevel_of_firstBreakFiniteDeckGroup k p firstBreakFiniteDeckGroup} (line~92) $=$
+\lean{existsFlatDescentLevel_of_tangentIsHomogeneousPolydisc k p orderPAutIsTranslation firstBreakFiniteDeckGroup
+fibersUnderBaseChange tangentIsHomogeneousPolydisc} (line~82) $=$ \lean{FiberSystems.existsFlatDescentLevel}
+(\lean{DescentLevels.lean}, line~8) applied to
+\begin{itemize}[leftmargin=2em]
+\item \lean{flatteningTower_of_orderPAutIsTranslation} (line~80) $=$ \lean{flatteningTower_of_quotientIsTower}
+  (\lean{IsometricExtensions/FlatteningTower.lean}, line~7) with the inputs \lean{firstBreakFiniteDeckGroup} (line~95),
+  \lean{quotientIsTower} (Proposition~\ref{prop:QIT}), \lean{quotientHomogeneous} (line~76), \lean{fibersUnderBaseChange}
+  (line~86), \lean{towerProperties} (Proposition~\ref{prop:TP}) and \lean{existsBigIsometricExtension} (run:
+  \textsf{PFF-BIG});
+\item \lean{tangentIsHomogeneousPolydisc} (line~87);
+\item \lean{LinearCompactness.gaussFieldExists_of_perfectBaseField} (\lean{UniformizationStates/GaussFieldExistence.lean},
+  line~11);
+\item \lean{towerProperties}.
+\end{itemize}
+
+\subsection{Gauss fields and homogeneous polydiscs}
+\begin{definition}[Gauss field]\label{def:gauss}
+\emph{Lean:} \lean{Polydisc.GaussField p j P} (\lean{Desingularization/CompleteValuedFields/GaussField.lean}, line~29).
+
+A \emph{Gauss field} of $\cS_j(P)$ consists of: the subalgebra $\cB=\cB_j(P)$ of bounded series; a complete normed field
+$E$ with a ring homomorphism $\psi:\cB\to E$ with $|\psi(f)|=\sn f$, whose fractions $\psi(a)/\psi(b)$ are dense in $E$;
+the elements $u_m=X_m\in\cB$, with $(\psi(u_m))_m$ an orthonormal $p$-basis of $E$ (\lean{IsOrthonormalPBasis}); and a
+Taylor map $T:E\to E[[X_1,\dots,X_j]]$, a ring homomorphism with $T(x)(0)=x$, $T(\psi(u_m))=\psi(u_m)+X_m$, and
+$|T(x)_I|\le|x|$. \lean{GaussFieldExists k p}: every large $P$ has a Gauss field for every $j$ (line~102).
+\end{definition}
+
+\begin{remark}
+The run's components \textsf{PFF-BOUNDED-GAUSS} (bounded series, multiplicative coefficient-supremum norm, completed
+fraction field) and \textsf{PFF-GAUSS-TAYLOR} (the $X_i$ are an orthonormal $p$-basis of the completion and the Taylor map
+exists with these properties) construct the fields of this record. We did not check that they match the Lean producer
+\lean{gaussFieldExists_of_perfectBaseField} clause by clause; the run should confirm.
+\end{remark}
+
+\begin{definition}[Homogeneous polydisc]\label{def:homogpoly}
+\emph{Lean:} \texttt{Polydisc.IsHomogeneousPolydisc k p G $\beta$} (\lean{Desingularization/CompleteValuedFields/GaussField.lean}, line~63).
+
+For a Gauss field $G$ of $\cS_j(P)$ and bounded $\beta\in\cB^j$: $\beta$ is a \emph{homogeneous polydisc} if $P$ is large,
+$\Jac(\beta)$ has constant norm, $\beta$ is homogeneous everywhere for $\emptyset$ (Definition~\ref{def:homog}), and
+(\lean{gen}) there are a large $Q$, an isometric ring homomorphism $\xi:E\to Q$, an automorphism $g$ of $Q$ and a tuple $\tau$
+over $Q$ with $\tau(0)=0$ such that $(g,\tau)$ is a conjugate pair for $(\xi\psi_*\beta,\ \xi_*T(\psi\beta),\emptyset,\emptyset)$.
+The \emph{fibre through the origin} is $F_0(\beta)=\{a\text{ open}:\beta(a)=\beta(0)\}$ (\lean{fiberThroughOrigin}, line~117).
+\end{definition}
+
+\subsection{The inputs}
+\begin{proposition}[Tangent base maps are homogeneous polydiscs]\label{prop:TIHP}
+\emph{Lean:} \lean{FiberSystems.TangentIsHomogeneousPolydisc} (\lean{IsometricExtensions/HomogeneousPolydiscTangent.lean},
+line~11), proved by \lean{tangentIsHomogeneousPolydisc_of_thickOfPowMem}
+(\lean{IsometricExtensions/TangentHomogeneousPolydisc.lean}, lines 26--85).
+
+For a small isometric point $(K,P,v,G_0,\eta)$, $t\in K^n$, $j\le n$, a tangent model $S$ at level $j$, and a Gauss field $G$
+of $\cS_j(P)$: if $P$ is large and $t$ is a separating ($p$-)basis of $K$ over $k$, then the base map $\beta$ of $S$ lies in
+$\cB^j$ and is a homogeneous polydisc.
+\end{proposition}
+\begin{proof}[Structure of the Lean proof; partial]
+Choose a $p$-basis $t^0$ of the subfield $M_S$ (which contains $K^{p^a}$;
+\lean{PBasisOfSubfield.subfield_exists_isPBasis_of_pow_mem}); then $\Phi_S$ is a fibre system for $(k,t^0,\eta|_{M_S})$ by
+the run's \textsf{PFF-VC-FIBER} (\lean{virtualCoordinatesIsFiberSystem}). Because $\Phi_S(t_m)$ involves only base
+variables for $m\le j$, $\Phi_S(t_m)$ is $\beta_m$ renamed into $\cS_n$ (\lean{eq_rename_killCompl_of_varsSubset}), and
+the linear part $(\partial\beta_m/\partial X_l(0))_{m,l\le j}$ is invertible (\lean{det_linear_base_block_ne_zero}, from the
+Taylor-map bound \lean{taylorMapBound}; run: \textsf{PFF-TAYLOR}). The three clauses: (i) constant norm of $\Jac(\beta)$ by
+the maximum-modulus bound \lean{GenericTaylorFiberSystem.norm_coeff_le_of_norm_evalTsum_le} together with
+$|\Jac(\beta)(a)|=|\Jac(\beta)(0)|$ on the open polydisc; (ii) homogeneity for $\emptyset$: for every large isometric
+extension and open point $a$, \lean{exists_polydiscAutomorphism_comp_eq_map_of_isFiberSystem} gives the conjugate pair (this
+uses the run's \textsf{PFF-FIBER-VOLUME} and \textsf{PFF-OPEN-FIBRE-HOMOGENEITY}); (iii) the generic clause
+\lean{gen} by \lean{exists_isConjugatePair_taylor_of_isFiberSystem} (uses \textsf{PFF-SELF}, \textsf{PFF-BIG}). The two
+named existence lemmas (\lean{IsometricExtensions/ConjugateTaylorPair.lean} and its imports) are not drafted here.
+\end{proof}
+
+\begin{proposition}[First break]\label{prop:FB}
+\emph{Lean:} \lean{Polydisc.FirstBreakFiniteDeckGroup k p} (\lean{Desingularization/CompleteValuedFields/GaussField.lean}, line~120), proved by
+\lean{firstBreakFiniteDeckGroup_of_finiteSeparableCommonZeros} (\lean{UniformizationStates/FiniteDeckGroup.lean}, line~25).
+
+Let $\beta$ be a homogeneous polydisc and $0\ne a\in F_0(\beta)$. Then there are $\rho\le|a|$ (sup norm of $a$) and a finite
+set $\Delta$ of tuples with $X\in\Delta\ne\{X\}$, such that $\delta\in\Delta$ iff $\delta$ is a polydisc automorphism with
+$\sn{\delta_m-X_m}\le\rho$ and $\beta_m\circ\delta=\beta_m$ for all $m$; $\delta\in\Delta$, $\delta(0)=0$ imply $\delta=X$;
+and $\beta$ is homogeneous everywhere for $\Delta$.
+\end{proposition}
+\begin{proof}[Structure of the Lean proof; partial]
+$\rho$ is the least norm of a nonzero point of $F_0(\beta)$ of norm $\le|a|$ (a finite set, by the second clause of
+Proposition~\ref{prop:FUB}); $\Delta$ is the set displayed. Points $c\in F_0(\beta)$ with $|c|\le\rho$ are $\delta(0)$ for
+some $\delta\in\Delta$ (\lean{exists_isPolydiscAutomorphism_comp_eq_self}), and the remaining clauses come from the finiteness
+of separable common zeros (\lean{finiteSeparableCommonZeros_of_perfectBaseField}), the preservation of orthonormal
+$p$-bases by separable adjunction, the Taylor map and the ultrametric inverse function theorem. Not drafted here
+(\lean{FiniteDeckGroup.lean}, lines 25--135, and its imports).
+\end{proof}
+
+\begin{proposition}[Fibres under base change]\label{prop:FUB}
+\emph{Lean:} \lean{FiberSystems.FibersUnderBaseChange k p} (\lean{ArtinSchreierTowerFlattening.lean}, line~107), proved by
+\lean{fibersUnderBaseChange_of_finiteSeparableCommonZeros} (\lean{IsometricExtensions/FibersUnderBaseChange.lean}, line~8).
+
+For a homogeneous polydisc $\beta$: (1) for every complete $Q$ and isometric $i:P\to Q$, $F_0(i_*\beta)=i(F_0(\beta))$;
+(2) for $\rho<1$, $\{a\in F_0(\beta):|a|\le\rho\}$ is finite; (3) a separation clause for pairs of isometric embeddings of
+$E$ agreeing on the base; (4) for $\rho<1$ and $\Delta$ the set of polydisc automorphisms of displacement $\le\rho$
+preserving $\beta$ (as elements of $\cB$), the generic point is conjugate to the origin
+(\lean{GenericConjugateToOrigin}, \lean{ArtinSchreierTowerFlattening.lean}, line~79).
+\end{proposition}
+\begin{proof}[Structure of the Lean proof; partial]
+The four clauses are \lean{DeckSetTranslation.fiberThroughOrigin_map}, \lean{finite_fiberThroughOrigin_norm_le},
+\lean{exists_mem_fiberThroughOrigin_of_agreeWithinDistance} and \lean{genericConjugateToOrigin_of_isDeckSet}
+(\lean{IsometricExtensions/GenericConjugateToOrigin.lean} and its imports), each from
+\lean{FiniteSeparableCommonZeros}. Not drafted here.
+\end{proof}
+
+\begin{proposition}[Quotients of homogeneous polydiscs are homogeneous]\label{prop:QH}
+\emph{Lean:} \lean{FiberSystems.QuotientHomogeneous k p} (\lean{ArtinSchreierTowerFlattening.lean}, line~100), proved by
+\lean{quotientHomogeneous_of_towerProperties} (\lean{IsometricExtensions/QuotientHomogeneous.lean}, lines 8--22).
+
+Let $\beta$ be a homogeneous polydisc, $\rho<1$, $\Delta\subset\cB^j$ whose image is a free automorphism group of
+displacement $\rho$ for which $\beta$ is homogeneous everywhere and generically conjugate to the origin, $w\in\cB^j$ a tower
+of length $r$ with $\#\Delta=p^r$ whose series are the $\Delta$-invariants, and $\beta'\in\cB^j$ with $\beta=\beta'(w)$. Then
+$\beta'$ is a homogeneous polydisc.
+\end{proposition}
+\begin{proof}[Structure of the Lean proof; partial]
+Largeness is inherited. The Jacobian clause: $\Jac(\beta)=\Jac(\beta')(w)\cdot\Jac(w)$ with $\Jac(\beta)$ and $\Jac(w)$ of
+constant norm and $g\mapsto g(w)$ isometric ((TP2)) gives constant norm of $\Jac(\beta')$
+(\lean{hasConstantNorm_jacobian_of_eq_subst}). Homogeneity everywhere: \lean{isHomogeneousEverywhere_of_eq_subst_of_isArtinSchreierTower}
+(uses Propositions~\ref{prop:TP}, \ref{prop:IBC}). The generic clause: \lean{exists_isConjugatePair_taylor_of_genericConjugateToOrigin}
+(uses the tower field map \lean{existsTowerFieldMap_of_towerProperties}, \lean{IsometricExtensions/TowerFieldMap.lean},
+line~8). The three named lemmas are not drafted here.
+\end{proof}
+
+\begin{proposition}[Flattening tower]\label{prop:FT}
+\emph{Lean:} \lean{FiberSystems.FlatteningTower k p} (\lean{ArtinSchreierTowerFlattening.lean}, line~117), proved by
+\lean{flatteningTower_of_quotientIsTower} (\lean{IsometricExtensions/FlatteningTower.lean}, lines 7--40).
+
+Let $\beta$ be a homogeneous polydisc (for a Gauss field $G$ of $\cS_j(P)$) with $F_0(\beta)$ finite. Then there are a tower
+$w$ of length $r$ and a homogeneous polydisc $\beta'\in\cB^j$ with $\beta_m=\beta'_m(w)$ for all $m$, such that for every
+complete $Q$, every isometric $i:P\to Q$ and all $a,a'$ in the open unit polydisc of $Q^j$: $(i_*\beta')(a)=(i_*\beta')(a')$
+implies $a=a'$.
+\end{proposition}
+
+\subsection{Proof of the flat descent level from the inputs}
+\begin{lemma}[Factoring through a series in $w$]\label{lem:factorw}
+\emph{Lean:} \lean{BaseChangeMap.forall_evalTsum_eq_iff_forall_evalTsum_subst_eq}
+(\lean{IsometricExtensions/BaseChangeBaseMap.lean}, lines 50--64), with \lean{evalTsum_subst} (line~39).
+
+Let $Q$ be complete, $w\in\cS_j(Q)^j$ integral with $w(0)=0$, and $\beta'$ bounded such that $\beta'$ is injective on the
+open unit polydisc. Then for $a,a'$ in the open unit polydisc: $w(a)=w(a')$ iff $\beta'(w)(a)=\beta'(w)(a')$.
+\end{lemma}
+\begin{proof}
+$\beta'_m(w)(a)=\beta'_m(w(a))$ (evaluation of a substitution, \lean{evalTsum_subst}), and $w(a)$ is in the open unit polydisc
+(\lean{inOpenUnitPolydisc_mapPoint}). So ``$\Rightarrow$'' is immediate, and ``$\Leftarrow$'' follows from injectivity of
+$\beta'$ on the open polydisc applied to $w(a),w(a')$.
+\end{proof}
+
+\begin{theorem}[$\mathrm{H}_{Fl}$: flat descent level]\label{thm:flat}
+\emph{Lean:} \lean{FiberSystems.existsFlatDescentLevel} (\lean{IsometricExtensions/DescentLevels.lean}, lines 8--60).
+
+Assume Propositions~\ref{prop:TP}, \ref{prop:TIHP}, \ref{prop:FT} and \lean{GaussFieldExists}. Let $(K,P,v,G_0,\eta)$ be a
+small isometric point, $t\in K^n$, $j\le n$, $S$ a tangent model at level $j$. If $P$ is large, $t$ is a $p$-basis of $K$
+and the set of $a$ with the same $\beta$-values as $0$ is finite, then $S$ has quotient coordinates of kind
+$\mathrm{flat}$.
+\end{theorem}
+\begin{proof}
+Let $G$ be a Gauss field of $\cS_j(P)$ (\lean{GaussFieldExists}). A $p$-basis of $K$ is a separating basis
+(\lean{SeparatingBasis.isSeparatingBasis_of_isPBasis}), so Proposition~\ref{prop:TIHP} gives the base map $\beta\in\cB^j$ as a
+homogeneous polydisc. $P$ is complete, of characteristic $p$, and maximal.
+\emph{Finite fibre.} $F_0(\beta)$ is contained in the finite set $\{a:\ 0,a\text{ have the same }\beta\text{-values}\}$:
+if $a\in F_0(\beta)$ then $a$ and $0$ are open and $\beta(a)=\beta(0)$ (the value at $0$ is the constant term). So
+$F_0(\beta)$ is finite.
+\emph{Flattening.} Proposition~\ref{prop:FT} gives a tower $w$ of length $r$ and $\beta'\in\cB^j$ with $\beta=\beta'(w)$, with
+$i_*\beta'$ injective on the open polydisc for every isometric $i:P\to Q$ into a complete $Q$. By (TP1), $w$ is a quotient
+polydisc, so integral with $w(0)=0$. Each $\beta'_m$ is bounded (it lies in $\cB$).
+\emph{Coordinates.} We claim $(w,\beta')$ are quotient coordinates of kind $\mathrm{flat}$. The clauses \lean{quot},
+\lean{tow}, \lean{fac} hold by the above. For \lean{sep}: for $a,a'$ open in $P^j$, Lemma~\ref{lem:factorw} (with $Q=P$,
+$i=\id$) gives $w(a)=w(a')$ iff $\beta(a)=\beta(a')$, i.e.\ iff $a,a'$ have the same $\beta$-values. For \lean{sepE}: let
+$i:P\to Q$ be a big isometric extension and $S'$ a base change. $Q$ is complete. The tuple $i_*w$ is integral with
+$(i_*w)(0)=0$, $i_*\beta'$ is bounded and injective on the open polydisc of $Q$, and the base map of $S'$ is
+$i_*\beta=(i_*\beta')(i_*w)$ (\lean{baseMap_eq_map_of_isBaseChange}, \lean{BaseChangeBaseMap.lean}, line~16, and
+\lean{map_subst}). Lemma~\ref{lem:factorw} over $Q$ gives $(i_*w)(a)=(i_*w)(a')$ iff $a,a'$ have the same $\beta$-values for
+$S'$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:FT}}
+\begin{lemma}[The base case: trivial fibre]\label{lem:FTbase}
+\emph{Lean:} \lean{ArtinSchreierTowerFiber.eq_of_evalTsum_map_eq_of_isLargeValuedField} and
+\lean{eq_of_evalTsum_map_eq_of_isIsometric} (\lean{IsometricExtensions/IdentitySubstitution.lean}, lines 35--114).
+
+Let $\beta$ be a homogeneous polydisc with $F_0(\beta)\subset\{0\}$, assume Proposition~\ref{prop:FUB} and the existence of
+big isometric extensions (\textsf{PFF-BIG}). Then for every complete $Q$ and isometric $i:P\to Q$, $i_*\beta$ is injective on
+the open unit polydisc of $Q^j$.
+\end{lemma}
+\begin{proof}
+\emph{Large $Q$.} Let $Q$ be large, $a,a'$ open with $(i_*\beta)(a)=(i_*\beta)(a')$. Homogeneity of $\beta$ for $\emptyset$
+gives an isometric automorphism $g$ of $Q$ and a polydisc automorphism $\tau$ with $\tau(0)=a$ and
+$(i_*\beta_m)\circ\tau=g_*(i_*\beta_m)$. Let $\sigma'$ be the inverse of $\tau$ (\lean{exists_inverse_of_isPolydiscAutomorphism})
+and $a''=\sigma'(a')$, open, with $\tau(a'')=a'$. Then
+$g_*(i_*\beta_m)(a'')=i_*\beta_m(\tau(a''))=i_*\beta_m(a')=i_*\beta_m(a)=i_*\beta_m(\tau(0))=g_*(i_*\beta_m)(0)=g(i\beta_m(0))$.
+Put $b=g^{-1}(a'')$ (coordinatewise), open since $g$ is isometric. As $g_*f(g(b))=g(f(b))$ (\lean{evalTsum_map}),
+$g(i_*\beta_m(b))=g(i\beta_m(0))$, so $b\in F_0(i_*\beta)=i(F_0(\beta))=\{0\}$ (Proposition~\ref{prop:FUB}(1)). Hence $a''=0$
+and $a'=\tau(0)=a$.
+\emph{Any complete $Q$.} Equip $Q$ with the $k$-algebra structure through $i$; it is trivially valued on $k$. Take a big
+isometric extension $\iota:Q\to Q'$ (\textsf{PFF-BIG}); then $\iota\circ i$ is isometric into the large $Q'$, and
+$(i_*\beta)(a)=(i_*\beta)(a')$ implies $((\iota i)_*\beta)(\iota a)=((\iota i)_*\beta)(\iota a')$ (\lean{evalTsum_map}). The
+large case gives $\iota a=\iota a'$, so $a=a'$.
+\end{proof}
+
+\begin{lemma}[One flattening step]\label{lem:FTstep}
+\emph{Lean:} \lean{ArtinSchreierTowerFiber.exists_isArtinSchreierTower_ncard_fiber_lt}
+(\lean{IsometricExtensions/ArtinSchreierTowerFiberCard.lean}, lines 11--90).
+
+Assume Propositions~\ref{prop:FB}, \ref{prop:QIT}, \ref{prop:QH}, \ref{prop:FUB}, \ref{prop:TP}. Let $\beta$ be a homogeneous
+polydisc with $F_0(\beta)$ finite, and $0\ne a\in F_0(\beta)$. Then there are a tower $w$ of length $r$ and a homogeneous
+polydisc $\beta_1\in\cB^j$ with $\beta=\beta_1(w)$, $F_0(\beta_1)$ finite, and $\#F_0(\beta_1)<\#F_0(\beta)$.
+\end{lemma}
+\begin{proof}
+$P$ is large, hence complete, maximal and of characteristic $p$; each $\beta_m$ is bounded. Proposition~\ref{prop:FB} for $a$
+gives $\rho\le|a|<1$ and $\Delta$. It is a free automorphism group of displacement $\rho$ (\lean{isFreeAutGroup_of_finite},
+\lean{FreeAutGroupOfFinite.lean}, line~32: closure under composition because a composite of polydisc automorphisms of
+displacement $\le\rho$ preserving $\beta$ is again one, \lean{isPolydiscAutomorphism_comp}, \lean{supNorm_comp_sub_X_le}).
+Proposition~\ref{prop:QIT} gives a tower $w$ of length $r$ with $\#\Delta=p^r$ and $\Delta$-invariants $=$ series in $w$.
+Each $\beta_m$ is $\Delta$-invariant, so $\beta_m=g_m(w)$ with $g_m$ bounded; put $\beta_1=(g_m)_m\in\cB^j$. Each $w_m$ is
+$\Delta$-invariant. Proposition~\ref{prop:FUB}(4) gives the generic conjugation to the origin for $\Delta$, and
+Proposition~\ref{prop:QH} gives that $\beta_1$ is a homogeneous polydisc.
+\emph{Fibres.} Let $S=F_0(\beta)$. If $b\in F_0(\beta_1)$, (TP4) over the algebraically closed $P$ gives an open $a'$ with
+$w(a')=b$; then $\beta(a')=\beta_1(w(a'))=\beta_1(b)=\beta_1(0)=\beta_1(w(0))=\beta(0)$ (\lean{constantCoeff_subst}), so
+$a'\in S$. Hence $F_0(\beta_1)\subset w(S)$, which is finite. Since $\Delta\ne\{X\}$, choose $\delta\in\Delta$, $\delta\ne X$;
+then $d_0=\delta(0)\ne0$ by freeness, $d_0\in S$ (as $\beta_m(\delta(0))=(\beta_m\circ\delta)(0)=\beta_m(0)$), and
+$w(d_0)=(w\circ\delta)(0)=w(0)$. As $0\in S$ too, $w$ is not injective on $S$, so $\#w(S)<\#S$, and
+$\#F_0(\beta_1)\le\#w(S)<\#S$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:FT}]
+Strong induction on $N=\#F_0(\beta)$, for all homogeneous polydiscs $\beta$ at once (\lean{Nat.strong_induction_on}). If
+$F_0(\beta)\subset\{0\}$, take $r=0$, $w=X$ (a tower of length $0$, \lean{isArtinSchreierTower_zero_X}), $\beta'=\beta$
+($\beta=\beta(X)$, \lean{subst_self}); injectivity is Lemma~\ref{lem:FTbase}. Otherwise pick $0\ne a\in F_0(\beta)$;
+Lemma~\ref{lem:FTstep} gives $w$ of length $r$ and $\beta_1$ with smaller finite fibre; the induction hypothesis for
+$\beta_1$ gives $w'$ of length $r'$ and $\beta'$ with $\beta_1=\beta'(w')$ and the injectivity property. Then
+$\beta=\beta_1(w)=\beta'(w')(w)=\beta'(w'(w))$ (\lean{subst_comp_subst_apply}), and $(w'_m(w))_m$ is a tower of length
+$r+r'$ by (TP3).
+\end{proof}
+
+%======================================================================
+\section{Step 3: the deck-transformation controls}\label{sec:deck}
+%======================================================================
+
+\subsection{The Lean chain}
+The instance is \lean{deckTransformProperties_zmod p := deckTransformProperties_of_charP (ULift (ZMod p)) p}
+(\lean{FFiniteResolution/GroundChange/DeckTransformProperties.lean}, lines 27--45). Its proof assembles, for a perfect $k$
+of characteristic $p$:
+\begin{enumerate}[label=(\roman*)]
+\item \lean{hVC}: \lean{virtualCoordinatesIsFiberSystem} (run: \textsf{PFF-VC-FIBER});
+  \lean{hVol}: \lean{fiberSystemBaseChangeAndVolume} (run: \textsf{PFF-FIBER-VOLUME});
+  \lean{hFH}: \lean{fiberSystemHomogeneous_of_baseChangeAndVolume hVol smallEmbeddingExtendsToRingEquiv} (run:
+  \textsf{PFF-OPEN-FIBRE-HOMOGENEITY});
+\item \lean{hTC}: \lean{tangentModelsDifferByTriangularAut hVC hVol hFH}
+  (\lean{AdditivePolynomials/TangentModelComparison.lean}, line~9);
+\item \lean{hIsometriesPermuteFibers}: \lean{isometriesPermuteFibersOfSeparatingBasis_of_tangentModels hTC} with the
+  virtual-coordinate polydisc (run: \textsf{PFF-VC}) and \lean{thickOfPowMem_of_existsOrthoPBasisOfThick} (run:
+  \textsf{PFF-THICK-DESCENT}) (\lean{AdditivePolynomials/FiberPermutation.lean}, line~10);
+\item \lean{hIsometriesTransitive}: \lean{isometriesTransitiveOnBlocksOfSeparatingBasis hVC hFH hTC hIsometriesPermuteFibers}
+  (\lean{AdditivePolynomials/BlockTransitivitySeparatingBasis.lean}, line~13);
+\item \lean{hWholeLevel}: \lean{wholeLevelProperties_of_towerProperties towerProperties}
+  (\lean{AdditivePolynomials/WholeLevelProperties.lean}, line~8);
+\item \lean{hFZ}: \lean{finiteSeparableCommonZeros_of_perfectBaseField};
+\item \lean{hEx}: \lean{existsDeckOfSameBlockGeneric_of_wholeLevelProperties} (\lean{AdditivePolynomials/DeckExistence.lean},
+  line~19) from (iii), (vi), \lean{orthoPBasisPreservedBySeparableAdjoin_of_prime}, (iv), \lean{existsUniqueTaylorMap},
+  \lean{isometryExtends} (run: \textsf{PFF-SELF}), \lean{smallEmbeddingExtendsToRingEquiv}, \lean{taylorProperties} and (v);
+\item the conclusion \lean{AnalyticFrames.deckTransformProperties_of_existsDeckOfSameBlockGeneric} (iv)
+  (\lean{hasAnalyticFramesOfBaseChange_of_isometriesTransitive} (iv), \lean{AdditivePolynomials/AnalyticFrame.lean},
+  line~11) (vii) (vi) (\lean{AdditivePolynomials/DeckTransformation.lean}, lines 24--71).
+\end{enumerate}
+We state the four inputs of (viii) and prove $\mathrm{H}_{Dk}$ from them (Theorem~\ref{thm:deck}).
+
+\subsection{The inputs}
+\begin{definition}[Transitivity on blocks; generic points]\label{def:transitive}
+\emph{Lean:} \lean{AnalyticFrames.IsometriesTransitiveOnBlocks S hj} (\lean{AdditivePolynomials/UltrametricSetting.lean},
+line~62); \lean{PolydiscPointsGeneric S} (\lean{AdditivePolynomials/DeckTransformationExistence.lean}, line~17).
+
+$S$ is \emph{transitive on blocks} if for every isometric $k$-automorphism $g$ of $P$ and every $a\in P^n$ with $|a_m|<1$ and
+$g(\iota(h))=\Phi_S(h)(a)$ for all $h\in M_S$, there is a polydisc automorphism $\tau$ with $\tau(0)=(a_1,\dots,a_j)$,
+$\beta_m\circ\tau=g_*\beta_m$, and such that for every open $a_0\in P^j$ and every $(c,h)$, the block norm of $(g(c),h)$ at the
+point $\tau(g(a_0))$ equals the block norm of $(c,h)$ at $a_0$. \emph{Points of the polydisc are generic} if for every
+$a\in P^n$ with all $|a_m|<1$ there is a $k$-automorphism $g$ of $P$, trivial on the graded ring ($|g(x)-x|<|x|$ for $x\ne0$,
+\lean{TrivialOnGraded}), with $g(\iota(h))=\Phi_S(h)(a)$ for all $h\in M_S$.
+\end{definition}
+
+\begin{definition}[Analytic frames; deck at the origin]\label{def:analyticframes}
+\emph{Lean:} \lean{HasAnalyticFrames S hj} (\lean{UltrametricSetting.lean}, line~70); \lean{ExistsDeckAtOrigin S hj}
+(\lean{DeckTransformationExistence.lean}, line~12).
+
+$S$ \emph{has analytic frames} if for every finite $h\in M_S^r$ there are bounded matrices $A\in\cS_j(P)^{r'\times r}$,
+$B\in\cS_j(P)^{r\times r'}$ with $\Phi_S(h_l)=\sum_aB_{la}\sum_{l'}A_{al'}\Phi_S(h_{l'})$ (base series viewed in $\cS_n$) and,
+for every open $a_0$, $c\in P^{r'}$, $\rho\ge0$: the block norm at $a_0$ of $\bigl(\sum_ac_aA_{al}(a_0)\bigr)_l$ is $\le\rho$ iff
+all $|c_a|\le\rho$. $S$ \emph{has a deck at the origin} if for every $z$ in the same block as $0$ there is a polydisc
+automorphism $\delta_0$ with $\delta_0(0)=z$, $\sn{\delta_{0,m}-X_m}\le|z|$, $\beta_m\circ\delta_0=\beta_m$, and $x,\delta_0(x)$ in
+the same block for every open $x$.
+\end{definition}
+
+\begin{hypothesis}[The four inputs of the deck controls]\label{hyp:deckinputs}
+\emph{Lean:} \lean{IsometriesTransitiveOnBlocksOfSeparatingBasis} (\lean{UltrametricSetting.lean}, line~78),
+\lean{HasAnalyticFramesOfBaseChange} (line~83), \lean{ExistsDeckOfSameBlockGeneric} (line~86),
+\lean{FiniteSeparableCommonZeros} (\lean{Desingularization/CompleteValuedFields/SeparableZerosDefs.lean}, line~9).
+\begin{description}[leftmargin=2em,style=nextline]
+\item[(T)] For a small isometric point, $t$ separating, $j\le n$, $S$ a tangent model at level $j$ and $P$ large: $S$ is
+  transitive on blocks, $\Jac(\beta)$ has constant norm, every $\beta_m$ is bounded, and points of the polydisc are generic.
+\item[(AF)] For every admissible descent level $Y$ of kind $\mathrm{top}$, every big isometric extension and every base
+  change $S'$ of $Y.S$: $S'$ has analytic frames.
+\item[(EX)] For every admissible descent level $Y$ of kind $\mathrm{top}$: $Y.S$ has a deck at the origin (the same clause,
+  stated for $a'$ in the same block as $0$).
+\item[(FZ)] For complete $E\subset P$ (a normed algebra over $E$), restricted series $f_1,\dots,f_j$ over $E$ and $c>0$ with
+  $|\det(\partial f_i/\partial X_m)(a)|\ge c$ on the closed unit polydisc of $P^j$: the common zeros of the $f_i$ in the closed
+  unit polydisc of $P^j$ form a finite set, and their coordinates are separable over $E$.
+\end{description}
+\end{hypothesis}
+
+\subsection{The clause lemmas}
+In this subsection $S$ is a tangent model at level $j$ over a large $P$ (so $|P|=\R_{\ge0}$ and the residue field of $P$ is
+infinite, \lean{infinite_residueField_of_isLargeValuedField}), with $\Jac(\beta)$ of constant norm.
+
+\begin{lemma}[Composition]\label{lem:deckcomp}
+\emph{Lean:} \lean{isDeckTransformation_comp} (\lean{AdditivePolynomials/DeckDisplacementBound.lean}, line~13).
+If $\delta,\delta'$ are deck transformations, so is $\delta'\circ\delta$.
+\end{lemma}
+\begin{proof}
+A composite of polydisc automorphisms is one (\lean{isPolydiscAutomorphism_comp}). For bounded $f$,
+$f\circ(\delta'\circ\delta)=(f\circ\delta')\circ\delta$ (\lean{comp_comp_of_hasBoundedCoeffs}); with $f=\beta_m$ this is
+$\beta_m$. For bounded $c$, $\mathrm{tensor}(c\circ(\delta'\circ\delta),h)=\mathrm{tensor}((c\circ\delta')\circ\delta,h)
+=\mathrm{tensor}(c\circ\delta',h)=\mathrm{tensor}(c,h)$, as $c\circ\delta'$ is bounded.
+\end{proof}
+
+\begin{lemma}[Uniqueness]\label{lem:deckuniq}
+\emph{Lean:} \lean{eq_of_evalTsum_eq_of_comp_eq} (used in \lean{DeckTransformationExistence.lean}, line~97; proof not drafted
+here). Two polydisc automorphisms which preserve $\beta$ and agree at one open point are equal.
+\end{lemma}
+
+\begin{lemma}[Same block]\label{lem:decksame}
+\emph{Lean:} \lean{sameBlock_of_isDeckTransformation} (\lean{AdditivePolynomials/DeckTransformationBlock.lean}, line~110)
+and \lean{hasPointwiseOrthonormalFrames_of_hasAnalyticFrames} (\lean{PointwiseOrthonormalFrame.lean}, line~30).
+If $S$ has analytic frames, then for every deck transformation $\delta$ and open $x$, $x$ and $\delta(x)$ are in the same
+block.
+\end{lemma}
+\begin{proof}[Structure of the Lean proof; partial]
+$\delta$ has an inverse deck transformation $\sigma'$ (\lean{exists_inverse_isDeckTransformation}); $\delta(x)$ is open and
+$\beta(\delta(x))=(\beta\circ\delta)(x)=\beta(x)$. The block norm at $\delta(x)$ is $\le$ that at $x$ by
+\lean{blockNorm_le_of_isDeckTransformation} (the pointwise orthonormal frames turn block norms into tensor norms, which
+$\delta$ preserves), and the reverse inequality is the same statement for $\sigma'$ at $\delta(x)$. The two cited lemmas are
+not drafted here.
+\end{proof}
+
+\begin{lemma}[Existence]\label{lem:deckexists}
+\emph{Lean:} \lean{exists_isDeckTransformation_of_sameBlock} (\lean{DeckTransformationExistence.lean}, lines 22--90) and
+\lean{existsUnique_isDeckTransformation_of_sameBlock} (lines 92--101).
+Assume $S$ is transitive on blocks, points of the polydisc are generic and $S$ has a deck at the origin. If $a,a'$ are in the
+same block, there is a unique deck transformation $\delta$ with $a'=\delta(a)$.
+\end{lemma}
+\begin{proof}
+Extend $a$ by zeros to $a^t\in P^n$; genericity gives $g$, trivial on the graded ring (hence isometric,
+\lean{norm_apply_of_trivialOnGraded}), with $g\iota(h)=\Phi_S(h)(a^t)$, and transitivity gives $\tau$ with $\tau(0)=a$,
+$\beta\circ\tau=g_*\beta$, preserving block norms as in Definition~\ref{def:transitive}. Put $T(x)=\tau(g(x))$ for open $x$, so
+$T(0)=a$. Let $\sigma$ be the inverse of $\tau$ and $\mathrm{pre}(y)=g^{-1}(\sigma(y))$; then $\mathrm{pre}$ maps the open
+polydisc into itself and $T(\mathrm{pre}(y))=y$. By \lean{sameBlock_transport_iff} (proof not drafted here), $x,x'$ are in the
+same block iff $T(x),T(x')$ are; hence $0$ and $z=\mathrm{pre}(a')$ are in the same block. The deck at the origin gives
+$\delta_0$ with $\delta_0(0)=z$, preserving $\beta$, with $x,\delta_0(x)$ in the same block. Put
+$\delta=\tau\circ g_*\delta_0\circ\sigma$ (in Lean $\delta_m=$ \texttt{comp $\sigma$ (comp gd ($\tau$ m))}, $gd=g_*\delta_0$, a polydisc
+automorphism by \lean{isPolydiscAutomorphism_map}). Then $\delta(T(x))=T(\delta_0(x))$ for open $x$ (\lean{key}, from
+$\sigma\circ\tau=X$ and $g_*\delta_0(g(x))=g(\delta_0(x))$). Consequently: $\beta_m\circ\delta=\beta_m$ (a direct computation from
+$\beta\circ\tau=g_*\beta$, $\beta\circ\delta_0=\beta$ and \lean{comp_map}); for open $y$, writing $y=T(x)$ with $x=\mathrm{pre}(y)$,
+$\delta(y)=T(\delta_0(x))$ is in the same block as $y=T(x)$ by transport. A polydisc automorphism preserving $\beta$ with $y$ and
+$\delta(y)$ in the same block for all open $y$ is a deck transformation (\lean{isDeckTransformation_of_sameBlock}; proof not
+drafted here). Finally $\delta(a)=\delta(T(0))=T(\delta_0(0))=T(z)=a'$. Uniqueness is Lemma~\ref{lem:deckuniq}.
+\end{proof}
+
+\begin{lemma}[Displacement]\label{lem:deckdisp}
+\emph{Lean:} \lean{supNorm_sub_X_le_norm_evalTsum_zero}, \lean{displacement_le_norm_evalTsum_zero}, \lean{displacement_lt_one}
+(\lean{DeckDisplacementBound.lean}, lines 23--47).
+Assume $S$ has analytic frames and a deck at the origin. For every deck transformation $\delta$, $\disp(\delta)\le|\delta(0)|<1$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:decksame} (with the pointwise frames of the analytic frames), $0$ and $\delta(0)$ are in the same block. The
+deck at the origin gives $\delta_0$ with $\delta_0(0)=\delta(0)$, $\sn{\delta_{0,m}-X_m}\le|\delta(0)|$, preserving $\beta$ and
+the blocks; it is a deck transformation by \lean{isDeckTransformation_of_sameBlock}. By Lemma~\ref{lem:deckuniq},
+$\delta_0=\delta$. So $\sn{\delta_m-X_m}\le|\delta(0)|$ for all $m$, and $|\delta(0)|<1$ since $|\delta_m(0)|<1$.
+\end{proof}
+
+\begin{lemma}[Finiteness]\label{lem:deckfin}
+\emph{Lean:} \lean{finite_isDeckTransformation_of_displacement_le} (\lean{AdditivePolynomials/DeckFiniteness.lean},
+lines 63--133).
+Under (FZ), analytic frames and a deck at the origin, $\{\delta\in\Deck(S):\disp(\delta)\le\rho\}$ is finite for $\rho<1$.
+\end{lemma}
+\begin{proof}[Structure of the Lean proof; partial]
+With $r=\max(\rho,1/2)<1$ and $\lambda\in P$ of norm $r$, the map $\delta\mapsto\delta(0)$ is injective on deck transformations
+(Lemma~\ref{lem:deckuniq}) and sends those of displacement $\le\rho$ to common zeros, in a closed polydisc of radius $r$, of the
+rescaled restricted series $\beta(\lambda X)-\beta(0)$, whose Jacobian is bounded below by the constant norm of $\Jac(\beta)$; (FZ)
+gives finiteness. The rescaling estimates (lines 70--133) are not drafted here.
+\end{proof}
+
+\begin{lemma}[Homogeneity and base change]\label{lem:deckhom}
+\emph{Lean:} \lean{exists_tangentModelData_map} (\lean{AdditivePolynomials/TangentModelMap.lean}, line~7);
+\lean{exists_ringEquiv_isConjugatePair_decks} (\lean{AdditivePolynomials/ConjugateDeckPair.lean}, lines 38--134);
+\lean{isDeckTransformation_map_iff_and_sameBlock_iff} (\lean{AdditivePolynomials/DeckBaseChange.lean}, lines 36--59).
+Let $S$ have analytic frames and a deck at the origin, $P$ algebraically closed, (FZ), and let $i:P\to Q$ be isometric into an
+algebraically closed, spherically complete $Q$ with $|Q|=\R_{\ge0}$, and $S'$ the base change ($M_{S'}=M_S$, $\Phi_{S'}=i_*\Phi_S$)
+such that $S'$ is transitive on blocks and the points of its polydisc are generic. Then: (a) for every $\rho$ and every open
+$a\in Q^j$ there are $g,\tau$ with $\tau(0)=a$ forming a conjugate pair for $(i_*\beta,i_*\beta,i_*\Deck_\rho(S),i_*\Deck_\rho(S))$;
+(b) $\Deck(S')=i_*\Deck(S)$, and $a,a'$ are in the same block for $S'$ iff $a$ is open and $a'=\delta'(a)$ for some
+$\delta'\in\Deck(S')$. Every tangent model has a base change along such an $i$ (\lean{exists_tangentModelData_map}), into a $Q$
+which is large for the induced $k$-structure.
+\end{lemma}
+\begin{proof}[Structure of the Lean proof; partial]
+(b): analytic frames, constant Jacobian norm and the deck at the origin pass to $S'$ (\lean{hasPointwiseOrthonormalFrames_baseChange},
+\lean{hasConstantNorm_jacobian_baseChange}, \lean{existsDeckAtOrigin_map}); Lemma~\ref{lem:deckexists} for $S'$ gives the block
+clause; a deck transformation of $S'$ is $i_*$ of one of $S$ because $0$ and $\delta'(0)$ are in the same block for $S'$, hence (by
+\lean{exists_sameBlock_zero_of_sameBlock_map}) the point $\delta'(0)$ comes from a point $y$ in the same block as $0$ for $S$.
+(a) is assembled from (b), transitivity of $S'$ and genericity of its points. The cited transfer lemmas are not drafted here.
+\end{proof}
+
+\subsection{Proof of the deck controls from the inputs}
+\begin{theorem}[$\mathrm{H}_{Dk}$: deck-transformation properties at every level]\label{thm:deck}
+\emph{Lean:} \lean{AnalyticFrames.deckTransformProperties_of_existsDeckOfSameBlockGeneric}
+(\lean{AdditivePolynomials/DeckTransformation.lean}, lines 24--71).
+
+Let $k$ be perfect of characteristic $p$ and assume (T), (AF), (EX), (FZ). For every admissible descent level $Y$ of kind
+$\mathrm{top}$, $Y.S$ has the deck-transformation properties.
+\end{theorem}
+\begin{proof}
+Write $S=Y.S$, at level $j$, for $\eta:K\to P$. $K$ has characteristic $p$; $t$ is a $p$-basis of $K$ (frame), hence separating.
+\lean{CardLtResidueField} holds for $\eta(K)$ (\lean{IsometryResidueCardinal.cardLtResidueField_range Y}), and $P$ is large
+(\lean{Y.T.big}), so $P$ is complete, $|P|=\R_{\ge0}$ and its residue field is infinite. By (T): $S$ is transitive on blocks,
+$\Jac(\beta)$ has constant norm, and points of the polydisc are generic. By (EX), $S$ has a deck at the origin. By (AF) applied to
+the trivial extension $\id:P\to P$ ($P$ is itself large) and $S'=S$ (a base change of itself), $S$ has analytic frames. Now:
+\begin{description}[leftmargin=2em,style=nextline]
+\item[(ex)] Lemma~\ref{lem:deckexists}.
+\item[(same)] Lemma~\ref{lem:decksame}.
+\item[(mul)] Lemma~\ref{lem:deckcomp}.
+\item[(disp)] Lemma~\ref{lem:deckdisp}.
+\item[(fin)] Lemma~\ref{lem:deckfin}.
+\item[(hom)] Let $\rho$, a large $Q$ with an isometric $i:P\to Q$, and open $a\in Q^j$ be given. Lemma~\ref{lem:deckhom} provides a
+  base change $S''$ of $S$ along $i$ with $Q$ large for the induced structure; (T) applied to $(K,Q,v,G,i\eta)$ (a small isometric
+  point: $|i\eta(g)|=v(g)$, and \lean{CardLtResidueField} passes to the isometric image,
+  \lean{cardLtResidueField_image_of_isometry}) makes $S''$ transitive on blocks with generic points; Lemma~\ref{lem:deckhom}(a)
+  gives the conjugate pair with $\tau(0)=a$.
+\item[(bc)] For a big isometric extension $i:P\to Q$ and a base change $S'$: $Q$ is complete with infinite residue field; (T) for
+  $(K,Q,v,G,i\eta)$ makes $S'$ transitive on blocks with generic points, and Lemma~\ref{lem:deckhom}(b) is (bc).\qedhere
+\end{description}
+\end{proof}
+
+\begin{remark}[What remains for the deck controls]\label{rem:deckremains}
+The inputs (T), (AF), (EX), (FZ) have Lean producers (items (iv), (viii), (vii), (vi) above) whose proofs are not drafted here:
+\lean{isometriesTransitiveOnBlocksOfSeparatingBasis} (\lean{BlockTransitivitySeparatingBasis.lean}, from the run's fibre-system
+components and \lean{TangentModelsDifferByTriangularAut}, \lean{IsometriesPermuteFibersOfSeparatingBasis});
+\lean{hasAnalyticFramesOfBaseChange_of_isometriesTransitive} (\lean{AnalyticFrame.lean}, line~11);
+\lean{existsDeckOfSameBlockGeneric_of_wholeLevelProperties} (\lean{DeckExistence.lean}, line~19, using
+\lean{WholeLevelProperties}, \lean{AdditivePolynomials/TaylorLevelProperties.lean}, line~14);
+\lean{finiteSeparableCommonZeros_of_perfectBaseField} (\lean{Desingularization/CompleteValuedFields/FiniteSeparableZerosPerfect.lean}).
+\end{remark}
+
+%======================================================================
+\section{Step 4: the final polynomial families}\label{sec:poly}
+%======================================================================
+
+Three of the thirteen hypotheses conclude that $(K,v)$ has a polynomial family: $\mathrm{H}_{Al}$ (infinite deck group of
+the base model), $\mathrm{H}_G$ (a frame that is not wound, with countable fibre components), and $\mathrm{H}_{Ax}$ (a wound
+flat level, or else the next state). We prove $\mathrm{H}_{Al}$ and $\mathrm{H}_G$ from their stated inputs, following the
+Lean, and record the producer of $\mathrm{H}_{Ax}$.
+
+\subsection{Polynomial actions}
+\begin{definition}[Polynomial action]\label{def:polyaction}
+\emph{Lean:} \lean{AlgClosedValuedFields.PolynomialAction k v} (\lean{UniformizationStates/PolynomialActions.lean}, line~45).
+$(K,v)$ has a \emph{polynomial action over $k$} if there are a $k$-algebra homomorphism $\theta:K\to K[[T]]$ and $\Lambda$ such
+that $(\theta,\Lambda)$ is a convergent family (Definition~\ref{def:family}, with $\theta$ $k$-linear),
+$v(\theta_m(g))\Lambda^m\to0$ for all $g$, and a separating basis $\tau$ of $K$ over $k$ (a $p$-basis for the exponent
+$\mathrm{ringExpChar}(K)$, \lean{IsSeparatingBasis}, line~28) with every $\theta(\tau_i)$ a polynomial. $(K,v)$ is
+\emph{$p$-finite valued} (\lean{IsPFiniteValued}, line~13) if $v(c)=1$ for $0\ne c\in k$, $K$ has a finite $p$-basis, and $v$ is
+nontrivial; it \emph{has bounded derivations} (\lean{HasBoundedDerivations}, line~19) if for every $k$-derivation $D$ of $K$
+there is $C$ with $v(Dg)\le Cv(g)$.
+\end{definition}
+
+\begin{lemma}[Transfer]\label{lem:transfer}
+\emph{Lean:} \lean{ExpCharPBasis.polynomialAction_transfer}
+(\lean{FFiniteResolution/CoefficientFields/PowerSeriesCoefficients/ThickFinitePBasis.lean}, line~24).
+If $K$ has characteristic $p$ and $(K,v)$ has a polynomial action over $k$, then $(K,v)$ has a polynomial family.
+\end{lemma}
+\begin{proof}
+Take the same $\theta$ (as a ring homomorphism), $\Lambda$ and $\tau$: the clauses of a convergent family and the limit are
+the same; a $p$-basis for the exponent $\mathrm{ringExpChar}(K)=p$ is a $p$-basis in the sense of Definition~\ref{def:pbasis}
+(\lean{isPBasis_char_of_isPBasis_ringExpChar}).
+\end{proof}
+
+\begin{lemma}[Frames give $p$-finiteness and bounded derivations]\label{lem:pfinite}
+\emph{Lean:} \lean{PFiniteValuedField.isPFiniteValued_of_isLargeValuedField} and \lean{hasBoundedDerivations}
+(\lean{OrthonormalFrames/PFiniteValuedFrame.lean}, lines 38--45).
+If $(v,G,t,s,e')$ is a valued $p$-basis frame and $\iota:K\to P$ is a $k$-embedding into a large $P$ with $|\iota(g)|=v(g)$, then
+$(K,v)$ is $p$-finite valued and has bounded derivations.
+\end{lemma}
+\begin{proof}
+$v(c)=|\iota(c)|=|c|_P=1$ for $0\ne c\in k$ (largeness); $t$ is a finite $p$-basis; $v$ is nontrivial (frame). Bounded
+derivations: a thick valuation on a field with a finite $p$-basis has bounded derivations
+(\lean{ExpCharPBasis.thick_of_finitePBasis}, line~30). The run has proved the equivalence of bounded derivations and thickness
+in its PFF$\Rightarrow$PF article (\lean{RES_HUMAN_1/paper/pff_implies_pf.tex}); the run should confirm that its statement covers
+this direction at this scope.
+\end{proof}
+
+\subsection{The inputs}
+The objects \emph{framed series setting} $U$ (\texttt{FramedSeriesSetting k p $\eta$ j}), its \emph{deck group actions}
+(\lean{DeckGroupAction U}), \emph{infinite deck towers} (\lean{InfiniteDeckTower U}) and \emph{curve data}
+(\lean{CurveData U}) are records of \lean{AdditivePolynomials/} (\lean{FramedSeriesSetting.lean}, \lean{DeckGroupAction.lean},
+\lean{InfiniteDeckTowerCurve.lean}); we use them only through the following statements. ``Built from $(T,F)$'' is
+\lean{FramedSeriesSetting.BuiltFrom} (\lean{AdditivePolynomials/UltrametricSetting.lean}, line~19).
+
+\begin{hypothesis}[Inputs of the polynomial families]\label{hyp:polyinputs}
+\emph{Lean:} \lean{AdditivePolynomials/UltrametricSetting.lean}, lines 52--57 (\lean{ExistsFramedSeriesSettingOfSetting},
+\lean{CountableResiduePointsOfHull}); \lean{PurelyInseparableApproximation/OrthonormalFlagBasis.lean}, lines 65 and 99
+(\lean{TensorFrobeniusIsometric}, \lean{ResidueClassesConstant}); \lean{OrthonormalFrames/TateFiniteness.lean}, line~121
+(\lean{BoundedPointIsConjugateHullPoint}); \lean{AdditivePolynomials/DeckGroupAction.lean}, lines 59--66 (the four deck-group
+statements); \lean{AdditivePolynomials/InfiniteDeckTowerCurve.lean}, lines 209--212; \lean{AdditivePolynomials/DerivationKernel.lean},
+line~25.
+\begin{description}[leftmargin=2em,style=nextline]
+\item[(U) \lean{ExistsFramedSeriesSettingOfSetting}] For a setting $T$ over a large $P$ of characteristic $p$, with $(K,v)$
+  $p$-finite valued with bounded derivations and $|\eta|=v$: for every orthonormal flag frame $F$, if $T$ is orthonormal over the
+  unit ball, every $g\ne0$ has $e\ge0$ and $c\in T.K'$ with $|\eta(g)^{p^e}-c|<|\eta(g)|^{p^e}$, and the tensor norms of
+  Frobenius images are as in (TF), then there is a framed series setting $U$ built from $(T,F)$ on which all admissible
+  automorphisms act.
+\item[(C) \lean{CountableResiduePointsOfHull}] In the same situation, if $T$ underlies a setting with hull $T'$, $U$ is built
+  from $(T',F)$, contractive points are hull conjugates (\lean{ContractivePointsAreHullConjugates}) and $T'$ has countable fibre
+  components, then $U$ has countable residue points.
+\item[(TF) \lean{TensorFrobeniusIsometric}] For every setting with hull $T$ over $P$ of characteristic $p$ and every $D$, the
+  $p^D$-th power images of $\eta(K)$ and of $T.KK$ satisfy the tensor-norm property \lean{IsTensorNorm}.
+\item[(RC) \lean{ResidueClassesConstant}] For every setting with hull $T$ having an orthonormal flag frame, every $g\ne0$ in $K$
+  has $c\in T.K'$ with $|\eta(g)-c|<|\eta(g)|$.
+\item[(BP) \lean{BoundedPointIsConjugateHullPoint}] For every setting with hull $T$, every big isometric extension $E$ and
+  contractive homomorphism $\chi$ from the closure $A$ of $T.K'[\eta(K)]$ into $E.Q$ which is $E.i$ on $T.K'$, there are an isometric
+  automorphism $\sigma$ of $E.Q$ fixing $E.i(T.K')$ and $z$ in the closed unit polydisc with $\chi(y)=\sigma(\mathrm{hull}(y)(z))$.
+\item[(D1)--(D4)] For an admissible descent level $Y$ of kind $\mathrm{top}$ with $Y.S_0$ and $Y.S$ having the
+  deck-transformation properties, a frame $F$ of $Y.T$ and $U$ built from $(Y.T,F)$: (D1) if $\Deck(Y.S_0)$ is infinite, there is a
+  deck group action $D$ on $U$ in correspondence with $\Deck(Y.S)$ (\lean{IsDeckCorrespondence}); (D2) such a correspondence
+  makes the block classes deck orbits (\lean{BlockClassesAreDecks}); (D3) then $D.\Gamma$ is a deck group of $U$
+  (\lean{IsDeckGroup}); (D4) a corresponding $D$ with $D.\Gamma$ a deck group yields an infinite deck tower of $U$.
+\item[(CU) \lean{ExistsCurveOfInfiniteDeckTower}] If $U$ has countable residue points and an infinite deck tower, it has curve
+  data.
+\item[(PS) \lean{PolynomialActionOfStableData}] If $(K,v)$ is $p$-finite valued with bounded derivations and $U$ has curve data,
+  then $(K,v)$ has a polynomial action over $k$.
+\end{description}
+\end{hypothesis}
+
+\begin{lemma}[Polynomial action of stable data]\label{lem:PS}
+\emph{Lean:} \lean{PolynomialActionCriteria.polynomialActionOfStableData_of_stableActionImpliesFamily}
+(\lean{AdditivePolynomials/ConjugateHull.lean}, lines 41--43).
+(PS) follows from \lean{StableActionImpliesFamily} (curve data give a valued-field embedding setting
+\lean{ValuedFieldEmbeddingSetting k K v p}), \lean{ArcDatumOfPFiniteOfBoundedDerivations} (such a setting, with $p$-finiteness and
+bounded derivations, gives an arc datum) and \lean{PolyActOfArcDatumCardinality} (an arc datum, with $p$-finiteness and bounded
+derivations, gives a polynomial action).
+\end{lemma}
+\begin{proof}
+Compose: curve data $\Rightarrow$ embedding setting $\Rightarrow$ arc datum $\Rightarrow$ polynomial action.
+\end{proof}
+
+\begin{lemma}[A framed series setting built from the level]\label{lem:builtfrom}
+\emph{Lean:} \lean{PolynomialActionCriteria.exists_framedSeriesSetting_builtFrom} (\lean{ConjugateHull.lean}, lines 45--56) and
+\lean{contractivePointsAreHullConjugates_of_boundedPointIsConjugateHullPoint} (lines 20--29).
+Assume (U), (C), (TF), (RC), (BP). Let $T$ be a setting with hull over a large $P$ of characteristic $p$, $F$ an orthonormal flag
+frame, $(K,v)$ $p$-finite valued with bounded derivations, $|\eta|=v$, $T$ orthonormal over the unit ball and with countable fibre
+components. Then there is a framed series setting $U$ built from $(T,F)$, on which all admissible automorphisms act, with countable
+residue points.
+\end{lemma}
+\begin{proof}
+Apply (U) to $T$ and $F$. Its Frobenius hypothesis holds with $e=0$: for $g\ne0$, (RC) (applicable since $F$ exists) gives
+$c\in T.K'$ with $|\eta(g)-c|<|\eta(g)|$. Its tensor hypothesis is (TF). This gives $U$. Contractive points are hull conjugates:
+given $E$, a $k$-homomorphism $Q:K\to E.Q$ and $\chi$ as in (BP) agreeing with $Q$ on $\eta(K)$, (BP) gives $\sigma,z$, and for
+$h\in K$, $\eta(h)\in A$ and $Q(h)=\chi(\eta(h))=\sigma(\mathrm{hull}(\eta h)(z))$, where the restricted Taylor series of $\eta(h)$
+substituted along the lift is the hull expansion of $h$ (\lean{SettingWithHull.restrictTaylor}, \lean{T.lift_L}). Then (C) gives
+countable residue points.
+\end{proof}
+
+\subsection{The two drafted producers}
+\begin{theorem}[$\mathrm{H}_{Al}$]\label{thm:HAl}
+\emph{Lean:} \lean{PolynomialActionCriteria.polyActOfDeckGroup_of_boundedPointIsConjugateHullPoint}
+(\lean{AdditivePolynomials/ConjugateHull.lean}, lines 58--71); instance \lean{polyActOfDeckTransforms_zmod}
+(\lean{FFiniteResolution/GroundChange/DeckTransformPolynomialAction.lean}, lines 64--92).
+Let $k$ have characteristic $p$ and assume Hypothesis~\ref{hyp:polyinputs}. Then $\mathrm{H}_{Al}$ holds.
+\end{theorem}
+\begin{proof}
+Let $Y$ be an admissible descent level of kind $\mathrm{top}$ at level $j$, with $Y.S_0$ and $Y.S$ having the deck-transformation
+properties, $\Deck(Y.S_0)$ infinite, $Y.T$ orthonormal over the unit ball, and $F$ an orthonormal flag frame of $Y.T$. $P$ and $K$
+have characteristic $p$. By Lemma~\ref{lem:pfinite} (with the large field of $Y.T$), $(K,v)$ is $p$-finite valued with bounded
+derivations. Lemma~\ref{lem:builtfrom} for $Y.T$, $F$ and $Y.\mathrm{cnt}$ gives $U$ built from $(Y.T,F)$ with countable residue
+points. (D1) gives a deck group action $D$ in correspondence with $\Deck(Y.S)$; (D2), (D3) make $D.\Gamma$ a deck group; (D4) gives
+an infinite deck tower; (CU) gives curve data; (PS) gives a polynomial action; Lemma~\ref{lem:transfer} gives a polynomial family.
+\end{proof}
+
+\begin{theorem}[$\mathrm{H}_G$]\label{thm:HG}
+\emph{Lean:} \lean{PrimeFieldInstances.polyActOfCountable_of_polynomialActionOfStableData}
+(\lean{FFiniteResolution/GroundChange/PolynomialActionOfCountable.lean}, lines 10--20).
+Let $k$ be perfect of characteristic $p$, and assume (U), (C), (TF), (RC), (BP), (PS) and
+\lean{ExistsCurveOfUnwoundFrame} (\lean{InfiniteDeckTowerCurve.lean}, line~212: if $U$ has countable residue points, all admissible
+automorphisms act, and the relation ideal of $U$ is generated by a set $J$ that is not wound, then $U$ has curve data). Then
+$\mathrm{H}_G$ holds.
+\end{theorem}
+\begin{proof}
+Let $(K,P,v,G,\eta)$ be a small isometric point, $T$ a setting with hull, $F$ an orthonormal flag frame and $\Delta$ a
+Frobenius-finite datum on $F$, with $T$ orthonormal over the unit ball, countable fibre components and $\Delta$ not wound. $P$ and
+$K$ have characteristic $p$. $(K,v)$ is $p$-finite valued (\lean{isPFiniteValued_of_settingWithHull}, \lean{ConjugateHull.lean},
+line~34: $v(c)=1$ on $k^\times$ from largeness of $P$, a finite $p$-basis $(t_b,y)$ from the clause \lean{ysep} of $T$, and $v$
+nontrivial), and has bounded derivations (thickness and a finite $p$-basis, \lean{thick_of_finitePBasis}). Lemma~\ref{lem:builtfrom}
+gives $U$ built from $(T,F)$, acted on, with countable residue points. Since $\Delta$ is not wound, the relation ideal of $U$ is the
+span of a set $J$ that is not wound (\lean{WoundSpanEvaluation.exists_span_eq_not_isWound_of_datum}; proof not drafted here).
+\lean{ExistsCurveOfUnwoundFrame} gives curve data, (PS) a polynomial action, and Lemma~\ref{lem:transfer} a polynomial family.
+\end{proof}
+
+\subsection{The producers of the inputs, and $\mathrm{H}_{Ax}$, $\mathrm{H}_E$}\label{ssec:polyproducers}
+The Lean producers (instance file \lean{FFiniteResolution/GroundChange/DeckTransformPolynomialAction.lean}, lines 50--92):
+(U) \lean{existsFramedSeriesSettingOfSetting_of_existsUniqueTaylorMap}; (C) \lean{countableResiduePointsOfHull_of_ringHomUniqueAndDisplaced};
+(TF) \lean{DeckTransformations.tensorFrobeniusIsometric}; (RC) \lean{residueClassesConstant_of_existsReductionRelation} with
+\lean{existsReductionRelation} (run: \textsf{PFF-REDUCTION-RELATION}; \lean{OrthonormalFrames/ResidueClassesConstant.lean},
+line~319); (BP) \lean{boundedPointIsConjugateHullPoint_zmod} (\lean{FFiniteResolution/GroundChange/ConjugateHullPoint.lean},
+line~44); (D1) \lean{existsDeckGroupActionOfInfinite}; (D2) \lean{deckGroupActionClassifiesBlock_of_taylorProperties}; (D3)
+\lean{deckGroupOfBlockClassification_of_isometryExtends}; (D4) \lean{nonemptyOfDeckGroup_of_wholeLevelProperties}; (CU)
+\lean{existsCurveOfInfiniteDeckTower_of_perfect}; (PS) \lean{polynomialActionOfStableData_of_charP} (lines 50--62: from
+\lean{polyActOfNearArc}, \lean{almostInvariantNearPerfectClosure_of_isometricEmbeddingExtends},
+\lean{polyActOfArcDatumCardinality_of_isometryExtends}, \lean{arcDatumOfPFiniteOfBoundedDerivations_of_existsPowerSeriesLift},
+\lean{existsResidueTransitionMatrix_of_gaussFieldExists}, \lean{stableActionImpliesFamily_of_perfectBaseField}); and
+\lean{existsCurveOfUnwoundFrame} (used at \lean{PolynomialActionOfCountable.lean}, line~25). None of these producer proofs is drafted here.
+
+$\mathrm{H}_{Ax}$ is \lean{polyActOrNextState_zmod} (\lean{FFiniteResolution/GroundChange/PolyActOrNextState.lean}, lines 68--162):
+\lean{ArtinSchreierFlows.polyActOrNextState_of_existsFlow} applied to about forty inputs assembled in
+\lean{polyActOrNextState_of_taylorCoeffUniformBound} (the flow, Taylor charts and lifts, good fibre systems, visible tangent models,
+independent reductions, leaf anchors, the arc criterion, the hull, the orthonormal frame extension, and the inputs (U), (RC), (TF),
+(PS) above), with \lean{AnchorMovingBasis.taylorCoeffUniformBound}. $\mathrm{H}_E$ is \lean{notWoundAtEnd_zmod}
+(\lean{FFiniteResolution/GroundChange/GaussLayoutIndependentValues.lean}, line~17):
+\lean{GroundFrameCorrespondence.notWoundAtEnd_of_notWoundAtLastCoordinate} applied to \lean{notWoundAtLastCoordinate}, from
+\lean{existsGaussLayoutIndependentValues_of_groundFrame} and the Gauss and value independence of the frame layout. Neither is drafted
+here.
+
+%======================================================================
+\section{Step 5: the rich normal form, apart from the field tower}\label{sec:normalform}
+%======================================================================
+
+\subsection{What the run has and what is drafted here}
+$\mathrm{H}_S$ is \lean{normalFormExists_zmod} $=$ \lean{normalFormExists_of_charP}
+(\lean{FFiniteResolution/GroundChange/NormalFormExistence.lean}, lines 6--15) $=$
+\lean{NormalFormExistence.normalFormExists_of_simpleRadicialExtensionFibration} applied to the simple radicial fibration
+(run: cp32 Theorem~5, \textsf{PFF-SIMPLE-RADICIAL-FIBRATION}, Lean \lean{simpleRadicialExtensionFibration_of_existsPthRootChart}).
+Unfolding \lean{FFiniteResolution/GroundChange/TriviallyValuedPBasisHull.lean} (lines 21--35) and
+\lean{HullExistenceAfterExtension.lean} (lines 54--102), the proof is \lean{DeckTransformations.normalFormExists_of_existsAnchor}
+(\lean{OrthonormalFrames/AnchorData.lean}, lines 519--540) with eleven producers:
+\begin{center}\small
+\begin{tabular}{p{0.26\textwidth}p{0.39\textwidth}p{0.26\textwidth}}
+producer & Lean proof used & status\\\hline
+\lean{HullsExistAfterExtension} & \lean{hullsExistAfterExtension} (\lean{HullTransport.lean}:309) & hull inputs: run cp30--31; glue: not drafted\\
+\lean{FieldDataExists} & \lean{fieldDataExists} (\lean{FieldData.lean}:11) & run, field tower (cp33)\\
+\lean{TaylorDataExists} & \lean{taylorDataExists} (\lean{TaylorData.lean}:51) & glue drafted below\\
+\lean{TaylorDataTransportsState} & \lean{taylorDataTransportsState} (\lean{TaylorDataTransport.lean}:8) & glue drafted below\\
+\lean{EveryLayerTangentSurjective} & \lean{everyLayerTangentSurjective_of_towerProperties} (\lean{LayerTangentSurjective.lean}:24) & not drafted\\
+\lean{EveryAdmissibleLayerActs} & \lean{everyAdmissibleLayerActs_of_towerInvariantFactors} (\lean{AdmissibleLayerAction.lean}:17) & not drafted\\
+\lean{EveryLayerHasExpansion} & \lean{everyLayerHasExpansion} (\lean{LayerExpansions.lean}:13) & not drafted\\
+\lean{HullAtLevelExists} & \lean{hullAtLevelExists_of_taylorDataConjugate} (\lean{HullAtLevel.lean}:11) & glue drafted below\\
+\lean{HullAtZeroExists} & \lean{hullAtZeroExists} (\lean{HullAtZero.lean}:13) & glue drafted below\\
+\lean{EveryOriginHullIndependent} & \lean{everyOriginHullIndependent} (\lean{OriginHullIndependence.lean}:52) & not drafted\\
+\lean{ExistsAnchor} & \lean{existsAnchor_of_transitive_of_blockNormInvariant} (\lean{RadiusFiberCoeffApprox.lean}:320) & not drafted
+\end{tabular}
+\end{center}
+(all in \lean{OrthonormalFrames/} except the last, in \lean{FFiniteResolution/GroundChange/}). The run's field-tower gate says
+``TaylorData, layers, anchors and the full normal form remain unfinished''; we draft the assembly
+(Theorem~\ref{thm:HS}) and the glue of four producers.
+
+\subsection{The induction state and the records}
+\begin{definition}[Induction state]\label{def:inductionstate}
+\emph{Lean:} \lean{ForallInductionState} (\lean{PurelyInseparableApproximation/FieldTower.lean}, line~125).
+An \emph{induction state} is $(K,P,v,G,\iota,n,t,s,e',j,S,\kappa,w,\beta')$ with $|\iota(g)|=v(g)$, $(v,G,t,s,e')$ a valued
+$p$-basis frame, $s\le j\le n$, $P$ large, $S$ a tangent model at level $j$ for $(\iota,t)$ with norm-detecting fibres,
+$\#\iota(K)<\#\widetilde P$ and $\aleph_0<\#\widetilde P$, $S$ with fibre close to constant for $(s,e')$, and $(w,\beta')$ quotient
+coordinates of kind $\kappa$ for $S$.
+\end{definition}
+
+\begin{definition}[Field towers, Taylor data, hulls]\label{def:fieldtower}
+\emph{Lean:} \lean{FieldTower S hj w E} (\lean{FieldTower.lean}, line~16), \lean{TaylorData L} (line~62);
+\lean{TaylorData.TangentMapIsometricSurjective}, \lean{ActsCompatibly}, \lean{HasGroundApproximation}, \lean{SmoothModelHull},
+\lean{OriginHull}, \lean{OriginHull.HasNormIndependentCoordinates}, \lean{OriginHull.HasCountablePointClasses}, \lean{HasHulls}
+(\lean{PurelyInseparableApproximation/TaylorHulls.lean}, lines 15--80).
+For an induction state and a big isometric extension $E$ of $P$: a \emph{field tower} $L$ consists of a $k$-embedding
+$\eta_L:K\to E.Q$, spherically complete subfields $K'\subset KK$ of $E.Q$ with an orthonormal $p$-basis $u$ of $K'$ (the images of
+$w$), the bounded series $\cO\subset\cS_n(P)$ with an isometric $\xi:\cO\to E.Q$ sending $\Phi_S(h)$ to $\eta_L(h)$, the fields
+$K_j\subset KK_j$ with orthonormal $p$-bases, a field embedding $\zeta$ of bounded fibre series over $K_j$, and a finite orthonormal
+$K'$-basis of $K_j$ with $p$-power approximations (field \lean{rad}). \emph{Taylor data} $Y$ on $L$ consist of the isometry
+$|\eta_L|=|\iota|$, an orthonormal $p$-basis $\varepsilon$ of $KK$ with its Taylor map, virtual coordinates $\Phi$ of $\eta_L$, a new
+tangent model $Y.S$ for $\eta_L$ with $M_{Y.S}=M_S$ and Hasse-derivative coefficients $[X^I]\Phi_{Y.S}(h)=\xi(D^I\Phi_S(h))$, Taylor maps
+of $KK_j$ and $K'$, a radicial coordinate change $c$, and a tuple $Y.w$ (an Artin--Schreier tower whenever $w$ is, of the same
+length) with bounded $Y.\beta'$ factoring the base map of $Y.S$. The properties: \emph{tangent map isometric and surjective};
+\emph{acts compatibly} (isometries fixing $\eta_L(K)$ act on the Taylor series by integral coordinate changes); \emph{ground
+approximation}; a \emph{smooth-model hull} (a polydisc hull of $M_{Y.S}$ over the base subfield at level $j$ with the matrix-norm
+compatibility); an \emph{origin hull} (a polydisc hull of $K$ with a lift of the Taylor coordinates); \emph{norm-independent
+coordinates} and \emph{countable point classes} of the origin hull. $\mathrm{HasHulls}(S,E)$: universal polydiscs over $M_S$ and
+over $K$ at every isometric conjugate of $\eta$ in $E.Q$ have hulls.
+\end{definition}
+
+\begin{hypothesis}[The eleven producers]\label{hyp:nfproducers}
+\emph{Lean:} \lean{TaylorHulls.lean}, lines 68--89; \lean{FieldTower.lean}, lines 135--155; \lean{OrthonormalFrames/AnchorData.lean},
+line~13. Each is quantified over all induction states (Definition~\ref{def:inductionstate}).
+\begin{description}[leftmargin=2em,style=nextline]
+\item[(HE)] \lean{HullsExistAfterExtension}: there is a big isometric extension $E_1$ such that $\mathrm{HasHulls}(S,E)$ for every
+  $E$ receiving $E_1$ isometrically over $P$.
+\item[(FD)] \lean{FieldDataExists}: for every $E_1$ there are $E$ receiving $E_1$ isometrically over $P$ and a field tower over $E$.
+\item[(TD)] \lean{TaylorDataExists}: every field tower carries Taylor data.
+\item[(TT)] \lean{TaylorDataTransportsState}: if $\kappa=\mathrm{inv}$ implies the deck-transformation properties of $S$, then for
+  every field tower and Taylor data $Y$: $Y.S$ has norm-detecting fibres and $(Y.w,Y.\beta')$ are quotient coordinates of kind
+  $\kappa$ for $Y.S$.
+\item[(TS)] \lean{EveryLayerTangentSurjective}: Taylor data have isometric surjective tangent maps.
+\item[(AC)] \lean{EveryAdmissibleLayerActs}: if $(Y.w,Y.\beta')$ are quotient coordinates of kind $\kappa$ for $Y.S$, then $Y$ acts
+  compatibly.
+\item[(GA)] \lean{EveryLayerHasExpansion}: Taylor data have ground approximation.
+\item[(HL)] \lean{HullAtLevelExists}: if $\mathrm{HasHulls}(S,E)$, Taylor data have a smooth-model hull.
+\item[(H0)] \lean{HullAtZeroExists}: if $\mathrm{HasHulls}(S,E)$, Taylor data have an origin hull with countable point classes.
+\item[(OI)] \lean{EveryOriginHullIndependent}: given a smooth-model hull, every origin hull has norm-independent coordinates.
+\item[(AN)] \lean{ExistsAnchor}: there is an \emph{anchor} (\lean{AnchorData G s e' hj S w}, \lean{OrthonormalFrames/AnchorData.lean}, line~37): an
+  exponent $a'$, a subfield $\kappa^*\subset M_S$ generated by $\kappa_G^{p^{a'}}$ and part $s_0$ of the ground $p$-basis (placed at
+  base positions), elements $ss_b=t_{\max(j,s)+b}^{p^{a'}}$ ($b<s+e'-\max(j,s)$) with $(s_0,ss)$ a $p$-basis of $\kappa^*$, $K$ finitely
+  generated over $\kappa^*$, and an integral ring homomorphism $\alpha_0:\kappa^*\to\cS_j(P)$ and $\rho<1$ with
+  $\sn{\Phi_S(c)-\alpha_0(c)(w)}\le\rho$ for $c\in\kappa^*$, equality on $s_0$.
+\end{description}
+\end{hypothesis}
+
+\subsection{The assembly of the normal form}
+\begin{theorem}[$\mathrm{H}_S$ from the producers]\label{thm:HS}
+\emph{Lean:} \lean{DeckTransformations.normalFormExists_of_existsAnchor} (\lean{OrthonormalFrames/AnchorData.lean}, lines 519--540),
+with the record constructions \lean{AnchorData.settingWithHull} (lines 397--413) and \lean{AnchorData.descentLevel} (lines 415--505).
+Let $k$ be perfect of characteristic $p$ and assume (HE), (FD), (TD), (TT), (TS), (AC), (GA), (HL), (H0), (OI), (AN). Then
+$\mathrm{H}_S$ holds; moreover the descent level produced has $Y.S_0=S$, so the transfer clauses (d1), (d2) of
+Hypothesis~\ref{hyp:HS} hold trivially.
+\end{theorem}
+\begin{proof}
+Let the data of $\mathrm{H}_S$ be given: a small isometric point $(K,P,v,G,\eta)$, a frame $(v,G,t,s,e')$, $s\le j\le n$, $P$ large, $S$
+with norm-detecting fibres and fibre close to constant, quotient coordinates $(w,\beta)$ of kind $\kappa$, and (if $\kappa=\mathrm{inv}$)
+the deck-transformation properties of $S$. This is an induction state (Definition~\ref{def:inductionstate}; the cardinality clause is
+\lean{CardLtResidueField}).
+(HE) gives $E_1$. (FD) applied to $E_1$ gives a big isometric extension $E$, an isometric $e:E_1.Q\to E.Q$ over $P$, and a field tower
+$L$ over $E$. (TD) gives Taylor data $Y$ on $L$. By the choice of $E_1$, $\mathrm{HasHulls}(S,E)$. (TT), whose hypothesis is the given
+deck clause, gives that $Y.S$ has norm-detecting fibres and that $(Y.w,Y.\beta')$ are quotient coordinates of kind $\kappa$ for $Y.S$.
+(TS) gives the tangent-map property, (AC) (with the coordinates just obtained) compatible actions, (GA) ground approximation. (HL)
+gives a smooth-model hull $W$; (H0) an origin hull $Z$ with countable point classes; (OI) norm-independent coordinates of $Z$ (given
+$W$). (AN) gives an anchor $A$ (\lean{nonempty_anchorData_of_existsAnchor}, line~62).
+The descent level is the record \lean{descentLevel} built from these data: its base field is $P_0=P$ with $\iota_0=\eta$, base tangent
+model $S_0=S$ with its norm-detecting fibres and its quotient coordinates $(w,\beta)$, $i_0=E.i$; its setting with hull $T$ is
+\lean{settingWithHull}: the ultrametric setting \lean{baseSetting} (lines 315--395, assembled from $L$, $Y$, the tangent-map, action
+and ground-approximation properties, and the anchor $A$, which supplies the ground approximation record \lean{T.an} with
+$\kappa_{T.\mathrm{an}}=\kappa_G$) together with the origin hull $Z$, its lift and its independent coordinates; countable fibre
+components are the countable point classes of $Z$; the fields $\cO,\xi,K',K_j,KK_j,\zeta$ and the orthonormal bases are those of $L$; the
+new tangent model is $Y.S$ with exponent raised by $a'$ (\lean{raiseExponent Y.S A.a'}), with quotient coordinates
+(\lean{isQuotientCoordinates_raiseExponent}) and fibre close to constant (\lean{fiberCloseToConstant_raiseExponent}); the hull at level
+$j$ is $W$; $s_F=s$, $e_F=e'$; the anchor fields come from $A$ (with \lean{approxHom_eq_seriesEmbedding} for the last field). The
+point embedding is $\eta_L$, isometric: $|\eta_L(g)|=|\eta(g)|=v(g)$ (\lean{Y.iso}), and
+$\#\eta_L(K)\le\#KK<\#\widetilde{E.Q}$, $\aleph_0<\#\widetilde{E.Q}$ (\lean{cardLtResidueField_range_pointEmbedding}, from the field
+\lean{small} of $L$). The equalities $Y.s_F=s$, $Y.e_F=e'$, $Y.T.\mathrm{an}.\kappa=\kappa_G$ hold by construction (\lean{rfl}). Since
+$Y.S_0=S$, (d1) is the identity and (d2) is the projection to its first hypothesis.
+\end{proof}
+
+\subsection{Four producers, from their inputs}
+\begin{lemma}[(TD) Taylor data exist]\label{lem:TD}
+\emph{Lean:} \lean{taylorDataExists} (\lean{OrthonormalFrames/TaylorData.lean}, lines 51--55).
+(TD) follows from \lean{TaylorCenterDataExists} (every field tower has Taylor centre data; Lean
+\lean{layerCenterDataExists_of_perfectBaseField}, \lean{LayerCenterDataPerfectBase.lean}, line~24) and
+\lean{NonemptyTaylorDataOfTaylorCenterData} (centre data give Taylor data; Lean \lean{nonemptyLayerOfCenterData},
+\lean{TaylorData.lean}, lines 17--49).
+\end{lemma}
+\begin{proof}
+Compose the two producers. The second constructs the record \lean{TaylorData} field by field (lines 22--49): the Taylor map and virtual
+coordinates of $\eta_L$ (\lean{exists_taylorMap_and_virtualCoordinates}); the new tangent model with its fibre system
+(\lean{exists_taylorMap_and_tangentModelData_isFiberSystem}); the coordinate change (\lean{taylorMap_eq_subst_taylorCoordDiff});
+the Taylor map of $K'$ (\lean{exists_taylorMap_baseField}); the tower $Y.w$ (\lean{exists_isArtinSchreierTower_subst_baseToAll}); the
+radicial coordinate change from the radicial fibration (\lean{exists_isRadicialSubst_eq_subst_inl}; run: cp32 Theorem~8); the
+factorization $Y.\beta'$ (\lean{exists_hasBoundedCoeffs_baseMap_eq_subst}). These seven lemmas are not drafted here.
+\end{proof}
+
+\begin{lemma}[(TT) Taylor data transport the state]\label{lem:TT}
+\emph{Lean:} \lean{taylorDataTransportsState} (\lean{OrthonormalFrames/TaylorDataTransport.lean}, lines 8--13).
+(TT) follows from \lean{StateConjugateTriangular} (Lean \lean{stateConjugateTriangular_of_tangentSystemIsFiberSystem},
+\lean{TriangularConjugation.lean}, line~10), \lean{StateBaseChangeExists}
+(\lean{stateBaseChangeExists_of_existsNormOneRetraction}, \lean{BaseChangeOfNormOneRetraction.lean}, line~10),
+\lean{TaylorDataConjugate} (\lean{taylorDataConjugate}, \lean{TaylorData.lean}, line~12: there is an isometric automorphism $g$ of
+$E.Q$ with $g(E.i(\iota h))=\eta_L(h)$, from \textsf{PFF-SELF}), Proposition~\ref{prop:TP}, \textsf{PFF-SELF},
+\lean{BlockNormEqCoeffNorm} and \lean{SameFiberPointsDifferByDeckTransformation}.
+\end{lemma}
+\begin{proof}[Structure of the Lean proof; partial]
+\lean{BlockNormsOnFibers.taylorDataTransportsState_of_sameBlockOnFibers} with
+\lean{sameBlockOnFibers_of_blockNormConstantOnFibers} and \lean{blockNormConstantOnFibers_of_blockNormEqCoeffNorm}: block norms are
+constant on the fibres of the quotient coordinates, hence the same-block relation is read on fibres, and the triangular conjugation and
+base change move the state from $(\iota,S)$ to $(\eta_L,Y.S)$. These three lemmas are not drafted here.
+\end{proof}
+
+\begin{lemma}[(HL) The hull at level $j$]\label{lem:HL}
+\emph{Lean:} \lean{hullAtLevelExists_of_taylorDataConjugate} (\lean{OrthonormalFrames/HullAtLevel.lean}, lines 11--27).
+(HL) follows from \lean{TaylorDataConjugate}, \lean{FiberIsPolydisc} (run: cp32 Theorem~12, \textsf{PFF-TANGENT-FIBRE-UNIVERSAL-POLYDISC})
+and \lean{OrthonormalTaylorExpansion}.
+\end{lemma}
+\begin{proof}
+\lean{TaylorDataConjugate} gives an isometric $k$-automorphism $g$ of $E.Q$ with $g(E.i(\iota h))=\eta_L(h)$. \lean{FiberIsPolydisc}
+for the small isometric point $(K,E.Q,v,G,\eta_L)$ (isometric by \lean{Y.iso}; small by
+\lean{cardLtResidueField_range_pointEmbedding}) and the tangent model $Y.S$ gives an index bijection $e$ and a universal polydisc
+$\Psi_0$ of $M_{Y.S}$ over the base subfield whose coefficients are those of the fibre restriction of $\Phi_{Y.S}$. $\mathrm{HasHulls}(S,E)$
+with $M=M_{Y.S}=M_S$ gives a hull $H$ over $\Psi_0$. Put $\mathrm{Hj}=H$, with $(e,\Psi_0)$ for the clause \lean{Hj_over}. The matrix-norm
+clause \lean{norm_le_supN_of_norm_le} is \lean{FiberSeries.norm_le_supNorm_sum_smul_expansion} (from \lean{OrthonormalTaylorExpansion},
+using that every $d>0$ is the norm of an element of $K_j\supset K'\ni E.i(c)$, by largeness of $P$); not drafted here.
+\end{proof}
+
+\begin{lemma}[(H0) The origin hull]\label{lem:H0}
+\emph{Lean:} \lean{hullAtZeroExists} (\lean{OrthonormalFrames/HullAtZero.lean}, lines 13--29).
+(H0) follows from \textsf{PFF-VC} (\lean{ExistsVirtualCoordinatesPolydisc}), \lean{IntermediateFieldHasRelativePBasis},
+\lean{TaylorDataConjugate}, \lean{FiberIsPolydisc}, \textsf{PFF-VC-FIBER} and \textsf{PFF-OPEN-FIBRE-HOMOGENEITY}.
+\end{lemma}
+\begin{proof}
+$P$ is algebraically closed of characteristic $p$, so every element has a $p$-th root. \lean{TaylorDataConjugate} gives $g$ as above.
+\lean{FiberIsPolydisc} for $(K,E.Q,v,G,\eta_L)$ and $Y.S$ gives a universal polydisc $\Psi$ of $K$ (the clause with $M=\top$).
+$\mathrm{HasHulls}(S,E)$ with $M=\top$ gives a hull $H$ over $\Psi$. \lean{exists_lift_subst_taylor_eq_expansion} gives the lift of the
+Taylor coordinates with $\mathrm{lift}(\mathrm{Taylor}(\eta_Lh))=H.\mathrm{ex}(h)$ and $\mathrm{lift}(\mathrm{st}')=0$; with $(\Psi,H)$
+this is an origin hull. Countable point classes: \lean{exists_countable_set_of_conj_expansion} (using \lean{FiniteSeparableCommonZeros}
+and \lean{smallEmbeddingExtendsToRingEquiv}). The two cited lemmas are not drafted here.
+\end{proof}
+
+%======================================================================
+\section{The assembly of PFF}\label{sec:assembly}
+%======================================================================
+
+\subsection{The descent loop}
+\begin{definition}[Polynomial $p$-basis action]\label{def:EPBA}
+\emph{Lean:} \lean{DeckTransformations.ExistsPolynomialPBasisAction k p}
+(\lean{PurelyInseparableApproximation/PolynomialPBasisAction.lean}, line~9).
+For every field $K\supset k$, valuation $v$ on $K$ and ground $G$ of $(K,v)$: if $v(c)=1$ for $0\ne c\in k$, $v$ is nontrivial,
+$(K,v)$ is thick, $G$ is normalized, and $\rk(v)+\trdeg_{\kappa_G}(v)<\trdeg_{\kappa_G}K$, then $(K,v)$ has a polynomial family.
+\end{definition}
+
+\begin{theorem}[The descent loop]\label{thm:loop}
+\emph{Lean:} \lean{DeckTransformations.existsPolynomialPBasisAction_of_normalForm_descent}
+(\lean{PurelyInseparableApproximation/PolynomialPBasisAction.lean}, lines 17--88).
+Let $k$ be a field of characteristic $p$. The thirteen hypotheses $\mathrm{H}_0,\mathrm{H}_T,\mathrm{H}_S,\mathrm{H}_A,\mathrm{H}_D(\kappa)$
+(all $\kappa$), $\mathrm{H}_F,\mathrm{H}_I,\mathrm{H}_{Fl},\mathrm{H}_G,\mathrm{H}_{Dk},\mathrm{H}_{Al},\mathrm{H}_{Ax},\mathrm{H}_E$ of
+Section~\ref{sec:hyp} imply \lean{ExistsPolynomialPBasisAction k p}.
+\end{theorem}
+
+\begin{proof}
+Let $(K,v,G)$ satisfy the hypotheses of Definition~\ref{def:EPBA}. By $\mathrm{H}_0$ there are a ground $G'$ with $\kappa_{G'}=\kappa_G$
+(we rename it $G$), and $n,t,s,e'$ such that $\mathrm{fr}=(v,G,t,s,e')$ is a valued $p$-basis frame and there is a tangent-model state
+at level $n$ for $(v,t,s,e')$. The layout of the frame gives $s+e'<n$, so $s<n$. Suppose, for a contradiction, that $(K,v)$ has no
+polynomial family. Below, ``admissible'' refers to $(v,G,t,s,e')$ and the level in question.
+
+\emph{Claim A (\lean{dat}).} Let $\eta:K\to Q$ be a $k$-embedding into a normed field with $|\eta(g)|=v(g)$ and
+\lean{CardLtResidueField} for $\eta(K)$, $s\le j\le n$, and $Y$ a descent level of any kind $\kappa$ at level $j$ for $(\eta,t)$ with
+$Y.s_F=s$, $Y.e_F=e'$, $Y.T.\mathrm{an}.\kappa=\kappa_G$. Then $Y.T$ is orthonormal over the unit ball, and $Y.T$ has an orthonormal
+flag frame carrying a \emph{wound} Frobenius-finite datum.
+Indeed, $(K,Q,v,G,\eta)$ is a small isometric point ($v$ nontrivial and thick by hypothesis). $\mathrm{H}_A$ for the setting with hull
+$Y.T$ gives orthonormality over the unit ball, and, applied with $r=0$ and $h_0=1$ (a single element $\eta(1)=1\ne0$ is linearly
+independent over $Y.T.K'$), an orthonormal flag frame $F$. $\mathrm{H}_D(\kappa)$ (the level $Y$ is admissible) enlarges $F$ to a
+frame $F'$ carrying a Frobenius-finite datum $\Delta$. If $\Delta$ were not wound, $\mathrm{H}_G$ (with the countable fibre components
+$Y.\mathrm{cnt}$ and the orthonormality) would give a polynomial family. So $\Delta$ is wound.
+
+\emph{Claim B (\lean{two}).} If $s\le j\le n$ and there is a tangent-model state at level $j$ for $(v,t,s,e')$, then there are a normed
+$k$-field $Q$, a $k$-embedding $\eta:K\to Q$ and a tangent model $S$ at level $j$ for $(\eta,t)$ such that $Q$ is large,
+$|\eta(g)|=v(g)$, \lean{CardLtResidueField} holds for $\eta(K)$, $S$ has norm-detecting fibres and fibre close to constant for
+$(s,e')$, and $S$ has the deck-transformation properties.
+Indeed, let $(P,\iota,S_1)$ be the state: $P$ large, $|\iota|=v$, the cardinality condition, $S_1$ with norm-detecting fibres and
+fibre close to constant. By $\mathrm{H}_T$, $S_1$ has top quotient coordinates. By $\mathrm{H}_S$ with $\kappa=\mathrm{top}$ (the deck
+hypothesis is vacuous for $\mathrm{top}$) there are $Q,\eta$ and a descent level $Y$ of kind $\mathrm{top}$ at level $j$ with
+$Y.s_F=s$, $Y.e_F=e'$, $Y.T.\mathrm{an}.\kappa=\kappa_G$. Take $S=Y.S$: $Q$ is large ($Y.T.\mathrm{big}$), $S$ has norm-detecting
+fibres ($Y.J$), fibre close to constant for $(Y.s_F,Y.e_F)=(s,e')$, and the deck-transformation properties by $\mathrm{H}_{Dk}$ ($Y$ is
+admissible).
+
+\emph{Claim C (\lean{step}).} If $s\le j<n$ and there is a state at level $j+1$, there is a state at level $j$.
+Let $(P,\iota,S)$ be given by Claim B at level $j+1$ (note $s\le j+1\le n$); $S$ has the deck-transformation properties
+($\mathrm{df}$).
+\begin{enumerate}[label=(C\arabic*)]
+\item By $\mathrm{H}_T$ and $\mathrm{H}_S$ with $\kappa=\mathrm{top}$, there is a descent level $Y$ of kind $\mathrm{top}$ at level
+  $j+1$ over $(Q,\eta)$, admissible, with the transfer clauses (d1), (d2). By Claim A, $Y.T$ is orthonormal over the unit ball and has a
+  frame $F$.
+\item $\Deck(S)$ is finite. By (d2) and $\mathrm{df}$ it suffices that $\Deck(Y.S_0)$ is finite. Otherwise $\mathrm{H}_{Al}$ applies
+  to $Y$: $Y.S_0$ has the deck-transformation properties by (d1) and $\mathrm{df}$, $Y.S$ has them by $\mathrm{H}_{Dk}$, $\Deck(Y.S_0)$
+  is infinite, $Y.T$ is orthonormal over the unit ball with the frame $F$; it gives a polynomial family, which is excluded.
+\item By $\mathrm{H}_I$ ($P$ large, $t$ a $p$-basis of $K$ from the frame, $\mathrm{df}$, finiteness from (C2)), $S$ has quotient
+  coordinates of kind $\mathrm{inv}$. By $\mathrm{H}_S$ with $\kappa=\mathrm{inv}$ (its deck hypothesis is $\mathrm{df}$), there is an
+  admissible descent level $Y_2$ of kind $\mathrm{inv}$ at level $j+1$ over $(Q_2,\eta_2)$, with (d1): $Y_2.S_0$ has the
+  deck-transformation properties.
+\item By Claim A, $Y_2.T$ has a frame $F_2$ with a wound datum $\Delta_2$. By $\mathrm{H}_F$ (kind $\mathrm{inv}$, with (C3)), the set
+  of points with the same $\beta$-values as $0$ for $Y_2.S$ is finite.
+\item $Y_2.S$ has norm-detecting fibres and fibre close to constant for $(s,e')$, and $Q_2$ is large. By $\mathrm{H}_{Fl}$ ($t$ a
+  $p$-basis, finiteness from (C4)), $Y_2.S$ has flat quotient coordinates. By $\mathrm{H}_S$ with $\kappa=\mathrm{flat}$, applied to the
+  small isometric point $(K,Q_2,v,G,\eta_2)$ and $Y_2.S$, there is an admissible descent level $Y_3$ of kind $\mathrm{flat}$ at level
+  $j+1$ over $(Q_3,\eta_3)$.
+\item By Claim A, $Y_3.T$ is orthonormal over the unit ball and has a frame $F_3$ with a wound datum $\Delta_3$. By $\mathrm{H}_{Ax}$
+  (with $s\le j$, $j+1\le n$), $(K,v)$ has a polynomial family or there is a state at level $j$. The first is excluded.
+\end{enumerate}
+
+\emph{Claim D (\lean{key}).} For every $d\le n-s$ there is a state at level $n-d$. By induction on $d$: $d=0$ is the state given by
+$\mathrm{H}_0$; if the claim holds for $d$ and $d+1\le n-s$, then with $j=n-(d+1)$ we have $s\le j<n$ and $n-d=j+1$, so Claim C gives a
+state at level $n-(d+1)$.
+
+\emph{Conclusion.} Claim D with $d=n-s$ gives a state at level $s$. Claim B at level $s$ gives $(P,\iota,S)$ with the
+deck-transformation properties. By $\mathrm{H}_T$ and $\mathrm{H}_S$ ($\kappa=\mathrm{top}$) there is an admissible descent level $Y$ of
+kind $\mathrm{top}$ at level $s$ over $(Q,\eta)$, and by (d1) $Y.S_0$ has the deck-transformation properties. By Claim A, $Y.T$ is
+orthonormal over the unit ball and has a frame $F$ with a wound datum $\Delta$. But $\mathrm{H}_E$ applies (level $j=s$, $s<n$, $Y.S_0$
+with the deck-transformation properties, $Y.T$ orthonormal over the unit ball) and says that $\Delta$ is not wound. This contradiction
+shows that $(K,v)$ has a polynomial family.
+\end{proof}
+
+\subsection{From the descent loop to PFF}
+\begin{lemma}[Constants of $\Fp$]\label{lem:Fpunits}
+\emph{Lean:} \lean{GroundFieldChange.valuation_algebraMap_zmod_eq_one}
+(\lean{FFiniteResolution/GroundChange/GroundDataGroundField.lean}, lines 24--34).
+For every valuation $v$ on a field $K\supset\Fp$ and $0\ne c\in\Fp$, $v(c)=1$.
+\end{lemma}
+\begin{proof}
+$c^{p-1}=1$, so $v(c)^{p-1}=1$ with $p-1\ne0$ and $v(c)\ge0$; hence $v(c)=1$.
+\end{proof}
+
+\begin{lemma}[The normalized ground of an $F$-finite base]\label{lem:normground}
+\emph{Lean:} \lean{GroundFieldChange.exists_normalizedGround_of_fFinite}
+(\lean{FFiniteResolution/GroundChange/PBasisRingEquiv.lean}, lines 106--143); statement \lean{ExistsNormalizedGroundOfFFinite}
+(\lean{AmbientBlock.lean}, line~9).
+In the situation of Theorem~\ref{thm:PFF}, there is a normalized ground $G$ of $(L,w_L)$ with $\kappa_G$ the image of $\kappa$ in $L$ and
+$\rk(w_L)+\trdeg_{\kappa_G}(w_L)<\trdeg_{\kappa_G}L$.
+\end{lemma}
+\begin{proof}
+Let $(s^I,W,x',s',t'')$ be the normalizing tuples of $(\kappa,L)$ (hypothesis (iv)). Put $\kappa_G=$ the image of $\kappa\to L$, and
+$e:\kappa\to\kappa_G$ the induced ring isomorphism. The images under $e$ of $(s^I,s')$ form a $p$-basis of $\kappa_G$
+(\lean{isPBasis_map_ringEquiv}, reindexed by \lean{finSumFinEquiv}). $L$ is generated over $\kappa_G$ by finitely many elements, because
+$L/\kappa$ is essentially of finite type (hypothesis (ii); \lean{IntermediateField.fg_top_iff}). $w_L(c)=1$ for $0\ne c\in\kappa_G$
+(hypothesis (ii)). So $G=(\kappa_G,e(s^I,s'))$ is a ground. It is normalized with the tuples $(e(s^I),W,x',e(s'),t'')$, since the
+elements of $L$ involved are the same (\lean{algebraicIndependentResidues_iff_of_ringEquiv} for the residue clause). Finally the residue
+transcendence degree and the transcendence degree over $\kappa$ and over $\kappa_G$ agree (\lean{residueTrdeg_eq_of_ringEquiv},
+\lean{trdeg_eq_of_ringEquiv}), so (v) gives the inequality.
+\end{proof}
+
+\begin{theorem}[PFF from the thirteen hypotheses]\label{thm:assembly}
+\emph{Lean:} \lean{polynomialFamilyExists_of_primeFieldHypotheses} (\lean{GroundDataGroundField.lean}, lines 48--53),
+\lean{polynomialFamilyExists_of_existsPolynomialPBasisAction} (lines 42--43), \lean{polyActOfLargeTranscendence_of_existsPolynomialPBasisAction}
+(lines 37--40), \lean{polynomialFamilyExists_of_polyActOfLargeTranscendence} (\lean{AmbientBlock.lean}, lines 16--21).
+If the thirteen hypotheses hold for $k=\Fp$, then PFF (Theorem~\ref{thm:PFF}) holds.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:loop} gives \lean{ExistsPolynomialPBasisAction} for $\Fp$. Let $\Omega,w,\kappa,L$ satisfy the hypotheses of
+Theorem~\ref{thm:PFF}. $L$ has characteristic $p$; give it its $\Fp$-algebra structure. Lemma~\ref{lem:normground} gives a normalized
+ground $G$ of $(L,w_L)$ with the corank inequality over $\kappa_G$. A ground in the sense of \lean{AnchorMovingBasis.Ground} is the same
+record as \lean{GroundField} (\lean{groundDataToGroundField}, line~12), with the same normalization predicate
+(\lean{isNormalized_groundDataToGroundField}). Apply \lean{ExistsPolynomialPBasisAction} to $(L,w_L,G)$: $w_L(c)=1$ on $\Fp^\times$ by
+Lemma~\ref{lem:Fpunits}; $w_L$ is nontrivial by (ii); $(L,w_L)$ is thick by (iii); $G$ is normalized with the corank inequality. So
+$(L,w_L)$ has a polynomial family.
+\end{proof}
+
+\begin{remark}[Hypotheses of PFF not used by the assembly]\label{rem:unused}
+In the two reductions of Theorem~\ref{thm:assembly} (\lean{polynomialFamilyExists_of_polyActOfLargeTranscendence} and
+\lean{exists_normalizedGround_of_fFinite}) the completeness of $w$, the algebraic closedness of $\Omega$, and the $F$-finiteness of
+$\kappa$ are introduced but not used: the Lean binds them to unused variables (\texttt{intro $\Omega$ \_ \_ \_ w \_ $\kappa$ L \_ hL \_ hN hpos}
+in \lean{FFiniteResolution/GroundChange/PBasisRingEquiv.lean}, line~107). $F$-finiteness of $\kappa$ also follows from the normalization, which provides a finite
+$p$-basis $(s^I,s')$ of $\kappa$. These hypotheses are carried in PFF for its consumer
+(\lean{reduceTrdegOfPosCorank_of_polynomialFamilyExists}).
+\end{remark}
+
+\subsection{Status of the thirteen hypotheses}
+\begin{center}\small
+\begin{tabular}{p{0.26\textwidth}p{0.39\textwidth}p{0.26\textwidth}}
+hypothesis & where & state in this draft\\\hline
+$\mathrm{H}_0$ & run \textsf{PFF-INITIAL} & checked by the run\\
+$\mathrm{H}_T$ & run cp32 Theorem~2 & checked by the run\\
+$\mathrm{H}_S$ & Section~\ref{sec:normalform} & assembly drafted; 4 producers' glue drafted; field tower with the run\\
+$\mathrm{H}_A$, $\mathrm{H}_D$, $\mathrm{H}_F$ & \lean{TateSpanOfFlagBasis.lean}, \lean{FrameEnlargesToDatumZMod.lean}, \lean{FinitePairsOfWound.lean} & not drafted\\
+$\mathrm{H}_I$ & Section~\ref{sec:inv} & drafted from Props.~\ref{prop:TP}, \ref{prop:QIT}, \ref{prop:IBC}; those partly\\
+$\mathrm{H}_{Fl}$ & Section~\ref{sec:flat} & drafted from Props.~\ref{prop:TP}, \ref{prop:TIHP}, \ref{prop:FT}; those partly\\
+$\mathrm{H}_G$ & Theorem~\ref{thm:HG} & drafted from its inputs; inputs not drafted\\
+$\mathrm{H}_{Dk}$ & Theorem~\ref{thm:deck} & drafted from (T), (AF), (EX), (FZ); clause lemmas partly\\
+$\mathrm{H}_{Al}$ & Theorem~\ref{thm:HAl} & drafted from its inputs; inputs not drafted\\
+$\mathrm{H}_{Ax}$, $\mathrm{H}_E$ & Subsection~\ref{ssec:polyproducers} & producers named; not drafted
+\end{tabular}
+\end{center}
+The assembly (Theorems~\ref{thm:loop} and~\ref{thm:assembly}, Lemmas~\ref{lem:Fpunits} and~\ref{lem:normground}) is complete relative
+to the thirteen hypotheses.
+
+\end{document}

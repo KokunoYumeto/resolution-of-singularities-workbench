@@ -1,0 +1,590 @@
+\section{The actual forward shifted-ball map}
+
+We now identify the represented evaluation maps with the actual
+henselian letter.  This expands the anonymous author's
+\path{HahnFieldEmbeddings/ShiftedDynamicsInto.lean},
+\path{shiftedDynamicsMapsInto_of_henselianCommutesWithPoint},
+lines 56--218, together with
+\path{LiftedPointSameBall.lean}, lines 35--181, and
+\path{CenteredPointTranslate.lean}, lines 44--88.  All paths in
+this section are relative to
+\path{Desingularization/LogResolution/} in the anonymous author's
+\emph{Resolution}, mirror commit \texttt{32627f6d}.  We credit those
+formal results and proofs to that author.  We supply the following
+English reconstruction as GPT-6 Astra (ChatGPT Pro mode).  Our direct
+uniform-output estimate shortens the final localization argument.
+We also verify the specialized identity point directly, without
+calling the general commutation theorem for that particular point.
+We claim no historical priority for either simplification.
+
+\subsection{The source data and the exact target}
+
+\paragraph{Given chart and dynamics data.}
+We fix the actual chart tower, pushed data, Gauss extension, and
+translation dynamics of
+\path{StableChartRefinement/DynamicsHypotheses.lean}, lines 19--27.
+Their existence is not asserted in this section.  We also retain
+the unit Gauss hypothesis for the family tuple \(a\) over \(K\).
+We write \(C_1,C_2\) for the first two chart rings, \(\kappa\)
+for the original \(F\)-finite ground, and
+\[
+ F=K(u,b),\quad Q=Q_b:F\hookrightarrow\Omega,\quad
+ \kappa_Q=Q(\kappa),\quad
+ R=\bigl(\kappa_Q[Q(H_0)]\bigr)_v .
+ \tag{F1}\label{eq:scf-forward-source-fields}
+\]
+Here \(H_0\subset F\) is finite.  We denote the pushed boundary
+coordinates by \(x=(x_1,\ldots,x_r)\), the other original parameter
+tuple by \(v\), and the source's tuple \(\texttt{s'}\) by \(s'\).
+The tuples \(v,s'\) have the same finite index set.  We write
+\(\mathscr C_i=C_i\langle a\rangle_v\),
+\(\mathscr R=R\langle a\rangle_v\), and
+\(\mathscr R_v=R\langle a,v\rangle_v\), using the product-center
+notation of Section~9.
+
+We spell out the algebraic properties of these given records that
+we use.  The rings \(C_i\) and \(R\) are the finite-center charts
+already considered.  There is a bounded affine model
+\(B_1=\kappa[G_1]\), with \(G_1\) finite, such that
+\(C_1=(B_1)_v\).  The ring \(R\) contains \(Q(B_1[u,b])\)
+and has monomial denominators over that subring: for every \(r_0\in R\)
+there is \(q\in Q(B_1[u,b])\) which is a nonzero monomial in the
+boundary coordinates of \(R\), with a unit coefficient, and
+\(qr_0\in Q(B_1[u,b])\).  The second chart similarly has monomial
+denominators over the first.  The embedding \(Q\) fixes \(u,b\),
+takes \(C_2\) into \(R\), and takes strictly small elements of
+\(C_2\) to strictly small elements.  The latter follows also
+directly from its defining fourth-chart presentation: at an
+admissible point its value differs from its displayed residue by
+less than one.  The normalized coefficient \(Q(\nu_2)/u\)
+belongs to \(R\).
+
+The given compatible automorphism \(g\) is isometric, fixes
+\(a,v,u,b\), agrees with the pushed letter on \(Q(K)(a,v)\),
+and sends every \(r_0\in R\) into
+\(\mathscr R_v^\sharp\).  Each
+\(g(x_i)/x_i\) also belongs to this sharp ring.
+The map \(g\) is uniformly close to the identity on \(\kappa_Q\):
+this is the \texttt{linked} field of the pushed automorphism family,
+since \(g\) agrees with that family on its ground.  These are
+precisely the compatible-automorphism clauses, not additional
+unproved conclusions about an arbitrary automorphism.
+
+The first letter has full presentations \(T_2\) over \(C_2\),
+with residue \(f\) for \(f\in C_1\).  If \(P_2:\mathscr C_2\to\Omega\)
+is centered, the actual moved point on \(C_1\) is
+\[
+ \Theta_t(P_2|_{\mathscr C_1})(f)
+ =T_2\!\left(P_2|_{C_2},(P_2(\nu_2)t_i)_i\right)(f),
+ \qquad |t_i|\leq\rho .
+ \tag{F2}\label{eq:scf-forward-letter-evaluation}
+\]
+The same move fixes the family coordinates \(a\); it leaves the
+auxiliary coordinates \(z=(u,b)\) unchanged.  We use the notation
+\(\Theta_t\) both for this move and for its extension to the pair
+consisting of a chart point and the tuple of auxiliary values.
+These are the \texttt{mTheta\_eq} and parameter-fixing fields of
+the given tower, and the \texttt{Theta} identification in the
+given dynamics.
+
+\paragraph{Good specializations.}
+Fix \(j\) with \(|b_j|=|u|=r_u\), and let
+\(c=(c_i)_i\) be polynomials over the prime field.  Put
+\[
+ e_i=c_i(b_j/u),\qquad
+ \delta=e/u,\qquad \alpha=s'/u,\qquad t=\alpha-\delta .
+ \tag{F3}\label{eq:scf-forward-parameters}
+\]
+All operations on tuples are coordinatewise.  The bounds
+\(|e_i|\leq1\), \(|s'_i|=1\), and \(1<\rho r_u\) give
+\(|\delta_i|,|\alpha_i|,|t_i|\leq1/r_u<\rho\).
+
+We use exactly the good-specialization data of
+\path{StableChartRefinement/DynamicsHypotheses.lean}, lines 29--37.
+Thus \(\vartheta:F\hookrightarrow\Omega\) fixes \(u,b\), and
+on \(C_1\) is the specialization of \(T_2\) at inclusion of
+\(C_2\) and parameters \(\nu_2e/u\).  The target chart has ring
+\[
+ R'=\bigl(\vartheta(\kappa)[\vartheta(H_0)]\bigr)_v,
+ \qquad S=(R')^\sharp_{\vartheta(\kappa)}.
+ \tag{F4}\label{eq:scf-forward-target-center}
+\]
+It is a linked thick finite-center chart.  Its boundaries \(x'\)
+are the transports of \(x\) under \(Q^{-1}\) and \(\vartheta\),
+up to the specified index identification.  The ring \(S\) contains
+\(C_2\) and \(z=(u,b)\).  Every second-chart boundary and every
+coordinate of \(z\) is a unit of \(S\), of norm one, times an
+integer monomial in \(x'\).  The ground link is one uniform
+strict bound, as in the actual definition of a linked thick chart.
+
+\paragraph{Lifted points and chart balls.}
+A point is a pair \(P=(P_C,P_z)\), with
+\(P_C:\mathscr C_1\to\Omega\) a ring homomorphism and
+\(P_z\) a tuple indexed by \(z\).
+We say that \(P\) is lifted from \(\pi:S\to\Omega\) if
+\[
+ P_C(f)=\pi(\vartheta(f))\ (f\in C_1),\qquad
+ |P_C(a_i)-a_i|<1,\qquad P_z=\pi(z).
+ \tag{F5}\label{eq:scf-forward-lifted-point}
+\]
+This assertion is used only when \(\vartheta(C_1)\subset S\).
+It is exactly \texttt{IsLiftedPoint}, with the subtype
+equalities suppressed.  We require separately, as the source does,
+that \(P_C\) be the restriction of a centered point on
+\(\mathscr C_2\).
+
+A centered point \(L:\mathscr R\to\Omega\) lies over \(P\)
+when \(L(Qf)=P_C(f)\) for \(f\in C_1\),
+\(L(a_i)=P_C(a_i)\), and \(L(z_i)=P_{z,i}\).
+Two such points are in the same chart ball if either they are equal,
+or they have lifts \(L_0,L_1\) to \(\mathscr R\), with \(L_0\)
+centered, one uniform bound below one on
+\(|L_1(h)-L_0(h)|\), and the strict relative bounds at every \(x_i\).
+This is the literal \texttt{SameChartBall} definition.  It includes
+both the uniform and boundary-relative requirements.
+
+\subsection{The algebraic identifications}
+
+\begin{lemma}[Cancellation through monomial denominators]
+\label{lem:scf-forward-monomial-equalizer}
+Let \(C\subset C'\) be two of the chart rings, with monomial
+denominators as above.  Let \(P':C'\to\Omega\) be the restriction
+of a centered point, and let \(\beta:C'\to\Omega\) be a ring
+homomorphism agreeing with \(P'\) on \(C\).  Then
+\(\beta=P'\) on \(C'\).
+
+The same assertion holds on the intersection of any subring with
+the pushed chart \(R\), if the two maps agree on
+\(Q(B_1[u,b])\) and one map is the restriction of a centered
+point on \(\mathscr R\).
+\end{lemma}
+
+\begin{proof}
+For \(r_0\in C'\), choose \(q\in C\) with \(qr_0\in C\)
+and with \(q\) a nonzero chart monomial.  A centered point sends
+each boundary coordinate to a nonzero element of the same norm.
+It sends a norm-one unit to a norm-one element, since the unit
+and its inverse are bounded.  Consequently \(P'(q)\ne0\).
+The two product identities
+\[
+ \beta(q)\beta(r_0)=\beta(qr_0),\qquad
+ P'(q)P'(r_0)=P'(qr_0)
+\]
+have the same nonzero first factor and the same right side.
+Cancellation proves equality.  If the original monomial uses
+integer exponents, we first clear the negative powers; the
+boundary images remain nonzero, so the same cancellation is valid.
+For the pushed chart, we apply exactly this argument to the
+monomial denominator supplied for each element of the intersection.
+Both that denominator and its product with the element lie in
+the common denominator ring, where the maps agree.
+\end{proof}
+
+This is the argument in
+\path{HahnFieldEmbeddings/PulledPointFunction.lean}, lines 128--141,
+and \path{EqualizerSubalgebra.lean}, lines 15--48.
+
+\begin{lemma}[The environment contains the whole second chart]
+\label{lem:scf-forward-contains-second-chart}
+Let \(A,\psi\) be an environment from
+Theorem~\ref{thm:scf-eventual-admissible-environment}.
+Suppose the finite set used to construct it includes the images
+under \(Q\) of generators of an affine model
+\(B_2=\kappa[G_2]\) for \(C_2=(B_2)_v\).
+Let \(P_0\) be lifted from inclusion of \(S\), and let
+\(P_{20}\) be a centered extension of its chart point to
+\(\mathscr C_2\).  Then \(Q(C_2)\subset A\), and
+\[
+ \psi(Qf)=\vartheta(f)=P_{20}(f)\qquad(f\in C_2).
+ \tag{F6}\label{eq:scf-forward-second-chart-agreement}
+\]
+\end{lemma}
+
+\begin{proof}
+The restrictions of \(\vartheta\) and \(P_{20}\) to \(C_1\)
+agree by liftedness.  Lemma~\ref{lem:scf-forward-monomial-equalizer}
+therefore makes them agree on all of \(C_2\), before we claim
+that \(Q(C_2)\) belongs to \(A\).
+
+The ring \(A\) contains the whole field \(Q(\kappa)\), and
+the specified images of the finite generators, so it contains
+\(Q(B_2)\).  Write \(f=r/s\), with \(r,s\in B_2\)
+and \(|s|=1\).  The environment's coefficient rule gives
+\(\psi(Qs)=\vartheta(s)=P_{20}(s)\).
+Since \(s^{-1}\in C_2\), boundedness of \(P_{20}\) on \(s\)
+and \(s^{-1}\) gives \(|P_{20}(s)|=1\).
+The environment inverts every element with unit image under
+\(\psi\); hence \((Qs)^{-1}\in A\), and
+\(Qf=Qr\,(Qs)^{-1}\in A\).  Its coefficient rule now gives
+(F6) for this \(f\).  This proves both inclusion and agreement
+without assuming the inclusion in advance.
+\end{proof}
+
+We have expanded
+\path{HahnFieldEmbeddings/LiftedPointChartGenerators.lean},
+lines 29--68.  The finite generators used in this lemma are chosen
+before the specialization.
+
+\begin{lemma}[The represented function is the actual moved coordinate]
+\label{lem:scf-forward-represented-letter}
+Suppose \(A\) contains \(Q(C_2)\), \(Q(\nu_2)/u\), \(u\),
+and \(v\).  Let \(\chi:A\to\Omega\) be admissible.
+Let \(P_C\) extend to a centered \(P_2:\mathscr C_2\to\Omega\).
+Assume
+\[
+ \chi(Qf)=P_C(f)\ (f\in C_1),\qquad
+ \chi(u)=U\ne0,\qquad \chi(v_i)=t_iU,\qquad |t_i|\leq\rho .
+ \tag{F7}\label{eq:scf-forward-evaluation-data}
+\]
+For \(f\in C_1\), define the pulled presentation
+\[
+ \mathcal F_f(\chi')
+ =T_2\!\left(\chi' Q|_{C_2},
+   \bigl(\chi'(Q(\nu_2)v_i/u)\bigr)_i\right)(f).
+ \tag{F8}\label{eq:scf-forward-pulled-presentation}
+\]
+This is a full presented function over \(A\), its inclusion
+value is \(g(Qf)\), and
+\[
+ \mathcal F_f(\chi)=\Theta_t(P_C)(f).
+ \tag{F9}\label{eq:scf-forward-actual-coordinate}
+\]
+Any represented-image ring map evaluated at \(\chi\) consequently
+has value \(\Theta_t(P_C)(f)\) at \(Qf\), whenever that element
+belongs to its domain.
+\end{lemma}
+
+\begin{proof}
+We compose the full finite implicit presentation of \(T_2(f)\)
+with the polynomial coefficient map
+\[
+ C_2[T_1,\ldots,T_e]\longrightarrow A,\qquad
+ r\longmapsto Qr,\quad T_i\longmapsto Q(\nu_2)v_i/u .
+\]
+The images of the coefficient ground form exactly \(\kappa_Q\).
+The map carries the ideal generated by strictly small coefficients
+into \(I_A\), since \(Q\) preserves their strict smallness.
+Thus the finite-block composition construction for full
+presentations applies and gives (F8), with the transported residue.
+We do not replace the formal ground series by an unjustified
+polynomial approximation.  At inclusion of \(A\), the pushed
+letter identity in the given data is exactly
+\(\mathcal F_f(\iota)=g(Qf)\).
+
+Apply Lemma~\ref{lem:scf-forward-monomial-equalizer} to
+\(\chi Q|_{C_2}\) and \(P_2|_{C_2}\).  Its premise on
+\(C_1\) is (F7), so the coefficient maps agree everywhere.
+Inside \(A\) we have the exact identity
+\[
+ \bigl(Q(\nu_2)v_i/u\bigr)u=Q(\nu_2)v_i .
+\]
+After applying \(\chi\), cancelling \(U\ne0\) gives
+\[
+ \chi\bigl(Q(\nu_2)v_i/u\bigr)=P_2(\nu_2)t_i .
+\]
+The two homomorphisms from the polynomial coefficient ring now
+agree on every coefficient and every variable.  They are equal.
+Substituting this equality into the actual letter formula (F2)
+proves (F9).  The last assertion is the evaluation rule of
+Theorem~\ref{thm:scf-represented-image-hom}, not an additional
+identification of functions from their informal names.
+\end{proof}
+
+The source establishes the same identities in
+\path{HahnFieldEmbeddings/PulledPointFunction.lean},
+lines 22--124, and \path{CenterRingHomAgreement.lean},
+lines 17--41.
+
+\subsection{The centered base point}
+
+\begin{lemma}[A centered lift of the shifted base point]
+\label{lem:scf-forward-centered-base}
+Suppose that \(P_0\) is lifted from inclusion of \(S\), extends
+to a centered point on \(\mathscr C_2\), and fixes every
+family coordinate \(a_i\).  Then \(\Theta_t(P_0)\) has a
+centered lift \(L_0:\mathscr R\to\Omega\).
+\end{lemma}
+
+\begin{proof}
+Let \(I\) be the identity chart point together with \(z=(u,b)\).
+The inclusion point on \(\mathscr C_2\) is centered: the product
+Gauss norm is bounded on its center localization, and it preserves
+the displayed boundary values.  The actual formula (F2), the
+definition of specialization, and \(|\delta_i|<\rho\) show that
+\(\Theta_\delta(I)\) agrees with \(\vartheta\) on \(C_1\).
+It fixes \(a\), because the identity point lies in the top level
+and the given moves fix those parameters.  It also fixes \(z\).
+These three statements imply
+\[
+ \Theta_\delta(I)=P_0 .
+ \tag{F10}\label{eq:scf-forward-base-equality}
+\]
+Indeed, both ring maps agree on \(C_1[a]\), hence on its center
+localization: all inverted denominators are units and their images
+are therefore nonzero.  Their auxiliary tuples also agree.
+
+The initial joint Gauss hypotheses show that \(s'\) is unit
+Gauss over \(K(a,u,b)\).  In the exact definition of a generic
+parameter, the coefficient evaluations lie in this field, and
+\(\alpha_i u=s'_i\).  Its coefficient inequalities and its
+normalization are therefore satisfied.  Thus \(\alpha\) is a
+generic parameter at \(I\).
+
+We now use only the explicit laws of the given translation dynamics.
+The identity is an identity-conjugate point, hence lies in level
+six and thus in level three.  Both \(\delta,t\) are small.
+The approximate addition law and (F10) give
+\[
+ \operatorname{Close}\bigl(\Theta_t(P_0),\Theta_\alpha(I)\bigr).
+\]
+The generic-translation law makes \(\Theta_\alpha(I)\) a
+conjugate-over-chart point.  Such a point has a centered lift:
+compose the inclusion of \(\mathscr R\) with the stipulated
+isometric automorphism.  Finally, the given ball-stability law,
+applied to the reflexive ball relation and the symmetric form of
+the displayed \(\operatorname{Close}\) relation, puts \(\Theta_t(P_0)\)
+in that same chart ball.  If the two points are equal, we keep
+the existing centered lift.  Otherwise the definition of the
+chart ball supplies a lift close to it.  A point in its unit ball
+is centered, since the uniform strict bound preserves boundedness
+and strict smallness, and the relative boundary bounds preserve
+the boundary norms.  This supplies the asserted \(L_0\).
+\end{proof}
+
+The consumed dynamics laws are
+\path{Desingularization/HenselianFunctions/TranslationDynamics.lean},
+lines 19--34; the source specialization argument is
+\path{HahnFieldEmbeddings/CenteredPointTranslate.lean},
+lines 44--88.  Our direct verification of (F10) uses the given
+specialization definition and the actual letter formula.  It
+does not presuppose the general shifted-ball theorem.
+
+\subsection{One control set for the whole forward map}
+
+\begin{theorem}[The forward shifted map preserves the chart ball]
+\label{thm:scf-actual-shifted-forward}
+For the given source data above, there is a finite set
+\(H\subset F\), chosen before \(c,\vartheta,R',S\), with the
+following property.  Suppose the specialization is good and
+\[
+ |\vartheta(h)|=|Q(h)|\qquad(h\in H),
+ \qquad \vartheta(C_1)\subset S .
+ \tag{F11}\label{eq:scf-forward-finite-control}
+\]
+Let \(\pi:S\to\Omega\) lie in the unit ball of inclusion.
+Let \(P\) be lifted from \(\pi\), and let \(P_0\) be lifted
+from inclusion.  Suppose both chart points extend to centered
+points on \(\mathscr C_2\), and \(P_0\) fixes \(a\).
+Then
+\[
+ \Theta_t(P_0)\quad\hbox{and}\quad\Theta_t(P)
+ \quad\hbox{belong to the same chart ball.}
+ \tag{F12}\label{eq:scf-forward-ball-conclusion}
+\]
+More precisely, we construct centered lifts \(L_0,L_1\) to
+\(\mathscr R\) with one uniform error bound below one and the
+strict relative bound at each pushed boundary coordinate.
+\end{theorem}
+
+\begin{proof}
+\emph{Finite data chosen before specialization.}
+Let \(T=Q(H_0)\cup\{x_1,\ldots,x_r\}\), and choose presentations
+for the finite set
+\[
+ W=g(T)\cup\{g(x_i)/x_i:1\leq i\leq r\}
+ \subset\mathscr R_v^\sharp .
+\]
+Lemma~\ref{lem:scf-finite-presentation-data} gives finitely many
+coefficient and residue elements for each of these presentations.
+Take their union and add \(z\), the images of a finite affine
+generating set for \(C_2\), \(Q(\nu_2)/u\), and all \(x_i\).
+This gives one finite \(U\subset\mathscr R_v\).
+Theorem~\ref{thm:scf-eventual-admissible-environment} and
+Corollary~\ref{cor:scf-arrow-eventual-environment} now give a
+finite control set \(H_{\rm env}\), fixed before the
+specialization, and the environment \(A,\psi\) afterward.
+
+We add two finite kinds of control.  Choose the unique preimage
+under \(Q\) of each \(x_i\), and put it in \(H\).
+The good chart transports these elements to the \(x'_i\);
+the norm equalities then preserve their displayed norms.
+For \(u\), use its given monomial expression
+\(u=\epsilon\prod_i x_i^{m_i}\), with \(\epsilon\in R^\times\)
+of norm one.  Write \(\epsilon=Q(r)/Q(q)\), where
+\(r,q\in\kappa[H_0]\) and \(|Q(q)|=1\).
+Add \(q\) and \(r/q\) to \(H\).  Then
+\(\vartheta(r/q)\in R'\) has norm one and is a unit.
+Transporting the monomial identity shows that \(u\) is that unit
+times the corresponding integer monomial in \(x'\).
+For any point \(\pi\) in the unit ball of \(S\), the unit and
+boundary estimates, with negative powers cleared, give
+\[
+ |\pi(u)-u|<|u|.
+ \tag{F13}\label{eq:scf-forward-relative-u}
+\]
+This is the finite monomial transport calculation of
+Lemma~\ref{lem:scf-sharp-monomial-unit-norm}.  The finitely many
+chosen elements and \(H_{\rm env}\) form \(H\).  None depends
+on \(c,\vartheta,S,\pi\), or either point.
+
+\emph{The two admissible evaluations.}
+Fix the data satisfying (F11), and let \(P_{20},P_2\) be the
+specified centered extensions.  The environment gives
+\(\psi(Qf)=\vartheta(f)\) whenever \(Qf\in A\), and
+\[
+ \psi(a,v)=(a,s'-e).
+\]
+The tuple
+\[
+ d'=\bigl(P_C(a),\,tP_{z,u}\bigr)
+\]
+is coordinatewise within distance less than one of \((a,s'-e)\).
+For the first block this is liftedness.  For the second, use
+\(P_{z,u}=\pi(u)\), (F13), and
+Lemma~\ref{lem:scf-shifted-parameter-error}.
+The point-lift clause of the environment theorem therefore
+supplies \(\chi:A\to\Omega\) and \(0\leq\eta<1\) such that
+\[
+ \begin{split}
+ |\chi(h)-\psi(h)|&\leq\eta\quad(h\in A),\\
+ \chi(Qf)&=\pi(\vartheta(f)),\\
+ \chi(a_i)&=P_C(a_i),\qquad
+ \chi(v_i)=t_iP_{z,u}.
+ \end{split}
+ \tag{F14}\label{eq:scf-forward-two-evaluations}
+\]
+The coefficient equality is used only when \(Qf\in A\).
+Its target is defined, since the environment places
+\(\vartheta(f)\) in \(R'\subset S\).
+Both maps are admissible.  Lemma~\ref{lem:scf-forward-contains-second-chart}
+ensures that \(A\) contains the whole \(Q(C_2)\).
+It also contains \(u,z,a,v,Q(\nu_2)/u\) and the finite
+presentation data by construction.  The values of \(u\) under
+\(\psi,\chi\) are \(u,P_{z,u}\), respectively; (F13) makes
+the latter nonzero.
+
+\emph{The represented ring maps.}
+Let \(\mathcal D\) be the subring of \(\Omega\) generated by
+\[
+ Q(B_1),\quad z,\quad a,v,\quad T .
+\]
+It is bounded and contains \(\kappa_Q\).
+For \(Qf\) with \(f\in B_1\), the pulled presentation
+of Lemma~\ref{lem:scf-forward-represented-letter} represents
+\(g(Qf)\).  The values \(g(z),g(a),g(v)\) equal the same
+coordinates, so they have constant presentations.  The values
+\(g(T)\) have the chosen presentations.  The identity principle
+and Theorem~\ref{thm:scf-represented-image-hom} produce
+homomorphisms
+\[
+ \Gamma_0,\Gamma:\mathcal D\longrightarrow\Omega
+\]
+by evaluating these represented images at \(\psi,\chi\).
+Theorem~\ref{thm:scf-implicit-uniform-lipschitz} gives the
+single bound
+\[
+ |\Gamma(h)-\Gamma_0(h)|\leq\eta\qquad(h\in\mathcal D).
+ \tag{F15}\label{eq:scf-forward-gamma-uniform}
+\]
+We have used the full uniform premise in (F14), not a
+pointwise collection of strict inequalities.
+
+\emph{Identification of the base map.}
+Choose \(L_0\) by Lemma~\ref{lem:scf-forward-centered-base}.
+At \(\psi\), the pulled letter has parameter \(t\), because
+\(\psi(v_i)=s'_i-e_i=t_i u\).
+Lemma~\ref{lem:scf-forward-represented-letter} and (F6) show
+that \(\Gamma_0(Qf)=\Theta_t(P_0)_C(f)\) for \(f\in B_1\).
+This equals \(L_0(Qf)\), since \(L_0\) lies over that point.
+The maps also agree on \(z\): \(g\) fixes these coordinates,
+\(\psi(z)=z\), and the move leaves the auxiliary tuple of
+\(P_0\) equal to \(z\).  Consequently they agree on
+\(Q(B_1[u,b])\).
+Lemma~\ref{lem:scf-forward-monomial-equalizer} extends the
+agreement to \(\mathcal D\cap R\).  They agree on \(a\)
+as well, since both \(P_0\) and the move fix \(a\).
+
+Put
+\[
+ B=\kappa_Q[Q(H_0),a,x_1,\ldots,x_r]\subset\mathcal D .
+\]
+We have \(B_v=\mathscr R\).  To verify this equality,
+start from \((\kappa_Q[Q(H_0)])_v=R\), clear the
+finitely many unit denominators in coefficients of the
+product-center fractions, and then clear the unit denominators
+expressing each \(x_i\in R\).  This proves both inclusions
+of the center localizations.  We have just shown that
+\(\Gamma_0|_B=L_0|_B\).
+
+\emph{Uniform and boundary-relative transport.}
+For each \(i\), let \(W_i\) be the chosen presentation of
+\(w_i=g(x_i)/x_i\), with residue \(z_i\in U\).
+Isometry gives \(|w_i|=1\), and \(|w_i-z_i|<1\)
+gives \(|z_i|=1\).  The environment preserves the norms on
+\(U\) and inverts unit images, so \(z_i,z_i^{-1}\in A\).
+The finite boundary control and the transported-coordinate
+condition give
+\[
+ |\chi(x_i)-\psi(x_i)|
+ =|\pi(\vartheta(Q^{-1}x_i))-\vartheta(Q^{-1}x_i)|
+ <|\psi(x_i)|.
+\]
+All hypotheses of
+Theorem~\ref{thm:scf-represented-ball-transport} now hold
+for \(B\), with base extension \(L_0\).
+It produces \(L_1:\mathscr R\to\Omega\) satisfying
+\[
+ |L_1(h)-L_0(h)|\leq\eta\quad(h\in\mathscr R),\qquad
+ |L_1(x_i)-L_0(x_i)|<|L_0(x_i)|.
+ \tag{F16}\label{eq:scf-forward-final-estimates}
+\]
+In particular \(L_1\) is centered.  If \(h\) lies in
+\(\mathcal D\cap\mathscr R\), write \(h=p/q\) with
+\(p,q\in B\) and \(|q|=1\).  The identity \(hq=p\)
+holds in \(\mathcal D\).  Since \(\Gamma(q)\ne0\),
+applying \(\Gamma\) shows that \(L_1(h)=\Gamma(h)\).
+This supplies agreement on the entire needed intersection,
+not merely on the generators of \(B\).
+
+\emph{Identification of the moved point.}
+For \(f\in B_1\), (F14) agrees with \(P_C\) on
+the first chart.  Lemma~\ref{lem:scf-forward-represented-letter},
+with \(U=P_{z,u}\), gives
+\[
+ L_1(Qf)=\Gamma(Qf)=\Theta_t(P)_C(f).
+\]
+Both sides are ring homomorphisms on the first chart.
+For a fraction \(f=r/q\in C_1=(B_1)_v\), the original
+denominator \(q\) is a unit of \(C_1\), so its image under
+the actual moved point is nonzero.  The already established
+equality on \(q\) permits cancellation in the two identities
+obtained from \(fq=r\).  Thus the equality holds for all
+\(f\in C_1\).
+
+For \(a_i\), the constant presentation gives
+\(L_1(a_i)=\chi(a_i)=P_C(a_i)\), which is the moved
+point's value because the move fixes \(a\).
+For every auxiliary coordinate \(z_i\), it gives
+\[
+ L_1(z_i)=\chi(z_i)=\pi(\vartheta(z_i))
+ =\pi(z_i)=P_{z,i};
+\]
+here \(Q\) and \(\vartheta\) both fix \(z\), and \(z\in A\cap S\).
+The move leaves this auxiliary tuple unchanged.
+We have verified every clause saying that \(L_1\) lies over
+\(\Theta_t(P)\).  Together with the centered base lift and
+(F16), this proves exactly (F12).
+\end{proof}
+
+\paragraph{Scope of the assembly.}
+The theorem proves the source predicate
+\path{ShiftedDynamicsMapsInto}, stated in
+\path{StableChartRefinement/ShiftedDynamics.lean},
+lines 37--41, for the given original tower, pushed, Gauss,
+and dynamics data.  The finite set is selected before all
+good-specialization choices, as required by
+\path{EventuallyAtGoodSpecializations}, lines 48--52 of
+\path{DynamicsHypotheses.lean}.  Our proof constructs the
+actual lifted points and both defining ball estimates.
+We have not proved existence of the given tower or dynamics,
+the inverse shifted-map surjectivity, or the whole SCF theorem.

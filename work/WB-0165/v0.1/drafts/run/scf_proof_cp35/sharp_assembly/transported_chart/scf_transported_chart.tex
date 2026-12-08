@@ -1,0 +1,654 @@
+\section{The transported linked thick chart}
+\label{sec:scf-transported-chart}
+
+We reconstruct the anonymous author's pushed-chart argument in
+\emph{Resolution}, mirror commit \texttt{32627f6d}. We credit the
+formal results and proofs to that anonymous author. Our expanded
+human-readable proofs are by GPT-6 Astra (ChatGPT Pro mode).
+The main source interfaces are
+\path{StableChartRefinement/PushedChartConditions.lean},
+\path{StableChartRefinement/HenselizationInCharts/RationalRankChart.lean},
+and the finite-center arguments in
+\path{ThickLocalUniformization/CoordinatesAtOtherCenters.lean}.
+We give the finite residue and coordinate constructions explicitly.
+We do not claim historical priority for this organization.
+
+\paragraph{The given chart and specialization data (Definition 18.A).}
+We retain the tower \(X\), pushed data \(Y\), Gauss extension \(Z\),
+and notation of Definition 17.A. In particular
+\[
+ F=K(v),\qquad v=(u,b_1,\ldots,b_m),\qquad Q=Z.Qb:F\longrightarrow\Omega.
+\]
+The field \(k\) is the source's perfect prime field of positive
+characteristic \(p\); the distinct ground \(\kappa\subset K\)
+has finite Frobenius degree. The ambient \(\Omega\) is complete.
+We explicitly retain the original unit-Gauss hypothesis: the tuple
+\(a\) is Gauss over \(K\) of radius one. This is the external
+\texttt{hGa} antecedent of
+\path{HenselizationInCharts/RationalRankChart.lean:135--136},
+supplied by the surrounding consumer
+\path{StableChartRefinement/PushDownChart.lean:33--37}.
+Write \(C=X.C_3\), with ring \(R_C\) and boundary \(x\).
+Write \(C_0=Z.R_1\), with ring \(R_0\), boundary \(x^0\),
+and \(r_0\) boundary coordinates. The Gauss record supplies
+\[
+ Q(R_C)\subset R_0,\qquad
+ Q(x_i)\text{ and every }v_j\text{ are monomials of }C_0.
+ \tag{T1}\label{eq:scf-transport-given-monomials}
+\]
+It also supplies \(Q(v_j)=v_j\). Here a monomial of a chart
+means a unit of norm one times an integral Laurent monomial
+in its boundary coordinates. Negative exponents are allowed.
+
+Fix a finite \(H_0\subset F\) with
+\[
+ A=\kappa[H_0],\qquad
+ R_0=(Q(A))_{|\cdot|=1},\qquad \operatorname{Frac}(A)=F.
+ \tag{T2}\label{eq:scf-transport-generator}
+\]
+The last equality follows from the displayed center equality:
+the fraction field of a chart ring is its specified field.
+This is the original source predicate
+\texttt{IsChartRingGenerator}. We do not assume that a transported
+chart already exists. The field embeddings
+\(\vartheta=\vartheta_c:F\longrightarrow\Omega\) are the actual
+specializations constructed in Theorem~\ref{thm:scf-polynomial-specialization-exists}.
+For a finite control set \(H\subset F\), preserving its norms means
+\[
+ |\vartheta(h)|=|Q(h)|\quad(h\in H).
+ \tag{T3}\label{eq:scf-transport-finite-norms}
+\]
+Every control set below is chosen before \(c\) and \(\vartheta\).
+
+\paragraph{Residue conventions (Definition 18.B).}
+For a bounded local subring \(R\subset\Omega\) with units precisely
+its norm-one elements, let \(\widetilde R\) be its residue field,
+viewed inside \(\widetilde\Omega\). For a valued subfield \(L\),
+\(\widetilde L\) is the residue field of its valuation ring.
+The source's residue-integrality condition for \(L\) over \(R\)
+means that every \(f\in L\), \(|f|\leq1\), satisfies
+\[
+ |G(f)|<1
+ \quad\text{for some monic }G\in R[T].
+ \tag{T4}\label{eq:scf-transport-residue-integral}
+\]
+This is equivalent to algebraicity of \(\widetilde L\) over
+\(\widetilde R\). In one direction reduce \(G\); in the other
+lift the finitely many coefficients of a monic residue polynomial.
+We use the exact finite-\(p\)-independence definition of thickness
+from the preceding sections.
+
+\subsection{One finite localization controls the coordinates}
+
+\begin{lemma}[A common basic open for a ring \(p\)-basis]
+\label{lem:scf-transport-basic-open}
+Let \(\kappa\) have characteristic \(p\) and finite Frobenius degree.
+Let \(A\) be a finitely generated \(\kappa\)-domain with fraction
+field \(F\), and let \(w_0\) be a real-valued nonarchimedean norm
+on \(F\) bounded by one on \(A\). Suppose a finite tuple \(t\)
+is a ring \(p\)-basis of \(A_{w_0}\) and a \(p\)-basis of \(F\).
+There is \(h\in A\), with \(w_0(h)=1\), such that \(t\) is a
+ring \(p\)-basis of \(A[1/h]\).
+\end{lemma}
+
+\begin{proof}
+Choose generators \(a_1,\ldots,a_s\) of \(A/\kappa\), and a
+finite basis \(\beta_1,\ldots,\beta_e\) of \(\kappa/\kappa^p\).
+The finitely many elements
+\(\beta_j a^I\), \(0\leq I_\ell<p\), generate \(A\) as an
+\(A^p\)-module. Indeed split polynomial exponents modulo \(p\),
+and expand each ground coefficient over \(\kappa^p\).
+Expand each of these finitely many generators in the \(t\)-basis
+of \(A_{w_0}\). There are only finitely many resulting root
+coefficients. The coordinates \(t_i\) and these coefficients
+have expressions with numerators in \(A\) and denominators of
+\(w_0\)-norm one. Let \(h\) be the product of those denominators,
+using \(h=1\) if the list is empty.
+
+All the selected coefficients and coordinates lie in \(A[1/h]\).
+The finite generating expressions therefore give a \(t\)-expansion
+of every element of \(A\), with root coefficients in \(A[1/h]\).
+For \(a/h^n\), expand \(a h^{n(p-1)}\) and divide each root
+coefficient by \(h^n\); this uses
+\[
+ \frac{a}{h^n}=a h^{n(p-1)}(h^{-n})^p.
+\]
+It proves spanning of \(A[1/h]\). Independence follows from
+the field \(p\)-basis hypothesis, so the expansions are unique.
+\end{proof}
+
+\begin{lemma}[Coordinates at a new center]
+\label{lem:scf-transport-new-center}
+Let \(R\) be a Noetherian local domain of characteristic \(p\),
+with fraction field \(F\). Suppose \(t=(x_1,\ldots,x_r,z_1,\ldots,z_d)\)
+is a ring \(p\)-basis of \(R\) and a \(p\)-basis of \(F\), and
+every \(x_i\) belongs to its maximal ideal \(\mathfrak m\).
+Then there are tuples \(y'\) and \(W'\), of total length \(d\),
+such that \((x,y',W')\) is a ring and field \(p\)-basis,
+\[
+ \mathfrak m=(x,y'),\qquad
+ \overline{W'}\text{ is a }p\text{-basis of }R/\mathfrak m.
+ \tag{T5}\label{eq:scf-transport-new-coordinates}
+\]
+Every \(y'_j\) belongs to \(\mathfrak m\), and every \(W'_l\)
+is one of the \(z_j\).
+\end{lemma}
+
+\begin{proof}
+Put \(\ell=R/\mathfrak m\). Reducing the ring expansions shows
+\(\ell=\ell^p[\bar z_1,\ldots,\bar z_d]\). Select a maximal
+\(p\)-independent subtuple \(\overline{W'}\) of these residues.
+It is a \(p\)-basis of \(\ell\): adjoining any remaining residue
+does not enlarge the degree over \(\ell^p\), by maximality.
+For each omitted coordinate \(z_j\), write its residue as
+\[
+ \bar z_j=\sum_{I<p}\overline{W'}^{\,I}\bar b_{jI}^{\,p},
+\]
+lift the coefficients to \(b_{jI}\in R\), and set
+\(y'_j=z_j-\sum_I W'^I b_{jI}^p\). These elements lie in
+\(\mathfrak m\). The selected \(W'\) and these \(y'\) have
+total length \(d\).
+
+Every old coordinate lies in \(R^p[x,y',W']\), hence so does
+every element of \(R\). Splitting exponents modulo \(p\) shows
+that the \(p\)-monomials in the new tuple span \(R\) over \(R^p\).
+They also span \(F\) over \(F^p\): expand \(ab^{p-1}\) and
+divide root coefficients by \(b\) for a fraction \(a/b\).
+The old basis gives \([F:F^p]=p^{r+d}\), and the new spanning
+family has exactly that size. It is therefore a basis.
+This proves both uniqueness and all ring expansions.
+
+Let \(J=(x,y')\). In the new expansion of \(f\in\mathfrak m\),
+all terms using a coordinate of \(x\) or \(y'\) belong to \(J\).
+For the remaining terms, independence of the residue monomials
+in \(W'\) makes every root coefficient belong to \(\mathfrak m\).
+Thus \(\mathfrak m\subset J+\mathfrak m^p\subset J+\mathfrak m^2\).
+The finite module \(\mathfrak m/J\) equals
+\(\mathfrak m(\mathfrak m/J)\), so Nakayama gives
+\(\mathfrak m=J\). This also covers empty tuples.
+\end{proof}
+
+\subsection{Closure and thickness of the specialized field}
+
+\begin{lemma}[A presented value stays in the coefficient-field closure]
+\label{lem:scf-transport-presented-closure}
+Let \(E\subset\Omega\) be a subfield, where \(\Omega\) is complete
+and nonarchimedean. Let
+\(\Phi=(\Phi_1,\ldots,\Phi_d)\in
+ E^\circ[[Y_1,\ldots,Y_d,Z_1,\ldots,Z_n]]^d\), where
+\(E^\circ=\{a\in E:|a|\leq1\}\).
+Suppose \(|\Phi(0,0)|<1\) and the matrix of \(Y\)-linear
+coefficients at \((0,0)\) has determinant of norm one.
+For \(z\in E^n\) with \(|z|<1\), the unique solution
+\(y\in\Omega^d\), \(|y|<1\), of \(\Phi(y,z)=0\) belongs
+to \(\overline E^d\). Every convergent formal expression with
+coefficients in \(\overline E^\circ\) in \((y,z)\), and every
+quotient of such expressions with a nonzero denominator, belongs
+to \(\overline E\).
+\end{lemma}
+
+\begin{proof}
+The closure \(\overline E\) is a complete subfield of \(\Omega\).
+Closure under inversion follows by approximating a nonzero element
+closely enough that all approximants have the same nonzero norm.
+Let \(J\) be the displayed matrix, so \(J^{-1}\) is integral
+over \(E\) by the adjugate formula. Choose \(0<\rho<1\)
+bounding \(|z|\) and \(|\Phi(0,0)|\). On the closed
+\(\rho\)-ball the map
+\[
+ y\longmapsto y-J^{-1}\Phi(y,z)
+\]
+maps the ball to itself and contracts distances by a factor
+at most \(\rho\). The constant residual has norm at most
+\(\rho\); every remaining term after cancellation of the
+constant \(Y\)-linear part contains either a \(Z\)-factor
+or at least two \(Y\)-factors. The difference of any such
+monomial at two points is bounded by \(\rho\) times their
+distance. Integral coefficients and convergent summation
+preserve that bound.
+
+Starting at zero gives iterates in \(\overline E^d\):
+each formal evaluation is a convergent sum of terms in
+that complete field. The iterates converge to a root there.
+Any two roots of norm less than one lie together with \(z\)
+in a closed ball of some radius less than one; the same
+contraction estimate proves they coincide.
+Convergent formal expressions are again limits of elements
+of \(\overline E\), and nonzero inverses stay in this field.
+\end{proof}
+
+\paragraph{Presented-value interface (Definition 18.C).}
+For the admissible presentations used below, the variables \(Y\)
+are the corrections to the specified residue lifts. Their integral
+formal coefficients and all evaluated coefficient-ring elements
+lie in \(E^\circ\); their formal parameters have norm less than
+one, and the prescribed linear matrix is a unit.
+The finite implicit constructions in Sections 9 and 16 therefore
+have precisely this form. Adding the residue lift and using
+their allowed unit denominators gives the closure conclusion
+for every presented value used here.
+
+\begin{theorem}[Mutual density transfers thickness]
+\label{thm:scf-transport-thickness}
+Let \(F\subset\Omega\) be a thick field of characteristic \(p\)
+with a finite \(p\)-basis \(t_1,\ldots,t_D\). Let
+\(\vartheta:F\to\Omega\) be a field embedding, and put
+\(F'=\vartheta(F)\). If
+\[
+ F'\subset\overline F,\qquad F\subset\overline{F'},
+ \tag{T6}\label{eq:scf-transport-mutual-density}
+\]
+then \(F'\) is thick. The two fields have the same value group
+and the same embedded residue field in \(\Omega\).
+\end{theorem}
+
+\begin{proof}
+We first make the differential step explicit. The dual
+derivations \(\partial_i\) of the \(p\)-basis of \(F\) are bounded.
+Indeed write \(f=\sum_{I<p}t^I a_I^p\). Thickness for the
+finite independent family \(t^I\) bounds every
+\(|a_I|^p\) by a fixed multiple of \(|f|\). The formula
+\[
+ \partial_i f=\sum_{I_i>0} I_i t^{I-e_i}a_I^p
+\]
+therefore gives \(|\partial_i f|\leq C_i|f|\), with a finite
+constant. The formula defines a derivation since the monomials
+are a basis over \(F^p\); multiplication reduces exponents using
+the relations \(t_i^p\in F^p\), which these derivations kill.
+
+Each \(\partial_i\) extends uniquely by continuity to
+\(\overline F\), with the same bound and values in \(\overline F\).
+Approximating pairs of elements by elements of \(F\) proves
+additivity and the Leibniz identity for the extension.
+Let \(M_{ij}=\partial_i(\vartheta(t_j))\). This square matrix
+is invertible. Otherwise there is a nonzero vector
+\((\lambda_i)\in\overline F^D\) with
+\(\sum_i\lambda_i M_{ij}=0\) for every \(j\). The bounded
+derivation \(\Delta=\sum_i\lambda_i\partial_i\) kills
+\(\vartheta(t_j)\) and all \(p\)-th powers. Since
+\(\vartheta(t)\) is a \(p\)-basis of \(F'\), it kills \(F'\).
+By mutual density it kills \(\overline F\). But
+\(\Delta(t_i)=\lambda_i\), a contradiction. For \(D=0\),
+the empty matrix is invertible and the same argument has
+no nonzero vector to consider.
+
+The rows of \(M^{-1}\) give bounded derivations \(\delta_i\)
+of \(\overline F\) dual to \(\vartheta(t_i)\).
+On \(F'\), their explicit \(p\)-basis formula takes values in
+\(F'\). To see directly that these bounds imply thickness,
+put \(s_i=\vartheta(t_i)\) and \(E_i=s_i\delta_i\).
+For \(0\leq I_i<p\), the operator
+\[
+ \mathcal P_I=
+ \prod_i\ \prod_{\substack{0\leq j<p\\j\ne I_i}}
+          \frac{E_i-j}{I_i-j}
+ \tag{T7}\label{eq:scf-transport-projectors}
+\]
+extracts \(s^I a_I^p\) from \(\sum_Js^J a_J^p\).
+The denominators are nonzero elements of the prime field and
+the operators are bounded. Hence every root coefficient has
+a fixed bound \(|a_I|^p\leq B_I|f|\).
+
+For any other finite \(p\)-independent family \(b_1,\ldots,b_m\)
+in \(F'\), express each \(b_j\) in the \(s\)-monomial basis.
+Its coefficient matrix over \(F'^p\) has independent columns,
+so it has a left inverse over that field. Applying this finite
+matrix to the coefficient bounds for
+\(\sum_jb_j c_j^p\) bounds every \(|c_j|^p\) by a finite
+multiple of its norm. Taking a positive reciprocal of the
+maximum bound gives the exact thickness inequality.
+
+Finally the two closures coincide. For any nonzero element of
+either field, an approximation from the other with error
+strictly below its norm has exactly the same norm. An integral
+element can be approximated with error below one, giving
+exactly the same residue. These statements prove equality
+of the value groups and embedded residue fields. They do
+not assert that \(\vartheta\) itself preserves every norm.
+\end{proof}
+
+\begin{proposition}[The actual specialization has mutually dense image]
+\label{prop:scf-transport-actual-density}
+For every polynomial specialization in Definition 18.A, put
+\(F'=\vartheta_c(F)\). Then
+\[
+ F'\subset\overline F,\qquad F\subset\overline{F'}.
+\]
+For all \(f\in R_C\),
+\[
+ |\vartheta_c(f)-f|<1.
+ \tag{T8}\label{eq:scf-transport-residue-fixed}
+\]
+For every nonzero monomial \(f\) of \(C\),
+\[
+ |\vartheta_c(f)/f-1|<1.
+ \tag{T9}\label{eq:scf-transport-boundary-relative}
+\]
+There is a single \(\eta_c\in[0,1)\) with
+\[
+ |\vartheta_c(a)-a|\leq\eta_c\quad(a\in\kappa).
+ \tag{T10}\label{eq:scf-transport-ground-link}
+\]
+The field \(F'\) is thick.
+\end{proposition}
+
+\begin{proof}
+Put \(r=c(\omega)/u\). We have
+\(|\nu_4 r_i|<1\), and every preceding scale has no larger norm.
+The comparison of the actual letters in Section 16 gives
+\(\vartheta_c(f)=T_4(\mathrm{id},\nu_4r)(f)\) on \(R_1\).
+It also gives this equality on \(R_C\): for \(f\in R_C\), write
+\(f=a/b\) with \(a,b\in R_1\), \(b\ne0\). The ring identity
+\(bf=a\), and nonvanishing of the already constructed field
+embedding on \(b\), force the same equality on \(f\).
+
+The residue clause of the original fourth-letter extension gives
+(T8). Its unit-factor clause gives (T9) for each boundary coordinate
+\(x_i\). If \(e\in R_C\) has norm one, (T8) gives
+\(|\vartheta_c(e)/e-1|<1\). For a general nonzero monomial
+\(f=e\prod_i x_i^{\alpha_i}\), with \(\alpha_i\in\mathbb Z\),
+we therefore have
+\[
+ \frac{\vartheta_c(f)}{f}
+ =\frac{\vartheta_c(e)}{e}
+   \prod_i\left(\frac{\vartheta_c(x_i)}{x_i}\right)^{\alpha_i}.
+\]
+Principal units form a group: products preserve strict closeness
+and \(q^{-1}-1=-(q-1)/q\), with \(|q|=1\), proves the same
+for inverses. This proves (T9) for all Laurent monomials, including
+negative powers. The linked-ground clause gives one strict bound
+for all of \(\kappa\), giving (T10).
+The bound is nonnegative because it bounds the value at zero.
+This is the uniform source clause, not merely pointwise closeness.
+
+All input coefficients of that fourth-letter evaluation belong
+to \(F\), and all its parameters belong to \(F\).
+Lemma~\ref{lem:scf-transport-presented-closure} puts its values
+in \(\overline F\). The map fixes every \(v_i\), and
+\(\operatorname{Frac}(R_1)=K\), so \(F'\subset\overline F\).
+
+For the converse use the actual inverse identity of Section 16:
+the third inverse letter at coefficient point
+\(\vartheta_c|_{R_C}\) and parameters
+\(\vartheta_c(\nu_3)r\) returns each \(f\in R_2\).
+This point is admissible. It is bounded by (T8); it sends every
+element of norm less than one to an element of norm less than
+one, by the ultrametric inequality. Since \(\nu_3\) is a
+nonzero monomial, (T9) gives
+\(|\vartheta_c(\nu_3)|=|\nu_3|\); hence all required parameter
+bounds hold. The coefficient values and parameters belong
+to \(F'\), because \(v\) is fixed. The same closure lemma
+puts every returned value \(f\in R_2\) in \(\overline{F'}\).
+Taking fractions and adjoining \(v\) gives \(F\subset\overline{F'}\).
+
+We verify the thickness input for \(F\). The tower gives
+thickness of \(K\), and its finite chart coordinates give a
+finite \(p\)-basis. Extend its bounded dual derivations
+coefficientwise to \(K[v]\), and use the usual partial
+derivatives in the \(v\)-coordinates. The positive-radius
+Gauss formula bounds the former by their original constants
+and the latter by \(|v_i|^{-1}\). The quotient rule gives
+the same bounds on \(K(v)\), since
+\[
+ |D(a/b)|\leq
+ \max\{|Da||b|,\ |a||Db|\}/|b|^2.
+\]
+The tuple consisting of a \(p\)-basis of \(K\) and \(v\)
+is a \(p\)-basis of the rational-function field: splitting
+polynomial exponents modulo \(p\), then taking fractions,
+proves spanning and independence.
+The projector argument (T7) therefore proves that \(F\)
+is thick. Theorem~\ref{thm:scf-transport-thickness} proves
+thickness of \(F'\).
+\end{proof}
+
+\subsection{Finite monomial controls and the residue field}
+
+\begin{lemma}[All unit Laurent products from one finite control]
+\label{lem:scf-transport-unit-monomials}
+Let \(e_1,\ldots,e_s\in F^\times\) have monomial images in \(C_0\).
+There is a finite \(H_{\mathrm{mon}}\subset F\) such that,
+for every embedding \(\vartheta:F\to\Omega\) bounded on \(A\)
+and satisfying (T3) on \(H_{\mathrm{mon}}\), every Laurent
+product \(\prod_i\vartheta(e_i)^{n_i}\) of norm one belongs
+to \((\vartheta(A))_{|\cdot|=1}\).
+\end{lemma}
+
+\begin{proof}
+Choose \(t_j\in F\) with \(Q(t_j)=x_j^0\), and write
+\[
+ Q(e_i)=U_i\prod_j(x_j^0)^{\gamma_{ij}},
+ \qquad U_i\in R_0,\quad |U_i|=1.
+\]
+Each \(U_i=Q(u_i)\) for some \(u_i\in F\), and (T2) writes
+\(u_i=a_i/b_i\), with \(a_i,b_i\in A\) and \(|Q(b_i)|=1\).
+Take \(H_{\mathrm{mon}}\) to contain all \(t_j,u_i,b_i\).
+Then \(\vartheta(u_i)\) is a unit of the new center ring,
+with norm one, and \(|\vartheta(t_j)|=|x_j^0|\).
+Injectivity of \(Q\) gives the identity
+\[
+ \vartheta(e_i)=\vartheta(u_i)
+                   \prod_j\vartheta(t_j)^{\gamma_{ij}}.
+\]
+For a norm-one Laurent product, multiplicative independence
+of the values \(|x_j^0|\) forces
+\(\sum_i n_i\gamma_{ij}=0\) for every \(j\).
+The product therefore equals \(\prod_i\vartheta(u_i)^{n_i}\),
+which belongs to the new center ring. Negative exponents
+are allowed because these factors are units.
+\end{proof}
+
+\begin{proposition}[Residue algebraicity after specialization]
+\label{prop:scf-transport-residue-integrality}
+There is a finite \(H_{\mathrm{res}}\subset F\), containing
+\(H_0\), such that every actual specialization preserving
+its norms satisfies (T4) for \(F'=\vartheta_c(F)\) and
+\[
+ R'=(\vartheta_c(A))_{|\cdot|=1}.
+\]
+\end{proposition}
+
+\begin{proof}
+The field \(\vartheta_c(\kappa)\) is bounded by (T10).
+Preservation of \(H_0\) makes \(\vartheta_c(A)\) bounded.
+Consequently \(R'\) is bounded and local, with its norm-one
+elements exactly its units.
+
+Choose a finite affine \(\kappa\)-model \(B\) for \(C\),
+so \(R_C=B_{|\cdot|=1}\), and choose finitely many algebra
+generators \(S\) of \(B/\kappa\). By (T1), each \(Q(s)\)
+belongs to \(R_0\). Express each \(s=a_s/b_s\) with
+\(a_s,b_s\in A\) and \(|Q(b_s)|=1\), and add the finitely
+many \(b_s\) to the control set. Then
+\(\vartheta_c(B)\subset R'\). If \(b\in B\) has norm one,
+(T8) gives \(|\vartheta_c(b)|=1\). Thus
+\[
+ \vartheta_c(R_C)\subset R',\qquad
+ \widetilde{R_C}\subset\widetilde{R'}.
+ \tag{T11}\label{eq:scf-transport-old-residues}
+\]
+The residue inclusion uses again (T8). The chart condition
+for \(C\) says that \(\widetilde K\) is algebraic over
+\(\widetilde{R_C}\). Therefore every element of
+\(\widetilde K\), in the common residue field
+\(\widetilde\Omega\), is algebraic over \(\widetilde{R'}\).
+
+Apply Lemma~\ref{lem:scf-transport-unit-monomials} to the finite
+tuple consisting of the old boundary \(x\) and all \(v_j\);
+their images are monomials by (T1).
+Include its control set. For any unit Laurent product
+\(m=x^\alpha v^\beta\), (T9), together with fixedness of \(v\),
+gives
+\[
+ |\vartheta_c(m)/m-1|<1.
+\]
+Indeed principal units are closed under finite products and
+integral powers, including negative powers.
+Thus \(|\vartheta_c(m)|=1\), so the finite monomial control
+puts \(\vartheta_c(m)\) in \(R'\). Its residue is the residue
+of \(m\), which consequently lies in \(\widetilde{R'}\).
+
+Now take any norm-one monomial \(h v^\beta\), with
+\(h\in K^\times\). The boundary values of \(C\) are a
+rational basis of the value group of \(K\): they are
+independent and their number equals its rational rank.
+Hence there are \(n>0\) and \(\alpha\in\mathbf Z^{C.r}\)
+with \(|h|^n=|x^\alpha|\). We have
+\[
+ (h v^\beta)^n=
+       (h^n/x^\alpha)\,(x^\alpha v^{n\beta}).
+ \tag{T12}\label{eq:scf-transport-unit-power}
+\]
+Both factors have norm one. The first is in \(K\), so its
+residue is algebraic over \(\widetilde{R'}\), and the
+second has residue in \(\widetilde{R'}\) by the preceding
+paragraph. Thus the residue of \(h v^\beta\) is algebraic
+over \(\widetilde{R'}\).
+
+To cover every integral element of \(F=K(v)\), write it
+as \(P(v)/D(v)\) and select a term \(g=h v^\beta\) of
+\(D(v)\) attaining the finite Gauss norm. Every term of
+\(D/g\), and every term of \(P/g\), has norm at most one.
+Each nonzero residue of such a term is a residue of the
+type just treated. The denominator \(D/g\) has norm one
+by the Gauss equality, so its residue is nonzero.
+Taking the quotient proves that \(\widetilde F\) is
+algebraic over \(\widetilde{R'}\).
+Proposition~\ref{prop:scf-transport-actual-density} gives
+\(\widetilde{F'}=\widetilde F\). Finally lift a monic
+algebraic equation from \(\widetilde{R'}\) to \(R'\);
+this is exactly (T4). All controls used were chosen from
+the fixed \(Q\), charts and finite generators, before
+the polynomial tuple or specialization.
+\end{proof}
+
+\begin{lemma}[The correct rational rank]
+\label{lem:scf-transport-rational-rank}
+There is a finite \(H_{\mathrm{rank}}\subset F\) such that
+every actual specialization preserving its norms has
+\[
+ \operatorname{ratrank}(\vartheta_c(F))=r_0.
+ \tag{T13}\label{eq:scf-transport-rank}
+\]
+\end{lemma}
+
+\begin{proof}
+First \(Q\) preserves the norms of the old boundary \(x_i\).
+Its defining fourth-letter evaluation is admissible because
+\(|\nu_4/u|<1\) and the parameters \(s'_i\) have norm one.
+The monomial unit clause of that extension writes
+\(Q(x_i)/x_i\) as a principal unit, proving the assertion.
+It fixes \(v\) by the Gauss record.
+
+Every value in \(K^\times\), up to a positive integral power,
+is a Laurent product of the values of \(x\). The Gauss formula
+shows that every value in \(F^\times=K(v)^\times\) is the
+value of an element of \(K^\times\) times a Laurent product
+of the values of \(v\). All these generating values belong
+to the rational span of the value group of \(Q(F)\), whose
+rational rank is \(r_0\). Therefore
+\(\operatorname{ratrank}(F)\leq r_0\).
+Mutual density gives the same upper bound for
+\(\vartheta_c(F)\).
+
+Choose preimages \(t_i\in F\) of the \(x_i^0\) under \(Q\),
+and let \(H_{\mathrm{rank}}\) consist of those finitely many
+elements. Preserving their norms supplies \(r_0\)
+multiplicatively independent values in \(\vartheta_c(F)\).
+This gives the opposite inequality and proves (T13),
+including the case \(r_0=0\).
+\end{proof}
+
+\subsection{The actual finite chart construction}
+
+\begin{theorem}[A linked thick chart with transported boundary]
+\label{thm:scf-transported-chart-exists}
+For the given data of Definition 18.A there is a finite
+\(H\subset F\) such that, for every polynomial tuple \(c\)
+and every map satisfying the source predicate
+\texttt{IsSpecialisationAt} for that tuple, preservation
+of the norms of \(H\) gives a valuation chart \(C'\)
+of \(F'=\vartheta_c(F)\) with
+\[
+ C'.R=(\vartheta_c(\kappa[H_0]))_{|\cdot|=1},
+ \qquad C'.r=C_0.r.
+ \tag{T14}\label{eq:scf-transport-chart-ring}
+\]
+Its boundary is the image under \(\vartheta_c\) of fixed
+\(Q\)-preimages of the boundary of \(C_0\).
+It is a center of finite type over \(\vartheta_c(\kappa)\),
+its field is thick, and the moved ground satisfies the
+single uniform bound (T10). Under the inherited unit-Gauss
+antecedent in Definition 18.A, the original predicate
+\texttt{ExistsPushedChart} holds, with its finite control
+set chosen before all specialization choices.
+\end{theorem}
+
+\begin{proof}
+Pull the coordinates of \(C_0\) back to \(F\) using \(Q\).
+Its finite-type local ring has a ring \(p\)-basis by
+Lemma~\ref{lem:scf-ring-pbasis-from-residue}; its field basis
+is part of the chart record. Apply
+Lemma~\ref{lem:scf-transport-basic-open} to the affine
+algebra \(A=\kappa[H_0]\) with norm \(f\mapsto|Q(f)|\).
+It supplies \(h\in A\) of \(Q\)-norm one and a common
+ring \(p\)-basis on \(A[1/h]\).
+
+Take \(H\) to contain \(H_0\), \(h\), the preimages of
+the boundary coordinates of \(C_0\), and the two finite
+sets \(H_{\mathrm{res}}\) and \(H_{\mathrm{rank}}\).
+Fix any \(c,\vartheta\) satisfying the stated conditions.
+Uniqueness in Theorem~\ref{thm:scf-polynomial-specialization-exists}
+identifies this map with \(\vartheta_c\).
+Its image algebra \(\vartheta(A)\) is bounded, as proved
+above. The control on \(h\) gives \(|\vartheta(h)|=1\).
+Consequently the image of the common \(p\)-basis is a
+ring \(p\)-basis of
+\[
+ R'=(\vartheta(A[1/h]))_{|\cdot|=1}
+    =(\vartheta(A))_{|\cdot|=1},
+\]
+and is a field \(p\)-basis of \(F'\).
+The image algebra is finite type over the field
+\(\vartheta(\kappa)\), so \(R'\) is Noetherian.
+The transported boundary coordinates have exactly the
+old norms, which are nonzero and less than one.
+
+Apply Lemma~\ref{lem:scf-transport-new-center}, keeping that
+boundary fixed. We obtain the remaining coordinates
+\(y',W'\), the maximal-ideal equality, the residue
+\(p\)-basis, and the ring and field \(p\)-bases.
+The boundary values are independent because they equal
+those of \(C_0\). Lemma~\ref{lem:scf-transport-rational-rank}
+gives the exact rational-rank equality, and
+Proposition~\ref{prop:scf-transport-residue-integrality}
+gives the source's entire residue-integrality clause.
+These are all the displayed fields of
+\path{LocalMonomialization/ValuationCharts.lean:28--50}.
+
+The algebra \(\vartheta(A)\) contains
+\(\vartheta(\kappa)\), is finitely generated over it,
+is bounded, and has fraction field \(F'\).
+The moved ground remains \(F\)-finite because the embedding
+identifies its Frobenius with that of \(\kappa\).
+Thus it is the required affine model, proving the
+finite-type-center condition. Proposition
+~\ref{prop:scf-transport-actual-density} proves thickness
+and the uniform ground link. Together these are exactly
+\texttt{IsLinkedThickChart}. The chosen boundary preimages
+give \texttt{HasTransportedParams}, with its actual
+representative equalities. This proves
+\texttt{ExistsPushedChart} under the inherited unit-Gauss
+antecedent and every original given tower and product-chart
+input. We use exactly the antecedent supplied by the actual
+\texttt{PushDownChartExists} consumer.
+\end{proof}
+
+\paragraph{Exact scope.}
+We have constructed the transported linked thick chart and
+proved every field of that local source interface.
+The stronger \texttt{PushDownChartExists} also asks for
+monomial denominators and several inclusions into the moved
+ground's sharp ring. Those are separate obligations.
+The outer intermediate tower, its induction, and the full
+SCF conclusion remain outside the scope proved here.

@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{longtable,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\tolerance=2000
+
+\title{Resolution of singularities in positive and mixed characteristic, after an anonymous Lean proof:\\
+the steps its expositions leave to the Lean, and human proofs of some of them}
+\author{Research note WB-0165, version 0.1, 9 December 2026\\[2pt]
+\small Produced by AI: GPT-6 Astra (OpenAI, ChatGPT Pro mode)\\
+\small and Claude Opus 5.5 (Anthropic); see Section~\ref{sec:made}.}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On 6 December 2026 Bhargav Bhatt and János Kollár posted an anonymous Lean proof of resolution of singularities and of semistable
+reduction in positive and mixed characteristic, with five expositions that an LLM wrote from the Lean code. We list every place
+where those expositions leave an argument to the Lean instead of giving it: the four analytic inputs PF, SC, PFF and SCF, and 45
+further groups of steps. Of these, 4 are in the exposition on F-finite schemes, 9 in the construction behind the
+mixed-characteristic component theorem, 8 in functorial resolution (Theorem I), 4 in weak factorization (Theorem J), 17 in
+semistable reduction (Theorem D), and 3 are hypotheses of PFF that the expositions do not name. We also report what has been proved
+and checked toward a human-readable proof: PFF implies PF; the algebra of the finite-parameter substitution rings; and the first
+half of Proposition 14.14 of the F-finite exposition. None of the four inputs is proved here. Everything in this note was produced
+and checked by AI; no person has checked it.
+\end{abstract}
+
+\section{The posting}
+
+The page \url{https://www.math.ias.edu/~bhatt/resolutions/index.html}, posted by B.~Bhatt and J.~Kollár on 6 December 2026, makes
+available Lean code that an anonymous sender gave them. The code is written in Lean~4 (version 4.33.1) over a pinned version of
+Mathlib, in 38,409 files and about 4.5 million lines. The posters report that it compiled on their computer over several days. They
+make no mathematical claim of their own, and they do not vouch for the five PDF expositions on the page, which an LLM wrote from the
+Lean code:
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Exposition & Pages\\
+\midrule
+\texttt{overview} & 105\\
+\texttt{res-local-uniformization} & 52\\
+\texttt{res-varieties} & 158\\
+\texttt{res-quasi-excellent} & 36\\
+\texttt{res-F-finite} & 116\\
+\bottomrule
+\end{tabular}
+\end{center}
+Editable LaTeX of the five expositions, made from the PDFs page by page, is at
+\url{https://github.com/KokunoYumeto/anonymous-resolution-expositions-latex}. In it, \texttt{\textbackslash SourcePage\{N\}} marks
+page~$N$ of the PDF, and the places in this note use those page numbers.
+
+The overview states the main theorems in its Section~2.2: resolution in positive characteristic (Theorem~A, page~17), resolution in
+mixed characteristic (Theorem~B, pages 17--18), the principalization statement (Theorem~C, page~18), semistable reduction over
+every discrete valuation ring (Theorem~D, pages 18--19), functorial resolution (Theorem~I, page~20) and weak factorization
+(Theorem~J, pages 20--21). We use these letters as the overview does. For the exact statements, read the overview at those pages.
+
+\section{The question}
+
+Most of the proof is written out in the expositions as human mathematics. The question here is which parts are not. These are
+the places where an exposition states a step and uses it, but gives no argument and refers the reader to the Lean, or omits the
+argument explicitly. A human-readable proof of the theorems has to supply those steps; everything else can be taken from the
+expositions, which are anonymous AI writing and free to use.
+
+The census below was made by the run that is writing that proof: GPT-6 Astra in ChatGPT Pro mode, working in our tome series under
+the item name RES-HUMAN-1. It read all five expositions in the page-marked LaTeX. Its state is the one of its checkpoint of 8
+December 2026, 22:45 UTC. The census follows three rules.
+\begin{itemize}
+\item A step is listed when an exposition uses it and leaves its proof to the Lean, or says that the proof is omitted.
+\item A reference to the Lean next to a written argument does not make a row. Neither does a human argument the expositions supply
+  by another route, nor a stated result that nothing downstream uses.
+\item The rows of Theorems I, J and D are families of related steps, not single lemmas. The census does not claim to be complete
+  down to every small step; a family may split further when it is worked on.
+\end{itemize}
+
+\section{The census}\label{sec:census}
+
+Each row has a permanent tag \texttt{WB-0165.nnn}; the table shows the last three digits. The file \texttt{GAPS.tsv} beside this
+note gives every row in full, with the Lean identifiers the expositions name for it.
+
+\begin{itemize}
+\item \textbf{The four analytic inputs.} The expositions use PF, SC, PFF and SCF and refer to the Lean for their proofs.
+  The Lean derives PF from PFF, and that implication now has a checked human proof (Section~\ref{sec:proved}).
+\item \textbf{The F-finite exposition.} It defers the chart steps and factorizations of its Section~14 (pages 86--96), and says
+  so on pages 2 and 103.
+\item \textbf{The mixed-characteristic component theorem.} It is stated in Section~6.1 of the overview (page~48). Its mechanisms,
+  described in Sections~6.2--6.4 (pages 49--54), are omitted explicitly in Section~6.6 (page~55). The exposition on
+  quasi-excellent schemes cites the paper that would contain them (Part~2c) as in preparation (page~35).
+\item \textbf{Theorems I, J and D.} Each rests on families of steps whose proofs the overview describes but does not give
+  (pages 66--98).
+\item \textbf{The three hypotheses of PFF.} They are inputs of the descent loop by which the Lean proves PFF. The expositions do
+  not name them. They were found in the Lean while a proof of PFF was being drafted from it.
+\end{itemize}
+
+\input{census_tables}
+
+\section{What has been proved and checked}\label{sec:proved}
+
+All proofs listed here are in the folder \texttt{drafts/run/} beside this note. Each was written by the run and accepted by a review
+pass of the same run, separate from the writing pass. These are AI checks, not human ones.
+\begin{itemize}
+\item \textbf{PFF implies PF} (tag 050), for every prime $p$ and every perfect ground field of characteristic~$p$, with all
+  constants, coefficient estimates, convergence and the radius condition preserved. The proof is in
+  \texttt{paper/pff\_implies\_pf.tex}, Theorem \texttt{thm:pff-implies-pf}. A separate reconstruction made from the statements alone
+  was compared with it.
+\item \textbf{The finite-parameter substitution rings} used by the polynomial-family argument (tag 051). They admit Weierstrass
+  division and are Noetherian, and each quotient by a prime ideal is finite over a smaller substitution ring after a linear change of
+  coordinates. The proof is in \texttt{paper/geometry/substitution\_ring.tex}.
+\item \textbf{Proposition 14.14(A) of the F-finite exposition} (tag 005): the auxiliary factor for every matching pair of full steps,
+  in nine statements. The proof is in \texttt{ff\_gaps\_cp35/adjoin\_root\_factor/adjoin\_root\_factor\_current.tex}, Theorem
+  \texttt{thm:ffa-consumer}. The exposition calls the factor a monomial; the consumer in the Lean needs only that it is nonzero, and
+  the proof gives that.
+\item \textbf{Component results for SC, SCF and PFF.} The run's current drafts contain 356 labelled statements, and its log records
+  138 checks of them. These are components of the four inputs. No input is closed.
+\end{itemize}
+
+The folder \texttt{drafts/claude/} holds proofs drafted from the Lean by Claude Opus 5.5 at effort max on 8 December 2026: for
+SC, 31 of 42 steps in full (21 pages); for SCF, 14 of 39 (26 pages); for PFF, 26 of 52 (34 pages), with the descent loop that
+proves PFF from its thirteen hypotheses. Their remaining steps are stated with their Lean declarations, and what each still needs is
+named. These drafts have not been checked; the run is checking them now.
+
+\section{Classical inputs}
+
+At three places the expositions rely on published human theorems. The run is matching each with the exact statement that the proof
+consumes.
+\begin{itemize}
+\item \textbf{For A:} M. Temkin's functorial desingularization of quasi-excellent schemes in characteristic zero (Duke Math. J.,
+  2012), Theorem 1.2.1, and the compatibilities that the exposition on quasi-excellent schemes uses in its Proposition~5.1 and
+  Remarks~5.2--5.3 (pages 17--18).
+\item \textbf{For I:} a strong functorial resolution in characteristic zero, in the form consumed over the integers (overview,
+  pages 84 and 94--98).
+\item \textbf{For D:} the compatible coherent unimodular triangulations of G. Kempf, F. Knudsen, D. Mumford and B. Saint-Donat,
+  \emph{Toroidal Embeddings I} (Lecture Notes in Math. 339), as used in the overview on pages 69--71.
+\end{itemize}
+
+The drafts credit published human results where they use them. Among these are S. Bosch's lectures on formal and rigid geometry,
+B. Conrad's notes on extending absolute values, results of L. van den Dries and of F.-V. Kuhlmann and J. Novacoski on generation by
+simple roots, and tags of the Stacks Project. The table \texttt{SOURCES.tsv} lists them. A comparison with L. Lipshitz's rings of
+separated power series (Astérisque 264, 2000) is kept as background: properties of that larger ring do not pass automatically to
+the substitution rings.
+
+\section{What is not proved}
+
+None of PF, SC, PFF and SCF has a human proof yet; only PFF $\Rightarrow$ PF and components of the other three do. Of the 45 further
+rows, one has a proof (Proposition 14.14(A)), and the others are open. The theorems A, B, C, D, I and J are taken from the
+expositions where these give the argument; a human-readable proof of them is complete only when every row of the census is.
+
+The census describes the expositions. It does not decide whether the Lean proofs are correct; nobody here has run the Lean. It does
+not claim to list every small step. Each family will be split into exact statements when it is worked on.
+
+\section{How this was made, and who checked it}\label{sec:made}
+
+\begin{itemize}
+\item \textbf{Transcription:} the LaTeX of the expositions was made from the PDFs by Claude Opus 5.5 at effort high over the
+  Anthropic Message Batches API, one request per page, on 8 December 2026. It was checked by compiling and by comparing each page's
+  words with the PDF's text layer.
+\item \textbf{The census, the drafts in \texttt{drafts/run/} and their checks:} GPT-6 Astra (OpenAI) in ChatGPT Pro mode. Our
+  copies are unchanged, except that one internal path was removed from one file; the PDFs beside them were compiled by us from their
+  LaTeX.
+\item \textbf{The drafts in \texttt{drafts/claude/}:} Claude Opus 5.5 at effort max, working from the Lean source at commit
+  \texttt{32627f6d} of the public mirror. Not yet checked.
+\item \textbf{This note:} written by Claude Opus 5.5 at effort max from the run's census and records. Its tables are taken from
+  the census by a program, and its statements are those of the drafts.
+\end{itemize}
+
+No human has checked any of it. The Lean proof and its expositions are the work of their anonymous author; Bhatt and Kollár posted
+them. Our part is the census, the drafts and this note, which are AI-produced and dedicated to the public domain under CC0 1.0.
+
+\end{document}

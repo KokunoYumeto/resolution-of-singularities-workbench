@@ -1,0 +1,422 @@
+\section{A stable toric refinement from finite ball bounds}
+\label{sec:scf-stable-family}
+
+We now prove the family-stability interface that follows the local
+algebra developed above. We credit the anonymous author of
+\emph{Resolution}, mirror commit \texttt{32627f6d}, for the formal
+results and their proof architecture. Our human-readable reconstruction,
+including the direct Gauss coefficient argument below, is by
+GPT-6 Astra (ChatGPT Pro mode). The electronic Lean sources cited in
+this section have declaration and line locators rather than printed
+pagination. We do not use the accompanying LLM expositions as human
+provenance. This component supplies a conditional stability interface;
+it does not construct the dynamical family or prove the whole SCF theorem.
+
+We work in characteristic \(p>0\). The ambient field \(\Omega\) is
+complete, algebraically closed and nonarchimedean, and its norm is
+surjective onto \(\mathbf R_{\geq0}\). The base \(k\) is the prime
+field. We fix a subfield \(\kappa\subset K\subset\Omega\), with
+\([\kappa:\kappa^p]<\infty\), and a chart \(C\) of \(K\), finite at
+its centre over \(\kappa\). We write its local ring and coordinates as
+\[
+ R,\qquad t=(x_1,\ldots,x_r,y_1,\ldots,y_c,W_1,\ldots,W_s).
+\]
+Thus \(R\) is bounded, its maximal ideal is \((x,y)\), it has a
+finite affine model over \(\kappa\), and \(t\) is a ring and field
+\(p\)-basis by the earlier chart-ring argument. We assume \(K\) is
+thick in the precise coefficient sense used above. We use the notation
+\(\mathcal H_\kappa(B)\) only for a bounded valuation-local ring
+\(B\) containing \(\kappa\).
+
+For a bounded algebra \(B\), the source's
+\texttt{localHenselizationOver} first replaces \(B\) by its valuation
+centre \(B_v\), and then takes these local implicit-function values.
+This is the literal definition in
+\path{FFiniteResolution/HenselFunctions/Henselization/HenselizationOverGround.lean},
+lines 15--26. In particular, when we write the source's local
+henselization of \(R[a]\), we mean
+\(\mathcal H_\kappa((R[a])_v)\), with its norm-one denominators
+already inverted. We do not add a localization hypothesis to the source.
+
+\subsection{Adjoining unit Gauss variables}
+
+Let \(a=(a_1,\ldots,a_N)\) be a unit Gauss tuple over \(K\): for
+every polynomial \(P=\sum_\alpha c_\alpha A^\alpha\) over \(K\),
+\[
+ |P(a)|=\max_\alpha |c_\alpha|.
+ \tag{G}\label{eq:scf-gauss-unit-tuple}
+\]
+In particular \(a\) is algebraically independent, and each \(|a_j|=1\).
+Set \(K_a=K(a)\) and \(R_a=(R[a])_v\).
+
+\begin{lemma}[The product chart and its residue field]
+\label{lem:scf-gauss-product-chart}
+The ring \(R_a\), with coordinates \((x,y,W,a)\), is a chart of
+\(K_a\) finite at its centre over \(\kappa\). Its maximal ideal
+is \((x,y)R_a\), its residue field is
+\(\ell_R(\bar a)\), and its value group is the value group of \(K\).
+The tuple \((t,a)\) is a field and ring \(p\)-basis.
+\end{lemma}
+
+\begin{proof}
+The Gauss formula shows that a polynomial in \(R[a]\) has norm
+less than one exactly when all its coefficients belong to
+\(\mathfrak m_R\). Its centre is therefore
+\(\mathfrak m_RR[a]\). Localizing there gives
+\[
+ \mathfrak m_{R_a}=(x,y)R_a,\qquad
+ R_a/\mathfrak m_{R_a}=\ell_R(\bar a).
+\]
+The residues \(\bar a\) are algebraically independent over the
+residue field \(\widetilde K\) of the valuation ring of \(K\): a
+nonzero polynomial relation can be lifted to a polynomial over the
+valuation ring with at least one unit coefficient, contradicting
+\eqref{eq:scf-gauss-unit-tuple}. For a quotient \(P(a)/Q(a)\), both
+norms are norms of coefficients in \(K\). This proves equality of
+value groups. If the quotient is bounded, divide both polynomials by
+a coefficient of \(Q\) of maximal norm. Both resulting polynomials
+are bounded and the denominator has nonzero reduction. This also proves
+\[
+ \widetilde {K_a}=\widetilde K(\bar a).
+\]
+
+We verify the field \(p\)-basis directly. Expand every coefficient
+of a polynomial in the basis \(t^I\), \(0\leq I_i<p\), and split
+its \(a\)-exponents as \(p\beta+J\), \(0\leq J_j<p\). This gives
+\[
+ P(a)=\sum_{I,J}t^I a^J B_{I,J}(a)^p.
+ \tag{GP}\label{eq:scf-gauss-p-expansion}
+\]
+Uniqueness follows by comparing polynomial coefficients and using the
+\(p\)-independence of \(t\). For a rational function \(P/Q\), apply
+the polynomial expansion to \(PQ^{p-1}\), then divide every root
+coefficient by \(Q\). This proves spanning and independence in
+\(K_a\). The residue \(p\)-basis is \((\bar W,\bar a)\), by the
+same polynomial and quotient calculation over \(\ell_R\).
+The earlier Frobenius-finite Nakayama argument therefore makes
+\((t,a)\) a ring \(p\)-basis of \(R_a\).
+
+We check the remaining chart fields. A finite affine centre model
+for \(R\), with the finitely many variables \(a\) adjoined, is a
+finite affine centre model for \(R_a\). The old value-independent
+boundary tuple remains value-independent and has the same rational
+rank. The original residue-integrality condition says precisely that
+\(\widetilde K\) is algebraic over \(\ell_R\): a monic polynomial
+whose value at a bounded element is small gives an algebraic relation
+on its residue; conversely, lift the coefficients of a monic residue
+relation. Hence \(\widetilde K(\bar a)\) is algebraic over
+\(\ell_R(\bar a)\), and the same lifting argument gives the required
+residue-integrality condition for \(R_a\). All the chart fields
+have now been verified.
+\end{proof}
+
+This is the source construction
+\path{existsChartAdjoinGaussUnits_of_valuation_algebraMap_eq_one},
+\path{ValuationCharts/FFiniteCharts/ChartAdjoinGaussUnits.lean}, line 67,
+with the \(p\)-basis calculation of
+\texttt{isPBasisIn\_sup\_adjoin\_of\_isGaussTuple}, line 39, expanded.
+
+\begin{lemma}[Thickness survives the Gauss extension]
+\label{lem:scf-gauss-thickness}
+The field \(K_a\) is thick.
+\end{lemma}
+
+\begin{proof}
+Thickness of \(K\), applied to the fixed finite \(p\)-basis \(t\),
+gives a constant \(M\geq1\) such that
+\[
+ c=\sum_I t^I b_I^p\quad\Longrightarrow\quad
+ \max_I |b_I|^p\leq M|c|.
+\]
+For \(P=\sum_\alpha c_\alpha a^\alpha\), the root coefficient
+\(B_{I,J}\) in \eqref{eq:scf-gauss-p-expansion} is
+\(\sum_\beta b_{I,p\beta+J}a^\beta\). Applying the Gauss formula
+to this polynomial gives
+\[
+ |B_{I,J}|^p\leq M\max_\alpha|c_\alpha|=M|P|.
+\]
+For \(P/Q\), the expansion of \(PQ^{p-1}\) gives the same bound
+after division by \(|Q|^p\). Thus every coefficient projection for
+the fixed basis \((t,a)\) is bounded.
+
+For completeness, this implies the full thickness predicate, which
+quantifies over finite \(p\)-independent tuples. Let \(v_1,\ldots,v_m\)
+be any finite list linearly independent over \(K_a^p\). This is
+the source's precise meaning of the independent tuple in the
+thickness predicate; it also includes the monomials of an arbitrary
+\(p\)-independent coordinate tuple. Express these elements in the
+fixed monomial basis over \(K_a^p\). Their coordinate columns
+are linearly independent, so some \(m\) rows form an invertible square matrix.
+For \(f=\sum_j v_j d_j^p\), the selected coordinates of \(f\) are
+bounded by the fixed coefficient estimate. Multiplication by the
+inverse finite matrix bounds each \(|d_j|^p\) by one constant
+times \(|f|\). Taking the maximum over its finitely many entries
+supplies the constant required for this tuple. This is exactly
+thickness, with a constant depending on the tuple, as required.
+\end{proof}
+
+The formal source is \texttt{isThick\_adjoinTuple},
+\path{StableChartRefinement/HenselizationInCharts/StableToricRefinement.lean},
+line 20. We have replaced its imported Gauss-field thickness argument
+by the displayed direct coefficient calculation; the source result
+remains credited to the anonymous author.
+
+\subsection{Finite monomial bounds inside the sharp ring}
+
+Put \(S=\mathcal H_\kappa(R_a)\). We regard \(S\) as a bounded
+local subring of \(\Omega\). Its unit-ball points are ring maps
+\(\pi:S\to\Omega\) for which there is one \(\eta<1\) satisfying
+\(|\pi(f)-f|\leq\eta\) for every \(f\in S\), and
+\(|\pi(x_i)-x_i|<|x_i|\) for every boundary coordinate.
+The prime-field assumption makes these ring maps \(k\)-linear.
+
+\begin{lemma}[A monomial hull for a local sharp value]
+\label{lem:scf-sharp-finite-hull}
+For every \(z\in S\), there is a finite set
+\(E_z\subset\mathbf N^r\) such that:
+\begin{enumerate}
+\item if \(|\pi(z)|\leq B\) for every unit-ball point of \(S\),
+then \(|x^\alpha|\leq B\) for every \(\alpha\in E_z\);
+\item if \(R'\) is a dominating finite-centre chart of \(K\),
+\(0\ne\mu\in R\), and \(x^\alpha/\mu\in R'\) for all
+\(\alpha\in E_z\), then
+\(z/\mu\in\mathcal H_\kappa((R'[a])_v)\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By the two preceding lemmas and Theorem~\ref{thm:scf-closure-completion},
+\(\widehat {R_a}\) is the valuation closure of \(R_a\) in
+\(\Omega\). It is a Noetherian local ring with ring \(p\)-basis
+\((t,a)\) and maximal ideal generated by \((x,y)\). The inclusion
+\(S\subset\widehat {R_a}\) follows from the Newton representative
+of every local implicit function. Apply
+Theorem~\ref{thm:scf-monomial-hull} to this completed ring and to its
+inclusion into \(\Omega\). Its adapted points restrict to unit-ball
+points on \(S\). We obtain a finite ideal expression
+\[
+ z=\sum_{\alpha\in E_z}c_\alpha x^\alpha,
+ \qquad c_\alpha\in\widehat {R_a},
+\]
+and the first assertion. This use of the completed ring is legitimate:
+we have proved, rather than assumed, both its embedding and its ring
+\(p\)-basis.
+
+The inclusion \(R\subset R'\) gives \(R_a\subset(R'[a])_v\),
+and hence an inclusion of their valuation closures. Dividing the finite
+ideal expression by \(\mu\) puts \(z/\mu\) in the latter closure.
+Monotonicity of implicit presentations puts \(z\) in
+\(\mathcal H_\kappa((R'[a])_v)\). Since \(\mu\) belongs to its
+base ring, the sharp division theorem
+(Corollary~\ref{cor:scf-sharp-division}) gives the second assertion.
+\end{proof}
+
+The corresponding source is
+\texttt{exists\_monomial\_hull\_localHenselization},
+\path{StableChartRefinement/HenselizationInCharts/StableToricRefinement.lean},
+lines 138--172. We have restricted its displayed denominator to
+\(\mu\in R\setminus\{0\}\), which is precisely what the family
+application below uses. We do not claim its more general denominator
+scope from this restricted statement.
+
+\begin{lemma}[A finite test for the image of a chart ring]
+\label{lem:scf-finite-image-test}
+There is a finite set \(T\subset R\) with the following property.
+Let \(R'\) be a dominating finite-centre chart, put
+\(H=\mathcal H_\kappa((R'[a])_v)\), and let \(h\) be an
+isometric automorphism of \(\Omega\). Suppose that one
+\(\rho<1\) satisfies
+\[
+ |h(c)-c|\leq\rho\qquad(c\in\kappa).
+ \tag{U}\label{eq:scf-family-ground-uniform}
+\]
+If \(h(T)\subset H\), then \(h(R)\subset H\).
+\end{lemma}
+
+\begin{proof}
+Write \(R=B_v\), where \(B=\kappa[b_1,\ldots,b_m]\) is a bounded
+finite affine model. Choose a finite \(p\)-basis
+\(s_1,\ldots,s_e\) of \(\kappa\), and take
+\(T=\{b_1,\ldots,b_m,s_1,\ldots,s_e\}\).
+The differences \(h(s_i)-s_i\) belong to \(H\) and have norm
+less than one. Lemma~\ref{lem:scf-ground-taylor} writes each
+\(h(c)\), \(c\in\kappa\), as the convergent Taylor series in
+these finitely many differences, with coefficients in \(\kappa\).
+Such a value belongs to \(H\): we can adjoin the equation
+\(Y-F(U)=0\), whose derivative in \(Y\) is one, to the finite
+implicit presentations of the small arguments. Consequently
+\(h(\kappa)\subset H\), and \(h(B)\subset H\). Every denominator
+in the centre localization has norm one. Its image under \(h\) also
+has norm one, and is therefore a unit in the bounded local ring \(H\).
+This proves \(h(R)\subset H\).
+\end{proof}
+
+This is \texttt{exists\_finset\_map\_mem\_of\_isUniformlyNearIdOn},
+\path{StableChartRefinement/HenselizationInCharts/StableToricRefinement.lean},
+lines 30--54. The single bound in \eqref{eq:scf-family-ground-uniform}
+is used in the ground Taylor identity; pointwise strict closeness
+has not been substituted for it.
+
+\begin{lemma}[Generator stability persists under toric refinement]
+\label{lem:scf-generator-sharp-stability}
+Let \(R'\) be a finite toric refinement of \(R\), with new boundary
+\(x'\). Let \(h\) and \(h^{-1}\) be isometric, fix \(a\), and
+satisfy \eqref{eq:scf-family-ground-uniform}. Suppose, for each
+\(q\in\{h,h^{-1}\}\), that
+\[
+ q(R)\subset H',\qquad q(x_i)/x_i\in H'\quad(1\leq i\leq r),
+ \qquad H'=\mathcal H_\kappa((R'[a])_v).
+ \tag{S}\label{eq:scf-family-generator-stability}
+\]
+Then \(h(H')=H'\), and \(h(x'_j)/x'_j\in H'\) for every new
+boundary coordinate. These conclusions hold also after any further
+toric refinement of \(R'\).
+\end{lemma}
+
+\begin{proof}
+Each \(x'_j\) is a Laurent monomial in \(x\). Hence
+\[
+ \frac{q(x'_j)}{x'_j}
+   =\prod_i\left(\frac{q(x_i)}{x_i}\right)^{b_{ij}}\in H'.
+\]
+Every factor has norm one by isometry, so negative exponents are
+allowed in \(H'\). Thus \(q(x'_j)\in H'\). Since
+\(R'=(R[x'])_v\), isometry and inversion of norm-one elements give
+\(q(R')\subset H'\); because \(q(a)=a\), they also give
+\(q((R'[a])_v)\subset H'\).
+
+We spell out the passage to implicit functions. An isometric
+field automorphism carries a convergent formal system over \(\kappa\)
+to the system obtained by applying it to every coefficient and every
+argument. The zero equations, initial residue conditions and unit
+Jacobian are preserved. The uniqueness of the Newton solution shows
+that it carries the evaluated implicit function to the evaluated
+transported function. Therefore its image lies in the local sharp
+ring formed over \(q(\kappa)\) from \(q((R'[a])_v)\).
+Both this ground and this base ring are contained in \(H'\).
+The uniform ground bound and the change-of-ground absorption theorem
+(Theorem~\ref{thm:scf-change-ground}) put all these values in \(H'\).
+We conclude \(q(H')\subset H'\) for \(q=h,h^{-1}\), and hence
+\(h(H')=H'\).
+
+For a further toric refinement \(R''=(R'[x''])_v\), the local sharp
+ring \(H''\) contains \(H'\), and each new boundary \(x''\) is
+Laurent in \(x'\). Repeating exactly the displayed quotient identity,
+centre-localization argument and ground-change absorption gives
+\(h(H'')=H''\) and the required boundary ratios. There are only
+finitely many coordinates in each repetition; no uniformity over an
+infinite family of refinements is assumed.
+\end{proof}
+
+The source is
+\texttt{isStableOnHenselization\_of\_isToricRefinement},
+\path{StableChartRefinement/HenselizationInCharts/StableToricRefinement.lean},
+lines 60--78, together with the transport and ground-change statements
+in \path{HenselizationSubalgebra.lean}, lines 118--148. We have given
+the transport argument itself, rather than treating stability of the
+implicit-function ring as a new hypothesis.
+
+\subsection{The finite family theorem}
+
+\begin{theorem}[Stable refinement from ball bounds]
+\label{thm:scf-stable-family-bounds}
+Let \(A\subset R\) have monomial denominators for \(R\): for every
+\(f\in R\), there is a nonzero chart monomial \(d\in A\) such that
+\(fd\in A\). Let \(g_1,\ldots,g_n\) be isometric automorphisms of
+\(\Omega\) fixing \(a\), each uniformly close to the identity on
+\(\kappa\) as in \eqref{eq:scf-family-ground-uniform}. Suppose that,
+for each \(h\in\{g_j,g_j^{-1}\}\),
+\[
+ h(A)\subset S=\mathcal H_\kappa(R_a),
+\]
+and that, for every unit-ball point \(\pi:S\to\Omega\) and every
+\(m,\mu\in A\) with \(\mu\) a nonzero chart monomial and
+\(m/\mu\in R\), we have
+\[
+ |\pi(h(m))|\leq|\mu|.
+ \tag{B}\label{eq:scf-family-ball-bound}
+\]
+There is a finite toric refinement \(R'\) of \(R\) such that, for
+every further toric refinement \(R''\) (including \(R''=R'\)),
+each \(g_j\) preserves \(\mathcal H_\kappa((R''[a])_v)\), and
+its ratio on every boundary coordinate of \(R''\) belongs to that
+local sharp ring.
+\end{theorem}
+
+\begin{proof}
+Take the finite test set \(T\) of
+Lemma~\ref{lem:scf-finite-image-test}, and append the finitely many
+old boundary coordinates. Denote the resulting finite list by \(f_l\).
+Choose monomial denominators \(d_l\in A\) such that
+\(n_l=f_ld_l\in A\). For each \(h\in\{g_j,g_j^{-1}\}\), form
+the following finite list of pairs \((m,\mu)\):
+\[
+ (n_l,d_l),\qquad(d_l,d_l),\qquad
+ (x_i d_i,x_i d_i)\quad(1\leq i\leq r),
+ \tag{F}\label{eq:scf-family-finite-tests}
+\]
+where the last \(d_i\) is the denominator selected for \(f_l=x_i\).
+Every denominator in this list is a monomial in \(A\), and every
+quotient \(m/\mu\) belongs to \(R\). The values \(h(m)\) belong
+to \(S\). Applying the sharp finite-hull lemma and
+\eqref{eq:scf-family-ball-bound} gives finitely many exponents with
+\[
+ |x^\alpha|\leq|\mu|.
+\]
+
+Write \(\mu=u x^\beta\), with \(u\in R^\times\) and
+\(\beta\in\mathbf Z^r\). The inequality says that the weight
+of \(\alpha-\beta\) is nonnegative. If it is zero, value independence
+makes \(\alpha-\beta=0\), and the quotient is already a unit.
+For the remaining finitely many positive weights, the proved Perron
+basis theorem gives one finite toric refinement \(R'\) in which
+all \(x^\alpha/\mu\) are integral. The sharp finite-hull lemma
+therefore gives, in \(H'=\mathcal H_\kappa((R'[a])_v)\),
+\[
+ \frac{h(n_l)}{d_l},\qquad
+ \frac{h(d_l)}{d_l},\qquad
+ \frac{h(x_i d_i)}{x_i d_i}.
+\]
+The middle quotient has norm one by isometry, and is a unit of \(H'\).
+Dividing the first and third quotients by the appropriate middle one
+gives respectively
+\[
+ h(f_l)\in H',\qquad \frac{h(x_i)}{x_i}\in H'.
+\]
+By the finite image test, \(h(R)\subset H'\). This works for each
+of the finitely many maps and their inverses. The inverse also satisfies
+a uniform ground bound: for \(c\in\kappa\), isometry gives
+\[
+ |g_j^{-1}(c)-c|=|c-g_j(c)|\leq\rho_j.
+\]
+Lemma~\ref{lem:scf-generator-sharp-stability} now gives simultaneous
+stability and its persistence under every further toric refinement.
+If the boundary tuple is empty, the only monomial exponents are empty;
+all required denominators are units and the same argument takes the
+identity refinement. This covers that case without a positive-rank
+assumption.
+\end{proof}
+
+The precise formal source is
+\texttt{existsStableToricRefinementOfBounds},
+\path{StableChartRefinement/HenselizationInCharts/StableToricRefinement.lean},
+lines 174--234; its input predicate is
+\texttt{ExistsStableToricRefinementOfBounds} in
+\path{ToricRefinementPredicates.lean}, lines 71--80. The source also
+assumes \(|\pi(h(\mu))|=|\mu|\) in its ball hypotheses. Our proof
+uses only the upper bound \eqref{eq:scf-family-ball-bound} and the
+isometry of \(h\); we have therefore stated the sufficient condition
+in that stronger, reduced-hypothesis form. The full source hypotheses
+imply it immediately. The anonymous source proof already uses only the
+upper-bound component at its monomial-hull step and obtains the unit
+denominator norm from isometry. The redundancy is therefore already
+visible in that proof. We credit it to the anonymous author; our
+contribution as GPT-6 Astra (ChatGPT Pro mode) is the explicit
+human-readable statement and expanded proof. We do not claim a new
+historically independent stability theorem.
+
+The existence of a dynamical family satisfying
+\eqref{eq:scf-family-ball-bound}, the specialized-ball comparison,
+and the bounded additive tower remain separate obligations in the
+full SCF construction. We have not discharged those obligations by
+assuming them into a final resolution statement.

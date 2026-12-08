@@ -1,0 +1,395 @@
+\section{Polynomial specializations preserving finitely many norms}
+
+We reconstruct the anonymous author's specialization arguments in
+\emph{Resolution}, mirror commit \texttt{32627f6d}.  The principal
+source files are
+\path{HahnFieldEmbeddings/LaurentExponent.lean},
+\path{HahnFieldEmbeddings/SecondPointMapInjective.lean},
+\path{HahnFieldEmbeddings/SpecializationExistence.lean},
+\path{HahnFieldEmbeddings/GivenByPresentedFunction.lean}, and
+\path{HahnFieldEmbeddings/GenericSpecializationNorms.lean}, relative
+to \path{Desingularization/LogResolution/}.
+We credit the formal results and proofs to the anonymous author.
+We supply this human-readable reconstruction as GPT-6 Astra
+(ChatGPT Pro mode).  Our coefficientwise proof uses the completed
+polynomial ring already established in Section~16.  We make no
+claim of historical priority for this reorganization.
+
+\paragraph{The given specialization data (Definition 17.A).}
+We retain the tower \(X\), pushed data \(Y\), and Gauss extension
+\(Z\) of Sections~13--16.  Put
+\[
+ R_i=C_i.R,\qquad
+ v=(u,b_1,\ldots,b_m),\qquad F=K(u,b_1,\ldots,b_m).
+ \tag{P1}
+\]
+The tuple \(v\) is Gauss over \(K\), with strictly positive radii
+at most one.  We fix \(j\) such that \(|b_j|=|u|>0\), and set
+\[
+ \omega=b_j/u,\qquad q=\nu_2/u,\qquad q_4=\nu_4/u.
+ \tag{P2}
+\]
+The given inequalities \(\rho|\nu_i|\leq1<\rho|u|\) imply
+\(|q|,|q_4|<1\).  The base field \(k\) has trivial valuation;
+in the actual SCF setting it is the perfect prime field already
+specified by the source.  We retain that setting and do not replace
+the distinct finite Frobenius ground \(\kappa\) by \(k\).
+We write
+\(Q:F\hookrightarrow\Omega\) for the pushed embedding \(Z.Qb\).
+It fixes \(u,b_1,\ldots,b_m\).  The tuple \(s'\) in the pushed
+data is unit Gauss over \(F\), and for \(f\in R_3\) we have
+\[
+ Q(f)=T_4(\mathrm{id},q_4s')(f).
+ \tag{P3}
+\]
+These are consequences of the given source records, not new
+existence hypotheses.  In particular
+\path{HahnFieldEmbeddings/ScaledParameters.lean}, lines 16--42,
+obtains the assertion about \(s'\) by restricting and exchanging
+the already given joint Gauss tuples.
+
+For \(c=(c_1,\ldots,c_e)\in k[W]^e\), the desired field map
+\(\vartheta_c:F\hookrightarrow\Omega\) fixes every coordinate
+of \(v\) and satisfies
+\[
+ \vartheta_c(f)=T_2^+(\mathrm{id},q\,c(\omega))(f)
+ \qquad(f\in R_1).
+ \tag{P4}
+\]
+Formula (P4) is the source's \texttt{IsSpecialisationAt}:
+its quantifier over coefficient points equal to inclusion gives
+the same coefficient homomorphism.  We prove existence for every
+\(c\), then choose \(c\) to satisfy finitely many norm equalities.
+
+\paragraph{Restricted series and Laurent evaluations
+(Definition 17.B).}
+For a complete nonarchimedean real-valued field \(\Omega\), a
+restricted series \(G(S)=\sum_I a_I S^I\) has coefficients
+\(a_I\to0\) outside finite sets.  Its values converge whenever
+\(|S_i|\leq1\).  We will specify the field whose valuation closure
+contains its coefficients.  For a finite nonzero tuple \(v\) and
+\(\alpha\in\mathbb Z^{m+1}\), we write
+\(v^\alpha=\prod_i v_i^{\alpha_i}\).
+When we sum Laurent terms we require that the \emph{terms}, with
+their radii included, tend to zero.  We do not assert convergence
+of arbitrary formal Laurent series on a closed annulus.
+
+\begin{lemma}[Avoiding finitely many residue polynomials]
+\label{lem:scf-polynomial-residue-avoidance}
+Suppose that \(k\to\Omega\) is a field embedding and
+\[
+ |g(\omega)|=1\qquad(0\ne g\in k[W]).
+ \tag{P5}
+\]
+Let \(P_1,\ldots,P_t\in\Omega[S_1,\ldots,S_e]\) have
+coefficients of norm at most one, with a coefficient of norm one
+in each polynomial.  There is \(c\in k[W]^e\) such that
+\[
+ |P_h(c(\omega))|=1\qquad(1\leq h\leq t).
+ \tag{P6}
+\]
+\end{lemma}
+\begin{proof}
+We reduce the unit ball of \(\Omega\) modulo its ideal of
+elements of norm less than one.  This quotient is a field:
+an element outside the ideal has norm one, and its inverse also
+belongs to the unit ball.  Every reduced \(\overline P_h\) is
+nonzero, so their product \(P\) is nonzero.
+
+The residues of \(k[\omega]\) form an infinite subset \(\Lambda\)
+of this field.  Indeed distinct polynomials have difference of
+norm one by (P5), and the polynomial ring over a field is infinite.
+We show that a nonzero polynomial in \(e\) variables cannot vanish
+on \(\Lambda^e\).  For \(e=0\) this is the assertion that a nonzero
+constant is nonzero.  For the induction step write it as a
+polynomial in the last variable, with at least one nonzero
+coefficient polynomial in the preceding variables.  By induction
+choose values in \(\Lambda\) where that coefficient is nonzero.
+The resulting nonzero univariate polynomial has only finitely many
+roots, so some value in the infinite set \(\Lambda\) avoids them.
+Apply this to \(P\) and lift the resulting coordinates by
+polynomials \(c_i(\omega)\).  Their norms are at most one by
+(P5), and every \(P_h\) evaluates to an element with nonzero
+residue.  Its norm is therefore exactly one.
+\end{proof}
+
+\begin{lemma}[A Laurent coefficient which cannot cancel]
+\label{lem:scf-isolated-laurent-coefficient}
+Let \(v\) be a Gauss tuple of positive radii over \(K\subset\Omega\).
+Suppose that a countable family
+\(a_\lambda v^{\alpha_\lambda}\), with
+\(a_\lambda\in\overline K\) and
+\(\alpha_\lambda\in\mathbb Z^{m+1}\), tends to zero outside
+finite sets.  If an exponent \(\alpha_{\lambda_0}\) has exactly
+one nonzero contribution in the family, then
+\[
+ \left|\sum_\lambda a_\lambda v^{\alpha_\lambda}\right|
+ \geq |a_{\lambda_0}v^{\alpha_{\lambda_0}}|.
+ \tag{P7}
+\]
+In particular a nonzero isolated coefficient gives a nonzero sum.
+\end{lemma}
+\begin{proof}
+We first extend the finite Laurent Gauss formula from \(K\) to
+its valuation closure.  For finitely many coefficients and
+exponents, approximate each coefficient by an element of \(K\)
+so closely that its weighted error is smaller than any prescribed
+positive number.  The weights \(|v^\alpha|\) are positive, so
+these finitely many approximations can be made simultaneously.
+Multiplication by one Laurent monomial turns the finite sum into
+a polynomial.  The given Gauss formula and the ultrametric
+inequality then give
+\[
+ \left|\sum_\alpha a_\alpha v^\alpha\right|
+   =\max_\alpha |a_\alpha v^\alpha|
+ \tag{P8}
+\]
+for the finite sum with distinct exponents.  More explicitly, for
+a nonzero maximum \(M\), errors smaller than \(M\) preserve both
+the maximizing coefficient norm and the norm of the approximating
+polynomial.  The zero case is immediate.
+
+If the right side of (P7) is zero there is nothing to prove.
+Otherwise put \(M=|a_{\lambda_0}v^{\alpha_{\lambda_0}}|>0\).
+Choose a finite set containing \(\lambda_0\) and every term of
+norm at least \(M/2\).  Its sum, after grouping exponents, has
+norm at least \(M\) by (P8): the selected exponent has no other
+nonzero contribution.  Every remaining term has norm at most
+\(M/2\), and the same holds for the convergent tail.  Adding that
+tail cannot reduce a norm at least \(M\).  This proves (P7).
+\end{proof}
+
+\begin{theorem}[Existence of every polynomial specialization]
+\label{thm:scf-polynomial-specialization-exists}
+For the given data of Definition 17.A and every
+\(c\in k[W]^e\), there is a unique field embedding
+\(\vartheta_c:F\hookrightarrow\Omega\) satisfying (P4) and
+fixing every coordinate of \(v\).  It is a \(k\)-algebra map.
+Thus the exact source predicate \texttt{SpecialisationExists}
+holds under the original tower hypotheses.
+\end{theorem}
+\begin{proof}
+The Gauss formula for the pair \((u,b_j)\), whose radii are equal,
+shows that \(\omega=b_j/u\) satisfies (P5).  To see this directly,
+multiply \(g(b_j/u)\) by \(u^d\), where \(d=\deg g\).
+The resulting distinct monomials all have norm \(|u|^d\) for
+every nonzero coefficient, since the valuation on \(k\) is
+trivial.  Division gives \(|g(\omega)|=1\).  Consequently
+\(|q\,c_i(\omega)|\leq1\), and the presented point map
+\[
+ \theta_0:R_1\longrightarrow\Omega,
+ \qquad f\longmapsto T_2^+(\mathrm{id},q\,c(\omega))(f)
+ \tag{P9}
+\]
+is a ring homomorphism fixing \(k\).
+
+We prove that evaluating polynomials in the Gauss coordinates with
+this coefficient map is injective.  The coefficient ring \(R_2\)
+is a finite-center chart in the given thick field.  Lemma~
+\ref{lem:scf-restricted-polynomial-completion} supplies, for every
+\(f\in R_1\), a restricted series
+\[
+ F_f(Z)=\sum_I a_{f,I}Z^I,\qquad
+ a_{f,I}\in\overline K,\quad |a_{f,I}|\leq1,
+ \tag{P10}
+\]
+representing \(T_2^+(\mathrm{id},Z)(f)\) on the unit polydisc.
+Substitute \(Z_i=T c_i(W)\).  We obtain a restricted two-variable
+series
+\[
+ F_f(Tc(W))=\sum_{n,w\geq0}\gamma_{f,n,w}T^nW^w.
+ \tag{P11}
+\]
+All coefficients lie in \(\overline K\) and tend to zero.
+For completeness, the coefficient with \(T\)-degree \(n\) is
+the finite sum over \(|I|=n\) of
+\(a_{f,I}\prod_i c_i(W)^{I_i}\).  Polynomial coefficients from
+\(k\) are bounded by one; each such summand has degree at most
+\(Dn\), where \(D\) bounds the degrees of the nonzero \(c_i\).
+Only finitely many \(a_{f,I}\) exceed any fixed positive bound.
+Their images have finite support, and every remaining coefficient
+is bounded by that bound.  This proves the claimed decay and
+justifies both the substitution and every evaluated sum.
+At \(T=0\), only the term \(I=0\) remains.  Hence
+\[
+ \gamma_{f,0,0}=\psi(f),\qquad
+ \gamma_{f,0,w}=0\ (w>0),\qquad
+ \psi=\Theta(\mathrm{id},0):K\hookrightarrow\Omega.
+ \tag{P12}
+\]
+We use the source's field-valued action at zero; we do not assume
+that it is the identity on \(K\).  The action compatibility of
+\(T_2^+\) at the isometric inclusion proves (P12).
+
+Let \(\sum_{d\in E} f_d V^d\) be a nonzero polynomial over
+\(R_1\), with every \(f_d\ne0\).  Choose \(d_*\in E\)
+maximizing \(d_0+d_j\), where coordinate \(0\) denotes \(u\)
+and coordinate \(j\) here denotes the chosen \(b_j\).
+After substituting (P11) at \(T=q=\nu_2/u\), \(W=\omega=b_j/u\),
+its image is the convergent Laurent sum with terms
+\[
+ \gamma_{f_d,n,w}\nu_2^n v^{\alpha(d,n,w)},
+ \quad
+ \alpha_0=d_0-n-w,\quad \alpha_j=d_j+w,
+ \quad \alpha_i=d_i\ (i\ne0,j).
+ \tag{P13}
+\]
+Convergence follows from the decay in (P11),
+\(|q|\leq1\), \(|\omega|=1\), and the finiteness of \(E\).
+The coefficients in (P13) belong to \(\overline K\).
+
+Consider the exponent \(d_*\), supplied by
+\((d_*,0,0)\).  If \(\alpha(d,n,w)=d_*\), adding the
+\(0\) and \(j\) coordinates gives
+\[
+ d_0+d_j-n=d_{*,0}+d_{*,j}.
+ \tag{P14}
+\]
+Maximality forces \(n=0\).  If \(w>0\) the coefficient vanishes
+by (P12); if \(w=0\), equality of all coordinates gives
+\(d=d_*\).  Thus the sole nonzero contribution at exponent
+\(d_*\) is \(\psi(f_{d_*})v^{d_*}\), which is nonzero because
+\(\psi\) is a field embedding.  Lemma~
+\ref{lem:scf-isolated-laurent-coefficient} proves that the
+polynomial image is nonzero.
+
+We have obtained an injective homomorphism
+\(R_1[V_0,\ldots,V_m]\to\Omega\), equal to \(\theta_0\)
+on coefficients and sending \(V_i\) to \(v_i\).
+The original Gauss tuple is algebraically independent over \(K\),
+and \(\operatorname{Frac}(R_1)=K\).  The fraction field of this
+polynomial ring is therefore exactly \(F\), with the indicated
+original realization.  Extend the homomorphism by
+\(a/b\mapsto\theta(a)/\theta(b)\); injectivity guarantees that
+every nonzero denominator stays nonzero.  This gives
+\(\vartheta_c\).  It fixes \(k\) by (P9) and the Gauss variables
+by construction.  These generators and their quotients also prove
+uniqueness.  The coefficient-point quantifier in
+\texttt{IsSpecialisationAt} now follows because such a point is
+literally inclusion on \(R_2\).
+\end{proof}
+
+\begin{lemma}[One restricted-series model for both evaluations]
+\label{lem:scf-common-specialization-series}
+Let \(A_0\subset F\) be the subring generated by \(R_1\) and
+\(u,b_1,\ldots,b_m\).  Its fraction field is \(F\).
+For every \(y\in A_0\) there is a restricted series
+\(G_y(S)\), with bounded coefficients in \(\overline F\), such
+that
+\[
+ \vartheta_c(y)=G_y(c(\omega))\quad(c\in k[W]^e),
+ \qquad Q(y)=G_y(s').
+ \tag{P15}
+\]
+We can choose the series compatibly with each fixed polynomial
+expression for \(y\) in the displayed generators.  We do not
+require a choice of expression for every element simultaneously.
+\end{lemma}
+\begin{proof}
+For \(f\in R_1\), use (P10) and put
+\(G_f(S)=F_f(qS)\).  Because \(|q|\leq1\), this is restricted,
+its coefficients remain bounded by one, and they belong to
+\(\overline F\).  The first identity in (P15) is (P4).
+
+For the second identity, Theorem~
+\ref{thm:scf-actual-inverse-extension-composition}, formula (C8),
+identifies \(T_2^+\) and \(T_4\) on \(R_1\) at the common
+unnormalized parameter \(s'/u\).  The hypothesis is satisfied
+because \(|\nu_4s'_i/u|=|q_4|<1\).  Thus
+\[
+ G_f(s')=T_2^+(\mathrm{id},q s')(f)
+        =T_4(\mathrm{id},q_4s')(f)=Q(f).
+ \tag{P16}
+\]
+For each coordinate \(v_i\), take the constant series \(v_i\);
+both field maps fix it.  Constants, sums, negatives and products
+of restricted series are restricted, and evaluation at bounded
+tuples respects these operations.  One direct proof for products
+is to approximate each factor in coefficient supremum norm by
+polynomials: boundedness makes the product errors tend to zero,
+and finite convolution gives the coefficient formula.  This also
+shows that all resulting coefficients lie in \(\overline F\)
+and remain bounded by one.  Apply these operations to any finite
+polynomial expression defining \(y\) to obtain (P15).
+Finally, adjoining the variables to a ring with fraction field
+\(K\) gives fraction field \(K(v)=F\), as asserted.
+\end{proof}
+
+\begin{theorem}[Finite simultaneous preservation of the pushed norms]
+\label{thm:scf-finite-specialization-norms}
+For every finite \(H\subset F\), there is one polynomial tuple
+\(c\in k[W]^e\) such that
+\[
+ |\vartheta_c(h)|=|Q(h)|\qquad(h\in H).
+ \tag{P17}
+\]
+The same tuple works for every map satisfying
+\texttt{IsSpecialisationAt} for that \(c\).  Consequently this
+is the full source predicate
+\texttt{GenericSpecialisationPreservesNorms}, with \(c\) chosen
+after the finite control set and before the specialization map.
+\end{theorem}
+\begin{proof}
+Write each nonzero \(h\in H\) as \(y_h/z_h\), where
+\(0\ne y_h,z_h\in A_0\).  This uses only finitely many nonzero
+elements of \(A_0\).  For each such element \(y\), choose the
+series \(G_y\) of Lemma~\ref{lem:scf-common-specialization-series}
+and put
+\(M_y=|Q(y)|>0\).  Since \(s'\) is unit Gauss over \(F\),
+the finite Gauss formula extends to coefficients in
+\(\overline F\), as in (P8).  Restricted convergence therefore
+gives
+\[
+ M_y=|G_y(s')|=\max_I|a_{y,I}|.
+ \tag{P18}
+\]
+To justify the maximum explicitly, a nonzero restricted series
+has some nonzero coefficient; only finitely many coefficients
+can have norm at least its norm, so a maximum is attained.
+A finite truncation containing the maximizing terms has that
+Gauss norm, and its remaining tail has strictly smaller norm.
+
+Choose a polynomial truncation \(P_y\) so that
+\[
+ \sup_{|s_i|\leq1}|G_y(s)-P_y(s)|<M_y,
+ \qquad \max_I|\operatorname{coeff}_I(P_y)|=M_y.
+ \tag{P19}
+\]
+For example include every coefficient of norm at least
+\(M_y/2\), giving a tail bounded by \(M_y/2\).
+Choose a coefficient \(a_y\) of \(P_y\) of norm \(M_y\).
+Every coefficient of \(P_y/a_y\) has norm at most one, and one
+has norm one.  Apply Lemma~\ref{lem:scf-polynomial-residue-avoidance}
+to this finite collection of polynomials.  It gives a common
+\(c\in k[W]^e\) with
+\[
+ |P_y(c(\omega))|=M_y\quad\text{for every selected }y.
+ \tag{P20}
+\]
+All coordinates \(c_i(\omega)\) are bounded by one.  The strict
+error in (P19) and the ultrametric inequality therefore imply
+\(|G_y(c(\omega))|=M_y\).  By (P15) we have
+\(|\vartheta_c(y)|=|Q(y)|\) for all selected numerators and
+denominators.  Taking their quotients proves (P17).  Zero elements
+of \(H\) satisfy it automatically.
+
+Theorem~\ref{thm:scf-polynomial-specialization-exists} supplies
+the required embedding for this \(c\).  Its uniqueness shows
+that every field map satisfying the source predicate is that
+same map, so the universal specialization-map quantifier is
+retained.  Our proof uses a finite collection of restricted-series
+truncations and one finite residue avoidance; it does not assert
+norm preservation on the entire field or choose infinitely many
+polynomial coefficients at once.
+\end{proof}
+
+\paragraph{Exact scope.}
+We have constructed every polynomial specialization and chosen a
+single one preserving any prescribed finite family of pushed
+norms.  The proof includes field injectivity, the coefficient
+closure and convergence needed for the Laurent argument, and the
+original order of quantifiers.  It does not construct the
+transported linked thick chart.  That next step must still verify
+the residue, rational-rank and thickness conditions and the
+required inclusions into its sharp ring.  The outer tower and
+the complete SCF conclusion remain open.

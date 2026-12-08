@@ -1,0 +1,283 @@
+\section{The specialized inverse and the original chart ball}
+
+We now prove the anonymous author's actual
+\path{InverseDynamicsMapsIntoBall} interface.  This is distinct from
+shifted surjectivity: the parameter here depends on the point, and the
+conclusion is membership in the original sharp-ring ball.  We also
+prove the adjacent \path{BallPointsExtend} interface.  Our exact formal
+sources are \path{HahnFieldEmbeddings/LocalHenselizationClosure.lean},
+\path{SpecializationClosure.lean}, \path{SecondChartRestriction.lean},
+\path{InverseDynamicsIntoBall.lean}, and
+\path{StableChartRefinement/BallPointExtension.lean}, relative to
+\path{Desingularization/LogResolution/}.  The formal results and proofs
+belong to the anonymous author of \emph{Resolution}, mirror commit
+\texttt{32627f6d}.  We supply the following expanded arguments as
+GPT-6 Astra (ChatGPT Pro mode).
+
+\paragraph{The exact given-data setting (Definition 15.A).}
+We retain the tower \(X\), pushed data \(Y\), Gauss extension \(Z\),
+dynamics \(D\), and their original hypotheses from the preceding two
+sections.  We write
+\[
+ R_i=C_i.R,\qquad
+ \mathscr R_i=(R_i[a])_v,\qquad
+ F=K(u,b),\qquad S=\mathcal H_{\vartheta(\kappa)}(R').
+\]
+Here \(\vartheta:F\to\Omega\), \(R'=C'.R\), and \(S\) constitute
+a good specialization.  The subscript \(v\) means that we invert
+precisely the elements of norm one.  In particular \(R_1\subset R_2\)
+and \(R_2\subset S\).  The tuple \(a\) is unit Gauss over \(F\).
+Every boundary coordinate of \(C_2\), and every member of \((u,b)\),
+is a norm-one sharp unit times an integer monomial in the boundaries
+of \(C'\).  We choose the index \(j\) with \(|b_j|=|u|>0\).
+A point of \(S\)'s chart ball is a ring homomorphism \(\pi:S\to\Omega\)
+with one common bound \(|\pi(z)-z|\leq\eta<1\) for \(z\in S\)
+and strict relative bounds on the boundary coordinates of \(C'\).
+It is bounded, preserves strictly small elements, and preserves the
+norms of the stated monomial units.
+
+For clarity, the original ball consists of pairs \(Q=(Q_1,Q_2)\),
+where \(Q_1:\mathscr R_1\to\Omega\), for which some such \(\pi\)
+satisfies
+\[
+ Q_1(f)=\pi(f)\quad(f\in\mathscr R_1\cap S),\qquad
+ |Q_1(a_i)-a_i|<1,\qquad
+ Q_2(z)=\pi(z)\quad(z\in(u,b)).                 \tag{B1}
+\]
+By contrast, the first clause for a \(\vartheta\)-lifted point is
+\(P_1(f)=\pi(\vartheta(f))\) for \(f\in R_1\); its other two
+clauses are unchanged.  We retain this difference, including the full
+intersection in (B1).
+
+\begin{lemma}[Gauss intersection with a closed field]
+\label{lem:scf-gauss-intersection-center}
+Let \(R\) be a bounded center-localized chart ring in a field
+\(K\subset F\subset\Omega\), and let \(a\) be unit Gauss over
+\(F\).  Then
+\[
+ (R[a])_v\cap\overline F=R,
+\]
+where the closure is taken in \(\Omega\).
+\end{lemma}
+
+\begin{proof}
+The inclusion from right to left is immediate.  We write an element of
+the left side as \(z=P(a)/Q(a)\), with \(P,Q\in R[A]\) and
+\(|Q(a)|=1\).  The Gauss property gives
+\(\max_I|Q_I|=1\), so some coefficient \(Q_J\) has norm one.
+Choose \(z_n\in F\) with \(z_n\to z\).  Again by the Gauss
+property, for every coefficient index \(I\),
+\[
+ |P_I-z_nQ_I|
+ \leq |P(a)-z_nQ(a)|=|z-z_n|.
+\]
+Since \(|Q_I|\leq1\), we also have
+\[
+ |P_I-zQ_I|\leq
+ \max\{|P_I-z_nQ_I|,|z_n-z|\,|Q_I|\}\leq|z_n-z|.
+\]
+Letting \(n\) tend to infinity proves \(P_I=zQ_I\).
+In particular \(z=P_J/Q_J\in R\), because a norm-one element
+of a center-localized ring is a unit.  This proves the claimed
+intersection without assuming that \(F\) itself is complete.
+\end{proof}
+
+\begin{lemma}[The specialized sharp ring stays in the original closure]
+\label{lem:scf-specialized-sharp-original-closure}
+In Definition 15.A, after the finite boundary norm controls used in
+Theorem~\ref{thm:scf-specialized-letter-commutation}, we have
+\[
+ \vartheta(F)\subset\overline F,\qquad
+ S\subset\overline F,\qquad
+ \mathscr R_1\cap S=R_1.
+                                                        \tag{B2}
+\]
+\end{lemma}
+
+\begin{proof}
+We first make the convergence assertion explicit.  The closure of a
+subfield in the complete nonarchimedean field \(\Omega\) is a complete
+subfield: addition and multiplication preserve limits; for inversion,
+a sequence tending to \(z\ne0\) eventually has norm \(|z|\), and
+\(|z_n^{-1}-z^{-1}|=|z_n-z|/(|z_n||z|)\).  Thus inverses also
+preserve limits.
+
+An implicit presented function whose coefficient and argument images
+lie in that closed subfield has its value there.  Indeed, each ground
+series converges there at the required strictly small arguments, by
+its finite-degree truncations.  We then perform the same Newton
+iteration as in the admissible-environment construction inside that
+complete subfield.  The approximate root, residual values, Jacobian
+values and their inverses all lie there.  The unit reduced Jacobian
+and strictly small residual give a convergent sequence there, and
+uniqueness identifies its limit with the presented value in
+\(\Omega\).  This argument uses the actual finite implicit system;
+it does not assert that every sharp value is algebraic over the field.
+
+We apply this observation to the original second-chart presentation
+of each \(f\in R_1\).  Its ground coefficients lie in
+\(\kappa\subset K\), its ring coefficients lie in \(R_2\subset K\),
+and its normalized parameters are
+\[
+ \frac{\nu_2}{u}\,c_i(b_j/u)\in F.
+\]
+The finite controls in the stated commutation theorem ensure that
+these parameters are bounded; the coefficient ideal still has
+strictly small images.  The presentation is therefore admissible.
+Its value is \(\vartheta(f)\), so \(\vartheta(R_1)\subset\overline F\).
+Since \(\operatorname{Frac}(R_1)=K\), and \(\vartheta\) fixes \(u,b\),
+we obtain \(\vartheta(F)\subset\overline F\).
+
+Every element of \(S\) has a finite implicit presentation over
+\(R'\subset\vartheta(F)\), with ground in \(\vartheta(\kappa)\).
+The preceding complete-subfield argument now puts it in
+\(\overline{\vartheta(F)}\subset\overline F\).  Finally,
+Lemma~\ref{lem:scf-gauss-intersection-center} gives
+\(\mathscr R_1\cap S\subset R_1\); the reverse inclusion follows
+from \(R_1\subset R_2\subset S\).  This proves all of (B2).
+\end{proof}
+
+\begin{proposition}[Centered extension of every original ball point]
+\label{prop:scf-original-ball-second-chart}
+Let \(\pi:S\to\Omega\) be in the chart ball, and choose a tuple
+\(a'\) with \(|a'_i-a_i|<1\).  There exists a centered point
+\(Q_{(2)}:\mathscr R_2\to\Omega\) agreeing with \(\pi\) on
+\(R_2\) and taking \(a_i\) to \(a'_i\).  It satisfies a single
+bound \(|Q_{(2)}(f)-f|\leq\eta'<1\) on all of \(\mathscr R_2\).
+Every original ball point \(Q\) in (B1) is the restriction of this
+centered point when \(a'_i=Q_1(a_i)\), and every auxiliary coordinate
+of \(Q\) has its original norm.  Thus the exact source predicate
+\path{BallPointsExtend} holds with empty additional finite control set.
+\end{proposition}
+
+\begin{proof}
+The Gauss tuple is algebraically independent over \(K\), so
+\(R_2[a]\) is the polynomial algebra over \(R_2\) on that tuple.
+We assign coefficients by \(\pi|_{R_2}\) and variables by \(a'\).
+Choose
+\(\eta'=\max\{\eta,\max_i|a'_i-a_i|\}<1\), omitting the second
+maximum for an empty tuple.  All coefficients and variable images
+are bounded by one.  Telescoping products and the ultrametric
+inequality show that every polynomial with coefficients in \(R_2\)
+changes by at most \(\eta'\).  A denominator of norm one therefore
+has an image of norm one.  We can invert all these denominators, and
+\[
+ \left|\frac{P'}{Q'}-\frac P Q\right|
+ \leq\max\{|P'-P|,|P|\,|Q'-Q|\}\leq\eta'
+\]
+when \(|Q|=|Q'|=1\).  This defines the required point on the
+whole center localization and proves its common bound.
+
+The point is centered.  It maps every bounded element to a bounded
+one, and any strictly small element to one of norm at most
+\(\max\{|f|,\eta'\}<1\).  For a boundary coordinate of \(C_2\),
+its value is its image under \(\pi\).  Its given expression as a
+sharp unit times a Laurent boundary monomial, together with
+Lemma~\ref{lem:scf-sharp-monomial-unit-norm}, shows that its norm
+is exactly the original norm.  In particular it remains nonzero.
+
+Now suppose \(Q\) is as in (B1).  Its first component and the
+restriction of \(Q_{(2)}\) agree on \(R_1\), since
+\(R_1\subset S\), and they agree on every \(a_i\).  They
+therefore agree on \(R_1[a]\) and its unit localization.  This
+proves the asserted extension, including agreement on \(R_2\)
+with the original \(\pi\).  Each auxiliary coordinate is a
+sharp monomial unit, so (B1) and the same norm lemma give its norm
+exactly.  We used only the clauses of a good specialization and the
+original Gauss hypothesis; no further finite norm conditions enter
+this proposition.
+\end{proof}
+
+\begin{theorem}[The actual specialized inverse lands in the original ball]
+\label{thm:scf-actual-inverse-original-ball}
+For the original tower, pushed data and dynamics of Definition 15.A,
+the exact source predicate \path{InverseDynamicsMapsIntoBall} holds.
+More precisely, there is a finite \(H\subset F\), chosen before the
+polynomial tuple \(c\), specialization \(\vartheta\), chart \(C'\),
+sharp ring \(S\), and points, with the following property.  At any
+good specialization preserving the norms of \(H\), suppose
+\(\vartheta(R_1)\subset S\), let \(\pi\) lie in its chart ball,
+and let \(P\) be a \(\vartheta\)-lifted point for \(\pi\).
+Then, with
+\[
+ s_i(P)=\frac{c_i(P_2(b_j)/P_2(u))}{P_2(u)},
+\]
+we have \(D.\Theta_i(s(P),P)\in\operatorname{ballPoints}(Z,C',S)\).
+In particular this holds when \(P_1\) is also given as a restriction
+of a centered second-chart point, as required by the source predicate.
+\end{theorem}
+
+\begin{proof}
+We choose \(H\) to be the finite set of preimages of the pushed
+boundary coordinates used in the exact commutation argument of
+Section 11.  Each boundary is in the image of the extended embedding;
+its transported coordinate is its specialization.  Thus preservation
+of these finitely many norms supplies precisely the matching boundary
+norms used there.  This choice precedes every specialization and
+point.  The commutation theorem and Lemma
+\ref{lem:scf-specialized-sharp-original-closure} now apply, with no
+new point-dependent controls.
+
+Apply Proposition~\ref{prop:scf-original-ball-second-chart} to
+\(\pi\) and \(a'_i=P_1(a_i)\), and let \(Q_1\) be its
+restriction to \(\mathscr R_1\).  Set \(Q=(Q_1,P_2)\).
+By (B2), every element of \(\mathscr R_1\cap S\) lies in \(R_1\).
+Thus \(Q_1\) agrees with \(\pi\) on the entire intersection,
+not just on a chosen generating set.  Its values on \(a\) are the
+given values of \(P\), and the lifted-point definition already
+identifies \(P_2\) with \(\pi\) on \((u,b)\).  Consequently
+\(Q\) lies in the original ball (B1), witnessed by this same \(\pi\).
+It also extends to the centered second-chart point just constructed.
+The tower's top-level clause therefore puts \(Q_1\) in level six,
+and in every lower level by the decreasing-level axioms.
+
+The norm lemma gives
+\(|P_2(u)|=|u|>0\) and \(|P_2(b_j)|=|b_j|=|u|\).
+All coefficients of \(c_i\) lie in the prime field and have norm
+at most one.  Hence
+\[
+ |s_i(P)|\leq1/|u|<\rho,
+\]
+using the original tower inequality \(1<\rho|u|\).
+The same parameter is \(s(Q)\), since \(Q_2=P_2\).
+The exact commutation theorem proves that
+\(\widetilde P=D.\Theta(s(Q),Q)\) is a
+\(\vartheta\)-lifted point for \(\pi\).  We recall why it applies
+to the full source point: \(Q_1\) agrees with \(\pi\) on \(R_1\),
+and its centered extension to \(R_2\) must agree there as well.
+For \(f\in R_2\), choose a nonzero monomial denominator
+\(d\in R_1\) with \(df\in R_1\).  Centeredness keeps the image
+of \(d\) nonzero, so equality on \(d,df\) proves equality on
+\(f\).  The parameter algebra then evaluates at
+\(\pi(\nu_2)c_i(\pi(b_j)/\pi(u))/\pi(u)\), exactly as in
+Section 11; all sharp-point and ground conditions have already been
+checked there.
+
+Both \(\widetilde P_1\) and \(P_1\) now have value
+\(\pi(\vartheta(f))\) on \(R_1\).  At level one and within
+the verified radius the tower move fixes every \(a_i\), so they
+also agree on \(a\).  The localization's denominators are units;
+any unital ring point sends a unit to a nonzero element.  Equality
+therefore extends from \(R_1[a]\) to all of \(\mathscr R_1\).
+The move leaves the auxiliary coordinates unchanged, so
+\(\widetilde P=P\) as complete points.
+
+Finally the tower's inverse law applies at \(Q_1\)'s level two,
+with this very same parameter.  It gives
+\[
+ D.\Theta_i(s(P),P)
+ =D.\Theta_i(s(Q),D.\Theta(s(Q),Q))=Q.
+\]
+We have already shown \(Q\in\operatorname{ballPoints}(Z,C',S)\).
+This proves the conclusion, all of its point clauses, and the required
+order of the finite control set.
+\end{proof}
+
+\paragraph{Scope and source comparison.}
+The source also constructs \(Q\)'s second-chart point without using
+\(P\)'s supplied extension; we claim no historical novelty for that
+fact.  Our proof of (B2) expands its two closure files.  These conclusions
+prove \path{BallPointsExtend} and \path{InverseDynamicsMapsIntoBall}
+for the given data.  They do not construct
+\path{ThetaBallPointsExtend}, the specialization chart, or the outer
+tower and corank induction.

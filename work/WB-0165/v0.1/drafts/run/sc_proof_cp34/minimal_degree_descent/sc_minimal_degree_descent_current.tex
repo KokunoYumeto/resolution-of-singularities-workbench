@@ -1,0 +1,608 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}\setmainfont{TeX Gyre Pagella}\setsansfont{TeX Gyre Heros}\setmonofont{Latin Modern Mono}
+\usepackage[english]{babel}\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=26mm]{geometry}\usepackage{xurl,enumitem}
+\usepackage[hypertexnames=false]{hyperref}\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\minpoly}{\operatorname{minpoly}}
+\newcommand{\Frac}{\operatorname{Frac}}\newcommand{\trdeg}{\operatorname{trdeg}}\newcommand{\mm}{\mathfrak m}
+\newcommand{\src}[1]{\par\smallskip{\footnotesize Exact formal source: \nolinkurl{#1}.}\par\smallskip}
+\title{The anonymous Resolution author's minimal-degree chart descent and the Stacks Project's regular-parameter and flatness criteria}
+\author{Mathematical source: the anonymous Resolution author\\[2pt]\small English proof expansion: GPT-6 Astra (ChatGPT Pro mode), this run}
+\date{8 December 2026}
+\hypersetup{pdftitle={The anonymous Resolution author's minimal-degree chart descent and the Stacks Project's regular-parameter and flatness criteria},pdfauthor={Anonymous Resolution author; English proof expansion by GPT-6 Astra (ChatGPT Pro mode)}}
+\begin{document}\maketitle
+\begin{abstract}
+We expand the anonymous Resolution author's minimal-degree chart descent,
+using the Stacks Project's regular-parameter and faithful-flatness
+criteria to control the exact local rings. The question is whether a
+chart above a selected simple root descends with its monomials, full
+boundary divisibility, and affine denominator condition intact.
+We first construct a finite base algebra by Newton fractions whose
+denominators remain chart monomials. Minimal degree then forces this
+algebra to have the original fraction field. The root localization is
+faithfully flat and has the same residue field. Approximation modulo
+the square of the root error makes each boundary coordinate a unit
+multiple of its descended coordinate; it also transfers the entire
+maximal ideal. We verify every field of the actual chart and every
+clause of the source descent predicate. We retain the anonymous
+author's mathematical credit and claim no historical novelty.
+The bounded tower and complete stable-chart theorem remain open.
+\end{abstract}
+
+\section*{Exact data, predecessors, and attribution}
+Our source is the anonymous author's \emph{Resolution}, commit
+\nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}, read from
+the physical source retrieved on 8 December 2026. We expand its
+finite-generation and minimal-degree argument. We also give a
+faithfully-flat proof of the intersection assertions and use the
+already proved immediate-root lemma to transfer the two valuation
+invariants. These are source-exposed proof expansions, with no new
+theorem or priority claim. This is a working component of the single
+consolidated RES paper.
+
+Let \(k\) be perfect, let \(\Omega\) be algebraically closed, and let
+\(w\) be a real-valued nonarchimedean absolute value on \(\Omega\),
+trivial on \(k^\times\). Let \(K\subset K'\subset\Omega\) be
+fields over \(k\), and let \(A\subset K\) be a \(k\)-subalgebra.
+We are given
+\[
+ \begin{gathered}
+ G\in A[T]\text{ monic},\qquad \theta_0\in A,\qquad
+ G(\theta)=0,\qquad w(G'(\theta))=1,\qquad
+ w(\theta-\theta_0)<1,\\
+ d=\deg G\leq \deg\minpoly_K(\theta).
+ \end{gathered}
+ \tag{0.1}\label{eq:sc34-md-root-data}
+\]
+The derivative is evaluated at the actual root. The degree hypothesis
+is retained throughout.
+
+We are also given an actual source chart \(C'\) of \(K'\).
+Write its local ring as \(R'=(B')_w\), where \(B'\) is a bounded
+affine \(k\)-algebra of fraction field \(K'\), and where
+\[
+ D_w=\{a/b:a,b\in D,\ w(b)=1\}
+\]
+for any bounded subalgebra \(D\). The maximal ideal of \(R'\)
+is the set of elements of valuation less than one. Its parameters
+are \(x'_1,\ldots,x'_r,y'_1,\ldots,y'_c\), and its residue tuple
+is \(W'_1,\ldots,W'_s\). The exact chart fields include
+independence of the boundary values, independence of the residues
+of \(W'\), the separable simple-polynomial condition for every
+element of \(R'\), and
+\[
+ r=\operatorname{ratrank}(w|_{K'}),\qquad
+ s=\trdeg_k\kappa_w(K'),\qquad
+ r+c+s=\trdeg_k K'.
+ \tag{0.2}\label{eq:sc34-md-chart-fields}
+\]
+Here \(\kappa_w(K')\) is the full valuation residue field.
+We distinguish it from the residue field of the particular chart.
+A \(C'\)-monomial is a unit of \(R'\) times an integer monomial
+in \(x'\); it is nonzero. Put \(B=\prod_{i=1}^r x'_i\), with
+empty product one. We assume
+\[
+ \begin{gathered}
+ R'\text{ has monomial denominators over }A[\theta],\\
+ G(\theta_0)/B\in R'.
+ \end{gathered}
+ \tag{0.3}\label{eq:sc34-md-input-denominators}
+\]
+The first condition includes \(A[\theta]\subset R'\) and says that
+every \(f\in R'\) has a \(C'\)-monomial denominator
+\(b\in A[\theta]\) with \(bf\in A[\theta]\).
+It in particular supplies boundedness of \(A\) and membership
+\(\theta\in K'\). We put \(\delta=\theta_0-\theta\).
+The polynomial divided-difference identity gives
+\[
+ G(\theta_0)=\delta e,\qquad e\in R',\quad w(e)=1,
+ \qquad \delta/B\in R'.
+ \tag{0.4}\label{eq:sc34-md-root-boundary}
+\]
+Indeed \(e-G'(\theta)\) is a multiple of \(\delta\) with bounded
+coefficient, so \(e\) is a chart unit.
+\src{SemistableReduction/LocalMonomialization/MonomialCharts.lean:13--37,46--55,80--82; ChartsOfValuations/LocalUniformizationReductions.lean:37--41}
+
+We consume the accepted actual-chart regularity proof,
+Lemma 1.1 [\texttt{lem:sc32-actual-chart-regular}] in our
+\emph{Gauss product-chart atlas and the Stacks Project's normality
+criteria}, and the accepted Newton/immediacy proof, Lemma 1.2
+[\texttt{lem:sc33-ha-newton-immediate}] in
+\emph{The anonymous Resolution author's henselian chart ascent and
+the Stacks Project's faithful flatness criteria}. Their precise
+source guards and bounded reviews are recorded in the predecessor
+manifest. In particular \(R'\) is a regular local domain of
+dimension \(r+c\), and the displayed \(x',y'\) form a minimal
+system of parameters.
+
+Our classical inputs are the Stacks Project,
+\emph{Commutative Algebra}, version \texttt{ed88ff78}, compiled
+14 July 2026. We have read the complete displayed proofs of
+Lemmas 10.106.1--10.106.3, Tags 00NO--00NQ, p.~253,
+and Lemmas 10.39.14--10.39.18, Tags 00HO--00HT, pp.~91--92.
+The first group gives the domain and regular-parameter facts;
+the second gives localization flatness and faithful flatness.
+We identify imported-proof limits in the reading receipt rather
+than claiming to have reread every result those proofs invoke.
+
+\section{A finite base algebra with controlled denominators}
+
+\begin{lemma}[Monomial cofinality and the denominator ring]
+\label{lem:sc34-md-cofinal-denominators}
+Every \(C'\)-monomial \(b\in R'\) can be written
+\(b=e\prod_i(x'_i)^{a_i}\), where \(e\in(R')^\times\) and
+all \(a_i\geq0\). Consequently \(B^N/b\in R'\) for some
+integer \(N\geq0\).
+The set
+\[
+ D_A=\{f\in\Omega:\text{some nonzero \(C'\)-monomial }b\in A
+                         \text{ satisfies }bf\in A\}
+ \tag{1.1}\label{eq:sc34-md-denominator-ring}
+\]
+is a subring containing \(A\). If a nonzero \(C'\)-monomial
+\(f\) belongs to \(D_A\), then \(f^{-1}\in D_A\).
+\end{lemma}
+\begin{proof}
+For each \(i\), the regular-parameter result of the Stacks Project
+implies that \(R'/(x'_i)\) is a regular local domain.
+None of the other parameters \(x'_j\) belongs to \((x'_i)\):
+their classes in \(\mm_{R'}/\mm_{R'}^2\) are linearly independent.
+If some exponent \(a_i\) in a monomial expression were negative,
+we could clear all negative powers to obtain
+\[
+ b\prod_{a_j<0}(x'_j)^{-a_j}
+       =e\prod_{a_j>0}(x'_j)^{a_j}.
+\]
+Reduction modulo \((x'_i)\) makes the left side zero and the right
+side nonzero, a contradiction. Thus all exponents are nonnegative.
+Taking \(N\geq\max_i a_i\) proves the cofinality assertion.
+If \(r=0\), the monomial is a unit and we take \(N=0\).
+
+The denominator \(1\) proves \(A\subset D_A\).
+If \(bf\in A\) and \(cg\in A\), with \(b,c\in A\) monomials,
+then
+\[
+ bc(f+g)=c(bf)+b(cg)\in A,\qquad
+ bc(fg)=(bf)(cg)\in A.
+\]
+The product \(bc\) is again a nonzero monomial.
+Negation uses the same denominator. This proves the subring claim.
+If \(f\) is itself a monomial, \(bf\) is a monomial in \(A\),
+and \((bf)f^{-1}=b\in A\). This proves the inverse assertion.
+We make no boundedness assertion about all of \(D_A\).
+\end{proof}
+\src{SemistableReduction/ChartsOfValuations/MinDegreeDescentNewtonIteration.lean:34--111; MinDegreeDescentFiniteGeneration.lean:29--44}
+
+\begin{lemma}[Controlled Newton fractions]
+\label{lem:sc34-md-controlled-newton}
+Let \(g\in R'\). We can choose \(a,b\in A[T]\) with
+\[
+ g=a(\theta)/b(\theta),\qquad
+ b(\theta)\ne0\text{ a \(C'\)-monomial}.
+\]
+For some Newton iterate \(t\in K\cap R'\cap D_A\), both
+\[
+ \alpha=\frac{a(t)}{b(t)},\qquad
+ \beta=\frac{G(t)}{b(t)^2}
+ \tag{1.2}\label{eq:sc34-md-controlled-ratios}
+\]
+belong to \(K\cap R'\cap D_A\), and \(b(t)/b(\theta)\) is a
+unit of \(R'\) of valuation one.
+\end{lemma}
+\begin{proof}
+The first expression is exactly the assumed denominator property
+over \(A[\theta]\). Define
+\[
+ t_0=\theta_0,\qquad t_{n+1}=t_n-\frac{G(t_n)}{G'(t_n)}.
+\]
+The accepted Newton proof, or its elementary polynomial Taylor
+calculation, gives
+\[
+ t_n-\theta=\delta^{\,2^n}q_n,\qquad q_n\in R',
+ \qquad w(G'(t_n))=1.
+ \tag{1.3}\label{eq:sc34-md-exact-newton-error}
+\]
+For clarity, the divisibility assertion is exact in \(R'\).
+It starts with \(q_0=1\). Taylor expansion at \(t_n\), evaluated
+at the root, expresses
+\(t_{n+1}-\theta=(t_n-\theta)^2U_n/G'(t_n)\), with
+\(U_n\in R'\). The derivative is a unit because it differs from
+\(G'(\theta)\) by a multiple of \(t_n-\theta\) with bounded
+coefficient. This proves the induction. Each iterate lies in
+\(K\), and Lemma~\ref{lem:sc34-md-cofinal-denominators} shows
+inductively that it lies in \(D_A\): its derivative is a
+monomial unit belonging to that ring.
+
+Put \(b_*=b(\theta)\).
+Choose \(N\geq0\) with \(B^N/b_*\in R'\).
+By \eqref{eq:sc34-md-root-boundary},
+\(\delta^N/b_*\in R'\). Choose \(n\) with \(m=2^n\geq2N+1\)
+and put \(t=t_n\). Then
+\[
+ \epsilon=\frac{t-\theta}{b_*^2}
+   =\left(\frac{\delta^N}{b_*}\right)^2
+      \delta^{m-2N}q_n\in\mm_{R'}.
+ \tag{1.4}\label{eq:sc34-md-small-relative-error}
+\]
+This formula is also valid when \(\delta=0\); its last exponent
+is positive and no division by \(\delta\) occurs.
+Write
+\[
+ a(t)-a(\theta)=(t-\theta)q_a,\qquad
+ b(t)-b_*=(t-\theta)q_b,
+\]
+where \(q_a,q_b\in R'\). Hence
+\[
+ u=\frac{b(t)}{b_*}=1+\epsilon b_*q_b\in1+\mm_{R'},\qquad
+ \frac{a(t)}{b(t)}=(g+\epsilon b_*q_a)u^{-1}\in R'.
+\]
+Also \(G(t)=(t-\theta)e_t\), with \(e_t\in R'\) of valuation
+one, and therefore
+\[
+ \frac{G(t)}{b(t)^2}=\epsilon e_tu^{-2}\in R'.
+\]
+In particular \(b(t)\) is nonzero and is a \(C'\)-monomial.
+It belongs to \(D_A\), so its inverse belongs to \(D_A\).
+All coefficients and \(t\) lie in \(K\cap D_A\); thus both
+displayed ratios lie in \(K\cap D_A\), as required.
+\end{proof}
+\src{SemistableReduction/ChartsOfValuations/MinDegreeDescentNewtonIteration.lean:29--111; MinDegreeDescentFiniteGeneration.lean:29--44}
+
+\begin{proposition}[A finite base algebra recovering the root chart]
+\label{prop:sc34-md-finite-base}
+There is a finitely generated bounded \(k\)-algebra
+\[
+ B_1\subset K\cap R'\cap D_A
+\]
+containing \(\theta_0\) and the coefficients of \(G\), such that
+\[
+ R'=(B_1[\theta])_w.
+ \tag{1.5}\label{eq:sc34-md-finite-recovery}
+\]
+\end{proposition}
+\begin{proof}
+Choose finitely many \(k\)-algebra generators \(g\) for the
+affine model \(B'\). For each generator choose \(a_g,b_g,t_g\)
+as in Lemma~\ref{lem:sc34-md-controlled-newton}.
+We generate \(B_1\) by \(\theta_0\), the coefficients of \(G\),
+all the coefficients of these finitely many \(a_g,b_g\), and
+the finitely many elements
+\[
+ t_g,\qquad
+ \alpha_g=\frac{a_g(t_g)}{b_g(t_g)},\qquad
+ \beta_g=\frac{G(t_g)}{b_g(t_g)^2}.
+ \tag{1.6}\label{eq:sc34-md-finite-generators}
+\]
+The preceding lemma proves every stated containment and boundedness.
+The inclusion \(S_0=(B_1[\theta])_w\subset R'\) is immediate.
+We prove the reverse inclusion by recovering every \(g\) in \(S_0\).
+
+Suppress the subscript \(g\), put \(t=t_g\), \(b_0=b_g(t)\),
+and let
+\[
+ e=\frac{G(t)-G(\theta)}{t-\theta}
+\]
+denote the polynomial divided difference, including when
+\(t=\theta\). It belongs to \(B_1[\theta]\), has valuation one,
+and is invertible in \(S_0\). Put \(c=-\beta_g/e\in S_0\).
+The identity
+\[
+ \theta-t=c b_0^2
+\]
+is exact. Polynomial divided differences with coefficients in
+\(B_1\) now give \(q_a,q_b\in S_0\) such that
+\[
+ a_g(\theta)=a_g(t)+c b_0^2q_a,\qquad
+ b_g(\theta)=b_0(1+c b_0q_b).
+\]
+The last factor \(v=1+c b_0q_b\) belongs to \(S_0\) and
+has valuation one by the preceding lemma. It is consequently
+a unit of this center localization. We obtain the actual ring
+identity
+\[
+ g=\frac{\alpha_g+c b_0q_a}{v}\in S_0.
+ \tag{1.7}\label{eq:sc34-md-generator-recovery}
+\]
+This step does not invert the possibly nonunit \(b_0\) inside
+\(S_0\). It inverts only \(e\) and \(v\), which have valuation one.
+Thus \(B'\subset S_0\), and localizing its norm-one denominators
+gives \(R'\subset S_0\). This proves equality.
+\end{proof}
+\src{SemistableReduction/ChartsOfValuations/MinDegreeDescentFiniteGeneration.lean:46--128; MinDegreeDescentNearRoot.lean:99--139}
+
+\section{The descended field, parameters, and all predicate clauses}
+
+\begin{lemma}[Minimal degree and the exact local intersection]
+\label{lem:sc34-md-field-intersection}
+For \(B_1\) in Proposition~\ref{prop:sc34-md-finite-base} we have
+\[
+ \Frac B_1=K,\qquad K'=K(\theta).
+\]
+Put \(R=(B_1)_w\). Then
+\[
+ R'=(R[\theta])_w,\qquad
+ \mm_{R'}=\mm_RR',\qquad R'/\mm_{R'}=R/\mm_R.
+ \tag{2.1}\label{eq:sc34-md-local-algebra}
+\]
+The local map \(R\longrightarrow R'\) is faithfully flat,
+and for every ideal \(I\subset R\),
+\[
+ IR'\cap R=I,\qquad R'\cap K=R.
+ \tag{2.2}\label{eq:sc34-md-intersection}
+\]
+\end{lemma}
+\begin{proof}
+Set \(L=\Frac B_1\subset K\).
+Equation~\eqref{eq:sc34-md-finite-recovery} gives \(K'=L(\theta)\).
+Since \(K\subset K'\) and \(\theta\in K'\), it also gives
+\(K'=K(\theta)\).
+The monic polynomial \(G\in K[T]\) annihilates \(\theta\).
+The degree condition forces it to be the minimal polynomial, so
+\[
+ [K':K]=d,\qquad [K':L]\leq d.
+\]
+The finite-degree tower formula implies
+\(d[K:L]=[K':L]\leq d\). Since \(d\geq1\), we have \(K=L\).
+Thus \(B_1\) is an actual bounded affine model of \(K\).
+
+The first ring equality in \eqref{eq:sc34-md-local-algebra}
+follows by localizing successively at valuation one. Monic
+division and minimality give
+\[
+ R[T]/(G)\simeq R[\theta],
+\]
+which is a free \(R\)-module with basis
+\(1,\theta,\ldots,\theta^{d-1}\).
+The center localization \(R'\) is therefore flat over \(R\).
+No normality of \(R\) has been assumed in this argument.
+
+Both rings are local with maximal ideals defined by \(w<1\).
+Since \(G(\theta_0)\in\mm_R\), equation
+\eqref{eq:sc34-md-root-boundary} gives
+\(\delta\in\mm_RR'\).
+Every \(f\in R'\) is \(P(\theta)/Q(\theta)\), where
+\(P,Q\in R[T]\) and \(w(Q(\theta))=1\).
+Polynomial divided differences give
+\[
+ P(\theta)-P(\theta_0)\in\delta R',\qquad
+ Q(\theta)-Q(\theta_0)\in\delta R',
+\]
+and \(w(Q(\theta_0))=1\).
+If \(w(f)<1\), then \(w(P(\theta_0))<1\), so this expression
+puts \(f\) in \(\mm_RR'\). Conversely every element of
+\(\mm_RR'\) has valuation less than one. This proves the maximal
+ideal equality and the residue-field equality in
+\eqref{eq:sc34-md-local-algebra}.
+
+The map is a flat local map, hence faithfully flat by the
+Stacks Project's local criterion. For completeness, if an
+\(R\)-module \(M\) has a nonzero element \(m\), its cyclic
+submodule is \(R/J\) for a proper ideal \(J\subset\mm_R\).
+Flatness injects \((R/J)\otimes_RR'=R'/JR'\) into
+\(M\otimes_RR'\); the former is nonzero because
+\(JR'\subset\mm_{R'}\). This proves faithfulness.
+It also proves that \(M\to M\otimes_RR'\) is injective:
+the same argument applied to each nonzero cyclic submodule
+shows its generator remains nonzero.
+Taking \(M=R/I\) gives ideal contraction.
+Finally, if \(a/b\in K\cap R'\), with \(a,b\in R\) and
+\(b\ne0\), then \(a\in bR'\cap R=bR\).
+Thus \(a/b\in R\), proving the last assertion.
+\end{proof}
+\src{SemistableReduction/ChartsOfValuations/MinDegreeDescentNearRoot.lean:21--69; MinDegreeDescent.lean:24--47; NewtonIteration.lean:282--370}
+
+\begin{lemma}[Approximation modulo the square of the root error]
+\label{lem:sc34-md-quadratic-approximation}
+Every \(f\in R'\) has an \(f_1\in R\) such that
+\[
+ f_1-f\in\delta^2R'.
+ \tag{2.3}\label{eq:sc34-md-square-approximation}
+\]
+The same single Newton iterate of \(\theta_0\) can be used
+for any finite collection of \(f\)'s.
+\end{lemma}
+\begin{proof}
+The derivative \(G'(\theta_0)\) differs from \(G'(\theta)\)
+by a strictly small quantity, so it is a unit of \(R\).
+Put \(t_1=\theta_0-G(\theta_0)/G'(\theta_0)\in R\).
+The exact Taylor computation in
+\eqref{eq:sc34-md-exact-newton-error} gives
+\(t_1-\theta=\delta^2q_1\) with \(q_1\in R'\).
+
+Write \(f=P(\theta)/Q(\theta)\), with \(P,Q\in B_1[T]\)
+and \(w(Q(\theta))=1\), using
+\eqref{eq:sc34-md-finite-recovery}. We have \(w(Q(t_1))=1\),
+so \(f_1=P(t_1)/Q(t_1)\in R\).
+Let \(D_P,D_Q\in R'\) be the polynomial divided differences
+at \(t_1,\theta\). Direct subtraction gives
+\[
+ f_1-f=\delta^2q_1
+ \frac{D_PQ(\theta)-P(\theta)D_Q}{Q(t_1)Q(\theta)}
+       \in\delta^2R'.
+\]
+Both denominators in the final expression are chart units.
+The iterate \(t_1\) was chosen independently of \(P,Q\), proving
+the simultaneous assertion. No completeness or limiting argument
+is used here.
+\end{proof}
+\src{SemistableReduction/ChartsOfValuations/MinDegreeDescentMonomialUnits.lean:42--81}
+
+\begin{theorem}[Minimal-degree descent with the exact source predicate]
+\label{thm:sc34-md-actual-descent}
+Under \eqref{eq:sc34-md-root-data}--\eqref{eq:sc34-md-input-denominators},
+there is an actual source chart \(C\) of \(K\), with ring \(R\),
+such that \(C\) satisfies \(\operatorname{IsDescentOfAdjoin}(C',A,\theta)\).
+Explicitly:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item \(C\) has monomial denominators over \(A\).
+\item For every \(f\in K\), membership in the two chart rings is
+equivalent, being a monomial is equivalent, and being divisible
+in the chart ring by the entire boundary product is equivalent.
+\item The boundary lengths agree and
+\(x'_i=e_ix_i\) for units \(e_i\in R'\) of valuation one.
+\item For every \(C'\)-monomial \(\beta\), there is a
+\(C\)-monomial \(\beta_0\in K\) with
+\(w(\beta_0)=w(\beta)\) and \(\beta/\beta_0\in R'\).
+\item \(R'=(R[\theta])_w\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:sc34-md-quadratic-approximation} to all
+the finitely many \(x'_i,y'_j,W'_l\). We obtain
+\(x_i,y_j,W_l\in R\), each differing from its primed coordinate
+by an element of \(\delta^2R'\).
+Since \(\delta/B\in R'\), we have \(\delta/x'_i\in R'\).
+For some \(q_i\in R'\),
+\[
+ x_i=x'_i+\delta^2q_i
+     =x'_i\left(1+\delta\frac{\delta}{x'_i}q_i\right).
+ \tag{2.4}\label{eq:sc34-md-boundary-units}
+\]
+The bracket belongs to \(1+\mm_{R'}\). Its inverse is a
+valuation-one unit \(e_i\) and gives \(x'_i=e_ix_i\).
+In particular the new \(x_i\) are strictly small and have
+exactly the old independent boundary values. The \(y_j\) are
+strictly small, and \(W_l,W'_l\) have the same residues.
+
+We check the maximal ideal before declaring the new chart.
+If \(r>0\), equation \eqref{eq:sc34-md-boundary-units} gives
+\(\delta=(\delta/x'_i)e_ix_i\in(x)R'\) for any \(i\).
+Every \(x'_i\) belongs to \((x)R'\), and
+\(y'_j-y_j\in\delta^2R'\subset(x)R'\).
+Thus
+\[
+ \mm_{R'}=(x',y')R'=(x,y)R'.
+ \tag{2.5}\label{eq:sc34-md-maximal-ideal}
+\]
+If \(r=0\), the full rational rank of \(w|_{K'}\) is zero.
+An ordered subgroup of the real additive group generated by
+\(-\log w(K'^\times)\) is torsion-free; rational rank zero
+therefore makes it zero. Thus \(w\) is trivial on \(K'^\times\).
+Since \(\delta\in K'\) is strictly small, \(\delta=0\);
+the chosen primed and unprimed coordinates coincide, and
+\eqref{eq:sc34-md-maximal-ideal} still holds.
+Faithful-flat ideal contraction now gives
+\(\mm_R=(x,y)R\).
+
+We verify every remaining chart field. The ring \(R=(B_1)_w\)
+has the bounded affine model and fraction field established in
+Lemma~\ref{lem:sc34-md-field-intersection}. Coordinate membership
+and strict smallness have already been checked. The residue tuple
+\(W\) has the same algebraically independent residues as \(W'\).
+For the source's exact separability clause, take any \(f\in R\).
+The chart \(C'\) supplies a polynomial over \(k[W']\) whose value
+at \(f\) is strictly small and whose derivative at \(f\) has
+valuation one. Replace \(W'\) by \(W\) in that polynomial.
+Each coefficient changes by a strictly small quantity:
+this follows by telescoping the finitely many products in a
+polynomial, since the coordinates are bounded and
+\(w(W_l-W'_l)<1\). The value remains strictly small and its
+derivative remains of valuation one. This is precisely the
+required simple-polynomial condition, not just an assertion of
+abstract residue separability.
+
+The already proved immediate-root lemma applies to the bounded
+root data over \(B_1\), and gives that \(K'=K(\theta)\) is
+immediate over \(K\). To recall the decisive implication, the
+Newton iterates converge to the selected root, and rational
+functions of that root are approximated by rational functions
+of the iterates. Every nonzero element of \(K'\) therefore has
+an element of \(K\) differing by less than its own valuation.
+The value groups and full valuation residue fields are the same.
+Hence \(r\) and \(s\) remain the required full rational rank
+and residue transcendence degree. The finite algebraic extension
+also preserves \(\trdeg_k\), so the dimension field in
+\eqref{eq:sc34-md-chart-fields} holds for \(K\).
+Together with the maximal-ideal equality, these checks construct
+an actual source chart \(C\), with the same \(r,c,s\).
+
+We now verify all five descent clauses. Ring membership for
+\(f\in K\) follows from \(R'\cap K=R\). A \(C\)-monomial is a
+\(C'\)-monomial by the unit relations \(x'_i=e_ix_i\).
+Conversely, if \(f\in K\) and
+\(f=e'\prod_i(x'_i)^{a_i}\) with \(a_i\in\mathbb Z\), then
+\[
+ u=e'\prod_i e_i^{a_i}
+   =\frac{f}{\prod_i x_i^{a_i}}
+\]
+belongs to \(R'\cap K=R\) and has valuation one.
+Thus \(f=u\prod_i x_i^{a_i}\) is a \(C\)-monomial.
+Writing \(B_C=\prod_i x_i\), the products satisfy
+\(B=(\prod_i e_i)B_C\). For \(f\in K\), therefore,
+\[
+ f/B\in R'\quad\Longleftrightarrow\quad
+ f/B_C\in R'\quad\Longleftrightarrow\quad f/B_C\in R.
+ \tag{2.6}\label{eq:sc34-md-full-boundary-equivalence}
+\]
+This proves the complete boundary-divisibility equivalence.
+
+We still need the denominator condition over the original \(A\).
+The intersection gives \(A\subset R\). Every element of \(B_1\)
+belongs to \(D_A\). If \(f=g/h\in R\), with \(g,h\in B_1\)
+and \(w(h)=1\), choose a common \(C'\)-monomial denominator
+\(b\in A\) such that \(bg,bh\in A\), using the product of
+the separate denominators. Since \(b\in K\), the monomial
+equivalence already proved makes \(b\) a \(C\)-monomial.
+The element \(h\) is a unit of \(R\), so \(bh\in A\) is a
+\(C\)-monomial, and \(f(bh)=bg\in A\).
+This proves clause (i).
+
+Clause (iii) is exactly \eqref{eq:sc34-md-boundary-units}.
+If \(\beta=e'\prod_i(x'_i)^{a_i}\) is any \(C'\)-monomial,
+take \(\beta_0=\prod_i x_i^{a_i}\in K\).
+It is a \(C\)-monomial, has the same valuation as \(\beta\),
+and \(\beta/\beta_0=e'\prod_i e_i^{a_i}\) is a unit of \(R'\).
+This proves clause (iv), even when the exponents are negative.
+Clause (v) was proved in
+Lemma~\ref{lem:sc34-md-field-intersection}. Every clause of the
+literal source predicate has now been verified.
+\end{proof}
+\src{SemistableReduction/ChartsOfValuations/MinDegreeDescent.lean:11--201; ChartPredicates.lean:55--60; LocalUniformizationReductions.lean:37--41}
+
+\section*{Controls and the remaining scope}
+A positive two-boundary control starts with
+\(k=\mathbf F_3\), \(K=k(t,u)\), independent small Gauss
+values for \(t,u\), and \(G(T)=T^2-T-tu\).
+The selected small root \(\theta\) satisfies
+\(\theta/(tu)=(\theta-1)^{-1}\), a chart unit.
+The discriminant \(1+tu\) has a simple zero along its prime
+divisor in \(k(t,u)\), so it is not a square and \(G\) has
+minimal degree two. The accepted ascent construction gives
+the root chart with literal boundary \((t,u)\).
+The original ring \(k[t,u]_{(t,u)}\) verifies the descended
+chart and all five clauses above. In particular, both boundary
+factors survive.
+
+Deleting minimal degree can make the conclusion itself false.
+Take \(K=K'=\mathbf F_3(\theta)\), with valuation centered at
+\(\theta=1\), and take
+\[
+ R'=\mathbf F_3[\theta]_{(\theta-1)},\quad
+ x'_1=\theta-1,\quad
+ A=\mathbf F_3[\theta^2],\quad
+ G(T)=T^2-\theta^2,\quad \theta_0=1.
+ \tag{3.1}\label{eq:sc34-md-failed-degree-control}
+\]
+The derivative \(2\theta\) is a unit, the selected root is close
+to \(1\), and \(G(1)/(\theta-1)=-(\theta+1)\in R'\).
+The chart has monomial denominators over
+\(A[\theta]=\mathbf F_3[\theta]\).
+But \(\deg\minpoly_K(\theta)=1<2=\deg G\).
+Any chart with monomial denominators over \(A\) would have every
+ring element in \(\Frac A=\mathbf F_3(\theta^2)\), and hence
+could not have fraction field \(K=\mathbf F_3(\theta)\).
+Thus the desired actual chart over \(K\) cannot exist with that
+denominator condition. This is a failure of the conclusion under
+the weakened hypothesis, rather than only a failure of our proof.
+
+The six complete proofs above establish the bounded
+minimal-degree descent component. Independent mathematical
+review and the broader nearest-human comparison are not yet
+complete for this current version. We have not proved here the
+general normal-denominator alternative, descent of all local
+monomialization, the bounded chart tower, or the complete SC
+theorem. The source predicates for those further steps remain
+separate obligations; this component does not reclassify them
+as assumptions of the final result.
+\end{document}

@@ -1,0 +1,515 @@
+\section{Implicit-function values, division, and change of ground}
+\label{sec:scf-sharp-ring}
+
+We reconstruct the sharp-ring part of the anonymous author's SCF descent.
+We work with a Noetherian local domain \((R,\mathfrak m)\), essentially
+of finite type over a field \(\kappa\), embedded in a complete
+nonarchimedean real-valued field \(\Omega\). We assume that \(R\)
+is bounded by one, its maximal ideal consists of its elements of norm
+less than one, and that its adic completion
+\[
+ C=\widehat R^{\,\mathfrak m}
+\]
+embeds in \(\Omega\) as the valuation closure of \(R\).
+The preceding closure component proves these hypotheses for the
+thick charts under discussion. In particular \(C\) is bounded,
+its maximal ideal is \(\mathfrak mC=\{c:|c|<1\}\), and its
+residue field is \(\ell=R/\mathfrak m\).
+The norm on \(\kappa\subset R\) is trivial, because both a nonzero
+scalar and its inverse are bounded.
+
+\subsection{The precise implicit presentations}
+
+We use finitely many unknowns \(Y=(Y_1,\ldots,Y_m)\), finitely many
+series \(\phi_l\in\kappa[[Z_1,\ldots,Z_{n_l}]]\), and argument
+maps selecting coordinates \(Y_{\operatorname{arg}(l,i)}\).
+Let \(G_1,\ldots,G_m\) be polynomials over \(R\) in \(Y\) and
+additional variables \(V_l\). The actual equations are
+\[
+ H_j(Y)=
+ G_j\bigl(Y,\phi_l(Y_{\operatorname{arg}(l,\cdot)})_l\bigr)=0.
+ \tag{IP}\label{eq:scf-implicit-system}
+\]
+We choose \(y^0\in R^m\) such that every argument coordinate of
+\(y^0\) lies in \(\mathfrak m\), and require
+\[
+ G_j(y^0,\phi_l(0)_l)\in\mathfrak m.
+\]
+The chain-rule Jacobian at the residue initial point is the matrix
+\[
+ J_{ja}=
+ \frac{\partial G_j}{\partial Y_a}(y^0,\phi(0))
+ +\sum_l\frac{\partial G_j}{\partial V_l}(y^0,\phi(0))
+       \sum_{\operatorname{arg}(l,i)=a}[Z_i]\phi_l.
+ \tag{J}\label{eq:scf-presentation-jacobian}
+\]
+We require its determinant to be a unit modulo \(\mathfrak m\).
+Equivalently some \(u\in R\) satisfies \(u\det J-1\in\mathfrak m\).
+These are exactly the source's \texttt{ImplicitPresentation}
+conditions; they include the chain-rule contributions of the formal
+series.
+
+\begin{lemma}[Solutions and completion representatives]
+\label{lem:scf-implicit-solutions}
+Each such presentation has a unique solution \(y\in C^m\) with
+\(y-y^0\in(\mathfrak mC)^m\).
+For every ring homomorphism \(\pi:R\to\Omega\) satisfying
+\[
+ |\pi(r)|\leq1\quad(r\in R),\qquad
+ |\pi(a)|<1\quad(a\in\mathfrak m),
+ \tag{AP}\label{eq:scf-admissible-point}
+\]
+there is a unique solution \(y_\pi\in\Omega^m\) of the transported
+equations with \(|(y_\pi)_a-\pi(y_a^0)|<1\) for all \(a\).
+The unique continuous extension \(\widehat\pi:C\to\Omega\) sends
+\(y\) to \(y_\pi\). Polynomial outputs in \(y\) and the displayed
+series values are consequently represented by fixed elements of \(C\).
+\end{lemma}
+
+\begin{proof}
+In \(C\), all the specified series arguments lie in \(\mathfrak mC\)
+at the initial vector. Hence their series and their formal derivatives
+converge adically. Their values modulo \(\mathfrak mC\), and the
+Jacobian modulo that ideal, are the displayed constant and linear
+expressions. We apply Newton iteration: if the residual is in
+\((\mathfrak mC)^N\), multiply it by the inverse Jacobian and
+subtract this correction. The formal Taylor remainder lies in
+\((\mathfrak mC)^{2N}\), and the new Jacobian is still invertible.
+Starting at \(N=1\) gives corrections in powers \(2^h\), a Cauchy
+sequence, and a solution. If two solutions differ by a vector in
+\((\mathfrak mC)^N\), the difference equation and the invertible
+Jacobian put their difference in \((\mathfrak mC)^{2N}\).
+Separation of the completion gives uniqueness.
+
+We spell out the valued version as well. Choose finitely many
+generators \(z_j\) of \(\mathfrak m\). Condition
+\eqref{eq:scf-admissible-point} gives a common \(0<\theta<1\)
+bounding all \(|\pi(z_j)|\), hence all images of
+\(\mathfrak m\). The initial residual of
+\eqref{eq:scf-implicit-system} has norm at most \(\theta\):
+the omitted positive-degree series terms have arguments of that
+size, and all coefficients are bounded by one.
+The actual initial Jacobian is congruent to \(\pi(J)\) modulo
+the norm-\(<1\) elements. Its entries are bounded and its
+determinant has norm one. Its inverse, given by its adjugate,
+therefore has entries of norm at most one.
+
+The Taylor expansion of every equation on this residue ball has
+coefficients of norm at most one. For the formal series this
+follows by shifting small arguments and regrouping the convergent
+sums; for the polynomial part it follows by finite multiplication.
+Thus a correction of norm at most \(\eta<1\) has nonlinear
+remainder of norm at most \(\eta^2\), and changes the Jacobian
+by at most \(\eta\). Newton iteration remains on the residue ball,
+with residuals bounded by \(\theta^{2^h}\). Completeness gives
+a solution. For any two solutions in that ball, let
+\(\delta<1\) bound their distances from the initial vector.
+Their difference \(h\) satisfies a linear equation
+\(Ah+E=0\), with \(A^{-1}\) bounded by one and
+\(\|E\|\leq\delta\|h\|\). Thus
+\(\|h\|\leq\delta\|h\|\), forcing \(h=0\).
+
+Finally \(|\pi(\mathfrak m^N)|\leq\theta^N\), so \(\pi\)
+extends to \(C\) by evaluating adic Cauchy sequences. This map
+is bounded and sends \(\mathfrak mC\) to norm-\(<1\) elements.
+It commutes with the formal-series evaluations by their geometric
+tail bounds. It therefore takes the adic solution to the unique
+valued solution. The assertion for polynomial outputs follows.
+\end{proof}
+
+We define \(\mathcal H_\kappa(R)\subset C\) to be the set of all
+polynomial outputs of these presentations. The lemma identifies its
+image in \(\Omega\) with the source's set of local henselian-function
+values. It also proves the identity principle needed below: two such
+outputs equal at the given inclusion \(R\subset\Omega\) have equal
+representatives in \(C\), because \(C\to\Omega\) is injective;
+their values are therefore equal at every admissible point.
+
+We record elementary closure operations explicitly. Disjointly
+combining two presentations gives a block diagonal Jacobian and a
+common presentation. Polynomial outputs are closed under sums,
+products, and negatives. Every output is congruent modulo
+\(\mathfrak mC\) to an element of \(R\). If its residue is a unit,
+we append an equation \(bV-1=0\) to represent its inverse; the
+new diagonal Jacobian entry is its nonzero residue.
+If finitely many outputs are small, we first add variables naming
+them, with initial values zero, and then add any series over
+\(\kappa\) in those variables as an additional formal series.
+This represents its value. Thus \(\mathcal H_\kappa(R)\) is a
+local subring of \(C\), contains \(R\), is closed under inverses
+of norm-one elements, and under formal series over \(\kappa\)
+in finitely many small elements.
+
+\subsection{A Noetherian ring representing finitely many outputs}
+
+\begin{theorem}[A finite presentation inside the completion]
+\label{thm:scf-representing-subring}
+For any finite subset \(E\subset\mathcal H_\kappa(R)\), there is
+a Noetherian local subring
+\[
+ R\cup E\subset B\subset\mathcal H_\kappa(R)\subset C
+\]
+whose maximal ideal is \(M=\mathfrak mB\), with
+\[
+ B/M=R/\mathfrak m,\qquad
+ B=R+M^N\quad(N\geq1).
+ \tag{ND}\label{eq:scf-noetherian-density}
+\]
+Moreover, if \(b,c\in B\) and \(c\in bC\), then \(c\in bB\).
+\end{theorem}
+
+\begin{proof}
+Choose one common implicit presentation for the finitely many
+outputs, and let \(y\) be its solution in \(C\).
+Collect its finitely many small argument coordinates into a tuple
+\(u\). Choose finitely many elements \(s\in R\) witnessing that
+\(R\) is essentially of finite type over \(\kappa\); each element
+of \(R\) is a fraction of polynomials in \(s\), with denominator
+a unit of \(R\).
+
+Let \(B_0\subset C\) be the image of
+\(\kappa[[U]][Z_s,Y_1,\ldots,Y_m]\), where \(U\mapsto u\),
+\(Z_s\mapsto s\), and \(Y\mapsto y\). This polynomial ring over a
+finite-variable power series ring is Noetherian; hence its image
+is Noetherian. Let \(B\) be the localization of \(B_0\) at all
+elements that are units in \(C\). Equivalently we localize at
+the complement of \(B_0\cap\mathfrak mC\).
+Thus \(B\) is Noetherian and local, \(B\subset C\), and an
+element of \(B\) is a unit exactly when it is a unit of \(C\).
+The chosen description of \(R\) shows that \(R\subset B\).
+The closure operations just proved put \(B\) inside
+\(\mathcal H_\kappa(R)\), and \(B\) contains the chosen outputs.
+
+Put \(M=\mathfrak mB\), \(w_a=y_a-y_a^0\), and
+\[
+ K=M+(w_1,\ldots,w_m)B.
+\]
+All its generators are in \(\mathfrak mC\), so \(K\) lies in
+the maximal ideal of \(B\). Each selected argument \(u_i\)
+lies in \(K\), because its initial value is in \(\mathfrak m\).
+Formal series have exact algebraic expansions
+\(\psi(U)-\psi(0)\in(U)\) and
+\(\psi(U)-\psi(0)-\sum_i[U_i]\psi\,U_i\in(U)^2\).
+Applying their evaluation map to \(B\), and expanding the finite
+polynomials, the equations for \(y\) give
+\[
+ Jw\in (M+K^2)^m.
+\]
+Here terms involving initial small arguments already lie in \(M\).
+The hypothesis \(u\det J-1\in\mathfrak m\) and the adjugate
+identity therefore give \(w_a\in M+K^2\) for every \(a\).
+Thus \(K\subset M+K^2\).
+The finite \(B\)-module \(K/M\) equals \(K(K/M)\), and
+Nakayama's lemma gives \(K=M\).
+
+It follows that each \(y_a\) is congruent to \(y_a^0\) modulo
+\(M\), and every evaluated series in \(u\) is congruent to its
+constant coefficient. Hence every element of \(B_0\) is congruent
+modulo \(M\) to an element of \(R\).
+If \(b_0\in B_0\) is a unit in \(C\), its representative
+\(r\in R\) modulo \(M\) has nonzero residue and is a unit in \(R\).
+The identity
+\[
+ b_0^{-1}-r^{-1}=-(b_0-r)b_0^{-1}r^{-1}
+\]
+then extends the congruence assertion through the localization.
+Thus \(B=R+M\). Since \(M\subset\mathfrak mC\) and
+\(\mathfrak mC\cap R=\mathfrak m\), we have \(B/M=R/\mathfrak m\),
+so \(M\) is the maximal ideal of \(B\).
+
+For completeness we extend density to every power. If
+\(b-r_N\in M^N\), we write this error as a finite sum of
+degree-\(N\) monomials in fixed generators of \(\mathfrak m\)
+times elements of \(B\). We replace those coefficients by their
+representatives in \(R\) modulo \(M\). This gives a correction
+in \(R\) whose remaining error is in \(M^{N+1}\).
+Induction proves \eqref{eq:scf-noetherian-density}.
+
+We next check the contraction of these ideals:
+\[
+ B\cap\mathfrak m^NC=M^N.
+ \tag{IC}\label{eq:scf-ideal-contraction}
+\]
+For \(b\) in the left side, choose \(r\in R\) with \(b-r\in M^N\).
+Then \(r\in R\cap\mathfrak m^NC=\mathfrak m^N\), by the
+quotient description of Noetherian completion. Hence \(b\in M^N\).
+The reverse inclusion is immediate.
+
+Now let \(c=bq\) in \(C\), with \(b,c\in B\).
+For every \(N\), choose \(r_N\in R\) with
+\(q-r_N\in\mathfrak m^NC\). Then
+\[
+ c-br_N\in B\cap\mathfrak m^NC=M^N.
+\]
+Thus \(c\in bB+M^N\) for all \(N\).
+Krull's intersection theorem applied to the finite module
+\(B/bB\) gives \(c\in bB\).
+\end{proof}
+
+\begin{corollary}[Division inside the completion descends]
+\label{cor:scf-sharp-division}
+If \(f,b\in\mathcal H_\kappa(R)\), \(b\ne0\), and
+\(f/b\in C\), then \(f/b\in\mathcal H_\kappa(R)\).
+\end{corollary}
+
+\begin{proof}
+Choose a representing ring \(B\) containing \(f,b\).
+The last assertion of Theorem~\ref{thm:scf-representing-subring}
+gives \(f=bd\) for some \(d\in B\). We cancel \(b\) in the
+field \(\Omega\), obtaining \(f/b=d\in\mathcal H_\kappa(R)\).
+\end{proof}
+
+This conclusion is a division-contraction assertion. We have proved
+it using the Noetherian representing ring and Krull intersection;
+we have not tried to deduce it from normality alone.
+
+\begin{corollary}[Unique extension of bounded local points]
+\label{cor:scf-sharp-point-extension}
+Every admissible point \(\pi:R\to\Omega\) extends uniquely to a
+ring homomorphism
+\(\pi_H:\mathcal H_\kappa(R)\to\Omega\) which is bounded by one
+and sends every norm-\(<1\) element to a norm-\(<1\) element.
+\end{corollary}
+
+\begin{proof}
+Existence follows by restricting \(\widehat\pi:C\to\Omega\).
+For uniqueness let \(\psi\) be another such extension and take
+\(h\in\mathcal H_\kappa(R)\). Choose a representing ring \(B\)
+containing \(h\). For every \(N\), write \(h-r_N\in M^N\)
+using \eqref{eq:scf-noetherian-density}.
+Fix generators \(z_j\) of \(\mathfrak m\), and choose
+\(0<\theta<1\) bounding all \(|\pi(z_j)|\).
+All coefficients in \(B\) are bounded under both maps, so
+\[
+ |\psi(h)-\pi(r_N)|\leq\theta^N,\qquad
+ |\pi_H(h)-\pi(r_N)|\leq\theta^N.
+\]
+The ultrametric inequality and \(N\to\infty\) give
+\(\psi(h)=\pi_H(h)\).
+\end{proof}
+
+\subsection{Uniformly small changes of an \(F\)-finite ground}
+
+We now suppose that \(\kappa\) has characteristic \(p>0\) and
+\([\kappa:\kappa^p]<\infty\). Choose a finite \(p\)-basis
+\(s=(s_1,\ldots,s_e)\). The formal Taylor construction from the
+preceding component gives
+\[
+ \Theta:\kappa\longrightarrow\kappa[[U_1,\ldots,U_e]],\qquad
+ \Theta(s_i)=s_i+U_i,\quad [U^0]\Theta(a)=a.
+\]
+We write \(\Theta_I(a)=[U^I]\Theta(a)\).
+
+\begin{lemma}[The exact ground-twist identity]
+\label{lem:scf-ground-taylor}
+Let \(\lambda:\kappa\to\Omega\) be a field embedding, and suppose
+there is one \(0\leq\eta<1\) with
+\[
+ |\lambda(a)-a|\leq\eta\quad(a\in\kappa).
+ \tag{GT}\label{eq:scf-ground-uniform}
+\]
+Put \(\delta_i=\lambda(s_i)-s_i\). Then
+\[
+ \lambda(a)=\sum_I\Theta_I(a)\delta^I\quad(a\in\kappa).
+ \tag{TE}\label{eq:scf-ground-taylor}
+\]
+For every formal series \(\phi(X)=\sum_\alpha c_\alpha X^\alpha\)
+over \(\kappa\), define
+\[
+ \widetilde\phi(U,X)
+   =\sum_{\alpha,I}\Theta_I(c_\alpha)U^I X^\alpha
+   \in\kappa[[U,X]].
+\]
+For every small tuple \(x\) in \(\Omega\), we have the exact identity
+\[
+ \sum_\alpha\lambda(c_\alpha)x^\alpha
+ =\widetilde\phi(\delta,x).
+ \tag{TS}\label{eq:scf-ground-series}
+\]
+\end{lemma}
+
+\begin{proof}
+Evaluating the formal ring map \(\Theta\) at the small tuple
+\(\delta\) gives a ring homomorphism \(\chi:\kappa\to\Omega\).
+All coefficients belong to the trivially valued field \(\kappa\),
+so the sums converge. If \(\epsilon=\max_i|\delta_i|\), with
+\(\epsilon=0\) for an empty tuple, then
+\(|\chi(a)-a|\leq\epsilon<1\) for every \(a\).
+It also has the prescribed values \(\chi(s_i)=\lambda(s_i)\).
+
+For every \(q=p^h\), expand \(a=\sum_{I_i<q}s^I a_{I,q}^q\).
+The common coordinate images are bounded by one. Therefore
+\[
+ |\lambda(a)-\chi(a)|
+ \leq\max(\eta,\epsilon)^q.
+\]
+Here we used the uniform bound on the differences at all the
+root coefficients \(a_{I,q}\). Letting \(h\to\infty\)
+proves \(\lambda=\chi\), including the perfect-ground case \(e=0\).
+This proves \eqref{eq:scf-ground-taylor}.
+
+The double series in \eqref{eq:scf-ground-series} converges
+unconditionally: for a common \(0<\rho<1\) bounding
+the coordinates of \((\delta,x)\), each term is bounded by
+\(\rho^{|I|+|\alpha|}\), and there are only finitely many terms
+of bounded total degree. We may regroup it and use
+\eqref{eq:scf-ground-taylor} coefficient by coefficient.
+\end{proof}
+
+The common bound in \eqref{eq:scf-ground-uniform} is essential.
+Pointwise residue agreement of two embeddings would not justify
+the limit in this proof.
+
+\begin{theorem}[Change of ground for local sharp values]
+\label{thm:scf-change-ground}
+Let \(\kappa'=\lambda(\kappa)\), where \(\lambda\) satisfies
+\eqref{eq:scf-ground-uniform}. Suppose
+\(\lambda(\kappa)\subset\mathcal H_\kappa(R)\).
+Let \(R'\subset\mathcal H_\kappa(R)\) be a bounded subring
+containing \(\kappa'\), with its small elements as the specified
+residue ideal. Then every local implicit-function value over
+\(\kappa'\) with coefficients in \(R'\) belongs to
+\(\mathcal H_\kappa(R)\). In the source notation,
+\[
+ \mathcal H_{\kappa'}(R')\subset\mathcal H_\kappa(R).
+ \tag{CG}\label{eq:scf-change-ground}
+\]
+\end{theorem}
+
+\begin{proof}
+We interpret the local values for \(R'\) by the displayed finite
+presentations at its inclusion into \(\Omega\). We need no completion
+assertion for \(R'\) in this theorem. The valued Newton argument uses
+only the finitely many initial residuals, series arguments, and
+Jacobian entries of a given presentation, so it applies to \(R'\)
+as well by choosing their common bound below one.
+
+Take one implicit presentation over \((\kappa',R')\).
+Only finitely many elements of \(R'\) occur as polynomial
+coefficients (including its chosen polynomial output), initial values,
+and a witness to the inverse
+Jacobian determinant modulo the small-element ideal.
+All these elements lie in \(\mathcal H_\kappa(R)\).
+The finitely many \(\delta_i=\lambda(s_i)-s_i\) also lie there,
+and are small. Choose common presentations over \(R\) for
+these finitely many elements. Add variables naming their polynomial
+outputs; their equations have identity diagonal Jacobian blocks.
+Choose initial lifts in \(R\) of their residues in \(\ell\).
+For the small \(\delta_i\), choose the initial lift zero.
+
+Transport each coefficient series of the original presentation
+from \(\kappa'\) to \(\kappa\) by \(\lambda^{-1}\), and replace
+it by the corresponding \(\widetilde\phi(U,X)\) of
+\eqref{eq:scf-ground-series}. We treat \(U\) as the already
+presented tuple \(\delta\), and use the original argument variables
+for \(X\). These are valid formal series over \(\kappa\) in
+finitely many variables. Their argument initial values are in
+\(\mathfrak m\). We replace the finitely many coefficients in
+\(R'\) by their named output variables and append the transformed
+original equations.
+
+We verify the presentation conditions rather than merely assert
+closure under substitution. The residue map
+\(\mathcal H_\kappa(R)\subset C\to\ell\) identifies its small
+elements with its kernel. Uniform closeness gives
+\(\overline{\lambda(a)}=\bar a\) for \(a\in\kappa\).
+Thus the new initial residuals vanish in \(\ell\).
+With respect to the new target unknowns, their Jacobian modulo
+\(\mathfrak m\) is exactly the original residue Jacobian:
+\(U\) has residue zero, and \(\widetilde\phi(0,X)=\phi(X)\).
+The full Jacobian is block lower triangular; its earlier block
+comes from the common presentations and its final block is this
+invertible original residue Jacobian. Its determinant is therefore
+invertible modulo \(\mathfrak m\).
+
+We have obtained a valid presentation over \((\kappa,R)\).
+At the given inclusion in \(\Omega\), its earlier unknowns take
+the selected coefficient and twist values. Identity
+\eqref{eq:scf-ground-series} then makes its final equations the
+original ones. The original solution is within distance less
+than one of the chosen residue lifts, since both choices have
+the same residue. Uniqueness in
+Lemma~\ref{lem:scf-implicit-solutions} identifies the solutions.
+Their polynomial output is therefore the desired element of
+\(\mathcal H_\kappa(R)\).
+\end{proof}
+
+We have only used finite lists of coefficients and arguments in this
+construction. We have not supposed that arbitrary embeddings with
+pointwise small differences are given by Taylor series.
+
+\subsection{The sharp-closure equality interface}
+
+\begin{corollary}[Mutual ring inclusion gives equality]
+\label{cor:scf-mutual-sharp}
+Let \(R_0,R_1\) be chart rings over \(F\)-finite grounds
+\(\kappa_0,\kappa_1\), satisfying the completion hypotheses above.
+Suppose \(\lambda:\kappa_0\xrightarrow{\sim}\kappa_1\) is
+uniformly within distance strictly below one of the inclusion; explicitly,
+\[
+ \exists\eta\in[0,1)\quad\forall a\in\kappa_0,
+ \qquad |\lambda(a)-a|\leq\eta.
+\]
+Suppose also that
+\[
+ R_0\subset\mathcal H_{\kappa_1}(R_1),\qquad
+ R_1\subset\mathcal H_{\kappa_0}(R_0).
+\]
+Then
+\[
+ \mathcal H_{\kappa_0}(R_0)=
+ \mathcal H_{\kappa_1}(R_1).
+\]
+\end{corollary}
+
+\begin{proof}
+Both ground inclusions follow from the displayed ring inclusions.
+The same uniform bound holds for \(\lambda^{-1}\), by substituting
+\(a=\lambda^{-1}(b)\) and reversing the difference.
+We apply Theorem~\ref{thm:scf-change-ground} in the two directions.
+\end{proof}
+
+The source's chart-descent argument obtains the two ring inclusions
+by monomial denominators. Once \(R_0\) lies in the completion of
+\(R_1\), and its numerators and denominators lie in
+\(\mathcal H_{\kappa_1}(R_1)\), Corollary
+\ref{cor:scf-sharp-division} gives its inclusion in that sharp ring.
+The reverse direction is the same after the closure-density argument.
+This explains exactly how the finite-center, closure, and sharp-ring
+components fit together. The existence of the required approximations
+and the stable dynamics must still be verified in the particular
+SCF construction.
+
+\subsection{Anonymous-source correspondence}
+
+We read \path{FFiniteResolution/HenselFunctions/ImplicitPresentation.lean}
+and \path{SharpPresentation.lean}, and the following files under
+\path{ThickLocalUniformization/}, all relative to
+\path{Desingularization/LogResolution/}:
+\path{LocalHenselizationDefs.lean},
+\path{HenselRepresentatives.lean},
+\path{NoetherianRepresentingSubring.lean},
+\path{PointExtensionToCompletion.lean},
+\path{HenselValuesBasic.lean}, and \path{IdentityPrinciple.lean}.
+The source's \texttt{henselValues} is the set of polynomial
+implicit-function values used here; \texttt{IsChartRing} records
+the bounded local, Noetherian, essentially finite-type, and
+injective-completion hypotheses.
+
+The representing-ring theorem follows the anonymous construction:
+a polynomial ring over one finite-variable formal power series ring,
+its evaluated image, localization at completion units, and a
+Jacobian--Nakayama calculation. Its last assertion is proved here
+by ideal contraction and Krull intersection.
+The change-of-ground proof expands the coefficient Taylor identity
+and checks the actual finite block Jacobian. We use classical
+formal-power-series Noetherianity
+(\href{https://stacks.math.columbia.edu/tag/0306}{Stacks, Tag 0306}),
+Noetherian completion quotients
+(\href{https://stacks.math.columbia.edu/tag/031C}{Tag 031C}),
+Nakayama (\href{https://stacks.math.columbia.edu/tag/00DV}{Tag 00DV}),
+and Krull intersection
+(\href{https://stacks.math.columbia.edu/tag/00IP}{Tag 00IP}).
+We credit the anonymous author for the project results and proofs.
+We have not run Lean, and these complete components do not alone
+prove the existence and stability conclusions of SCF.

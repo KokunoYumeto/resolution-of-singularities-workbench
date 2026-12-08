@@ -1,0 +1,429 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}\setsansfont{TeX Gyre Heros}\setmonofont{Latin Modern Mono}
+\usepackage[english]{babel}\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=26mm]{geometry}\usepackage{xurl}
+\usepackage[hypertexnames=false]{hyperref}\usepackage{enumitem}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\src}[1]{\par\smallskip{\footnotesize Exact source: \nolinkurl{#1}.}\par\smallskip}
+\newcommand{\acl}{\operatorname{acl}}\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\res}{\operatorname{res}}\newcommand{\lc}{\operatorname{lc}}
+\title{The Hahn ambient and the actual SC move system}
+\author{Mathematical proof: anonymous author\\Translation and documented checks: continuation of 8 December 2026}
+\date{Working component, 8 December 2026}
+\begin{document}\maketitle
+\noindent\textbf{Scope.}
+We prove the Hahn ambient and point-class interfaces used by SC.  We use
+our separately expanded strict leading-term extension, least-support and
+connected-group arguments.  We prove the passage to the actual legal
+move system, including the temporary coefficient-field enlargement and
+its removal from the support bound.  This is source-exposed translation;
+we retain the anonymous author's mathematical credit and make no claim
+of a new Lean kernel verification.  We do not yet claim the whole SC
+chart theorem.
+
+\section{The ambient and its automorphisms}
+
+Let $k\subset\kappa$ be fields, with $\kappa$ algebraically closed, and
+put $F=\kappa((t^{\mathbb R}))$, with
+$\lvert f\rvert=\exp(-\operatorname{ord}f)$ for $f\ne0$.
+We use the algebraic closedness and spherical completeness proved in
+our strict leading-term component.  In particular $F$ is complete:
+for a Cauchy sequence, choose a subsequence whose tails lie in closed
+balls of radii tending to zero.  The balls are nested; a point in their
+intersection is the limit of the original sequence.
+The residue of an element of norm at most one is its coefficient at zero.
+Its kernel consists precisely of elements of norm strictly less than one.
+We write $A=\Aut_{k,\lvert\cdot\rvert}(F)$ and
+\[
+ N=\{g\in A:\ |g(z)-z|<|z|\text{ for every }z\ne0\}.
+\]
+Conjugating the defining inequality by an isometry shows that $N$ is
+normal in $A$.  Every $g\in A$ induces an automorphism $r(g)$ of
+$\kappa/k$; indeed $g$ preserves the valuation ring and its maximal
+ideal, and the inverse automorphism is induced by $g^{-1}$.
+Every element of $N$ induces the identity on the residue field.
+
+\begin{lemma}[Matching residues and leading terms]\label{lem:matching}
+Suppose $P,Q:K\hookrightarrow F$ are $k$-embeddings with
+$|P(f)|=|Q(f)|$ for every $f\in K$.  Let $\tau\in\Aut_k(\kappa)$
+satisfy
+\[
+ \res Q(f)=\tau(\res P(f))\quad\text{whenever }|P(f)|\leq1.
+\]
+Then there is $g\in A$ with $gP=Q$ and $r(g)=\tau$.
+\end{lemma}
+\begin{proof}
+First apply $\tau$ coefficientwise to $P$.  We may thus assume that the
+two residue maps agree and must construct $g$ with trivial residue action.
+Let $\Gamma=\operatorname{ord}P(K^\times)\subset\mathbb R$.  The quotient
+\[
+ \frac{\lc Q(f)}{\lc P(f)}
+\]
+is multiplicative in $f$.  It is $1$ when $\operatorname{ord}P(f)=0$,
+by the residue assumption.  It therefore defines a character
+$\chi:\Gamma\to\kappa^\times$.
+
+We extend $\chi$ to the additive group $\mathbb R$ explicitly.  Order
+extensions on subgroups by inclusion and take a maximal one by the union
+of chains.  If its domain $\Gamma'$ omits $a$, either no positive multiple
+of $a$ lies in $\Gamma'$, in which case we assign any nonzero value to
+$a$, or there is a least positive such integer $m$.  In the latter case
+we choose $z\in\kappa^\times$ with $z^m=\chi(ma)$, using algebraic
+closedness.  In both cases
+$\chi(\gamma+ja)=\chi(\gamma)z^j$ is a well-defined extension to
+$\Gamma'+\mathbb Za$, a contradiction.  Thus the domain is $\mathbb R$.
+
+The coefficient twist
+\[
+ C_\chi\!\left(\sum_\gamma a_\gamma t^\gamma\right)
+       =\sum_\gamma\chi(\gamma)a_\gamma t^\gamma
+\]
+is an isometric $k$-automorphism.  It is multiplicative because
+$\chi(\alpha+\beta)=\chi(\alpha)\chi(\beta)$; the supports and their
+well ordering are unchanged.  Its inverse uses $\chi^{-1}$ and it induces
+the identity on residues because $\chi(0)=1$.  By construction
+$C_\chi P(f)$ and $Q(f)$ have the same leading term for each $f\ne0$.
+The field isomorphism $C_\chi P(K)\to Q(K)$ is therefore strictly
+leading-term trivial.  Our strict extension theorem supplies $u\in N$
+extending it.  Then $uC_\chi$ has the required properties.  Restoring the
+initial coefficient automorphism gives $g$ and $r(g)=\tau$.
+\end{proof}
+\src{Desingularization/HahnEmbedding/CoefficientTwist.lean:1--185;
+Desingularization/HahnEmbedding/ResidueAutomorphism.lean:1--116}
+
+For an embedding $P$ let $L_P\subset\kappa$ be the image of its valuation
+ring under residue.  We record a direct rank bound.  If residues
+$\overline f_1,\ldots,\overline f_s$ are algebraically independent over
+$k$, lifts $f_i$ of norm at most one are algebraically independent over
+$k$: a polynomial relation in the lifts reduces to the same relation in
+the residues, since every nonzero element of $k$ has norm one.  Thus
+\[
+ \trdeg_k L_P\leq\trdeg_k K.                         \tag{1.1}
+\]
+The source also obtains finite rank by the coefficient normalization below.
+
+\begin{proposition}[The large complete Hahn ambient]\label{prop:large}
+Assume $\trdeg_k\kappa$ is infinite.  The field $F$ is complete, is
+trivially valued on $k$, and has the following two properties.
+\begin{enumerate}[label=(\roman*)]
+\item If $L\subset F$ has finite transcendence degree over $k$, every
+isometric $k$-embedding $\sigma:L\hookrightarrow F$ extends to an
+isometric $k$-automorphism of $F$.
+\item Given such an $L$ and positive real numbers $r_1,\ldots,r_m$,
+there are $b_i\in F$ with $|b_i|=r_i$ such that
+\[
+ \left|\sum_\alpha c_\alpha b^\alpha\right|
+       =\max_\alpha |c_\alpha|r^\alpha
+ \qquad(c_\alpha\in L).
+\]
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (i), the inclusion and $\sigma$ give isomorphic residue fields via
+$\res f\mapsto\res\sigma(f)$.  This is well defined because equality of
+residues is equivalent to $|f-g|<1$, which the isometry preserves.
+Both fields have finite transcendence degree by (1.1).  The residue-field
+isomorphism extends to $\tau\in\Aut_k(\kappa)$: extend first to their
+algebraic closures in $\kappa$, match transcendence bases of the remaining
+extensions, and extend across their algebraic closures.  The remaining
+bases have the same cardinality, since we remove finite transcendence
+degree from the infinite transcendence degree of $\kappa/k$.  Applying
+Lemma~\ref{lem:matching} proves (i).
+
+For (ii), put $s_i=t^{-\log r_i}$ and $L'=L(s_1,\ldots,s_m)$, which
+still has finite transcendence degree.  Choose $\alpha_i\in\kappa$
+algebraically independent over its residue field, and set
+$b_i=s_i\alpha_i$.  The desired norm formula reduces to the unit-radius
+Gauss formula for the $\alpha_i$ and coefficients in $L'$.  Divide a
+nonzero polynomial by a coefficient of maximal norm.  All resulting
+coefficients have norm at most one and at least one has nonzero residue.
+Their polynomial in the $\alpha_i$ has nonzero residue by algebraic
+independence.  Its norm is therefore one.  Multiplying back proves the
+formula, including the exact radii and every polynomial simultaneously.
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/LargeCompleteField.lean:1--153}
+
+\section{Two quotients and their stabilizers}
+
+Fix a real-valued nonarchimedean absolute value $v$ on $K$, trivial on $k$,
+and suppose $\trdeg_kK\leq n<\infty$.  Let $\mathcal P$ be the set of
+$k$-embeddings $P:K\hookrightarrow F$ satisfying $|P(f)|=v(f)$.
+We distinguish two equivalence relations:
+\[
+ \begin{split}
+ P\sim Q&\ \Longleftrightarrow\
+ \exists\theta<1\ \forall f\in K:\ |Q(f)-P(f)|\leq\theta|P(f)|,\\
+ P\asymp Q&\ \Longleftrightarrow\
+ \forall f\ne0:\ |Q(f)-P(f)|<|P(f)|.
+ \end{split}                                             \tag{2.1}
+\]
+In the first relation we may take $0\leq\theta<1$.
+Let $Y=\mathcal P/\sim$, $X=\mathcal P/\asymp$, and
+$\xi:Y\to X$ be the natural map.  These are equivalence relations:
+symmetry uses equality of norms and transitivity uses the ultrametric
+inequality (and the maximum of the two uniform constants for $\sim$).
+We write $L(x)=L_P$ for a representative of $x$; (2.1) shows this is
+independent of the representative.
+The actions of $A$ preserve both relations and commute with $\xi$.
+Moreover
+\[
+ L(gx)=r(g)L(x),\qquad
+ gx=x\ \Longrightarrow\ r(g)|_{L(x)}=1.                 \tag{2.2}
+\]
+These identities follow by applying $g$ to valuation-ring elements and
+then taking residues.
+
+The group $N$ acts trivially on $X$ and transitively on each fiber of
+$\xi$: for $P\asymp Q$, the isomorphism $P(K)\to Q(K)$ extends by the
+strict leading-term theorem to an element of $N$ mapping $P$ exactly to
+$Q$.  Proposition~\ref{prop:large} gives transitivity of $A$ on $Y$.
+Fix $y_0\in Y$, put $L=L(\xi(y_0))$, and let $\Gamma=A_{y_0}$.
+The residue map induces a surjection
+\[
+ r:\Gamma\twoheadrightarrow\Aut_L(\kappa).              \tag{2.3}
+\]
+Indeed every $\tau$ fixing $L$ satisfies the hypothesis of
+Lemma~\ref{lem:matching} with $P=Q$ representing $y_0$.  That lemma even
+supplies a lift fixing $P$ exactly.
+Consequently the algebraic-closure geometry over $L$ with the $\Gamma$
+action has the same free-placement and stationarity properties as the
+full field-automorphism action: lift the required field automorphism
+through (2.3).
+\src{Desingularization/HahnEmbedding/GaussFamily.lean:1--69;
+Desingularization/SemistableReduction/EquivariantFamilies/PointClassResidueField.lean:83--165}
+
+\section{The support bound over the correct residue field}
+
+\begin{lemma}[Finite coefficient normalization]\label{lem:normalize}
+For $P:K\hookrightarrow F$ there are $\rho\in N$ and a finite
+$D\subset\kappa$ such that every coefficient of every $\rho P(f)$ is
+algebraic over $k(D)$.  We may use at most $n$ coefficients in $D$.
+\end{lemma}
+\begin{proof}
+Choose a finite transcendence basis $f_1,\ldots,f_d$ of $K/k$, $d\leq n$.
+Inductively assume the images of the preceding $f_i$ have coefficients in
+an algebraically closed subfield $B=\acl_k(D)$.  If the next image already
+has all coefficients in $B$, do nothing.  Otherwise choose its first
+coefficient outside $B$, at exponent $\gamma$.  Our coefficient-motion
+lemma gives an element of $N$ fixing $B((t^{\mathbb R}))$ and replacing
+this series by its truncation through $\gamma$.  The earlier images stay
+fixed.  Add the one coefficient at $\gamma$ to $D$; all coefficients of
+the new truncation now lie in the new algebraic closure.  After $d$ steps
+this holds for the basis images.  Our proved algebraic-coefficient lemma
+then applies to the $k$-embedding $\rho P$ and the algebraic extension of
+$k(f_1,\ldots,f_d)$, and proves the assertion for every $f\in K$.
+\end{proof}
+\src{Desingularization/HahnEmbedding/ResidueAutomorphism.lean:156--206}
+
+A set $S\subset\kappa$ supports a point $y\in Y$, relative to $y_0$, if
+every $g\in\Gamma$ whose residue action fixes $S$ pointwise fixes $y$.
+We do not assume that every point has finite support.
+
+\begin{theorem}[Uniform rank bound]\label{thm:bound}
+Every point having finite-rank support has a closed support of rank at
+most $n$ in the algebraic-closure geometry over $L$.
+\end{theorem}
+\begin{proof}
+Normalize a representative of $y_0$ by Lemma~\ref{lem:normalize}.  Thus
+$\rho y_0=[P]$ with $\rho\in N$, all coefficients of $P(K)$ lying in
+$\kappa_0=\acl_L(D)$, and $D$ finite.  Let $y$ first be any point fixed
+by the kernel of (2.3).  We claim that $\rho y$ is fixed by every $u\in N$
+fixing $P(K)$ pointwise.  Its conjugate $\rho^{-1}u\rho$ fixes $y_0$ and
+has trivial residue action, so this is exactly the kernel assumption.
+
+Apply the finite coefficient-support theorem proved in our leading-term
+component to $P$ and the embedding class $\rho y$.  We obtain a closed
+set $B$ of rank at most $n$ over $\kappa_0$ such that every coefficient
+automorphism fixing $B$ fixes $\rho y$.  This also supports $y$ for the
+\emph{full} stabilizer action.  In fact, if $g\in\Gamma$ fixes $B$ in
+residue, $r(g)$ fixes $\kappa_0\subset B$.  Its coefficient lift fixes
+$P$ exactly.  Set
+\[
+ h=\rho^{-1}C_{r(g)}\rho.
+\]
+Then $h$ fixes $y_0$, fixes $y$, and has residue action $r(g)$, since
+$\rho\in N$.  Therefore $h^{-1}g$ is in the kernel of (2.3), which fixes
+$y$.  Hence $g$ fixes $y$.
+
+Now suppose $y$ has a finite-rank support over $L$.  The least-support
+theorem from our connected-group component supplies a closed least
+support $U$.  By free placement choose $\sigma\in\Gamma$ such that
+$\sigma U$ is independent from $D$ over $L$.  The point $\sigma y$ is
+fixed by the residue kernel because it has finite support.  Apply the
+preceding construction to it and obtain $B$ of rank at most $n$ over
+$\kappa_0$.  Leastness gives
+$\sigma U\subset\acl_L(D\cup B)$.  Thus
+\[
+ \begin{split}
+ \rk_L U+\rk_L D
+ &=\rk_L(\sigma U\cup D)\\
+ &\leq\rk_L(D\cup B)
+ =\rk_L D+\rk_{\kappa_0}B
+ \leq\rk_L D+n.
+ \end{split}
+\]
+All ranks here are finite, so cancellation gives $\rk_L U\leq n$.
+The temporary coefficient field has therefore not increased the bound.
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/PointClassResidueField.lean:14--81;
+Desingularization/SemistableReduction/EquivariantFamilies/PointClassResidueField.lean:166--191;
+Desingularization/SemistableReduction/EquivariantFamilies/SupportRankBound.lean:1--62}
+
+\section{Legal moves from Gauss families}
+
+For each index $i$ suppose we are given a nonarchimedean normed field
+$E_i$, a $k$-embedding $\iota_i:K\to E_i$ inducing $v$, a tuple
+$a_i=(a_{ij})_{j=1}^N$ satisfying the unit-radius Gauss norm formula over
+$\iota_i(K)$, and an isometric $k$-automorphism $\Phi_i$ of $E_i$ fixing
+each $a_{ij}$.  The subfield $\iota_i(K)(a_i)$ is assumed dense in $E_i$;
+completeness of $E_i$ is not required.
+For $P\in\mathcal P$ and a tuple $b\in F^N$ having the same Gauss
+property over $P(K)$, there is a unique isometric $k$-embedding
+\[
+ j:E_i\longrightarrow F,\quad j\iota_i=P,\quad j(a_{ij})=b_j.
+                                                               \tag{4.1}
+\]
+Indeed both polynomial evaluations have norm equal to the maximum of
+the coefficient norms.  They are injective, so their identification
+extends to an isometry of rational function fields.  Extend it to the
+dense closure by limits in complete $F$.  The extension preserves addition,
+multiplication, $1$ and the norm by continuity, and is unique by density.
+
+A tuple $b$ with $|b_j|\leq1$ is Gauss over $P$ if and only if its
+residues are algebraically independent over $L_P$.  For sufficiency,
+normalize a polynomial by a maximal coefficient and reduce, as in
+Proposition~\ref{prop:large}.  For necessity, lift the coefficients of a
+residue polynomial to valuation-ring elements of $K$.  A vanishing
+residue evaluation would have norm less than one, whereas any nonzero
+residue coefficient has norm one, contrary to the Gauss lower bound.
+
+We call $c\in\kappa^N$ legal at $y=[P]$ when it is algebraically
+independent over $L(\xi(y))$.  Choose any lifts $b_j$ of these residues
+with $|b_j|\leq1$.  For a signed letter $(i,\epsilon)$ define the moved
+point to be the uniform-nearness class of
+\[
+ P'=j\Phi_i^\epsilon\iota_i,\qquad\epsilon\in\{1,-1\},
+                                                               \tag{4.2}
+\]
+with $j$ as in (4.1).
+
+\begin{lemma}[Independence of representatives and lifts]\label{lem:sc28-move-lift-independence}
+The class (4.2) depends only on $y$, $c$ and the signed letter.
+\end{lemma}
+\begin{proof}
+Take isometric embeddings $j_1,j_2:E_i\to F$ arising from two choices.
+If the original embeddings are uniformly $\theta$-close, $\theta<1$,
+and the lift tuples have the same residues, choose
+\[
+ \eta=\max\bigl(\max(0,\theta),\max_j|j_2(a_{ij})-j_1(a_{ij})|\bigr)<1.
+\]
+We show $|j_2(x)-j_1(x)|\leq\eta|x|$ for every $x\in E_i$.
+The inequality is preserved under products and inverses, by expanding a
+product difference and using that both maps are isometries.  It holds
+for the coefficients $\iota_i(K)$ and the variables $a_{ij}$; each
+variable has norm one by the Gauss formula.  For a polynomial, expand
+the difference termwise.  Each term is bounded by $\eta$ times its norm,
+and every term norm is bounded by the polynomial norm by the Gauss
+formula.  Thus the inequality holds for all polynomials and consequently
+for their quotients.  Density extends the inequality to every $x$.
+Apply this to $x=\Phi_i^\epsilon\iota_i(f)$, whose norm is $v(f)$.
+This gives the required uniform-nearness relation for the outputs.
+\end{proof}
+\src{Desingularization/HahnEmbedding/GaussPointIsometry.lean:1--202;
+Desingularization/HahnEmbedding/TransformedEmbedding.lean:1--187}
+
+The following remaining move properties now have explicit verifications.
+Applying $g\in A$ to (4.1) gives covariance, with the parameters changed
+by $r(g)$.  Replacing $j$ by $j\Phi_i^\epsilon$ shows that the opposite
+signed letter with the same parameters reverses the move.  It also shows
+that those parameters remain Gauss over the output, hence legal there.
+Finally
+\[
+ L(\xi(y'))\subset L(\xi(y))(c_1,\ldots,c_N).           \tag{4.3}
+\]
+To see this, write a norm-one element $x=\Phi_i^\epsilon\iota_i(f)$
+as a limit of rational functions and choose one within distance less
+than one.  Its norm is one.  Divide numerator and denominator by a
+coefficient of maximal denominator norm.  The Gauss formula makes both
+polynomials bounded coefficientwise and the denominator norm one.
+After applying $j$, the residue of $x$ is the quotient of their residue
+polynomials in $c$, proving (4.3).  Elements of norm less than one have
+zero residue.  Together with Sections 2--3, these arguments verify every
+field, transitivity, lifting, covariance, inverse, legality and support
+condition in the actual legal move-system structure.  A separate
+composition property for special flow families is still required by the
+absorbing-word application; we have not inserted it into the construction
+of an arbitrary family.
+\src{Desingularization/SemistableReduction/EquivariantFamilies/LegalMoveSystem.lean:1--128}
+
+\section{Connected nilpotence for the actual fiber group}
+
+Assume now that $K/k$ is finitely generated, of characteristic $p>0$.
+For $y_0\in Y$ let $Z=\xi^{-1}(\xi(y_0))$.  The fiber group consists
+of permutations of $Z$ commuting with $N$ and having finite-rank support
+for the conjugation action of $\Gamma=A_{y_0}$.  Here connected subgroups
+are precisely the orbit-ratio groups described and proved in our
+connected-group component; connectedness is not a topological assertion.
+
+\begin{theorem}[The required fiber connected-nilpotence property]\label{thm:sc28-fiber-connected-nilpotence}
+Every connected subgroup of this fiber group is nilpotent.
+\end{theorem}
+\begin{proof}
+Write a connected subgroup as $J=H_A(x_0)$ for a closed finite-rank base
+$A$ over $L=L(\xi(y_0))$.  Normalize $y_0$ as in Theorem~\ref{thm:bound}:
+$\rho y_0=[P]$, $\rho\in N$, and all coefficients of $P(K)$ lie in
+$\kappa_0=\acl_L(D)$ for finite $D$.  Because $\rho$ is leading-term
+trivial, $[P]$ and $y_0$ have the same image in $X$.  Thus the underlying
+fiber is exactly the set of same-graded uniform-nearness classes of $P$.
+This identification embeds the fiber group injectively into the group
+$G(P)$ of all permutations of those classes commuting with $N$.
+
+Set $B=\acl_L(D\cup A)$.  The connected-group generic-base theorem
+proved in our companion component supplies an element $x\in J$, generic
+over $B$, with
+\[
+ J=H_B(x).                                             \tag{5.1}
+\]
+The set $B$ is a finite-rank closed set also in the closure geometry over
+$\kappa_0$.  We compare the two orbit actions on the image $\iota(x)$ in
+$G(P)$.  If $g\in\Gamma$ fixes $B$ in residue, its residue action is a
+$\kappa_0$-automorphism $\sigma$ fixing $B$.  Its coefficient lift
+$C_\sigma$ fixes $P$ exactly, and
+$h=\rho^{-1}C_\sigma\rho$ fixes $y_0$ with the same residue action as
+$g$.  The quotient $h^{-1}g$ fixes every finite support, so acts trivially
+on the fiber group.  Thus conjugation by $g$ equals conjugation by $h$
+on $x$.  Under $\iota$, conjugation by $h$ equals conjugation by
+$C_\sigma$: the extra conjugations by $\rho\in N$ act trivially on any
+permutation commuting with $N$.  Therefore
+\[
+ \iota\bigl(\operatorname{Orb}_{\Gamma_B}(x)\bigr)
+ \subset\operatorname{Orb}_{\Aut(\kappa/B)}(\iota(x)).    \tag{5.2}
+\]
+The rank-bounded Hahn-class group theorem in
+\texttt{sc\_connected\_groups.tex} applies with coefficient base
+$\kappa_0$.  Its hypotheses hold: $K/k$ is finitely generated,
+$\trdeg_kK\leq n$, $P$ has coefficients in $\kappa_0$, and
+$\kappa/\kappa_0$ still has infinite transcendence degree because
+$L/k$ and $D$ have finite rank.  It says that the orbit-ratio group
+$H_B(\iota(x))\subset G(P)$ is nilpotent.  Equation (5.2) and (5.1)
+embed $J$ into that group.  Every subgroup of a nilpotent group is
+nilpotent, proving the claim.
+\end{proof}
+\src{Desingularization/SemistableReduction/EquivariantFamilies/LegalMoveSystem.lean:129--222;
+Desingularization/SemistableReduction/EquivariantFamilies/SystemOfFamilies.lean:1--26}
+
+\section{Exact completion status of this component}
+
+We have expanded both the source's large-complete-field interface
+(\nolinkurl{LargeAndComplete}) and its family-system construction
+(\nolinkurl{ExistsSystemOfFamilies}), including the actual finite-support
+bound and connected nilpotence.  We have not proved the remaining
+special-family composition and generic balanced-word construction, the
+additive algebraic cover, or the final chart-tower transport and descent
+within this document.  Those remain separate obligations in the complete
+SC translation, not additional hypotheses in the SC theorem.
+\end{document}

@@ -1,0 +1,359 @@
+\section{Finite toric refinements and their valuation points}
+\label{sec:scf-toric-refinement}
+
+We prove the finite toric-refinement step used after the monomial
+bounds. We include the integer basis argument, the verification of
+the new chart, and the extension of valuation points. Thus we do
+not assume the existence of the toric refinement in this component.
+The source result and proof are due to the anonymous author.
+
+\subsection{The positive integer basis algorithm}
+
+\begin{lemma}[A positive basis for finitely many vectors]
+\label{lem:scf-positive-lattice-basis}
+Let \(h_1,\ldots,h_r>0\) be linearly independent over
+\(\mathbb Q\). For a finite set \(E\subset\mathbb Z^r\)
+satisfying \(h\cdot a>0\) for every \(a\in E\), there is a
+unimodular integer basis \(b_1,\ldots,b_r\) such that
+\[
+ h\cdot b_j>0\quad\text{for every }j,
+ \qquad
+ a=\sum_j c_j(a)b_j,\quad c_j(a)>0
+ \quad(a\in E).
+ \tag{P1}\label{eq:scf-perron-output}
+\]
+For \(r=0\), the assertion has its empty interpretation.
+\end{lemma}
+
+\begin{proof}
+We give a terminating algorithm. We maintain positive,
+\(\mathbb Q\)-independent weights \(h\) and the coordinate
+vectors of the finitely many lattice elements. If \(h_i>h_j\),
+we make the elementary coordinate change
+\[
+ T_{ij}a=a+a_i e_j,\qquad
+ h'_i=h_i-h_j,\quad h'_l=h_l\ (l\ne i).
+ \tag{P2}\label{eq:scf-perron-transvection}
+\]
+It is unimodular, with inverse \(a\mapsto a-a_i e_j\), and
+\(h'\cdot T_{ij}a=h\cdot a\).
+The new weights are positive and independent. For a coordinatewise
+nonnegative vector \(a\), we have \(T_{ij}a\geq a\).
+Hence these changes preserve all nonnegativity and strict
+positivity that have already been obtained.
+
+We first make one positive-weight vector \(a\) nonnegative.
+If it has a negative coordinate, it also has a positive coordinate,
+because \(h\cdot a>0\). Choose \(i,j\) with
+\(a_i=P=\max_l a_l>0\) and
+\(a_j=-N=\min_l a_l<0\).
+We have \(h_i\ne h_j\), by independence.
+If \(h_i>h_j\), change \(a_j\) to \(a_j+a_i=P-N\)
+using \eqref{eq:scf-perron-transvection}. Its negative magnitude
+strictly decreases, and its new positive part is strictly below
+\(P\). If \(h_j>h_i\), use the reverse transvection; it
+changes \(a_i\) to \(P-N\), strictly decreases its positive
+part, and creates a negative part strictly below \(N\).
+
+For a nonnegative integer vector \(v\), define
+\[
+ M(v)=(r+1)\max_l v_l
+       +\#\{l:v_l=\max_jv_j\}.
+\]
+We apply this to \(a_+=(\max(a_l,0))_l\) and
+\(a_-=(\max(-a_l,0))_l\).
+Decreasing a coordinate that attains the maximum strictly decreases
+\(M\): either the maximum drops by at least one, which outweighs
+any change of at most \(r\) in the count, or the maximum stays
+fixed and its count drops. Changing a coordinate that is strictly
+below an unchanged maximum to another value strictly below it
+leaves \(M\) unchanged.
+Thus in the first case above \(M(a_-)\) strictly decreases
+and \(M(a_+)\) stays fixed; in the second case the roles reverse.
+The nonnegative integer \(M(a_+)+M(a_-)\) strictly decreases
+at every step. The procedure therefore terminates, and it can
+terminate only when all coordinates of \(a\) are nonnegative.
+
+We next make every coordinate positive. There is an index \(i\)
+with \(a_i>0\). For a coordinate \(j\) that is still zero,
+if \(h_i>h_j\), one change \(T_{ij}\) makes it positive.
+If \(h_j>h_i\), we repeatedly apply \(T_{ji}\).
+While \(a_j=0\), this leaves \(a_i\) unchanged and replaces
+\(h_j\) by \(h_j-h_i\). After finitely many repetitions
+\(0<h_j<h_i\); the Archimedean property gives finiteness,
+and independence prevents equality with an integer multiple.
+We then apply \(T_{ij}\). Previously positive coordinates
+never decrease. Repeating for finitely many \(j\) gives strict
+positivity of the entire vector.
+
+Finally, process the finite list \(E\) successively.
+Every elementary change preserves the positivity of all previously
+processed vectors. Let \(T\) be the composite integer
+automorphism on coordinate vectors. Set \(b_j=T^{-1}e_j\).
+These are a unimodular basis; their weights are the final positive
+weights. The final coordinates \(Ta\) are strictly positive
+for every \(a\in E\), which proves
+\eqref{eq:scf-perron-output}. When \(r=0\), no vector has
+positive weight, so \(E\) is empty and no step is needed.
+\end{proof}
+
+\subsection{Construction of the refined chart}
+
+\begin{theorem}[A finite adapted toric refinement]
+\label{thm:scf-finite-toric-refinement}
+Let \(C=(R;x,y,W)\) be a chart as in the preceding section,
+and let \(\Psi\) be a finite set of its monomials.
+There is a chart \(C^*=(R^*;x^*,y,W)\) of the same field,
+centered over the same ground, with the following properties:
+\begin{enumerate}
+\item Every \(x_j^*\) is a Laurent monomial in \(x\), and
+\[
+ R^*=(R[x_1^*,\ldots,x_r^*])_v.
+ \tag{P3}\label{eq:scf-toric-ring}
+\]
+The chart \(C^*\) dominates \(C\).
+\item Every \(\psi\in\Psi\), and every quotient
+\(\psi/\phi\) with \(\psi,\phi\in\Psi\), is a monomial
+for \(C^*\). If such an element has norm at most one, it
+belongs to \(R^*\); if it has norm less than one, its quotient
+by \(\prod_jx_j^*\) belongs to \(R^*\).
+\end{enumerate}
+In particular, \(|\psi|\leq|\phi|\) implies
+\(\psi/\phi\in R^*\).
+\end{theorem}
+
+\begin{proof}
+Write \(\psi=u_\psi x^{a_\psi}\), with
+\(u_\psi\in R^\times\) and \(a_\psi\in\mathbb Z^r\).
+Put \(h_i=-\log|x_i|>0\). Multiplicative independence of
+the values of \(x\) says precisely that the \(h_i\) are
+\(\mathbb Q\)-independent.
+From the finite list consisting of all \(a_\psi\), all
+\(a_\psi-a_\phi\), and all standard basis vectors, retain
+the vectors of positive \(h\)-weight. Apply
+Lemma~\ref{lem:scf-positive-lattice-basis} to this list and set
+\(x_j^*=x^{b_j}\). The new coordinates have positive weights,
+so \(0<|x_j^*|<1\). Their values remain independent.
+Every old coordinate has an expression
+\[
+ x_i=\prod_j(x_j^*)^{c_{ji}},\qquad c_{ji}>0.
+ \tag{P4}\label{eq:scf-old-boundary-positive}
+\]
+For \(r=0\), we take \(R^*=R\) and retain the original chart;
+all its monomials are units. We henceforth discuss \(r>0\).
+
+Set \(A=R[x^*]\), bounded by one, and \(R^*=A_v\).
+It is essentially of finite type over the same ground as \(R\),
+has fraction field \(K\), and is a Noetherian local domain.
+We verify that its maximal ideal is
+\(J=(x^*,y)R^*\), and that its residue field equals that of
+\(R\). An element \(f\in A\) has an expression
+\(f=r_0+\sum_{I\ne0}r_I(x^*)^I\), with coefficients in \(R\).
+The nonconstant part lies in \((x^*)A\) and has norm less than
+one. Thus \(|f|<1\) if and only if \(|r_0|<1\).
+In that case \(r_0\in(x,y)R\), which lies in \((x^*,y)A\)
+by \eqref{eq:scf-old-boundary-positive}.
+Conversely every element of that ideal is small.
+Therefore this ideal is the valuation-center maximal ideal of
+\(A\), and the quotient is \(R/\mathfrak m_R\).
+Localization at norm-one elements preserves that quotient and
+gives the claimed description of \(R^*\).
+
+The residues of \(W\) are consequently still a \(p\)-basis.
+The field tuple \((x^*,y,W)\) is a \(p\)-basis of \(K\):
+unimodularity gives mutually inverse Laurent monomial expressions
+for \(x\) and \(x^*\), so
+\[
+ K^p(x^*,y,W)=K^p(x,y,W)=K.
+\]
+Both tuples have the same length \(d\), and
+\([K:K^p]=p^d\). The \(p^d\) new \(p\)-monomials span;
+the degree equality makes them independent. The rational rank
+and residue-integrality condition are unchanged: the field is
+the same, the new boundary values are an integer basis of the
+old ones, and every witnessing monic polynomial over \(R\)
+is also one over \(R^*\). This verifies all chart fields.
+The affine-model center over the same ground follows by adjoining
+the finite tuple \(x^*\) to an affine model for \(R\), then
+localizing at its valuation center. Localizing the old model
+before or after adjoining that tuple gives the same center.
+
+Every old monomial is a Laurent monomial in \(x^*\) times
+an old unit, and is therefore a \(C^*\)-monomial.
+We verify monomial denominators over \(R\).
+Every element of \(A\) is a Laurent polynomial in \(x\)
+with coefficients in \(R\), so it has a denominator that is
+a positive monomial in \(x\). If \(f=a/h\in R^*\), with
+\(a,h\in A\) and \(|h|=1\), choose
+\(a=a_0/d_a\), \(h=h_0/d_h\), where
+\(a_0,h_0\in R\) and \(d_a,d_h\) are old positive monomials.
+Then
+\[
+ f=\frac{a_0d_h}{d_ah_0}.
+\]
+The denominator belongs to \(R\). Since
+\(h_0=h d_h\), it is a \(C^*\)-monomial: \(h\) is a
+unit of \(R^*\), and \(d_a,d_h\) are monomials in the new
+coordinates. Thus \(C^*\) dominates \(C\).
+
+For an element \(u x^a\) in the finite requested list,
+\(|u|=1\). If its norm is less than one, then
+\(h\cdot a>0\), so every new coordinate exponent of \(a\)
+is a positive integer. Its expression therefore belongs to
+\(R^*\), even after division by \(\prod_jx_j^*\).
+If its norm equals one, independence gives \(a=0\), and it
+is already a unit of \(R\). If its norm exceeds one, the
+required monomial expression still holds and no integrality
+is asserted. This treats both the original elements and their
+quotients, proving the theorem.
+\end{proof}
+
+\subsection{Monomialization from bounds on the unit ball}
+
+We now use the finite monomial hull proved in
+Section~\ref{sec:scf-ball-foundations}. We assume the norm on
+\(\Omega\) is surjective onto \(\mathbb R_{\geq0}\), so the
+nearby radii used in that argument are available.
+For every \(g\in R\), that proof supplies a finite
+\(E_g\subset\mathbb N^r\) with
+\[
+ g\in(x^\alpha:\alpha\in E_g)R.
+ \tag{P5}\label{eq:scf-toric-finite-hull}
+\]
+If \(g\ne0\), then \(E_g\ne\varnothing\).
+If all chart-unit-ball points \(\pi\) satisfy \(|\pi(g)|\leq B\),
+then \(|x^\alpha|\leq B\) for every \(\alpha\in E_g\).
+
+\begin{theorem}[Finite monomialization on the unit ball]
+\label{thm:scf-toric-monomialization-on-ball}
+Let \(G\subset R\setminus\{0\}\) and
+\(Q\subset R\times\mathbb Z^r\) be finite.
+Suppose that, for every chart-unit-ball point \(\pi\),
+\[
+ |\pi(g)|=|g|\quad(g\in G),\qquad
+ |\pi(f)|\leq|x^\beta|\quad((f,\beta)\in Q).
+\]
+There is a toric refinement \(C^*\) as in
+\eqref{eq:scf-toric-ring} such that every \(g\in G\) is an
+adapted monomial and every \(f/x^\beta\), with
+\((f,\beta)\in Q\), belongs to \(R^*\).
+\end{theorem}
+
+\begin{proof}
+For \(g\in G\), choose a monomial \(m_g=x^{\alpha_g}\)
+of largest norm among the nonempty finite hull \(E_g\).
+We have \(|m_g|\leq|g|\).
+Apply Theorem~\ref{thm:scf-finite-toric-refinement} to the
+finite list of all these \(m_g\), all \(x^\beta\) from \(Q\),
+and every hull monomial required for \(G\) and \(Q\).
+For every \(\alpha\in E_g\), the quotient
+\(x^\alpha/m_g\) belongs to \(R^*\).
+Equation~\eqref{eq:scf-toric-finite-hull} then gives
+\(g/m_g\in R^*\). Boundedness implies
+\(|g|\leq|m_g|\), so equality holds and \(g/m_g\) is a
+unit of \(R^*\). Since \(m_g\) is adapted, multiplication
+by this unit makes \(g\) adapted as well.
+For \((f,\beta)\in Q\), every hull monomial satisfies
+\(|x^\alpha|\leq|x^\beta|\), so its quotient by
+\(x^\beta\) is in \(R^*\). The same finite ideal expansion
+places \(f/x^\beta\) in \(R^*\).
+The zero element causes no exception: its empty hull gives
+the zero quotient directly.
+\end{proof}
+
+\subsection{Lifting valuation points through a toric refinement}
+
+\begin{theorem}[Point extension and the unit ball]
+\label{thm:scf-toric-point-extension}
+Let \(C^*\) be any toric refinement of \(C\), so that
+\eqref{eq:scf-toric-ring} holds and every new boundary coordinate
+is a Laurent monomial in the old ones.
+Let \(\pi:R\to\Omega\) be a ring homomorphism, bounded by one,
+sending every small element of \(R\) to a small element, and
+satisfying \(|\pi(x_i)|=|x_i|\) for every \(i\).
+There is a unique extension \(\pi^*:R^*\to\Omega\) with the
+same boundedness and small-element properties. It satisfies
+\(|\pi^*(x_j^*)|=|x_j^*|\) for every \(j\).
+If \(\pi\) belongs to the chart unit ball, then \(\pi^*\)
+belongs to the refined chart unit ball.
+\end{theorem}
+
+\begin{proof}
+Every \(\pi(x_i)\) is nonzero. We therefore extend \(\pi\)
+uniquely to \(R[x_1^{-1},\ldots,x_r^{-1}]\), which contains
+\(A=R[x^*]\). For a new boundary coordinate, its Laurent
+monomial expression gives
+\(|\pi(x_j^*)|=|x_j^*|<1\).
+It follows that the restriction to \(A\) is bounded by one.
+
+For \(f\in A\), choose a polynomial expression and let
+\(r_0\in R\) be its constant coefficient in the variables
+\(x^*\). Both \(f-r_0\) and \(\pi(f)-\pi(r_0)\) have
+norm less than one. If \(|f|=1\), then \(|r_0|=1\).
+The element \(r_0\) is a unit of \(R\), so boundedness of
+\(\pi(r_0)\) and \(\pi(r_0^{-1})\) forces
+\(|\pi(r_0)|=1\). Hence \(|\pi(f)|=1\).
+If \(|f|<1\), then \(|r_0|<1\), so \(|\pi(r_0)|<1\)
+and \(|\pi(f)|<1\).
+All norm-one localization denominators consequently have images
+of norm one. The map extends to \(R^*=A_v\), is bounded,
+and carries its small elements to small elements.
+Any extension must take the same values on the new coordinates,
+by their Laurent monomial relations and the nonzero images of
+the old boundaries; it then has the same values on \(A_v\).
+This proves uniqueness.
+
+For the unit-ball assertion, choose \(0\leq\delta<1\) such that
+\(|\pi(f)-f|\leq\delta\) for every \(f\in R\).
+Write \(\pi(x_i)=x_i(1+\epsilon_i)\), with
+\(|\epsilon_i|<1\), and choose a common \(0\leq\epsilon<1\)
+bounding the finite tuple of these errors. For every integer
+\(n\),
+\[
+ |(1+\epsilon_i)^n-1|\leq\epsilon.
+\]
+For nonnegative \(n\) this follows by a finite geometric sum;
+for negative \(n\) it follows by inversion, since
+\(|1+\epsilon_i|=1\). Finite products give
+\[
+ |\pi(x_j^*)-x_j^*|\leq\epsilon|x_j^*|<|x_j^*|.
+\]
+Put \(\delta^*=\max(\delta,\epsilon)<1\).
+For every polynomial in \(x^*\) with coefficients in \(R\),
+the difference-of-products identity and boundedness of all
+factors show that its image differs from itself by at most
+\(\delta^*\), uniformly in the degree and number of terms.
+For a norm-one denominator \(h\),
+\[
+ |\pi(h)^{-1}-h^{-1}|=|\pi(h)-h|\leq\delta^*.
+\]
+The same uniform bound therefore holds on \(A_v\).
+Together with the strict relative boundary inequalities, this
+is exactly the refined unit-ball condition. When \(r=0\),
+the toric refinement has no new coordinates and the assertion
+reduces to the original point.
+\end{proof}
+
+\subsection{Source correspondence and exact scope}
+
+We read the complete integer algorithm in
+\path{ValuationCharts/PositiveBasisChange.lean}, including its
+positive/negative maximum-count measure. We expanded the chart
+construction in
+\path{ValuationCharts/FFiniteCharts/ToricRefinement.lean}.
+The finite hull and its use correspond to
+\path{StableChartRefinement/HenselizationInCharts/ToricMonomialization.lean}.
+The point-extension interface is
+\path{ToricRefinementPredicates.lean}, lines 57--59, in that
+directory; its source proof is in \path{IntegralFractions.lean}.
+These paths are relative to
+\path{Desingularization/LogResolution/}.
+
+We have proved finite toric refinement, the stated finite
+monomialization from ball bounds, and extension of valuation
+points. Stability under an entire automorphism family requires
+an additional finite-data reduction and sharp-ring argument.
+Extraction of all formal-flow coefficients also remains a
+separate step. We have not treated those statements as automatic
+consequences, and we have not claimed the full SCF theorem or
+performed a local Lean kernel check.

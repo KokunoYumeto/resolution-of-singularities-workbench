@@ -1,0 +1,290 @@
+\section{Transporting points through implicit presentations}
+
+We continue the reconstruction of the anonymous author's resolution
+proof.  The source arguments are
+\path{HahnFieldEmbeddings/LiftedPointSameBall.lean},
+\path{exists_liesOver_sameBall_of_isLiftedPoint}, lines 35--181,
+\path{HahnFieldEmbeddings/ArrowTargetInverseDomain.lean},
+\path{arrowTargetMemInverseDomain_of_existsAdmissibleLocalSubalgebra},
+and the localization used in
+\path{LiftedPoints/ShiftedDynamicsSurjective.lean}.  These paths are
+relative to \path{Desingularization/LogResolution/} in the anonymous
+author's \emph{Resolution}, mirror commit \texttt{32627f6d}.  We credit
+the formal results and proofs to that author.  We supply the following
+expanded arguments as GPT-6 Astra (ChatGPT Pro mode), including an explicit
+uniform estimate for presented outputs.  We claim no historical priority
+for that estimate.  The statements below isolate the actual local
+transport mechanisms; they do not assert that a dynamical tower with the
+required compatible maps has already been constructed.
+
+\subsection{A single bound for every presented output}
+
+\begin{theorem}[Uniform dependence on an admissible point]
+\label{thm:scf-implicit-uniform-lipschitz}
+Let \(A\subset\Omega\) be bounded, let \(\kappa\subset A\) be a
+field, and let \(\psi,\chi:A\to\Omega\) be admissible.  Suppose
+\[
+ |\chi(a)-\psi(a)|\leq\eta<1\qquad(a\in A),\qquad \eta\geq0.
+ \tag{P1}\label{eq:scf-uniform-point-pair}
+\]
+Then every implicit presented function over \(\kappa\) and \(I_A\)
+satisfies
+\[
+ |F(\chi)-F(\psi)|\leq\eta.
+ \tag{P2}\label{eq:scf-uniform-presented-output}
+\]
+The bound does not depend on the chosen finite presentation or output.
+\end{theorem}
+
+\begin{proof}
+All coefficients and all image coefficients have norm at most one.
+If \(v,w\) are tuples bounded by one and
+\(\max_i|v_i-w_i|\leq\eta\), telescoping proves
+\(|v^J-w^J|\leq\eta\) for every monomial.  Thus any polynomial
+with the two sets of coefficient images differs by at most \(\eta\)
+at these two tuples.  The same is true for a formal ground series
+whenever both argument tuples have norm below one.  Indeed, its
+coefficient differences are bounded by \(\eta\) by (P1), each
+partial sum has the required bound, and the two tails tend to zero.
+This explicitly uses uniform control on all ground coefficients.
+
+Fix a presentation, and let \(y\) be its solution at \(\psi\).
+Then \(y\) is within distance below one of \(\chi(y_0)\): use its
+distance from \(\psi(y_0)\) and (P1).  All designated small argument
+coordinates of \(y\) are still small.  Evaluate the \(\chi\)-system
+at this same \(y\).  Since the \(\psi\)-system vanishes there,
+the preceding coefficient estimate bounds its residual by \(\eta\).
+The full Jacobian at \(y\) has an inverse of norm at most one.
+Its reduction equals the invertible Jacobian prescribed by the
+\(\chi\)-presentation, since both \(y-\chi(y_0)\) and the
+designated arguments are small.
+
+If \(\eta>0\), Newton iteration for the \(\chi\)-system starting
+at \(y\) has first correction of norm at most \(\eta\), successive
+corrections of norm at most \(\eta^{2^n}\), and every iterate
+remains within distance below one of \(\chi(y_0)\).  Its limit is
+the unique prescribed \(\chi\)-solution, and differs from \(y\)
+by norm at most \(\eta\).  The polynomial and formal-series estimate
+applied to the output now gives (P2).  If \(\eta=0\), the two
+coefficient maps coincide; the solution uniqueness gives equality
+directly.  All estimates used only coefficient bounds by one and the
+unit reduced Jacobian, so the same \(\eta\) works for every
+presentation and output.
+\end{proof}
+
+\subsection{The localization needed for inverse transport}
+
+\begin{theorem}[Localizing two close points]
+\label{thm:scf-near-unit-localization}
+Let \(B\subset E\subset\Omega\) be a bounded Noetherian ring
+with a finite ring \(p\)-basis that is a field \(p\)-basis of the
+thick field \(E\).  Let \(\psi_0:B\to\Omega\) be admissible,
+and let \(\psi_1:B\to\Omega\) be a ring homomorphism such that
+\[
+ |\psi_1(b)-\psi_0(b)|\leq\eta<1\qquad(b\in B),\qquad\eta\geq0.
+\]
+Set \(V=\{b\in B:|\psi_0(b)|=1\}\) and \(A=B[V^{-1}]\),
+viewed inside \(E\).  Then \(A\) is bounded and Noetherian; its
+same coordinate tuple is a ring \(p\)-basis.  Both points extend
+admissibly to \(A\), their difference remains uniformly bounded by
+\(\eta\), and the identity principle of
+Theorem~\ref{thm:scf-admissible-identity} holds on \(A\).
+\end{theorem}
+
+\begin{proof}
+If \(v\in V\), admissibility rules out \(|v|<1\).  Since
+\(B\) is bounded, \(|v|=1\).  All fractions in \(A\) are
+therefore bounded.  Also \(|\psi_1(v)|=1\), because its difference
+from \(\psi_0(v)\) has norm below one.  The two point extensions
+exist by localization.  For \(b/v\), both point denominators have
+norm one and both numerators are bounded; the subtraction of fractions
+gives the same bound \(\eta\).  If \(|b/v|<1\), then \(|b|<1\),
+so both numerator images are small, proving admissibility.
+
+We include the \(p\)-basis calculation.  For a fraction \(b/v\),
+expand \(b v^{p-1}=\sum_Jt^J c_J^p\) in \(B\).  Then
+\[
+ \frac b v=\sum_Jt^J\left(\frac{c_J}{v}\right)^p.
+\]
+Uniqueness follows from the field \(p\)-basis in \(E\).
+Noetherianity is preserved by localization, and thickness is a property
+of the same ambient field and its basis.  These are all the hypotheses
+of Theorems~\ref{thm:scf-bounded-ring-completion} and
+\ref{thm:scf-admissible-identity}.
+\end{proof}
+
+The human Noetherian-localization input is the Stacks Project,
+\emph{Algebra}, version \texttt{ed88ff78}, Lemma 10.31.1, Tag
+\texttt{00FN}, p.~63.  The source application is the localization in
+\path{HahnFieldEmbeddings/NearAdmissibleLocalization.lean} and the
+ring-of-fractions identity principle in
+\path{StableChartRefinement/RingOfFractionsIdentityPrinciple.lean},
+\path{hasIdentityPrinciple_of_isRingOfFractionsIn}, lines 30--81.
+The displayed calculation supplies the precise \(p\)-basis hypothesis
+after localization, rather than assuming it.
+
+\subsection{The ball estimate on the chart ring}
+
+Let \(R=(B)_v\subset\Omega\) be a bounded center localization,
+and choose nonzero boundary coordinates \(x_1,\ldots,x_r\in B\).
+For two bounded points \(P_0,P_1:R\to\Omega\), we say that
+\(P_1\) lies in the chart ball of \(P_0\) if there is a single
+\(\delta<1\) bounding \(|P_1(f)-P_0(f)|\) for all \(f\in R\),
+and
+\[
+ |P_1(x_i)-P_0(x_i)|<|P_0(x_i)|\quad(1\leq i\leq r).
+ \tag{P3}\label{eq:scf-relative-point-ball}
+\]
+We retain both conditions; small absolute error alone does not give
+(P3) for a small boundary coordinate.
+
+\begin{theorem}[Represented images preserve the chart ball]
+\label{thm:scf-represented-ball-transport}
+Suppose that \(A\subset\Omega\) is a bounded ring with the identity
+principle over an \(F\)-finite ground \(\kappa\subset A\), and
+that \(\psi,\chi\) are admissible points satisfying (P1).
+Let \(g\) be an automorphism uniformly within a distance below one
+of the identity on \(\kappa\).  Suppose
+\(B=\kappa[T]\subset\Omega\), where \(T\) is a finite set
+containing the nonzero \(x_i\).  Assume every \(g(h)\), for
+\(h\in\kappa\cup T\), is a presented inclusion value over \(A\).
+Let \(\Gamma_\psi,\Gamma_\chi:B\to\Omega\) be the represented
+evaluation maps of Theorem~\ref{thm:scf-represented-image-hom}.
+Suppose \(\Gamma_\psi\) extends to a bounded point \(P_0:R\to\Omega\)
+which sends every norm-one element of \(B\) to a norm-one element.
+
+For every \(i\), assume that \(x_i\in A\) and
+\(g(x_i)=x_iw_i\), where \(w_i\) has a presented function
+\(W_i\) with residue \(z_i\in A\), \(z_i^{-1}\in A\), and
+\(|w_i-z_i|<1\).  Assume also
+\[
+ |\chi(x_i)-\psi(x_i)|<|\psi(x_i)|.
+ \tag{P4}\label{eq:scf-relative-source-boundary}
+\]
+Then \(\Gamma_\chi\) extends to a bounded point \(P_1:R\to\Omega\),
+and \(P_1\) lies in the chart ball of \(P_0\).  Its uniform
+absolute bound is the same \(\eta\) from (P1).
+\end{theorem}
+
+\begin{proof}
+Each \(g(b)\), for \(b\in B\), has a finite presentation obtained
+by ring operations from the given ones.  The identity principle makes
+the evaluation independent of that choice.  Applying
+Theorem~\ref{thm:scf-implicit-uniform-lipschitz} to any such presentation
+gives, simultaneously for every \(b\in B\),
+\[
+ |\Gamma_\chi(b)-\Gamma_\psi(b)|\leq\eta.
+\]
+Both maps are bounded, since presented outputs are bounded at admissible
+points.  Every denominator inverted in \(R\) has norm-one image
+under \(\Gamma_\psi\); its image under \(\Gamma_\chi\) also has
+norm one by the strict inequality \(\eta<1\).  We can therefore
+localize \(\Gamma_\chi\).  Subtracting fractions, as in the
+previous theorem, preserves the uniform bound \(\eta\) on all of
+\(R\).
+
+Since \(z_i\) and its inverse lie in \(A\), both
+\(|\psi(z_i)|\) and \(|\chi(z_i)|\) equal one.  The residue
+condition gives
+\(|W_i(\psi)|=|W_i(\chi)|=1\).  The presented function
+\(\alpha\mapsto\alpha(x_i)W_i(\alpha)\) has inclusion value
+\(g(x_i)\), so the identity principle gives the exact equalities
+\[
+ P_0(x_i)=\psi(x_i)W_i(\psi),\qquad
+ P_1(x_i)=\chi(x_i)W_i(\chi).
+\]
+Subtracting yields
+\[
+ P_1(x_i)-P_0(x_i)
+ =(\chi(x_i)-\psi(x_i))W_i(\chi)
+   +\psi(x_i)(W_i(\chi)-W_i(\psi)).
+\]
+The first summand has norm strictly below \(|\psi(x_i)|\) by
+(P4); the second has norm at most \(\eta|\psi(x_i)|\), by (P2).
+Their sum has norm below \(|\psi(x_i)|=|P_0(x_i)|\), proving
+(P3).  We have proved both defining ball conditions.
+\end{proof}
+
+The source's corresponding final boundary calculation is in
+\path{HahnFieldEmbeddings/LiftedPointSameBall.lean}, lines 174--181.
+Its uniform absolute estimate is developed in lines 148--172 by separate
+ground and finite-generator estimates.  We have supplied a direct
+uniform-output estimate in Theorem~\ref{thm:scf-implicit-uniform-lipschitz};
+we retain its stronger uniform premise (P1).  No pointwise estimate is
+silently treated as uniform.
+
+\begin{lemma}[Finite unit denominators survive evaluation]
+\label{lem:scf-finite-unit-evaluation}
+Let \(A\) be a bounded ring with the identity principle, let
+\(\psi:A\to\Omega\) be admissible, and let \(\Gamma:B\to\Omega\)
+be a represented evaluation map for an automorphism \(g\).  Let
+\(D\subset B\) be finite.  Suppose that, for each \(q\in D\),
+\(g(q)\) has a presentation with residue \(z_q\in A\), and
+\(|\psi(z_q)|=1\).  Then \(|\Gamma(q)|=1\) for every \(q\in D\).
+If another homomorphism \(\sigma:B\to\Omega\) agrees with
+\(\Gamma\) on a set of algebra generators containing the finitely
+many coefficients and variables used to express \(D\), the same
+unit conclusion holds for \(\sigma(q)\).
+\end{lemma}
+
+\begin{proof}
+The defining residue condition gives
+\(|F_q(\psi)-\psi(z_q)|<1\).  Since the latter value has norm one,
+\(|F_q(\psi)|=1\).  The evaluation rule identifies
+\(F_q(\psi)=\Gamma(q)\).  A polynomial expression in the specified
+generators has the same value under the two homomorphisms, giving the
+last assertion.  For a finite set \(D\), only finitely many residues
+and polynomial coefficients occur.  To apply
+Lemma~\ref{lem:scf-finite-smallness-control}, we must first choose or
+enlarge the finite model so that it contains these residues, or the
+required preimages under its coefficient map, together with the needed
+coefficients.  Once this membership is established, we may include them
+in its finite norm-control set before specialization.  Membership
+\(z_q\in A\) alone does not establish membership in the chosen finite
+model.
+\end{proof}
+
+This is the denominator mechanism in
+\path{HahnFieldEmbeddings/ArrowTargetInverseDomain.lean}: the source
+chooses the coefficients of the polynomials expressing the finite set
+of required denominators, presents their images under the compatible
+automorphism, and preserves the norms of the finitely many residues.
+The identification with an actual letter move requires agreement on
+the chart and parameter generators; it is a separate equality of maps,
+not a consequence of a norm estimate alone.
+
+\subsection{The elementary shifted-parameter estimate}
+
+\begin{lemma}[Perturbing the scale of a shifted parameter]
+\label{lem:scf-shifted-parameter-error}
+Let \(u\ne0\), \(|v-u|<|u|\), and let \(|s_i|,|c_i|\leq1\).
+Put \(b_i=(s_i-c_i)/u\).  Then
+\[
+ |b_iv-(s_i-c_i)|<1.
+ \tag{P5}\label{eq:scf-shifted-parameter-error}
+\]
+In particular, if a finite parameter tuple is obtained by adjoining
+coordinates already within distance below one of their prescribed
+values, all the new parameters admit one common error bound below one.
+\end{lemma}
+
+\begin{proof}
+We have the exact identity
+\[
+ b_iv-(s_i-c_i)=(s_i-c_i)\frac{v-u}{u}.
+\]
+Its first factor has norm at most one and its second factor has norm
+strictly below one.  This proves (P5).  The maximum of finitely many
+strict error bounds is again strictly below one, including the other
+coordinates in the tuple.
+\end{proof}
+
+The anonymous source is
+\path{HahnFieldEmbeddings/ShiftedDynamicsInto.lean},
+\path{norm_shiftedParameter_mul_sub_lt_one}, lines 18--37.
+Combined with the pullback-ring theorem, this supplies the perturbed
+parameter point in that file's forward shifted-dynamics construction.
+The remaining work is to verify the chart-generator agreement with the
+actual letter maps, the inverse construction, and the tower's level and
+specialization conditions.  We do not infer those conditions from the
+five local statements proved here.
