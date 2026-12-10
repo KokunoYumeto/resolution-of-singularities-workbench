@@ -1,0 +1,2285 @@
+\chapter[Divisor Induction and Faithful Cohen Bases]{Divisor Induction, Component Frames, and Faithful Cohen Bases}
+\label{ch:book4-divisor-induction}
+
+\begin{scopebox}[Alignment with 8 December Part~2c]
+This chapter closes the mixed-characteristic local log principalization
+deduction of Book~IV. In the working draft (\monofile{TOME.tex}), this
+material appeared as Chapter~10 immediately after the toric adic chart
+calculus; here it stands at its true logical terminus after
+Chapters~1--9, matching \S\S16--17 (Theorem~F and Theorem~A) of the
+8~December~2026 exposition Part~2c
+(\monofile{res-mixed-characteristic-2026-12-08}).
+
+Taking as input the zero-label faithful relative principalization
+statement~\(\mathrm{P}_0\) established across Chapters~1--9 over all
+Cohen power series bases with Frobenius lifts, together with the
+equal-characteristic-\(p\) resolution theorem (Part~2a, Theorem~6.6,
+which is proved purely within characteristic~\(p\) from Books~I--II and
+hence is completely non-circular here), this chapter discharges the five
+mechanisms of the simultaneous induction on the number of labelled
+divisors:
+\begin{enumerate}
+\item replacing a non-faithful Cohen base on a characteristic-zero
+  branch by a faithful Cohen power series base via scalar restriction
+  (\S\ref{sec:c3-div-base}, Theorem~\ref{thm:c3-scalar-induction});
+\item constructing the realized trace frame, conductor ideal, and
+  seminorm projection on the normalization \(\widetilde{H}\) of a single
+  branch~\(H\) (\S\ref{sec:c3-div-branch});
+\item passing from a normalized blowup on \(\widetilde{H}\) to an
+  ordinary blowup \(\Bl_L H\) via Veronese generation, monomial descent,
+  and the conductor product (\S\ref{sec:c3-div-ordinary},
+  Theorem~\ref{thm:c3-conductor-step});
+\item lifting branch centres uniformly to the ambient regular model via
+  saturated ideals \(C_e = J(J^e + I_{\mathcal{D}})\) and gluing across
+  separated branches (\S\ref{sec:c3-div-lifting},
+  Theorems~\ref{thm:c3-lift-branch} and~\ref{thm:c3-component-gluing});
+\item handling branches on which the residue characteristic~\(p\)
+  vanishes via Part~2a Theorem~6.6 (\S\ref{sec:c3-div-charp},
+  Corollary~\ref{cor:c3-special-resolution}) and executing the two-pass
+  tail induction from \(\mathrm{P}_m\) to \(\mathrm{P}_{m+1}\)
+  (\S\ref{sec:c3-div-induction},
+  Theorem~\ref{thm:c3-simultaneous-successor}).
+\end{enumerate}
+\end{scopebox}
+
+Let us summarize the logical flow of the chapter. In a divisor induction
+for mixed-characteristic frames over a complete local Cohen base
+\(\Lambda = O[[t_1,\dots,t_d]]\), passing from an ambient model~\(W\) to
+the normalized closure \(\widetilde{H}\) of a horizontal prime divisor
+\(E \in D_0\) creates two immediate obstructions. First, the structure
+map \(\Lambda \to K_H\) into the function field of~\(H\) need no longer
+be injective: either \(p \neq 0\) in~\(K_H\) and \(\Lambda\) has a
+nonzero kernel, or \(p = 0\) in~\(K_H\) and the branch lies entirely in
+equal characteristic~\(p\). Second, the induction hypothesis produces a
+\emph{normalized} blowup of the normalization~\(\widetilde{H}\), whereas
+lifting a centre back to the ambient model~\(W\) requires an
+\emph{ordinary} blowup of the possibly non-normal scheme~\(H\) itself
+whose centre remains monomial on a prescribed open locus.
+
+The six sections below resolve both obstructions in sequence.
+Section~\ref{sec:c3-div-base} uses Cohen's structure theorem to replace
+\(\Lambda\) by a faithful sub-base \(\Lambda' = O[[Y_1,\dots,Y_e]]\)
+whenever \(p \neq 0\) in~\(K\), showing that models, ideals,
+quasi-projectivity, and the norm sphere are preserved identically under
+scalar restriction. Section~\ref{sec:c3-div-branch} builds the
+realized scheme model, the trace frame on~\(\widetilde{H}\), its
+conductor~\(\mathfrak{c}\), and the continuous projection of norm
+spheres. Section~\ref{sec:c3-div-ordinary} combines monomial descent on
+excellent regular local rings, Veronese ordinary-blowup realization
+(Lemma~\ref{lem:c3-ordinary-veronese}), and the conductor product
+\(L = \pi_H \mathfrak{c}\,\nu_* M\) to realize the normalized branch
+resolution as \(\Bl_L H\). Section~\ref{sec:c3-div-lifting} lifts the
+branch centres to \(C_e = J(J^e + I_{\mathcal{D}})\) with a single
+uniform exponent~\(e\), preserving snc along the strict transforms and
+monomiality over the level open~\(V[n_2]\). Section~\ref{sec:c3-div-charp}
+treats the equal-characteristic-\(p\) branches where \(p = 0\)
+in~\(K_H\), and Section~\ref{sec:c3-div-induction} completes the
+simultaneous induction \(\mathrm{P}_m \Rightarrow \mathrm{P}_{m+1}\)
+over all Cohen bases, deducing both the relative and absolute
+principalization theorems for any finite list of labelled divisors from
+\(\mathrm{P}_0\).
+
+\begin{conventionsbox}[Active Conventions in This Chapter (see Module~0B)]
+\begin{itemize}
+\item \textbf{Model-to-scheme bridge (Conventions~\extref{conv:M1}{M1}
+  and~\extref{conv:M2}{M2}):} Normal varieties and normalized blowup
+  models are initially described as sets of local subalgebras in a
+  function field~\(K\) (\extref{conv:M1}{M1}); Lemma~\ref{lem:c3-scheme-models}
+  identifies them with integral normal separated schemes of finite type
+  (\extref{conv:M2}{M2}), while Lemma~\ref{lem:c3-ordinary-veronese} and
+  Proposition~\ref{prop:c3-conductor-blowup} convert normalized blowups
+  into ordinary Rees blowups~\(\Bl\).
+\item \textbf{Norms and valuations (Convention~\extref{conv:V1}{V1} and
+  Remark~\extref{rem:V1-V2-dict}{V1--V2}):} Local seminorms and the
+  normalized link \(\{|\pi| = \exp(-1)\}\) use multiplicative
+  ultrametric norms~\(|\cdot|\) (\extref{conv:V1}{V1}); additive
+  discrete valuations~\(v\) appear locally in
+  Lemmas~\ref{lem:c3-monomial-descent} and~\ref{lem:c3-level-open},
+  translating via \(|f| = \exp(-v(f)/v(\pi))\).
+\item \textbf{Cohen bases (Convention~\extref{conv:C2}{C2}):} Throughout
+  this chapter, \(\Lambda = O[[t_1,\dots,t_d]]\) is a complete regular
+  local Cohen power series base with finite residue \(p\)-basis lifts
+  and a Frobenius lift~\(\Phi\); torus rank is zero, so every element
+  of~\(K\) has degree zero.
+\end{itemize}
+\end{conventionsbox}
+
+% ======================================================================
+\section{Changing the coefficient ring in the divisor induction}
+\label{sec:c3-div-base}
+% ======================================================================
+
+Let \(O\) be a complete discrete valuation ring of mixed characteristic
+with uniformizer~\(p\) and residue field~\(\kappa\) finite
+over~\(\kappa^p\). We work over a complete local base
+\(\Lambda = O[[t_1,\dots,t_d]]\) equipped with lifts \(s_i \in \Lambda\)
+of a finite \(p\)-basis of~\(\kappa\) and an endomorphism~\(\Phi\)
+lifting Frobenius modulo~\(p\) and sending the \(s_i, t_j\) to their
+\(p\)-th powers. Write \(\fm = (p, t_1, \dots, t_d)\) for the maximal
+ideal of~\(\Lambda\).
+
+A \emph{frame} here has trivial torus (rank zero), function field~\(K\),
+and underlying space~\(X\) of local rings in~\(K\). An \emph{affine
+chart} \(A \subset K\) is a normal \(\Lambda\)-subalgebra of finite type
+with fraction field~\(K\), and its points are the localizations
+\(A_{\fp}\). The space~\(X\) has a nonempty finite chart cover, and any
+valuation ring in~\(K\) dominates at most one point of~\(X\). An
+\emph{open subspace} is a subset covered by such charts. We take a
+nonzero coherent \emph{boundary ideal}~\(\pi\) containing~\(p\) (a
+nonunit in the base), and require log regularity where~\(\pi\) is the
+unit ideal. A \emph{coherent ideal} in this description is given by its
+stalks, generated on each chart by a common finite list in its ring,
+with at least one nonzero member. An \emph{admissible ideal} is coherent
+and the radical of each stalk contains the boundary ideal there.
+\emph{Models} are normalized blowups in admissible ideals. A frame is
+\emph{realized} if its points and boundary are the local rings and ideal
+stalks of an integral normal separated scheme of finite type over the
+base with the specified function field. In the \emph{admissible frames}
+considered here, \(X\) is quasi-projective and \(\fm \cO_X \subset \pi\).
+There is no assumption that \(\Lambda \to K\) is injective in this last
+condition; we call the frame \emph{faithful} when \(\Lambda \to K\) is
+injective.
+
+\begin{lemma}[An injective base for a field of characteristic zero]
+\label{lem:c3-faithful-base}
+If \(p \neq 0\) in~\(K\), there is a local homomorphism
+\(\Lambda' = O[[Y_1,\dots,Y_e]] \to \Lambda\) with \(0 \le e \le d\),
+sending the variables \(Y_1,\dots,Y_e\) into~\(\fm\), such that the
+composite \(\Lambda' \to K\) is injective and the image of~\(\Lambda\)
+in~\(K\) is a finite \(\Lambda'\)-module. The new base~\(\Lambda'\)
+carries all the indicated Frobenius-lift data.
+\end{lemma}
+
+\begin{proof}
+The coefficient-ring argument is that of the Stacks Project
+(\cite{p70-Stacks}, \S10.160, Lemmas~2 and~11, Case~II of the latter).
+Put \(B = \Lambda/\ker(\Lambda \to K)\). Since \(\ker(\Lambda \to K)\)
+is a prime ideal of the complete Noetherian local ring~\(\Lambda\), the
+quotient~\(B\) is a complete Noetherian local domain. It contains the
+given ring~\(O\), since every nonzero ideal of the discrete valuation
+ring~\(O\) contains a power of~\(p\), while \(p \neq 0\) in the
+domain~\(B \subset K\). Moreover \(p \in \fm_B\) is a nonzero nonunit
+in~\(B\). Write \(e = \dim(B/pB) \ge 0\). Then \(\dim B = e + 1\) by the
+dimension formula for a nonzero nonunit in a Noetherian local domain
+(\cite{p70-Stacks}, Lemma~10.60.13). Because \(B\) is a quotient
+of~\(\Lambda\) and \(\dim \Lambda = d + 1\), we have
+\(0 \le e \le d\).
+
+Lift a system of parameters of \(B/pB\) to elements
+\(y_1,\dots,y_e \in \fm\) (an empty list if \(e = 0\)). Since
+\(\Lambda\) is \(\fm\)-adically complete, the \(O\)-algebra substitution
+\(Y_i \mapsto y_i\) converges in~\(\Lambda\) and defines a local
+homomorphism \(\Lambda' = O[[Y_1,\dots,Y_e]] \to \Lambda\) sending
+\(\fm_{\Lambda'} = (p, Y_1,\dots,Y_e)\) into~\(\fm\). For the ideal
+\(I = (p, y_1, \dots, y_e)B = \fm_{\Lambda'} B\), the quotient \(B/I\)
+is a zero-dimensional Noetherian local ring (hence Artinian, with
+nilpotent maximal ideal) whose residue field is \(\kappa = O/pO\); each
+subquotient \((\fm_B/I)^k / (\fm_B/I)^{k+1}\) is therefore a
+finite-dimensional \(\kappa\)-vector space, so \(B/I\) is finite
+over~\(\kappa\). Lift a \(\kappa\)-vector-space basis of \(B/I\) to
+\(b_1,\dots,b_s \in B\). Because \(B/I\) is Artinian local, \(\fm_B^N
+\subset I \subset \fm_B\) for some \(N \ge 1\), so the \(I\)-adic and
+\(\fm_B\)-adic topologies on~\(B\) agree; in particular, \(B\) is
+\(I\)-adically separated and complete. Modulo~\(I^{n+1}\), every element
+of~\(I^n\) is a sum of the~\(b_j\) times homogeneous forms of degree~\(n\)
+in \(p, y_1,\dots,y_e\) with coefficients in~\(O\). Starting from any
+\(x \in B\), successively subtracting these approximations produces, for
+each~\(j\), a series of homogeneous forms of increasing degrees in
+\(p, Y_1,\dots,Y_e\) over~\(O\). Each degree-\(n\) form lies in
+\(\fm_{\Lambda'}^n\), so the series converges in the
+\(\fm_{\Lambda'}\)-adically complete ring~\(\Lambda'\). By continuity
+of \(\Lambda' \to B\) and \(I\)-adic separatedness of~\(B\), this
+proves \(B = \sum_{j=1}^s \Lambda' b_j\), so \(B\) is a finite
+\(\Lambda'\)-module.
+
+Now let \(\fq = \ker(\Lambda' \to B)\). The induced finite inclusion
+\(\Lambda'/\fq \hookrightarrow B\) preserves Krull dimension by lying
+over, going up, and incomparability, so
+\(\dim(\Lambda'/\fq) = \dim B = e + 1 = \dim \Lambda'\). Since
+\(\Lambda'\) is a Noetherian local domain of finite dimension, the prime
+ideal~\(\fq\) must vanish, and hence \(\Lambda' \to B \subset K\) is
+injective.
+
+Finally, we construct the Frobenius-lift data on~\(\Lambda'\). Because
+\(\Phi(t_j) = t_j^p \in (t_1,\dots,t_d)\) for every~\(j\), the finitely
+generated ideal \((t_1,\dots,t_d)\) is stable under~\(\Phi\). Hence
+\(\Phi\) descends to an endomorphism \(\Phi_O\) of
+\(O = \Lambda/(t_1,\dots,t_d)\) which still lifts Frobenius
+modulo~\(pO\) (since \(\Phi(a) - a^p \in p\Lambda\) projects into
+\(pO\)) and sends the constant terms \(\bar{s}_i \in O\) of the~\(s_i\)
+to their \(p\)-th powers. Applying \(\Phi_O\) coefficientwise on
+\(\Lambda' = O[[Y_1,\dots,Y_e]]\) and substituting \(Y_i^p\) for
+\(Y_i\) defines an endomorphism~\(\Phi'\) of~\(\Lambda'\). Modulo
+\(p\Lambda'\), the Frobenius on \(\kappa[[Y_1,\dots,Y_e]]\) sends
+\(\sum c_\alpha Y^\alpha\) to \(\sum c_\alpha^p Y^{p\alpha}\), so
+\(\Phi'\) lifts Frobenius modulo~\(p\), the constant terms~\(\bar{s}_i\)
+still lift the prescribed \(p\)-basis of~\(\kappa\) (as
+\(s_i \equiv \bar{s}_i \pmod{\fm}\)), \(\Phi'(\bar{s}_i) = \bar{s}_i^p\),
+\(\Phi'(Y_i) = Y_i^p\), and \(\Lambda'\) is complete regular local with
+maximal ideal \((p, Y_1,\dots,Y_e)\). No compatibility of the
+substitution \(Y_i \mapsto y_i\) with the two Frobenius lifts is needed.
+\end{proof}
+
+For the next two propositions, allow any tower of commutative rings
+\(A' \to A \to K\) ending in a field~\(K\), with the first map local,
+\(A' \to K\) injective, and \(B = \operatorname{im}(A \to K)\) finite
+over~\(A'\). Write \(R^-\) for an \(A\)-subalgebra \(R \subset K\)
+with scalars restricted to~\(A'\), and \(T^+ = B[T]\) for an
+\(A'\)-subalgebra \(T \subset K\) enlarged to one over~\(A\). Apply the
+minus sign pointwise to spaces and families of divisors. On ideal data,
+set
+\[
+  J^-(T) = J(T^+), \qquad L^+(R) = L(R^-).
+\]
+Only the values at points of the spaces in question will matter.
+
+\begin{proposition}[Scalar restriction on models]
+\label{prop:c3-scalar-models}
+Restriction gives a correspondence on normal charts, normal varieties,
+their opens, and coherent ideals. It commutes with taking pullbacks,
+normalized blowups, and log blowups, preserves and reflects divisorial
+and principal conditions, and carries quasi-projective frames to
+quasi-projective frames. It preserves realization by normal schemes.
+\end{proposition}
+
+\begin{proof}
+For any \(A\)-subalgebra \(R \subset K\) we have \(B \subset R\), hence
+\((R^-)^+ = B[R] = R\). Conversely, every element of~\(B\) is integral
+over~\(A'\); thus if an \(A'\)-subalgebra \(T \subset K\) is integrally
+closed in~\(K\), then \(B \subset T\), so \(T^+ = B[T] = T\) as subsets
+of~\(K\) and \((T^+)^- = T\). A finite \(A'\)-module generating set
+of~\(B\) supplies the extra algebra generators needed to view a
+finite-type \(A\)-subalgebra as a finite-type \(A'\)-algebra. Conversely,
+any algebra generating set over~\(A'\) already generates over~\(A\) for
+a ring containing~\(B\). Fraction fields and integral closedness
+in~\(K\) are unchanged. Prime ideals, localizations, units, and
+domination depend only on the underlying subrings of~\(K\). In
+particular \(\Spec(R^-) = (\Spec R)^-\) in the local-ring description.
+Any valuation ring of~\(K\) dominating a restricted point is integrally
+closed in~\(K\) and contains~\(A'\), hence already contains~\(B\). The
+uniqueness of centres, chart covers, open inclusions, and their
+converses follow immediately. Every open of a restricted space lifts by
+taking the inverse images of its points (sending each normal local ring
+\(T\) to \(T^+\)).
+
+At corresponding rings, \(T^+ = T\) and \(R^- = R\) as underlying sets,
+so the two recipes for ideals give literally the same subsets of elements.
+Finite generating sets, spans, products, radicals, integral closure
+equations for ideals, and principality are therefore preserved and
+reflected. Pullback at~\(S\) takes the span in~\(S\) of the given stalks
+at points dominated by~\(S\), so it commutes as well. For
+\(0 \neq f \in J(R)\), the blowup chart at~\(R\) is built from
+\(R[J(R)/f]\). This ring already contains~\(B\). Normalizing it
+in~\(K\), taking localizations, and retaining those dominating~\(R\)
+gives precisely the same local rings over either base.
+
+A labelled divisor is specified by finitely many height-one local rings
+for each label. Its reduced ideal at~\(R\) is the intersection in~\(R\)
+of the maximal ideals of the indicated rings containing~\(R\), so it is
+unchanged. The same holds for the total boundary ideal~\(\Delta\), the
+product of the boundary ideal~\(\pi\) and the reduced ideal of the union
+of the labelled divisors. Log coordinates involve only the local ring,
+units, dimensions, and the boundary radical. In particular, the simple
+normal crossings condition (abbreviated snc) and the requirement of at
+most one local branch per label are unchanged. So is the boundary monoid
+\[
+  \{f \in R \setminus \{0\} : \Delta(R) \subset \sqrt{fR}\}.
+\]
+An ideal is \emph{monomial} if it is generated locally by members of
+this monoid, and a \emph{log blowup} is the normalized blowup of such an
+ideal cosupported in the original boundary. A centre given over~\(A'\)
+lifts by the plus recipe \(L^+(R) = L(R^-)\), which recovers every stalk
+upon restriction. This proves the assertions about models in both
+directions.
+
+For quasi-projectivity, take nonzero projective coordinates
+\(s_i \in K\) whose projective closure over~\(A\) contains~\(X\) as an
+open subspace. Choose nonzero \(A'\)-module generators \(b_a\) of~\(B\),
+including~\(1\), and form all products \(b_a s_i \in K\). For each old
+denominator \(s_i = 1 \cdot s_i\), the new affine denominator chart
+over~\(A'\) has coordinate ring
+\[
+  A'[b_a s_j / s_i : a, j] = B[s_j / s_i : j],
+\]
+since setting \(j = i\) recovers all generators~\(b_a\) of~\(B\) while
+setting \(b_a = 1\) recovers all ratios \(s_j/s_i\). Thus the restricted
+points of~\(X^-\) belong to the new projective closure (and to its
+normalization, since the chart rings agree identically), and their old
+normal charts still cover them inside it; equivalently, the union of
+these denominator charts is an open subspace in the new closure.
+
+In torus rank zero, every element of~\(K\) has degree zero by the
+fraction axiom and closure under inversion, so homogeneity imposes no
+further condition. The distinguished element~\(p\) of a frame remains a
+nonunit in~\(A'\), since a unit in~\(A'\) would map to a unit in~\(A\).
+The other frame axioms have just been verified. Finally, for a realizing
+integral normal separated finite-type \(A\)-scheme \(X_{\mathrm{sch}}\)
+with function field~\(K\), every affine chart ring lies inside~\(K\) and
+therefore kills \(\ker(A \to K)\); hence the structure morphism
+\(X_{\mathrm{sch}} \to \Spec A\) factors through the closed subscheme
+\(\Spec B \hookrightarrow \Spec A\). Composing with the finite (hence
+finite-type) morphism \(\Spec B \to \Spec A'\) yields the composite
+\(X_{\mathrm{sch}} \to \Spec A \to \Spec A'\), which remains of finite
+type over~\(A'\). Neither the underlying scheme, its function field
+identification, nor the boundary ideal sheaf changes.
+\end{proof}
+
+\begin{proposition}[The normalized link under scalar restriction]
+\label{prop:c3-scalar-link}
+The topology on local seminorms is induced from that for the restricted
+frame. Restriction identifies the two norm spheres homeomorphically,
+preserving all ideal norms, tubes on models, and ratio regions. In
+particular, the existence of a tube neighbourhood inside any such tube
+is preserved and reflected.
+\end{proposition}
+
+\begin{proof}
+A local seminorm consists of a subring \(R \subset K\) over the base and
+a multiplicative ultrametric seminorm on~\(R\), bounded by~\(1\) on the
+base, vanishing precisely on the nonunits of~\(R\), and extended by zero
+outside~\(R\). It is \emph{centred} at~\(S\) if \(S \subset R\), the
+norm is at most~\(1\) on~\(S\), and strict inequality holds on~\(S\)
+precisely on the nonunits of~\(S\). Restricting scalars sends the pair
+\((R, |\cdot|)\) to \((R^-, |\cdot|)\) with the same underlying
+function; all centre tests at corresponding rings coincide immediately.
+Conversely, if a restricted seminorm over~\(A'\) has support ring~\(R\)
+containing~\(B\), then it lifts uniquely to a local seminorm over~\(A\):
+indeed, any element \(b \in B\) satisfies a monic polynomial equation
+over~\(A'\), and if \(|b| > 1\) then the leading power \(b^n\) would
+have norm strictly greater than every lower-degree term (since the
+coefficients in~\(A'\) have norm at most~\(1\)), contradicting the
+ultrametric inequality. Thus \(|b| \le 1\) on all of~\(B\).
+
+The norm \(|I|\) of a coherent ideal~\(I\) is the supremum of the norms
+of elements of its stalks at centres on~\(X\). Since corresponding
+ideals have identical element sets at corresponding stalks, this gives
+equality of ideal norms even before restricting to the sphere. The
+topology on local seminorms is the initial topology for the norms of
+coherent ideals cosupported in the boundary. Both directions of
+Proposition~\ref{prop:c3-scalar-models} for coherent ideals show that
+the two families of defining functions agree after pullback along scalar
+restriction; hence the topology on local seminorms over~\(A\) is induced
+from that over~\(A'\).
+
+The tube of a subset of a model consists of those local seminorms with
+support ring \(R \in X\), \(\pi(R) = R\), and a centre in that subset.
+In the restricted tube, the requirement \(R \in X^-\) implies that~\(R\)
+is integrally closed in~\(K\) and contains~\(A'\), hence \(B \subset R\),
+so the unique inverse lift just proved applies. The norm sphere is the
+locus in the tube of~\(X\) where \(|\pi| = \exp(-1)\). We therefore
+obtain a bijection between the two norm spheres carrying the induced
+topology---hence a homeomorphism---preserving all ideal norms, all tubes
+on models, and all ratio tests \(|a| \le c|b|\) at every radius~\(c\).
+A neighbourhood on the sphere is the restriction of an ambient
+neighbourhood, which proves the final assertion.
+\end{proof}
+
+\begin{proofidea}
+Given a non-faithful admissible frame over~\(\Lambda\) with \(p \neq 0\)
+in~\(K\), Lemma~\ref{lem:c3-faithful-base} constructs a faithful Cohen
+sub-base \(\Lambda' = O[[Y_1,\dots,Y_e]] \to \Lambda\) over which
+\(\operatorname{im}(\Lambda \to K)\) is finite. Because normal charts,
+normalized blowups, log blowups, and norm spheres depend only on the
+underlying subrings of~\(K\) (Propositions~\ref{prop:c3-scalar-models}
+and~\ref{prop:c3-scalar-link}), one restricts scalars to~\(\Lambda'\),
+invokes the faithful theorem there, and lifts the resulting centres and
+opens back to~\(\Lambda\) without altering either rational level.
+\end{proofidea}
+
+\begin{theorem}[The simultaneous induction over coefficient rings]
+\label{thm:c3-scalar-induction}
+Fix \(m \ge 0\). If the relative principal resolution assertion for
+\(m\)~labels holds on all faithful admissible frames over all Cohen
+power series bases with Frobenius lifts as above, then it holds for all
+admissible frames with \(p \neq 0\) in~\(K\). The same implication holds
+for the assertion that an integrally closed coherent ideal cosupported
+in the boundary on a principal snc open of a model is monomial there if
+it becomes principal on a log blowup.
+\end{theorem}
+
+\begin{proof}
+In the first assertion, the frame \((X,\pi)\) over~\(\Lambda\) is
+realized and admissible with \(p \neq 0\) in~\(K\), the \(m\)~given
+divisors are snc off the boundary (with at most one branch per label)
+and their generic points lie off the boundary. We are given admissible
+ideals \(a, b\), a finite list of ideals cosupported in the boundary,
+and rational numbers \(0 \le q < q'\). On a model of~\(X\) there is an
+open~\(V\) with principal boundary, snc with the labels at boundary
+points, on which \(a, b\) and the listed ideals are principal, and whose
+tube contains a neighbourhood of \(\{|a| \le \exp(-q)|b|\}\) on the norm
+sphere.
+
+Apply Lemma~\ref{lem:c3-faithful-base} to obtain a faithful Cohen base
+\(\Lambda' = O[[Y_1,\dots,Y_e]] \to \Lambda\) carrying the required
+Frobenius-lift data, followed by Propositions~\ref{prop:c3-scalar-models}
+and~\ref{prop:c3-scalar-link}. Because the new variables \(Y_i\) map
+into \(\fm\) and \(\fm\cO_X \subset \pi\), both \(p\) and the images
+of the~\(Y_i\) belong to every boundary stalk, so
+\(\fm_{\Lambda'} \cO_{X^-} \subset \pi^-\). Thus the restricted frame is
+admissible, faithful, and realized over~\(\Lambda'\), carrying all
+\(m\)~labels together with all the required principality, snc, and tube
+neighbourhood hypotheses. Apply the assumed faithful assertion
+over~\(\Lambda'\). Lift the resulting admissible centre~\(J'\) to~\(X\)
+by \(J(R) = J'(R^-)\). By Proposition~\ref{prop:c3-scalar-models}, its
+normalized blowup has principal boundary and principal transforms of the
+listed ideals everywhere, and is snc with the labels at boundary points.
+Over the smaller ratio region \(\{|a| \le \exp(-q')|b|\}\), lift the log
+blowup of~\(V^-\) and the common open of that log blowup and the global
+solution. By Proposition~\ref{prop:c3-scalar-link}, the tube of this
+common open still contains a neighbourhood of the indicated ratio region.
+This establishes the full relative conclusion over~\(\Lambda\) without
+changing either level \(q\) or~\(q'\).
+
+For the second assertion, there is no realization requirement. Apply the
+same base change via Lemma~\ref{lem:c3-faithful-base} and
+Proposition~\ref{prop:c3-scalar-models} to the given model, its
+principal snc open, the ideal, and the log blowup. The integral closure
+equations and the principal pullback condition agree stalk by stalk.
+The monomial generators obtained over the faithful base~\(\Lambda'\)
+are already boundary monomial generators in the original rings.
+\end{proof}
+
+% ======================================================================
+\section{The frame on a single branch}
+\label{sec:c3-div-branch}
+% ======================================================================
+
+Let \(F = (X,\pi)\) be an admissible frame over~\(\Lambda\) as above,
+now assuming \(\Lambda \hookrightarrow K\). A \emph{label}~\(D_i\) is a
+finite set of prime divisors, specified by their discrete valuation
+rings with generic points off \(V(\pi)\). Assume that the reduced union
+of \(D_0, \dots, D_m\) is snc off \(V(\pi)\) and that at most one branch
+per label passes through each point off \(V(\pi)\); we allow a single
+prime divisor to occur in more than one label. Write \(W \to X\) for a
+model. Fix a branch \(E \in D_0\), with discrete valuation ring~\(O_E\)
+and residue homomorphism \(\rho\colon O_E \to K_H\). Because \(W \to X\)
+is an isomorphism off \(V(\pi)\), the model~\(W\) has the same open off
+\(V(\pi)\) as~\(X\) and hence contains the generic point of~\(E\).
+
+\begin{lemma}[Local rings and scheme models]
+\label{lem:c3-scheme-models}
+A normal variety of local rings over the present base and its coherent
+ideals are realized by an integral normal separated scheme of finite
+type and its ideal sheaves. A normalized blowup model with pulled-back
+boundary is realized by the scheme normalized blowup. The normalized
+closure of a codimension-one point is realized by normalizing the
+reduced scheme closure. All these constructions preserve
+quasi-projectivity when it is assumed on the original variety.
+\end{lemma}
+
+\begin{proof}
+Glue a finite normal affine chart cover by identifying equal local rings
+inside the specified function field~\(K\). Explicitly, if two charts
+\(A, B \subset K\) share a local ring \(A_{\fp} = B_{\fq}\), clear the
+denominators of finitely many \(\Lambda\)-algebra generators of~\(B\) to
+find \(a \in A \setminus \fp\) with \(B \subset A_a\); symmetrically,
+find \(b \in B \setminus \fq\) with \(A \subset B_b\). Then
+\(A_a[1/b] = B_b[1/a]\) defines a common principal open containing
+\(A_{\fp} = B_{\fq}\), because \(B \subset A_a\) implies
+\(B_b[1/a] \subset A_a[1/b]\) and vice versa. Since all these
+identifications are the identity inside~\(K\), they agree automatically
+on triple overlaps and produce a scheme whose stalks are precisely the
+local rings of the variety; the same argument gives an open immersion
+for any additional chart whose local rings belong to the variety.
+Coherent ideals glue uniquely since their stalks agree on overlaps.
+
+For separatedness, consider two charts \(\Spec A\) and \(\Spec B\) with
+overlap \(U_{AB} = \Spec A \cap \Spec B\). The multiplication map
+\(A \otimes_{\Lambda} B \twoheadrightarrow A[B] \subset K\) realizes
+\(\Spec A[B]\) as a closed subscheme of
+\(\Spec(A \otimes_{\Lambda} B)\) (the closure of the generic diagonal),
+through which the diagonal \(\Delta\colon U_{AB} \to
+\Spec(A \otimes_{\Lambda} B)\) factors. Take any point
+\(z \in \Spec A[B]\) with local ring \(R_z = A[B]_{\mathfrak{r}} \subset K\).
+By the valuation overring theorem (\cite{p70-Stacks}, Tag~00IA), there
+exists a valuation ring~\(V\) of~\(K\) dominating~\(R_z\). Letting
+\(\fp = \fm_V \cap A\) and \(\fq = \fm_V \cap B\), the ring~\(V\)
+dominates both \(A_{\fp}\) and \(B_{\fq}\). Uniqueness of centres of
+valuation rings in the variety forces \(A_{\fp} = B_{\fq} \in U_{AB}\).
+Choosing \(a \in A \setminus \fp\) and \(b \in B \setminus \fq\) with
+\(B \subset A_a\) and \(A \subset B_b\) as above gives
+\(A[B] \subset A_a\), hence
+\(C := A_a[1/b] = A[B][1/(ab)]\). Since \(a \notin \fp\) and
+\(b \notin \fq\), we have \(ab \notin \mathfrak{r}\), so
+\(\Spec C = D_{\Spec A[B]}(ab)\) is an open neighbourhood of~\(z\) in
+\(\Spec A[B]\) mapped isomorphically from \(\Spec C \subset U_{AB}\).
+Covering \(\Spec A[B]\) by these opens shows that
+\(\Delta\colon U_{AB} \xrightarrow{\;\sim\;} \Spec A[B]\) is an
+isomorphism, so the diagonal is a closed immersion. The glued scheme is
+integral and normal by its normal affine chart cover.
+
+Conversely, on a separated integral scheme, containment \(R \subset S\)
+between two of its local rings inside~\(K\) means that the point with
+ring~\(S\) generalizes the point with ring~\(R\): indeed, the composite
+morphism \(\Spec S \to \Spec R \to X\) and the canonical morphism
+\(\Spec S \to X\) agree at the generic point \(\Spec K\) and hence
+everywhere by separatedness of~\(X\) and reducedness of \(\Spec S\). In
+particular, the local-ring and scheme-theoretic notions of restriction
+to an open subspace coincide.
+
+On an affine chart \(\Spec A\), the ordinary blowup in a nonzero ideal
+\(I \subset A\) is covered by the charts \(A[I/f]\) (\(0 \neq f \in I\)),
+and their integral closures \(\overline{A[I/f]}\) in~\(K\) form the
+scheme normalized blowup. These constructions commute with localization.
+In particular, localizing at the prime of a base point \(R = A_{\fp}\)
+and retaining the localizations dominating~\(R\) recovers precisely the
+local-ring definition of a normalized blowup; any local denominator in
+\(I(R)\) can be cleared by a unit of~\(R\) to an element of~\(I\).
+Uniqueness of the dominated base point implies that the span defining
+ideal pullback in a local ring~\(S\) reduces to the ordinary extended
+ideal from its unique image point. For a codimension-one local ring
+\(O_E\), on each chart \(\Spec A\) meeting its closure we have
+\(A \subset O_E\) and \(O_E = A_{A \cap \fm_E}\) by the generization
+criterion just proved, where \(\fm_E\) is the maximal ideal of~\(O_E\).
+The reduced closure has coordinate ring \(\rho A\) with fraction
+field~\(K_H\), and its normalization has coordinate ring
+\(\overline{\rho A}\) in~\(K_H\). This applies to any codimension-one
+point, whether or not it lies in the boundary.
+
+Finally, we invoke standard scheme-theoretic permanence properties
+(\cite{p70-Stacks}, Tags~07QW, 07QS, 035S, 01OF, and
+\S\S29.41--29.44): complete Noetherian local rings are excellent,
+finite-type algebras over them are excellent and hence Nagata, and
+normalization of an integral Nagata scheme is finite; blowups in
+coherent ideals are projective; finite morphisms are projective; and
+quasi-projective morphisms compose in the Noetherian setting. Thus all
+stated constructions preserve quasi-projectivity. To match the two
+conventions for quasi-projectivity, a locally closed immersion into
+projective space produces the required projective coordinates in~\(K\)
+by trivializing the tautological line bundle at the generic point and
+discarding identically zero coordinates; conversely, each local ring
+shared with the projective closure (or its finite normalization) yields
+a common affine open by the denominator argument of the first paragraph,
+making the variety an open subscheme of that projective scheme.
+\end{proof}
+
+Write \(H \subset W\) for the reduced closure of~\(E\) in~\(W\) and
+\(\nu\colon \widetilde{H} \to H\) for its normalization. By
+Lemma~\ref{lem:c3-scheme-models}, a point~\(x\) of~\(W\) belongs
+to~\(H\) precisely when \(R = \cO_{W,x} \subset O_E\), and its local
+ring on~\(H\) is then \(\rho R = R / (R \cap \fm_E)\). Denote by
+\(I_H\) and \(I_{\widetilde{H}}\) the images (pullbacks) of an ideal
+\(I\) on~\(H\) and~\(\widetilde{H}\), with pullback to~\(W\) understood
+when \(I\) is given on~\(X\). In any local ring~\(S\) of~\(\widetilde{H}\),
+the stalk \(I_{\widetilde{H}}(S)\) can be computed by spanning the
+images of all stalks \(I(R)\) with \(R \subset O_E\) and
+\(\rho R \subset S\): indeed, each inclusion \(\rho R \subset S\)
+induces a morphism \(\Spec S \to \Spec(\rho R) \to H\) agreeing at the
+generic point \(\Spec K_H\) with the canonical morphism
+\(\Spec S \to \widetilde{H} \xrightarrow{\nu} H\); separatedness
+of~\(H\) identifies these two morphisms, so the image point of~\(S\) in
+\(H\) is a generization of~\(\rho R\), whence the stalk at the actual
+image point of~\(S\) already generates the span.
+
+\begin{proposition}[Restriction of the divisors and the boundary]
+\label{prop:c3-trace-frame}
+The pair \((\widetilde{H}, \pi_{\widetilde{H}})\) over~\(\Lambda\) is a
+realized admissible frame. For \(1 \le i \le m\), take as the
+\emph{trace} of~\(D_i\) the set of height-one points of
+\(H \setminus V(\pi_H)\) lying on members of~\(D_i\) distinct
+from~\(E\). These give divisor data on~\(\widetilde{H}\). On any open
+\(V \subset W\) with principal boundary and snc with all the labels at
+boundary points, the set of local rings
+\[
+  V_H = \{\rho R : R \in V,\; R \subset O_E\}
+\]
+is an open subspace of~\(\widetilde{H}\), with principal boundary and
+snc with the trace labels. Every admissible ideal~\(I\) on~\(X\) induces
+an admissible ideal on~\(\widetilde{H}\), and principality of its
+transform at~\(R\) implies principality at~\(\rho R\).
+\end{proposition}
+
+\begin{proof}
+The snc and label conditions off \(V(\pi)\) persist on~\(W\), because
+the centre of the model \(W \to X\) is the unit ideal off \(V(\pi)\).
+At any point of \(H \cap V\) (at the boundary or off it) or of
+\(H \setminus V(\pi_H)\), the ambient local ring \(R = \cO_{W,x}\) is
+an snc local ring for the total boundary; choose a regular system of
+parameters of~\(R\) in which \(u = 0\) cuts out~\(E\) and the other
+branches passing through~\(x\) are cut out by distinct coordinate
+hyperplanes among the remaining parameters. Such parameters exist under
+the log-coordinate definition of snc as well: the sharp coordinate
+monoid is a free orthant, its generators together with complementary
+parameters generate \(\fm_R\) in number equal to \(\dim R\), and the
+radical of the total boundary is the radical of the product of the
+orthant generators. Every coordinate hyperplane of that product is
+prime, so by factoriality of~\(R\) each prime divisor in the total
+boundary through~\(x\) (in particular~\(E\)) is generated by one of
+those parameters. Conversely, such regular parameters yield orthant log
+coordinates, because any divisor of a power of their product is a
+monomial times a unit by successive use of primality. The label
+condition is the separate requirement of at most one branch per label.
+
+Now \(\rho R = R/(u)\) is a regular local ring with the images of the
+remaining parameters forming a regular system of parameters
+(\cite{p70-Stacks}, Lemma~10.106.3). Hence \(\rho R\) is already normal,
+so the normalization \(\nu\colon \widetilde{H} \to H\) is an isomorphism
+over both \(V \cap H\) and \(H \setminus V(\pi_H)\). In particular,
+\(V_H\) is literally the open subscheme \(\nu^{-1}(V \cap H)\)
+of~\(\widetilde{H}\). Where the boundary~\(\pi\) is principal (on~\(V\)),
+its local equation in~\(R\) is a unit times a product of powers of
+boundary parameters. The parameter~\(u\) does not appear in this product
+because \(\pi\) is the unit ideal at~\(O_E\). Reducing modulo~\(u\)
+therefore yields a principal boundary equation on \(\rho R\) which is a
+unit times a product of powers of the remaining boundary parameters.
+Each further distinct horizontal branch through~\(x\), cut out by a
+regular parameter \(v \neq u\), yields the height-two prime ideal
+\((u, v) \subset R\). This prime avoids the boundary equation (since
+none of the boundary parameters appearing in~\(\pi\) lies in \((u, v)\),
+by linear independence modulo~\(\fm_R^2\) and primality of \((u, v)\)).
+Hence the generic point of \(V(\bar{v}) \subset \Spec(\rho R)\) lies in
+\(H \setminus V(\pi_H)\), is one of the specified trace divisors, and
+has a discrete valuation ring as its local ring on~\(H\). Conversely,
+any trace divisor of~\(D_i\) passing through~\(x\) comes from a member
+of \(D_i \setminus \{E\}\) passing through~\(x\), cut out by such a
+parameter~\(v\), and containment between height-one primes in the
+quotient \(\rho R\) identifies its prime with \((\bar{v})\). This
+proves the claimed snc and label conditions on \(H \setminus V(\pi_H)\)
+and on~\(V_H\), even if a tail label~\(D_i\) (\(i \ge 1\)) also
+contains~\(E\) (in which case no other member of~\(D_i\) can pass
+through~\(x\) by the ambient label condition, so the trace of~\(D_i\)
+avoids~\(x\)). Finiteness of each trace label follows from the
+finiteness of the sets of irreducible components of the finitely many
+pairwise intersections with~\(H\) off the boundary.
+
+The boundary ideal \(\pi_{\widetilde{H}}\) is nonzero because it equals
+the unit ideal at the generic point of~\(\widetilde{H}\), and its
+pullback contains the images of \(p, t_1, \dots, t_d\), i.e.,
+\(\fm \cO_{\widetilde{H}} \subset \pi_{\widetilde{H}}\). Together with
+Lemma~\ref{lem:c3-scheme-models} and the trivial torus grading, this
+establishes that \((\widetilde{H}, \pi_{\widetilde{H}})\) is a realized
+admissible frame over~\(\Lambda\). Finally, an admissible ideal~\(I\)
+on~\(X\) contains a power of~\(\pi\) locally, so its pullback
+\(I_{\widetilde{H}}\) remains nonzero (unit at the generic point) and
+cosupported in \(\pi_{\widetilde{H}}\), hence admissible. A principal
+generator at~\(R\) maps under \(\rho\) to a principal generator
+at~\(\rho R\).
+\end{proof}
+
+\begin{lemma}[The conductor]
+\label{lem:c3-conductor-transfer}
+The conductor~\(\mathfrak{c}\) of~\(H\) in its
+normalization~\(\widetilde{H}\) pulls back to an admissible ideal
+on~\(\widetilde{H}\). It is the unit ideal over every regular point
+of~\(H\).
+\end{lemma}
+
+\begin{proof}
+At any stalk \(S = \cO_{H,x}\), the finite integral closure
+\(\bar{S} = (\nu_* \cO_{\widetilde{H}})_x\) lies in~\(K_H\). The
+conductor stalk is
+\[
+  \mathfrak{c}_x = \{a \in S : a\bar{S} \subset S\}
+                 = \operatorname{Ann}_S(\bar{S}/S).
+\]
+Clearing the denominators of finitely many \(S\)-module generators
+of~\(\bar{S}\) produces a nonzero element of~\(\mathfrak{c}_x\), and
+\(\mathfrak{c}_x\) is visibly an ideal of both~\(S\) and~\(\bar{S}\).
+Finiteness of~\(\nu\) makes \(\nu_* \cO_{\widetilde{H}} / \cO_H\) a
+coherent \(\cO_H\)-module, so its annihilator~\(\mathfrak{c}\) is
+coherent and commutes with localization. At any regular point of~\(H\),
+the local ring~\(S\) is regular and hence normal, so \(\bar{S} = S\) and
+\(\mathfrak{c}_x = S\). By Proposition~\ref{prop:c3-trace-frame}, every
+point of \(H \setminus V(\pi_H)\) is regular; thus
+\(\mathfrak{c} \cO_{\widetilde{H}}\) is nonzero coherent and equals the
+unit ideal off \(V(\pi_{\widetilde{H}})\), hence is admissible.
+\end{proof}
+
+\begin{proposition}[Seminorms on the branch]
+\label{prop:c3-residue-point}
+Every sphere point~\(w'\) of~\(\widetilde{H}\) lies over a unique sphere
+point~\(w\) of~\(X\) in the following sense: for their support local
+rings \(S'\) and~\(R_0\), one has \(R_0 \subset O_E\),
+\(\rho R_0 = S'\), and
+\[
+  |f|_w = |\rho f|_{w'} \qquad (f \in R_0).
+\]
+For every admissible ideal~\(I\) on~\(X\), one has
+\(|I|_w = |I_{\widetilde{H}}|_{w'}\). A centre on~\(\widetilde{H}\)
+dominating \(\rho R\) (\(R \in W\), \(R \subset O_E\)) gives
+centre~\(R\) on~\(W\). In particular, all ratio regions pull back
+exactly. For~\(V\) as in Proposition~\ref{prop:c3-trace-frame}, if the
+tube of~\(V\) contains a neighbourhood of a subset of the sphere
+of~\(X\), then the tube of~\(V_H\) contains a neighbourhood of its
+inverse image on the sphere of~\(\widetilde{H}\).
+\end{proposition}
+
+\begin{proof}
+The support local ring \(S' \in \widetilde{H}\) of~\(w'\) lies off
+\(V(\pi_{\widetilde{H}})\). On that locus, both the normalization
+\(\nu\colon \widetilde{H} \to H\) (by Proposition~\ref{prop:c3-trace-frame})
+and the model morphism \(W \to X\) induce isomorphisms onto their
+images. Let \(R_0 \in X \setminus V(\pi)\) be the local ring of the
+image point of~\(S'\) in~\(X\); then \(R_0 \subset O_E\) and
+\(\rho R_0 = S'\). Define~\(w\) by composing the seminorm~\(w'\) on
+\(S'\) with the local surjection \(\rho\colon R_0 \twoheadrightarrow S'\)
+and setting \(|f|_w = 0\) for \(f \in K \setminus R_0\). This yields a
+local seminorm over~\(\Lambda\), bounded by~\(1\) on~\(\Lambda\) and
+vanishing on~\(R_0\) precisely on its nonunits (since~\(\rho\) is a
+local surjection). Any other sphere point of~\(X\) satisfying the
+displayed conditions has support ring \(R_1 \in X \setminus V(\pi) =
+W \setminus V(\pi)\) with \(R_1 \subset O_E\) and \(\rho R_1 = S'\);
+separatedness of~\(H\) identifies the two points of
+\(H \setminus V(\pi_H)\), whence \(R_1 = R_0\) and the two seminorms
+agree. In particular, the support ring~\(R_0\) is taken at an actual
+point of~\(X\).
+
+Suppose~\(w'\) has a centre \(S \in \widetilde{H}\) dominating
+\(\rho R\) for \(R \in W\) with \(R \subset O_E\). Since
+\(S \subset S'\) inside~\(K_H\), Lemma~\ref{lem:c3-scheme-models} shows
+that the point of~\(S'\) generalizes the point of~\(S\)
+in~\(\widetilde{H}\). Pushing this specialization forward along
+\(\widetilde{H} \to H \hookrightarrow W\) yields \(R \subset R_0\). The
+local homomorphisms \(R \twoheadrightarrow \rho R \hookrightarrow S\)
+preserve and reflect units, so \(|f|_w = |\rho f|_{w'} \le 1\) on~\(R\)
+with strict inequality precisely on \(\fm_R\); thus~\(R\) is a centre
+of~\(w\) on~\(W\). Such a centre~\(S\) exists by the sphere condition
+for~\(w'\), and the image of~\(R\) in~\(X\) is a centre of~\(w\)
+on~\(X\). On each of the separated schemes \(\widetilde{H}\), \(W\),
+and~\(X\), centres are unique, because a centre is the image of the
+closed point of the spectrum of the valuation ring induced by the
+seminorm in the residue field of the support point.
+
+For any admissible ideal~\(I\) on~\(X\), take a finite generating list
+of~\(I\) at the unique centre of~\(w\) on~\(X\). Since all multipliers
+in that local ring have norm at most~\(1\), the maximum of the norms of
+these generators equals \(|I|_w\). Their images under~\(\rho\) generate
+\(I_{\widetilde{H}}(S)\) and have identical norms under~\(w'\), yielding
+\(|I|_w = |I_{\widetilde{H}}|_{w'}\). Applying this to \(I = \pi\) gives
+\(|\pi|_w = |\pi_{\widetilde{H}}|_{w'} = \exp(-1)\), confirming
+that~\(w\) lies on the norm sphere of~\(X\).
+
+By Proposition~\ref{prop:c3-trace-frame}, each admissible ideal~\(I\)
+on~\(X\) restricts to an admissible ideal~\(I_{\widetilde{H}}\)
+on~\(\widetilde{H}\), so all defining ideal norms on the sphere of~\(X\)
+pull back to continuous functions on the sphere of~\(\widetilde{H}\).
+Therefore the map \(w' \mapsto w\) is continuous and pulls back all
+ratio regions exactly. If~\(w\) lies in the tube of~\(V\), uniqueness of
+centres on~\(W\) forces the image~\(R\) of the centre~\(S\) of~\(w'\) to
+belong to~\(V \cap H\). Because \(\nu\) is an isomorphism over
+\(V \cap H\), we obtain \(S = \rho R \in V_H\), so \(w'\) lies in the
+tube of~\(V_H\). Pulling back an open sphere neighbourhood along the
+continuous map \(w' \mapsto w\) establishes the final assertion.
+\end{proof}
+
+% ======================================================================
+\section{From the normalized branch to an ordinary blowup}
+\label{sec:c3-div-ordinary}
+% ======================================================================
+
+The centre needed on~\(H\) must retain the prescribed monomial behaviour
+on an open locus of the branch. We first establish the precise local
+criterion for monomial descent. Throughout, a boundary with labels is
+taken with its reduced union when testing monomials.
+
+\begin{lemma}[Monomial descent on an snc open]
+\label{lem:c3-monomial-descent}
+Let \(R\) be an excellent regular local ring with a simple normal
+crossings divisor. Blow up a nonzero monomial ideal~\(I\) and normalize.
+If an integrally closed nonzero ideal \(J \subset R\), cosupported on
+the divisor, becomes invertible on this model, then~\(J\) is monomial.
+\end{lemma}
+
+\begin{proof}
+Write \(Y \to \Spec R\) for the normalized blowup model and
+\(x_1,\dots,x_t\) for the regular parameters of~\(R\) defining the
+components of the snc divisor. Let~\(v\) range over the height-one
+discrete valuations of~\(Y\) occurring with positive coefficient
+\(v(J) > 0\) in the invertible ideal \(J\cO_Y\). We first claim that
+\[
+  J = \{f \in R : v(f) \ge v(J) \text{ for all such } v\}.
+\]
+The inclusion~\(\subseteq\) is immediate. Conversely, if \(f \in R\)
+satisfies \(v(f) \ge v(J)\) for all such~\(v\), then for every other
+height-one valuation~\(v'\) of~\(Y\) we have \(v'(J) = 0 \le v'(f)\),
+so \(f \in H^0(Y, J\cO_Y)\) by normality of~\(Y\), invertibility of
+\(J\cO_Y\), and the representation of every normal Noetherian affine
+chart ring as the intersection of its height-one localizations
+(\cite{p70-Stacks}, Lemma~10.157.6). Suppose for contradiction that
+\(f \notin J\). Because~\(J\) is integrally closed, \(f\) is not
+integral over~\(J\), and therefore \(fz\) is not integral over the Rees
+algebra \(R[Jz] \subset R[z]\) for an indeterminate~\(z\): indeed,
+taking the homogeneous part of degree~\(n\) in~\(z\) of a monic integral
+equation of degree~\(n\) for \(fz\) over \(R[Jz]\) yields an equation of
+integral dependence of~\(f\) over~\(J\). Since \(R\) is excellent (hence
+Nagata), the normalization~\(B\) of \(R[Jz]\) in \(\Frac(R[z])\) is a
+finite normal Noetherian overring, and \(fz \notin B\). By normality
+of~\(B\), there exists a height-one discrete valuation~\(w\) of~\(B\)
+with \(w(fz) < 0\). Since \(R[Jz] \subset B\), we have \(w(R) \ge 0\)
+and \(w(gz) \ge 0\) for all \(g \in J\), whence
+\[
+  w(f) < -w(z) \le w(J).
+\]
+Restricting~\(w\) to \(\Frac(R)\) gives a valuation nonnegative on~\(R\)
+(and nontrivial, since \(0 \neq f\) and \(J \neq 0\) satisfy
+\(w(f) < w(J)\)). By properness of \(Y \to \Spec R\), this restriction
+has a centre \(y \in Y\). Membership \(f \in J\cO_{Y,y}\) then forces
+\(w(f) \ge w(J)\), a contradiction. This proves the claimed description
+of~\(J\).
+
+Now fix one of the height-one valuations~\(v\) of~\(Y\) with
+\(v(J) > 0\). Let \(P = \fm_v \cap R\) be its centre prime in~\(R\), and
+reorder the divisor parameters so that \(x_1,\dots,x_s\) are precisely
+those lying in~\(P\). Since \(J\) is cosupported on \(V(x_1 \cdots x_t)\)
+and \(J \subset P\), we have \(s > 0\). Consider an affine chart of
+\(\Bl_I(\Spec R)\) before normalization containing the image of the
+centre of~\(v\); its extra algebra generators over~\(R\) are ratios of
+monomials in \(x_1,\dots,x_t\). For \(i > s\), \(x_i\) is a unit in
+\(R_P\) with residue in \(\kappa(P)^\times\). Among the monomial ratios
+on the chart, those of strictly positive \(v\)-value vanish in the
+residue field \(\kappa(v)\), while those of \(v\)-value zero have
+residues in \(\kappa(P)^\times\) times residues of Laurent monomials
+\(x^a\) with exponents in the lattice
+\[
+  L = \Bigl\{a \in \ZZ^s : \sum_{i=1}^s a_i v(x_i) = 0\Bigr\}.
+\]
+Because \(v(x_i) > 0\) for \(1 \le i \le s\), the lattice~\(L\) has
+rank \(s - 1\). Since normalization is finite, \(\kappa(v)\) is
+algebraic over the subfield generated over \(\kappa(P)\) by the residues
+of a \(\ZZ\)-basis of~\(L\) (which lie in \(\kappa(v)^\times\)). Because
+\(R\) is excellent (hence universally catenary) and \((x_1,\dots,x_s)
+\subseteq P\) is a prime ideal of height~\(s\), the dimension formula
+(\cite{p70-Stacks}, Lemma~10.113.1) gives
+\[
+  s - 1 \;\le\; \htp P - 1 = \trdeg_{\kappa(P)} \kappa(v) \;\le\; s - 1.
+\]
+Therefore every inequality is an equality: \(\htp P = s\), which forces
+\(P = (x_1,\dots,x_s)\), and the \(s - 1\) residues of a \(\ZZ\)-basis
+of~\(L\) are algebraically independent over \(\kappa(P)\), so distinct
+Laurent characters \(\overline{x^a}\) (\(a \in L\)) are linearly
+independent over \(\kappa(P)\).
+
+For any integer \(b > 0\), fix a set of representatives in~\(R\) for
+\(R/P\) containing~\(0\). Since \(x_1,\dots,x_s\) form a regular
+sequence generating~\(P\), we have
+\(\operatorname{gr}_P R = (R/P)[X_1,\dots,X_s]\) (\cite{p70-Stacks},
+Lemma~10.69.2). By successive reduction, every \(f \in R\) expands
+modulo~\(P^b\) as a sum of monomials of ordinary degree \(< b\) in
+\(x_1,\dots,x_s\) with coefficients in the chosen representatives. Note
+that \(v(P^b) \ge b\) since \(v(x_i) \ge 1\) for \(1 \le i \le s\). If
+any nonzero term in this expansion has weight
+\(\sum_{i=1}^s a_i v(x_i) < b\), let \(w_0 < b\) be the minimum such
+weight; dividing~\(f\) by one of the monomials of weight~\(w_0\) leaves
+a linear combination of distinct Laurent characters \(\overline{x^a}\)
+(\(a \in L\)) with nonzero coefficients in \(\kappa(P)^\times\) plus
+terms of strictly positive \(v\)-value, so the residue in \(\kappa(v)\)
+is nonzero by the linear independence just proved and hence
+\(v(f) = w_0 < b\). Consequently,
+\[
+  \{f \in R : v(f) \ge b\}
+  = \Bigl(x^a : a \in \NN^s,\; \sum_{i=1}^s a_i v(x_i) \ge b\Bigr).
+\]
+
+By the first paragraph, \(J\) is a finite intersection of such monomial
+ideals \(M_1,\dots,M_q\) generated by monomials in \(x_1,\dots,x_t\). It
+remains to show that a finite intersection of monomial ideals in~\(R\)
+is monomial. Extend \(x_1,\dots,x_t\) to a full regular system of
+parameters \(z_1,\dots,z_n\) of~\(R\), and fix a set \(\Sigma \subset R\)
+of representatives of \(R/\fm_R\) with \(0 \in \Sigma\). Since
+\(\operatorname{gr}_{\fm_R} R = (R/\fm_R)[Z_1,\dots,Z_n]\)
+(\cite{p70-Stacks}, Lemma~10.106.1), every \(f \in R\) has a unique
+\(\Sigma\)-expansion modulo \(\fm_R^N\) for each \(N \ge 1\):
+\[
+  f \equiv \sum_{|\beta| < N} c_\beta z^\beta \pmod{\fm_R^N},
+  \qquad c_\beta \in \Sigma.
+\]
+If \(f \in M_j\), write \(f = \sum_l a_l x^{\gamma_l}\) with
+\(x^{\gamma_l} \in M_j\). Expanding each multiplier~\(a_l\)
+modulo~\(\fm_R^N\) and multiplying by \(x^{\gamma_l}\) expresses~\(f\)
+modulo~\(\fm_R^N\) as a sum of terms \(r_\beta z^\beta\) where every
+exponent~\(\beta\) with \(r_\beta \neq 0\) is componentwise
+\(\ge \gamma_l\) for some~\(l\) (in its \(x\)-coordinates). Reducing the
+coefficients \(r_\beta\) into \(\Sigma\) in order of increasing total
+degree \(|\beta| = 0, 1, \dots, N-1\) carries each remainder
+\(r_\beta - c_\beta \in \fm_R\) strictly to higher-degree exponents
+\(\beta' > \beta\), preserving divisibility by \(x^{\gamma_l}\). By
+uniqueness of the \(\Sigma\)-expansion modulo~\(\fm_R^N\), every
+nonzero term \(c_\beta z^\beta\) of the \(\Sigma\)-expansion of~\(f\)
+modulo~\(\fm_R^N\) has its \(x\)-part divisible by a generator of~\(M_j\).
+Hence, for \(f \in \bigcap_{j=1}^q M_j\), every nonzero term of its
+\(\Sigma\)-expansion modulo~\(\fm_R^N\) lies in the ideal~\(M_{\cap}\)
+generated by all \(x\)-monomials in \(\bigcap_{j=1}^q M_j\), giving
+\(f \in M_{\cap} + \fm_R^N\) for every \(N \ge 1\). Krull's intersection
+theorem (\cite{p70-Stacks}, Lemma~10.51.4) applied to \(R/M_{\cap}\)
+concludes \(f \in M_{\cap}\), so \(J = M_{\cap}\) is monomial.
+\end{proof}
+
+\begin{lemma}[An ordinary blowup for a normalized one]
+\label{lem:c3-ordinary-veronese}
+On any normal variety of the present kind, the normalized blowup of a
+coherent nonzero ideal~\(j\) is the ordinary blowup of
+\(M = \overline{j^d}\) for a sufficiently divisible positive
+integer~\(d\).
+\end{lemma}
+
+\begin{proof}
+On an affine chart with normal coordinate ring~\(A\), normalize the Rees
+algebra \(\mathcal{R} = A[jz] \subset A[z]\) in its fraction field.
+Because~\(A\) is excellent (hence Nagata), the normalization
+\(\overline{\mathcal{R}}\) is a finite \(\mathcal{R}\)-module; because
+\(A\) is normal, \(A[z]\) is normal, so
+\(\overline{\mathcal{R}} \subset A[z]\). By the integral-closure lemma
+for \(\NN\)-graded domains (\cite{p70-Stacks}, Lemma~10.56.3),
+\(\overline{\mathcal{R}}\) is \(\NN\)-graded, and taking homogeneous
+parts of integral equations identifies its degree-\(n\) piece as
+\(\overline{j^n}z^n\) (with degree-\(0\) piece \(\overline{A} = A\)).
+Its projective spectrum \(\Proj \overline{\mathcal{R}}\) is the
+normalized blowup \(\NBl_j(\Spec A)\): indeed, for any
+\(0 \neq f \in j\), the degree-zero part
+\((\overline{\mathcal{R}}_{fz})_0\) of the localization at~\(fz\) is
+normal (as a degree-zero subring of a localized normal graded ring) and
+finite birational over \((\mathcal{R}_{fz})_0 = A[j/f]\), hence equals
+\(\overline{A[j/f]}\); moreover, these opens \(D_+(fz)\) cover
+\(\Proj \overline{\mathcal{R}}\), because any homogeneous element
+\(h \in \overline{\mathcal{R}}\) of positive degree satisfies a monic
+homogeneous integral equation over~\(\mathcal{R}\), forcing a power
+of~\(h\) into the extension of the irrelevant ideal \(j\mathcal{R}\).
+
+Choose a positive integer~\(d\) at least as large as the degrees of
+finitely many homogeneous \(\mathcal{R}\)-module generators of
+\(\overline{\mathcal{R}}\), simultaneously over a finite affine chart
+cover. In every degree \(kd\) (\(k \ge 1\)), a product of a module
+generator of degree \(i \le d\) with an element of \(\mathcal{R}\) of
+degree \(kd - i\) is a sum of products of one element of
+\(\overline{\mathcal{R}}_d\) and \(k - 1\) elements of
+\(\mathcal{R}_d \subset \overline{\mathcal{R}}_d\), obtained by
+splitting each degree-\((kd-i)\) monomial in \(jz\) into blocks of
+lengths \(d - i, d, \dots, d\). Thus the \(d\)-th Veronese subalgebra
+\(\overline{\mathcal{R}}^{(d)} = \bigoplus_{k \ge 0} \overline{j^{kd}} z^{kd}\)
+is generated in degree one after reindexing, and coincides with the
+ordinary Rees algebra of \(M = \overline{j^d}\). Passing to a Veronese
+subalgebra leaves \(\Proj\) canonically unchanged (via taking \(d\)-th
+powers of homogeneous denominators). Every step commutes with
+localization, so the identifications glue across overlaps to yield
+\(\Bl_M X = \NBl_j X\).
+\end{proof}
+
+For a coherent ideal~\(M\) on~\(\widetilde{H}\), define
+\[
+  L = \pi_H\,\mathfrak{c}\,\nu_* M \subset \cO_H,
+\]
+where products are formed inside \(\nu_* \cO_{\widetilde{H}}\). At any
+local ring \(S = \cO_{H,x}\), the finite semilocal normalization
+\(\bar{S} = (\nu_* \cO_{\widetilde{H}})_x\) has as its localizations at
+maximal ideals precisely the stalks of~\(\widetilde{H}\) dominating
+\(S\), so \((\nu_* M)_x\) consists of all elements of~\(\bar{S}\) lying
+in \(M_y\) for every \(y \in \widetilde{H}\) over~\(x\). Multiplication
+by the conductor~\(\mathfrak{c}_x\) forces
+\(\mathfrak{c}_x (\nu_* M)_x \subset S\) while remaining closed under
+multiplication by~\(\bar{S}\), so~\(L\) is a coherent ideal of~\(\cO_H\)
+which is simultaneously an ideal of \(\nu_* \cO_{\widetilde{H}}\). At a
+normal point of~\(\widetilde{H}\), evaluating the same formula with
+the conductor inside the normal local ring itself gives
+\(\pi_{\widetilde{H}} M\); on the regular locus of~\(H\), where
+\(\nu\) is an isomorphism and \(\mathfrak{c} = \cO_H\), these two
+descriptions agree.
+
+\begin{proposition}[Blowing up the conductor product]
+\label{prop:c3-conductor-blowup}
+Assume that \(M\) is coherent and nonzero on~\(\widetilde{H}\), and that
+on its ordinary blowup \(Y = \Bl_M \widetilde{H} \to \widetilde{H}\) the
+pullbacks from~\(H\) of \(\pi_H\) and~\(\mathfrak{c}\) are invertible.
+Then
+\[
+  \Bl_L H = Y
+\]
+as models in~\(K_H\). If \(M\) is cosupported in the boundary
+\(V(\pi_{\widetilde{H}})\), then \(L\) and \(\pi_H\) have the same
+radical.
+\end{proposition}
+
+\begin{proof}
+On an affine open \(\Spec A \subset H\), write \(A \subset B\) for its
+normalization in~\(K_H\) and \(N \subset B\) for the ideal giving~\(M\).
+Then \(L = (\pi_H A)(\mathfrak{c} A) N = (\pi_H B)(\mathfrak{c} B) N
+\subset A\) is a finitely generated nonzero ideal of~\(A\) that is
+closed under multiplication by~\(B\). For every \(0 \neq f \in L\) and
+every \(b \in B\), we have \(bf \in L\), hence \(b = (bf)/f \in A[L/f]\).
+Thus \(B \subset A[L/f]\), and consequently \(A[L/f] = B[L/f]\). Because
+this identification commutes with localization, \(\Bl_L H\) is
+canonically isomorphic over~\(H\) to the ordinary blowup of
+\(\widetilde{H}\) in the product
+\((\pi_H \cO_{\widetilde{H}})(\mathfrak{c}\cO_{\widetilde{H}}) M\).
+
+On this blowup, the pullback of the product is invertible, hence so is
+each of its three factors. Indeed, in any local domain~\(R\), if a
+product of finitely generated nonzero ideals is principal, say generated
+by~\(h\), then expressing~\(h\) as a sum of products of generators of
+the factors and dividing by~\(h\) yields a sum of elements of~\(R\)
+equal to~\(1\); locality of~\(R\) makes one summand a unit, so~\(h\) is
+a unit times a single product of generators, and cancellation of nonzero
+elements in the domain~\(R\) shows that each factor is generated by its
+corresponding element. Therefore \(M\) pulls back to an invertible ideal
+on \(\Bl_L H\), yielding a morphism \(\Bl_L H \to Y\) over
+\(\widetilde{H}\) by the universal property of blowing up
+(\cite{p70-Stacks}, Lemma~31.33.5, Tag~0806). Conversely, on~\(Y\),
+the pullbacks of \(M\), \(\pi_H\), and~\(\mathfrak{c}\) are all
+invertible, so the pullback of their product~\(L\) is invertible
+(pulling back~\(\mathfrak{c}\) directly from~\(H\) or through
+\(\widetilde{H}\) gives the same ideal by transitivity of extension).
+The universal property of \(\Bl_L H\) supplies a converse morphism
+\(Y \to \Bl_L H\) over~\(H\). Both morphisms are the identity on the
+generic point \(\Spec K_H\), so they are mutually inverse by
+separatedness, giving \(\Bl_L H = Y\).
+
+Finally, since \(\mathfrak{c}\,\nu_* M \subset \cO_H\), we have
+\(L \subset \pi_H\), so \(\sqrt{L} \subset \sqrt{\pi_H}\). Off
+\(V(\pi_H)\), the ideal \(\pi_H\) is unit, \(\mathfrak{c}\) is unit by
+Lemma~\ref{lem:c3-conductor-transfer} and
+Proposition~\ref{prop:c3-trace-frame}, and~\(M\) is unit by cosupport;
+hence \(L\) is the unit ideal off \(V(\pi_H)\), giving
+\(\sqrt{\pi_H} \subset \sqrt{L}\) and therefore
+\(\sqrt{L} = \sqrt{\pi_H}\).
+\end{proof}
+
+\begin{lemma}[From a tube to a whole level open]
+\label{lem:c3-level-open}
+Let \(a, b\) be admissible ideals, and let \(r > 0\) and \(n \ge 0\) be
+integers. On an open~\(U\) of a model, put
+\[
+  U[n] = \{x \in U : (a^r + b^r \pi^n)_x = (b^r \pi^n)_x\},
+\]
+using extended ideals. This subset \(U[n]\) is open in~\(U\). Suppose
+that a log blowup of~\(U\) and a model over the same base space as~\(U\)
+share a common open whose tube contains the sphere region
+\(\{|a| \le \exp(-n/r)|b|\}\); here the second model is assumed to map
+to that base space, with~\(U\) open in the base space before
+modification. Then the two modifications coincide over~\(U[n]\).
+\end{lemma}
+
+\begin{proof}
+Because \((b^r \pi^n)\cO_U \subset (a^r + b^r \pi^n)\cO_U\), the set
+\(U[n]\) is the complement in~\(U\) of the support of the coherent
+quotient \((a^r + b^r \pi^n)\cO_U / (b^r \pi^n)\cO_U\), hence is open.
+We may enlarge the common open of the two modifications by adjoining
+\(U \setminus V(\pi)\), since both modifications are isomorphisms off
+the boundary.
+
+Every boundary point~\(x\) of either modification admits a real
+valuation of the function field (a sphere point with generic support)
+centred at~\(x\). Indeed, let \(R\) be the normal local ring at~\(x\);
+since \(x \in V(\pi)\) and \(\pi \neq 0\), we have \(\fm_R \neq 0\).
+Blow up \(\fm_R\) in \(\Spec R\) and normalize. By properness and
+dominance, the fibre over the closed point is nonempty, and the extended
+ideal \(\fm_R\cO\) is invertible and proper along this fibre. At a
+generic point of an irreducible component of the fibre, Krull's
+principal ideal theorem and normality produce a height-one discrete
+valuation~\(v\) of the function field dominating~\(R\). Since
+\(0 < v(\pi) < \infty\), rescaling by \(|f| = \exp(-v(f)/v(\pi))\)
+yields a sphere point with \(|\pi| = \exp(-1)\) centred at~\(R\). The
+exact same construction applied to the local ring \(\cO_{H,x}\) of the
+reduced closure~\(H\) of a horizontal prime~\(E\) (off \(V(\pi)\)) at a
+boundary point \(x \in H\) produces a discrete valuation of its residue
+field \(\kappa(E)\) with \(0 < v(\pi_H) < \infty\); rescaling to
+\(|\pi_H| = \exp(-1)\) and composing with the quotient map
+\(O_E \twoheadrightarrow \kappa(E)\) (extending by zero outside~\(O_E\))
+gives a sphere point centred at~\(x\) with support~\(E\).
+
+Now take any boundary point~\(x\) of either modification lying over a
+point \(u \in U[n]\), and let~\(w\) be a sphere point centred at~\(x\).
+Then~\(w\) is also centred at~\(u \in U[n]\). The ideal inclusion
+\(a^r \cO_{U,u} \subset b^r \pi^n \cO_{U,u}\) yields
+\(|a|_w^r \le |b|_w^r |\pi|_w^n = |b|_w^r \exp(-n)\), so
+\(|a|_w \le \exp(-n/r)|b|_w\). By hypothesis, \(w\) therefore has a
+centre in the common open. Uniqueness of centres on the separated
+modification containing~\(x\) places~\(x\) in that common open. Since
+\(x\) was arbitrary on either modification over~\(U[n]\), both
+inclusions hold, and a common open of local rings in the function field
+is identified over the base by equality at the generic point and
+separatedness. Thus the two modifications coincide over~\(U[n]\).
+\end{proof}
+
+\begin{proofidea}
+To resolve a single branch~\(H\) by an ordinary blowup \(\Bl_L H\) whose
+centre~\(L\) stays monomial over \(V[n_2] \cap H\), we first pass to the
+realized trace frame~\(\widetilde{H}\) (Proposition~\ref{prop:c3-trace-frame})
+and solve for a normalized model \(Y = \NBl_j(\widetilde{H})\)
+principalizing \(\pi_{\widetilde{H}}\) and the conductor
+\(\mathfrak{c}\cO_{\widetilde{H}}\): when \(p \neq 0\) in~\(K_H\) we
+apply the characteristic-zero induction hypothesis (and
+Lemma~\ref{lem:c3-level-open} forces \(Y\) to coincide with a log blowup
+over \(U[n_2]\)), while when \(p = 0\) in~\(K_H\) we invoke the
+characteristic-\(p\) resolution hypothesis (trivial over~\(U\)).
+Lemma~\ref{lem:c3-ordinary-veronese} converts~\(Y\) into an ordinary
+blowup \(\Bl_M(\widetilde{H})\) with \(M = \overline{j^d}\),
+Lemma~\ref{lem:c3-monomial-descent} proves that~\(M\) is monomial on
+\(U[n_2]\), and Proposition~\ref{prop:c3-conductor-blowup} realizes
+\(Y = \Bl_L H\) for \(L = \pi_H \mathfrak{c}\,\nu_* M\).
+\end{proofidea}
+
+\begin{theorem}[The component step of the relative induction]
+\label{thm:c3-conductor-step}
+Suppose that the following two resolution assertions hold for the trace
+labels:
+\begin{enumerate}
+\item In characteristic zero (\(p \neq 0\) in~\(K_H\)), the relative
+  principal resolution assertion for \(m\)~labels of
+  Theorem~\ref{thm:c3-scalar-induction}.
+\item In characteristic~\(p\) (\(p = 0\) in~\(K_H\)), principal boundary
+  resolution on a realized frame with the centre principal on a
+  prescribed snc open where the boundary and the listed ideals are
+  principal.
+\end{enumerate}
+Let \(W \to X\) and \(V \subset W\) be as in
+Proposition~\ref{prop:c3-trace-frame}. Assume that \(a, b, \pi\) are
+principal on~\(X\) and that \(a, b\) are admissible. Let \(r > 0\) and
+\(0 \le n_1 < n_2\) be integers such that \(a^r + b^r \pi^{n_2}\) is
+principal on~\(V\) and the tube of~\(V\) contains a neighbourhood of
+\(\{|a| \le \exp(-n_1/r)|b|\}\). Then for each branch \(E \in D_0\),
+there exist an admissible ideal~\(j\) on~\(\widetilde{H}\) and
+\(M = \overline{j^d}\) such that the normalized blowup \(\NBl_j(\widetilde{H})\)
+is snc with the trace labels at boundary points and principalizes
+\(\mathfrak{c}\) and \(\pi_H\). This model equals the ordinary blowup
+\(\Bl_L H\) on~\(H\) in \(L = \pi_H \mathfrak{c}\,\nu_* M\). Moreover,
+\(L\) has the same radical as \(\pi_H\) and is monomial with the trace
+labels on \(V[n_2] \cap H\).
+\end{theorem}
+
+\begin{proof}
+Set \(K_H = O_E/\fm_E\), and form the realized trace frame
+\((\widetilde{H}, \pi_{\widetilde{H}})\) with open \(U = V_H\) via
+Proposition~\ref{prop:c3-trace-frame}. By
+Lemma~\ref{lem:c3-conductor-transfer}, the pulled-back conductor
+\(\mathfrak{c}\cO_{\widetilde{H}}\) is admissible and equals the unit
+ideal on~\(U\) (since \(V \cap H\) is regular). The images of
+\(a, b, \pi\) on~\(\widetilde{H}\) are principal, and the images of
+\(a, b\) are admissible. Because ideal extension preserves sums,
+products, powers, principality, and equalities, the level ideal
+\(a_{\widetilde{H}}^r + b_{\widetilde{H}}^r \pi_{\widetilde{H}}^{n_2}\)
+remains principal on~\(U\), and \(V[n_2] \cap H \subset U[n_2]\). By
+Proposition~\ref{prop:c3-residue-point}, the tube of~\(U\) contains a
+neighbourhood of \(\{|a_{\widetilde{H}}| \le \exp(-n_1/r)|b_{\widetilde{H}}|\}\)
+on the sphere of~\(\widetilde{H}\).
+
+If \(p \neq 0\) in~\(K_H\), apply hypothesis~(1) to the trace frame
+\((\widetilde{H}, \pi_{\widetilde{H}})\) with the identity model
+\(\widetilde{H} \to \widetilde{H}\), open~\(U\), rational levels
+\(n_1/r < n_2/r\), and the single listed ideal
+\(\mathfrak{c}\cO_{\widetilde{H}}\). Let~\(j\) be the resulting
+admissible centre and \(Y = \NBl_j(\widetilde{H})\). By
+Lemma~\ref{lem:c3-level-open} (with base space~\(\widetilde{H}\)), the
+model~\(Y\) coincides over \(U[n_2]\) with a log blowup of~\(U\). If
+instead \(p = 0\) in~\(K_H\), apply hypothesis~(2) with the same single
+listed ideal \(\mathfrak{c}\cO_{\widetilde{H}}\) and prescribed snc
+open~\(U\). The resulting admissible centre~\(j\) is principal on~\(U\),
+so \(Y = \NBl_j(\widetilde{H})\) restricts to the identity over~\(U\).
+
+Now choose \(M = \overline{j^d}\) by
+Lemma~\ref{lem:c3-ordinary-veronese}, so that \(Y = \Bl_M \widetilde{H}\)
+and \(M\) is integrally closed, coherent, cosupported in the boundary,
+and invertible on~\(Y\). In the first case (\(p \neq 0\)), every point
+of \(U[n_2] \cap V(\pi_{\widetilde{H}})\) has an excellent regular local
+ring with snc total boundary (from \(\pi_{\widetilde{H}}\) and the trace
+labels) over which~\(Y\) is a log blowup; hence \(M\) is monomial on
+\(U[n_2]\) by Lemma~\ref{lem:c3-monomial-descent} (and off the boundary
+\(M\) is the unit ideal). In the second case (\(p = 0\)), \(M\) is
+principal on~\(U\), and its local generator belongs to the boundary
+monoid by cosupport in \(\pi_{\widetilde{H}}\). (The same conclusion
+holds for any integrally closed coherent~\(M\) with the same ordinary
+blowup and cosupport.) On \(V[n_2] \cap H \subset U[n_2]\), the
+conductor~\(\mathfrak{c}\) is the unit ideal and the principal boundary
+generator of~\(\pi_H\) is itself a boundary monomial; therefore
+\(L = \pi_H \mathfrak{c}\,\nu_* M\) is monomial with the trace labels
+on \(V[n_2] \cap H\). Finally, Proposition~\ref{prop:c3-conductor-blowup}
+gives both \(Y = \Bl_L H\) and \(\sqrt{L} = \sqrt{\pi_H}\).
+\end{proof}
+
+% ======================================================================
+\section{Lifting the branch centers}
+\label{sec:c3-div-lifting}
+% ======================================================================
+
+Return to a model \(W \to X\). Suppose that the strict transforms
+(closures) of distinct members of~\(D_0\) are pairwise disjoint on~\(W\),
+that the boundary~\(\pi_W\) is principal on~\(W\), and that the tail
+labels \(D_1, \dots, D_m\) are snc with the boundary at all boundary
+points of~\(W\). Combined with the snc hypothesis off the boundary, this
+implies that~\(W\) is regular everywhere. For each branch \(E \in D_0\),
+write \(H \subset W\) for its reduced closure as before. Set
+\(\mathcal{D} = \bigcup_{E \in D_0} H\) with its reduced subscheme
+structure, and write \(I_{\mathcal{D}} \subset \cO_W\) for its ideal
+sheaf.
+
+Let \(L \subset \cO_H\) be a coherent ideal having the same radical as
+\(\pi_H\), and suppose that its ordinary blowup \(\Bl_L H\) is the snc
+model of the branch constructed in Theorem~\ref{thm:c3-conductor-step},
+with principal boundary. In fact, we need only that \(\Bl_L H\) is
+normal, snc with the trace labels at boundary points, has principal
+boundary, and agrees with~\(H\) off the boundary. Near~\(H\), define
+\(J \subset \cO_W\) to be the preimage of~\(L\) under
+\(\cO_W \twoheadrightarrow \cO_H\) (we allow any coherent continuation
+of~\(J\) away from~\(H\) when analyzing a single branch). The ideal
+blown up upstairs on~\(W\) is
+\[
+  C_e = J(J^e + I_{\mathcal{D}}).
+\]
+
+\begin{lemma}[The residue chart and its equation]
+\label{lem:c3-saturation-equation}
+Work on an affine chart \(\Spec A \subset W\) along~\(H\) missing all
+other branches of~\(D_0\), on which \(H\) has a single equation~\(f\)
+and \(J = (f, S)\) for a finite list \(S \subset A\). For any \(g \in S\)
+with \(\rho g \neq 0\), set
+\[
+  A_1 = A[S/g], \qquad B = \rho A_1.
+\]
+Then \(A_1 \subset O_E\), \(B\) is the ordinary \(\rho g\)-chart of
+\(\Bl_L H\), and
+\[
+  P = \ker(A_1 \to B)
+    = \{a \in A_1 : g^n a \in fA \text{ for some } n \ge 0\}.
+\]
+There is a single integer \(k \ge 0\) for this chart such that
+\(g^k P \subset fA_1\). For every \(e \ge \max(1, k)\), set
+\(w = f/g^e\). The chart of \(\Bl_{C_e}(\Spec A)\) corresponding to the
+pair of denominators \(g, g^e\) (i.e., product denominator \(g^{e+1}\))
+has coordinate ring \(A_e = A_1[w]\), its strict transform of~\(H\) is
+cut out by \(w = 0\) with quotient \(A_e/(w) = B\), and
+\[
+  P A_e \subset w g^{e-k} A_e.
+\]
+As~\(g\) varies over \(S\) with \(\rho g \neq 0\), these charts cover
+the strict transform of~\(H\).
+\end{lemma}
+
+\begin{proof}
+Since \(\rho g \neq 0\), \(g\) is a unit in~\(O_E\), so
+\(A_1 = A[S/g] \subset O_E\). The homomorphism \(\rho\) commutes with
+adjoining ratios by~\(g\), and the elements \(\rho s\) (\(s \in S\))
+generate~\(L\) on \(H \cap \Spec A\); hence
+\(B = \rho A_1 = (A/(f))[\rho S/\rho g] \subset K_H\) is precisely the
+ordinary \(\rho g\)-chart of \(\Bl_L H\). For any \(a \in A_1\),
+clearing a sufficiently large power \(g^n\) puts \(g^n a \in A\); since
+\(\rho g \neq 0\) in the domain~\(K_H\), we have
+\(\rho a = 0 \iff \rho(g^n a) = 0 \iff g^n a \in A \cap \fm_E = fA\),
+proving the description of~\(P\). Because~\(A_1\) is Noetherian, \(P\)
+is finitely generated as an \(A_1\)-ideal; taking \(k \ge 0\) to be the
+maximum of the exponents~\(n\) for finitely many generators of~\(P\)
+gives \(g^k P \subset f A_1\).
+
+For \(e \ge \max(1, k)\), put \(w = f/g^e \in \fm_E \subset O_E\) and
+\(A_e = A_1[w] \subset O_E\). Dividing \(g^k P \subset f A_1\) by
+\(g^k\) in~\(K\) yields \(P \subset (f/g^k) A_1 = w g^{e-k} A_1\), so
+\(P A_e \subset w g^{e-k} A_e \subset w A_e\). Since \(\rho(w) = 0\),
+the surjection \(\rho\colon A_e \twoheadrightarrow B\) kills~\(w\);
+conversely, any element \(h = a_0 + w h_1 \in \ker(\rho|_{A_e})\) (with
+\(a_0 \in A_1\) and \(h_1 \in A_e\)) satisfies
+\(\rho(a_0) = \rho(h) = 0\), so \(a_0 \in P \subset w A_e\) and hence
+\(h \in w A_e\). Thus \(\ker(\rho|_{A_e}) = w A_e\), showing that the
+strict transform of~\(H\) in \(\Spec A_e\) is given by \(w = 0\) with
+quotient \(A_e/(w) = B\).
+
+Now consider the ordinary blowup \(\Bl_{C_e}(\Spec A)\), where
+\(C_e = J(J^e + (f))\). Because \(C_e\) is a product, each factor
+becomes invertible on \(\Bl_{C_e}(\Spec A)\) by the local product
+argument of Proposition~\ref{prop:c3-conductor-blowup}. At any point of
+the strict transform of~\(H\), the local ring~\(R\) is contained
+in~\(O_E\). Since \(L\) has the same radical as \(\pi_H\) and \(\pi_H\)
+is unit at~\(E\), we have \(J O_E = O_E\); hence \(f \in \fm_E\) cannot
+generate \(J R\), so \(J R = g R\) for some \(g \in S\) with
+\(\rho g \neq 0\). Next, \((J^e + (f))R = (g^e, f)R\) is principal;
+again \(f\) cannot generate it (as \(g^e \in O_E^\times\) while
+\(f \in \fm_E\)), so \((J^e + (f))R = g^e R\) and
+\(C_e R = g^{e+1} R\). The chart of \(\Bl_{C_e}(\Spec A)\) with
+denominator \(g^{e+1}\) is obtained by adjoining the ratios of
+generators of \(J/g\) and \((J^e + (f))/g^e\), namely \(S/g\),
+\(f/g = g^{e-1}w\) (using \(e \ge 1\)), and \(f/g^e = w\): conversely,
+\(s g^e / g^{e+1} = s/g\) and \(g f / g^{e+1} = w\) both belong to
+\(C_e / g^{e+1}\). Thus \(A[C_e / g^{e+1}] = A_1[w] = A_e\), and these
+charts cover the strict transform of~\(H\).
+\end{proof}
+
+\begin{proofidea}
+Along a branch~\(H\), Lemma~\ref{lem:c3-saturation-equation} exhibits
+the strict transform of~\(H\) in \(\Bl_{C_e} W\) as \(w = 0\) with
+regular quotient~\(B\), making \(\Bl_{C_e} W\) already regular (hence
+normal) along the branch. Lifting the boundary and trace factorizations
+from~\(B\) through the localization of~\(A_1\) puts all lifting errors
+inside \(P R \subset w g^{e-k} R\). Because \(\rho g \in \sqrt{\pi_H}\)
+gives \(g^d \in t R\) uniformly for \(e \ge d\), choosing
+\(e \ge k + db\) forces every error into \(w t^b R\); factoring out
+powers of the lifted boundary parameters turns each tail equation~\(h_j\)
+into a boundary monomial times either a unit or a perturbed regular
+parameter \(v_l + w c_j\), proving snc with all labels.
+\end{proofidea}
+
+\begin{theorem}[Uniform lifting along a branch]
+\label{thm:c3-lift-branch}
+For every sufficiently large integer~\(e\), the normalized blowup
+\(\NBl_{C_e} W\) is snc with all the labels at every boundary point on
+the strict transform of~\(H\). One uniform lower bound on~\(e\) works
+simultaneously for all branches of~\(D_0\) when their respective ideals
+have been glued.
+\end{theorem}
+
+\begin{proof}
+Cover~\(H\) by finitely many affine charts \(\Spec A \subset W\) as in
+Lemma~\ref{lem:c3-saturation-equation}, on each of which \(\pi_W\) has a
+single generator~\(t\) and every distinct tail prime divisor (from
+\(D_1 \cup \dots \cup D_m\), other than~\(H\) itself) meeting
+\(\Spec A\) has a single equation \(h_j \in A\). Such charts exist after
+shrinking around each point of~\(H\), because every local ring of the
+regular scheme~\(W\) is factorial (\cite{p70-Stacks}, Lemma~15.123.2,
+Tag~0AG0) and we may discard the finitely many other branches of~\(D_0\)
+and tail divisors missing the point. If a prime divisor occurs in
+several tail labels, list its equation~\(h_j\) only once. On the chart
+ring \(B = \rho A_1\) of Lemma~\ref{lem:c3-saturation-equation}, write
+\(\bar{t} = \rho(t)\) and \(\bar{h}_j = \rho(h_j)\). All of these are
+nonzero in~\(B\), since the generic point of~\(H\) lies off \(V(\pi)\)
+and no \(h_j\) defines~\(H\).
+
+Take \(e \ge \max(1, k)\) and let \(R\) be the local ring at any point
+of \(\Spec A_e\) lying on \(w = 0\). By
+Lemma~\ref{lem:c3-saturation-equation}, \(R/(w)\) is the corresponding
+local ring of~\(B\), which is regular (at boundary points by the snc
+hypothesis on \(\Bl_L H\), and off the boundary because \(\Bl_L H\)
+agrees with the regular locus of~\(H\) there). Since \(w\) is a nonzero
+nonunit in the Noetherian local domain~\(R\), lifting a regular system
+of parameters of \(R/(w)\) and adjoining~\(w\) generates \(\fm_R\) by
+\(\dim(R/(w)) + 1 = \dim R\) elements. Thus~\(R\) is regular, and hence
+normal, so normalization changes nothing along the strict transform
+of~\(H\) in \(\Spec A_e\). Conversely, every point of \(\NBl_{C_e} W\)
+lying on the strict transform of~\(H\) has local ring contained
+in~\(O_E\), hence maps to a point of \(\Bl_{C_e} W\) on the strict
+transform of~\(H\), which lands in one of the charts \(\Spec A_e\) on
+\(w = 0\).
+
+Now assume that the point of~\(R\) on \(w = 0\) is a boundary point
+(so \(t \in \fm_R\)). In the regular local ring \(\bar{R} = R/(w)\)
+of~\(B\), let \(z_i\) be the regular parameters cutting out the boundary
+branches of \(\Bl_L H\) through the point, and let \(v_l\) be the
+regular parameters cutting out the distinct trace branches through the
+point. Up to units of~\(\bar{R}\), the factorizations of \(\bar{t}\) and
+\(\bar{h}_j\) in the UFD~\(\bar{R}\) take the form
+\[
+  \bar{t} = \prod_i z_i^{a_i}, \qquad
+  \bar{h}_j = \prod_i z_i^{b_{ij}}\, v(j),
+  \qquad a_i > 0, \quad b_{ij} \ge 0,
+\]
+where each \(v(j)\) is either~\(1\) or one of the~\(v_l\), and distinct
+indices~\(j\) with \(v(j) \neq 1\) produce distinct parameters~\(v_l\).
+Indeed, off the boundary \(\Bl_L H\) coincides with~\(H\), where each
+divisor \(V(h_j)\) meets~\(H\) transversally by the snc condition off
+\(V(\pi)\), so the vanishing order of \(\bar{h}_j\) along each trace
+divisor is~\(1\). Distinct tail divisors other than~\(H\) cannot yield
+the same trace divisor, because at the codimension-two generic point of
+a trace divisor off \(V(\pi)\) the ambient local ring has dimension two
+and therefore accommodates at most two snc divisors (namely~\(H\) and
+one tail divisor). Two distinct trace divisors coming from the same tail
+divisor cannot both pass through our point of~\(B\), because the trace
+of any tail label containing that divisor has at most one branch there.
+Every remaining prime factor of \(\bar{h}_j\) in \(\bar{R}\) lies over
+\(\bar{t}\) and is therefore one of the boundary parameters~\(z_i\).
+
+Choose an integer \(b \ge 1\) bounding every \(b_{ij}\) uniformly over
+the entire chart~\(B\): this bound depends only on~\(B\) (not on the
+chosen point or on~\(e\)), taking the maximum of~\(1\) and the orders of
+the finitely many elements \(\bar{h}_j\) at the finitely many height-one
+primes of the Noetherian normal domain~\(B\) lying over~\(\bar{t}\).
+Next, establish a uniform relation between~\(g\) and~\(t\). Because
+\(\rho g \in L \subset \sqrt{\pi_H} = \sqrt{(\bar{t})}\) in \(A/(f)\),
+there exists an integer \(d \ge 1\) (again independent of the point and
+of~\(e\)) with \(g^d = t c + f c'\) in~\(A\) for some \(c, c' \in A\).
+For every \(e \ge d\), substituting \(f = w g^e\) gives
+\[
+  g^d (1 - w g^{e-d} c') = t c
+\]
+in~\(A_e\). Since \(w \in \fm_R\), the factor \(1 - w g^{e-d} c'\) is a
+unit in~\(R\), so \(g^d \in t R\).
+
+Now lift all parameters \(z_i, v_l\) and the units occurring in the
+factorizations of \(\bar{t}\) and \(\bar{h}_j\) from
+\(\bar{R} = B_{\bar{\fq}}\) through the localization of~\(A_1\) at the
+preimage prime of~\(\bar{\fq}\) (denoting these lifts in
+\((A_1)_{\fq \cap A_1} \subset R\) by the same letters). Because
+\(t, h_j \in A \subset A_1\) and the kernel of
+\((A_1)_{\fq \cap A_1} \twoheadrightarrow \bar{R}\) is
+\(P (A_1)_{\fq \cap A_1}\), the lifting errors of the factorizations of
+\(t\) and \(h_j\) lie in \(P R \subset w g^{e-k} R\) by
+Lemma~\ref{lem:c3-saturation-equation}. Take
+\(e \ge \max(1, k + db)\) (which also ensures \(e \ge \max(k, d)\) since
+\(d, b \ge 1\)). Then \(g^{e-k} \in (g^d)^b R \subset t^b R\), so every
+lifting error belongs to \(w t^b R\).
+
+The first lifted equality therefore reads
+\(t = u_0 \prod_i z_i^{a_i} + w t^b a\) for some \(a \in R\) and
+\(u_0 \in R^\times\). Rearranging (using \(b \ge 1\)) gives
+\[
+  t(1 - w t^{b-1} a) = u_0 \prod_i z_i^{a_i}.
+\]
+Because \(1 - w t^{b-1} a \in 1 + \fm_R \subset R^\times\), the boundary
+generator~\(t\) is a unit times \(\prod_i z_i^{a_i}\) in~\(R\). For
+each~\(j\), we have \(b_{ij} \le b \le b a_i\) for every~\(i\) (as
+\(a_i \ge 1\)), so the monomial \(\prod_i z_i^{b_{ij}}\) divides
+\(\prod_i z_i^{b a_i}\), hence divides \(t^b\) in~\(R\). Factoring
+\(\prod_i z_i^{b_{ij}}\) from both the main term and the error in
+\(w t^b R\) expresses \(h_j\) as a unit in~\(R\) times
+\[
+  \Bigl(\prod_i z_i^{b_{ij}}\Bigr) \bigl(v(j) + w c_j\bigr),
+  \qquad c_j \in R.
+\]
+If \(v(j) = 1\), then \(1 + w c_j \in R^\times\) is a unit, so \(h_j\)
+is a unit times a boundary monomial and the strict transform of
+\(V(h_j)\) does not pass through our point. If \(v(j) = v_l\), then
+\(v_l + w c_j\) has the same image as~\(v_l\) modulo~\(w\), so it is a
+regular parameter (hence prime), distinct from~\(w\) and from every
+boundary parameter~\(z_i\). Moreover, off the boundary \(V(\pi)\) the
+ambient blowup near~\(H\) is an isomorphism: on the original chart
+\(\Spec A\), the preimage ideal~\(J\) contains~\(f\) and surjects onto
+\(L\), which is the unit ideal off \(V(\pi_H)\), so \(J = \cO_W\) off
+\(V(\pi)\) near~\(H\). Inverting~\(t\) therefore identifies the ideal
+\((v_l + w c_j)\) with \((h_j)\), proving that the prime
+\((v_l + w c_j)\) cuts out the strict transform of the tail divisor
+\(V(h_j)\).
+
+Replacing each used \(v_l\) by \(v_l + w c_j\) leaves the images
+modulo~\(w\) unchanged, so \(w\), the boundary parameters~\(z_i\), and
+the perturbed parameters \(v_l + w c_j\) remain part of a regular system
+of parameters of~\(R\). This establishes snc of the reduced union of the
+boundary and all labels at~\(R\). For the label condition: on~\(W\)
+the branches of~\(D_0\) were already separated, so only~\(H\) meets
+\(\Spec A\); for every tail label \(D_\ell\) (\(1 \le \ell \le m\)), at
+most one member of~\(D_\ell\) passes through the image boundary point
+on~\(W\) (including the case where that member is~\(H\) itself), so at
+most one strict transform of~\(D_\ell\) passes through~\(R\). Taking the
+maximum of the finitely many lower bounds \(\max(1, k + db)\) over the
+finitely many charts \(\Spec A\), denominators \(g \in S\), and branches
+\(E \in D_0\) yields the claimed uniform bound.
+\end{proof}
+
+\begin{lemma}[Lifting monomials on the given open]
+\label{lem:c3-lift-monomials}
+Let \(N \subset W\) be an open subset on which the boundary is principal
+and snc with every label. Assume that \(J\) agrees with the preimage
+ideal of~\(L\) on all of~\(N\) away from the other branches of~\(D_0\),
+including the points off~\(H\). If~\(L\) is monomial with the trace
+labels on \(N \cap H\), then \(C_e\) is monomial with all the labels
+and cosupported in the boundary on~\(N\) away from the other branches,
+for every integer \(e \ge 0\).
+\end{lemma}
+
+\begin{proof}
+Off~\(H\) (and away from the other branches), the preimage ideal is the
+unit ideal, as is \(I_{\mathcal{D}}\), so \(C_e\) is the unit ideal,
+which is trivially monomial and cosupported in the boundary. At any
+point of \(N \cap H\) (missing the other branches), the equation~\(f\)
+of~\(H\) is one of the snc parameters of the regular local ring~\(R\)
+(since \(H\) belongs to the label~\(D_0\)), and \(I_{\mathcal{D}, x} =
+(f)\). By Proposition~\ref{prop:c3-trace-frame}, the boundary and trace
+parameters in the quotient \(\rho R = R/(f)\) are precisely the images
+of the remaining relevant snc parameters of~\(R\) up to units. Lift each
+monomial generator of \(L_{\rho R}\) to the very same product of ambient
+parameters in~\(R\). Together with~\(f\) (which generates
+\(\ker(R \twoheadrightarrow \rho R)\)), these lifts generate the full
+preimage stalk~\(J_x\). Hence both \(J_x\) and \(J_x^e + (f)\) are
+generated by boundary monomials for all the labels, and so is their
+product \(C_{e,x} = J_x(J_x^e + (f))\) for every \(e \ge 0\). Finally,
+\(L_{\rho R}\) contains a power of \(\pi_H\) by cosupport, so \(J_x\)
+contains a power of \(\pi_W\); since \(J_x^{e+1} \subset C_{e,x}\), the
+ideal \(C_e\) is cosupported in the boundary.
+\end{proof}
+
+\begin{lemma}[Returning a modification to the original frame]
+\label{lem:c3-compose-centers}
+A normalized blowup of a model of~\(X\) in a coherent ideal cosupported
+in its pulled-back boundary is again a model of~\(X\). More precisely,
+if \(f\colon W \to X\) is a model and \(A_1, \dots, A_s\) are coherent
+ideals on~\(W\) cosupported in \(\pi_W\), then there exist a common
+invertible ideal~\(B\) on~\(W\) cosupported in the boundary and
+admissible ideals \(Q_1, \dots, Q_s\) on~\(X\) such that
+\(Q_i \cO_W = B A_i\) for every \(1 \le i \le s\).
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:c3-ordinary-veronese}, write \(W = \Bl_P X\) for an
+admissible coherent ideal~\(P\) on~\(X\). Then the invertible ideal
+\(P \cO_W\) is \(f\)-relatively ample (\cite{p70-Stacks},
+Lemma~31.33.13). Applying the ample generation criterion on the inverse
+images of finitely many affine opens covering~\(X\) (\cite{p70-Stacks},
+Proposition~28.27.13), there is a single integer \(n \ge 0\) such that
+each \(A_i (P \cO_W)^n\) is generated by its pushforward relative
+to~\(X\). Set \(B = (P \cO_W)^n\) and \(Q_i = f_*(B A_i)\). By
+properness of~\(f\), each \(Q_i\) and \(f_* \cO_W\) are coherent on~\(X\)
+(\cite{p70-Stacks}, Proposition~30.19.1); since \(f_* \cO_W\) is a
+finite \(\cO_X\)-subalgebra of the common function field~\(K\) over the
+normal scheme~\(X\), we have \(f_* \cO_W = \cO_X\). Thus each \(Q_i\)
+is a coherent ideal sheaf of~\(\cO_X\). Off \(V(\pi)\), the morphism
+\(f\) is an isomorphism and both \(B\) and \(A_i\) equal the unit ideal,
+so \(Q_i\) equals the unit ideal off \(V(\pi)\) and is therefore
+admissible on~\(X\). Relative generation gives \(Q_i \cO_W = B A_i\).
+
+Finally, for each~\(i\), the ordinary blowup \(\Bl_{P Q_i} X\) equals
+\(\Bl_{A_i} W\). Indeed, on \(\Bl_{P Q_i} X\), invertibility of the
+pullback of \(P Q_i\) makes both~\(P\) and~\(Q_i\) pull back to
+invertible ideals by the local product argument of
+Proposition~\ref{prop:c3-conductor-blowup}; invertibility of~\(P\)
+factors the morphism through \(W = \Bl_P X\), where cancelling the
+invertible factor \(B = (P \cO_W)^n\) from \(Q_i \cO_W = B A_i\) makes
+\(A_i\) invertible, giving \(\Bl_{P Q_i} X \to \Bl_{A_i} W\).
+Conversely, on \(\Bl_{A_i} W\), \(P \cO_W\), \(B\), and \(A_i\) all pull
+back to invertible ideals, so \(P Q_i\) pulls back to an invertible
+ideal, giving \(\Bl_{A_i} W \to \Bl_{P Q_i} X\). Both composites fix the
+generic point \(\Spec K\) and are therefore inverse by separatedness.
+Normalizing both sides shows that \(\NBl_{A_i} W = \NBl_{P Q_i} X\) is
+a model of~\(X\).
+\end{proof}
+
+\begin{proofidea}
+Because the branches~\(H\) of~\(D_0\) are pairwise disjoint closed
+subschemes of~\(W\), their preimage ideals~\(J_H\) (equal to the unit
+ideal away from~\(H\)) glue to a single global coherent ideal~\(J\)
+on~\(W\). Blowing up \(C_e = J(J^e + I_{\mathcal{D}})\) for one
+uniformly large~\(e\) (Theorem~\ref{thm:c3-lift-branch}) and normalizing
+produces a model \(W_b\) that is a log blowup over \(N = V[n_2]\)
+(Lemma~\ref{lem:c3-lift-monomials}) and snc at every boundary point on
+the strict transforms of~\(D_0\); openness of the snc locus over the
+excellent base~\(\Lambda\) yields the desired open \(V_b \subset W_b\).
+\end{proofidea}
+
+\begin{theorem}[Simultaneous lifting]
+\label{thm:c3-component-gluing}
+Assume the component data of Theorem~\ref{thm:c3-conductor-step} and the
+hypotheses on~\(W\) at the beginning of this section. Put
+\(N = V[n_2]\). There exists a model~\(W_b\) of~\(X\) dominating~\(W\)
+whose restriction above~\(N\) is a log blowup of~\(N\) with all the
+labels. It possesses an open subspace \(V_b \subset W_b\) containing the
+entire inverse image of~\(N\) and all boundary points on the strict
+transforms of the first label~\(D_0\). The boundary is principal
+on~\(V_b\), and at every boundary point of~\(V_b\) either the total
+boundary with all labels is snc with the label condition or the point
+lies over~\(N\).
+\end{theorem}
+
+\begin{proof}
+Because the closures~\(H\) of distinct members \(E \in D_0\) are
+pairwise disjoint closed subschemes of~\(W\), the complements
+\(U_H = W \setminus \bigcup_{H' \neq H} H'\) together with
+\(U_0 = W \setminus \bigcup_H H\) form an open cover of~\(W\). Take the
+preimage ideal of~\(L_H\) on each~\(U_H\) (which equals the unit ideal
+away from~\(H\)) and the unit ideal on~\(U_0\). On every pairwise
+overlap, we lie off all branches, so both sheaves equal the unit ideal.
+They therefore glue to a single coherent ideal \(J \subset \cO_W\), unit
+off the boundary. (If \(D_0\) is empty, take \(J = \cO_W\).) Choose one
+uniform exponent~\(e\) simultaneously valid for all branches by
+Theorem~\ref{thm:c3-lift-branch}, and let \(W_b = \NBl_{C_e} W\). By
+Lemma~\ref{lem:c3-compose-centers}, \(W_b\) is a model of~\(X\)
+dominating~\(W\); by Lemma~\ref{lem:c3-lift-monomials}, its restriction
+above~\(N\) is a log blowup of~\(N\) with all the labels. Because
+\(\pi_W\) is principal on~\(W\), its pullback \(\pi_{W_b}\) is principal
+everywhere on~\(W_b\).
+
+Define \(V_b \subset W_b\) to be the union of the inverse image of~\(N\)
+and the locus of points where the total boundary with all labels is snc
+with the label condition. To verify that this snc-with-labels locus is
+open, fix one of its points~\(x\). First, remove the finitely many
+closed irreducible boundary components and strict transforms of labelled
+divisors not passing through~\(x\); on the resulting open neighbourhood,
+the label condition (at most one branch per label) persists everywhere.
+Second, shrink to the regular locus of~\(W_b\) (open because \(W_b\) is
+of finite type over the excellent ring~\(\Lambda\)) and, by factoriality
+of \(\cO_{W_b,x}\), shrink to an affine open neighbourhood on which each
+surviving prime divisor through~\(x\) is cut out by a single equation
+\(g_1,\dots,g_r\) and the radical of the total boundary is generated by
+\(g_1 \cdots g_r\). Third, for every subset
+\(S \subseteq \{1,\dots,r\}\), the scheme intersection
+\(Z_S = V(g_i : i \in S)\) is regular at~\(x\) of codimension \(|S|\);
+by openness of the regular locus of~\(Z_S\) over the excellent base and
+by discarding the finitely many irreducible components of~\(Z_S\)
+missing~\(x\), shrink further (intersecting over all \(2^r\) subsets) so
+that each \(Z_S\) is regular and irreducible of codimension~\(|S|\)
+wherever it is nonempty. At any point~\(y\) of this shrunk open
+neighbourhood, let \(S(y) = \{i : g_i(y) = 0\}\). The defining prime of
+\(Z_{S(y)}\) in \(\cO_{W_b,y}\) has height equal to the codimension
+\(|S(y)|\) at its generic point, and the quotient
+\(\cO_{W_b,y}/(g_i : i \in S(y)) = \cO_{Z_{S(y)},y}\) is regular;
+hence the elements \(\{g_i : i \in S(y)\}\) extend to a regular system
+of parameters of \(\cO_{W_b,y}\), while the remaining~\(g_i\) are units
+at~\(y\). Thus every point of this open neighbourhood is snc with the
+label condition.
+
+Finally, Theorem~\ref{thm:c3-lift-branch} places every boundary point on
+the strict transform of any branch of~\(D_0\) in the snc-with-labels
+locus, hence in~\(V_b\).
+\end{proof}
+
+% ======================================================================
+\section{Branches on which the residue characteristic vanishes}
+\label{sec:c3-div-charp}
+% ======================================================================
+
+We now treat the branches on which \(p = 0\) in~\(K_H\). The
+equal-characteristic-\(p\) resolution theorem (Part~2a, Theorem~6.6,
+proved purely within equal characteristic~\(p\) from Books~I--II and
+summarized in \S5 of the overview exposition) has a crucial feature
+here: the complete Noetherian local base~\(\Lambda\) is allowed to have
+mixed characteristic, while the integral scheme~\(Z\) of finite type
+over~\(\Lambda\) is required to satisfy \(p = 0\) on~\(Z\) (so that
+\(Z \to \Spec \Lambda\) factors through the \(F\)-finite
+equal-characteristic-\(p\) complete local ring
+\(\Lambda/p\Lambda = \kappa[[t_1,\dots,t_d]]\)), and the residue
+field~\(\kappa\) of~\(\Lambda\) has characteristic~\(p\) and finite
+\(p\)-degree. Because this input lies strictly in equal
+characteristic~\(p\), invoking it on characteristic-\(p\) branches of a
+mixed-characteristic model is completely non-circular.
+
+In the precise form used below, \(Z\) carries an effective Cartier
+boundary ideal containing \(\fm \cO_Z\), together with a finite list of
+closed subsets~\(D_i\), each equal to the closure of its restriction off
+the boundary and forming a strict normal crossings family off the
+boundary. The equal-characteristic theorem supplies a blowup of~\(Z\)
+with centre supported in the boundary such that the terminal scheme is
+regular and the inverse image of the boundary together with the strict
+transforms of the~\(D_i\) form a strict normal crossings family;
+moreover, one may require this blowup to be an isomorphism over any
+prescribed open subset where the boundary support is locally a union of
+regular branches forming a strict normal crossings family with the
+given~\(D_i\).
+
+\begin{proposition}[Separation and principalization before resolution]
+\label{prop:c3-special-separation}
+Under these base and scheme hypotheses, let~\(\pi\) be any nonzero
+coherent ideal on~\(Z\) containing the extended maximal ideal
+\(\fm \cO_Z\). Retain the same hypotheses on the closed subsets~\(D_i\)
+with boundary \(V(\pi)\). Suppose we are also given a finite list of
+nonzero coherent ideals~\(I_j\) cosupported in \(V(\pi)\), an open
+subset \(U \subset Z\) where \(\pi\) and all~\(I_j\) are principal and
+the family \((V(\pi), \{D_i\})\) has the local strict normal crossings
+property stated above, and a finite set of marked pairs \((i, k)\)
+satisfying
+\[
+  D_i \cap D_k \subset V(\pi) \setminus U.
+\]
+Then a single blowup of~\(Z\) in a nonzero coherent ideal cosupported in
+\(V(\pi)\) satisfies the conclusion of the equal-characteristic input,
+is an isomorphism over~\(U\), principalizes \(\pi\) and all~\(I_j\),
+and separates the strict transforms of every marked pair \((i, k)\).
+\end{proposition}
+
+\begin{proof}
+Write \(\cI_i \subset \cO_Z\) for the reduced ideal sheaf of~\(D_i\),
+and blow up the product ideal
+\[
+  Q = \pi \prod_j I_j
+      \prod_{(i,k)\text{ marked}} (\cI_i + \cI_k).
+\]
+Because \(D_i \cap D_k \subset V(\pi) \setminus U\), each marked sum
+\(\cI_i + \cI_k\) equals the unit ideal both off \(V(\pi)\) and
+on~\(U\). Hence~\(Q\) is nonzero (unit at the generic point of the
+integral scheme~\(Z\)), equals the unit ideal off \(V(\pi)\), and is
+invertible on~\(U\). Let \(Z_1 = \Bl_Q Z \to Z\). Every affine chart
+of~\(Z_1\) is a subring of the function field of~\(Z\), so \(Z_1\) is
+integral; moreover, \(Z_1 \to Z\) is an isomorphism both off \(V(\pi)\)
+and over~\(U\). By the local product cancellation argument of
+Proposition~\ref{prop:c3-conductor-blowup}, each factor \(\pi\), \(I_j\),
+and \(\cI_i + \cI_k\) pulls back to an invertible ideal on~\(Z_1\).
+
+To see that \(Z_1\) separates every marked pair \((i, k)\), cover
+\(Z_1\) by open charts on which the invertible ideal
+\((\cI_i + \cI_k)\cO_{Z_1}\) is generated either by an element of
+\(\cI_i\) or by an element of \(\cI_k\). In the former case, let~\(g\)
+be such a generator from \(\cI_i\) on an open chart \(W_0 \subset Z_1\).
+At any point of~\(Z_1\) lying above \(D_i \setminus V(\pi)\), the
+element \(g \in \cI_i\) must vanish; on the other hand,
+\(\cI_i + \cI_k\) is the unit ideal off \(V(\pi)\), so~\(g\) generates
+the unit ideal on \(W_0 \setminus V(\pi \cO_{Z_1})\) and cannot vanish
+at any point of~\(W_0\) above \(D_i \setminus V(\pi)\). Thus \(W_0\) is
+disjoint from the inverse image of \(D_i \setminus V(\pi)\); being open,
+\(W_0\) also misses its closure, namely the strict transform of~\(D_i\).
+Interchanging the roles of~\(i\) and~\(k\) shows that every point of
+\(Z_1\) misses at least one of the two strict transforms, so the strict
+transforms of~\(D_i\) and~\(D_k\) are disjoint on~\(Z_1\).
+
+Now apply the equal-characteristic input to~\(Z_1\), with effective
+Cartier boundary ideal \(\pi \cO_{Z_1}\) (which still contains
+\(\fm \cO_{Z_1}\)), the strict transforms \(\widetilde{D}_i\) (the
+closures in~\(Z_1\) of \(D_i \setminus V(\pi)\)), and the protected open
+set \(U_1\), the inverse image of~\(U\). Because \(Z_1 \to Z\) is an
+isomorphism off \(V(\pi)\) and over~\(U\), all required crossings
+hypotheses hold on \(Z_1 \setminus V(\pi \cO_{Z_1})\) and on~\(U_1\).
+The resulting blowup \(Z_2 \to Z_1\) (with centre supported in
+\(V(\pi \cO_{Z_1})\)) is regular, gives strict normal crossings for the
+inverse boundary and the strict transforms of the \(\widetilde{D}_i\),
+and is an isomorphism over~\(U_1\) (hence \(Z_2 \to Z\) is an
+isomorphism over~\(U\)). Because both steps are isomorphisms off
+\(V(\pi)\), the strict transforms on~\(Z_2\) coincide with the strict
+transforms for the composite \(Z_2 \to Z\) and map into the
+\(\widetilde{D}_i\); hence separation of every marked pair persists.
+By dominance between integral schemes, the invertible pullbacks of
+\(\pi\) and all~\(I_j\) remain invertible on~\(Z_2\).
+
+Finally, because \(Z\) and~\(Z_1\) are Noetherian, both blowup centres
+are of finite presentation, so the composition lemma for blowups
+(\cite{p70-Stacks}, Lemma~31.33.14) realizes the composite
+\(Z_2 \to Z_1 \to Z\) as a single blowup of~\(Z\) whose centre is
+supported in the union of \(V(Q)\) and the image of the second centre.
+This union lies inside \(V(\pi)\), which misses the generic point
+of~\(Z\), so the composite centre ideal is nonzero and cosupported in
+\(V(\pi)\).
+\end{proof}
+
+\begin{corollary}[Resolution trivial over the given snc open]
+\label{cor:c3-special-resolution}
+The characteristic-\(p\) resolution assertion~(2) used in
+Theorem~\ref{thm:c3-conductor-step} holds, with a centre principal over
+the prescribed open.
+\end{corollary}
+
+\begin{proof}
+Work on the integral normal finite-type \(\Lambda\)-scheme realizing
+the frame \((\widetilde{H}, \pi_{\widetilde{H}})\) via
+Lemma~\ref{lem:c3-scheme-models}. Because \(p = 0\) in the function
+field~\(K_H\) of this integral scheme, \(p = 0\) holds on its structure
+sheaf globally. The base~\(\Lambda\) is complete Noetherian local with
+residue field~\(\kappa\) of characteristic~\(p\) and finite
+\(p\)-degree, and \(\pi_{\widetilde{H}}\) contains
+\(\fm \cO_{\widetilde{H}}\) by admissibility. Enumerate each distinct
+prime divisor occurring in the trace labels once as \(D'_1, \dots, D'_N\)
+(taking their closures), and mark every pair of distinct divisors that
+belong to the same trace label. Off \(V(\pi_{\widetilde{H}})\) and on
+the prescribed snc open~\(U\), distinct divisors sharing a label are
+disjoint by the label condition, so every marked pair meets only inside
+\(V(\pi_{\widetilde{H}}) \setminus U\). Moreover, at points of~\(U\) and
+off \(V(\pi_{\widetilde{H}})\), the reduced boundary branches and the
+distinct divisors \(D'_a\) are cut out by distinct regular parameters,
+as in Proposition~\ref{prop:c3-trace-frame}; this verifies the local
+strict normal crossings hypotheses of
+Proposition~\ref{prop:c3-special-separation}.
+
+Applying Proposition~\ref{prop:c3-special-separation} with the listed
+admissible ideals supplies a single blowup \(Y = \Bl_C \widetilde{H}\) in
+a nonzero coherent ideal~\(C\) cosupported in \(V(\pi_{\widetilde{H}})\),
+which is regular, principalizes \(\pi_{\widetilde{H}}\) and all listed
+ideals, gives snc for the boundary and strict transforms, separates
+every marked pair, and is an isomorphism over~\(U\). Because~\(Y\) is
+regular, it is already normal, so \(\Bl_C \widetilde{H} =
+\NBl_C \widetilde{H}\). Disjointness of all marked pairs restores the
+condition of at most one branch per trace label at every point of~\(Y\).
+Finally, because \(Y \to \widetilde{H}\) is an isomorphism over~\(U\)
+and the extended centre ideal \(C \cO_Y\) is invertible on a blowup,
+the restriction \(C|_U\) is itself invertible (locally principal)
+on~\(U\).
+\end{proof}
+
+% ======================================================================
+\section{The simultaneous divisor induction}
+\label{sec:c3-div-induction}
+% ======================================================================
+
+Write \(\mathrm{P}_m\) for the faithful relative principal resolution
+assertion with \(m\)~labels stated in
+Theorem~\ref{thm:c3-scalar-induction}. The induction proceeds
+simultaneously over all Cohen power series bases
+\(\Lambda = O[[t_1,\dots,t_d]]\) carrying Frobenius-lift data. Its
+geometric inputs are the equal-characteristic-\(p\) resolution theorem
+used in Proposition~\ref{prop:c3-special-separation} and the
+log-blowup calculus of Chapter~1: Lemmas~\ref{lem:c3-star-faces}
+and~\ref{lem:c3-star-charts}, Theorem~\ref{thm:c3-star-compose},
+Corollary~\ref{cor:c3-star-open}, and
+Theorem~\ref{thm:c3-star-resolution}. Recall that these results govern
+good chart spaces---open subspaces of models where the boundary is
+principal, the total boundary with the labels is log regular, and off
+the boundary it is snc with the label condition---and that every log
+blowup of such a space preserves these properties. We shall also apply
+this calculus after temporarily omitting one label.
+
+\begin{lemma}[Restoring omitted labels]
+\label{lem:c3-restore-labels}
+Let the total boundary with all labels be snc with the label condition,
+and let the boundary~\(\pi\) be principal. Perform a log blowup for the
+boundary together with a subset of the labels. At every point upstairs
+where this smaller union is again snc with its label condition, the full
+union is snc with its label condition.
+\end{lemma}
+
+\begin{proof}
+Off the boundary \(V(\pi)\), the log blowup is an isomorphism and
+nothing changes. At a boundary point downstairs, write the sharp free
+orthant monoid of the full total boundary as \(\NN^a \oplus \NN^b\),
+putting into the second summand~\(\NN^b\) precisely those distinct
+horizontal branches that disappear when the omitted labels are dropped;
+every boundary component of~\(\pi\) and every branch still occurring in
+at least one retained label belongs to the first summand~\(\NN^a\). The
+monomial generators of the log blowup centre for the smaller union can
+be chosen in \(\NN^a\) (including a power of~\(\pi\)). On each chart of
+Lemma~\ref{lem:c3-star-charts}, the saturated chart monoid therefore
+splits as a direct sum
+\[
+  Q_j = Q'_j \oplus \NN^b,
+\]
+because adjoining the differences \(q - j \in \ZZ^a \oplus \{0\}\) and
+saturating in \(\ZZ^a \oplus \ZZ^b\) commutes with this direct sum.
+Consequently, the chart is also a log blowup chart for the full union.
+
+At any point~\(R'\) upstairs in this chart, passing modulo the face of
+monomials becoming units splits correspondingly; the second factor
+contributes a free orthant \(\NN^{b_1}\) generated by the omitted-label
+equations still vanishing at~\(R'\). Its rays correspond to the strict
+transforms of those omitted branches, since the boundary equation
+belongs to the first factor and the modification is an isomorphism off
+the boundary. All remaining rays of the dual cone at~\(R'\) are those of
+the smaller union; equivalently, the sharp monoid of the smaller union
+is the sharpened first factor, because having order zero along every
+omitted prime characterizes membership in that factor. The order
+lattice of the full union is therefore obtained by adjoining
+\(b_1\)~independent unit vectors to the order lattice of the smaller
+union. By hypothesis and Lemma~\ref{lem:c3-star-faces}, the smaller
+order lattice has index~\(1\), so the full order lattice also has
+index~\(1\), proving snc of the full union by
+Lemma~\ref{lem:c3-star-faces}. Finally, no two distinct prime divisors
+of the same label can meet upstairs at~\(R'\), since both would then
+pass through its image point downstairs, contradicting the label
+condition there.
+\end{proof}
+
+\begin{lemma}[Changing the initial model]
+\label{lem:c3-initial-model}
+To prove~\(\mathrm{P}_m\), one may assume that all the ideals
+\(a, b, \pi\) and the given finite list~\(I_i\) are principal on~\(X\).
+One may also assume that the two rational levels are \(n_0/r\) and
+\(n'/r\) for integers satisfying
+\[
+  r \ge 1, \qquad 0 \le n_0 < n_1 < n_2 < n_3 < n'.
+\]
+\end{lemma}
+
+\begin{proof}
+Replace~\(X\) by the normalized blowup \(X' = \NBl_H(X)\) in the
+admissible product \(H = ab\pi \prod_i I_i\). By the local product
+argument of Proposition~\ref{prop:c3-conductor-blowup}, every factor
+\(a, b, \pi, I_i\) becomes invertible on~\(X'\). Then
+\((X', \pi\cO_{X'})\) is a faithful admissible realized frame over the
+same base~\(\Lambda\) with the same function field~\(K\) and the same
+labelled divisors off \(V(\pi)\). Given an initial model \(W_s =
+\NBl_K(X)\) with snc open \(V_s \subset W_s\) on which \(a, b, \pi\)
+and all~\(I_i\) are already principal, replace \(W_s\) by
+\(W'_s = \NBl_{K\cO_{X'}}(X')\). This common model also equals
+\(\NBl_{H\cO_{W_s}}(W_s)\): indeed, both equal \(\NBl_{HK}(X)\), by the
+universal property of blowing up and the factorization of dominant maps
+from normal schemes through normalization. Since every factor of~\(H\)
+was already principal on~\(V_s\), the morphism \(W'_s \to W_s\) is an
+isomorphism over~\(V_s\), so \(V_s\) embeds unchanged as an open
+of~\(W'_s\).
+
+The norm spheres of~\(X\) and~\(X'\) are homeomorphically identified.
+Because \(X' \to X\) is an isomorphism off \(V(\pi)\), the support
+points off the boundary are identical, and the valuation ring in the
+residue field of a support point has a unique lifted centre on~\(X'\) by
+properness and separatedness of \(X' \to X\). Pullbacks of admissible
+ideals from~\(X\) have unchanged norms, so the sphere topology of~\(X'\)
+is at least as fine as that of~\(X\). Conversely, by
+Lemma~\ref{lem:c3-ordinary-veronese} write \(X' = \Bl_P X\) for an
+admissible ideal~\(P\) on~\(X\); then by
+Lemma~\ref{lem:c3-compose-centers}, the norm of any admissible ideal on
+\(X'\) is the quotient of the norm of an admissible ideal on~\(X\) by
+the norm of a power of~\(P\). Because admissible ideals contain boundary
+powers locally, their norms are strictly positive on the sphere
+\(\{|\pi| = \exp(-1)\}\), so every defining norm on~\(X'\) is
+continuous on the sphere of~\(X\). Thus the two sphere topologies
+coincide, and the centre correspondence identifies the required tubes.
+Any solution model over~\(X'\) is a model of~\(X\) by
+Lemma~\ref{lem:c3-compose-centers}, and the common open and log blowup
+of~\(V_s\) use identical local rings. Finally, writing the two given
+rational numbers \(0 \le q < q'\) over a common denominator and
+multiplying numerator and denominator by~\(4\) (or any sufficiently large
+integer) inserts the three strictly intermediate integers
+\(n_1, n_2, n_3\).
+\end{proof}
+
+From now on, write \(C_n = \{|a| \le \exp(-n/r)|b|\}\) on the norm
+sphere of~\(X\). Denote the new label by~\(D_0\) and the remaining
+\(m\)~labels (the \emph{tail}) by \(D_1, \dots, D_m\). Assume
+\(\mathrm{P}_m\) over all Cohen power series bases, and start with the
+principal data on~\(X\), the initial model \(W_s\) with open~\(V_s\)
+(whose tube contains a neighbourhood of~\(C_{n_0}\)), and the levels
+\(0 \le n_0 < n_1 < n_2 < n_3 < n'\) of Lemma~\ref{lem:c3-initial-model}
+for the \(m+1\)~labels \(D_0, D_1, \dots, D_m\).
+
+\begin{proposition}[The first application to the tail]
+\label{prop:c3-first-tail}
+There exist a log blowup \(V_s^0 \to V_s\) with all \(m+1\)~labels
+which is snc and principalizes \(a^r + b^r \pi^{n_2}\), and a log blowup
+\(V_s^1 \to V_s^0\) for the tail labels \(D_1,\dots,D_m\). There exist a
+global model \(W_a\) of~\(X\) which is snc with the tail at boundary
+points (with principal boundary and principal transforms of the listed
+ideals) and separates all branches of~\(D_0\), and a common open~\(V\)
+of \(V_s^1\) and~\(W_a\) which is snc with all \(m+1\)~labels, has the
+level ideal \(a^r + b^r \pi^{n_2}\) principal, and has tube containing a
+neighbourhood of~\(C_{n_1}\). Moreover, the tube of \(N = V[n_2]\)
+contains a neighbourhood of~\(C_{n_3}\).
+\end{proposition}
+
+\begin{proof}
+On~\(V_s\), the level ideal \(a^r + b^r \pi^{n_2}\) is monomial and
+contains a power of~\(\pi\), because its summands are principal and
+cosupported in the boundary. Apply Theorem~\ref{thm:c3-star-resolution}
+to this ideal on~\(V_s\) to obtain an snc log blowup \(V_s^0 \to V_s\)
+with all \(m+1\)~labels principalizing \(a^r + b^r \pi^{n_2}\). To
+realize~\(V_s^0\) as an open in a global model \(W_0\) of~\(X\), extend
+the centre ideal \(K_0 \subset \cO_{V_s}\) to all of~\(W_s\) by
+contraction, taking the kernel of the map from \(\cO_{W_s}\) to the
+direct image of \(\cO_{V_s}/K_0\). Covering \(V_s\) on each affine open
+of~\(W_s\) by finitely many principal opens expresses this kernel as a
+finite intersection of contracted ideals, which commutes with
+localization and therefore proves coherence; by quasi-compactness
+of~\(V_s\), a single power of~\(\pi\) lies in~\(K_0\) and hence remains
+in the contraction (no monomial property outside~\(V_s\) is required).
+Taking the normalized blowup of~\(W_s\) in this extended ideal yields a
+model \(W_0\) of~\(X\) (by Lemma~\ref{lem:c3-compose-centers})
+containing \(V_s^0\) as an open. Because \(V_s^0 \to V_s\) is proper,
+the tube of~\(V_s^0\) still contains the given neighbourhood
+of~\(C_{n_0}\).
+
+On~\(W_0\), for every pair of distinct branches \(E, F \in D_0\), let
+\(I_E + I_F\) be the sum of the reduced ideals of their closures. This
+sum is the unit ideal both off \(V(\pi_{W_0})\) and on~\(V_s^0\) (since
+\(V_s^0\) satisfies the label condition for~\(D_0\)). By
+Lemma~\ref{lem:c3-ordinary-veronese}, write \(W_0 = \Bl_P X\) for an
+admissible ideal~\(P\) on~\(X\). By Lemma~\ref{lem:c3-compose-centers},
+there exist a common power \(B = (P \cO_{W_0})^n\) and admissible ideals
+\(Q_{EF}\) on~\(X\) such that \(Q_{EF}\cO_{W_0} = B(I_E + I_F)\) for
+every distinct pair \(E, F \in D_0\). On~\(V_s^0\), both~\(P\) and all
+\(Q_{EF}\) are principal (since \(I_E + I_F = \cO_{V_s^0}\)). Apply
+\(\mathrm{P}_m\) to the tail labels \(D_1, \dots, D_m\) with the
+original ideal list enlarged by~\(P\) and all~\(Q_{EF}\), initial model
+\(W_0\) and open~\(V_s^0\), and levels \(n_0/r < n_1/r\). This supplies
+a global model~\(W_a\) (snc with the tail at boundary points, with
+principal boundary and principal pullbacks of the enlarged list), a tail
+log blowup \(V_s^1 \to V_s^0\), and a common open~\(V\) of \(V_s^1\)
+and~\(W_a\) whose tube contains a neighbourhood of~\(C_{n_1}\).
+
+Because \(P\cO_{W_a}\) is invertible, the universal property of
+\(W_0 = \Bl_P X\) yields a morphism \(W_a \to W_0\). Pulling back
+\(Q_{EF}\cO_{W_0} = B(I_E + I_F)\) to~\(W_a\) and cancelling the
+invertible twist \(B\cO_{W_a} = (P\cO_{W_a})^n\) makes
+\((I_E + I_F)\cO_{W_a}\) invertible for every distinct pair
+\(E, F \in D_0\). By the local generator argument of
+Proposition~\ref{prop:c3-special-separation}, this separates the
+closures of~\(E\) and~\(F\) on~\(W_a\). On the common open~\(V\), the
+restriction of \(W_a \to W_0\) agrees with the log blowup map
+\(V \hookrightarrow V_s^1 \to V_s^0 \hookrightarrow W_0\) by
+separatedness of~\(W_0\) (as both are the identity on~\(K\)). Hence the
+level ideal \(a^r + b^r \pi^{n_2}\) pulls back from~\(V_s^0\) to a
+principal ideal on~\(V\), and Lemma~\ref{lem:c3-restore-labels} restores
+snc with all \(m+1\)~labels and the label condition on~\(V\).
+
+Finally, let~\(w\) be a sphere point in the known sphere neighbourhood
+of~\(C_{n_1}\) inside the tube of~\(V\), and suppose in addition that
+\(|a|_w^r < |b|_w^r |\pi|_w^{n_2}\). At the centre \(x \in V\) of~\(w\),
+the two summands \(a^r\) and \(b^r \pi^{n_2}\) and their sum
+\(a^r + b^r \pi^{n_2}\) are all principal; by locality of \(\cO_{V,x}\),
+one of the two summands generates the sum. If \(a^r\) generated the sum,
+then \(b^r \pi^{n_2} \subset a^r\) at~\(x\) would force
+\(|b|_w^r |\pi|_w^{n_2} \le |a|_w^r\), contradicting the strict
+inequality. Hence \(b^r \pi^{n_2}\) generates the sum at~\(x\), so
+\(x \in V[n_2] = N\). Intersecting the open condition
+\(\{|a|^r < |b|^r |\pi|^{n_2}\}\) with the open sphere neighbourhood of
+\(C_{n_1}\) in the tube of~\(V\) gives an open subset of the tube
+of~\(N\). Since~\(b\) is admissible, \(|b|_w > 0\) everywhere on the
+norm sphere, and \(n_1 < n_2 < n_3\) therefore gives
+\(C_{n_3} \subset \{|a| < \exp(-n_2/r)|b|\} \cap C_{n_1}\); thus the
+tube of~\(N\) contains a neighbourhood of~\(C_{n_3}\).
+\end{proof}
+
+\begin{lemma}[An enlarged ratio region]
+\label{lem:c3-enlarged-ratio}
+Let \(W_b\) and~\(V_b\) be supplied by
+Theorem~\ref{thm:c3-component-gluing} applied to \(W = W_a\) and
+\(N = V[n_2]\) as above. There exist admissible ideals \(a', b'\)
+on~\(X\) and an snc log blowup \(V'' \to V_b\) for all \(m+1\)~labels,
+open in a model of~\(X\) and principalizing \(a'\) and~\(b'\), whose
+tube contains a neighbourhood of \(\{|a'| \le |b'|\}\). Moreover, the
+smaller region \(\{|a'| \le \exp(-1/2)|b'|\}\) contains both \(C_{n'}\)
+and every sphere point whose support is the generic point of a member
+of~\(D_0\).
+\end{lemma}
+
+\begin{proof}
+Let \(D = I_{\mathcal{D}}\) be the reduced ideal of the union of the
+branches of~\(D_0\) on~\(W_a\) (the unit ideal if \(D_0 = \varnothing\)).
+Because \(W_a\) is regular, \(D\) is locally principal on~\(W_a\). At
+every boundary point~\(x\) of \(W_b \setminus V_b\), the extended ideal
+\(D\cO_{W_b,x}\) has radical containing~\(\pi_{W_b,x}\). Indeed, because
+\(D\cO_{W_b}\) is locally principal, any minimal prime over
+\(D\cO_{W_b,x}\) has height one; if such a prime avoided \(\pi_{W_b,x}\),
+it would correspond to a codimension-one component of \(V(D\cO_{W_b})\)
+meeting the open off the boundary (where \(W_b \to W_a\) is an
+isomorphism), hence would be the generic point of some branch
+\(E \in D_0\). Then~\(x\) would be a boundary point on the strict
+transform of~\(E\), contradicting \(x \notin V_b\) by
+Theorem~\ref{thm:c3-component-gluing}. By coherence and
+quasi-compactness of the closed set \((W_b \setminus V_b) \cap
+V(\pi_{W_b})\), there is a uniform integer \(l \ge 1\) such that
+\(\pi^l \subset D\cO_{W_b}\) at all boundary points outside~\(V_b\).
+Choosing any integer \(\nu \ge l + 2\), any sphere point~\(w\) with
+\(|D|_w \le \exp(1 - \nu)\) cannot have its boundary centre outside
+\(V_b\) (for otherwise \(|D|_w \ge |\pi|_w^l = \exp(-l) > \exp(1-\nu)\));
+hence its centre on~\(W_b\) lies in~\(V_b\). (Here \(|D|_w\) is the same
+whether evaluated on~\(W_a\) or on~\(W_b\).)
+
+On~\(W_a\), put \(c = D + \pi^{\nu+1}\), and form the two admissible
+ideals
+\[
+  A = a^r c^r, \qquad
+  B = a^r \pi^{r\nu} + c^r b^r \pi^{n_3}.
+\]
+Lemma~\ref{lem:c3-compose-centers} supplies admissible ideals \(a', b'\)
+on~\(X\) extending on~\(W_a\) to \(A\) and~\(B\) times a common
+invertible ideal cosupported in the boundary. Because \(a, b, c\) and
+the common twist are admissible, all of their norms are strictly
+positive on the sphere. Since norms of sums take maxima and norms of
+products multiply, dividing by the larger denominator summand yields the
+smaller quotient, so on the norm sphere we obtain
+\[
+  \frac{|a'|}{|b'|}
+  = \frac{|a|^r |c|^r}{\max\bigl(|a|^r \exp(-r\nu),\;
+      |c|^r |b|^r \exp(-n_3)\bigr)}
+  = \left(\min\left\{
+      \frac{|a|}{\exp(-n_3/r)|b|},\;
+      \frac{|c|}{\exp(-\nu)}
+    \right\}\right)^r.
+\]
+(The same formula holds for any admissible ideal~\(c\) on~\(W_a\).) On
+\(C_{n'} = \{|a| \le \exp(-n'/r)|b|\}\), the first term in the minimum
+gives
+\[
+  \frac{|a'|}{|b'|} \le \exp\bigl(-(n' - n_3)\bigr) \le \exp(-1)
+  < \exp(-1/2),
+\]
+since \(n' - n_3 \ge 1\). At any sphere point~\(w\) whose support is the
+generic point \(O_E\) of a branch \(E \in D_0\), every element of~\(D\)
+lies in \(\fm_E\) and hence vanishes under~\(w\); thus \(|D|_w = 0\) and
+\(|c|_w = \exp(-(\nu+1))\), so the second term in the minimum gives
+\[
+  \frac{|a'|_w}{|b'|_w} \le \exp(-r) \le \exp(-1) < \exp(-1/2),
+\]
+since \(r \ge 1\). This verifies the inclusion for
+\(\{|a'| \le \exp(-1/2)|b'|\}\).
+
+Next, if \(|a'| \le |b'|\), then at least one of the two quotients in
+the minimum is at most~\(1\), so
+\[
+  \{|a'| \le |b'|\} \subset C_{n_3} \cup \{|c| \le \exp(-\nu)\}.
+\]
+By Proposition~\ref{prop:c3-first-tail}, \(C_{n_3}\) has an open
+neighbourhood in the tube of~\(N\), hence in the tube of~\(V_b\) by
+properness of \(W_b \to W_a\) over~\(N\) (since \(V_b\) contains the
+entire inverse image of~\(N\)). For the second set, take
+\(\{|c| < \exp(1 - \nu)\}\); this set is open on the sphere of~\(X\) by
+the norm-topology comparison of Lemma~\ref{lem:c3-initial-model}
+(writing \(|c|\) as a quotient of continuous norms of admissible ideals
+on~\(X\)), contains \(\{|c| \le \exp(-\nu)\}\), and lies in the tube
+of~\(V_b\) by the uniform bound above since \(|D| \le |c|\). The union
+of these two open sets is a neighbourhood of \(\{|a'| \le |b'|\}\)
+contained in the tube of~\(V_b\).
+
+Finally, on~\(V_b\) the boundary is principal and the total boundary
+with all \(m+1\)~labels is log regular (above~\(N\) by
+Lemma~\ref{lem:c3-star-charts}, and at all remaining points by snc). On
+\(V_b\), the local generators of~\(D\) have zero sets contained in the
+total boundary after pullback (since \(D_0\) is part of the total
+boundary and \(W_b \to W_a\) is an isomorphism off \(V(\pi)\)), while
+\(a, b, \pi\) are principal and cosupported in the boundary. Hence
+\(c = D + \pi^{\nu+1}\), \(A\), \(B\), and \(AB\) are all generated
+locally by boundary monomials on~\(V_b\) and contain a power of~\(\pi\).
+Applying Theorem~\ref{thm:c3-star-resolution} to \(AB\) on~\(V_b\)
+produces an snc log blowup \(V'' \to V_b\) for all \(m+1\)~labels (with
+the label condition) principalizing \(AB\). By the local product
+argument, both \(A\) and~\(B\) become principal on~\(V''\), and hence so
+do \(a'\) and~\(b'\) by the common invertible twist. Extending the log
+blowup centre from~\(V_b\) to~\(W_b\) by the contraction argument of
+Proposition~\ref{prop:c3-first-tail} and applying
+Lemma~\ref{lem:c3-compose-centers} realizes~\(V''\) as an open in a
+model of~\(X\). Properness of \(V'' \to V_b\) preserves the tube
+neighbourhood of \(\{|a'| \le |b'|\}\).
+\end{proof}
+
+\begin{proofidea}
+To pass from \(\mathrm{P}_m\) to \(\mathrm{P}_{m+1}\), we apply
+\(\mathrm{P}_m\) \emph{twice} to the tail \(D_1,\dots,D_m\). First,
+Proposition~\ref{prop:c3-first-tail} separates the branches of~\(D_0\)
+on a tail-snc model~\(W_a\) while keeping a common open~\(V\) with
+\(V[n_2]\) covering a neighbourhood of~\(C_{n_3}\). Next,
+Theorem~\ref{thm:c3-conductor-step} (fed by
+Theorem~\ref{thm:c3-scalar-induction} on characteristic-zero branches
+and Corollary~\ref{cor:c3-special-resolution} on characteristic-\(p\)
+branches) and Theorem~\ref{thm:c3-component-gluing} build a lifted
+model~\(W_b\) that is snc along the strict transforms of~\(D_0\) and a
+log blowup over \(N = V[n_2]\). Lemma~\ref{lem:c3-enlarged-ratio}
+replaces \((a, b)\) by enlarged ratio ideals \((a', b')\) whose smaller
+region captures both~\(C_{n'}\) and every sphere point supported on the
+generic point of a branch of~\(D_0\). The second application of
+\(\mathrm{P}_m\) to the tail on~\(V''\) yields a global model~\(W_f\)
+whose common open~\(V_0\) traps every boundary point on a branch
+of~\(D_0\) (restoring all \(m+1\)~labels via
+Lemma~\ref{lem:c3-restore-labels}), while composing and extending the
+log blowups over~\(N\) recovers a single log blowup of~\(V_s\).
+\end{proofidea}
+
+\begin{theorem}[The successor in the number of labels]
+\label{thm:c3-simultaneous-successor}
+If \(\mathrm{P}_m\) holds over all Cohen power series bases with
+Frobenius lifts as above, then so does \(\mathrm{P}_{m+1}\).
+Consequently, the zero-label assertion~\(\mathrm{P}_0\) over all such
+bases implies both the relative and the absolute principal resolution
+assertions with any finite number of labels.
+\end{theorem}
+
+\begin{proof}
+Fix a faithful admissible realized frame \((X,\pi)\) over~\(\Lambda\)
+with \(m+1\)~labels \(D_0, D_1, \dots, D_m\). By
+Lemma~\ref{lem:c3-initial-model}, assume that \(a, b, \pi\) and the
+given list of ideals are principal on~\(X\), and that the rational
+levels are \(n_0/r, n'/r\) with \(r \ge 1\) and
+\(0 \le n_0 < n_1 < n_2 < n_3 < n'\). Apply
+Proposition~\ref{prop:c3-first-tail} to obtain \(V_s^0 \to V_s\),
+\(V_s^1 \to V_s^0\), \(W_a\), \(V\), and \(N = V[n_2]\).
+
+Both resolution inputs required by Theorem~\ref{thm:c3-conductor-step}
+are now available: hypothesis~(1) in characteristic zero follows from
+\(\mathrm{P}_m\) over all Cohen bases via
+Theorem~\ref{thm:c3-scalar-induction}, while hypothesis~(2) in
+characteristic~\(p\) is Corollary~\ref{cor:c3-special-resolution}.
+(The twelve toric adic chart properties used over any newly chosen base
+\(\Lambda'\) are valid there as well by
+Corollary~\ref{cor:c3-adic-twelve}.) Applying
+Theorem~\ref{thm:c3-conductor-step} to \(W_a\) and~\(V\) supplies, for
+each branch \(E \in D_0\), the ordinary blowup centre~\(L_H\) with the
+required monomial behaviour on \(N \cap H\). Applying
+Theorem~\ref{thm:c3-component-gluing} and then
+Lemma~\ref{lem:c3-enlarged-ratio} yields the model~\(W_b\) with
+open~\(V_b\), the admissible ideals \(a', b'\) on~\(X\), and the snc log
+blowup \(V'' \to V_b\) for all \(m+1\)~labels, open in a model of~\(X\),
+principalizing \(a', b'\) (as well as \(\pi\) and the original ideal
+list, already principal on~\(X\)), and having tube containing a
+neighbourhood of \(\{|a'| \le |b'|\}\).
+
+Apply \(\mathrm{P}_m\) a second time to the tail labels
+\(D_1, \dots, D_m\), using the original ideal list, the new ratio ideals
+\(a', b'\), rational levels \(0 < 1/2\), and the open~\(V''\) (in its
+ambient model). This yields a global model~\(W_f\) of~\(X\) (with
+principal boundary, principal transforms of the original ideal list, and
+snc with the tail at all boundary points), a tail log blowup
+\(V_1 \to V''\), and a common open \(V_0\) of \(W_f\) and~\(V_1\) whose
+tube contains a neighbourhood of \(\{|a'| \le \exp(-1/2)|b'|\}\).
+
+We verify that \(W_f\) is snc with all \(m+1\)~labels (with the label
+condition) at every boundary point~\(x\) of~\(W_f\). If a branch
+\(E \in D_0\) passes through~\(x\), construct a sphere point~\(w\)
+centred at~\(x\) with support the generic point~\(O_E\) of~\(E\) by the
+horizontal-prime construction in the proof of
+Lemma~\ref{lem:c3-level-open}. By Lemma~\ref{lem:c3-enlarged-ratio},
+\(w\) belongs to \(\{|a'| \le \exp(-1/2)|b'|\}\) and hence has a centre
+in~\(V_0 \subset W_f\). Uniqueness of centres on the separated model
+\(W_f\) forces \(x \in V_0 \subset V_1\). Since \(V_1 \to V''\) is a
+tail log blowup of the open~\(V''\) (which is snc with all
+\(m+1\)~labels and the label condition) and \(W_f\) is snc with the tail
+at~\(x\), Lemma~\ref{lem:c3-restore-labels} gives the full snc and label
+condition at~\(x\). At every boundary point of~\(W_f\) missed by all
+branches of~\(D_0\), the snc and label conditions for the tail already
+give the full snc and label conditions for all \(m+1\)~labels.
+
+It remains to compare \(W_f\) with a single log blowup of the original
+open~\(V_s\). Every tail log blowup in the diagram is also a log blowup
+for all \(m+1\)~labels, since its centre generators remain boundary
+monomials in the larger boundary. Because \(V_b\) contains the entire
+inverse image of~\(N\) in~\(W_b\), restricting the chain
+\(V_1 \to V'' \to V_b \to W_a\) over~\(N\) retains the entire log blowup
+at each step, so by Theorem~\ref{thm:c3-star-compose} the composite
+\(V_1|_N \to V''|_N \to W_b|_N \to N\) is a single log blowup of~\(N\)
+with all \(m+1\)~labels. Since \(N\) is open in~\(V_s^1\),
+Corollary~\ref{cor:c3-star-open} extends this composite to a log blowup
+of~\(V_s^1\) for all \(m+1\)~labels, and composing with
+\(V_s^1 \to V_s^0 \to V_s\) by Theorem~\ref{thm:c3-star-compose} yields
+a single log blowup \(V_s^{\mathrm{fin}} \to V_s\) for all
+\(m+1\)~labels.
+
+The part \(V_0 \cap V_1|_N\) of~\(V_0\) lying above~\(N\) (under
+\(V_0 \hookrightarrow V_1 \to V'' \to V_b \to W_a\)) is a common open of
+\(V_s^{\mathrm{fin}}\) and~\(W_f\). Let \(U_{\mathrm{new}}\) be the
+open sphere neighbourhood of \(\{|a'| \le \exp(-1/2)|b'|\}\) in the tube
+of~\(V_0\), and let \(U_N\) be the open sphere neighbourhood of
+\(C_{n_3}\) in the tube of~\(N\) (from
+Proposition~\ref{prop:c3-first-tail}). Any sphere point
+\(w \in U_{\mathrm{new}} \cap U_N\) has a centre in~\(V_0\) (mapping
+under \(V_1 \to V'' \to V_b \to W_a\) to a centre of~\(w\) on~\(W_a\))
+and also has a centre in \(N \subset W_a\); by uniqueness of centres on
+the separated model~\(W_a\), these two centres on~\(W_a\) coincide, so
+the centre of~\(w\) in~\(V_0\) lies above~\(N\) and hence belongs to the
+common open \(V_0 \cap V_1|_N\). Therefore \(U_{\mathrm{new}} \cap U_N\)
+lies in the tube of the common open. Since \(C_{n'} \subset C_{n_3}
+\subset U_N\) and \(C_{n'} \subset \{|a'| \le \exp(-1/2)|b'|\} \subset
+U_{\mathrm{new}}\) by Lemma~\ref{lem:c3-enlarged-ratio}, this tube
+contains a neighbourhood of~\(C_{n'}\), proving~\(\mathrm{P}_{m+1}\).
+
+Induction on~\(m\) starting from~\(\mathrm{P}_0\) yields~\(\mathrm{P}_m\)
+for every finite list of labels. For the absolute principal resolution
+assertion, apply~\(\mathrm{P}_m\) with \(a = b = \cO_X\), rational
+levels \(1 < 2\), and the empty open \(V_s = \varnothing\) on the
+identity model \(X \to X\): both ratio regions
+\(\{1 \le \exp(-1)\}\) and \(\{1 \le \exp(-2)\}\) are empty, and every
+condition on the empty open holds vacuously.
+\end{proof}
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter presents the monograph reconstruction of the
+component-frame and simultaneous divisor-induction mechanism
+(\conccode{MC-COMPONENT-FRAMES}) from the anonymous 6~December~2026
+Lean~4 formalization \monofile{Resolution}, matching \S\S16--17
+(Theorem~F and Theorem~A) of the 8~December~2026 exposition Part~2c
+(\monofile{res-mixed-characteristic-2026-12-08}).
+
+All 25 numbered results of the source module are preserved in full
+across its six logical stages:
+\begin{itemize}
+\item \emph{Faithful Cohen base change and scalar restriction
+  (\S\ref{sec:c3-div-base}):}
+  Lemma~\ref{lem:c3-faithful-base},
+  Propositions~\ref{prop:c3-scalar-models}--\ref{prop:c3-scalar-link},
+  and Theorem~\ref{thm:c3-scalar-induction}.
+\item \emph{Scheme realization, trace frame, conductor, and branch
+  seminorms (\S\ref{sec:c3-div-branch}):}
+  Lemma~\ref{lem:c3-scheme-models},
+  Proposition~\ref{prop:c3-trace-frame},
+  Lemma~\ref{lem:c3-conductor-transfer}, and
+  Proposition~\ref{prop:c3-residue-point}.
+\item \emph{Monomial descent, Veronese ordinary blowup, conductor
+  product, and component step (\S\ref{sec:c3-div-ordinary}):}
+  Lemmas~\ref{lem:c3-monomial-descent}--\ref{lem:c3-ordinary-veronese},
+  Proposition~\ref{prop:c3-conductor-blowup},
+  Lemma~\ref{lem:c3-level-open}, and
+  Theorem~\ref{thm:c3-conductor-step}.
+  (Lemma~\ref{lem:c3-ordinary-veronese} is also reused as a standalone
+  normal-to-ordinary blowup bridge in Book~V.)
+\item \emph{Saturated branch lifting, model composition, and gluing
+  (\S\ref{sec:c3-div-lifting}):}
+  Lemma~\ref{lem:c3-saturation-equation},
+  Theorem~\ref{thm:c3-lift-branch},
+  Lemmas~\ref{lem:c3-lift-monomials}--\ref{lem:c3-compose-centers}, and
+  Theorem~\ref{thm:c3-component-gluing}.
+  (Lemma~\ref{lem:c3-compose-centers} is also cited throughout
+  Chapters~5--9 of Book~IV.)
+\item \emph{Equal-characteristic-\(p\) branches
+  (\S\ref{sec:c3-div-charp}):}
+  Proposition~\ref{prop:c3-special-separation} and
+  Corollary~\ref{cor:c3-special-resolution}, interfacing non-circularly
+  with Part~2a Theorem~6.6 (discharged over \(F\)-finite
+  characteristic-\(p\) bases by Books~I--II).
+\item \emph{Simultaneous divisor induction
+  (\S\ref{sec:c3-div-induction}):}
+  Lemmas~\ref{lem:c3-restore-labels}--\ref{lem:c3-initial-model},
+  Proposition~\ref{prop:c3-first-tail},
+  Lemma~\ref{lem:c3-enlarged-ratio}, and
+  Theorem~\ref{thm:c3-simultaneous-successor}, consuming the log-blowup
+  calculus of Chapter~1 (Lemmas~\ref{lem:c3-star-faces}
+  and~\ref{lem:c3-star-charts}, Theorem~\ref{thm:c3-star-compose},
+  Corollary~\ref{cor:c3-star-open}, Theorem~\ref{thm:c3-star-resolution},
+  and Corollary~\ref{cor:c3-adic-twelve}) and propagating
+  \(\mathrm{P}_0\) (from Chapters~1--9) to all finite lists of labelled
+  divisors.
+\end{itemize}
+Note that Theorem~\ref{thm:c3-simultaneous-successor} establishes the
+inductive implication \(\mathrm{P}_m \Rightarrow \mathrm{P}_{m+1}\)
+(hence \(\mathrm{P}_0 \Rightarrow \mathrm{P}_m\) for all \(m \ge 0\));
+the zero-label base case~\(\mathrm{P}_0\) itself is established by
+Chapters~1--9.
+\end{provenancebox}

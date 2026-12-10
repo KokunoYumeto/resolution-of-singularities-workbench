@@ -1,0 +1,1039 @@
+\chapter{Finite-parameter series and their zero sets}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\section{Weierstrass division in the finite-parameter substitution ring}
+\label{sec:subst-ring}
+
+We translate the anonymous author's analytic ring before using its
+geometry in PFF. Let $\Omega$ be an algebraically closed complete
+nonarchimedean real-valued field, with nontrivial absolute value. Let
+$F\subset\Omega$ be a coefficient field: the absolute value is trivial
+on $F$, and every element of the valuation ring has the same residue as
+some element of $F$. Thus $F$ maps isomorphically to the residue field.
+It is infinite. Indeed a monic polynomial over $F$ has a root in
+$\Omega$ of absolute value at most one; replacing that root by its
+representative in $F$ makes the polynomial value have absolute value
+less than one. That value lies in $F$, so it is zero. Hence $F$ is
+algebraically closed, and in particular infinite.
+
+For $a\geq0$, let $S_a^\circ$ be the set of series of the form
+\[
+ f(X)=G(y,X),\qquad
+ G\in F[[Y_1,\ldots,Y_k,X_1,\ldots,X_a]],\qquad
+ y\in\Omega^k,\quad |y_i|<1,
+\]
+where $k$ is finite and substitution in $Y$ is performed coefficient
+by coefficient. Put $S_a=\Omega S_a^\circ$, meaning the set of scalar
+multiples of members of $S_a^\circ$. We write
+$\|f\|_{\mathrm G}=\sup_m|[X^m]f|$ when the coefficients are bounded.
+This ring is defined by a finite number of substitution parameters;
+we do not identify it with all bounded series on the open unit polydisc.
+
+\paragraph{Provenance.}
+The definitions are \texttt{MemIntegralSubstSeries} and
+\texttt{MemSubstSeries} in the anonymous source's
+\path{Desingularization/LogResolution/FFiniteResolution/WeierstrassDivision/SubstSeriesDefs.lean}.
+We follow the proofs in \path{WeierstrassDivision.lean},
+\path{LinearChangeOfVariables.lean} and \path{KrullDimension.lean}
+in that directory, with exact declarations listed below. The classical
+formal division theorem is cited to Hauser--Rond, \emph{Artin
+Approximation}, Appendix A, Theorem A.6(i) and Remark A.4, p.~58,
+version dated 11 March 2013, opened at the author's site. That statement
+credits Bourbaki, \emph{Alg\`ebre commutative}, Chapter VII. We use
+formal-power-series Noetherianity in the precise form of Stacks
+Lemma 10.31.2, Tag \href{https://stacks.math.columbia.edu/tag/0306}{0306}, pp.~63--64.
+The extra work here is passage through actual valued substitution,
+including the finite normalization parameters and uniqueness estimates.
+
+\begin{lemma}\label{lem:subst-basic}
+The sets $S_a^\circ$ and $S_a$ are subrings of $\Omega[[X]]$.
+The first contains every constant of absolute value at most one and
+every series over $F$; the second contains every constant in $\Omega$.
+Every member of $S_a$ converges at every point of the open unit
+polydisc, where evaluation is a ring homomorphism. If $f\in S_a^\circ$,
+then $\|f\|_{\mathrm G}\leq1$, and
+\[
+ |f(z)|\leq1,\qquad
+ |f(z')-f(z)|\leq\max_i|z'_i-z_i|
+\]
+for $z,z'$ in that polydisc.
+\end{lemma}
+\begin{proof}
+For a fixed finite parameter tuple choose $\rho<1$ bounding all
+$|y_i|$. Each summand defining a coefficient of $G(y,X)$ has absolute
+value at most $\rho^{|\nu|}$. There are finitely many multi-indices
+of any bounded total degree, so these coefficient sums converge and
+have absolute value at most one. Two substitutions can be represented
+using the union of their parameter tuples. Addition, multiplication and
+negation of their formal series then give those operations after
+substitution: the double sums in the product converge unconditionally
+by the same total-degree bound. This proves the integral ring assertion.
+
+If $|c|\leq1$, choose $\lambda\in F$ with $|c-\lambda|<1$. The formal
+polynomial $\lambda+Y$ evaluated at $Y=c-\lambda$ represents $c$.
+Series over $F$ use no parameters. To add $cf$ and $dg$ with integral
+$f,g$, suppose first that $c\ne0$ and $|d|\leq|c|$. The constant
+$d/c$ is integral, so $cf+dg=c(f+(d/c)g)$ belongs to $S_a$.
+Interchanging the summands handles the other case, and zero scalars
+cause no difficulty. Multiplication and negation are immediate. All
+constants are scalar multiples of the integral constant one.
+
+For an open-polydisc point $z$, choose $\sigma<1$ bounding its coordinate
+values. Each monomial term of an integral series has value at most
+$\sigma^{|m|}$, so evaluation converges. For a representation $G(y,X)$,
+the combined substitution converges by the bound
+$\max(\rho,\sigma)^{|\nu|+|m|}$. Regrouping proves the ring identities.
+On the closed unit polydisc a monomial satisfies
+$|z'^m-z^m|\leq\max_i|z_i'-z_i|$, by the difference-of-powers identity
+and a telescoping product. Apply the ultrametric inequality to partial
+sums and pass to their limits. This proves the Lipschitz bound and the
+evaluation bound; scalar multiples give convergence for every $S_a$.
+\end{proof}
+
+\begin{lemma}\label{lem:subst-uniform-reduction}
+If $f=G(y,X)\in S_a^\circ$ and $H(X)=G(0,X)\in F[[X]]$, then some
+$0\leq\rho<1$ satisfies
+\[
+ |[X^m](f-H)|\leq\rho\quad\hbox{for every }m.
+\]
+Thus coefficientwise reduction of an integral substitution series has
+a uniform gap below one.
+\end{lemma}
+\begin{proof}
+Take $\rho$ bounding the finitely many parameter values, with $\rho=0$
+for an empty tuple. The difference contains only terms of positive
+parameter degree. Each has value at most $\rho$, and the convergent
+sum has the same bound. The bound does not depend on $m$.
+\end{proof}
+
+\begin{lemma}\label{lem:subst-normalize}
+For every nonzero $f\in S_a$ there is $\mu\in\Omega^\times$ such that
+$f/\mu\in S_a^\circ$ has nonzero reduction in $F[[X]]$. In particular
+the coefficient norm of $f$ is attained and equals $|\mu|$.
+\end{lemma}
+\begin{proof}
+It suffices first to treat $f=G(y,X)$ integral, since an initial scalar
+can be included in $\mu$. Write
+$G(Y,X)=\sum_m g_m(Y)X^m$. The ideal generated by all $g_m$ in the
+Noetherian ring $F[[Y]]$ is generated by finitely many of them, say
+$g_{m_1},\ldots,g_{m_s}$. Choose formal series $b_{mj}(Y)$ with
+\[
+ g_m=\sum_{j=1}^s b_{mj}g_{m_j}.
+\]
+Evaluation at $y$ bounds every $|b_{mj}(y)|$ by one. Therefore the
+largest of the finitely many values $|g_{m_j}(y)|$ bounds every
+coefficient of $f$. It is positive because $f\ne0$. Let
+$\mu=g_{m_{j_0}}(y)$ attain this largest value, and put
+$u_j=g_{m_j}(y)/\mu$. Each $u_j$ is integral. Write
+$u_j=\lambda_j+w_j$ with $\lambda_j\in F$ and $|w_j|<1$.
+
+Consider the formal series in the original parameters and these finitely
+many new parameters,
+\[
+ G'(Y,W,X)=\sum_m\sum_{j=1}^s
+              b_{mj}(Y)(\lambda_j+W_j)X^m.
+\]
+This is a well-defined formal series: the sum in $j$ is finite and
+each coefficient of $X^m$ is a formal series in $(Y,W)$. Its value at
+$(y,w)$ is $f/\mu$, coefficient by coefficient. Thus $f/\mu$ is an
+integral substitution series. Its $m_{j_0}$-coefficient is one, so its
+reduction is nonzero. All its coefficients have value at most one.
+This proves both conclusions.
+\end{proof}
+
+\begin{lemma}\label{lem:subst-linear-prepare}
+For nonzero $f\in S_a$, $a>0$, there are $A\in\operatorname{GL}_a(F)$,
+$\mu\in\Omega^\times$ and $D\geq0$ such that
+$\mu^{-1}f(AX)$ is integral and its reduction $H$ satisfies
+\[
+ H(0,\ldots,0,X_a)=X_a^D U(X_a),\qquad U(0)\ne0.
+\]
+Linear substitutions by $\operatorname{GL}_a(F)$ preserve both rings
+and the open unit polydisc.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:subst-normalize}. In its nonzero reduction take
+the first nonzero homogeneous part $P$ of total degree $D$. Since
+$F$ is infinite, choose $v\in F^a$ with $P(v)\ne0$ and $v_a\ne0$;
+the nonzero polynomial $P(X)X_a$ cannot vanish at all $F$-points.
+Take $A$ to have its first $a-1$ columns the corresponding standard
+basis vectors and its last column $v$. Its determinant is $v_a\ne0$.
+The first nonzero coefficient of $H(AX)$ on the last coordinate axis
+is $P(v)$ in degree $D$, as required.
+
+Replacing the formal $X$ variables in a representation $G(Y,X)$ by
+$AX$ is legitimate because the substituted linear forms have zero
+constant term. It gives the same evaluated series. This proves
+preservation; the inverse matrix gives equality of the rings.
+All matrix entries, and all entries of its inverse, have absolute
+value at most one, so both maps preserve the open unit polydisc.
+\end{proof}
+
+\begin{proposition}\label{prop:subst-division}
+Let $f,g\in S_{a+1}^\circ$. Suppose the reduction $H$ of $f$ is regular
+in $X_{a+1}$ of order $D$, as in Lemma~\ref{lem:subst-linear-prepare}.
+There are unique $q\in S_{a+1}$ and $r\in S_a[X_{a+1}]$ with
+$\deg_{X_{a+1}}r<D$ such that $g=qf+r$. The constructed $q$ and the
+coefficients of $r$ belong to the integral substitution rings.
+\end{proposition}
+\begin{proof}
+Represent $f$ and $g$ with one combined finite parameter tuple $y$,
+by formal series $G_f(Y,X)$ and $G_g(Y,X)$ over $F$.
+Coefficientwise reduction identifies $G_f(0,X)$ with $H$: the
+difference of the two proposed $F$ coefficients has value less than
+one, hence is zero. Thus $G_f$, viewed as a series in $X_{a+1}$ over
+the complete local ring $F[[Y,X_1,\ldots,X_a]]$, is a formal
+Weierstrass divisor of order $D$. The classical formal division
+theorem gives
+\[
+ G_g=QG_f+R,\qquad
+ R\in F[[Y,X_1,\ldots,X_a]][X_{a+1}],\quad \deg R<D.
+\]
+Substituting $y$ gives the asserted integral $q$ and $r$.
+
+Uniqueness after substitution needs an estimate, since substitution
+itself need not be injective. Suppose $qf+r=0$, with $q\in S_{a+1}$
+and the prescribed degree bound on $r$. Write $f=H+h$, where all
+coefficients of $h$ have values at most some $\rho<1$ by
+Lemma~\ref{lem:subst-uniform-reduction}. Choose $C$ bounding the
+coefficients of $q$.
+
+We first record a coefficient fact. If all coefficients of $QH+R$
+have values at most $s$, and $\deg_{X_{a+1}}R<D$, then every
+coefficient of $Q$ has value at most $s$. Order a monomial by the
+pair consisting of its total degree in the first $a$ variables and
+then its degree in $X_{a+1}$. In the coefficient at
+$X^mX_{a+1}^D$ of $QH+R$, the desired coefficient $Q_m$ is
+multiplied by the nonzero degree-$D$ axis coefficient of $H$, whose
+value is one. Every other nonzero summand contains a coefficient of
+$Q$ earlier in this order: either the $H$ term has positive first
+degree, or it is an axis term of degree greater than $D$.
+The axis terms of degree less than $D$ vanish. The remainder makes
+no contribution. Induction and the ultrametric inequality therefore
+give $|Q_m|\leq s$. Each predecessor sum in a fixed coefficient is
+finite, so the induction is valid.
+
+Now $qH+r=-qh$. If the coefficients of $q$ are bounded by
+$C\rho^n$, those of the right side are bounded by $C\rho^{n+1}$.
+The coefficient fact improves the bound on $q$ to $C\rho^{n+1}$.
+Starting at $n=0$, we obtain this bound for all $n$, hence $q=0$.
+Then $r=0$. Subtracting two divisions proves uniqueness.
+\end{proof}
+
+\begin{theorem}\label{thm:subst-noetherian}
+The ring $S_a$ is Noetherian for every $a$. For each prime ideal
+$\mathfrak q\subset S_a$ there are $d\leq a$ and an invertible linear
+change of coordinates over $F$ such that the induced map
+$S_d\longrightarrow S_a/\mathfrak q$ is injective and finite.
+\end{theorem}
+\begin{proof}
+We induct on $a$. The ring $S_0$ is $\Omega$, so the assertions hold
+there. For nonzero $f\in S_{a+1}$, normalize and change coordinates
+as in Lemma~\ref{lem:subst-linear-prepare}. Division shows that
+$S_{a+1}/(f)$ is generated as an $S_a$-module by
+$1,X_{a+1},\ldots,X_{a+1}^{D-1}$ in those coordinates. Indeed any
+dividend can first be scaled to be integral, divided, and scaled
+back. The change of coordinates can then be reversed.
+
+Let $I$ be a nonzero ideal and choose $0\ne f\in I$. By induction
+$S_a$ is Noetherian, so the finite module $S_{a+1}/(f)$ is
+Noetherian over it. In particular $I/(f)$ has finitely many
+$S_a$-module generators. Lift them to $I$ and adjoin $f$; the
+resulting finite set generates $I$ as an $S_{a+1}$-ideal. The zero
+ideal is already finitely generated. This proves Noetherianity.
+
+For normalization, if $\mathfrak q=0$ use $d=a+1$ and the identity.
+Otherwise choose $0\ne f\in\mathfrak q$ and use the finite map
+just constructed. Contract $\mathfrak q$ to a prime $\mathfrak p$
+in the changed copy of $S_a$. By induction, after a linear change
+of its first $a$ coordinates there is an injective finite map
+$S_d\longrightarrow S_a/\mathfrak p$. The map
+$S_a/\mathfrak p\longrightarrow S_{a+1}/\mathfrak q$ is injective
+by the definition of contraction, and finite because its target is
+a quotient of the finite module $S_{a+1}/(f)$. Composition gives
+an injective finite map from $S_d$. Extending the first-coordinate
+change by the identity on the last coordinate and composing with
+the initial change gives one matrix in $\operatorname{GL}_{a+1}(F)$,
+exactly as the source's normalization predicate requires.
+\end{proof}
+
+\paragraph{From algebra to zero sets.}
+The following sections prove the maximal-ideal description, identify
+the normalization dimension with Krull dimension, establish integral
+closedness, and prove the non-isolation and boundary-growth assertions.
+Those arguments use the finite-parameter ring just constructed.
+
+\paragraph{Exact anonymous declarations followed.}
+In \path{LinearChangeOfVariables.lean}, we follow
+\path{SubstSeries.RegularInLastVariable.exists_smul_substInl_evalInlZero_ne_zero},
+\path{exists_isRegularInLastVar_linearChangeSeries}, and
+\path{weierstrassPreparation_of_isCoefficientField}.
+In \path{WeierstrassDivision.lean}, we follow
+\path{SubstSeries.WeierstrassDivision.exists_weierstrass_division},
+\path{weierstrassDivisionExists},
+\path{norm_coeff_le_of_norm_coeff_mul_add_le}, and
+\path{weierstrassDivisionUnique}.
+In \path{KrullDimension.lean}, we follow
+\path{SubstSeries.Dimension.exists_finite_generators_mod_of_ne_zero},
+\path{isNoetherianRing_substSeries}, and
+\path{exists_hasDimension_of_isPrime}.
+All are under the namespace
+\path{Desingularization.LogResolution.FFiniteRings.WeierstrassNoetherNormalization}.
+This reconstruction is source-exposed. Its separate targeted
+proof checks are recorded; no Lean-kernel check is asserted.
+
+
+
+\section{Points, dimension and normality of the substitution ring}
+\label{sec:subst-points-normality}
+
+We keep the field $\Omega$, coefficient field $F$, and rings $S_a$
+of Section~\ref{sec:subst-ring}. In particular $\Omega$ is complete,
+algebraically closed and nontrivially valued, and the substitution
+parameters have absolute value strictly below one. We use the proved
+Noetherianity and finite normalization of Theorem~\ref{thm:subst-noetherian}.
+We now prove the point description and integral closedness needed in
+the zero-locus argument. For integral closedness we use regular local
+rings; this is a different exposition from the source's direct
+factorization induction.
+
+\subsection{Translation and evaluation ideals}
+
+\begin{lemma}\label{lem:subst-translate-difference}
+For $z\in\Omega^a$ with $|z_i|<1$, translation
+$T_zf(X)=f(X+z)$ defines an $\Omega$-algebra automorphism of $S_a$,
+with inverse $T_{-z}$. Evaluation at $z$ is surjective onto $\Omega$,
+and
+\[
+ \ker(\operatorname{ev}_z)=(X_1-z_1,\ldots,X_a-z_a).
+\]
+More generally, substituting fixed small values in the first $j$
+variables is a surjection $S_a\longrightarrow S_{a-j}$ with kernel
+generated by those $j$ coordinate differences.
+\end{lemma}
+\begin{proof}
+For an integral representation $f(X)=G(y,X)$, the formal series
+$G(Y,X+Z)$ belongs to $F[[Y,X,Z]]$: every substituted variable has
+zero constant term. Substituting $(y,z)$ into $(Y,Z)$ is allowed by
+their strict norm bounds and gives an integral representation of
+$T_zf$. Scalar multiples give the assertion for all $f\in S_a$.
+The formal composition identities, followed by small-parameter
+substitution, give $T_zT_w=T_{z+w}$ whenever $z,w$ are small. Their
+sum is small by the ultrametric inequality. This proves the claimed
+inverse and the algebra identities.
+
+We also give the divisibility argument, so that no continuity of an
+unknown algebra character is needed later. For a formal series
+$G(Y,X)$ we have
+\[
+ G(Y,X)-G(Y,Z)=\sum_{i=1}^{a}(X_i-Z_i)H_i(Y,X,Z)
+\]
+with $H_i\in F[[Y,X,Z]]$. To construct it, replace one variable at a
+time and use $(U^n-V^n)/(U-V)=\sum_{k=0}^{n-1}U^{n-1-k}V^k$
+for each monomial. Every coefficient in a fixed total degree receives
+only finitely many contributions; the resulting formal series are
+therefore well defined. Substitution of $(y,z)$ shows that
+$f-f(z)$ lies in the displayed coordinate ideal. The reverse
+inclusion follows by evaluation, and constants make evaluation
+surjective. The same telescoping argument applied only to the first
+$j$ variables proves the more general kernel assertion. Surjectivity
+there follows by embedding series in the remaining variables.
+\end{proof}
+
+\begin{lemma}\label{lem:subst-unit-linear}
+If $c\in\Omega$ and $|c|\leq1$, then $1-cX_i$ is a unit of
+$S_a^\circ$.
+\end{lemma}
+\begin{proof}
+Write $c=\lambda+y$ with $\lambda\in F$ and $|y|<1$. The formal
+series
+\[
+ H(Y,X)=\sum_{n\geq0}(\lambda+Y)^nX_i^n
+       =\bigl(1-(\lambda+Y)X_i\bigr)^{-1}
+ \quad\text{in }F[[Y,X]]
+\]
+is well defined. Substituting $Y=y$ gives its inverse identity with
+$1-cX_i$. Both series are integral substitutions.
+\end{proof}
+
+\begin{theorem}[All maximal ideals are evaluation ideals]
+\label{thm:subst-maximal-points}
+The assignment
+\[
+ z\longmapsto\mathfrak m_z=(X_1-z_1,\ldots,X_a-z_a)
+\]
+is a bijection from the open unit polydisc to the maximal ideals of
+$S_a$. Every residue field is canonically $\Omega$ as an
+$\Omega$-algebra.
+\end{theorem}
+\begin{proof}
+Each displayed ideal is maximal by
+Lemma~\ref{lem:subst-translate-difference}, with quotient $\Omega$.
+Distinct points give distinct ideals, because their evaluations of a
+coordinate differ.
+
+Conversely, let $\mathfrak m$ be maximal. Finite normalization gives
+an injective finite map $S_d\hookrightarrow S_a/\mathfrak m$ after
+an invertible linear change over $F$. Its target is a field, so
+$S_d$ must be a field. Here is the elementary integral-extension
+argument. For nonzero $b\in S_d$, the element $b^{-1}$ in the target
+is integral. Multiplying its monic equation by a suitable power of
+$b$ expresses $b^{-1}$ as a polynomial in $b$ with coefficients in
+$S_d$. Thus every nonzero $b$ is invertible in $S_d$.
+If $d>0$, however, $X_1$ is not a unit of $S_d$, since its image in
+$\Omega[[X_1,\ldots,X_d]]$ has zero constant coefficient. Hence
+$d=0$. The target field is finite over $S_0=\Omega$, so algebraic
+closedness identifies it with $\Omega$ compatibly with constants.
+We obtain an $\Omega$-algebra character $\chi:S_a\to\Omega$ with
+kernel $\mathfrak m$.
+
+Set $z_i=\chi(X_i)$. If $|z_i|\geq1$, then $z_i\ne0$ and
+$|z_i^{-1}|\leq1$. Lemma~\ref{lem:subst-unit-linear} makes
+$1-z_i^{-1}X_i$ a unit, whereas its image under $\chi$ is zero,
+which is impossible. Thus $|z_i|<1$ for every $i$.
+The coordinate-difference identity in
+Lemma~\ref{lem:subst-translate-difference} now gives
+$\chi(f)=f(z)$ for every $f\in S_a$. Therefore
+$\mathfrak m=\mathfrak m_z$, as required. This argument uses no
+assumed continuity of $\chi$ and does not replace $S_a$ by a larger
+ring of bounded series.
+\end{proof}
+
+\subsection{The local rings and the normalization dimension}
+
+\begin{theorem}\label{thm:subst-regular-dimension}
+For every point $z$ of the open unit polydisc, the Noetherian local
+ring $(S_a)_{\mathfrak m_z}$ is regular of dimension $a$, with
+regular parameters $X_1-z_1,\ldots,X_a-z_a$. Consequently
+$\dim S_a=a$. If a prime quotient $S_a/\mathfrak q$ admits one
+of the finite injective normalization maps $S_d\hookrightarrow
+S_a/\mathfrak q$, then
+\[
+ \dim(S_a/\mathfrak q)=d.
+\]
+In particular the integer in that normalization is uniquely
+determined by the prime quotient.
+\end{theorem}
+\begin{proof}
+For $0\leq j\leq a$ put
+$I_j=(X_1-z_1,\ldots,X_j-z_j)$. By
+Lemma~\ref{lem:subst-translate-difference}, $S_a/I_j\simeq S_{a-j}$.
+These are domains, since they are subrings of formal power series
+rings over $\Omega$. Thus the $I_j$ are prime. The next coordinate
+difference is a nonzero series in $S_{a-j}$, so the inclusions are
+strict. The chain
+\[
+ (0)=I_0\subsetneq I_1\subsetneq\cdots\subsetneq I_a=
+ \mathfrak m_z
+\]
+remains strict upon localization at $\mathfrak m_z$, by the
+bijection between primes in that localization and primes contained
+in $\mathfrak m_z$. Hence the local dimension is at least $a$.
+
+The maximal ideal of the localization is generated by the $a$
+displayed elements. Krull's height theorem bounds its height by
+$a$: we use Stacks Project, Lemma 10.60.12(1), Tag
+\href{https://stacks.math.columbia.edu/tag/0BBZ}{0BBZ}, pp.~143--144, whose precise
+Noetherian hypothesis has already been proved for $S_a$.
+Thus the local dimension equals $a$, and the definition of a
+regular local ring gives the asserted regularity and parameters.
+The case $a=0$ says that the field $\Omega$ is regular of dimension
+zero and uses the empty chain and empty parameter list.
+
+Every maximal ideal is one of the $\mathfrak m_z$. The dimension
+of a ring is the supremum of its maximal-prime heights: every finite
+prime chain can be extended to a maximal ideal. Hence $\dim S_a=a$.
+Finally an injective integral ring map preserves Krull dimension.
+We use Stacks Project, Lemma 10.112.4, Tag
+\href{https://stacks.math.columbia.edu/tag/00OK}{00OK}, p.~269; its proof
+combines lying over, going up and incomparability of primes.
+Our normalization map is finite and injective, so that result
+applies and gives $\dim(S_a/\mathfrak q)=\dim S_d=d$.
+\end{proof}
+
+\begin{corollary}\label{cor:subst-normal}
+Each $S_a$ is integrally closed in its fraction field.
+\end{corollary}
+\begin{proof}
+Every localization at a maximal ideal is a regular local ring by
+Theorem~\ref{thm:subst-regular-dimension}. A regular local ring is
+a unique factorization domain; we use the inspected statement and
+proof of Stacks Project, Lemma 15.123.2, Tag
+\href{https://stacks.math.columbia.edu/tag/0AG0}{0AG0}, pp.~375--376.
+A unique factorization domain is integrally closed: a reduced
+fraction satisfying a monic equation forces every irreducible
+factor of its denominator to divide its numerator, so its
+denominator is a unit.
+
+If $u\in\operatorname{Frac}(S_a)$ is integral over $S_a$, the same
+equation makes it integral over each $(S_a)_{\mathfrak m}$, so it
+belongs to every such localization. We recall why their intersection
+is $S_a$. The denominator ideal
+$J=\{s\in S_a:su\in S_a\}$ would be proper if $u\notin S_a$.
+Choose a maximal ideal containing $J$. Membership of $u$ in its
+localization supplies $s\notin\mathfrak m$ with $su\in S_a$,
+contradicting $J\subseteq\mathfrak m$. Thus $u\in S_a$.
+\end{proof}
+
+\paragraph{Source binding and remaining geometry.}
+The point assertion is the concrete ring case of
+\path{exists_point_mem_iff_eval_eq_zero_of_isMaximal},
+\path{MaximalIdeals.lean}, line 269. Integral closedness supplies
+the output of \path{integrallyClosedOfBase_of_isCoefficientField}
+in the same file, line 1126. Both lie in
+\path{Desingularization.LogResolution.FFiniteRings.WeierstrassNoetherNormalization}.
+We credit the anonymous author for those project results and for
+the finite normalization used above. Our local-regularity route is
+assembled here from the proved translation and point assertions and
+the cited classical theorems; it does not assert a global unique
+factorization theorem for $S_a$. We have read the formal target
+statements, but have not run Lean. The following sections prove the non-isolation assertions for
+positive-dimensional zero sets and their hypersurface cuts, and the
+one-dimensional boundary estimates.
+
+
+
+\section{Nearby zeros and hypersurface cuts}
+\label{sec:subst-zero-loci}
+
+For an ideal $I\subset S_a$ we write $V(I)$ for its common zero set
+in the open unit polydisc. A point is isolated if some positive
+coordinate radius separates it from all other points of that set.
+We prove the zero-set assertions needed by PFF from the ring results
+already established. We follow the anonymous source's minimal-polynomial
+and finite-fibre argument. No local compactness assumption on $\Omega$
+is made.
+
+\subsection{Specialized roots and lifting to points}
+
+\begin{lemma}\label{lem:subst-specialized-root-lift}
+Let $B=S_d\hookrightarrow A=S_a/\mathfrak q$ be a finite injective
+normalization, where $\mathfrak q$ is prime. For $f\in S_a$ let
+$M_f(T)$ be the monic minimal polynomial of its class over
+$\operatorname{Frac}(B)$. Then $M_f\in B[T]$ and has positive degree.
+For a point $\tau$ of the open unit $d$-polydisc, every root
+$\rho\in\Omega$ of $M_f(\tau,T)$ is realized by a point
+$z\in V(\mathfrak q)$ over $\tau$, with $f(z)=\rho$.
+Here ``over $\tau$'' means that evaluation at $z$ on the embedded
+copy of $B$ equals evaluation at $\tau$.
+\end{lemma}
+\begin{proof}
+The class $\bar f$ is integral over $B$. Its minimal polynomial
+over the fraction field divides a monic polynomial in $B[T]$.
+In a splitting field all roots of the latter polynomial are
+integral over $B$. The coefficients of the minimal polynomial are
+elementary symmetric expressions in a submultiset of these roots,
+so they are integral over $B$. They also belong to
+$\operatorname{Frac}(B)$, and the proved normality of $B$ puts them
+in $B$. This is the usual minimal-polynomial argument over a normal
+domain; an inspected locator is Stacks Project, Lemma 10.38.6,
+Tag~\href{https://stacks.math.columbia.edu/tag/00H7}{00H7}, p.~85.
+The polynomial has positive degree, including when $\bar f=0$.
+
+Monic division shows that $B[\bar f]\simeq B[T]/(M_f)$. Indeed,
+division is possible over $B$, and a vanishing remainder of degree
+below the minimal degree is zero over its fraction field and
+therefore over $B$. Sending coefficients to their values at $\tau$
+and $\bar f$ to $\rho$ defines a surjective map
+$B[\bar f]\to\Omega$. Its kernel is maximal. The integral
+inclusion $B[\bar f]\subset A$ has a prime lying over this
+kernel. To recall the existence argument, localize the inclusion
+away from that kernel, choose a maximal ideal of the nonzero
+localized overring, and contract. The contracted prime is maximal
+in the local base: an integral subring of a field is a field by
+the inverse-element argument used above. It must therefore be the
+base's unique maximal ideal. Contracting back proves lying over.
+
+The resulting residue domain of $A$ is integral over $\Omega$,
+hence algebraic over it, and algebraic closedness makes it
+$\Omega$. We thus obtain a maximal ideal of $S_a$ containing
+$\mathfrak q$. The point theorem identifies it with evaluation at
+some $z$ in the open unit polydisc. The prescribed values on $B$
+and $f$ give exactly the asserted identities.
+\end{proof}
+
+\begin{lemma}[A root estimate]\label{lem:subst-root-estimate}
+If $P\in\Omega[T]$ is monic of degree $D>0$, then for each
+$u\in\Omega$ some root $r$ satisfies
+\[
+ |u-r|^D\leq|P(u)|.
+\]
+Consequently, if monic polynomials $P_n$ of fixed degree converge
+coefficientwise to a monic $P$, and $P(u)=0$, one can choose roots
+$r_n$ of $P_n$ with $r_n\to u$.
+\end{lemma}
+\begin{proof}
+Factor $P(T)=\prod_{j=1}^D(T-r_j)$, with multiplicities. Choose a
+root with least distance to $u$. Its distance to the $D$th power
+is at most the product of all distances, which is $|P(u)|$.
+Apply this bound to $P_n$; coefficient convergence implies
+$P_n(u)\to0$. This proof does not require distinct roots.
+\end{proof}
+
+\subsection{Positive dimension prevents isolation}
+
+\begin{theorem}\label{thm:subst-positive-not-isolated}
+If $\mathfrak q\subset S_a$ is prime and
+$\dim(S_a/\mathfrak q)>0$, then $V(\mathfrak q)$ has no isolated
+point.
+\end{theorem}
+\begin{proof}
+Choose a finite injective normalization $B=S_d\hookrightarrow
+A=S_a/\mathfrak q$. The preceding dimension theorem gives $d>0$.
+Let $z_0\in V(\mathfrak q)$. Its restriction to $B$ is a
+surjective $\Omega$-algebra character, hence evaluation at a point
+$\tau_0$ of the open unit $d$-polydisc.
+
+The fibre $E$ over $\tau_0$ is finite. Each coordinate of a point
+in it is a root of the corresponding specialized monic polynomial
+$M_{X_i}(\tau_0,T)$, so only finitely many coordinate tuples are
+possible. It contains $z_0$. For each $w\in E\setminus\{z_0\}$
+choose an index $i(w)$ with $w_{i(w)}\ne(z_0)_{i(w)}$, and set
+\[
+ g(X)=\prod_{w\in E\setminus\{z_0\}}
+            (X_{i(w)}-w_{i(w)})\in S_a.
+\]
+The empty product is one. We have $g(z_0)\ne0$ and $g(w)=0$ at
+every other point of $E$.
+
+Choose $e\in\Omega$ with $0<|e|<1$, and form $\tau_n$ by adding
+$e^{n+1}$ to the first coordinate of $\tau_0$. Then
+$\tau_n\ne\tau_0$, every $\tau_n$ is in the open polydisc, and
+$\tau_n\to\tau_0$. Every coefficient of $M_g$ is a member of
+$S_d$ and is continuous on that polydisc by the proved Lipschitz
+bound, up to its scalar factor. Thus
+$M_g(\tau_n,T)$ converges coefficientwise to
+$M_g(\tau_0,T)$. The number $g(z_0)$ is a root of the latter.
+Lemma~\ref{lem:subst-root-estimate} gives roots $\rho_n$ of the
+former such that $\rho_n\to g(z_0)$.
+Lemma~\ref{lem:subst-specialized-root-lift} gives
+$z_n\in V(\mathfrak q)$ over $\tau_n$ with $g(z_n)=\rho_n$.
+In particular $z_n\ne z_0$.
+
+We now obtain an actual convergent subsequence without assuming
+compactness of any ball in $\Omega$. Put
+\[
+ T_i=\{r\in\Omega:M_{X_i}(\tau_0,r)=0\},
+ \qquad T=\prod_{i=1}^{a}T_i.
+\]
+These are finite nonempty sets. Every root in each $T_i$ has norm
+strictly below one: the root-lifting lemma realizes it as a
+coordinate of an open-polydisc point over $\tau_0$.
+
+For every $i$, coefficient convergence and $|(z_n)_i|<1$ imply
+\[
+ M_{X_i}(\tau_0,(z_n)_i)\longrightarrow0,
+\]
+since the same value with $\tau_n$ in place of $\tau_0$ is zero,
+and finitely many coefficient differences uniformly bound the
+difference on the closed unit disc. The root estimate therefore
+gives $t_n\in T$ with
+$\max_i|(z_n)_i-(t_n)_i|\to0$. Some element $t\in T$ occurs
+along an infinite subsequence. Along that subsequence $z_n\to t$.
+The point $t$ is in the open unit polydisc by the preceding root
+bound.
+
+Continuity of every member of $S_a$ now gives $t\in V(\mathfrak q)$.
+For every $b\in B$, the identities $b(z_n)=b(\tau_n)$ pass to the
+limit and give $b(t)=b(\tau_0)$. Thus $t\in E$. Also
+$g(t)=\lim g(z_n)=g(z_0)\ne0$, so the separating product forces
+$t=z_0$. We have found points different from $z_0$ converging to
+$z_0$. Hence $z_0$ is not isolated.
+\end{proof}
+
+\subsection{One equation and finitely many isolated points}
+
+\begin{theorem}\label{thm:subst-cut-not-isolated}
+Let $\mathfrak q\subset S_a$ be prime, let
+$\dim(S_a/\mathfrak q)=d\geq2$, and let $h\in S_a$.
+If $z\in V(\mathfrak q)$ and $h(z)=0$, then $z$ is not isolated
+in $V(\mathfrak q+(h))$.
+\end{theorem}
+\begin{proof}
+Put $A=S_a/\mathfrak q$ and let $\mathfrak m$ be the evaluation
+maximal ideal of $A$ at $z$. A finite injective normalization
+$B=S_d\hookrightarrow A$ has normal domain $B$ by the preceding
+section. The contraction $\mathfrak n=\mathfrak m\cap B$ is an
+evaluation maximal ideal and has height $d$.
+
+Going down for an integral extension of domains with normal base
+holds here. We use Stacks Project, Proposition 10.38.7, Tag
+\href{https://stacks.math.columbia.edu/tag/00H8}{00H8}, p.~86, with the
+proved normality and injectivity hypotheses. Lift a length-$d$
+coordinate prime chain in $B$ downward from $\mathfrak m$. The
+lifted primes are distinct because their contractions are distinct.
+This gives $\operatorname{ht}\mathfrak m\geq d\geq2$.
+
+Choose a prime $\mathfrak p\subseteq\mathfrak m$ minimal over
+the image of $(h)$ in $A$. Krull's principal ideal theorem gives
+$\operatorname{ht}\mathfrak p\leq1$; it also covers the zero
+image of $h$. Thus $\mathfrak p\ne\mathfrak m$, and
+$\mathfrak p$ is not maximal. Its inverse image
+$\mathfrak q'\subset S_a$ is prime and not maximal, so its
+normalization dimension is positive: dimension zero would make
+$S_a/\mathfrak q'$ a finite domain over the algebraically closed
+field $\Omega$, hence a field. We have $z\in V(\mathfrak q')$
+and $V(\mathfrak q')\subseteq V(\mathfrak q+(h))$.
+Theorem~\ref{thm:subst-positive-not-isolated} now supplies
+distinct points of this smaller set arbitrarily near $z$.
+\end{proof}
+
+\begin{theorem}\label{thm:subst-isolated-finite}
+For every ideal $I\subset S_a$, the isolated points of $V(I)$
+are finite. More precisely, they correspond exactly to the maximal
+ideals among the minimal primes over $I$.
+\end{theorem}
+\begin{proof}
+There are finitely many minimal primes over $I$ by Noetherianity;
+we use Stacks Project, Lemma 10.31.6, Tag
+\href{https://stacks.math.columbia.edu/tag/00FR}{00FR}, p.~64, applied to
+$S_a/I$. Each evaluation maximal ideal containing $I$ contains at
+least one of those minimal primes.
+
+Suppose $z$ is isolated and choose such a minimal prime
+$\mathfrak p\subseteq\mathfrak m_z$. If it is not maximal, its
+normalization dimension is positive, as in the previous proof.
+Then $z$ is not isolated in $V(\mathfrak p)\subseteq V(I)$, a
+contradiction. Thus $\mathfrak p=\mathfrak m_z$.
+
+Conversely, suppose $\mathfrak m_z$ is minimal over $I$. For each
+other minimal prime $\mathfrak p$ choose
+$f_{\mathfrak p}\in\mathfrak p\setminus\mathfrak m_z$; distinct
+minimal primes are incomparable. The values
+$f_{\mathfrak p}(z)$ are nonzero. Their continuity gives one
+neighbourhood of $z$ on which they all remain nonzero. A point of
+$V(I)$ in that neighbourhood lies on a minimal-prime zero set and
+cannot lie on any of these other sets. It must lie on
+$V(\mathfrak m_z)=\{z\}$. This proves isolation, and the finite
+minimal-prime list proves finiteness.
+\end{proof}
+
+\paragraph{Exact anonymous declarations.}
+The minimal-polynomial lifting is
+\path{exists_isMaximal_of_eval_map_minpoly_eq_zero} in
+\path{EvaluationKernels.lean}, line 479. The three zero-set results
+translate \path{posHasDimNoIsolatedZero_of_integrallyClosed}
+(line 582), \path{hasDimTwoCutNoIsolatedZero_of_integrallyClosed}
+(line 312), and \path{isolatedZerosFinite_of_posHasDimNoIsolatedZero}
+(line 136). They belong to the namespace
+\path{Desingularization.LogResolution.FFiniteRings.WeierstrassNoetherNormalization.SubstSeries.IsolatedZeros}.
+We read those source proofs. The finite-root-grid subsequence is
+the ordinary sequential formulation of their finite-neighbourhood
+argument. The next section proves the boundary logarithmic-ratio bound for
+one-dimensional prime zero sets.
+
+
+
+\section{Boundary growth on a one-dimensional zero set}
+\label{sec:subst-log-ratio}
+
+We prove the remaining logarithmic-ratio assertion in the anonymous
+source's substitution-series dimension package. Its content concerns
+two nonzero linear forms whose norms tend to one along the same
+one-dimensional prime zero set. We retain both convergence assumptions
+and the requirement that the linear forms have coefficients in $F$.
+
+\subsection{The coefficient norm is detected by values}
+
+\begin{lemma}\label{lem:subst-value-supremum}
+For every $f\in S_a$,
+\[
+ \sup_{z\in\Omega^a,\ |z_i|<1}|f(z)|=\|f\|_{\mathrm G}.
+\]
+Consequently, if every such value has norm at most one, then
+$f\in S_a^\circ$.
+\end{lemma}
+\begin{proof}
+The zero series causes no difficulty. For nonzero $f$, the proved
+norm-attainment lemma supplies a coefficient $\mu\ne0$ such that
+$g=f/\mu\in S_a^\circ$ has coefficient norm one and nonzero
+reduction $H\in F[[X]]$. Its finite-parameter representation gives
+one $\rho<1$ bounding every coefficient of $g-H$.
+
+If the constant coefficient of $H$ is nonzero, then $|g(0)|=1$.
+Otherwise let $D>0$ be the first degree of a nonzero homogeneous
+part $H_D$. Since $F$ is infinite, choose $v\in F^a$ with
+$H_D(v)\ne0$. All its coordinate norms are at most one and
+$|H_D(v)|=1$. The one-variable series $g(tv)$ has coefficient of
+degree $D$ of norm one, coefficients of smaller degree bounded
+by $\rho$, and all higher coefficients bounded by one. For
+$0<|t|<1$ with $|t|^D>\rho$, its degree-$D$ term strictly
+dominates every other term: the latter together have norm at most
+$\max(\rho,|t|^{D+1})<|t|^D$. Thus
+\[
+ |g(tv)|=|t|^D.
+\]
+Choose a fixed $e$ with $0<|e|<1$ and roots $t_n^n=e$ in
+$\Omega$. Their norms tend to one from below. The displayed
+values therefore tend to one. The bound $|g(z)|\leq1$ gives the
+reverse inequality for the supremum. When $a=0$, only the
+constant-coefficient case occurs.
+
+Scaling by $\mu$ proves the equality for $f$. If all values are
+bounded by one, then $|\mu|\leq1$. Constants of this norm belong
+to $S_a^\circ$, so $f=\mu g$ is integral as well.
+\end{proof}
+
+\begin{lemma}\label{lem:subst-unary-boundary}
+Let $b\in S_1^\circ$ satisfy $|b(\tau)|<1$ for every
+$|\tau|<1$. Then there is a number $0\leq\rho<1$ such that
+one of the following alternatives holds:
+\begin{enumerate}
+\item $|b(\tau)|\leq\rho$ throughout the open unit disc;
+\item for some integer $\kappa\geq1$,
+\[
+ |b(\tau)|=|\tau|^\kappa
+ \quad\text{whenever }|\tau|<1\text{ and }|\tau|^\kappa>\rho.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $b=G(y,T)$ and $H(T)=G(0,T)\in F[[T]]$. One
+$\rho<1$ bounds every coefficient of $b-H$. If $H=0$, the
+ultrametric bound on its convergent evaluation gives the first
+alternative. Otherwise let $\kappa$ be the first nonzero degree
+of $H$. Its coefficient in $b$ has norm one. The constant term
+of $b$ has norm less than one by hypothesis, so $\kappa\geq1$.
+All earlier coefficients have norm at most $\rho$ and all later
+ones have norm at most one. For the indicated $\tau$, the
+$\kappa$th term dominates; the remaining sum has norm at most
+$\max(\rho,|\tau|^{\kappa+1})<|\tau|^\kappa$. This proves the
+second alternative.
+\end{proof}
+
+\subsection{Monic equations near the boundary}
+
+\begin{lemma}\label{lem:subst-monic-boundary}
+Suppose $n\geq1$, $b_0,\ldots,b_{n-1}\in S_1^\circ$, and
+$|b_j(\tau)|<1$ for every $|\tau|<1$. Consider
+\begin{equation}\label{eq:subst-monic-boundary}
+ x^n+\sum_{j=0}^{n-1}b_j(\tau)x^j=0,
+ \qquad |x|<1,\quad |\tau|<1.
+\end{equation}
+For each $0\leq r_0<1$ there is $B<1$ such that
+$|\tau|\leq r_0$ in this equation implies $|x|^n\leq B$.
+Moreover, there are $K\geq1$ and $0<\gamma<1$ such that every
+solution with $x\ne0$ and $|x|,|\tau|>\gamma$ satisfies
+\[
+ |x|^m=|\tau|^p
+ \quad\text{for some }1\leq m\leq n,\quad1\leq p\leq K.
+\]
+\end{lemma}
+\begin{proof}
+The integral Lipschitz bound gives
+\[
+ |b_j(\tau)|\leq\max(|b_j(0)|,|\tau|).
+\]
+Take $B=\max(r_0,|b_0(0)|,\ldots,|b_{n-1}(0)|)<1$.
+Equation~\eqref{eq:subst-monic-boundary} and $|x|<1$ yield
+$|x|^n\leq B$, proving the first assertion.
+
+Apply Lemma~\ref{lem:subst-unary-boundary} to the finitely many
+$b_j$. Let $R<1$ be the largest of the resulting bounds
+$\rho_j$, and let $K$ be the maximum of one and all the
+exponents occurring in the second alternative. Put
+$N=\max(n,K)$. Choose $0<\gamma<1$ with $\gamma^N>R$.
+If $|x|,|\tau|>\gamma$, every second-alternative coefficient
+has exactly the norm $|\tau|^{\kappa_j}$, while every
+first-alternative term $b_j(\tau)x^j$ has norm at most
+$R<|x|^n$.
+
+In a finite zero sum with a nonzero term, the largest term norm
+must be attained at least twice. Otherwise the unique largest
+term could not cancel the others. Choose two maximizing terms
+with indices $i<k\leq n$. They cannot be among the uniformly
+small terms. Put $\kappa_n=0$ for the monic term. We have
+\[
+ |\tau|^{\kappa_i}|x|^i
+   =|\tau|^{\kappa_k}|x|^k,
+ \qquad
+ |x|^{k-i}=|\tau|^{\kappa_i-\kappa_k}.
+\]
+Because $0<|x|,|\tau|<1$ and $k-i>0$, the exponent
+$\kappa_i-\kappa_k$ is positive. It is at most
+$\kappa_i\leq K$, and $k-i\leq n$. This proves the assertion.
+If all coefficients have the first alternative, the monic term
+would be uniquely largest, so no such solution exists; the
+argument includes that case.
+\end{proof}
+
+\begin{lemma}\label{lem:subst-linear-monic}
+Let $\mathfrak q\subset S_a$ be prime of dimension one, and choose
+a finite normalization $S_1\hookrightarrow S_a/\mathfrak q$.
+Its coordinate is an $F$-linear form $\tau(X)$. For every
+$F$-linear form $L(X)$ there are $n\geq1$ and
+$b_0,\ldots,b_{n-1}\in S_1^\circ$ such that
+\[
+ |b_j(t)|<1\quad(|t|<1),\qquad
+ L(z)^n+\sum_{j<n}b_j(\tau(z))L(z)^j=0
+ \quad(z\in V(\mathfrak q)).
+\]
+\end{lemma}
+\begin{proof}
+Take the minimal polynomial of the class of $L$ over
+$\operatorname{Frac}(S_1)$. By
+Lemma~\ref{lem:subst-specialized-root-lift}, it is monic with
+coefficients in $S_1$, and every root of its specialization at
+$t$ is $L(z)$ for a point $z$ over $t$. Such a root has norm
+strictly below one, since $L$ has finitely many coefficients in
+the trivially valued field $F$ and every coordinate of $z$ has
+norm below one. Factoring the specialized polynomial shows that
+each coefficient below the leading one has norm less than one:
+it is a finite sum of products containing at least one of these
+roots. By Lemma~\ref{lem:subst-value-supremum}, the coefficient
+series belong to $S_1^\circ$. The minimal-polynomial identity in
+the quotient gives the asserted equation at every zero of
+$\mathfrak q$. The normalized coordinate $\tau$ is an
+$F$-linear form because the normalization used an invertible
+linear change over $F$.
+\end{proof}
+
+\begin{theorem}[The boundary logarithmic-ratio bound]
+\label{thm:subst-log-ratio}
+Let $\mathfrak q\subset S_a$ be prime with
+$\dim(S_a/\mathfrak q)=1$. Let $L,L'$ be linear forms with
+coefficients in $F$, and let $z_\nu\in V(\mathfrak q)$ satisfy
+\[
+ L(z_\nu)\ne0,\quad L'(z_\nu)\ne0,\qquad
+ |L(z_\nu)|\longrightarrow1,\quad
+ |L'(z_\nu)|\longrightarrow1.
+\]
+There is a real constant $C$ such that eventually
+\[
+ \frac{\log|L'(z_\nu)|}{\log|L(z_\nu)|}\leq C.
+\]
+\end{theorem}
+\begin{proof}
+Use the common normalized coordinate $\tau$ and the two monic
+equations of Lemma~\ref{lem:subst-linear-monic}. Write their
+degrees as $n,n'$ and their constants from
+Lemma~\ref{lem:subst-monic-boundary} as $K,\gamma$ and
+$K',\gamma'$. Put
+$x_\nu=L(z_\nu)$, $x'_\nu=L'(z_\nu)$ and
+$t_\nu=\tau(z_\nu)$. All three norms are below one.
+
+Set $r_0=\max(\gamma,\gamma')<1$. The first monic equation
+has a bound $B<1$ such that $|t_\nu|\leq r_0$ implies
+$|x_\nu|^n\leq B$. Since $|x_\nu|\to1$, this implication
+forces $|t_\nu|>r_0$ eventually. The two assumed norm limits
+also give $|x_\nu|>\gamma$ and $|x'_\nu|>\gamma'$ eventually.
+Thus, for all sufficiently large $\nu$, the monic-equation lemma
+gives integers
+\[
+ 1\leq m\leq n,\quad1\leq p\leq K,\qquad
+ 1\leq m'\leq n',\quad1\leq p'\leq K'
+\]
+with
+\[
+ |x_\nu|^m=|t_\nu|^p,\qquad
+ |x'_\nu|^{m'}=|t_\nu|^{p'}.
+\]
+The integers may depend on $\nu$, but their bounds do not.
+All involved norms are strictly between zero and one, so their
+logarithms are negative and nonzero. Taking logarithms and
+dividing gives
+\[
+ \frac{\log|x'_\nu|}{\log|x_\nu|}
+       =\frac{p'm}{m'p}\leq K'n.
+\]
+We may take $C=K'n$. No convergence of the quotient itself is
+asserted or needed.
+\end{proof}
+
+\paragraph{Exact anonymous declarations.}
+We read and reconstruct
+\path{exists_norm_eval_le_or_eq_pow_of_memIntegralSubstSeries},
+\path{exists_norm_pow_eq_norm_pow_of_monicEquation},
+\path{exists_monicEquation_linearForm_of_mem_idealZeroLocus},
+and \path{hasDimOneLogRatioBoundedOfRingProperties_of_isCoefficientField}
+in \path{MonicEquations.lean} under
+\path{Desingularization.LogResolution.FFiniteRings.WeierstrassNoetherNormalization}.
+The first three are in its \path{SubstSeries.MonicEquations}
+namespace; the closing theorem is in the displayed parent
+namespace. The pointwise-to-integral-series argument supplies the
+actual \path{IntegralOfBoundedByOne} input from our earlier
+finite-parameter norm normalization. These are source-exposed
+component proofs and do not by themselves establish the remaining
+descent and chart constructions of PFF, SC or SCF.
+
+
+
+\section{The remaining elementary analytic interfaces}
+\label{sec:subst-interfaces}
+
+We keep the same coefficient field and finite-parameter rings.
+The following two consequences make explicit the closure and
+zero-locus clauses used in the PFF argument.
+
+\begin{lemma}[Bounded scaling]\label{lem:subst-bounded-scaling}
+Let $\lambda=(\lambda_1,\ldots,\lambda_a)\in\Omega^a$, with
+$|\lambda_i|\leq1$. For every $f\in S_a^\circ$, the coefficientwise
+substitution $f(\lambda_1X_1,\ldots,\lambda_aX_a)$ belongs to
+$S_a^\circ$. In particular this holds for every $H\in F[[X]]$.
+For every open-polydisc point $z$, its value is $f(\lambda z)$.
+\end{lemma}
+\begin{proof}
+Choose $c_i\in F$ with $\epsilon_i=\lambda_i-c_i$ of absolute
+value strictly below one. Write $f(X)=G(y,X)$ with $G\in F[[Y,X]]$
+and the finite parameter tuple $y$ small. The substitution
+\[
+ G\bigl(Y,(c_1+Z_1)X_1,\ldots,(c_a+Z_a)X_a\bigr)
+ \in F[[Y,Z,X]]
+\]
+is well defined because all substituted arguments have zero
+constant term. Substituting $(y,\epsilon)$ in $(Y,Z)$ gives the
+required integral representation. Each coefficient of $X^I$ is
+multiplied by $\lambda^I$, as is seen by fixing $I$ before the
+small-parameter substitution. Evaluation at $z$ is justified by
+the convergent combined substitution from Lemma~\ref{lem:subst-basic};
+the coordinates $\lambda_i z_i$ are still small. The case $a=0$
+is the identity on constants.
+\end{proof}
+
+\begin{lemma}[A finite union of prime zero sets]
+\label{lem:subst-finite-prime-union}
+For every ideal $I\subset S_a$, its zero set on the open unit
+polydisc is a finite union
+\[
+ V(I)=\bigcup_{\mathfrak q\in\operatorname{Min}(I)}V(\mathfrak q).
+\]
+If $I=S_a$, both sides are empty.
+\end{lemma}
+\begin{proof}
+The ring is Noetherian by Theorem~\ref{thm:subst-noetherian}.
+There are finitely many minimal primes over $I$, by Stacks
+Lemma 10.31.6, Tag \href{https://stacks.math.columbia.edu/tag/00FR}{00FR}, p.~64.
+A point $z$ belongs to $V(I)$ exactly when its evaluation maximal
+ideal contains $I$. Every prime containing $I$ contains a minimal
+prime over $I$. Indeed, consider primes containing $I$ and contained
+in that prime. The intersection of any descending chain is prime:
+if two elements are absent from the intersection, one member of
+the chain omits both, so their product is also absent. The
+intersection still contains $I$. Zorn's lemma therefore gives a
+minimal member. Thus this condition is
+equivalent to membership in one of the displayed prime zero sets.
+The reverse inclusion also follows directly from
+$I\subseteq\mathfrak q$. The unit ideal has no containing prime
+and no zero.
+\end{proof}
+
+\paragraph{Exact interface matching.}
+The first lemma supplies the scaling clause of
+\path{ScaleTranslateClosed}; the translation clause, including
+integral preservation, was proved in
+Lemma~\ref{lem:subst-translate-difference}.
+The source's \path{WeierstrassPreparation} in
+\path{FFiniteResolution/WeierstrassDivision/SubstSeriesProperties.lean}
+means scalar normalization and an invertible linear change over $F$
+making the reduction regular in the last variable. These are precisely
+Lemmas~\ref{lem:subst-normalize} and~\ref{lem:subst-linear-prepare}.
+No additional factorization theorem is hidden in that interface name.
+The finite-union lemma, the point and dimension theorems, the cut
+non-isolation theorem and the logarithmic-ratio bound supply the
+geometric clauses consumed in \path{IsolatedZero.lean}.
+The scaling clause is used in \path{TaylorCoeffUniformBound.lean}.
+Their later PFF dynamical applications still require their own proofs.
+\endgroup

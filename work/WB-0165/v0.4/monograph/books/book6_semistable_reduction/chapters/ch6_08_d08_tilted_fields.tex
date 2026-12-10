@@ -1,0 +1,598 @@
+\chapter[Comparing Tilted Fields in Mixed Characteristic]{Comparing Tilted Fields and Mixed-Characteristic Local Uniformization}
+\label{ch:book6-d08}
+
+\begin{scopebox}[Part 3 Appendix A.1 Concordance for This Chapter]
+This chapter closes \textbf{Part~VI.1} (Semistable Local Uniformization) by discharging \textbf{OV-D08} (\texttt{overview.pdf} \S7; \textbf{Part~3 (\texttt{res-semistable-reduction-2026-12-08}) \S2.3 \& Appendix~A.1(iii)}). Taking as input the valuation-ring differential package of Chapter~\ref{ch:book6-d09} (Lemmas~\ref{lem:c3-d09-integral} and~\ref{lem:c3-d09-frob}), the henselization-sandwich invariance of Chapter~\ref{ch:book6-d06-d07} (Lemma~\ref{lem:c3-d07-sandwich}), and equal-characteristic local uniformization over nontrivially valued fields (Lemma~\ref{lem:c3-wild-scale} and Corollary~\extref{cor:c3-r8}{Book~I}), we execute the five-stage tilting and comparison pipeline: constructing a tower of logarithmic coordinates, recovering a closed tilted subfield $L \subset \Omega^\flat$ from successive $p$-power root approximations, extracting a dense finitely generated broad function field $L_f/k^\flat$ inside $L$ with the same numerical invariants, lifting a nearly optimal equal-characteristic monomial chart on $L_f$ to a mixed-characteristic chart on $K' = k(u,\theta)$, and comparing the two tilted subfields $L' = L_1$ to deduce $(K')^h = K^h$. Together with the narrow-case reduction of Chapter~\ref{ch:book6-d06-d07}, this completes the mixed-characteristic transfer underlying Theorem~F (Part~3, Theorem~2.1).
+\end{scopebox}
+
+The central challenge in passing from equal positive characteristic to mixed characteristic is that a finitely generated field $K/k$ of characteristic~$0$ does not itself possess a tilt: tilting acts on complete perfectoid fields such as the ambient algebraically closed complete field $\Omega$, producing an algebraically closed complete field $\Omega^\flat$ of characteristic~$p$. To bridge the two worlds without destroying finite generation or numerical invariants, we approximate $K$ inside $\Omega^\flat$ by extracting compatible $p$-power roots of a carefully chosen transcendence basis $t = (t_1,\dots,t_n)$ whose dual logarithmic derivations have operator norm bounded by a constant $E > 1$ arbitrarily close to~$1$.
+
+In Section~\ref{sec:c3-d08-tower} we show that the mixed-characteristic differential package of Chapter~\ref{ch:book6-d09} controls both the higher Taylor coefficients of $K$ along $t$ and each root-extraction step $K_N \to K_{N+1} = K_N(t_{N+1})$, improving the derivation constant from $E_N$ to $E_N^{1/p}$. Section~\ref{sec:c3-d08-recovery} assembles these towers into a closed subfield $L \subseteq \Omega^\flat$ over $k^\flat = (\widehat{k})^\flat$ characterized by $\rho$-approximation at every level and equipped with a $p$-basis $t^\flat$. In Section~\ref{sec:c3-d08-model} we prove via Witt-vector approximation and iterated $p$-box projections that $L$ is finite separable over $\overline{k^\flat(t^\flat)}$, yielding a dense finitely generated broad subfield $L_f \subseteq L$ over $k^\flat$ with the same transcendence degree, relative rational rank, and residue transcendence degree as $K/k$. Section~\ref{sec:c3-d08-charts} applies equal-characteristic local uniformization to $L_f$ to build a nearly optimal monomial chart whose coordinates $f = (x, 1+y, W)$ approximate a new $H^4$-good basis $u$ of $K$ and lift to a mixed-characteristic monomial chart on a subfield $K' = k(u,\theta) \subseteq K^h$. Finally, Section~\ref{sec:c3-d08-compare} constructs an isometric substitution embedding $\iota\colon L \to \Omega^\flat$ sending $f$ to a sharp lift $v$ of $u$, identifies $\iota(L)$ with the tilt $L_1$ of $K_1 = K(\theta)$, proves $L' = L_1$ via residue-field Frobenius descent and Newton lifting at every tower level, and concludes $(K')^h = K^h$.
+
+\begin{conventionsbox}[Active Conventions in This Chapter]
+We work under \textbf{Convention~\extref{conv:V1}{V1 (Module~0B)}} in the mixed-characteristic setting of Section~\ref{sec:c3-d07-narrow} (Chapter~\ref{ch:book6-d06-d07}): $k$ is an algebraically closed field of characteristic~$0$ equipped with a nontrivial real-valued nonarchimedean absolute value $|\cdot|$ and countable value group, embedded in an algebraically closed complete valued field $\Omega$ with $|p| < 1$ for a prime $p$. Neither $k$ nor intermediate subfields $K \subseteq \Omega$ need be complete. We write $O = k^\circ = \{x \in k : |x| \le 1\}$, $\mathfrak{n} = k^{\circ\circ} = \{x \in k : |x| < 1\}$, $V = L^\circ$ for the valuation ring of an intermediate field $L \subseteq \Omega$, and
+\[
+  \alpha = |p|, \qquad \rho = \sqrt{\alpha}, \qquad 0 < \alpha < \rho < 1.
+\]
+For any intermediate field $E \subseteq \Omega$, $E^h = \overline{E} \cap E^{\mathrm{alg}}$ denotes its henselization inside $\Omega$, and a finitely generated extension $K/k$ is called \emph{broad} if every $k$-derivation $K \to K$ is bounded for $|\cdot|$.
+\end{conventionsbox}
+
+\section{A tower of logarithmic coordinates}
+\label{sec:c3-d08-tower}
+
+We retain the ground field $k$ and ambient complete algebraically closed field $\Omega$ of the preceding mixed-characteristic setting, with $O = k^\circ$, $\alpha = |p|$, and $\rho = \sqrt{\alpha}$ ($0 < \alpha < 1$). Notice that since $k$ is algebraically closed and nontrivially valued, its value group $|k^\times|$ is divisible and nontrivial, hence dense in $\RR_{>0}$.
+
+This section relies on the two valuation-ring inputs of the mixed-characteristic cotangent package established in Chapter~\ref{ch:book6-d09}. For every intermediate field $L$ ($k \subseteq L \subseteq \Omega$), with valuation ring $V = L^\circ$, we have:
+\begin{enumerate}
+\item $\Omega^1_{V/O}$ is torsion free over $V$ (Lemma~\ref{lem:c3-d09-integral});
+\item for every $\lambda \in O$ with $\alpha \le |\lambda| < 1$,
+\[
+  a \in V, \quad da \in \lambda \Omega^1_{V/O}
+  \quad\Longrightarrow\quad
+  a \in V^p + \lambda V
+\]
+(Lemma~\ref{lem:c3-d09-frob}), where $V^p = \{h^p : h \in V\}$ denotes the set of $p$-th powers in $V$.
+\end{enumerate}
+We now establish the explicit quantitative estimates needed for the tilt construction.
+
+\begin{lemma}[Choosing coordinates]\label{lem:c3-d08-near}
+Let $K/k$ be finitely generated and broad of transcendence degree $n$. For every $E > 1$ there is a transcendence basis $t = (t_i)_{1 \le i \le n}$ with $E^{-1} \le |t_i| \le 1$ and
+\[
+  D_i t_j = \delta_{ij} t_j, \qquad |D_i g| \le E|g| \quad (g \in K)
+\]
+for its dual logarithmic derivations.
+\end{lemma}
+\begin{proof}
+When $n = 0$ the empty tuple satisfies all assertions (with the empty determinant equal to~$1$). Assume $n \ge 1$ and choose any $K$-basis $\partial_1,\dots,\partial_n$ of $\operatorname{Der}_k(K,K)$. For each $u \in K^\times$, form the column vector
+\[
+  v(u) = \bigl(\partial_1(u)/u, \dots, \partial_n(u)/u\bigr)^T \in K^n.
+\]
+Because $K/k$ is broad, each $\partial_r$ is bounded on $K$, so the entries of $v(u)$ are uniformly bounded independently of $u \in K^\times$; by the ultrametric inequality, the absolute values $\bigl|\det\bigl(v(u_1),\dots,v(u_n)\bigr)\bigr|$ over all $n$-tuples $u \in (K^\times)^n$ have a finite supremum $S$. On the other hand, because $\operatorname{char}(k) = 0$, $K/k$ admits a transcendence basis of nonzero elements, whose differentials form a $K$-basis of $\Omega^1_{K/k}$; the corresponding matrix of logarithmic derivatives is invertible, so $S > 0$.
+
+Since $E > 1$, choose a tuple $t = (t_1,\dots,t_n) \in (K^\times)^n$ whose determinant satisfies $\bigl|\det\bigl(v(t_1),\dots,v(t_n)\bigr)\bigr| \ge E^{-1} S > 0$. Nonvanishing of this determinant implies that $dt_1,\dots,dt_n$ are $K$-linearly independent in $\Omega^1_{K/k}$, so in characteristic~$0$ the tuple $t$ is a transcendence basis of $K/k$. Let $D_1,\dots,D_n$ be its dual logarithmic derivations ($D_i t_j = \delta_{ij} t_j$). Expanding $\partial_r = \sum_{j=1}^n (\partial_r(t_j)/t_j)\, D_j$ and applying both sides to any $g \in K^\times$ gives the linear system
+\[
+  \bigl(v(t_1),\dots,v(t_n)\bigr)\,\bigl(D_1(g)/g,\dots,D_n(g)/g\bigr)^T = v(g).
+\]
+Applying Cramer's rule replaces the $i$-th column by $v(g)$ and yields
+\[
+  \frac{|D_i g|}{|g|}
+  = \frac{\bigl|\det\bigl(v(t_1),\dots,v(t_{i-1}),v(g),v(t_{i+1}),\dots,v(t_n)\bigr)\bigr|}{\bigl|\det\bigl(v(t_1),\dots,v(t_n)\bigr)\bigr|}
+  \le \frac{S}{E^{-1} S} = E,
+\]
+so $|D_i g| \le E|g|$ for all $g \in K$ (trivially when $g = 0$). Finally, using density of $|k^\times|$ in $\RR_{>0}$, scale each $t_i$ by a ground constant $c_i \in k^\times$ so that $E^{-1} \le |c_i t_i| \le 1$. Because $k$-derivations vanish on $k$, scaling leaves the logarithmic columns $v(t_i)$ and the dual logarithmic derivations $D_i$ unchanged.
+\end{proof}
+
+Call a transcendence basis $t = (t_1,\dots,t_n)$ of an intermediate field $L/k$ satisfying $E^{-1} \le |t_i| \le 1$ and $|D_i g| \le E|g|$ ($g \in L$) for its dual logarithmic derivations $D_i t_j = \delta_{ij} t_j$ an \emph{$E$-good} basis. On a finitely generated intermediate field $L/k$ with an $E$-good basis $t$ (or indeed any algebraic extension $L$ of $k(t)$), consider the unique $k$-algebra Taylor homomorphism
+\[
+  \Theta\colon L \longrightarrow L[[X_1,\dots,X_n]]
+\]
+with constant term $\operatorname{id}_L$ and $\Theta(t_i) = t_i(1 + X_i)$. On the rational subfield $k(t)$ it is defined by substitution (since any nonzero polynomial in $t$ evaluates at $t(1+X)$ to a series with nonzero constant term, hence a unit in $L[[X_1,\dots,X_n]]$), and it extends uniquely to each finite subextension over $k(t)$ by Hensel lifting degree by degree at a simple root of a primitive equation (valid in characteristic~$0$).
+
+\begin{lemma}[The Taylor bound]\label{lem:c3-d08-taylor}
+For every nonzero multi-index $I \in \NN^n$ with $m = |I| = I_1 + \dots + I_n$ we have
+\[
+  \bigl|[X^I]\Theta(g)\bigr| \le E^{4m-2}|g| \qquad (g \in L).
+\]
+In particular, for every $1 \le i \le n$, the differential operator $\prod_{a=0}^{p-1}(D_i - a)$ has operator norm at most $\alpha E^{4p}$.
+\end{lemma}
+\begin{proof}
+Write $V = L^\circ$. First observe that for every $g \in V$,
+\[
+  dg = \sum_{i=1}^n (D_i g / t_i)\, dt_i \qquad \text{in } \Omega^1_{L/k}.
+\]
+Because $|g| \le 1$, $|D_i g| \le E$, and $|t_i| \ge E^{-1}$, each coefficient $D_i g / t_i$ has norm at most $E^2$. Hence, for any ground scalar $c \in k^\times$ with $|c| \le E^{-2}$, every product $c(D_i g / t_i)$ lies in $V$. Since $t_i \in V$ and $\Omega^1_{V/O} \otimes_V L \cong \Omega^1_{L/k}$ by localization, torsion-freeness of $\Omega^1_{V/O}$ (Lemma~\ref{lem:c3-d09-integral}) implies that the identity $c\,dg = \sum_{i=1}^n \bigl(c D_i g / t_i\bigr)\,dt_i$ already holds in $\Omega^1_{V/O}$. From the standard exact sequence $\Omega^1_{O[t]/O} \otimes_{O[t]} V \to \Omega^1_{V/O} \to \Omega^1_{V/O[t]} \to 0$, it follows that $c\,dg = 0$ in $\Omega^1_{V/O[t]}$ for every $g \in V$; consequently $c$ annihilates $\Omega^1_{V/O[t]}$.
+
+We now prove the coefficient estimate by induction on $m = |I| \ge 1$. On the formal power series ring $L[[X_1,\dots,X_n]]$, consider the $k$-derivations $(1+X_i)\partial_{X_i} \circ \Theta$ and $\Theta \circ D_i$ from $L$ into $L[[X_1,\dots,X_n]]$ (viewed as an $L$-module via $\Theta$). They agree on each coordinate $t_j$ because
+\[
+  (1+X_i)\partial_{X_i}\bigl(t_j(1+X_j)\bigr) = \delta_{ij} t_j(1+X_j) = \Theta(D_i t_j),
+\]
+and since $L/k(t)$ is separable algebraic, they agree on all of $L$:
+\[
+  (1+X_i)\partial_{X_i}\bigl(\Theta(g)\bigr) = \Theta(D_i g) \qquad (g \in L).
+\]
+Extracting the constant term $[X^0]$ gives $[X_i]\Theta(g) = D_i g$, so for $m = 1$ we have $|[X_i]\Theta(g)| = |D_i g| \le E|g| \le E^2 |g| = E^{4(1)-2}|g|$.
+
+For $m > 1$, assume the bound holds for all nonzero multi-indices of total degree strictly less than $m$. Define the $V$-submodule
+\[
+  M_m = \bigl\{b \in L : |b| \le E^{4m-4}\bigr\} \subset L,
+\]
+and consider the additive map $\delta_I\colon V \to L/M_m$ sending $g$ to $[X^I]\Theta(g) \bmod M_m$. For $g_1, g_2 \in V$, the coefficient product rule yields
+\[
+  [X^I]\Theta(g_1 g_2) - g_1 [X^I]\Theta(g_2) - g_2 [X^I]\Theta(g_1)
+  = \sum_{\substack{J + K = I \\ J \neq 0,\ K \neq 0}} \bigl([X^J]\Theta(g_1)\bigr)\bigl([X^K]\Theta(g_2)\bigr).
+\]
+By the induction hypothesis, each cross product in the sum satisfies
+\[
+  \bigl|[X^J]\Theta(g_1)\bigr|\,\bigl|[X^K]\Theta(g_2)\bigr|
+  \le E^{4|J|-2}|g_1| \cdot E^{4|K|-2}|g_2|
+  \le E^{4(|J|+|K|)-4} = E^{4m-4},
+\]
+so every cross term lies in $M_m$. Thus $\delta_I$ is a derivation on $V$. Moreover, $\Theta(a) = a$ for $a \in O$ and $\Theta(t_i) = t_i + t_i X_i$ has degree~$1$ in $X$, so since $m > 1$, $\delta_I$ vanishes on $O$ and on all $t_i$, hence is an $O[t]$-derivation. By the universal property of K\"ahler differentials, $\delta_I$ factors through $\Omega^1_{V/O[t]}$. The annihilator established above therefore yields $c[X^I]\Theta(g) \in M_m$, i.e., $|c[X^I]\Theta(g)| \le E^{4m-4}$ for all $g \in V$ and all $c \in k^\times$ with $|c| \le E^{-2}$. Letting $|c|$ tend to $E^{-2}$ from below (by density of $|k^\times|$) gives $|[X^I]\Theta(g)| \le E^{4m-2}$ on $V$. For an arbitrary nonzero $g \in L$, scaling $g$ by ground constants $a^{-1} \in k^\times$ so that $|g/a| \le 1$ approaches~$1$ from below transfers the bound to all of $L$.
+
+For the final assertion, equate the coefficient of $X_i^r$ in $(1+X_i)\partial_{X_i}\Theta(g) = \Theta(D_i g)$ to obtain
+\[
+  (r+1)[X_i^{r+1}]\Theta(g) = [X_i^r]\Theta(D_i g) - r[X_i^r]\Theta(g) = [X_i^r]\Theta\bigl((D_i - r)g\bigr).
+\]
+Iterating from $r = 0$ to $r = p-1$ gives
+\[
+  \prod_{a=0}^{p-1}(D_i - a)g = p!\,[X_i^p]\Theta(g).
+\]
+Since $1, 2, \dots, p-1$ are units in $O$ and $|p| = \alpha$, we have $|p!| = \alpha$. Applying the Taylor bound with $I = p e_i$ ($m = p$) yields
+\[
+  \Bigl|\prod_{a=0}^{p-1}(D_i - a)g\Bigr| = \alpha\,\bigl|[X_i^p]\Theta(g)\bigr| \le \alpha E^{4p-2}|g| \le \alpha E^{4p}|g|. \qedhere
+\]
+\end{proof}
+
+\begin{proofidea}
+To extract $p$-th roots $u_i^p = t_i$ while keeping complete control of norms and logarithmic derivations, we decompose any element of $L$ via the commuting Lagrange interpolation projectors $P_a$ built from $D_1,\dots,D_n$ on the box $\{0,\dots,p-1\}^n$. Because $(D_i - a_i) P_a$ contains the full falling product $\prod_{b=0}^{p-1}(D_i - b)$ of norm at most $\alpha E^{4p}$, the quotients $v_a = P_a y / t^a$ have differentials divisible in $\Omega^1_{V/O}$ by a ground scalar $\lambda$ of norm just below $\rho$; Lemma~\ref{lem:c3-d09-frob} then approximates each $v_a$ by a $p$-th power $x_a^p$, giving a $p$-th power $Z^p$ within $\rho$ of $y$ and shrinking the derivation constant from $E$ to $E^{1/p}$.
+\end{proofidea}
+
+\begin{proposition}[One extraction of roots]\label{prop:c3-d08-step}
+Put $B = n(p-1)$ and $G = 4p + 2B + 1$. Suppose $\rho E^G < 1$ and $t$ is $E$-good in $L$. Choose $u_i \in \Omega$ with $u_i^p = t_i$ ($1 \le i \le n$) and put $L_1 = L(u)$. Then the monomials $u^a$, $0 \le a_i < p$, form a basis of $L_1/L$. For any $x_a \in L$ put
+\[
+  Z = \sum_a x_a u^a, \qquad Y = \sum_a x_a^p t^a, \qquad M = \max_a |x_a^p t^a|.
+\]
+Then
+\[
+  M \le E^B |Y|, \qquad |Z^p - Y| \le \alpha M, \qquad |Z|^p = |Y|.
+\]
+Each $y \in L^\circ$ is approximated within $\rho$ by $Z^p$ for some $Z \in L_1^\circ$; conversely, for every $Z \in L_1^\circ$, the power $Z^p$ lies within $\rho$ of $L^\circ$. Finally, the tuple $u$ is $E^{1/p}$-good in $L_1$, and its dual logarithmic derivations $D'_i$ satisfy
+\[
+  \bigl|(D'_i Z)^p - D_i Y\bigr| \le \alpha E^{B+1}|Y|.
+\]
+\end{proposition}
+\begin{proof}
+Note that $\rho E^G < 1$ and $E > 1$ imply $\alpha E^{2G} = (\rho E^G)^2 < 1$, and in particular $\alpha E^B < \alpha E^{B+1} < \rho E^G < 1$. For each box multi-index $a = (a_1,\dots,a_n) \in \{0,\dots,p-1\}^n$, define the operator
+\[
+  P_a = \prod_{i=1}^n \prod_{\substack{0 \le b < p \\ b \neq a_i}} \frac{D_i - b}{a_i - b}.
+\]
+Each denominator $a_i - b$ is a nonzero integer strictly smaller than $p$ in absolute value, hence has norm~$1$. The derivations $D_1,\dots,D_n$ commute pairwise because each commutator $[D_i, D_j]$ is a $k$-derivation vanishing on the transcendence basis $t$. By Lagrange interpolation in each variable, $\sum_a P_a = \operatorname{id}_L$. Since each linear factor $(D_i - b)/(a_i - b)$ has norm at most $E$ and there are $n(p-1) = B$ factors, every $P_a$ has operator norm at most $E^B$.
+
+On a summand $v = x_b^p t^b$ ($x_b \in L$), the Leibniz rule gives $D_i v - b_i v = p x_b^{p-1} (D_i x_b) t^b$, so
+\[
+  |D_i v - b_i v| \le \alpha E |v|.
+\]
+Ordering the $B$ commuting linear factors of $P_a$ as $F_1,\dots,F_B$ and denoting their scalar evaluations on $v$ by $\lambda_1,\dots,\lambda_B$ (so $|\lambda_r| \le 1$, $\|F_r\| \le E$, $|(F_r - \lambda_r)v| \le \alpha E |v|$, and $\prod_{r=1}^B \lambda_r = \delta_{ab}$), telescoping the product factor by factor yields
+\[
+  P_a v - \delta_{ab} v
+  = \sum_{s=1}^B \Bigl(\prod_{r < s} F_r\Bigr)\Bigl(\prod_{r > s} \lambda_r\Bigr)(F_s - \lambda_s)v,
+\]
+in which the $s$-th term has norm at most $E^{s-1} \cdot 1 \cdot \alpha E |v| = \alpha E^s |v| \le \alpha E^B |v|$. Hence
+\[
+  |P_a v - \delta_{ab} v| \le \alpha E^B |v|.
+\]
+If $M > 0$, choose an index $a$ attaining $|x_a^p t^a| = M$. Writing $P_a Y = x_a^p t^a + \sum_b (P_a(x_b^p t^b) - \delta_{ab} x_b^p t^b)$, every error term has norm at most $\alpha E^B M < M$, so $|P_a Y| = M$. Since $|P_a Y| \le E^B |Y|$, this proves $M \le E^B |Y|$ (which holds trivially when $M = 0$). Next, expanding $Z^p = (\sum_a x_a u^a)^p$ by the multinomial theorem and using $u_i^p = t_i$, every cross term carries a multinomial coefficient divisible by $p$ (of norm at most $\alpha$) and a product of $p$ factors of norm at most $M^{1/p}$, proving $|Z^p - Y| \le \alpha M$. Because $\alpha M \le \alpha E^B |Y| < |Y|$ whenever $Y \neq 0$ (and $Y = 0 \implies M = 0 \implies Z = 0$), this forces $|Z|^p = |Z^p| = |Y|$. In particular, $Z = 0$ implies $Y = 0$, hence $M = 0$ and every $x_a = 0$, establishing $L$-linear independence of $\{u^a : 0 \le a_i < p\}$. Spanning of $L_1 = L(u)$ follows directly from the relations $u_i^p = t_i \in L$.
+
+Now let $y \in V = L^\circ$ and put $v_a = P_a y / t^a \in L$. Since $|P_a y| \le E^B$ and $|t^a| = \prod_i |t_i|^{a_i} \ge E^{-B}$, we have
+\[
+  |v_a| \le E^{2B}, \qquad |D_i v_a| \le \alpha E^{4p + 2B}.
+\]
+Indeed, $D_i(P_a y / t^a) = (D_i - a_i) P_a y / t^a$, and $(D_i - a_i) P_a$ contains the full falling product $\prod_{b=0}^{p-1}(D_i - b)$ of Lemma~\ref{lem:c3-d08-taylor} in the $i$-th coordinate (of norm at most $\alpha E^{4p}$) together with $(n-1)(p-1) \le B$ further commuting factors of norm at most $E$; dividing by $|t^a| \ge E^{-B}$ gives the displayed derivative bound. Consequently, in $dv_a = \sum_{i=1}^n (D_i v_a / t_i)\, dt_i$ inside $\Omega^1_{L/k}$, every coefficient has norm at most $\alpha E^{4p + 2B + 1} = \alpha E^G < \rho$ (as $\alpha = \rho^2$ and $\rho E^G < 1$).
+
+Since $E^{2B} < E^G < \rho^{-1} = \rho/\alpha$ and $\alpha E^G < \rho$, density of $|k^\times|$ in $\RR_{>0}$ permits choosing ground scalars $c, \lambda \in k^\times$ such that
+\[
+  |c| \ge E^{2B}, \quad |c|\alpha < \rho, \qquad
+  \max\bigl(\alpha,\ \alpha E^G / |c|\bigr) < |\lambda| < \rho / |c|.
+\]
+Note that $|\lambda| < \rho / |c| \le \rho E^{-2B} \le \rho < 1$, so $\lambda \in O$ satisfies $\alpha \le |\lambda| < 1$. Moreover, $|v_a / c| \le E^{2B}/|c| \le 1$, so $v_a / c \in V$, and each coefficient $(D_i v_a)/(c \lambda t_i)$ has norm at most $\alpha E^G/(|c||\lambda|) < 1$, hence lies in $V$. By torsion-freeness of $\Omega^1_{V/O}$ (Lemma~\ref{lem:c3-d09-integral}), we obtain $d(v_a / c) \in \lambda \Omega^1_{V/O}$. The Frobenius approximation input (Lemma~\ref{lem:c3-d09-frob}) then yields $h_a, b_a \in V$ with $v_a / c = h_a^p + \lambda b_a$. Choosing a $p$-th root $c^{1/p} \in k$ (possible since $k$ is algebraically closed) and setting $x_a = c^{1/p} h_a \in L$ gives
+\[
+  |v_a - x_a^p| = |c \lambda b_a| \le |c|\,|\lambda| < \rho.
+\]
+Setting $Z = \sum_a x_a u^a$ and $Y = \sum_a x_a^p t^a$, we obtain $y - Y = \sum_a (v_a - x_a^p) t^a$, whence $|y - Y| < \rho$ (as $|t^a| \le 1$) and therefore $|Y| \le \max(|y|, |y - Y|) \le 1$. Then $|Z| = |Y|^{1/p} \le 1$ (so $Z \in L_1^\circ$) and $|Z^p - Y| \le \alpha M \le \alpha E^B < \rho$, giving $|y - Z^p| < \rho$. Conversely, for any $Z \in L_1^\circ$, the associated $Y \in L$ satisfies $|Y| = |Z|^p \le 1$ (so $Y \in L^\circ$) and $|Z^p - Y| \le \alpha E^B |Y| < \rho$.
+
+Finally, $u$ is a transcendence basis of $L_1/k$ satisfying $E^{-1/p} \le |u_i| \le 1$, and its dual logarithmic derivations $D'_i$ satisfy $D'_i|_L = p D_i$ (as both are $k$-derivations $L \to L_1$ sending $t_j = u_j^p$ to $p \delta_{ij} t_j$). Writing
+\[
+  D'_i Z = A + C, \qquad A = \sum_a p(D_i x_a) u^a, \qquad C = \sum_a a_i x_a u^a,
+\]
+the coefficient-differentiation sum $A$ has norm at most $\alpha E M^{1/p}$, while $|C| \le M^{1/p}$. In $(A + C)^p - C^p = \sum_{k=1}^p \binom{p}{k} A^k C^{p-k}$, every term with $1 \le k < p$ has norm at most $\alpha (\alpha E)^k M \le \alpha^2 E M < \alpha E M$, and the $k = p$ term has norm $|A|^p \le (\alpha E)^p M \le \alpha E M$ because $\alpha E < 1$. Raising $C$ to the $p$-th power costs at most $\alpha M$ in multinomial cross terms, giving $|C^p - \sum_a a_i^p x_a^p t^a| \le \alpha M$. By Fermat's little theorem, $|a_i^p - a_i| \le \alpha$, so $|\sum_a (a_i^p - a_i) x_a^p t^a| \le \alpha M$. Combining these bounds with the derivative estimate $|D_i(x_a^p t^a) - a_i x_a^p t^a| \le \alpha E |x_a^p t^a| \le \alpha E M$ proved above gives
+\[
+  \bigl|(D'_i Z)^p - D_i Y\bigr| \le \alpha E M \le \alpha E^{B+1} |Y|.
+\]
+Since $|D_i Y| \le E |Y|$ and $\alpha E^{B+1} < E$ (as $\alpha E^B < 1$), we obtain $|(D'_i Z)^p| \le E |Y| = E |Z|^p$, whence $|D'_i Z| \le E^{1/p} |Z|$. Thus $u$ is $E^{1/p}$-good in $L_1$.
+\end{proof}
+
+\section{Recovering a field from successive root approximations}
+\label{sec:c3-d08-recovery}
+
+For the field and multiplicative inverse limit description of tilting, see P.~Scholze, \href{https://arxiv.org/pdf/1111.4914}{\emph{Perfectoid spaces}}, Lemma~3.4 and Theorem~3.7, pp.~15--17. Let $U$ be an algebraically closed complete valued field in our mixed-characteristic setting (so $\operatorname{char}(U) = 0$ and $0 < |p| = \alpha < 1$). In the multiplicative inverse limit description $U^\flat = \varprojlim_{x \mapsto x^p} U$, write an element $z \in U^\flat$ as $z = (z_N)_{N \ge 0}$ with
+\[
+  z_N = \bigl(z^{1/p^N}\bigr)^\sharp, \qquad z_{N+1}^p = z_N, \qquad |z_N| = |z|^{1/p^N},
+\]
+where $z^\sharp = z_0$. Projection to each coordinate $z_N$ is surjective by successive $p$-th root extraction in $U$, and for integral inputs $z \in (U^\flat)^\circ$ these projections are ring homomorphisms modulo $p$.
+
+We recall the key limit estimates explicitly. If $a, b \in U^\circ$ (i.e., $|a|, |b| \le 1$), expanding $a^p - b^p = (a - b)^p + \sum_{k=1}^{p-1} \binom{p}{k}(a - b)^k b^{p-k}$ yields
+\[
+  |a^p - b^p| \le \max\bigl(\alpha |a - b|,\ |a - b|^p\bigr).
+\]
+In particular, if $|a - b| \le d < 1$, then $|a^p - b^p| \le r\,|a - b|$ with $r = \max(\alpha, d^{p-1}) < 1$, so a uniformly strict error in any sufficiently high tail contracts geometrically to~$0$ under repeated powering. Addition on integral sequences is given in coordinate $N$ by
+\[
+  (z + z')_N = \lim_{m \to \infty} (z_{N+m} + z'_{N+m})^{p^m}.
+\]
+Indeed, the binomial cross terms in $(z_{N+m+1} + z'_{N+m+1})^p - (z_{N+m} + z'_{N+m})$ have norm at most $\alpha$, so repeated powering contracts successive differences by factors of $\alpha$, proving convergence and showing $|(z + z')_N - (z_N + z'_N)| \le \alpha$ (reduction modulo $p$). Associativity and distributivity follow by comparing high coordinates modulo $p$ and powering down. The field norm $|z| = |z_0|$ satisfies the ultrametric inequality for this addition and multiplicativity for componentwise multiplication and inversion of nonzero sequences; scaling by powers of a sequence $p^\flat \in U^\flat$ above $p$ recovers all elements of $U^\flat$ from integral ones. The characteristic is $p$ by the same modulo-$p$ reduction test, and Frobenius is inverted by shifting coordinates ($z^{1/p} = (z_{N+1})_{N \ge 0}$).
+
+For every prime $p$ (including $p = 2$, where $(-z')_N = z'_N$ satisfies $|z'_N - (-z'_N)| = |2 z'_N| \le \alpha$), integral elements $z, z' \in (U^\flat)^\circ$ satisfy $|(z - z')_N - (z_N - z'_N)| \le \alpha$. Consequently, for all integral $z, z' \in (U^\flat)^\circ$ and all real $d$ with $\alpha \le d < 1$, the ultrametric inequality yields the distance equivalence
+\begin{equation}\label{eq:c3-d08-tilt-dist}
+  |z - z'| \le d^{p^N} \quad\Longleftrightarrow\quad |z_N - z'_N| \le d.
+\end{equation}
+The inverse limit $\varprojlim_{x \mapsto x^p} U^\circ/p U^\circ$ is complete for these tests: any compatible sequence of reductions lifts to $(U^\flat)^\circ$ by choosing arbitrary lifts $y_N \in U^\circ$ at each level and taking the powered limits $z_N = \lim_{m \to \infty} y_{N+m}^{p^m}$, which satisfy $|z_N - y_N| \le \alpha$. Combined with~\eqref{eq:c3-d08-tilt-dist} and scaling, this proves that $U^\flat$ is complete for $|\cdot|$.
+
+The tilt $U^\flat$ is also algebraically closed. Given a monic polynomial $P(X) \in (U^\flat)^\circ[X]$ with integral coefficients, project its coefficients at level $N$ to obtain a monic polynomial $P_N(X) \in U^\circ[X]$ and choose a root $r \in U$. Since $P_N$ is monic with integral coefficients, $|r| \le 1$. Lifting $r$ to $w \in (U^\flat)^\circ$ with $w_N = r$, the modulo-$p$ homomorphism property gives $|(P(w))_N| \le \alpha$, hence $|P(w)| \le \alpha^{p^N}$. Factoring $P$ in an algebraic closure of $U^\flat$ (equipped with an extended absolute value), at least one of the finitely many roots lies within $\alpha^{p^N/\deg P}$ of $w$; by pigeonhole over $N \to \infty$, some root is a limit of elements of $U^\flat$ and hence lies in $U^\flat$ by completeness. Rescaling the variable by ground constants proves algebraic closedness for arbitrary monic polynomials in $U^\flat[X]$. By the exact same finite-root argument (approximating monic integral equations over $\widehat{k}$ by equations over $k$), the completion $\widehat{k}$ is algebraically closed. Put
+\[
+  k^\flat = (\widehat{k})^\flat \subseteq \Omega^\flat.
+\]
+The ground tilt $k^\flat$ has precisely the same value group as $k$ (since $|z| = |z_0| \in |\widehat{k}| = |k|$ and $z \mapsto z_0$ is surjective), hence countably many values, and precisely the same residue field $\widetilde{k^\flat} \cong \widetilde{\widehat{k}} = \widetilde{k}$ via projection at level~$0$.
+
+Now take $K, t, E$ as in Proposition~\ref{prop:c3-d08-step} with $\rho E^G < 1$. Choose any $t^\flat \in (\Omega^\flat)^n$ with $(t^\flat)^\sharp = t$. Let $t_N = ((t^\flat)^{1/p^N})^\sharp \in \Omega^n$ be its tuple at level $N$, and write
+\[
+  K_N = K(t_N), \qquad E_N = E^{1/p^N}.
+\]
+Because $E_N \le E$, the condition $\rho E_N^G < 1$ persists at every level, so by induction via Proposition~\ref{prop:c3-d08-step} the tuple $t_N$ is $E_N$-good in $K_N$. Denote the corresponding dual logarithmic derivations of $K_N/k$ by $D_{i,N}$.
+
+\begin{lemma}[Approximate sequences]\label{lem:c3-d08-sequences}
+Let $A \ge 1$ be real. Suppose $a_N \in K_N$ is defined for all sufficiently large $N$, with
+\[
+  |a_N| \le A^{1/p^N}, \qquad \limsup_{N \to \infty} |a_{N+1}^p - a_N| < 1.
+\]
+Then $(a_N)$ represents a unique element $a \in \Omega^\flat$ by the powering formula, with
+\[
+  \limsup_{N \to \infty} \bigl|a_N - (a^{1/p^N})^\sharp\bigr| < 1.
+\]
+Two such sequences represent the same element if and only if their differences satisfy $\limsup_N |a_N - b_N| < 1$. Termwise addition and multiplication of representatives correspond to the field operations in $\Omega^\flat$. Moreover, every represented element of norm at most~$1$ admits approximations in $K_N$ within $\rho$ at \emph{every} level $N \ge 0$.
+\end{lemma}
+\begin{proof}
+Choose an exact sequence $c = (c_N)_{N \ge 0}$ in $k^\times$ ($c_{N+1}^p = c_N$) with $|c_0| \ge A$, possible by density of $|k^\times|$ and algebraic closedness of $k$. Dividing $a_N$ by $c_N$ yields integral terms $\tilde{a}_N = a_N / c_N \in K_N^\circ$. Because $|c_N| = |c_0|^{1/p^N} \to 1$ as $N \to \infty$, dividing or multiplying by $c_N$ preserves the $\limsup$ of all tail errors identically in both directions.
+
+For integral terms with $|a_{N+1}^p - a_N| \le d < 1$ for all $N \ge N_0$, put $r = \max(\alpha, d^{p-1}) < 1$. Applying the binomial estimate $m$ times to $a_{N+m+1}^p$ and $a_{N+m}$ gives
+\[
+  \bigl|a_{N+m+1}^{p^{m+1}} - a_{N+m}^{p^m}\bigr| \le r^m d \longrightarrow 0 \qquad (m \to \infty).
+\]
+By completeness of $\Omega$, the limit $a_N^{\mathrm{exact}} = \lim_{m \to \infty} a_{N+m}^{p^m} \in \Omega^\circ$ exists for every $N \ge 0$, satisfies $(a_{N+1}^{\mathrm{exact}})^p = a_N^{\mathrm{exact}}$, and defines an element $a = (a_N^{\mathrm{exact}})_N \in (\Omega^\flat)^\circ$ obeying $|a_N - a_N^{\mathrm{exact}}| \le d$ for all $N \ge N_0$. If two elements $a, b \in (\Omega^\flat)^\circ$ both satisfy $\limsup_N |a_N - a_N^{\mathrm{exact}}| < 1$ and $\limsup_N |a_N - b_N^{\mathrm{exact}}| < 1$, then $|a_N^{\mathrm{exact}} - b_N^{\mathrm{exact}}| \le d' < 1$ in the tail; powering down from $N+m$ to $N$ contracts the distance at level $N$ to~$0$ as $m \to \infty$, proving uniqueness and the equivalence criterion for two sequences. Comparing with exact coordinates and using modulo-$p$ additivity of level-$N$ projections on $(\Omega^\flat)^\circ$ gives compatibility with sums, while multiplication is immediate from multiplicativity of projections. Scaling back by $c$ proves these assertions for arbitrary $A \ge 1$.
+
+Now let $a \in (\Omega^\flat)^\circ$ be represented by $(a_j)$. Since $|a_j^{\mathrm{exact}}| = |a|^{1/p^j} \le 1$ and $\limsup_j |a_j - a_j^{\mathrm{exact}}| < 1$, there exist $d < 1$ and $j_0$ such that $|a_j - a_j^{\mathrm{exact}}| \le d$ and $|a_j| \le 1$ for all $j \ge j_0$. Fix any level $N \ge 0$ and start at an arbitrarily large $j > \max(N, j_0)$ with $x_j = a_j \in K_j^\circ$. At each downward step from $k+1$ to $k$, given $x_{k+1} \in K_{k+1}^\circ$ with $|x_{k+1} - a_{k+1}^{\mathrm{exact}}| \le \epsilon < 1$, first power to obtain
+\[
+  |x_{k+1}^p - a_k^{\mathrm{exact}}| \le \max(\alpha \epsilon, \epsilon^p),
+\]
+and then invoke the converse approximation of Proposition~\ref{prop:c3-d08-step} to pick $x_k \in K_k^\circ$ with $|x_{k+1}^p - x_k| \le \rho$. Since $\alpha \epsilon < \alpha < \rho$, the error at level $k$ is at most $\max(\rho, \epsilon^p)$. Iterating $j - N$ times gives $|x_N - a_N^{\mathrm{exact}}| \le \max(\rho, d^{p^{j-N}})$. Choosing $j$ large enough that $d^{p^{j-N}} \le \rho$ produces an approximation $x_N \in K_N^\circ$ within $\rho$ at level $N$.
+\end{proof}
+
+\begin{proofidea}
+Defining $L \subseteq \Omega^\flat$ as the set of elements represented by approximate sequences $(a_N)$ in the tower $(K_N)$, Lemma~\ref{lem:c3-d08-sequences} yields a closed $k^\flat$-subfield characterized on the unit ball by $\rho$-approximation at every level, while lifting upward via Proposition~\ref{prop:c3-d08-step} proves converse approximation. Applying the level-$N$ derivations $D_{i,N}$ and box expansions $z'_{N+1} = \sum_a b_{N,a} t_{N+1}^a$ to $\rho$-approximants $z'_N$ produces valid approximate sequences because $E_N = E^{1/p^N} \to 1$, thereby transferring both the logarithmic derivations and the $p$-basis property from the tower to $L$.
+\end{proofidea}
+
+\begin{theorem}[The tilted field of a good basis]\label{thm:c3-d08-hausdorff}
+The elements of $\Omega^\flat$ represented by approximate sequences as in Lemma~\ref{lem:c3-d08-sequences} form a closed subfield $L$ of $\Omega^\flat$ over $k^\flat$. An integral element $z \in (\Omega^\flat)^\circ$ belongs to $L$ if and only if its $N$-th projection $z_N = (z^{1/p^N})^\sharp$ admits an approximation in $K_N$ within $\rho$ for every $N \ge 0$. Conversely, every $a \in K_N^\circ$ occurs within error $\rho$ as the $N$-th projection of some integral element of $L$. Moreover, $t^\flat$ is a $p$-basis of $L$, and its dual logarithmic derivations over $k^\flat$ have operator norm at most $E$.
+\end{theorem}
+\begin{proof}
+Closure of $L$ under addition, subtraction, and multiplication is immediate from Lemma~\ref{lem:c3-d08-sequences}. For any nonzero $a \in L$ with representative $(a_N)$, we have $|a_N^{\mathrm{exact}}| = |a|^{1/p^N} \to 1$ as $N \to \infty$ while $\limsup_N |a_N - a_N^{\mathrm{exact}}| < 1$; hence in the tail $|a_N| = |a_N^{\mathrm{exact}}| > 0$, so $(a_N^{-1})$ is defined, satisfies $|a_N^{-1}| \le \max(1, |a|^{-1})^{1/p^N}$ and
+\[
+  \limsup_{N \to \infty} |a_{N+1}^{-p} - a_N^{-1}|
+  = \limsup_{N \to \infty} \frac{|a_N - a_{N+1}^p|}{|a|^{2/p^N}} < 1,
+\]
+and therefore represents $a^{-1} \in L$. Thus $L$ is a subfield of $\Omega^\flat$.
+
+For the integral criterion, necessity is the final statement of Lemma~\ref{lem:c3-d08-sequences}. Conversely, if $z \in (\Omega^\flat)^\circ$ has approximants $a_N \in K_N$ with $|a_N - z_N| \le \rho$ for every $N$, then $|a_N| \le 1$ and the binomial estimate gives $|a_{N+1}^p - z_N| \le \max(\alpha \rho, \rho^p) \le \alpha < \rho$, whence $|a_{N+1}^p - a_N| \le \rho < 1$, so $(a_N)$ represents $z \in L$. By density of $k$ in $\widehat{k}$, every element of $(k^\flat)^\circ$ satisfies this criterion, so $k^\flat \subseteq L$. Closedness of $L$ on the unit ball follows from~\eqref{eq:c3-d08-tilt-dist} (approximating $z \in \overline{L^\circ}$ within $\rho^{p^N}$ by $w \in L^\circ$ gives $|z_N - w_N| \le \rho$, hence an approximant in $K_N$ within $\rho$), and scaling by $(k^\flat)^\times$ gives closedness of $L$ in $\Omega^\flat$. For the converse approximation, start with $a_N = a \in K_N^\circ$ and lift inductively upward using Proposition~\ref{prop:c3-d08-step}, choosing $a_{N+m+1} \in K_{N+m+1}^\circ$ with $|a_{N+m+1}^p - a_{N+m}| \le \rho$ for all $m \ge 0$; the powering formula in Lemma~\ref{lem:c3-d08-sequences} then produces $z \in L^\circ$ with $|z_N - a| \le \rho$.
+
+Next we construct the logarithmic derivations on $L$. For $z \in L^\circ$, choose $z'_N \in K_N^\circ$ with $|z'_N - z_N| \le \rho$ for every $N \ge 0$, and expand in the basis of Proposition~\ref{prop:c3-d08-step} for $K_{N+1}/K_N$:
+\[
+  z'_{N+1} = \sum_a b_{N,a}\, t_{N+1}^a \quad (b_{N,a} \in K_N),
+  \qquad y_N = \sum_a b_{N,a}^p\, t_N^a \in K_N.
+\]
+Proposition~\ref{prop:c3-d08-step} at level $N$ gives $|y_N| = |z'_{N+1}|^p \le 1$, $|(z'_{N+1})^p - y_N| \le \alpha E_N^B < \rho$, and $|b_{N,a}^p t_N^a| \le E_N^B$. Using $|t_N^a| \ge E_N^{-B}$, $|(z'_{N+1})^p - z_N| \le \alpha < \rho$, $|z_N - z'_N| \le \rho$, and $\alpha E_N^{B+1} \le \rho$ (since $\rho E_N^{B+1} \le \rho E^G < 1$), we obtain
+\[
+  |b_{N,a}|^p \le E_N^{2B}, \qquad
+  |y_N - z'_N| \le \rho, \qquad
+  \bigl|(D_{i,N+1} z'_{N+1})^p - D_{i,N} z'_N\bigr| \le \rho E_N,
+\]
+where the third inequality combines $|(D_{i,N+1} z'_{N+1})^p - D_{i,N} y_N| \le \alpha E_N^{B+1} \le \rho$ with $|D_{i,N}(y_N - z'_N)| \le \rho E_N$. Since $|D_{i,N} z'_N| \le E_N = E^{1/p^N}$ and $E_N \to 1$, the sequence $(D_{i,N} z'_N)$ satisfies Lemma~\ref{lem:c3-d08-sequences} and represents an element $D_i^\flat z \in L$, independent of the choice of $(z'_N)$ (any two choices differ by at most $\rho$, so their derivatives differ by at most $\rho E_N$, whose upper limit is at most $\rho < 1$). More generally, for an arbitrary representative $(w_N)$ of any $z \in L$, scaling by an exact ground sequence $c = (c_N)$ ($c_N \in k^\times$) with $|c_0|$ large enough makes $\tilde{w}_N = w_N/c_N$ integral with tail distance $\delta < 1$ from $\tilde{z}'_N$; since $D_{i,N}$ kills $c_N$, the sequence $(D_{i,N} w_N)$ is a valid approximate sequence representing $c\,D_i^\flat(z/c)$ independently of the choice of representative. Termwise additivity and the Leibniz rule then hold immediately on $L$. Each $D_i^\flat$ kills $k^\flat$ (whose integral elements are represented by sequences in $k$), satisfies $D_i^\flat(t_j^\flat) = \delta_{ij} t_j^\flat$ (using the exact sequence $(t_{N,j})$), and obeys $|D_i^\flat z| \le E|z|$: indeed, for nonzero $z$ with $D_i^\flat z \neq 0$, in the tail $|D_{i,N} w_N| = |D_i^\flat z|^{1/p^N}$ and $|w_N| = |z|^{1/p^N}$, so raising $|D_{i,N} w_N| \le E_N |w_N|$ to the $p^N$-th power gives $|D_i^\flat z| \le E|z|$.
+
+Finally, we show that $t^\flat$ is a $p$-basis of $L$. Continuing with $z \in L^\circ$ and the coefficients $b_{N,a} \in K_N$ above, we have $|b_{N,a}| \le (E^{2B/p})^{1/p^N}$. We check that $(b_{N,a})_N$ satisfies the tail compatibility of Lemma~\ref{lem:c3-d08-sequences}. For each $a$, we have $b_{N+1,a} \in K_{N+1}$ with $|b_{N+1,a}|^p \le E_{N+1}^{2B} \le E_N^{2B}$. Applying the power-approximation bound of Proposition~\ref{prop:c3-d08-step} at level $N$ (valid also for nonintegral elements of $K_{N+1}$) replaces $b_{N+1,a}^p$ by an element $c_a \in K_N$ with
+\[
+  |b_{N+1,a}^p - c_a| \le \alpha E_N^B |b_{N+1,a}|^p \le \alpha E_N^{3B}.
+\]
+Since $z'_{N+1} = \sum_a b_{N,a} t_{N+1}^a$, $y_{N+1} = \sum_a b_{N+1,a}^p t_{N+1}^a$, $|y_{N+1} - z'_{N+1}| \le \rho$, and $|t_{N+1}^a| \le 1$, we obtain
+\[
+  \Bigl|\sum_a (b_{N,a} - c_a)\, t_{N+1}^a\Bigr| \le \max\bigl(\rho,\ \alpha E_N^{3B}\bigr).
+\]
+Applying the box inequality $M \le E_N^B |Y| = E_N^B |Z|^p$ of Proposition~\ref{prop:c3-d08-step} at level $N$ to the element $W = \sum_a (b_{N,a} - c_a)\, t_{N+1}^a \in K_{N+1}$ (with coefficients in $K_N$) and dividing by $|t_N^a| \ge E_N^{-B}$ gives $|b_{N,a} - c_a|^p \le E_N^{2B} |W|^p$, hence
+\[
+  |b_{N,a} - c_a| \le E_N^{2B/p} \max\bigl(\rho,\ \alpha E_N^{3B}\bigr).
+\]
+Combining with $|b_{N+1,a}^p - c_a| \le \alpha E_N^{3B}$, we get
+\[
+  \limsup_{N \to \infty} |b_{N+1,a}^p - b_{N,a}| \le \max(\rho, \alpha) = \rho < 1.
+\]
+Hence $(b_{N,a})_N$ represents an element $b_a \in L$. Because $(y_N) = (\sum_a b_{N,a}^p t_N^a)$ represents both $\sum_a b_a^p (t^\flat)^a$ (by Lemma~\ref{lem:c3-d08-sequences}) and $z$ (since $|y_N - z_N| \le \rho$), uniqueness gives $z = \sum_a b_a^p (t^\flat)^a$. For nonintegral $z \in L$, scaling by a $p$-th power in the perfect field $k^\flat$ reduces to the integral case. Linear independence of $\{(t^\flat)^a : 0 \le a_i < p\}$ over $L^p$ follows by applying the same Lagrange digit projectors as in Proposition~\ref{prop:c3-d08-step} built from $D_1^\flat,\dots,D_n^\flat$, which now act exactly over the characteristic-$p$ field $L$.
+\end{proof}
+
+\begin{definition}[The tilted datum]\label{def:c3-d08-datum}
+Given a finitely generated intermediate field $K/k$ in $\Omega$, an $E$-good transcendence basis $t = (t_1,\dots,t_n)$ of $K/k$ with $\rho E^G < 1$, and sharp lifts $t^\flat \in (\Omega^\flat)^n$ with $(t^\flat)^\sharp = t$, we say that a subfield $L \subseteq \Omega^\flat$ \emph{satisfies the tilted datum} for $(K, t, E, t^\flat)$ if $L$ is a closed subfield over $k^\flat$ containing $t^\flat$ that satisfies all conclusions of Theorem~\ref{thm:c3-d08-hausdorff}: the integral $\rho$-approximation criterion at every level $N \ge 0$, converse $\rho$-approximation from $K_N^\circ$ at every level $N \ge 0$, and the $p$-basis and logarithmic-derivation bound $E$ for $t^\flat$.
+\end{definition}
+
+As noted at the beginning of the proof of Theorem~\ref{thm:c3-d08-model} below, the integral criterion alone uniquely determines $L$ among subfields of $\Omega^\flat$ over $k^\flat$; Theorem~\ref{thm:c3-d08-hausdorff} guarantees existence.
+
+\section{A dense function field on the tilt side}
+\label{sec:c3-d08-model}
+
+Retain the tower and tilted field $L$ of Theorem~\ref{thm:c3-d08-hausdorff} for $(K, t, E, t^\flat)$. Put $F = k(t)$, write $L_0$ for the tilted field constructed with $F$ in place of $K$ (using the same $t, E, t^\flat$), and put $F^\flat = k^\flat(t^\flat)$. Because the logarithmic derivations $D_i$ of $K/k$ satisfy $D_i t_j = \delta_{ij} t_j \in F$, they preserve $F$ with the same bound $E$; hence $t$ is $E$-good in $F$, Theorem~\ref{thm:c3-d08-hausdorff} applies to $F$, and the integral criterion yields $F^\flat \subseteq L_0 \subseteq L$.
+
+\begin{lemma}[Approximating the rational field]\label{lem:c3-d08-rational}
+The field $L_0$ is the closure of $F^\flat$ in $\Omega^\flat$.
+\end{lemma}
+\begin{proof}
+Let $P$ be the completion inside $\Omega^\flat$ of the perfect closure $(F^\flat)^{1/p^\infty}$ of $F^\flat$. Since taking $p$-th roots is a homeomorphism of $\Omega^\flat$ preserving $(F^\flat)^{1/p^\infty}$, its closure $P$ is a perfect closed subfield of $\Omega^\flat$. We first show $L_0 \subseteq P$. Inside $\Omega^\circ$, consider the subset
+\[
+  R = \Bigl\{\sum_{i \ge 0} p^i a_i^\sharp : a_i \in P^\circ\Bigr\}.
+\]
+Because $\Omega^\circ$ is a complete perfectoid valuation ring (the valuation-metric topology on $\Omega^\circ$ coincides with the $p$-adic topology since $0 < |p| < 1$), Fontaine's homomorphism $\theta\colon W((\Omega^\flat)^\circ) \to \Omega^\circ$ sends $\sum_{i \ge 0} p^i [a_i]$ to $\sum_{i \ge 0} p^i a_i^\sharp$; see B.~Bhatt, M.~Morrow, and P.~Scholze, \href{https://arxiv.org/pdf/1602.03148}{\emph{Integral $p$-adic Hodge theory}}, Lemmas~3.2--3.3, pp.~19--20. By functoriality of Witt vectors for the inclusion of perfect rings $P^\circ \hookrightarrow (\Omega^\flat)^\circ$ and the Teichm\"uller expansion, $R = \theta(W(P^\circ))$ is a subring of $\Omega^\circ$.
+
+Choose a compatible sequence $p^\flat \in (k^\flat)^\circ \subseteq P^\circ$ with $(p^\flat)^\sharp = p$ (by successive root extraction in the algebraically closed field $k$). If $x = \sum_{i \ge 0} p^i a_i^\sharp \in R$ satisfies $|x| \le \alpha$, then $|a_0| = |a_0^\sharp| \le \alpha = |p^\flat|$, so $b_0 = a_0/p^\flat \in P^\circ$ and $x/p = b_0^\sharp + \sum_{j \ge 0} p^j a_{j+1}^\sharp \in R$ (as $R$ is closed under addition). It follows that $R$ is closed in $\Omega^\circ$: any Cauchy sequence in $R$ admits a subsequence $(x_j)_{j \ge 1}$ with $|x_{j+1} - x_j| \le \alpha^j$, whence $(x_{j+1} - x_j)/p^j \in R$ by induction, and lifting $x_1$ and $(x_{j+1} - x_j)/p^j$ to $W(P^\circ)$ realizes $\lim x_j$ as the image under $\theta$ of a $p$-adically convergent Witt-vector sum in $W(P^\circ)$.
+
+Every element of $k^\circ$ lies in $R$ by successive $p$-th root extraction in $k$, and every coordinate $t_{N,i} = ((t_i^\flat)^{1/p^N})^\sharp$ lies in $R$ because $(t_i^\flat)^{1/p^N} \in P^\circ$. Now suppose $x \in R$ satisfies $|x| > \alpha$. Writing $x = a_0^\sharp + pu$ ($a_0 \in P^\circ$, $u \in R$), we have $|a_0| = |a_0^\sharp| = |x| > \alpha = |p^\flat|$, so $p^\flat/a_0 \in P^\circ$ has norm strictly less than~$1$, giving $p/a_0^\sharp = (p^\flat/a_0)^\sharp \in R$ and $x = a_0^\sharp(1 + b)$ with $b = (p/a_0^\sharp)u \in R$ and $|b| < 1$. Since $R$ is closed, the geometric series $\sum_{m \ge 0} (-b)^m$ converges to $(1+b)^{-1}$ in $R$. Consequently, for any $x, y \in R$ with $x \neq 0$ and $|y| \le |x|$, we have $y/x \in R$: first divide both $x$ and $y$ by the same power of $p$ until $|x| > \alpha$, then write $x = a_0^\sharp(1+b)$ and $y = c_0^\sharp + pw$ (so $|c_0| \le \max(|y|, \alpha) \le |a_0|$), obtaining $y/a_0^\sharp = (c_0/a_0)^\sharp + (p/a_0^\sharp)w \in R$ and multiplying by $(1+b)^{-1} \in R$. Clearing ground denominators in $k(t_N)$, it follows that $k(t_N)^\circ \subseteq R$ for every $N \ge 0$.
+
+For any $z \in L_0^\circ$ and every $N \ge 0$, the integral criterion gives an element of $k(t_N)^\circ \subseteq R$ within $\rho$ of $z_N$. Dropping its $p$-multiple tail (which has norm at most $\alpha < \rho$) yields $a \in P^\circ$ with $|z_N - a^\sharp| \le \rho$. Since $a^\sharp = (a^{p^N})_N$, the distance equivalence~\eqref{eq:c3-d08-tilt-dist} gives $|z - a^{p^N}| \le \rho^{p^N}$. Letting $N \to \infty$, closedness of $P$ gives $z \in P$, and scaling yields $L_0 \subseteq P$.
+
+We now descend from $P$ to $\overline{F^\flat}$. On $L_0$, the constant-digit Lagrange projector $P_0^\flat = \prod_{i=1}^n \prod_{b=1}^{p-1} \frac{D_i^\flat - b}{-b}$ projects $L_0 = \bigoplus_a L_0^p (t^\flat)^a$ onto $L_0^p$ with operator norm at most $E^B$. Conjugating by the Frobenius isomorphism $x \mapsto x^{1/p}$ gives the $L_0$-linear projection $\pi_1\colon L_0^{1/p} \to L_0$, $\pi_1(x) = (P_0^\flat(x^p))^{1/p}$, which drops all nonconstant box monomials in $(t^\flat)^{1/p}$ and has operator norm at most $E^{B/p}$. Iterating $\pi_r(x) = (\pi_1(x^{p^{r-1}}))^{1/p^{r-1}}\colon L_0^{1/p^r} \to L_0^{1/p^{r-1}}$ yields an $L_0$-linear projection $\Pi_m = \pi_1 \circ \dots \circ \pi_m\colon L_0^{1/p^m} \to L_0$ with operator norm at most
+\[
+  \prod_{r=1}^m E^{B/p^r} < E^{B/(p-1)},
+\]
+independently of $m$. Because $k^\flat$ is perfect and $t^\flat$ is $p$-independent in $L_0$ (hence in $F^\flat$), we have $(F^\flat)^{1/p} = \bigoplus_{0 \le a_i < p} F^\flat (t^\flat)^{a/p}$, so $\pi_1$ sends $(F^\flat)^{1/p}$ into $F^\flat$, and inductively $\Pi_m$ maps $(F^\flat)^{1/p^m}$ into $F^\flat$. Given any $z \in L_0 \subseteq P$ and $\varepsilon > 0$, choose $m \ge 0$ and $w \in (F^\flat)^{1/p^m}$ with $|z - w| \le \varepsilon E^{-B/(p-1)}$. Since $\Pi_m(z) = z$ and $\Pi_m(w) \in F^\flat$, we have $|z - \Pi_m(w)| = |\Pi_m(z - w)| \le \varepsilon$. Thus $L_0 \subseteq \overline{F^\flat}$; since $F^\flat \subseteq L_0$ and $L_0$ is closed, $L_0 = \overline{F^\flat}$.
+\end{proof}
+
+\begin{lemma}[Finite rank after passage to the tower]\label{lem:c3-d08-finite}
+One has $[L : L_0] \le [K : F]$, and the extension $L/L_0$ is separable.
+\end{lemma}
+\begin{proof}
+Put $d = [K : F]$, and suppose for contradiction that there exist $d+1$ elements $z_1,\dots,z_{d+1} \in L$ linearly independent over $L_0$; by ground scaling we may assume $z_i \in L^\circ$. Because $L_0$ is complete and nontrivially valued, equivalence of norms on the finite-dimensional $L_0$-vector space $\bigoplus_{i=1}^{d+1} L_0 z_i$ provides a constant $c > 0$ such that
+\[
+  \Bigl|\sum_{i=1}^{d+1} a_i z_i\Bigr| \ge c \max_{1 \le i \le d+1} |a_i| \qquad (a_i \in L_0).
+\]
+Fix any $N \ge 0$, and approximate each $(z_i)_N$ within $\rho$ by $w_i \in K_N^\circ$. Since $K_N = K \cdot k(t_N)$ and $F = k(t) \subseteq k(t_N)$, we have $[K_N : k(t_N)] \le [K : F] = d$, so there is a nontrivial $k(t_N)$-linear relation $\sum_{i=1}^{d+1} \lambda_i w_i = 0$; dividing by a coefficient of largest norm, we normalize so that $\lambda_i \in k(t_N)^\circ$ and $\max_i |\lambda_i| = 1$.
+
+Applying the converse approximation of Theorem~\ref{thm:c3-d08-hausdorff} for $F$ at level $N$, lift each $\lambda_i$ to an integral element $a_i \in L_0^\circ$ with $|(a_i)_N - \lambda_i| \le \rho$. For an index with $|\lambda_i| = 1$ we have $|(a_i)_N| = 1$, hence $|a_i| = 1$ and $\max_i |a_i| = 1$. Setting $S = \sum_{i=1}^{d+1} a_i z_i \in L^\circ$, modulo-$p$ homomorphism of level-$N$ projection and the relation $\sum_i \lambda_i w_i = 0$ yield
+\[
+  |S_N| \le \max\Bigl(\alpha,\ \max_i |(a_i)_N(z_i)_N - \lambda_i w_i|\Bigr) \le \rho,
+\]
+whence $|S| = |S_N|^{p^N} \le \rho^{p^N}$. For sufficiently large $N$ this contradicts $|S| \ge c$. Hence $[L : L_0] \le d$.
+
+Finally, because $t^\flat \subset L_0$ is a $p$-basis of $L$, we have $L = L^p(t^\flat) \subseteq L_0 L^p$, so $L = L_0 L^p$. Iterating gives $L = L_0 L^{p^m}$ for every $m \ge 1$. Since $L/L_0$ is finite, $L^{p^m}$ lies in the separable closure of $L_0$ in $L$ for large $m$, proving that $L/L_0$ is separable.
+\end{proof}
+
+\begin{proofidea}
+Since $L_0 = \overline{F^\flat}$ and $L/L_0$ is finite separable, perturbing the minimal polynomial of a primitive generator of $L/L_0$ to coefficients in $F^\flat$ yields a nearby simple root $z \in L$ that still generates $L$ over $L_0$; hence $L_f = F^\flat(z)$ is dense in $L$, finite separable over $F^\flat$, and broad (as the bounded logarithmic derivations $D_i^\flat$ restrict to $L_f$ by implicit differentiation). Comparing values and residues at the tower projections shows that $L_f/k^\flat$ inherits the exact transcendence degree, relative rational rank, and residue transcendence degree of $K/k$.
+\end{proofidea}
+
+\begin{theorem}[The tilted model]\label{thm:c3-d08-model}
+For every field $L$ satisfying the tilted datum (Definition~\ref{def:c3-d08-datum}) for $(K, t, E, t^\flat)$, there exists a dense finitely generated broad subfield $L_f \subseteq L$ over $k^\flat$ having the same transcendence degree, relative rational rank, and residue transcendence degree as $K/k$.
+\end{theorem}
+\begin{proof}
+First note that the integral criterion uniquely determines $L$ among subfields of $\Omega^\flat$ over $k^\flat$, because $k^\flat$ contains nonzero elements of arbitrarily small norm so $L = (k^\flat)^\times \cdot L^\circ$; thus $L$ coincides with the field of Theorem~\ref{thm:c3-d08-hausdorff}. By Lemmas~\ref{lem:c3-d08-rational} and~\ref{lem:c3-d08-finite}, $L$ is finite separable over $L_0 = \overline{F^\flat}$. Pick a primitive generator of $L/L_0$, approximate the non-leading coefficients of its monic minimal polynomial over $L_0$ by elements of $F^\flat$, and apply the simple-root and conjugate-separation argument of Lemma~\ref{lem:c3-d03-layout} to obtain a nearby root $z \in L$ of the approximating polynomial that is separable over $F^\flat$ and still generates $L$ over $L_0$. Then $L_f = F^\flat(z)$ is finitely generated over $k^\flat$, finite separable over $F^\flat$, and dense in $L = L_0(z)$.
+
+The tuple $t^\flat$ is algebraically independent over $k^\flat$: if a nonzero polynomial $f(t^\flat) = 0$ over $k^\flat$ had minimal total degree, writing $f(X) = \sum_{0 \le a_i < p} g_a(X)^p X^a$ (using that $k^\flat$ is perfect) and invoking $p$-independence of $t^\flat$ in $L$ would force $g_a(t^\flat) = 0$ for all $a$, contradicting minimality. Hence $\trdeg_{k^\flat} L_f = n = \trdeg_k K$. By implicit differentiation of the separable minimal polynomial of $z$ over $F^\flat$, the bounded logarithmic derivations $D_1^\flat,\dots,D_n^\flat$ of $L$ preserve $F^\flat$ and hence restrict to $L_f$, where they form an $L_f$-basis of $\operatorname{Der}_{k^\flat}(L_f, L_f)$. Therefore every $k^\flat$-derivation of $L_f$ is bounded, so $L_f/k^\flat$ is broad.
+
+Finally we compare the relative rational rank and relative residue transcendence degree. For any nonzero $z \in L^\circ$, choose $N$ large enough that $|z_N| = |z|^{1/p^N} > \rho$; by the integral criterion, $z_N$ lies within $\rho$ of some $w_N \in K_N^\circ$, so $|z_N| = |w_N| \in |K_N^\times|$ and $|z| = |w_N|^{p^N} \in |K_N^\times|$. If $|z| = 1$, then $|z_N - w_N| \le \rho < 1$ implies under the level-$0$ residue identification $\widetilde{\Omega^\flat} \cong \widetilde{\Omega}$ that $\widetilde{z} = \widetilde{z_0} = (\widetilde{z_N})^{p^N} = (\widetilde{w_N})^{p^N} \in \widetilde{K_N}$ (and indeed already $\widetilde{z_0} \in \widetilde{K}$ at $N = 0$). Because each $K_N/K$ is algebraic, it adds only torsion to the value group and algebraic elements to the residue field. Conversely, any nonzero value of $K$ can be scaled by a ground element in $k^\times$ into the interval $(\rho, 1]$ and then attained by an element of $L^\circ$ via converse approximation within $\rho$ at level $N = 0$; likewise every unit residue of $K$ is matched at level~$0$. Because $|(k^\flat)^\times| = |k^\times|$ and $\widetilde{k^\flat} = \widetilde{k}$, $L/k^\flat$ and $K/k$ have the same relative rational rank and relative residue transcendence degree. Passing to the dense subfield $L_f \subseteq L$ leaves both invariants unchanged.
+\end{proof}
+
+\section{Nearly optimal charts and a change of basis}
+\label{sec:c3-d08-charts}
+
+For a monomial chart $C$ on a valued function field $F$, we adopt the notation of Lemma~\ref{lem:c3-wild-scale}: centre ring $R_C$, coordinates $x_0, x = (x_1,\dots,x_r), y, W$ with $\pi = x_0 \prod_{i=1}^r x_i \in O$, separating transcendence basis $z = (x, y, W)$, scaling weights $\nu_i = x_i$ on the $x$-indices and $\nu_i = 1$ on the $(y, W)$-indices, and dual derivations $d_i$ satisfying $d_i z_j = \delta_{ij} \nu_i$ and preserving $R_C$. Say that a chart $C'$ \emph{dominates} $C$ if $C'$ has monomial denominators over $R_C$ (in particular $R_C \subseteq R_{C'}$) and makes all the multiplicative coordinates $x_i$ ($1 \le i \le r$) of $C$ monomials of $C'$. Define the logarithmic Jacobian determinant norm and its infimum by
+\[
+  j(C, C') = \bigl|\det\bigl(d'_j(z_i)/\nu_i\bigr)_{i,j}\bigr|,
+  \qquad e(C) = \inf_{C' \text{ dominating } C} j(C, C'),
+\]
+where $d'_j$ are the dual derivations of $C'$. Permuting the coordinate indices leaves $j(C, C')$ unchanged.
+
+\begin{lemma}[Approximation of the logarithmic determinant]\label{lem:c3-d08-epsilon}
+Suppose $F$ is a broad finitely generated function field of characteristic~$p$ over an algebraically closed ground field with nontrivial real valuation and countable value group. Assume that $F$ admits local uniformization (in the sense of Lemma~\ref{lem:c3-wild-scale}). For every $0 \le \delta < 1$ there exists a monomial chart $C$ on $F$ with $e(C) > \delta$ and $|\pi| > \delta$. For any such chart with $\delta = H^{-1}$ ($H > 1$), the tuple $f = (x, 1 + y, W)$ satisfies
+\[
+  H^{-1} < |f_i| \le 1, \qquad
+  |D_i^f z| \le H|z| \quad (z \in F), \qquad
+  D_i^f f_j = \delta_{ij} f_j.
+\]
+Moreover, $f$ remains a $p$-basis of the completion $\widehat{F}$, with the same derivation bounds $|D_i^f z| \le H|z|$ for all $z \in \widehat{F}$.
+\end{lemma}
+\begin{proof}
+Domination of charts is transitive by the denominator composition argument of Lemma~\ref{lem:c3-wild-scale}, since all intermediate monomials persist as monomials in any dominating chart. Expressing $d'_j = \sum_i (d'_j(z_i)/\nu_i)\, d_i$ shows that the matrices $A(C, C') = (d'_j(z_i)/\nu_i)_{i,j}$ compose multiplicatively on a chain of dominating charts, so $j(C, C'') = j(C, C')\,j(C', C'')$.
+
+Every entry of $A(C, C')$ has norm at most~$1$: for an old multiplicative coordinate $x_i$, writing $x_i = \gamma (x')^\alpha e$ ($e \in R_{C'}^\times$) and differentiating logarithmically yields $d'_j(x_i)/x_i = \sum_l \alpha_l d'_j(x'_l)/x'_l + d'_j(e)/e \in R_{C'}$ (since $d'_j$ preserves $R_{C'}$); for $z_i = y_i$ or $W_i$ ($\nu_i = 1$), we have $z_i \in R_C \subseteq R_{C'}$ and $d'_j(z_i) \in R_{C'}$. The inverse matrix $A(C, C')^{-1}$ has entries $d_i(z'_j)/\nu'_j$ in the reverse indexing. For a fixed chart $C$, broadness of $F$ gives a uniform operator norm bound $M_C$ for all $d_i$; because $|z'_j| \le |\nu'_j|$ for every coordinate of every chart $C'$ (equality on $x'$, $|y'_j| < 1$, $|W'_j| = 1$), every entry of $A(C, C')^{-1}$ has norm at most $M_C$, whence $j(C, C') \ge M_C^{-n} > 0$ uniformly and therefore $e(C) > 0$.
+
+Start with any chart $C_0$ on $F$ provided by local uniformization. Since $e(C_0) > 0$ and $0 \le \delta < 1$, choose $C'$ dominating $C_0$ with $\delta\,j(C_0, C') < e(C_0)$. Multiplicativity gives $e(C') \ge e(C_0)/j(C_0, C') > \delta$. Applying Lemma~\ref{lem:c3-wild-scale}, rescale the multiplicative coordinates $x_0, x_1, \dots, x_r$ of $C'$ so that each has norm greater than $\delta^{1/(r+1)}$, making their product $\pi$ satisfy $|\pi| > \delta$. The rescaled chart $C$ dominates $C'$ with unchanged dual derivations, hence $j(C', C) = 1$ and $e(C) \ge e(C') > \delta$.
+
+Now fix any chart $C$ with $e(C) > H^{-1}$ and $|\pi| > H^{-1}$. Note that $|x_i| > |\pi| > H^{-1}$ for every $1 \le i \le r$ (since $|x_0| < 1$ and $|x_j| < 1$), while $|1 + y_j| = 1$ and $|W_l| = 1$; thus $H^{-1} < |f_i| \le 1$ for every entry of $f = (x, 1 + y, W)$. Next, every integral element $z \in F^\circ$ belongs to $R_{C'}$ for some chart $C'$ dominating $C$: start with a bounded affine model $A$ whose centre ring is $R_C$, and apply local uniformization above $F$ to $A$ with prescribed finite set $\Psi = \{x_1,\dots,x_r\} \cup (\{z\} \setminus \{0\})$. The resulting centre ring $R_{C'}$ contains $A$ and all units of $A$ at the centre, hence contains $R_C$; its affine monomial denominators in $A$ are also monomial denominators over $R_C$; all $x_i$ become monomials; and $z$ is bounded and adapted, so $z \in R_{C'}$. Because every entry of $A(C, C')$ has norm at most~$1$, every entry of the adjugate matrix has norm at most~$1$, so every entry of $A(C, C')^{-1}$ has norm at most $j(C, C')^{-1} \le e(C)^{-1} < H$. Since $d'_j(z) \in R_{C'}$ has norm at most~$1$, writing $d_i(z) = \sum_j (A(C, C')^{-1})_{j,i}\,d'_j(z)$ yields $|d_i z| \le H$ for all $z \in F^\circ$. Scaling by ground constants gives $|d_i z| \le H|z|$ for all $z \in F$. Replacing $y_j$ by $1 + y_j$ and forming the logarithmic derivations $D_i^f$ simply multiplies $d_i$ by $1$ on $x$-indices, by the unit $1 + y_j$ on $y$-indices, and by the unit $W_l$ on $W$-indices, leaving the operator norm bound $H$ intact.
+
+Since $f$ is a separating transcendence basis of $F$ over a perfect ground field, $f$ is a $p$-basis of $F$. For any $z = \sum_{0 \le a_i < p} b_a^p f^a \in F$, applying the commuting Lagrange projectors $P_a^f = \prod_{i=1}^n \prod_{b \neq a_i} \frac{D_i^f - b}{a_i - b}$ (of total degree $B = n(p-1)$ with coefficients in $\FF_p$) gives
+\[
+  |b_a|^p\,|f^a| = |P_a^f(z)| \le H^B |z|.
+\]
+In any Cauchy sequence in $F$, each digit coefficient $b_a$ is therefore Cauchy (by additivity of $p$-th powers in characteristic~$p$ and $|f^a| > 0$). Passing to limits shows that $\{f^a\}$ spans $\widehat{F}$ over $(\widehat{F})^p$, and the continuous extensions of $D_i^f$ to $\widehat{F}$ preserve the bound $H$ and still separate the digits via $P_a^f$, proving that $f$ remains a $p$-basis of $\widehat{F}$.
+\end{proof}
+
+Now fix the data $K, t, E, L$ of Theorem~\ref{thm:c3-d08-hausdorff} (with $\rho E^G < 1$) and any dense broad model $L_f \subseteq L$ as in Theorem~\ref{thm:c3-d08-model} (so $\widehat{L_f} = L$). Let $H > 1$ satisfy
+\[
+  \rho H^{4G} < 1, \qquad \alpha H^{32} < 1.
+\]
+Using equal-characteristic local uniformization (Corollary~\extref{cor:c3-r8}{Book~I}, which applies to $L_f/k^\flat$ because $k^\flat$ is algebraically closed of characteristic~$p$ with nontrivial real valuation and countable value group), choose a monomial chart on $L_f$ satisfying the two bounds of Lemma~\ref{lem:c3-d08-epsilon} for $\delta = H^{-1}$. Order the entries of $f = (x, 1+y, W)$ by any bijection with $\{1,\dots,n\}$, and write $\norm{\cdot}$ for the maximum entry norm on vectors and matrices.
+
+\begin{proposition}[Comparison of first derivatives]\label{prop:c3-d08-coord}
+There exist integral elements $u_i \in K^\circ$ ($1 \le i \le n$) with $|u_i - f_i^\sharp| \le \rho$. Every such tuple $u = (u_1,\dots,u_n)$ is $H^4$-good in $K$.
+\end{proposition}
+\begin{proof}
+Existence of $u_i \in K^\circ$ with $|u_i - f_i^\sharp| \le \rho$ is the integral criterion of Theorem~\ref{thm:c3-d08-hausdorff} at level~$0$. Because $\rho H < \rho H^{4G} < 1$, we have $\rho < H^{-1} < |f_i| = |f_i^\sharp|$, so $|u_i| = |f_i| > H^{-1} > H^{-4}$.
+
+Let $D$ and $D^\flat$ denote the column vectors of logarithmic derivations dual to $t$ on $K$ and $t^\flat$ on $L$, respectively. We first claim that for any $z \in L^\circ$ and $g \in K^\circ$ with $|z^\sharp - g| \le \rho$,
+\[
+  \norm{Dg - (D^\flat z)^\sharp} \le \rho E.
+\]
+Indeed, in the construction of $D^\flat$ in Theorem~\ref{thm:c3-d08-hausdorff}, we may choose $\rho$-approximants $z'_N \in K_N^\circ$ of $z_N$ starting with $z'_0 = g$; at every level $N \ge 0$, the representative $D_{i,N} z'_N$ has norm at most $E_N$ and compatibility error $|(D_{i,N+1} z'_{N+1})^p - D_{i,N} z'_N| \le \rho E_N$. Dividing throughout by an exact ground sequence $c = (c_N)$ in $k^\times$ with $|c_0| \ge E$ produces integral terms with compatibility error at most $\rho$ at every level $N \ge 0$. The integral powering estimate of Lemma~\ref{lem:c3-d08-sequences} then gives error at most $\rho$ at level~$0$, hence $|D_i g - (D_i^\flat z)^\sharp| \le \rho |c_0|$. Letting $|c_0| \downarrow E$ by density of $|k^\times|$ proves the claim. Because any derivation on $L$ is uniquely determined by its values on the $p$-basis $t^\flat$, this estimate holds for any witness $L$ of the tilted datum.
+
+Let $M \in M_n(K)$ and $M_f \in M_n(L)$ be the $n \times n$ matrices with $j$-th columns $D u_j / u_j$ and $D^\flat f_j / f_j$, respectively. Both have entry norm at most $E$. For each $(i, j)$,
+\[
+  M_{ij} - (M_f)_{ij}^\sharp
+  = \frac{D_i u_j - (D_i^\flat f_j)^\sharp}{u_j}
+    + \frac{(D_i^\flat f_j)^\sharp}{f_j^\sharp} \cdot \frac{f_j^\sharp - u_j}{u_j},
+\]
+so the previous estimate together with $|u_j| > H^{-1}$ gives $\norm{M - M_f^\sharp} \le \rho E H$. Because $f$ is a $p$-basis of $L = \widehat{L_f}$, we have $D^\flat z = M_f D^f z$ for all $z \in L$, with $\norm{D^f z} \le H$ for $z \in L^\circ$. On $(\Omega^\flat)^\circ$, the sharp map $(\cdot)^\sharp$ is multiplicative and additive modulo~$p$, so scaling by a ground constant of norm approaching the maximum summand norm shows that the sharp of a finite sum differs from the sum of the sharps by at most $\alpha$ times the largest term norm. Here each product $(M_f)_{ij} (D_j^f z)$ has norm at most $E H$, giving $\norm{(D^\flat z)^\sharp - M_f^\sharp (D^f z)^\sharp} \le \alpha E H < \rho E H^2$. Combining this with $\norm{(M - M_f^\sharp)(D^f z)^\sharp} \le (\rho E H) H = \rho E H^2$ and $\norm{Dg - (D^\flat z)^\sharp} \le \rho E$, we obtain
+\[
+  \norm{Dg - M (D^f z)^\sharp} \le \rho E H^2
+\]
+for every $z \in L^\circ$, $g \in K^\circ$ with $|z^\sharp - g| \le \rho$.
+
+Apply this inequality to $g = t_j \in K^\circ$ and $z = t_j^\flat \in L^\circ$ (for which $D t_j = t_j e_j$), and divide by $t_j$ (using $|t_j| \ge E^{-1}$). The matrix $N \in M_n(\Omega)$ with $j$-th column $(D^f t_j^\flat / t_j^\flat)^\sharp$ satisfies $\norm{N} \le H$ and
+\[
+  \norm{I_n - MN} \le \rho E^2 H^2.
+\]
+Multiplying $\rho E^G < 1$ and $\rho H^{4G} < 1$ and taking square roots yields $\rho E^{G/2} H^{2G} < 1$; since $G = 4p + 2n(p-1) + 1 \ge 9$, we have $G/2 > 2$ and $2G > 2$, whence $\rho E^2 H^2 < 1$. Because $\Omega$ is complete, the geometric series $\sum_{k \ge 0} (I_n - MN)^k$ converges in $M_n(\Omega)$ to $(MN)^{-1}$ of norm at most~$1$. Thus $M$ is invertible (hence in $GL_n(K)$) with $M^{-1} = N(MN)^{-1}$ satisfying $\norm{M^{-1}} \le \norm{N} \le H$.
+
+Invertibility of $M$ implies that $du_1,\dots,du_n$ form a $K$-basis of $\Omega^1_{K/k}$, so $u$ is a transcendence basis of $K/k$ in characteristic~$0$, with dual logarithmic derivations $D^u = M^{-1} D$. For any $g \in K^\circ$, choose $z \in L^\circ$ with $|z^\sharp - g| \le \rho$ by converse approximation at level~$0$. Multiplying $\norm{Dg - M(D^f z)^\sharp} \le \rho E H^2$ on the left by $M^{-1}$ gives $\norm{M^{-1} Dg - (D^f z)^\sharp} \le \rho E H^3$, whence
+\[
+  \norm{D^u g} = \norm{M^{-1} Dg} \le \max\bigl(H,\ \rho E H^3\bigr) = H,
+\]
+as $\rho E H^2 < \rho E^2 H^2 < 1$. Scaling by ground constants yields $|D_i^u g| \le H|g|$ for all $g \in K$, showing that $u$ is $H$-good and in particular $H^4$-good.
+\end{proof}
+
+\begin{proposition}[An ordinary chart from the tilted chart]\label{prop:c3-d08-chart}
+For any tuple $u$ as in Proposition~\ref{prop:c3-d08-coord}, there exist $\theta \in K^h$ and a monomial chart on $K' = k(u, \theta)$ with coordinates
+\[
+  x_i = u_i, \qquad y_j = u_j - 1, \qquad W_l = u_l, \qquad x_0 = \pi / \prod_i x_i,
+\]
+using the three corresponding index blocks of $f = (x_f, 1 + y_f, W_f)$. Write $\pi_f, \theta_f, G_f$ for the ground parameter, generator, and monic equation in the standard presentation (Lemma~\ref{lem:c3-wild-scale}) of the tilted chart on $L_f$. Then one can arrange
+\[
+  |\pi - \pi_f^\sharp| \le \alpha |\pi|, \qquad
+  |\theta - \theta_f^\sharp| \le \alpha^{1/4}, \qquad
+  G(\theta) = 0, \qquad |G'(\theta)| = 1
+\]
+for a monic polynomial $G \in O[x_0, u][Z]$ of the same degree as $G_f$, with each coefficient within $\alpha^{1/4}$ of the sharp of its counterpart in $G_f$.
+\end{proposition}
+\begin{proof}
+By density of $k$ in $\widehat{k}$, choose $\pi \in k$ with $|\pi - \pi_f^\sharp| \le \alpha |\pi_f^\sharp|$; since $\alpha < 1$, $|\pi| = |\pi_f^\sharp| \in (H^{-1}, 1)$, so $\pi \in O$ is small and $|\pi - \pi_f^\sharp| \le \alpha |\pi|$. On the multiplicative block, each $x_i = u_i$ has relative error $|x_i/x_{f,i}^\sharp - 1| \le \rho / |x_{f,i}^\sharp| < \rho H < 1$; since $x_0 / x_{f,0}^\sharp = (\pi / \pi_f^\sharp) \prod_i (x_{f,i}^\sharp / x_i)$, the ultrametric product rule gives $|x_0 / x_{f,0}^\sharp - 1| \le \rho H < 1$, whence $|x_0| = |x_{f,0}^\sharp| < 1$ and $|x_0 - x_{f,0}^\sharp| < \rho H$. On the $y$-block, $|f_j^\sharp - (1 + y_{f,j}^\sharp)| \le \alpha$ (by modulo-$p$ additivity of sharp), so $|y_j - y_{f,j}^\sharp| = |(u_j - f_j^\sharp) + (f_j^\sharp - 1 - y_{f,j}^\sharp)| \le \max(\rho, \alpha) = \rho < 1$, keeping every $y_j$ small. On the $W$-block, $|W_l - W_{f,l}^\sharp| \le \rho < 1$ preserves unit norm and residue.
+
+By Lemma~\ref{lem:c3-wild-scale}, express each non-leading coefficient of $G_f$ as a polynomial in $x_{f,0}$ and $f$ with coefficients in $(k^\flat)^\circ$. Replace each ground coefficient $\gamma \in (k^\flat)^\circ$ by an element of $O$ within $\alpha$ of $\gamma^\sharp$, evaluate at $(x_0, u)$, and keep leading coefficient~$1$ to define the monic polynomial $G \in O[x_0, u][Z]$. Because sharp is a ring homomorphism modulo~$p$ on $(\Omega^\flat)^\circ$ and all arguments and coefficients are integral with perturbations at most $\rho H$, each coefficient of $G$ differs from the sharp of the corresponding coefficient of $G_f$ by at most $\rho H$. From $\alpha H^{32} < 1$ we have $\alpha H^4 < 1$, i.e., $\rho H = \alpha^{1/2} H < \alpha^{1/4}$, so all coefficient errors are at most $\alpha^{1/4}$.
+
+Since $\theta_f \in L_f^\circ \subseteq L^\circ$, the integral criterion at level~$0$ yields $a \in K^\circ$ with $|a - \theta_f^\sharp| \le \rho$. Because $G_f(\theta_f) = 0$ and $|G_f'(\theta_f)| = 1$, comparing with $G_f^\sharp$ modulo~$p$ gives $|G(a)| \le \rho H < 1$ and $|G'(a)| = 1$. Newton iteration in the completion $\widehat{K}$ starting from $a$ produces a root $\theta \in \widehat{K}^\circ$ of $G$ with $|\theta - a| \le \rho H$ and $|G'(\theta)| = 1$; since $G \in K[Z]$ and $G'(\theta) \neq 0$, we have $\theta \in K^h$, and $|\theta - \theta_f^\sharp| \le \max(\rho H, \rho) = \rho H \le \alpha^{1/4}$.
+
+Let $R$ be the centre ring of the bounded affine model $B = O[x_0, u, \theta]$ of $K' = k(u, \theta)$. Modulo the ideal generated by $\mathfrak{n}, x_0, x, y$, localization at the centre inverts all polynomials in $O[W]$ with nonzero reduction in $\widetilde{k}[\overline{W}]$, by residual independence of $W$. Thus $R/(\mathfrak{n}, x_0, x, y)R$ is a nonzero local quotient of the localization of $\widetilde{k}(\overline{W})[Z]/(\overline{G}(Z))$ at the prime ideal of $\overline{\theta}$. Because $|G'(\theta)| = 1$, $\overline{\theta}$ is a simple root of $\overline{G}$, so this localization is already the field $\widetilde{k}(\overline{W})(\overline{\theta})$. Consequently the maximal ideal of $R$ is generated by $\mathfrak{n}, x_0, x, y$, and the residue field $\widetilde{R} = \widetilde{k}(\overline{W})(\overline{\theta})$ is finite separable over $\widetilde{k}(\overline{W})$; clearing denominators of the minimal polynomial of any residue in $\widetilde{R}$ over $\widetilde{k}(\overline{W})$ and lifting coefficients to $O[W]$ verifies the simple-root condition for every element of $R$.
+
+Because $|x_i| = |x_{f,i}|$ and $|k^\times| = |(k^\flat)^\times|$, the coordinates $x$ retain their value independence over $k$. Hence the relative rational rank and relative residue transcendence degree of $K'/k$ are at least those of $L_f/k^\flat$ (which equal those of $K/k$ by Theorem~\ref{thm:c3-d08-model}); they cannot be strictly greater because $K' \subseteq K(\theta) \subset K^h$ and henselization preserves both invariants. Finally, $\trdeg_k K' = n = r + c + s$ because $u$ is a transcendence basis of $K/k$ and $\theta$ is algebraic over $k(u)$. This verifies all chart requirements on $K'$ and finite generation of both $K'$ and $K(\theta)$ over $k$.
+\end{proof}
+
+\section{Comparing the two tilted subfields}
+\label{sec:c3-d08-compare}
+
+Retain the hypotheses of Proposition~\ref{prop:c3-d08-coord}, and let $\theta, \pi, x_0, K'$ satisfy the conclusions of Proposition~\ref{prop:c3-d08-chart}, allowing \emph{any} monic standard presentation of the tilted centre and any lifts obeying its stated tolerances. Put $K_1 = K(\theta)$, and choose any tuple $v \in (\Omega^\flat)^n$ with $v^\sharp = u$. Since $u \subset K' \subset K_1 \subset K^h$, Lemma~\ref{lem:c3-d07-sandwich} ensures that $u$ is $H^4$-good in both $K'$ and $K_1$. As $\rho (H^4)^G = \rho H^{4G} < 1$, let $L'$ and $L_1$ satisfy the tilted datum (Definition~\ref{def:c3-d08-datum}) with coordinates $v$ and constant $H^4$ for $K'$ and $K_1$, respectively.
+
+\begin{lemma}[Substitution in the completed field]\label{lem:c3-d08-sub}
+There exists a $k^\flat$-embedding $\iota\colon L \to \Omega^\flat$ with $\iota(f) = v$ and
+\[
+  |\iota(z) - z| \le \beta |z| \quad (z \in L),
+  \qquad \beta = \rho H^{2B+1} < 1.
+\]
+Moreover, its image is $\iota(L) = L_1$.
+\end{lemma}
+\begin{proof}
+Because $2B + 1 < G$ and $\rho H^{4G} < 1$, we have $\beta = \rho H^{2B+1} < 1$. Write $q = p^m$ ($m \ge 1$). Iterating the one-digit expansion and bound $|b_a|^p |f^a| \le H^B |z|$ of Lemma~\ref{lem:c3-d08-epsilon} on $L = \widehat{L_f}$ gives a unique expansion
+\[
+  z = \sum_{0 \le a_i < q} b_a^q f^a \quad (b_a \in L),
+  \qquad |b_a|^q\,|f^a| \le H^{B(q-1)/(p-1)} |z|.
+\]
+Indeed, applying the one-digit bound to each coefficient and raising the next bound to the $p$-th power accumulates the exponent $B(1 + p + \dots + p^{m-1}) = B(q-1)/(p-1)$.
+
+Because $(f_i + X_i)^q - f_i^q = X_i^q \equiv 0 \pmod{(X_1^q,\dots,X_n^q)}$ in characteristic~$p$ and $L$ is presented over $L^q$ by the relations $T_i^q = f_i^q$ ($1 \le i \le n$), substituting $f_i \mapsto f_i + X_i$ in the monomials $f^a$ while fixing all $b_a^q$ defines a $k^\flat$-algebra homomorphism
+\[
+  \Phi_m\colon L \longrightarrow L[X_1,\dots,X_n]/(X_1^q,\dots,X_n^q).
+\]
+These maps are compatible under reduction to smaller boxes and assemble into a $k^\flat$-algebra homomorphism $\Phi\colon L \to L[[X_1,\dots,X_n]]$ with constant term $\operatorname{id}_L$ and $\Phi(f_i) = f_i + X_i$. For any nonzero multi-index $I \in \NN^n$, let $q = p^m$ be the least power of $p$ strictly greater than $M_I = \max_i I_i \ge 1$. Then $p^{m-1} \le M_I \le |I|$ and
+\[
+  \frac{q - 1}{p - 1} = \frac{p^m - 1}{p - 1} < \frac{p}{p-1}\, p^{m-1} \le 2 p^{m-1} \le 2|I|.
+\]
+Expanding $\Phi_m(z) = \sum_{0 \le a_i < q} b_a^q (f + X)^a$ and dividing by $|f^I| > H^{-|I|}$, we obtain
+\[
+  \bigl|[X^I]\Phi(z)\bigr|
+  \le \max_{a \ge I} \frac{|b_a|^q |f^a|}{|f^I|}
+  \le \frac{H^{2B|I|} |z|}{H^{-|I|}}
+  = H^{(2B+1)|I|} |z|.
+\]
+Since $|v_i^\sharp - f_i^\sharp| = |u_i - f_i^\sharp| \le \rho$, equation~\eqref{eq:c3-d08-tilt-dist} at level~$0$ yields $\norm{v - f} \le \rho$. Therefore the series $\iota(z) = \sum_I ([X^I]\Phi(z))\,(v - f)^I$ has general term bounded by $(\rho H^{2B+1})^{|I|} |z| = \beta^{|I|} |z| \to 0$, so it converges in the complete field $\Omega^\flat$ and defines a $k^\flat$-embedding $\iota\colon L \to \Omega^\flat$ with $\iota(f) = v$ and $|\iota(z) - z| \le \beta |z|$. Because $\beta < 1$, $\iota$ is isometric ($|\iota(z)| = |z|$), so its image $P = \iota(L)$ is complete and hence closed in $\Omega^\flat$.
+
+Set $Q = L_1$. For both $P = \iota(L)$ and $Q = L_1$, the tuple $v$ is a $p$-basis with logarithmic derivations bounded by $H^4$ (for $P$, by transporting $f$ via the isometry $\iota$ since $H < H^4$; for $Q$, directly from the tilted datum, where spanning and the derivation bound imply independence via the Lagrange digit projectors). Note that $2B + 1 + 4n = 2n(p-1) + 4n + 1 \le 8n(p-1) + 1 < 4G$, so $\beta H^{4n} = \rho H^{2B+1+4n} < \rho H^{4G} < 1$, i.e., $\beta < H^{-4n}$. Choose a real number $\eta$ with
+\[
+  \beta < \eta < H^{-4n}.
+\]
+We claim that every nonzero element of either $P$ or $Q$ can be approximated in the other field with relative error at most $\eta$. First check absolute error at most $\beta$ on the unit balls $P^\circ$ and $Q^\circ$:
+\begin{itemize}
+\item For $a = \iota(z) \in P^\circ$ ($z \in L^\circ$), we have $|a - z| \le \beta$, hence $|a^\sharp - z^\sharp| \le \beta$ by~\eqref{eq:c3-d08-tilt-dist}. The integral criterion for $L$ at level~$0$ gives $g \in K^\circ \subseteq K_1^\circ$ with $|z^\sharp - g| \le \rho < \beta$, and converse approximation for $Q = L_1$ at level~$0$ gives $b \in Q^\circ$ with $|g - b^\sharp| \le \rho < \beta$. Thus $|a^\sharp - b^\sharp| \le \beta$, whence $|a - b| \le \beta$ by~\eqref{eq:c3-d08-tilt-dist}.
+\item Conversely, for $b \in Q^\circ$, the integral criterion for $L_1$ at level~$0$ gives $g_1 \in K_1^\circ$ with $|b^\sharp - g_1| \le \rho$. Since $K_1 \subset K^h \subseteq \widehat{K}$, there is $g \in K^\circ$ with $|g_1 - g| \le \rho$; converse approximation for $L$ at level~$0$ gives $z \in L^\circ$ with $|g - z^\sharp| \le \rho$, and $a = \iota(z) \in P^\circ$ satisfies $|a^\sharp - z^\sharp| \le \beta$, whence $|b^\sharp - a^\sharp| \le \beta$ and $|b - a| \le \beta$ by~\eqref{eq:c3-d08-tilt-dist}.
+\end{itemize}
+For an arbitrary nonzero element $w$ of $P$ (or $Q$), scale $w$ by a ground element in $(k^\flat)^\times$ into the annulus $(\beta/\eta, 1]$ and apply the unit-ball bound to obtain an element of the other field within relative error $\eta$.
+
+Finally, expand any nonzero element $w$ of $P$ (or $Q$) in the common $p$-basis $v$ to $q = p^m$ digits: $w = \sum_{0 \le a_i < q} b_a^q v^a$. Repeating the iterated digit bound above with $H^4$ in place of $H$, and using the exact cancellation $B/(p-1) = n(p-1)/(p-1) = n$, gives
+\[
+  |b_a|^q\,|v^a| \le (H^4)^{B(q-1)/(p-1)} |w| = H^{4n(q-1)} |w|.
+\]
+Approximating each $b_a$ in the other field by $c_a$ with $|b_a - c_a| \le \eta |b_a|$ produces an element $\sum_a c_a^q v^a$ in the other field (since $v \in P \cap Q$) whose distance from $w$ is at most
+\[
+  \max_a |b_a - c_a|^q |v^a| \le \eta^q H^{4n(q-1)} |w| = H^{-4n}\, (\eta H^{4n})^q |w|.
+\]
+Because $\eta H^{4n} < 1$, this relative error tends to~$0$ as $q = p^m \to \infty$. Closedness of both $P$ and $Q$ yields $P = Q$.
+\end{proof}
+
+\begin{proofidea}
+Since $K' \subseteq K_1$ gives $L' \subseteq L_1 = \iota(L)$ and $\iota(L_f) = k^\flat(v, \iota(\theta_f))$ is dense in $L_1$, equality $L' = L_1$ reduces to showing $b = \iota(\theta_f) \in L'$. At every tower level $N$, we approximate the level-$N$ projection of the defining equation $\iota(G_f)$ by a monic polynomial $P_N \in (K'_N)^\circ[Z]$ with $|P_N(b_N)| \le \alpha$ and $|P'_N(b_N)| = 1$. To launch Newton's method inside $\widehat{K'_N}$, we need the residue $\overline{b_N} = c^{1/q}$ to lie in $\widetilde{K'_N}$; this holds because $c = \overline{\theta}$ is separable over $A = \widetilde{k}(\overline{W})$, forcing $A(c) = A(c^q)$ and hence $c^{1/q} \in A^{1/q}(c) \subseteq \widetilde{K'_N}$.
+\end{proofidea}
+
+\begin{theorem}[Comparison for all the permitted lifts]\label{thm:c3-d08-compare}
+We have $L' = L_1$.
+\end{theorem}
+\begin{proof}
+The inclusion $L' \subseteq L_1$ follows directly from the integral criterion and $K' \subseteq K_1$. By Lemma~\ref{lem:c3-wild-scale}, the standard tilted presentation on $L_f$ has fraction field $L_f = k^\flat(f, \theta_f)$. Because $L_f$ is dense in $L$, $\iota$ is isometric with image $L_1$ (Lemma~\ref{lem:c3-d08-sub}), $L'$ is closed, and $k^\flat, v \subseteq L'$, it suffices to prove that $b = \iota(\theta_f) \in L'$. Note that $|b| = |\theta_f| \le 1$, so $b \in (\Omega^\flat)^\circ$.
+
+Fix any $N \ge 0$ and put $q = p^N$. We first construct a monic polynomial $P_N \in (K'_N)^\circ[Z]$ (where $K'_N = K'(v_N)$) approximating the $N$-th projection of $\iota(G_f)$ within $\alpha$. Express each non-leading coefficient of $\iota(G_f)$ as a polynomial with coefficients in $(k^\flat)^\circ$ in $v$ and the integral element $w = \iota(x_{f,0}) = \pi_f / \prod_i v_i$, where the product runs over the multiplicative $x$-indices. Because level-$N$ projection is multiplicative, $w_N = (\pi_f)_N / \prod_i v_{N,i}$. By density of $k$ in $\widehat{k}$, approximate the numerator $(\pi_f)_N \in (\widehat{k})^\circ$ by $\gamma_N \in k^\circ$ within $\alpha \bigl|\prod_i v_{N,i}\bigr|$, so that $w'_N = \gamma_N / \prod_i v_{N,i} \in (K'_N)^\circ$ satisfies $|w'_N - w_N| \le \alpha$. Likewise approximate the $N$-th projections of the ground coefficients in $(k^\flat)^\circ$ within $\alpha$ by elements of $k^\circ$, and evaluate the resulting polynomials at $(w'_N, v_N)$ (keeping leading coefficient~$1$) to define $P_N \in (K'_N)^\circ[Z]$. By modulo-$p$ homomorphism of level-$N$ projection on $(\Omega^\flat)^\circ$ together with $\iota(G_f)(b) = 0$ and $|\iota(G_f)'(b)| = |G_f'(\theta_f)| = 1$, we obtain
+\[
+  |P_N(b_N)| \le \alpha, \qquad |P'_N(b_N)| = 1.
+\]
+
+Next we verify that the residue $\overline{b_N}$ already belongs to $\widetilde{K'_N}$. Under the level-$0$ residue identification $\widetilde{\Omega^\flat} \cong \widetilde{\Omega}$, set $A = \widetilde{k}(\overline{W})$, where $W$ are the residue-unit coordinates of the tilted chart (matching the residues of the corresponding coordinates of $u$). Since $|b_0 - \theta_f^\sharp| \le \beta < 1$ (from $|b - \theta_f| \le \beta$ and~\eqref{eq:c3-d08-tilt-dist}) and $|\theta - \theta_f^\sharp| \le \alpha^{1/4} < 1$ (Proposition~\ref{prop:c3-d08-chart}), the residue $c = \overline{b_0}$ equals $\overline{\theta} \in \widetilde{K'}$. Moreover, $c$ is separable algebraic over $A$ by the unit derivative $|G'(\theta)| = 1$ and the standard presentation. Because $\widetilde{k}$ is perfect and $K'_N$ contains $K'$ as well as the $q$-th roots $v_{N,l}$ of the unit coordinates $W_l$, the residue field $\widetilde{K'_N}$ contains both $c$ and $A^{1/q} = \widetilde{k}(\overline{W}^{1/q})$. Now $A(c)/A(c^q)$ is simultaneously separable (as $c$ is separable over $A$) and purely inseparable (as $c^q \in A(c^q)$), whence $A(c) = A(c^q)$. Taking $q$-th roots in characteristic~$p$ yields
+\[
+  c^{1/q} \in A^{1/q}(c^{1/q}) = A^{1/q}(c) \subseteq \widetilde{K'_N}.
+\]
+Because $b_N^q = b_0$, this element $c^{1/q}$ is precisely the residue $\overline{b_N}$.
+
+Pick a lift $\xi_0 \in (K'_N)^\circ$ with $\overline{\xi_0} = \overline{b_N}$ (so $|\xi_0 - b_N| < 1$). Then $|P_N(\xi_0)| < 1$ and $|P'_N(\xi_0)| = 1$, so Newton iteration for $P_N$ in the completion $\widehat{K'_N}$ starting from $\xi_0$ converges to a root $r_N \in (\widehat{K'_N})^\circ$ with $\overline{r_N} = \overline{b_N}$, i.e., $|r_N - b_N| < 1$. Writing the Taylor identity
+\[
+  -P_N(b_N) = P_N(r_N) - P_N(b_N) = (r_N - b_N)\bigl(P'_N(b_N) + (r_N - b_N) Q(r_N, b_N)\bigr)
+\]
+with $Q \in \Omega^\circ[X, Y]$ integral, the second factor has norm~$1$ because $|P'_N(b_N)| = 1$ and $|r_N - b_N| < 1$; hence $|r_N - b_N| = |P_N(b_N)| \le \alpha$. Approximating $r_N \in \widehat{K'_N}$ closely enough in $K'_N$ yields an element of $K'_N$ within $\alpha < \rho$ of $b_N$. As this holds for every $N \ge 0$, the integral criterion gives $b \in L'$, completing the proof that $L' = L_1$.
+\end{proof}
+
+\begin{lemma}[Sufficiency of the comparison]\label{lem:c3-d08-dense}
+Let $A \subseteq B$ be intermediate fields in the mixed-characteristic setting, and suppose an $E$-good transcendence basis of $B/k$ (with $\rho E^G < 1$) lies in $A$. If the tilted data for $A$ and $B$ with respect to the same sharp lifts yield the same subfield of $\Omega^\flat$, then $B \subseteq A^h$.
+\end{lemma}
+\begin{proof}
+Let $L$ be the common tilted field of $A$ and $B$. For any integral element $x \in B^\circ$, converse approximation for $B$ at level~$0$ yields $z \in L^\circ$ with $|x - z^\sharp| \le \rho$, and the integral criterion for $A$ at level~$0$ yields $y \in A^\circ$ with $|z^\sharp - y| \le \rho$; thus $|x - y| \le \rho$. Fix any real number $d$ with $\rho < d < 1$. For an arbitrary nonzero $x \in B$, scaling $x$ by a ground element $c \in k^\times$ into $(\rho/d, 1]$ and applying the unit-ball approximation produces $a_0 \in A$ with $|x - a_0| \le d|x|$. Iterating this approximation on the successive differences $x - (a_0 + \dots + a_m) \in B$ drives the error to~$0$, showing that $A$ is dense in $B$. Since the good basis lies in $A$ and is a transcendence basis of $B/k$, $B$ is algebraic over $A$, and characteristic~$0$ gives separability; hence $B \subseteq A^h$.
+\end{proof}
+
+\begin{proofidea}
+Given any broad finitely generated mixed-characteristic field $K/k$, we choose constants $E, H > 1$ satisfying the smallness thresholds, tilt $K$ along an $E$-good basis $t$ to a dense broad equal-characteristic model $L_f/k^\flat$, pull back a nearly optimal monomial chart on $L_f$ to a chart on $K' = k(u, \theta)$ inside $K_1 = K(\theta) \subset K^h$, and compare the tilts $L'$ and $L_1$ along common sharp lifts $v$ of $u$. Theorem~\ref{thm:c3-d08-compare} gives $L' = L_1$, Lemma~\ref{lem:c3-d08-dense} turns this into $K_1 \subseteq (K')^h$, and the double henselization sandwich $K \subseteq K_1 \subseteq K^h$ and $K' \subseteq K_1 \subseteq (K')^h$ equates $K^h = (K')^h$ and all numerical invariants.
+\end{proofidea}
+
+\begin{theorem}[Transfer for a broad mixed-characteristic field]\label{thm:c3-d08-transfer}
+Over the specified mixed-characteristic ground field $k$, every broad finitely generated field extension $K/k$ admits a finitely generated field $K'/k$ equipped with a monomial chart, having the same henselization, transcendence degree, relative rational rank, and relative residue transcendence degree as $K/k$. Here we use equal-characteristic local uniformization (Corollary~\extref{cor:c3-r8}{Book~I}) and the two valuation-ring assertions of Lemmas~\ref{lem:c3-d09-integral} and~\ref{lem:c3-d09-frob}.
+\end{theorem}
+\begin{proof}
+Let $n = \trdeg_k K$, $B = n(p-1)$, and $G = 4p + 2B + 1$. Since $0 < \alpha < \rho < 1$, choose real numbers $E, H > 1$ close enough to~$1$ so that
+\[
+  \rho E^G < 1, \qquad \rho H^{4G} < 1, \qquad \alpha H^{32} < 1.
+\]
+Lemma~\ref{lem:c3-d08-near} supplies an $E$-good transcendence basis $t$ of $K/k$; choose sharp lifts $t^\flat \in (\Omega^\flat)^n$ by successive $p$-th root extraction in $\Omega$. Theorems~\ref{thm:c3-d08-hausdorff} and~\ref{thm:c3-d08-model} (relying on Lemmas~\ref{lem:c3-d09-integral} and~\ref{lem:c3-d09-frob}) then construct the tilted field $L \subseteq \Omega^\flat$ and a dense finitely generated broad subfield $L_f/k^\flat$ with the same numerical invariants as $K/k$.
+
+Applying Lemma~\ref{lem:c3-d08-epsilon} to $L_f/k^\flat$ with $\delta = H^{-1}$ (using Corollary~\extref{cor:c3-r8}{Book~I}) produces a monomial chart on $L_f$ with $e(C) > H^{-1}$ and $|\pi_f| > H^{-1}$. Propositions~\ref{prop:c3-d08-coord} and~\ref{prop:c3-d08-chart} then produce an $H^4$-good tuple $u \in (K^\circ)^n$, an element $\theta \in K^h$, a finitely generated field $K' = k(u, \theta)$ equipped with a monomial chart, and the field $K_1 = K(\theta)$ satisfying $K \subseteq K_1 \subseteq K^h$ and $K' \subseteq K_1 \subseteq K^h$. By Lemma~\ref{lem:c3-d07-sandwich}, $u$ is an $H^4$-good transcendence basis on both $K'$ and $K_1$.
+
+Choose common sharp lifts $v \in (\Omega^\flat)^n$ with $v^\sharp = u$ and apply Theorem~\ref{thm:c3-d08-hausdorff} (valid since $\rho (H^4)^G = \rho H^{4G} < 1$) to $K'$ and $K_1$ to obtain their tilted fields $L'$ and $L_1$. Theorem~\ref{thm:c3-d08-compare} gives $L' = L_1$, and Lemma~\ref{lem:c3-d08-dense} then yields $K_1 \subseteq (K')^h$. From the two inclusions
+\[
+  K \subseteq K_1 \subseteq K^h \qquad\text{and}\qquad K' \subseteq K_1 \subseteq (K')^h,
+\]
+Lemma~\ref{lem:c3-d07-sandwich} concludes that $K^h = K_1^h = (K')^h$, and consequently that $K'$ and $K$ have the same transcendence degree, relative rational rank, and relative residue transcendence degree over $k$.
+\end{proof}
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter discharges \texttt{OV-D08} (\texttt{overview.pdf} \S7; Part~3 \S2.3 \& Appendix~A.1(iii)), completing the mixed-characteristic local uniformization transfer of \textbf{Part~VI.1} (Theorem~F / Part~3, Theorem~2.1). Its five stages correspond directly to the mixed-characteristic tilting and comparison pipeline formalized in the Lean~4 companion, taking the valuation-ring differential package of Chapter~\ref{ch:book6-d09} (\texttt{OV-D09}), the henselization-sandwich invariance of Chapter~\ref{ch:book6-d06-d07} (\texttt{OV-D07}), and equal-characteristic local uniformization (\texttt{OV-D02} / Corollary~\extref{cor:c3-r8}{Book~I}) as inputs. External perfectoid and Witt-vector foundations follow Scholze (\emph{Perfectoid spaces}, Lem.~3.4, Thm.~3.7) and Bhatt--Morrow--Scholze (\emph{Integral $p$-adic Hodge theory}, Lems.~3.2--3.3).
+\end{provenancebox}

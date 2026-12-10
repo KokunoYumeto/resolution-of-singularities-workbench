@@ -1,0 +1,465 @@
+\chapter{Descent for polynomial families}
+\begingroup
+\expandafter\def\csname norm\endcsname#1{\left\lVert#1\right\rVert}
+\expandafter\def\csname Fam\endcsname{\mathcal P}
+\expandafter\def\csname St\endcsname{\mathsf S}
+\expandafter\def\csname PB\endcsname{\mathsf B}
+\expandafter\def\csname rr\endcsname{\operatorname{rr}}
+\expandafter\def\csname trdeg\endcsname{\operatorname{trdeg}}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\small}
+
+\section{The complete polynomial-family conclusion}
+Let \(p\) be prime, \(K\) a field, and
+\(v:K\to\mathbb R_{\geq0}\) a valuation. We use the source's
+\(p\)-basis convention: for a finite indexed tuple \(t\), every element
+has a unique expansion
+\[
+ f=\sum_{I\in\{0,\ldots,p-1\}^{\operatorname{index}(t)}}
+       t^I a_I^p.
+\]
+For a ring map \(\theta:K\to K[[T]]\), write
+\(\theta_m(g)=[T^m]\theta(g)\).
+
+\begin{definition}[The full family predicate]\label{def:c2-pff-main-family}
+The assertion \(\Fam_p(K,v)\) means that there exist a unital ring map
+\(\theta:K\to K[[T]]\), a radius \(\Lambda>0\), and a real number
+\(0\leq c<1\) with the following properties:
+\begin{enumerate}
+\item \(\theta_0(g)=g\) for every \(g\in K\).
+\item For \(g\ne0\) and \(m>0\),
+\(v(\theta_m(g))\Lambda^m<v(g)\).
+\item For every \(g\in K\) and \(\ell,m\geq0\),
+\[
+ v\!\left(\theta_m(\theta_\ell(g))-
+       \binom{m+\ell}{\ell}\theta_{m+\ell}(g)\right)
+           \Lambda^{m+\ell}\leq c\,v(g).
+\]
+\item For every \(\Lambda_1>\Lambda\), some \(g\ne0\) and \(m>0\)
+satisfy \(v(g)\leq v(\theta_m(g))\Lambda_1^m\).
+\item For every \(g\in K\),
+\(v(\theta_m(g))\Lambda^m\longrightarrow0\) as \(m\to\infty\).
+\item There is a finite \(p\)-basis \((\tau_i)_{i<N}\) of \(K\) such
+that every \(\theta(\tau_i)\) is a polynomial.
+\end{enumerate}
+This is exactly \texttt{HasPolynomialFamily}; the coefficient bound,
+uniform group-defect bound, exit condition, convergence, and polynomial
+basis images are all retained.
+\end{definition}
+
+The source ground record is a subfield \(\kappa\subset K\), a finite
+\(p\)-basis of \(\kappa\), finite generation of \(K\) as a field over
+\(\kappa\), and triviality of \(v\) on \(\kappa^\times\). The two
+names \texttt{Ground} and \texttt{GroundField} store these same six
+fields. A valued frame \((t,s,e')\), with \(t\) indexed by
+\(\{0,\ldots,n-1\}\), retains its complete source record. In
+particular it supplies a \(p\)-basis \(t\), nontriviality and thickness
+of \(v\), \(s\leq n\), and
+\begin{equation}\label{eq:c2-pff-main-strict-end}
+                 s+e'<n.
+\end{equation}
+Its graded-basis, layer, coefficient, and independent-value conditions
+are never weakened.
+
+For this fixed data, \(\St(j)\) denotes precisely
+\texttt{ExistsTangentModelState}. Thus it supplies a large ultrametric
+normed target \(P\), an isometric algebra map
+\(\iota:K\to P\), a tangent model \(S\) of index \(j\), its
+norm-detecting fibres and fibre-close-to-constant record, and
+\[
+ |\iota(K)|<|\widetilde P|,\qquad
+                  \aleph_0<|\widetilde P|.
+\]
+The source small-point predicates quantify over every such target,
+with its actual valuation, algebra structure and exact norm equality.
+The descent-level predicates quantify over all three quotient kinds
+\(\mathrm{top},\mathrm{inv},\mathrm{flat}\) where stated. A returned
+level \(Y\) retains every field of \texttt{DescentLevel}, not merely a
+map between sets. In particular, \(Y.T\) is a setting with a hull,
+\(Y.T.\mathrm{big}\) makes its target large,
+\(Y.T\) has countable fibre components, \(Y.S\) has norm-detecting
+fibres and the required fibre closeness, and the returned equalities
+identify \(Y.s_F=s\), \(Y.e_F=e'\), and its anchor coefficient field
+with the fixed ground field.
+
+\section{Descent from thirteen hypotheses}
+The following abbreviations refer to the full hypotheses.
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+Label&Original predicate\\\midrule
+\(H_0\)&\texttt{ExistsInitialState}\\
+\(H_T\)&\texttt{HasNormalFormEverywhere}\\
+\(H_S\)&\texttt{NormalFormExists}\\
+\(H_A\)&\texttt{OrthonormalFrameExtension}\\
+\(H_D\)&\texttt{FrameEnlargesToDatum}, for every quotient kind\\
+\(H_F\)&\texttt{FinitePairsOfWound}\\
+\(H_I\)&\texttt{ExistsInvariantDescentLevel}\\
+\(H_{\mathrm{fl}}\)&\texttt{ExistsFlatDescentLevel}\\
+\(H_G\)&\texttt{PolyActOfCountable}\\
+\(H_{\mathrm{dk}}\)&\texttt{DeckTransformPropertiesAtAllLevels}\\
+\(H_{\mathrm{al}}\)&\texttt{PolynomialFamilyOfDeckTransformationProperties}\\
+\(H_{\mathrm{ax}}\)&\texttt{PolyActOrNextState}\\
+\(H_E\)&\texttt{NotWoundAtEnd}\\\bottomrule
+\end{tabular}
+\end{center}
+No perfectness or characteristic assumption on the ground field is
+added to this conditional implication. The thirteen predicates are
+used at the same ground field \(k\) and the same prime \(p\).
+
+\begin{lemma}[Frames from the original extension input]\label{lem:c2-pff-main-frame}
+Assume \(H_A\). In every returned descent level over a small isometric
+point, its setting is orthonormal over the unit ball and has an
+orthonormal flag frame. If \(H_D\) holds for the level's quotient kind,
+there is such a frame carrying a full Frobenius-finite frame datum.
+\end{lemma}
+\begin{proof}
+Use the unit-ball clause of \(H_A\). For the frame clause, take the
+one-element tuple \((1)\). Its image is linearly independent over the
+setting's coefficient subfield: a scalar multiple of \(1\) is zero
+only when the scalar is zero. The extension clause of \(H_A\), with
+its parameter equal to zero, supplies a flag frame containing this
+single element. The stated \(H_D\) enlarges it and supplies the datum.
+All levels here retain the target field and smallness supplied by the
+normal-form predicate, so the universal quantifiers of \(H_A\) apply.
+\end{proof}
+
+\begin{theorem}[The full original thirteen-input implication]
+\label{thm:c2-pff-main-thirteen}
+Let \(k\) be any field and \(p\) a prime. Assume the thirteen predicates
+\(H_0,H_T,H_S,H_A,H_D,H_F,H_I,H_{\mathrm{fl}},H_G,
+H_{\mathrm{dk}},H_{\mathrm{al}},H_{\mathrm{ax}},H_E\)
+at their literal source scopes. Then
+\(\PB(k,p)=\texttt{ExistsPolynomialPBasisAction}(k,p)\) holds.
+Explicitly, for every field \(K\) with a \(k\)-algebra structure, every
+valuation \(v\) trivial on \(k^\times\), and every normalized ground
+record \(G\) for which \(v\) is nontrivial and thick and
+\[
+ \bigl(\rr(v)+\operatorname{residueTrdeg}_{G.\kappa}(v):\mathbb N\bigr)
+       <\trdeg_{G.\kappa}K
+\]
+as a cardinal inequality, the complete conclusion \(\Fam_p(K,v)\)
+of Definition~\ref{def:c2-pff-main-family} follows.
+\end{theorem}
+\begin{proof}
+Fix all the quantified data and suppose, for a contradiction, that
+\(\Fam_p(K,v)\) fails. Apply \(H_0\). It supplies a new ground record
+\(G'\) with the same coefficient subfield, a valued frame
+\((t,s,e')\) of length \(n\), and \(\St(n)\). Keep this frame and this
+ground record fixed throughout the proof. The desired family depends
+only on \((p,K,v)\), so replacing the auxiliary ground record has not
+changed the conclusion. The subset
+\[
+ \{j\in\mathbb N:s\leq j\leq n\text{ and }\St(j)\}
+\]
+is nonempty. Choose its least member \(j\), and choose the complete
+state at that index. Write its target and tangent model as \((P,S)\).
+All later isometries still realize the same valuation \(v\) on the
+same field \(K\).
+
+\smallskip\noindent\textbf{First top level: obtain deck properties.}
+By \(H_T\), the model \(S\) has top quotient coordinates. Apply
+\(H_S\) with quotient kind \(\mathrm{top}\). The condition demanded
+only for kind \(\mathrm{inv}\) is vacuous here. We obtain a level
+\(Y_1\) over a new small isometric point \(\iota_1:K\to P_1\).
+Its target is large because \(Y_1.T\) has a hull. Set
+\(S_1=Y_1.S\). This model has the same norm-detecting and fibre-close
+records needed for another normalization. The exact top-level
+predicate \(H_{\mathrm{dk}}\) gives deck properties for \(S_1\).
+No deck-property assertion about the original \(S\) was used.
+
+\smallskip\noindent\textbf{Second top level: control its base deck set.}
+Apply \(H_T\) and \(H_S\) again, now to \(S_1\), obtaining a top
+level \(Y_2\). Because \(S_1\) has deck properties, the transfer
+clause in \(H_S\) gives deck properties for \(Y_2.S_0\). The
+predicate \(H_{\mathrm{dk}}\) gives them for \(Y_2.S\) as well.
+Lemma~\ref{lem:c2-pff-main-frame} supplies unit-ball orthonormality and a flag
+frame on \(Y_2.T\). If the deck set of \(Y_2.S_0\) were infinite,
+\(H_{\mathrm{al}}\) would give \(\Fam_p(K,v)\), contrary to our
+assumption. Thus that deck set is finite. The final reflection clause
+of this second application of \(H_S\), together with the already
+proved deck properties of \(S_1\), gives
+\begin{equation}\label{eq:c2-pff-main-finite-first}
+           \text{the deck set of }S_1\text{ is finite}.
+\end{equation}
+This uses the actual direction of the normal-form comparison. It does
+not infer deck properties or finiteness backwards from an arbitrary
+normal form.
+
+\smallskip\noindent\textbf{The terminal index.}
+If \(j=s\), enlarge the frame on \(Y_2.T\) using \(H_D\) for
+\(\mathrm{top}\), and write \(\Delta_2\) for the supplied datum.
+Equation~\eqref{eq:c2-pff-main-strict-end} gives \(j=s<n\). The predicate
+\(H_E\), applied to this very top level and its base deck properties,
+says that \(\Delta_2\) is not wound. Its setting has countable fibre
+components by its descent-level record. Therefore \(H_G\) gives the
+excluded family. Consequently \(j>s\).
+
+\smallskip\noindent\textbf{The invariant quotient.}
+The valued frame supplies the \(p\)-basis \(t\). Apply \(H_I\) to
+\(S_1\), using its deck properties and
+\eqref{eq:c2-pff-main-finite-first}. This gives invariant quotient coordinates.
+Normalize using \(H_S\) with kind \(\mathrm{inv}\), obtaining
+\(Y_I\). Its base model \(Y_I.S_0\) has deck properties by the
+transfer clause, whose original antecedent is the deck property of
+\(S_1\). By Lemma~\ref{lem:c2-pff-main-frame} and \(H_D\) for
+\(\mathrm{inv}\), choose a full frame datum \(\Delta_I\).
+If it were not wound, \(H_G\), with the countable-component record of
+\(Y_I.T\), would give the family. Hence \(\Delta_I\) is wound.
+The input \(H_F\) now proves that the origin fibre of the base values
+of \(Y_I.S\) is finite. Every antecedent of \(H_F\) has been supplied,
+including the deck properties of \(Y_I.S_0\).
+
+\smallskip\noindent\textbf{The flat quotient and the strict decrease.}
+Apply \(H_{\mathrm{fl}}\) to \(Y_I.S\). Its target is large, its
+underlying point is small and isometric, and \(t\) is still the same
+\(p\)-basis. The just-proved finite origin fibre gives flat quotient
+coordinates. Normalize with \(H_S\) for kind \(\mathrm{flat}\),
+obtaining \(Y_F\). There is no invariant-kind deck antecedent in
+this application. Choose a frame datum \(\Delta_F\) using \(H_A\)
+and \(H_D\) for \(\mathrm{flat}\). Again \(H_G\) forces
+\(\Delta_F\) to be wound, because its alternative is the excluded
+family.
+
+Write \(j=q+1\). Since \(j>s\), one has \(s\leq q\), while
+\(q+1\leq n\). The exact input \(H_{\mathrm{ax}}\) applies to
+\(Y_F\), with its parameter \(q\). Its required equalities for
+\(s_F,e_F\) and the coefficient subfield are precisely the returned
+normal-form equalities. Its unit-ball and wound hypotheses were just
+verified. It gives either \(\Fam_p(K,v)\) or \(\St(q)\).
+The first is excluded; the second contradicts minimality, since
+\(s\leq q<j\leq n\). This proves the theorem.
+
+The proof uses each universal input only at its original targets and
+quotient kind. In particular \(H_D\) is used at all three kinds.
+No field completeness, perfection, norm surjectivity, or new
+existence assumption has been added to this conditional statement.
+\end{proof}
+
+\section{Elementary transport needed by normalization}
+\begin{lemma}[Transport of the source basis predicate]
+\label{lem:c2-pff-main-pbasis-transport}
+Let \(p\) be any natural number. A ring isomorphism between commutative
+rings carries every finite \(p\)-basis in the source convention to a
+\(p\)-basis. Reindexing such a basis by any bijection of its finite
+index sets also preserves the predicate.
+\end{lemma}
+\begin{proof}
+For an isomorphism \(e:R\simeq S\), pull an element of \(S\) back to
+\(R\), use its unique expansion, and apply \(e\) to every
+coefficient. Products, powers and finite sums commute with \(e\).
+Any competing expansion in \(S\) pulls back to the same expansion in
+\(R\), so coefficient uniqueness is retained. A bijection of index
+sets induces a bijection of the exponent functions into
+\(\{0,\ldots,p-1\}\); reindexing the product and sum carries the
+same unique expansion to the new tuple. This proves both assertions
+also for empty index sets. No field or characteristic assumption is
+needed for these two transport statements.
+\end{proof}
+
+\begin{lemma}[Changing only the name of a coefficient field]
+\label{lem:c2-pff-main-coefficient-transport}
+Let \(k_1,k_2,K\) be fields, let \(e:k_1\simeq k_2\) be a field
+isomorphism, and suppose their maps into \(K\) satisfy
+\(\iota_2e=\iota_1\). For every valuation \(v\) on \(K\) and every
+finite tuple \(W\) in \(K\), the source assertion of algebraically
+independent residues over \(k_1\) is equivalent to that over \(k_2\).
+Moreover the source natural-number residue transcendence degrees are
+equal, and \(\trdeg_{k_1}K=\trdeg_{k_2}K\) as cardinals.
+\end{lemma}
+\begin{proof}
+Coefficient transport is a bijection of polynomial rings. It
+preserves nonzero polynomials and their evaluations at \(W\), since
+the two coefficient maps commute with \(e\). The source residue
+predicate is exactly
+\(v(F(W))=1\) for every nonzero coefficient polynomial \(F\).
+It therefore has the same truth value over both coefficient fields.
+The sets of natural numbers admitting such tuples are identical, so
+their suprema defining \texttt{residueTrdeg} are equal, regardless of
+whether any separate finiteness theorem is available. The same
+coefficient-transport argument preserves every algebraic relation of
+any indexed family in \(K\). Thus the algebraically independent
+families, and the cardinalities used to define transcendence degree,
+are the same. This proves the last equality without choosing a new
+transcendence basis or imposing a finiteness hypothesis.
+\end{proof}
+
+\begin{lemma}[Finite generation after replacing the coefficient field
+by its image]\label{lem:c2-pff-main-finite-generation}
+Let \(\kappa\to L\) be an embedding of fields and
+\(\kappa_L\subset L\) its image. If \(L\) is essentially of finite
+type over \(\kappa\), then finitely many elements of \(L\), together
+with \(\kappa_L\), generate \(L\) as a field.
+\end{lemma}
+\begin{proof}
+Choose a finite-type \(\kappa\)-algebra \(A\), a multiplicative set,
+and a localization presentation of \(L\). Let \(a_1,\ldots,a_r\)
+generate \(A\), and let \(z_i\) be their images in \(L\).
+Every image of an element of \(A\) is a polynomial in the \(z_i\)
+with coefficients in \(\kappa_L\). Every element of the localization
+is a quotient of two such images with nonzero denominator in the
+field \(L\). Hence it lies in \(\kappa_L(z_1,\ldots,z_r)\).
+The reverse inclusion is immediate. The argument also permits an
+empty generating set.
+\end{proof}
+
+\begin{theorem}[The full normalized-ground producer]
+\label{thm:c2-pff-main-normalized-ground}
+Let \(p\) be prime, \(\Omega\) an algebraically closed field of
+characteristic \(p\), and \(w\) a complete valuation. Let
+\(\kappa\subset\Omega\) and \(L\) be an intermediate field over
+\(\kappa\). Assume all the literal hypotheses of
+\texttt{ExistsNormalizedGroundOfFFinite}: \(\kappa\) is
+Frobenius-finite, \(v=w|_L\) is a rank-one function-field valuation
+trivial on \(\kappa^\times\), it is thick, the pair is normalized,
+and it has positive corank. Then there is a complete ground record
+\(G\) on \((L,v)\), normalized in the source ground-record sense,
+such that
+\[
+ \bigl(\rr(v)+\operatorname{residueTrdeg}_{G.\kappa}(v):\mathbb N\bigr)
+       <\trdeg_{G.\kappa}L.
+\]
+Thus the exact \texttt{ExistsNormalizedGroundOfFFinite} predicate
+holds, with no new existence input.
+\end{theorem}
+\begin{proof}
+Let \(\kappa_L\) be the image of \(\kappa\) in \(L\), and let
+\(e:\kappa\simeq\kappa_L\) be the induced isomorphism. Extract the
+normalization witnesses
+\[
+ s_I,\quad W,\quad x',\quad s',\quad t'',
+\]
+with lengths \(a,b,c,d,M\), respectively. In particular
+\((s_I,s')\) is a finite \(p\)-basis of \(\kappa\).
+Transport it by \(e\) and reindex by
+\(\operatorname{Fin}(a+d)\), using
+Lemma~\ref{lem:c2-pff-main-pbasis-transport}. This supplies the basis and length
+fields of \(G\), with \(G.\kappa=\kappa_L\). Thus no separate
+finite-basis existence assertion is needed at this step. The
+Frobenius-finiteness assumption is retained from the target even
+though the displayed normalization witnesses already provide the
+required basis.
+
+The rank-one function-field predicate includes essential finite type
+and triviality on the nonzero coefficient field. By
+Lemma~\ref{lem:c2-pff-main-finite-generation}, it supplies the exact finite
+field-generation field of \(G\). Triviality transports to
+\(\kappa_L^\times\). We have now filled all six fields of the ground
+record.
+
+For normalization, use \(e(s_I)\) and \(e(s')\) in the coefficient
+field, and keep \(W,x',t''\) in \(L\) unchanged. Their images in
+\(L\) are literally the original elements. Hence the complete
+\(p\)-basis of \(L\), residue \(p\)-basis, and value-group-modulo-
+\(p\)-basis clauses are unchanged. The coefficient-field basis
+clause follows from Lemma~\ref{lem:c2-pff-main-pbasis-transport}. The
+algebraically-independent-residue clause follows from
+Lemma~\ref{lem:c2-pff-main-coefficient-transport}. This proves every conjunct of
+the ground-record normalization predicate.
+
+Finally rational rank depends only on \(v\), which was not changed.
+Lemma~\ref{lem:c2-pff-main-coefficient-transport} identifies both transcendence
+degrees in the desired inequality with those for \(\kappa\).
+The original positive-corank inequality is therefore exactly the
+one asserted for \(G\). The original ambient completeness,
+algebraic-closedness, characteristic, and thickness hypotheses remain
+in the statement; no additional condition on them was used.
+\end{proof}
+
+\begin{lemma}[Prime-field values]\label{lem:c2-pff-main-prime-values}
+Let \(p\) be prime and let \(K\) be a field with an algebra structure
+over \(\operatorname{ULift}(\mathbb F_p)\). Every valuation on \(K\)
+is trivial on its nonzero prime-field elements.
+\end{lemma}
+\begin{proof}
+For \(c\ne0\) in the prime field, its image \(u\) satisfies
+\(u^{p-1}=1\), and \(p-1>0\). Therefore
+\(v(u)^{p-1}=1\). A nonnegative real number with a positive integral
+power equal to one is one. The universe lift changes no field
+operation or element, so the same argument covers the literal source
+embedding. It also covers the prime \(2\).
+\end{proof}
+
+\section{The complete prime-field and normalized joins}
+\begin{proposition}[The exact two ground-record interfaces]
+\label{prop:c2-pff-main-ground-interfaces}
+Fix a prime \(p\). Conversion from \texttt{Ground} to
+\texttt{GroundField} preserves the full normalization predicate.
+If \(\PB(\operatorname{ULift}(\mathbb F_p),p)\) holds, then the exact
+\texttt{PolyActOfLargeTranscendence} predicate holds for this prime
+field: every nontrivial thick normalized ground record of positive
+corank yields \(\Fam_p(K,v)\), with its full original fields and
+universal quantifiers.
+\end{proposition}
+\begin{proof}
+The conversion keeps the coefficient subfield, its basis, the finite
+generation witness, and the valuation-triviality witness. The two
+projection identities for the subfield are exposed background, as
+disclosed above. Unfold the two normalization predicates: the same
+five tuples satisfy their five conjuncts, with the same images in
+\(K\). No witness or quantitative bound changes.
+
+For the second assertion, fix any of its original quantified fields,
+valuation, and ground record. Convert the record as just described.
+Its nontriviality and thickness have exactly the source meanings, and
+the positive-corank inequality is unchanged because the coefficient
+subfield is unchanged. Lemma~\ref{lem:c2-pff-main-prime-values} supplies the only
+additional antecedent explicitly present in \(\PB\), namely
+triviality on the prime ground field. Apply \(\PB\). Its conclusion
+is precisely Definition~\ref{def:c2-pff-main-family}, so every radius,
+coefficient estimate, convergence condition, and polynomial basis
+image is preserved.
+\end{proof}
+
+\begin{proposition}[The normalized two-input interface]
+\label{prop:c2-pff-main-ambient-interface}
+For a prime \(p\), assume the full
+\texttt{PolyActOfLargeTranscendence} predicate over
+\(\operatorname{ULift}(\mathbb F_p)\) and the full
+\texttt{ExistsNormalizedGroundOfFFinite} predicate. Then
+\texttt{PolynomialFamilyExists} holds. Explicitly, for every
+complete algebraically closed valued ambient \((\Omega,w)\) in
+characteristic \(p\), every Frobenius-finite coefficient subfield
+\(\kappa\), and every normalized, thick, positive-corank rank-one
+function-field intermediate field \(L\), one has
+\(\Fam_p(L,w|_L)\).
+\end{proposition}
+\begin{proof}
+Use the normalized-ground input to obtain its entire ground record
+\(G\) on \(L\), its normalization, and its positive-corank
+inequality. The rank-one function-field predicate supplies the
+nontrivial valuation; thickness is one of the original hypotheses.
+The characteristic \(p\) field \(L\) has its canonical
+\(\operatorname{ULift}(\mathbb F_p)\)-algebra structure. The
+large-transcendence input therefore applies to this \(G\) and gives
+exactly \(\Fam_p(L,w|_L)\). This is a direct specialization of the
+inputs, with the same valuation and family output.
+\end{proof}
+
+\begin{theorem}[The exact normalized transfer from the thirteen inputs]
+\label{thm:c2-pff-main-prime-normalized}
+For each prime \(p\), the thirteen original predicates of
+Theorem~\ref{thm:c2-pff-main-thirteen}, all specialized to
+\(k=\operatorname{ULift}(\mathbb F_p)\), imply the full
+\texttt{PolynomialFamilyExists} predicate at the scope stated in
+Proposition~\ref{prop:c2-pff-main-ambient-interface}. More generally the single
+input \(\PB(\operatorname{ULift}(\mathbb F_p),p)\) already implies
+that conclusion.
+\end{theorem}
+\begin{proof}
+For the single-input assertion, apply
+Proposition~\ref{prop:c2-pff-main-ground-interfaces},
+Theorem~\ref{thm:c2-pff-main-normalized-ground}, and
+Proposition~\ref{prop:c2-pff-main-ambient-interface}. For the thirteen-input
+assertion, first apply Theorem~\ref{thm:c2-pff-main-thirteen} at the universe-lifted
+prime field. The complete output \(\Fam_p\) is passed unchanged
+through these implications; no approximation or new choice of radius
+is made.
+\end{proof}
+
+\paragraph{Ground fields in the application.}
+The perfect-ground hypotheses may be specialized to the lifted
+prime field. This does not extend them to arbitrary ground fields.
+Frame enlargement must work for all three quotient kinds.
+For the application see Theorem~\ref{thm:c3-pff}.
+\endgroup

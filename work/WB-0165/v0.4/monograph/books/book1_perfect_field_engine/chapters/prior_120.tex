@@ -1,0 +1,109 @@
+\chapter{Taylor coefficients in a finite basis}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section{The coefficient bound gives a nearly orthonormal basis}
+
+\begin{theorem}[Exact Taylor-bound producer]
+\label{thm:pff-pbasis-from-taylor-bound}
+Let \(p\) be prime, let \(H\) be a nonarchimedean normed field of
+characteristic \(p\), and let \(j,a\geq0\). Let \(f,y\in H^j\), assume
+\(|f_i|\leq1\), and assume that every \(x\in H\) can be written
+\[
+ x=\sum_{I\in\{0,\ldots,p-1\}^j} y^I c_I^p
+ \quad\text{with }c_I\in H.
+\]
+Neither uniqueness nor a norm bound on this \(y\)-expansion is assumed.
+Let \(\phi:H\to H[[X_1,\ldots,X_j]]\) be a unital ring map with
+constant coefficient \(x\) on every \(x\), and
+\(\phi(f_i)=f_i+X_i\). Suppose \(0<\nu\leq1\) and
+\[
+ |[X^I]\phi(x)|\,\nu^{|I|}\leq|x|
+ \quad\text{for all }x\in H\text{ and all }I\in\mathbf N^j.
+\]
+Put \(q=p^a\). Every \(x\in H\) has exactly one expansion
+\[
+ x=\sum_{I\in\{0,\ldots,q-1\}^j}f^I z_I^q,
+ \qquad |z_I|^q\leq\nu^{-jq}|x|\quad\text{for all }I.
+\]
+In fact every such expansion satisfies the stronger bound
+\(|z_I|^q\leq\nu^{-j(q-1)}|x|\).
+No completeness, spherical completeness, algebraic closedness,
+perfection or norm-surjectivity hypothesis is imposed on \(H\).
+The empty tuple and \(a=0\) are included.
+This is the entire predicate
+\texttt{AlmostOrthonormalPBasisOfTaylorBound} of
+\texttt{IsometricExtensions/GaussPointTowerLevels.lean:25--32},
+with a separately displayed improvement of its numerical exponent.
+\end{theorem}
+
+
+
+\section{Proof of the Taylor-bound basis producer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pff-pbasis-from-taylor-bound}]
+Fix $q=p^a$. First consider any family $(z_I)_{I<q}$ and put
+$x=\sum_{I<q}f^Iz_I^q$, where inequalities between multi-indices are
+coordinatewise. Applying the ring map $\phi$ gives
+\[
+ \phi(x)=\sum_{I<q}(f+X)^I\phi(z_I)^q.
+\]
+In characteristic $p$, every nonconstant monomial of $\phi(z_I)^q$
+has some coordinate exponent at least $q$. Hence the coefficients of
+$\phi(x)$ in the rectangular box $0\leq J_i<q$ are exactly those of
+the polynomial
+\[
+ P(X)=\sum_{I<q}(f+X)^I z_I^q.
+\]
+Its degree in every individual variable is less than $q$.
+Writing $d_J=[X^J]\phi(x)$, we therefore have
+$P(X)=\sum_{J<q}d_JX^J$. Translate by $-f$. The coefficient of $X^I$
+in $P(X-f)=\sum_{I<q}X^I z_I^q$ gives the finite identity
+\[
+ z_I^q=\sum_{\substack{J<q\\J\geq I}}
+       \binom{J}{I}(-f)^{J-I}d_J.
+ \tag{T1}
+\]
+Integer binomial coefficients have norm at most one, and $|f_i|\leq1$.
+Thus the given Taylor coefficient bound implies
+\[
+ |z_I|^q\leq\max_{J<q}|d_J|
+ \leq\nu^{-j(q-1)}|x|,
+ \tag{T2}
+\]
+because $|J|\leq j(q-1)$ and $0<\nu\leq1$.
+If $x=0$, (T2) forces every $z_I=0$. Consequently the $q^j$ monomials
+$f^I$, $I<q$, are linearly independent over the subfield $H^q$.
+Every coefficient in that subfield has a unique $q$th root in $H$,
+so this independence has its ordinary vector-space meaning.
+
+It remains to prove spanning; the hypothesis about $y$ supplies it
+without an extra $p$-basis assumption. It says that $[H:H^p]\leq p^j$.
+Frobenius is a field isomorphism $H\simeq H^p$, and its iterates
+identify every successive degree
+$[H^{p^r}:H^{p^{r+1}}]$ with $[H:H^p]$. The tower law gives
+\[
+ [H:H^q]=[H:H^p]^a\leq p^{ja}=q^j.
+\]
+The independent family of $q^j$ monomials is therefore a basis.
+Every $x$ has a unique expansion with coefficients in $H^q$, hence a
+unique family $(z_I)$ in $H$. Bound (T2) proves the stronger estimate
+claimed. Since $\nu^{-j(q-1)}\leq\nu^{-jq}$, it also proves the exact
+source bound.
+
+If $a=0$, $q=1$ and the box contains only the zero multi-index;
+the expansion is $x=z_0$ and all the displayed arguments reduce to
+this identity. If $j=0$, the $y$-hypothesis says that Frobenius is
+surjective, the tower degree is one, and the same proof gives the
+unique $q$th root and its norm. No topological limit or completeness
+argument occurs in the proof.
+\end{proof}
+
+The rectangular coefficient inversion (T1) gives the
+improved exponent in (T2).
+\endgroup

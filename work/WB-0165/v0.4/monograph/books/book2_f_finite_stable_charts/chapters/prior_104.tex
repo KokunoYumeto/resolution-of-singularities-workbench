@@ -1,0 +1,85 @@
+\chapter{A tower with a specified pivot}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section*{Atlas and pivot conventions}
+
+Let \(k\subset K\) be fields, \(v:K\to\mathbb R_{\ge0}\) a valuation, and \(F\) a complete algebraically closed nonarchimedean normed \(k\)-field. We use the exact source atlas: a preorder of indices \(i\), bounded normal subrings \(R_i\subset K\) containing \(k\), and finite nonzero boundary sets \(X_i\subset R_i\). Value-one elements of \(R_i\) have inverses in \(R_i\); each ring is the localization at value-one denominators of a finitely generated \(k\)-algebra. An order relation \(i\preceq j\) gives \(R_i\subset R_j\), expresses every old boundary as a value-one unit times integer powers of the new boundary, and gives monomial denominators for \(R_j\) over \(R_i\). The finite refinement axiom says that, from any index, a later chart makes any prescribed finite set of nonzero elements monomial, and also contains those of value at most one. These are all the fields of ChartAtlas.lean:7--26. In particular no pairwise directedness axiom is being added.
+
+A centered point on \(R_i\) is a \(k\)-map \(\pi:R_i\to F\) bounded by one, strictly small on strictly small elements, with \(|\pi(x)|=v(x)\) for \(x\in X_i\). Say that the chart sees the norm of \(f\) if \(f\in R_i\) and \(|\pi(f)|=v(f)\) for every centered point.
+
+Fix finitely many henselian point actions \(\ell_a\), all of arity \(e\). Their exact definition is ChartAtlas.lean:42--47: for every nonzero \(x\in K\), the ratio \(\ell_a(P,s)x/Px\) is given, on valuation points and bounded parameters, by one henselian function with constant value-one residue. An action extension from \(i\) to \(j\) at \(\nu\in R_j\) has the complete IsActionExtension clauses: a residue homomorphism \(R_i\to R_j[Z]/\mathfrak m_j[Z]\) with constant image annihilating the small ideal; henselian value functions with every representative of the corresponding residue; centered outputs from centered inputs and bounded polynomial parameters; and agreement with \(\ell_a(P,s)\) when the polynomial parameter is \(P(\nu)s\). The chart also sees \(\nu\).
+
+Inherited inputs are the accepted abstract dominating-chart extension (\nolinkurl{sc_proof_cp33/provenance_successor/chart_extension}, Theorem 4.1) and finite descent of letter multipliers (\nolinkurl{sc_proof_cp31/overconvergence}, Corollary 4.1). The first says that for every source chart and action there is \(r<1\) such that every scale of value in \((r,1]\) admits all these extensions on every chart beyond a threshold chart. The second says that for every action and nonzero \(x\), there is \(r_x<1\), and, for every later scale \(\nu\), a finite bounded coefficient set such that every subring containing it has a constant \(c\) and a residue-zero henselian function \(f\) satisfying
+\[
+ \ell_a(P,s)x=Px\bigl(Pc+f(P|_R,P(\nu)s)\bigr).
+\]
+We call this last conclusion multiplier descent for \((a,x,\nu)\). Norm-preserving field points and unit Gauss tuples of every finite length over them are available. The value group is dense in the exact sense that \(0\le a<b\le1\) implies the existence of \(\nu\in K\) with \(a<v(\nu)<b\).
+
+For scales \(\nu_{l,o}\), where \(o\in\{*\}\sqcup\{1,\ldots,n\}\), put
+\[
+ B_l=\{\nu_{h,o}:h<l\},\qquad r_l=\max\bigl(\{0\}\cup\{v(x):x\in B_l\}\bigr).
+\]
+A pivoted level from \(j_l\) to \(j_{l+1}\) means: \(r_l<v(\nu_{l,a})<v(\nu_{l,*})<1\); all these elements have their norm seen on \(j_{l+1}\); every action extends from \(j_l\) to \(j_{l+1}\) at its scale \(\nu_{l,a}\); every pair \((a,x)\) with \(x\in B_l\) has multiplier descent there; the norms of \(x/\nu_{l,*}\), \(x/\nu_{l,a}\) and \(\nu_{l,a}/\nu_{l,*}\) are seen; and every element of the prescribed finite nonzero set \(\Psi(l,j_l)\) is monomial and belongs to the ring if bounded. The source additionally sees every element of a fixed finite bounded set \(\Psi_g\) on each new level. This is exactly IsPivotedTowerLevel and IsPivotedTower.
+
+
+\section*{Statements}
+\begin{theorem}[One additional pivoted level with adaptive finite data]\label{thm:sc-pivoted-successor}
+In the exact atlas context, suppose a pivoted tower of length \(N\) with charts \(j_0,\ldots,j_N\) and all preceding scales is given. Let \(r'<1\) satisfy \(r_N\le r'\). For each \(\tau\in K\), let \(\Psi'(\tau)\) be a finite bounded set. Then the tower can be extended by one level, preserving every old chart through \(j_N\) and every old scale, so that
+\[
+ r'<v(\nu_{N,*})<1
+\]
+and the new chart sees the norm of every element of \(\Psi'(\nu_{N,*})\). It satisfies every pivoted-level and global-set condition in CONTEXT.tex, for the original adaptive prescription \(\Psi(N,j_N)\).
+\end{theorem}
+
+\begin{corollary}[Finite towers and a common radius]\label{cor:sc-pivoted-finite-radius}
+Starting at any index \(i\), every finite length \(L\) admits a pivoted tower with \(j_0=i\), with all prescribed finite conditions at every level. Any finite initial pivoted tower can instead be preserved and lengthened by a prescribed finite number of levels. The chart sequence may be made constant after its last chosen level. Moreover there is one \(\rho>1\) such that
+\[
+ \rho\,v(\nu_{l,o})\le1\qquad(0\le l<L,\ o\in\{*\}\sqcup\{1,\ldots,n\}).
+\]
+This corollary asserts a common radius for all extension and pivot scales. It does not yet assert that maps induced from different levels agree; that is a separate compatibility statement required for the full uniform tower.
+\end{corollary}
+
+
+\section*{Proofs}
+\begin{proof}[Proof of Theorem~\ref{thm:sc-pivoted-successor}]
+We first spell out two consequences of the atlas axioms used in the construction. A centered point has norm one on every value-one unit, because it is bounded on both that element and its inverse. Therefore it has the correct norm on every monomial which belongs to its ring. For integer exponents this follows by clearing all negative powers and using that the boundary coordinates have nonzero prescribed norms. It follows that the restriction of a centered point on a later chart is centered on an earlier one: boundedness and smallness restrict, and the old boundaries are monomials in the new ones. In particular every norm-seen condition persists under refinement.
+
+If an action has a full extension from an intermediate chart \(i'\succeq j_N\) to a later chart, its restriction to \(R_{j_N}\) is a full extension from \(j_N\). Compose the residue homomorphism and every output homomorphism with \(R_{j_N}\hookrightarrow R_{i'}\). Every henselian value function is then one of the original functions; the small-ideal, constant-image, action-agreement and centered-output clauses all restrict. The preceding paragraph supplies the boundary part of centeredness. Thus this operation retains every source record field.
+
+Let \(B_N\) be the finite set of previous scales. Each member has value strictly between zero and one. For each action and each element of \(B_N\), apply the inherited multiplier-descent theorem. It gives a threshold less than one and, for any later scale, a finite bounded coefficient set. Only finitely many such thresholds occur for each action.
+
+We construct the action extensions successively, starting with the temporary chart \(i_0=j_N\). At step \(a\), apply the inherited abstract extension theorem to \(\ell_a\) and \(i_{a-1}\), obtaining its threshold. Choose a scale \(\nu_{N,a}\) whose value lies strictly below one and strictly above the maximum of \(r'\), zero, this threshold, and the finitely many multiplier thresholds for \((a,x)\), \(x\in B_N\). Density gives that scale, and its value is positive and less than one. The extension theorem then gives a threshold chart \(i_a\succeq i_{a-1}\) such that every later chart has an extension from \(i_{a-1}\) at \(\nu_{N,a}\), with the scale's norm seen. Restrict its source to \(j_N\) by the preceding paragraph. Record the finite bounded multiplier coefficient sets at this chosen scale.
+
+This sequential construction is deliberate: the abstract atlas has no pairwise-directedness axiom. We never choose unrelated threshold charts and assume they have a common upper bound. Since the charts \(i_a\) form a chain, every recorded extension is available on every chart beyond \(i_n\).
+
+Choose the pivot \(\tau=\nu_{N,*}\) by density so that
+\[
+ \max\bigl(\{r',0\}\cup\{v(\nu_{N,a}):1\le a\le n\}\bigr)
+ <v(\tau)<1.
+\]
+At this point the adaptive set \(\Psi'(\tau)\) is determined. Form one finite bounded set consisting of \(\Psi_g\), \(\Psi'(\tau)\), all recorded multiplier coefficient sets, all current scales, and all ratios
+\[
+ x/\tau,\quad x/\nu_{N,a},\quad\nu_{N,a}/\tau
+ \qquad(x\in B_N).
+\]
+Each ratio is bounded by the strict ordering of scale values. Adjoin the prescribed nonzero set \(\Psi(N,j_N)\), and remove zero from the bounded part. Apply the finite refinement axiom once, starting at \(i_n\), to this finite nonzero union. Call the resulting chart \(j_{N+1}\). Every bounded listed element lies in its ring and is monomial, hence has its norm seen. Zero, if it occurred in one of the bounded input sets, has its norm seen automatically. Every element of \(\Psi(N,j_N)\) has the required monomial property and lies in the ring whenever bounded.
+
+All recorded extensions exist at \(j_{N+1}\), because it follows every \(i_a\). Every recorded multiplier function exists over its ring, because the ring contains the relevant finite coefficient set and the multiplier theorem has an every-containing-subring conclusion. The current scale inequalities, the ratio conditions, the global norm-seen conditions, and the additional \(\Psi'(\tau)\) conditions have all been verified. Retain all old charts and scales and append this one level. Nothing in an earlier level is changed.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:sc-pivoted-finite-radius}]
+The empty tower consists only of its starting chart. At any finite stage \(N\), the maximum \(r_N\) is less than one, since it is a maximum of a finite collection of values strictly below one, together with zero. Apply the successor theorem with \(r'=r_N\) and empty additional sets. Repeating this a prescribed finite number of times proves both existence from the empty tower and extension of an existing prefix. Beyond the final chosen index, repeat the final chart; reflexivity gives the remaining order relations.
+
+For the radius, let \(r\) be the maximum of all chosen scale values and zero. If \(L>0\), the first pivot has positive value, so \(0<r<1\). Choose, for example,
+\[
+ \rho=\frac{1+r^{-1}}2.
+\]
+Then \(1<\rho<r^{-1}\), so \(\rho v(\nu_{l,o})<1\) for every chosen scale. If \(L=0\), take \(\rho=2\). This proves the claimed common radius; compatibility between the resulting maps is not part of this corollary.
+\end{proof}
+\endgroup

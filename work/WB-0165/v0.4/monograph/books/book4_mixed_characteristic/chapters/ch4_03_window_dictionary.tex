@@ -1,0 +1,617 @@
+\chapter[Stable Ideals and the Window Dictionary]{Stable Ideals Across the Window Dictionary}
+\label{ch:book4-window-dictionary}
+
+\begin{scopebox}[Alignment with 8 December Part~2c]
+This chapter discharges the window-dictionary mechanism (\texttt{MC-WINDOW-DICTIONARY}), corresponding to Part~2c (\texttt{res-mixed-characteristic-2026-12-08}, \S\S5 and~9, Theorem~C and Window Clauses~W1--W4). Specifically, it proves:
+\begin{enumerate}
+  \item recovery of coherent ideals (and homogeneous ideals) from their boundary norms across graded double charts (Section~1, Theorem~\ref{thm:c3-mc-transfer});
+  \item ascent and descent of stable ideals across a tilt frame (Section~2, Theorems~\ref{thm:c3-mc-ascent} and~\ref{thm:c3-mc-descent});
+  \item ideal representability of closed and open $T$-ball suprema and existence of a stable majorant achieving equality simultaneously on every invariant set (Section~3, Lemma~\ref{lem:c3-mc-sup} and Theorem~\ref{thm:c3-mc-majorant}, discharging Clause~W2);
+  \item transfer of strict normal crossings, principality, and intrinsic unit-ball constancy across matched normalized blowups (Section~4, Theorem~\ref{thm:c3-mc-links});
+  \item transport of nearby logarithmic balls along strict moves over a base, establishing stability of the ball supremum for initially invariant ideals (Section~5, Theorems~\ref{thm:c3-mc-isometry} and~\ref{thm:c3-mc-wone}, discharging Clause~W1); and
+  \item the norm-ratio principalization window, the resolving blowup preserving unit-ball constancy, the unified four-clause window theorem on disconnected boundaries, tube-representative replacement, and fixed-base move restoration (Section~6, Theorems~\ref{thm:c3-mc-dict}--\ref{thm:c3-mc-window} and Lemmas~\ref{lem:c3-mc-representative}--\ref{lem:c3-mc-fixed}, discharging Clauses~W3--W4 and Part~2c Proposition~7.5, Lemma~8.4, and~\S9.6).
+\end{enumerate}
+\end{scopebox}
+
+This chapter builds the complete algebraic and geometric dictionary connecting stable coherent ideals on a mixed-characteristic window~$V$ to stable coherent ideals on the localized characteristic-$p$ frame~$Y$ supplied by a tilt frame. It takes as input from Chapter~2 the boundary cutoff criterion (Lemma~\ref{lem:c3-mix-cutoff}), base-lift displacement (Lemma~\ref{lem:c3-mix-increment}), projection and lifting of product logarithmic balls (Theorem~\ref{thm:c3-mix-product-balls}), local expansion data at every boundary point (Theorem~\ref{thm:c3-mix-expansion}), and the tilt frame with its four-clause move dictionary. On the perfectoid side it draws on untilt realization, iterated Teichm\"uller approximation, and the middle-space transfer theorems~(T1)--(T4) of the overview (\S\S6.3.1--6.3.2); on the equal-characteristic-$p$ side it imports the relative resolution toolkit over an $F$-finite field~$\kappa$ (stable ideal closure, pointwise relative seeing, pointwise log order reduction, the uniform finite log order bound, and stable log and strict normal crossings refinements, established in Book~II and Part~2b~\S5).
+
+The outputs of this chapter---above all the integral-closure boundary test (Lemma~\ref{lem:c3-mc-integral}), the fine representative-change estimate below the boundary radius (Lemma~\ref{lem:c3-mc-fine}), the restricted-direction count (Lemma~\ref{lem:c3-mc-count}), tube-representative replacement (Lemma~\ref{lem:c3-mc-representative}), and the four window assertions (Theorems~\ref{thm:c3-mc-wone}, \ref{thm:c3-mc-majorant}, \ref{thm:c3-mc-wthree}, \ref{thm:c3-mc-wfour}, unified in Theorem~\ref{thm:c3-mc-window})---are the primary workhorses consumed downstream across Chapters~4--10 of Book~IV in constructing polydisc sections, Gauss points, torus quotients, contraction towers, interpolation ideals, local chart towers, and the final divisor induction.
+
+\begin{conventionsbox}[Active Conventions in This Chapter]
+Throughout this chapter we work under four conventions from Module~0B:
+\begin{itemize}
+  \item \textbf{Convention~\extref{conv:C2}{C2 (Module~0B)}:} strict log charts~$S$ over a complete Noetherian local Frobenius-lift base~$\Lambda$ (with residue field~$\kappa$ of finite $p$-degree), defining equation $F = p - \pi g$, Witt ring $W(O^\flat)$, and untilts $O_\xi = W(O^\flat)/(\xi)$.
+  \item \textbf{Convention~\extref{conv:V1}{V1 (Module~0B)}:} multiplicative real nonarchimedean seminorms~$|\cdot|$ on the boundary tube $0 < |\pi| < 1$, with the normalized tube defined by $|\pi| = \exp(-1)$.
+  \item \textbf{Convention~\extref{conv:M2}{M2 (Module~0B)}:} normal models, coherent ideals cosupported on the boundary, and normalized blowups $X_I = \NBl_I(X)$.
+  \item \textbf{Convention~\extref{conv:F1}{F1 (Module~0B)}:} graded pairs and ordered formal presentation words on the characteristic-$p$ localized frame~$Y$ over~$\kappa$.
+\end{itemize}
+The perfect complete characteristic-$p$ valuation ring~$O^\flat$ satisfies the standing largeness, monic-root splitting, and bounded-seminorm realization hypotheses: every nonconstant monic polynomial over~$O^\flat$ has a root (making $\Frac(O^\flat)$ and the residue field $\widetilde{O^\flat}$ algebraically closed, hence $\widetilde{O^\flat}$ infinite), and the valuation $|\cdot|\colon O^\flat \to [0,1]$ realizes every value in~$(0,1]$.
+\end{conventionsbox}
+
+\section{Recovering an ideal from its norm across a double chart}
+\label{sec:c3-mc-recover}
+
+Work over a complete Noetherian local Frobenius-lift base~$\Lambda$ with residue field~$\kappa$ of finite $p$-degree, or over~$\kappa$. On each normal model under consideration the boundary ideal~$\pi$ is nonzero and contains the images of the maximal ideal of the base. We use boundary points with $0 < |\pi| < 1$. An ideal cosupported on the boundary contains a boundary power: indeed, inclusion in the radical gives such an exponent locally by finite generation, and one takes a maximum over a finite affine cover. The norm $|I|$ at a point is the maximum of the norms on any set of local generators of~$I$ at its centre.
+
+\begin{lemma}[The integral closure test on the boundary]
+\label{lem:c3-mc-integral}
+For a coherent ideal~$I$ cosupported on the boundary of a normal affine chart, a regular function~$f$ belongs to~$\overline{I}$ if and only if $|f| \le |I|$ at every boundary seminorm centred in the chart. Consequently, local ideal norms representing one function to possibly different positive powers on a finite cover glue to a global ideal norm after taking a common power.
+\end{lemma}
+
+\begin{proof}
+A monic equation of integral dependence for~$f$ over~$I$, with $i$-th coefficient in~$I^i$, gives the inequality $|f| \le |I|$, since otherwise the leading term strictly dominates all remaining terms in the ultrametric norm. Conversely, let~$A$ be the chart ring. In the Rees algebra $A[It]$, the element~$ft$ is integral over~$A[It]$ if and only if~$f$ is integral over~$I$; for the reverse implication on equations, one takes the homogeneous component of total degree equal to the degree of the monic equation in~$t$. The normalization of~$A[It]$ in its fraction field is finite over~$A[It]$ by excellence of the base, and is the intersection of its height-one discrete valuation rings in its fraction field (Stacks Project, Tags~\texttt{07QS} and~\texttt{031T}). Thus a failure of $f \in \overline{I}$ yields a discrete valuation~$v$ nonnegative on~$A[It]$ with $v(ft) < 0$, that is,
+\[
+  0 \le v(f) < -v(t) \le \min_{a \in I} v(a),
+\]
+where $v(f) \ge 0$ because $f \in A \subset A[It]$. It is therefore nonnegative on~$A$ and strictly positive on~$I$, hence strictly positive on~$\pi$ as $\pi^N \subset I$ for some~$N \ge 1$ (and finite on~$\pi$ since $\pi \neq 0$). Its restriction to~$A$ with multiplicative norm $\exp(-v)$ gives the required boundary seminorm counterexample, with generic support.
+
+This argument localizes, and taking integral closures commutes with localization by clearing denominators in the monic equation of integral dependence. Given local ideal norms representing one function to positive powers on a finite cover, pass to a common multiple of the exponents, replace each resulting power by its integral closure, and glue these integrally closed ideals using the test just proved on affine opens of overlaps. Off the boundary they are unit ideals, so they glue with the unit ideal away from the boundary.
+\end{proof}
+
+For the geometric tests we use the point realization from the untilt construction on the mixed side, and on the characteristic-$p$ side the bounded-seminorm hypothesis on the perfect complete valuation ring~$O^\flat$. In the latter case the norm on a finite-type chart is a seminorm on a polynomial algebra over~$\kappa$. Extend it to $\kappa^{\mathrm{perf}}$ by taking a sufficiently high $p$-power of each polynomial (so that all coefficients lie in~$\kappa$) and extracting the same root of its norm. A realization into~$O^\flat$ kills all defining relations (since elements of norm zero map to zero in~$O^\flat$) and extends over all denominators nonzero at the support. Thus testing these geometric points suffices in Lemma~\ref{lem:c3-mc-integral}.
+
+We recall the double charts of the Teichm\"uller correspondence. Locally on the mixed and tilted models, the completions along~$\pi$ are respectively
+\[
+  S/(F), \qquad S/(p), \qquad F = p - \pi g, \qquad \pi = \prod_{i=1}^n x_i^{\alpha_i}.
+\]
+Here~$S$ is complete for~$(p, \pi)$, the elements~$x_i$ constitute a $p$-basis pair, and only the boundary coordinates have positive exponent~$\alpha_i$. We use the formal lifting property of such a pair. Modulo~$p$, expansion in the $p$-box is unique, and iterating gives the same unique expansion in any $p^s$-box. In particular, the polynomial coordinate map modulo~$p$ is formally \'etale. Indeed, across a square-zero extension of $\FF_p$-algebras, the $p$-th powers of any two lifts of an element are identical. Substitution into the $p$-box expansion then yields the unique lift with the prescribed coordinate images, compatibly with multiplication by carrying exponents across the $p$-box.
+
+For the mixed version across a square-zero ideal killed by~$p$, one may use the same argument with the flat lifting criterion for formal \'etaleness modulo~$p$, or directly use the following description. For a map from~$S$ into the quotient, form the pullback extension $E \to S$ by the square-zero ideal~$N$ (with $pN = 0$). Since~$p$ is a nonzerodivisor on~$S$, we have $N \cap pE = 0$: if $pe \in N$, then $p$ times the image of~$e$ in~$S$ is zero, so $e \in N$ and hence $pe \in pN = 0$. Modulo~$p$, the coordinate lifting just proved produces a unique section $S/p \to E/p$ taking each~$x_i \bmod p$ to the specified coordinate lift in~$E/p$. The inverse image~$E'$ of its range in~$E$ maps isomorphically onto~$S$: it surjects because $pE \to pS$ is onto, and its kernel is $N \cap pE = 0$. Since each prescribed coordinate lift lies in~$E'$, the inverse isomorphism $S \xrightarrow{\sim} E' \subset E$ gives the unique section with the specified coordinates. Iteration proves existence and uniqueness of lifts over any complete separated target for a principal adic ideal containing~$p$, with the reduction and coordinate images fixed.
+
+A tilt point is represented by $\tau\colon S \to O^\flat$ (factoring through $S/p$). Its canonical lift $j_\tau\colon S \to W(O^\flat)$ sends~$x_i$ to~$[\tau x_i]$ and reduces to~$\tau$ modulo~$p$. Write $O_\xi = W(O^\flat)/(\xi)$ for the untilt of a distinguished element $\xi = [a] + pw$, with $|a| < 1$ and~$w$ a unit in~$W(O^\flat)$, and write $c^\sharp$ for the image of~$[c]$ in~$O_\xi$. In the correspondence, a mixed point has a lift~$j$ with $(j(F)) = (\xi)$. The pair agrees modulo~$(\tau\pi)^\sharp$ after applying sharp, and on boundary coordinates the error is at most $|\tau\pi|\,|\tau x_i|$. In particular,
+\[
+  r = |\tau\pi| = |\pi|_{\mathrm{mixed}}, \qquad |p|_{O_\xi} \le r.
+\]
+We use the chart compatibility of this relation and the iterated Teichm\"uller approximation of the overview (\S6.3.2). A canonical lift~$j_\tau$ gives a corresponding mixed point by taking $\xi = j_\tau(F)$. Indeed, its boundary monomial~$j_\tau(\pi) = [\tau\pi]$ is Teichm\"uller, and $j_\tau(F) = p - [\tau\pi] j_\tau(g)$ reduces to~$p$ over the Witt ring of the residue field and has constant Witt coefficient of norm at most $|\tau\pi| < 1$. The difference $j_\tau(s) - [\tau(s)]$ on a general element $s \in S$ is divisible by~$p$ in~$W(O^\flat)$, and hence divisible by~$(\tau\pi)^\sharp$ in the untilt~$O_\xi$.
+
+\begin{lemma}[The roots in the reverse comparison]
+\label{lem:c3-mc-roots}
+Assume every nonconstant monic polynomial over~$O^\flat$ has a root. For $c \in S/p$ and $m \ge 1$ there is a monic polynomial $P_c \in S[U]$ of degree~$p^{mn}$ with the following property. At any mixed point, every root~$\lambda$ of its evaluated polynomial lies in the untilt valuation ring~$O_\xi$, and for some corresponding tilt point~$\tau$,
+\[
+  \max\{|\lambda|, r^m\} = \max\{|\tau c|, r^m\}.
+\]
+The point~$\tau$ can be chosen so that its canonical lift~$j_\tau$ induces the given mixed point.
+\end{lemma}
+
+\begin{proof}
+The fraction field $\Frac(O^\flat)$ is algebraically closed by scaling monic equations into~$O^\flat$. So is the fraction field $\Frac(O_\xi)$, by P.~Scholze, \emph{Perfectoid spaces}, Publ.\ Math.\ IH\'ES \textbf{116} (2012), Proposition~3.8. To verify the hypotheses: when $a \neq 0$, passage to fractions makes~$O_\xi$ a complete nondiscretely valued field, Frobenius is surjective on $O_\xi/p = O^\flat/(a)$ since~$O^\flat$ is perfect, and the inverse limit of this quotient under Frobenius is~$O^\flat$. For the last assertion, raising lifts of the successive terms of an inverse-limit sequence to their $p^i$-th powers yields compatible residues modulo~$a^{p^i}$ converging in the $a$-adically complete ring~$O^\flat$, and perfection recovers all terms uniquely. If $a = 0$, then $O_\xi = O^\flat$ and algebraic closedness in characteristic~$p$ is immediate. All roots of monic integral polynomials over~$O_\xi$ are integral (since~$O_\xi$ is a valuation ring).
+
+Moreover, the sharp map $\sharp\colon O^\flat \to O_\xi$, $u \mapsto [u] \bmod \xi$, is surjective. Given any element of~$O_\xi$, choose compatible successive $p$-th roots in~$O_\xi$ (using algebraic closedness of $\Frac(O_\xi)$ and integrality of roots) and reduce them modulo~$p$. Their inverse-limit element in~$O^\flat$ has the required sharp image: congruence modulo~$p$ improves to congruence modulo~$p^{i+1}$ on taking $p^i$-th powers, so $[u] \bmod \xi$ agrees with the given element modulo every~$p^{i+1}$ (and the case $a = 0$ is immediate).
+
+Set $q = p^m$, write $c = \sum_{0 \le I_i < q} b_I^q x^I \bmod p$ with lifts $b_I \in S$, and let $P_c \in S[U]$ be the characteristic polynomial of multiplication by
+\[
+  \left(\sum_I b_I Z^I\right)^q
+  \quad\text{on}\quad S[Z_1, \ldots, Z_n]/(Z_i^q - x_i)_i.
+\]
+This $S$-algebra is free of rank~$q^n = p^{mn}$ on the $q$-box. After evaluation in the algebraically closed untilt field $\Frac(O_\xi)$, its eigenvalues are the values $\lambda = (\sum_I (j(b_I) \bmod \xi)\,\theta^I)^q$ at root tuples $\theta_i^q = j(x_i) \bmod \xi$, counted with multiplicity. Indeed, each one-variable split quotient $\Frac(O_\xi)[Z_i]/(Z_i^q - (j(x_i)\bmod\xi))$ admits a filtration by successive linear factors with one-dimensional quotients on which~$Z_i$ acts by the corresponding root; tensoring these~$n$ filtrations yields the eigenvalue description, including in the presence of multiple roots.
+
+For each such root tuple $(\theta_1,\dots,\theta_n)$ (with $\theta_i \in O_\xi$), choose $u_i \in O^\flat$ with $u_i^\sharp = \theta_i$. The reduction of $j \bmod \xi$ modulo~$p$ maps $S \to O_\xi/p = O^\flat/(a)$ sending~$x_i$ to $u_i^q \bmod a$. Lift this reduction to $\tau\colon S \to O^\flat$ with $\tau(x_i) = u_i^q$ by the formal lifting property above (using the reduction itself if $a = 0$). Note that this~$\tau$ depends only on the mixed point, $q$, and the chosen root tuple, and not on~$c$. These values satisfy $|\tau(x_i)| = |u_i^q| = |(u_i^q)^\sharp| = |j(x_i)|_{O_\xi}$ and therefore have the required boundary norms. In~$O_\xi$, the map induced by the canonical lift~$j_\tau$ now has precisely the coordinate images $(u_i^q)^\sharp = j(x_i) \bmod \xi$ and the reduction of $j \bmod \xi$ modulo~$p$, hence equals $j \bmod \xi$ by uniqueness of lifting. Thus~$\xi$ divides~$j_\tau(F)$ in~$W(O^\flat)$, and the quotient is a unit because both elements map to~$p$ times a unit over the Witt ring of the residue field. This establishes the asserted correspondence.
+
+Finally, in~$W(O^\flat)$ the elements $\sum_I j_\tau(b_I)[u]^I$ and $\bigl[\sum_I \tau(b_I) u^I\bigr]$ are congruent modulo~$p$. After raising both to the $q = p^m$-th power, they are congruent modulo~$p^{m+1}$; passing to the untilt~$O_\xi$, their difference has norm at most $|p|_{O_\xi}^{m+1} \le r^{m+1} \le r^m$. The first element so obtained is~$\lambda$, and the second is $[\sum_I \tau(b_I)^q (u^q)^I] \bmod \xi = (\tau c)^\sharp$, which has norm~$|\tau c|$. The ultrametric inequality yields $\max\{|\lambda|, r^m\} = \max\{|\tau c|, r^m\}$, as required.
+\end{proof}
+
+\begin{proofidea}[Norm transfer across graded double charts]
+Going from the mixed side to the tilted side applies iterated Teichm\"uller approximation modulo a boundary cutoff~$r^m$ to each lifted generator, raising to a common power~$p^s$ so that the tilted elements reproduce the mixed norm at every canonical lift. Going in reverse uses Lemma~\ref{lem:c3-mc-roots}: because a single root tuple~$\theta$ yields a single tilt partner~$\tau_\theta$ simultaneously for all lifted generators~$c$, the maximum of $\max(|\lambda|, r^m)$ over all generators and all roots of~$P_c$ equals the target power~$H^d$, and the largest root norm of each monic polynomial~$P_c$ is read off from its coefficients~$a_{ci}$ via $\max_i |a_{ci}|^{1/i}$ and cleared to integral exponents by~$E = D!$. Homogeneity is preserved by twisting canonical pairs by units of~$O^\flat$ (and their sharp images) inside the same untilt, then isolating individual homogeneous components by avoiding the zero locus of a nonzero residual Laurent polynomial over the infinite residue field~$\widetilde{O^\flat}$.
+\end{proofidea}
+
+\begin{theorem}[Norm transfer in graded double charts]
+\label{thm:c3-mc-transfer}
+On the two boundary tubes of a tilt pair as above, with realization of boundary seminorms, suppose functions $H, H^\flat$ agree at every corresponding pair and satisfy $r^M \le H \le 1$ for some integer $M \ge 1$. A positive power is a coherent ideal norm cosupported on the boundary on one side if and only if this is true on the other. When the double charts are graded compatibly, homogeneous ideals may be used on both sides if they can be used on one.
+\end{theorem}
+
+\begin{proof}
+Work first in one double chart. Suppose $H^d = |I|$ on the mixed side, and put $m = Md$. Lift finitely many generators of~$I$ modulo~$\pi^m$ to elements $h \in S$. Taking the maximum with~$r^m$ makes the choice of lifts harmless (and leaves $|I| = H^d \ge r^m$ unchanged). For each~$h$, iterated Teichm\"uller approximation supplies an integer $s \ge 0$ and an element $c \in S/p$, independent of the point, such that
+\[
+  \max\{|j_\tau h|, r^m\}^{p^s} = \max\{|\tau c|, r^{mp^s}\}
+\]
+in the canonical untilt. Pass to a common~$s$ across the finitely many generators by taking further $p$-powers, return the resulting elements~$c$ to the tilted chart modulo~$\pi^{mp^s}$, and adjoin the boundary power~$\pi^{mp^s}$. Their ideal has norm $(H^\flat)^{dp^s}$ at every tilted point by the agreement of~$H$ and~$H^\flat$ at canonical partners.
+
+Conversely, suppose $(H^\flat)^d = |I^\flat|$ on the tilted side. With $m = Md$, take lifts $c \in S/p$ of finitely many generators of~$I^\flat$ modulo~$\pi^m$ and put $D = p^{mn}$. At a given mixed point, for a fixed \emph{single} root tuple~$\theta$ in Lemma~\ref{lem:c3-mc-roots}, the same tilt partner~$\tau_\theta$ works for every generator~$c$, so
+\[
+  \max_c \max\{|\lambda(c,\theta)|, r^m\}
+  = \max_c \max\{|\tau_\theta c|, r^m\}
+  = \max\{|I^\flat|(\tau_\theta), r^m\}
+  = H^d.
+\]
+Taking the maximum over all root tuples~$\theta$ as well shows that the maximum over all generators and all roots, together with~$r^m$, equals~$H^d$. This uses agreement of~$H$ and~$H^\flat$ at every partner, even when different root tuples produce different partners. Write
+\[
+  P_c(U) = U^D + \sum_{i=1}^D a_{ci} U^{D-i}.
+\]
+The largest root norm of~$P_c$ equals $\max_{1 \le i \le D} |a_{ci}|^{1/i}$, by the monic equation in one direction (if $|\lambda| > \max_i |a_{ci}|^{1/i}$ then $\lambda^D$ strictly dominates) and by the elementary symmetric functions in the other. Take $E = D!$. Return the powers $a_{ci}^{E/i}$ to the mixed chart modulo~$\pi^{mE}$ and adjoin this boundary power~$\pi^{mE}$. Their ideal has norm $H^{dE}$.
+
+For the grading assertion, twist a canonical pair $(\tau, j_\tau)$ by a tuple of units~$u$ of~$O^\flat$ on the tilted side and their sharp images~$u^\sharp$ on the mixed side. These give another canonical pair in the same untilt. Indeed, on~$S$ multiply each homogeneous weight~$w$ by the corresponding character~$[u]^w$ of the Teichm\"uller units. This defines a homomorphism by the graded ring property modulo every~$(p, \pi)^l$. The evaluation converges in the $(p, [\tau\pi])$-adic topology on~$W(O^\flat)$, since $j_\tau(\pi) = [\tau\pi]$ and the ideal~$(p, \pi)^l$ is homogeneous. For completeness, modulo~$p^N$ multiplication by~$[\tau\pi]^l$ scales standard Witt coordinate $i < N$ by $(\tau\pi)^{lp^i}$, so coordinatewise completeness of~$O^\flat$ for~$(\tau\pi)$ and then passage to the inverse limit in~$N$ give $(p, [\tau\pi])$-adic completeness of~$W(O^\flat)$. The defining equation~$F$ has weight zero (so $j_\tau^u(F) = j_\tau(F) = \xi$ remains unchanged), and each coordinate~$x_i$ still maps to a Teichm\"uller lift. The chart maps respect the gradings to every boundary order. Every point on either side admits a canonical partner (using Lemma~\ref{lem:c3-mc-roots} on the mixed side). A homogeneous input norm is therefore invariant under these twists, and the same invariance follows for the output norm.
+
+For a regular function $f = \sum f_\ell$ in the output ideal on a graded chart (decomposed into homogeneous components~$f_\ell$), its largest component norm at a fixed point is attained by the norm of some twist of~$f$: when $\max_\ell |f_\ell| > 0$, divide by a component of maximal nonzero norm and choose a unit tuple whose reduction avoids the zero locus of the resulting nonzero residual Laurent polynomial over the infinite residue field~$\widetilde{O^\flat}$ (the zero case needs no test). By twist-invariance of the output norm, every~$f_\ell$ satisfies the ideal norm bound. The same argument applies to the integral closure by Lemma~\ref{lem:c3-mc-integral}, so this integral closure is homogeneous. Glue over finitely many charts by Lemma~\ref{lem:c3-mc-integral}, taking a common exponent. The grading is preserved by gluing because on each invariant affine chart the torus coaction takes the ideal into its Laurent extension, and these coactions agree on overlaps, being induced by the same grading on rational functions.
+\end{proof}
+
+\section{Stable ideals through a window}
+\label{sec:c3-mc-window-stable}
+
+Consider a window~$V$ on a normalized admissible blowup of the mixed frame. The boundary is principal with strict normal crossings. The invertible monomial ideal~$T$ satisfies $T^{r_0} = \pi$, where $r_0 \ge 4\delta + 1$ for the dimension plus residue $p$-degree~$\delta$ at every boundary point. Retain the homogeneous charts, equivariance, and quasi-projective sections of the window hypotheses. Suppose the boundary is nonempty and connected. We take the Frobenius-lift base and the perfect complete valuation ring~$O^\flat$ of Section~\ref{sec:c3-mc-recover} with the stated largeness, monic-root, and bounded-seminorm properties, and boundary containing~$p$ and all base parameters. An \emph{admissible ideal} means a coherent homogeneous ideal cosupported on the boundary. \emph{Stability} on~$V$ adds equality of norms along the specified moves~$\omega$ and on open $T$-balls; a ball uses logarithmic distances in the boundary coordinates and ordinary distances in the remaining coordinates, with radius~$|T|$.
+
+Fix a tilt frame. We recall the data that enter our arguments. There are projections and a tilt pair
+\[
+  V \ \xleftarrow{\ u\ }\ \widehat{V}
+    \ \longleftrightarrow\ V^\flat
+    \ \xleftarrow{\ v\ }\ Y.
+\]
+Here~$Y$ is the space of the localized frame over~$\kappa$. Both outer maps~$u, v$ pull back the boundary and respect the gradings. The middle spaces $\widehat{V}, V^\flat$ are affine with a common reduction modulo the boundary ideal. Their double charts realize this reduction, the correspondence is compatible on overlaps, and there are graded double charts about every boundary point on either side. The mixed space~$\widehat{V}$ has faithful base action and the same boundary containment; hence the lifting theorem in~\S6.3.1 of the overview applies also to~$\widehat{V}$: $p$ and each base parameter have norm at most $|\pi| < 1$, and the hypotheses on~$O^\flat$ are exactly the monic-root and bounded-seminorm assumptions of that theorem. The residue characteristic prime in the frame is necessarily~$p$, the only rational prime noninvertible in the local base.
+
+At every point of~$\widehat{V}$ there is a product chart over an affine chart~$R$ of~$V$ of the form
+\[
+  R[Z_1, \ldots, Z_b, Z_1^{-1}, \ldots, Z_a^{-1}]_h.
+\]
+Every fibre of~$u$ has a point generalizing all its points, and the extension of torus weights adds zero coordinates. On~$Y$ the charts over tilted charts~$B$ of~$V^\flat$ have the form
+\[
+  B[\beta_1, \ldots, \beta_N]_h, \qquad h(0) = 1 + \pi c, \quad c \in B,
+\]
+where the~$\beta_j$ are a fixed algebraically independent homogeneous tuple and~$h$ (hence~$h(0)$) is homogeneous of weight zero (from the tilt-frame construction in Chapter~2). These base charts~$B$ cover the tilted boundary. All fibre coordinates in the product descriptions are algebraically independent over their base fields. The projections~$u, v$ are flat and open. At a point above a base point, the inverse image of the upstairs local ring in the base function field is the downstairs local ring: indeed, the local homomorphism is faithfully flat, so if $a/b$ lies in the upstairs local ring then $a \in bR$ in the base local ring. Thus restriction agrees also on the support rings of geometric points. Moving a support off the boundary between~$V$ and the original frame uses the isomorphism away from the boundary.
+
+Write $z \mid P$ for geometric points on the boundary tubes of~$Y, V$ such that $v(z)$ corresponds to some~$\widehat{P}$ with $u(\widehat{P}) = P$, keeping the same untilt on restriction. For a seminorm~$\zeta$ on~$Y$, the notation $\zeta \mid P$ means that some such~$z$ realizes~$\zeta$. All points linked in this way have the same boundary norm. The \emph{move dictionary} asserts the following four properties:
+\begin{enumerate}
+  \item Every~$z$ and every~$P$ has a partner. Any two points~$P_1, P_2$ under a single~$z$ belong to the same open $T$-ball.
+  \item An open mixed Taylor move on~$Y$ leads under the relation to a finite chain of open $T$-ball steps and $\omega$-moves on~$V$ for any choice of partners of the endpoints.
+  \item An open $T$-ball step on~$V$ lifts to an open mixed Taylor move on~$Y$. An $\omega$-move on~$V$ lifts to a finite chain of open mixed Taylor moves and torus moves on~$Y$.
+  \item Two points~$z_1, z_2$ over a fixed~$P$ with the same geometric reduction on a common chart of~$Y$ are joined by a finite chain of open mixed Taylor moves and torus moves.
+\end{enumerate}
+Here \emph{geometric reduction} means agreement of the evaluations in the residue field, not merely coincidence of the two centre primes.
+
+On each chart of~$Y$, the two mixed Taylor systems use respective absolute $p$-bases $(X, \theta, \omega_*)$; we write~$\omega_*$ for the unscaled coordinates to distinguish them from the move relation~$\omega$. Both systems fix~$X$, and~$T$ on~$Y$ denotes the given monomial in~$X$ with $T^{r_0}$ generating the boundary. The formal expansions are
+\[
+  X \longmapsto X, \qquad
+  \theta \longmapsto \theta + T U, \qquad
+  \omega_* \longmapsto \omega_* + W.
+\]
+An \emph{open move} evaluates at parameters of norm strictly less than~$1$. A \emph{torus move} multiplies each homogeneous weight by its character at a tuple of one-units. In the first system, the coordinates other than the last~$N$ lie in~$B$, and the last block is $G\beta$ with $G \in \mathrm{GL}_N(B)$. \emph{Stability} on~$Y$ means admissibility together with the condition that, for each of the two presentation families at every point, every coefficient of every expanded element of the stalk ideal lies in the integral closure of that stalk ideal.
+
+\begin{lemma}[Testing Taylor stability by open moves]
+\label{lem:c3-mc-taylor}
+An admissible ideal on~$Y$ is stable precisely when its norm is unchanged by all open mixed Taylor moves. Its norm is always unchanged by torus moves.
+\end{lemma}
+
+\begin{proof}
+Each displayed Taylor map exists uniquely on its chart and on the function field: modulo each power of the parameter ideal apply the $p$-basis lifting argument, then pass to the inverse limit. Uniqueness gives the additive group law by testing on the $p$-basis, since~$T$ (a monomial in~$X$) is fixed. These maps preserve localizations at the centre by formal inversion of power series with invertible constant term. The evaluation rule is ordinary convergent evaluation: a tail of order~$l$ at parameters of norm at most $s < 1$ has norm at most~$s^l$. Evaluation preserves geometric reduction. Conversely, evaluation at any parameters of norm strictly less than~$1$ defines a point, taking the support to be the kernel of the resulting chart map and localizing there: nonzero constants in the coefficient field~$\kappa$ have norm~$1$ by boundedness of their inverses, and the boundary monomial retains its norm. The inverse translation uses the negatives of the same parameters. All assertions continue to hold for zero parameters or an empty block.
+
+We check explicitly the possible difference between the systems on the charts and the given presentation families. At the local ring~$R$ of a centre, take a member of the first family supplied by its cover. By the tilt-frame assumption, it is the first system on some chart containing the centre, up to renumbering (domination of a point on the same separated space implies equality of points). Write~$\sigma$ for the first system on any other chart containing this centre. To express~$\sigma$ in terms of the chosen member, substitute
+\[
+  U_a \longmapsto (\sigma\theta_a - \theta_a)/T, \qquad
+  W_b \longmapsto \sigma(\omega_{*,b}) - \omega_{*,b},
+\]
+using the coordinates of the chosen member. These power series have zero constant term. The overlap congruence in the mixed chart data ensures that the first block is integral over~$R$ in the sense that \emph{each coefficient belongs to~$R$}. The second block already has coefficients in~$R$. Equality of the substituted expansion with~$\sigma$ follows by uniqueness on the field $p$-basis. Exactly the second overlap congruence gives the corresponding result for the second family. Each coefficient after substitution is a finite $R$-linear combination of original coefficients. Hence the stability test for the given presentation families implies the test for every system used by a move.
+
+For a stable ideal, the integral-dependence equations bound every evaluated coefficient by the ideal norm at the starting point. Applying this to generators and using convergence shows that an open move does not increase the ideal norm, and applying the inverse move gives the opposite inequality. Torus invariance follows from taking homogeneous generators, each multiplied by a unit of norm~$1$.
+
+Conversely, fix a system on one chart and a finite generating set of the ideal. At any geometric boundary point, evaluate the expansion of a generator on the closed polydisc of radius $s < 1$. Its supremum there equals the maximum of the coefficient norms times~$s^{\deg}$: rescale the parameters by an element of~$O^\flat$ of norm~$s$, divide by a largest nonzero term (noting that only finitely many terms survive modulo the maximal ideal), and avoid the zero locus of the resulting nonzero reduction polynomial over the infinite residue field~$\widetilde{O^\flat}$. All positive radii below~$1$ are available. By hypothesis, this supremum is at most the initial ideal norm. Letting~$s$ increase to~$1$ bounds every coefficient by the ideal norm. Lemma~\ref{lem:c3-mc-integral} places every coefficient in the integral closure of the ideal on that chart. Localization and the product formula for Taylor coefficients give the result for arbitrary elements of the stalk ideal, while the unit ideal off the boundary requires no estimate. Every member of a specified presentation family at that point arises as such a chart system.
+\end{proof}
+
+\begin{lemma}[Contraction in the extra tilt variables]
+\label{lem:c3-mc-contract}
+For a stable ideal~$L$ on~$Y$, there is an admissible ideal~$I^\flat$ on~$V^\flat$ with
+\[
+  |L|(z) = |I^\flat|(v(z))
+\]
+at all geometric boundary points~$z$.
+\end{lemma}
+
+\begin{proof}
+On a chart $B[\beta]_h$ of~$Y$, take generators of~$L$ with polynomial numerators $f \in B[\beta]$, clearing denominators by units. Translation of~$\beta$ alone by a tuple~$w$ of norm strictly less than~$1$ is a first-system open move. Indeed, use the last-block increment $G(z) w$ evaluated at the starting point~$z$, setting all other increments to zero: the formal map fixing~$B$ and sending $\beta \mapsto \beta + G^{-1} W_{\mathrm{last}}$ agrees with the first-system Taylor map with zero non-last increments by uniqueness on the $p$-basis, and evaluating at $W_{\mathrm{last}} = G(z) w$ sends $\beta \mapsto \beta + w$ while keeping denominators units. By Lemma~\ref{lem:c3-mc-taylor}, taking suprema over all such translations~$w$ with $|w| < 1$ recovers the initial norm~$|L|(z)$ itself. For a polynomial in~$\beta$, the supremum over the open unit ball about any integral tuple~$z(\beta)$ equals the maximum of its $B$-coefficient norms: this follows from the Gauss computation of Lemma~\ref{lem:c3-mc-taylor} and invariance of the coefficient maximum under integral translation, by applying the binomial formula in both directions. Thus, for every geometric boundary point~$z$ centred in~$B[\beta]_h$, $|L|(z)$ equals the maximum of the norms of all $B$-coefficients of all the numerators~$f$, evaluated at~$v(z)$.
+
+In particular, applying this same identity at the point~$z_0$ having the same restriction~$v(z)$ to~$B$ and $\beta = 0$ shows that $|L|(z) = |L|(z_0)$. This zero section $\beta \mapsto 0$ exists over a neighbourhood of the entire boundary in~$\Spec B$, since $h(0) = 1 + \pi c$ is a unit at every boundary point. The local zero sections agree on overlaps: at the generic point of~$V^\flat$ they give evaluation at the same zero tuple of the common algebraically independent variables~$\beta$, and~$Y$ is separated. They are torus-equivariant because the tuple~$\beta$ is homogeneous and $h(0)$ is homogeneous of weight zero. Pull back~$L$ along this global boundary-neighbourhood section and extend by the unit ideal away from the boundary; these two prescriptions agree off the boundary because~$L$ contains a power of~$\pi$. This defines the required admissible ideal~$I^\flat$ on~$V^\flat$.
+\end{proof}
+
+\begin{lemma}[Descent through mixed product charts]
+\label{lem:c3-mc-mixed-product}
+Let $\widehat{J}$ be an admissible ideal on~$\widehat{V}$. Assume its norm agrees at any two lifts of the same point~$P$ with the same geometric reduction. Then its norm is the pullback of the norm of an admissible ideal~$J$ on~$V$.
+\end{lemma}
+
+\begin{proof}
+On a product chart $R[Z_1, \ldots, Z_b, Z_1^{-1}, \ldots, Z_a^{-1}]_h$ over an affine chart~$R$ of~$V$, clear all denominators of a finite generating set of~$\widehat{J}$, including the inverted coordinates~$Z_1, \ldots, Z_a$. Those denominators are units (norm~$1$) at every point centred in this chart. On the base chart~$R$, take the ideal generated by all $R$-coefficients of these polynomial numerators together with a boundary power~$\pi^M$ contained in~$\widehat{J}$. Fix~$P$ and any lift~$\widehat{P}$ in this chart. Varying the~$Z_j$ by increments of norm strictly less than~$1$ in the untilt of~$P$ keeps the same geometric reduction and preserves all unit conditions. The Gauss computation over the untilt valuation ring shows that the norm of the base coefficient ideal at~$P$ equals $|\widehat{J}|(\widehat{P})$: this uses only integral translation and arbitrarily large radii below~$1$, all of which exist in the untilt valuation ring.
+
+Shrink the base chart~$\Spec R$ to the image of the product chart. This image is open, cut out by the nonvanishing of at least one $R$-coefficient of~$h$ in the fibre after clearing Laurent powers of~$Z_1, \ldots, Z_a$. Every~$P$ centred in this image admits a lift in the chart by choosing residue coordinates in the infinite residue field of the untilt avoiding these finitely many unit restrictions and lifting them. For two product charts meeting the same fibre over~$P$, their intersection still meets that fibre because both contain its generic point. Over the residue field of the centre of~$P$, this intersection remains a nonempty open of a localized affine space, and remains nonempty after base change to the residue field of the untilt since field extension is faithfully flat. Choose a rational point of this nonempty open over the infinite residue field of the untilt and lift its coordinates in the first chart; this gives a lift of~$P$ whose centre lies in both product charts. The two base coefficient ideals therefore have identical norms over the common base open. Applying Lemma~\ref{lem:c3-mc-integral} glues their integral closures to a coherent ideal~$J$ on~$V$ without changing the exponent.
+
+Finally, twist~$P$ by torus units on a homogeneous chart of~$V$, and lift the twist to the enlarged torus on~$\widehat{V}$ by adjoining ones in the extra torus coordinates. Twisting a lift of~$P$ gives a lift of the twisted point by equivariance, and the norm of the homogeneous ideal~$\widehat{J}$ upstairs is unchanged. Hence $|J|$ is invariant under torus twists. The residual Laurent polynomial argument of Theorem~\ref{thm:c3-mc-transfer} shows that the integrally closed ideal~$J$ is homogeneous.
+\end{proof}
+
+\begin{proofidea}[Ascent and descent of stable ideals]
+Ascent pushes $|u^* J|$ across the tilt pair $\widehat{V} \leftrightarrow V^\flat$ via Theorem~\ref{thm:c3-mc-transfer} (using stability of~$J$ on open $T$-balls to make $H^\flat(\tau)$ independent of the choice of partner~$P$ under the zero-section lift of~$\tau$), then pulls back along~$v$ to~$Y$, where stability follows immediately from move-dictionary rule~(2) and Lemma~\ref{lem:c3-mc-taylor}. Descent reverses the bridge: Lemma~\ref{lem:c3-mc-contract} contracts~$L$ from~$Y$ to~$V^\flat$; move-dictionary rule~(4) simultaneously makes the transferred function~$H$ on~$\widehat{V}$ well-defined and invariant across lifts of a fixed~$P$ sharing the same geometric reduction; Theorem~\ref{thm:c3-mc-transfer} and Lemma~\ref{lem:c3-mc-mixed-product} then descend a power of~$H$ to~$J$ on~$V$, whose stability follows from move-dictionary rule~(3).
+\end{proofidea}
+
+\begin{theorem}[Ascent of stable ideals]
+\label{thm:c3-mc-ascent}
+For every stable ideal~$J$ on~$V$ there exist a stable ideal~$L$ on~$Y$ and an integer $D \ge 1$ such that
+\[
+  |L|(\zeta) = |J|(P)^D \qquad (\zeta \mid P).
+\]
+\end{theorem}
+
+\begin{proof}
+Set $H = |u^* J|$ on~$\widehat{V}$. For any tilted point~$\tau$ on~$V^\flat$, lift~$\tau$ to a point~$z$ on~$Y$ via the zero section $\beta = 0$, and put $H^\flat(\tau) = |J|(P)$ for any~$P$ with $z \mid P$. This is well-defined by move-dictionary rule~(1) and stability of~$J$ on open $T$-balls. For every mixed partner~$\widehat{P}$ of~$\tau$, the point $u(\widehat{P})$ lies under this same~$z$ by definition of the relation $z \mid P$. Hence $H$ and $H^\flat$ agree at every corresponding partner pair, and a power of the boundary bounds them below. Theorem~\ref{thm:c3-mc-transfer} produces an admissible ideal~$I^\flat$ on~$V^\flat$ and $D \ge 1$ with $|I^\flat| = (H^\flat)^D$. Pull~$I^\flat$ back along~$v$ to obtain an admissible ideal $L = v^* I^\flat$ on~$Y$. This ideal~$L$ has the claimed norm also for points with arbitrary~$\beta$, because the relation $z \mid P$ depends on~$z$ only through~$v(z)$. By move-dictionary rule~(2), $|L|$ is constant along all open mixed Taylor moves, so Lemma~\ref{lem:c3-mc-taylor} gives stability of~$L$.
+\end{proof}
+
+\begin{theorem}[Descent of stable ideals]
+\label{thm:c3-mc-descent}
+For every stable ideal~$L$ on~$Y$ there exist a stable ideal~$J$ on~$V$ and an integer $D \ge 1$ such that
+\[
+  |J|(P) = |L|(\zeta)^D \qquad (\zeta \mid P).
+\]
+\end{theorem}
+
+\begin{proof}
+Contract~$L$ by Lemma~\ref{lem:c3-mc-contract} to an admissible ideal~$I^\flat$ on~$V^\flat$ with $|L|(z) = |I^\flat|(v(z))$. For each mixed point~$\widehat{P}$ on~$\widehat{V}$, set $H(\widehat{P}) = |I^\flat|(\tau)$ at any corresponding tilted partner~$\tau$. We verify independence of the choice of~$\tau$, and simultaneously the stronger invariance hypothesis required by Lemma~\ref{lem:c3-mc-mixed-product}.
+
+Let $\widehat{P}_1, \widehat{P}_2$ have the same projection $P = u(\widehat{P}_1) = u(\widehat{P}_2)$ and the same geometric reduction on~$\widehat{V}$ (this includes two copies of the same point with two different tilt partners). All tilt partners $\tau_1, \tau_2$ of $\widehat{P}_1, \widehat{P}_2$ have the same geometric reduction under the fixed identification of $\widehat{V}$ and $V^\flat$ modulo the boundary. Indeed, on the global affine rings lift corresponding residue classes to any double chart of the pair; their lifts to~$S$ agree modulo~$(p, \pi)$, and the correspondence gives equality after further reduction to the common residue field $\widetilde{O_\xi} = \widetilde{O^\flat}$ of~$O_\xi$ and~$O^\flat$. This test is independent of the chart because each double chart induces the specified boundary identification. Choose a common tilted base chart~$B$ from the product cover of~$Y$ at this centre and take both lifts $z_1, z_2$ with $\beta = 0$. They have the same geometric reduction on the whole localized product chart $B[\beta]_h$ and both satisfy $z_i \mid P$. Move-dictionary rule~(4) and Lemma~\ref{lem:c3-mc-taylor} give $|L|(z_1) = |L|(z_2)$, and contraction yields $|I^\flat|(\tau_1) = |I^\flat|(\tau_2)$, proving both well-definedness and same-reduction invariance for~$H$.
+
+Now~$H$ and~$|I^\flat|$ agree at every corresponding pair and are bounded below by a boundary power. By Theorem~\ref{thm:c3-mc-transfer}, an admissible ideal~$\widehat{J}$ on~$\widehat{V}$ has norm~$H^D$ for some $D \ge 1$. Lemma~\ref{lem:c3-mc-mixed-product} descends that norm to an admissible ideal~$J$ on~$V$, giving $|J|(P) = |L|(\zeta)^D$ for every $\zeta \mid P$. Finally, lift each open $T$-ball step and each $\omega$-move on~$V$ to a chain of mixed Taylor and torus moves on~$Y$ by move-dictionary rule~(3). By Lemma~\ref{lem:c3-mc-taylor}, $|L|$ is constant along each lifted chain; since the norm equality holds at \emph{all} partners, $|J|$ is invariant under all open $T$-ball steps and $\omega$-moves, proving stability of~$J$.
+\end{proof}
+
+\section{The ball supremum and the stable majorant}
+\label{sec:c3-mc-sup-majorant}
+
+Retain the window~$V$ and its tilt frame. Write $r = |\pi|(P)$ and $t = r^{1/r_0}$; thus $r < t < 1$. We distinguish the open $T$-ball $B_t(P)$ used in the definition of a move from the closed ball $\overline{B}_t(P)$ entering the ball supremum
+\[
+  S_I(P) = \sup_{Q \in \overline{B}_t(P)} |I|(Q).
+\]
+We use the chart comparison and lifting for both open and closed radii (Lemma~\ref{lem:c3-mix-cutoff} and Theorem~\ref{thm:c3-mix-product-balls}). In a product double chart, the open and closed logarithmic balls at a lift~$\widehat{P}$ project onto the corresponding balls at~$P$ on the window. In either case, membership is read at canonical tilt representatives by the same logarithmic inequalities and uniform nearness. In particular, all partners of a fixed tilt point project into one open $T$-ball. Here and below an open or closed ball is allowed to contain points with an arbitrary geometric support, with the centre and its geometric reduction preserved by the defining inequality.
+
+\begin{lemma}[A tilted ideal for the closed supremum]
+\label{lem:c3-mc-sup}
+For every admissible ideal~$I$ on~$V$, there exist an admissible ideal~$L$ on~$Y$ and an integer $d \ge 1$ such that
+\[
+  |L|(\zeta) = S_I(P)^d \qquad (\zeta \mid P).
+\]
+One obtains the same supremum~$S_I(P)$ over the open $T$-ball~$B_t(P)$. It dominates~$|I|(P)$, and equals~$|I|(P)$ wherever~$|I|$ is constant throughout~$B_t(P)$. Moreover, a positive power of~$S_I$ is the norm of an admissible ideal on~$V$.
+\end{lemma}
+
+\begin{proof}
+Logarithmic balls of fixed radius $t < 1$ through each other coincide, since each boundary coordinate has fixed norm throughout the ball and the ordinary ultrametric inequalities apply after normalization by that norm. Work in a graded product double chart about a lift~$\widehat{P}$ of~$P$. The ball comparison of Theorem~\ref{thm:c3-mix-product-balls} therefore makes $S_I(u(\widehat{P}))$ a well-defined function of any tilted partner~$\tau$. For the fixed chart, every tilt point in the corresponding tilted ball gives a mixed point in the mixed ball by its canonical lift; conversely, every mixed point of the ball admits a canonical tilt representative there by the root construction of Lemma~\ref{lem:c3-mc-roots}. Thus on this ball one may evaluate a finite set of generators of~$u^* I$ at canonical lifts only.
+
+Choose $M \ge 1$ with $\pi^M \subset I$. The boundary norm~$r$ is constant throughout the ball. The forward Teichm\"uller calculation of Theorem~\ref{thm:c3-mc-transfer}, applied individually to these generators with cutoff~$r^M$, yields after one common power $q = p^s$ finitely many functions~$c$ on the tilted chart and the cutoff~$r^{Mq}$. It remains to compute the suprema of these functions~$c$ on the tilted logarithmic ball.
+
+Write~$x_i$ for the chart $p$-basis, and set $l_i = x_i$ on boundary coordinates and $l_i = 1$ otherwise. Put $b = \prod_i x_i^{\alpha_i/r_0}$; these exponents are integers by the monomial radius clause in the tilt data, and $|b| = t$. Use the formal Taylor expansion $x_i \mapsto x_i + l_i Z_i$, denoting the coefficient of~$Z^\nu$ in the expansion of~$c$ by~$c_\nu$. These coefficients are regular by the $p$-basis lifting argument (equivalently, one can work in~$S/p$ and return coefficients to the tilted chart modulo the final boundary power~$\pi^{Mq}$). Evaluation with $|Z_i| \le t$ parametrizes the entire closed tilted ball. Indeed, it produces the required coordinate values with uniform nearness, and any other chart homomorphism having those same coordinate values and uniformly near to the initial map agrees with it: expand an arbitrary element in the $p^a$-box; if two maps differ by at most $s < 1$ on all elements, agreement on the coordinates improves this bound to~$s^{p^a}$, and letting $a \to \infty$ forces equality. The open ball corresponds to the strict parameter inequalities $|Z_i| < t$. On either ball the supremum is therefore $\max_\nu |c_\nu| t^{|\nu|}$, by the Gauss test with smaller radii tending to~$t$. With the cutoff~$r^{Mq} = t^{r_0 Mq}$ present, all terms with $|\nu| \ge r_0 Mq$ are absorbed into the cutoff, so we need only the finitely many functions
+\[
+  b^{|\nu|} c_\nu \quad (|\nu| < r_0 Mq), \qquad \pi^{Mq}.
+\]
+This proves rational ideal representability on the tilt, with identical suprema for the open and closed balls.
+
+For homogeneity, twist the initial canonical pair by units of~$O^\flat$ (and their sharp images) as in Theorem~\ref{thm:c3-mc-transfer}. Each tilted coordinate has a weight, so the twist bijects the tilted ball about~$\tau$ onto the tilted ball about the twisted point, carrying canonical mixed evaluations to twisted canonical mixed evaluations with $|u^* I|$ unchanged. The integral-closure argument of Theorem~\ref{thm:c3-mc-transfer} and finite gluing give a homogeneous ideal~$I^\flat$ on~$V^\flat$ for one common power~$d$. Pull back along~$v$ to obtain $L = v^* I^\flat$ on~$Y$. The lower bound $S_I(P) \ge |I|(P)$ and the equality assertion where~$|I|$ is constant on~$B_t(P)$ now follow immediately from the open-ball supremum formula.
+
+For the last assertion, the functions~$S_I \circ u$ on~$\widehat{V}$ and $|I^\flat|^{1/d}$ on~$V^\flat$ agree at all corresponding partners and are bounded below by~$r^M$. Transferring back by Theorem~\ref{thm:c3-mc-transfer} produces an admissible ideal on~$\widehat{V}$ whose norm is a positive power of~$S_I \circ u$, and Lemma~\ref{lem:c3-mc-mixed-product} descends it to an admissible ideal on~$V$: independence of the lift is automatic because the norm upstairs already equals the prescribed power of~$S_I(P)$.
+\end{proof}
+
+\begin{lemma}[The word estimate on an invariant set]
+\label{lem:c3-mc-word}
+Let $\mathcal{T}$ be a subset of the mixed boundary points closed under open $T$-ball steps and $\omega$-moves, and let~$f$ be a function constant along these steps on~$\mathcal{T}$. Suppose an admissible ideal~$L$ on~$Y$ satisfies $|L|(\zeta) = f(P)$ whenever $\zeta \mid P$ and $P \in \mathcal{T}$. Then at each such~$\zeta$ there is a Gauss point~$\eta$ of the presentation word with
+\[
+  |L|(\eta) \le |L|(\zeta).
+\]
+\end{lemma}
+
+\begin{proof}
+Choose a geometric representative~$z$ of~$\zeta$ and one presentation in each family at its centre~$R$. Expand in the presentation word consisting of the torus followed by the first and second mixed systems: thus, in the formal power series of a function, one first expands by the second system, then expands its coefficients by the first system, and finally expands those coefficients by the torus. All three operations preserve~$R$, since a denominator that is a unit in~$R$ has invertible constant term in the expansion.
+
+Take homogeneous generators of~$L$ on a graded chart about the centre. For any homogeneous generator, each coefficient after the two mixed expansions is again homogeneous. Indeed, assign each parameter the weight of its corresponding coordinate minus the weight of its scale; the Taylor expansion then respects the torus action, as checked on the $p$-basis after adjoining independent Laurent variables for that action (uniqueness follows by the $p$-box argument, or by applying it to each finite truncation). For a homogeneous coefficient, the outer torus expansion simply multiplies it by a product of integral powers of~$1 + Z_i$ (allowing negative exponents). This does not increase the coefficient supremum and has constant multiplier~$1$.
+
+Now evaluate the two mixed parameter tuples strictly inside the open unit polydisc. Evaluation realizes successive movement first by the first system and then by the second system, as seen by expanding the coefficients and summing in either order on smaller closed polydiscs. Both steps preserve the geometric centre, so each system applies at the intermediate point. Choose mixed partners for the starting, intermediate, and final points. By move-dictionary rules~(1) and~(2), the partners remain in~$\mathcal{T}$ with unchanged value of~$f$. The norms of all evaluated generators are therefore at most $|L|(\zeta)$. Gauss testing on increasing closed polydiscs bounds every coefficient after the two mixed expansions by~$|L|(\zeta)$, and hence also every coefficient after the outer torus expansion.
+
+Finally, the coefficient supremum on word expansions of elements of~$R$ defines a multiplicative seminorm bounded by~$1$ on~$R$: it is the limit of multiplicative Gauss norms at radii increasing to~$1$. Localize~$R$ at its kernel (support prime) and extend by zero outside that support local ring. This produces a seminorm point~$\eta$ generalizing the original centre on the support side, with the required word values on~$R$. Its centre is given by the prime of elements of norm strictly less than~$1$, which generalizes the original centre. The boundary norm is unchanged, because its monomial generator is fixed in both mixed expansions and scaled by a torus unit in the final expansion. The chosen generators of~$L$ still generate at this generalized centre, yielding $|L|(\eta) \le |L|(\zeta)$.
+\end{proof}
+
+\begin{proofidea}[Constructing the stable majorant]
+Starting from any admissible ideal~$I$ on~$V$, Lemma~\ref{lem:c3-mc-sup} lifts a power of the ball supremum~$S_I$ to an admissible ideal~$L$ on~$Y$. Passing to the characteristic-$p$ stable closure~$L_* \supset L$ on~$Y$ replaces the norm of~$L$ at each point by its value at any Gauss point of the presentation word. Everywhere on the tube this dominates~$|L| \ge |I|^d$, while on any invariant set~$\mathcal{T}$ where $|I|$ is preserved, $S_I = |I|$ and Lemma~\ref{lem:c3-mc-word} forces $|L_*| = |L|$. Descending~$L_*$ via Theorem~\ref{thm:c3-mc-descent} then produces a single stable ideal~$J$ on~$V$ with simultaneous equality on every such invariant set.
+\end{proofidea}
+
+\begin{theorem}[Stable majorant with equality on invariant sets]
+\label{thm:c3-mc-majorant}
+For every admissible ideal~$I$ on the window~$V$, there exist an integer $D \ge 1$ and a stable ideal~$J$ on~$V$ with $|J| \ge |I|^D$ throughout the mixed boundary tube. Equality holds on every subset of the mixed boundary tube closed under open $T$-ball steps and $\omega$-moves on which those steps preserve~$|I|$.
+\end{theorem}
+
+\begin{proof}
+Invoke the characteristic-$p$ stable closure property for presentation chains on localized frames from the relative resolution engine (Book~II and Part~2b~\S5). Applied to the admissible ideal~$L$ on~$Y$ of exponent~$d$ produced by Lemma~\ref{lem:c3-mc-sup}, it yields a stable ideal $L_* \supset L$ on~$Y$ whose norm at each point~$\zeta$ equals the norm of~$L$ at a Gauss point of the presentation word, with equality for every such Gauss point. This applies to the whole localized frame~$Y$, which is covered by graded charts.
+
+Everywhere on the tube, the inclusion $L_* \supset L$ gives $|L_*|(\zeta) \ge |L|(\zeta) = S_I(P)^d \ge |I|(P)^d$ whenever $\zeta \mid P$. On any indicated invariant set~$\mathcal{T}$, the open-ball supremum formula of Lemma~\ref{lem:c3-mc-sup} gives $S_I = |I|$, so $|L|(\zeta) = |I|(P)^d$. Applying Lemma~\ref{lem:c3-mc-word} with $f = |I|^d$ together with the inclusion $L_* \supset L$ yields $|L_*|(\zeta) = |L|(\zeta) = |I|(P)^d$ at every partner $\zeta \mid P$ ($P \in \mathcal{T}$). Now apply Theorem~\ref{thm:c3-mc-descent} to~$L_*$ to obtain a stable ideal~$J$ on~$V$ and an exponent $e \ge 1$ with $|J|(P) = |L_*|(\zeta)^e$. Since every mixed point admits a partner, $D = de$ yields $|J| \ge |I|^D$ everywhere and equality simultaneously on all indicated invariant sets.
+\end{proof}
+
+\section{What a matched blowup sees}
+\label{sec:c3-mc-matched-blowup}
+
+Write $X_I = \NBl_I(X)$ for the normalized blowup of an ideal~$I$ on~$X$. For a pair of ideals on~$V$ and~$Y$, allow matching up to two positive powers:
+\[
+  |I'|(\zeta)^e = |I|(P)^d \qquad (\zeta \mid P), \qquad d, e \ge 1.
+\]
+The exponents for a second matched pair may be different. We invoke the middle-space transfer theorems~(T1)--(T4) of the overview (\S6.3.2) on the tilt pair $\widehat{V} \leftrightarrow V^\flat$, first verifying the restricted-direction hypotheses required there.
+
+\begin{lemma}[Counting the restricted directions]
+\label{lem:c3-mc-count}
+Suppose $I$ on~$V$ and $I'$ on~$Y$ are stable and matched as above. Put $\widehat{I} = (u^* I)^d$ on~$\widehat{V}$ and $I_b = (I^\flat)^e$ on~$V^\flat$, where $I^\flat$ is the contraction of~$I'$ from Lemma~\ref{lem:c3-mc-contract}. Then $|\widehat{I}|$ and $|I_b|$ agree at all corresponding points. On each product double chart, both norms are constant on open logarithmic polydiscs of radius $t = |\pi|^{1/r_0}$ in at most~$2\delta$ coordinates and radius~$1$ in all remaining coordinates, with $2(2\delta) + 1 \le r_0$. Moreover, the choice of restricted coordinates depends only on the chart and works uniformly for every such matched pair.
+\end{lemma}
+
+\begin{proof}
+Lift any tilted partner~$\tau$ on~$V^\flat$ to~$Y$ via the zero section $\beta = 0$. Matching and contraction immediately give $|\widehat{I}|(\widehat{P}) = |I_b|(\tau)$ for every corresponding pair $(\widehat{P}, \tau)$, independently of the lift. The boundary exponents on the double chart are~$r_0 \gamma_i$, with $\gamma_i \ge 1$ on the boundary coordinates by the monomial radius clause of the tilt frame.
+
+Consider the associated chart of~$V$ having~$n$ coordinates. We check that at every boundary centre in this chart, $n = \delta$ (dimension plus residue $p$-degree). Localize the strict chart ring~$S$ at the prime~$\fp$ corresponding to the boundary centre (lying over $(p, \pi)$). On $S_\fp / p$, Frobenius is finite free of rank~$p^n$ by the $p$-box basis, so $S_\fp / p$ is regular by Kunz's criterion (Stacks Project, Tag~\texttt{0EC0}). Since~$p$ is a nonzerodivisor on~$S_\fp$, $S_\fp$ is a regular local ring with~$p$ a regular parameter. The vanishing boundary coordinates are linearly independent modulo the square of the maximal ideal of~$S_\fp / p$, as tested by the coordinate derivations arising from the $p$-box basis. Consequently $F = p - \pi g$ is nonzero and has nonzero class in the cotangent space $\fp S_\fp / \fp^2 S_\fp$ even when $\pi g$ has a linear term: if $\pi g \in \fp^2 S_\fp$ then $F \equiv p \not\equiv 0 \pmod{\fp^2 S_\fp}$, whereas if $\pi g \notin \fp^2 S_\fp$ then $\pi g$ is a unit times a single vanishing boundary coordinate, whose image modulo~$p$ remains nonzero in the cotangent space of~$S_\fp / p$. Thus $S_\fp / (p)$ and $S_\fp / (F)$ are both regular local rings of the same dimension. The latter has the same dimension and residue field as the local ring of~$V$ at the centre, as seen by completing at the maximal ideal: the formal chart identifies the quotients modulo all powers of~$\pi$, and hence identifies the local quotients modulo all powers of the maximal ideal. In a regular local ring of dimension~$h$ and residue field~$k_0$, the quotient by the $p$-th powers of a regular system of parameters has length~$p^h$ (by the regular sequence), and restriction of scalars along Frobenius multiplies its length by $[k_0 : k_0^p]$. Applying this to $S_\fp / p$ gives $p^n = p^h [k_0 : k_0^p]$, hence $n = \delta$. Charts with empty boundary require no tests.
+
+In the product coordinates on~$\widehat{V}$ over this chart of~$V$, each coordinate in a subset~$J$ of the original boundary coordinates is replaced by $X_i / \lambda_i$, where~$\lambda_i$ is a unit coordinate. The remaining $n - |J|$ coordinates are retained, with any remaining boundary coordinates becoming units on the product chart. Restrict those $n - |J|$ retained coordinates together with both~$X_i$ and~$\lambda_i$ for each $i \in J$; this imposes $n + |J| \le 2n = 2\delta$ restricted directions, and $2(2\delta) + 1 \le r_0$ holds by the window hypothesis $r_0 \ge 4\delta + 1$. All other Laurent and affine variables may vary on their open unit balls. In the mixed chart, the projection of such a polydisc lies inside the open $T$-ball on~$V$: indeed, the quotient of two relative changes of size strictly less than~$t$ is again a relative change of size strictly less than~$t$, and the unit coordinates satisfy the same bound in ordinary distance. This invokes the product-chart comparison of Theorem~\ref{thm:c3-mix-product-balls}: the unrestricted auxiliary coordinates require only uniform nearness, which holds because the full tuple lies in the open unit polydisc with the stipulated nearness. Stability of~$I$ on~$V$ therefore gives constancy of~$|\widehat{I}|$ on the mixed polydisc. On the tilted side, take canonical lifts of any two points in the tilted polydisc; the same inequalities hold on the mixed side by Lemma~\ref{lem:c3-mix-cutoff}, since $r < t$ and the only cutoffs are~$t$ and~$1$. Agreement of~$|\widehat{I}|$ and~$|I_b|$ gives the tilted assertion.
+\end{proof}
+
+\begin{lemma}[Products, powers, and unit balls]
+\label{lem:c3-mc-product-model}
+The normalized blowups of~$\widehat{I}$ on~$\widehat{V}$ and~$I'$ on~$Y$ are respectively the pullbacks of~$V_I$ and~$(V^\flat)_{I_b}$ along the two outer projections~$u$ and~$v$. At geometric centres, each projection preserves and reflects strict normal crossings for the boundary and principality of an extended ideal. For the second projection~$v$, one may replace the extended ideal of a contracted stable ideal by the original stable ideal. At strict normal crossings centres, both projections map intrinsic open logarithmic unit balls onto the corresponding balls below.
+\end{lemma}
+
+\begin{proof}
+Passing to a positive power of an ideal does not change its normalized blowup, by taking the corresponding Veronese subalgebra of the Rees algebra. Two ideals with the same integral closure have the same normalized blowup, because their Rees algebras have the same integral closure by the homogeneous equation test. By Lemma~\ref{lem:c3-mc-integral} and contraction, this applies to~$I'$ and~$v^* I^\flat$. Since integral dependence is preserved under ideal extension, the same integral equivalence holds for the transforms of any second contracted stable pair on every dominating model. On a normal local domain, integral equivalence preserves principality: if one ideal is~$(g)$ ($g \neq 0$), the other ideal~$K$ is contained in~$(g)$ by normality, and dividing a monic equation of integral dependence of~$g$ over~$K$ by its leading power~$g^m$ shows that $g^{-1} K$ is the unit ideal, hence $K = (g)$. Likewise, a positive power of a nonzero ideal in a local ring is principal if and only if the ideal itself is principal, since each factor of an invertible product is invertible. Integral equivalence also preserves all ideal norms.
+
+On either product chart, the ratio rings for a pulled-back ideal are the base ratio rings with the same fibre variables and localizations adjoined. Normalization commutes with polynomial extension and localization, because a polynomial ring over a normal domain is normal and integral extensions remain integral after adjoining variables. This gives the stated pullback descriptions of $\widehat{V}_{\widehat{I}}$ and $Y_{I'}$, with centres projecting to centres by uniqueness. Principality ascends and descends along the faithfully flat local homomorphism $R \to S$ of each projection, since flatness identifies $IS / \fm_S IS \cong (I / \fm_R I) \otimes_{k(R)} k(S)$, preserving the minimal number of generators.
+
+For the strict normal crossings assertion, the height-one prime components of the boundary through a base point extend individually to prime divisors through a point above it in the localized polynomial extension. These are all the boundary components upstairs, since the extended minimal primes remain prime and incomparable by faithful flatness (and minimal primes upstairs contract to minimal primes downstairs). Regularity of the ambient local ring, as well as of its quotients by sums of any subset of the component primes, ascends and descends along the localized polynomial extension. Specifically, lift a regular system of parameters of the regular local fibre ring; by the local flatness criterion applied successively, these lifts form a regular sequence with quotient flat over the base. That quotient has maximal ideal generated by the base maximal ideal, hence has the same dimension and embedding dimension as the base by flatness. The lifted fibre parameters are linearly independent in the cotangent space by reduction to the fibre, so both dimension and embedding dimension increase by the dimension of the regular fibre. The same calculation applies to all quotients by subsets of component primes. Hence regular intersections of the required codimensions are equivalent upstairs and downstairs, which is precisely the regular-parameter criterion for strict normal crossings in a regular local ring (the boundary here is already principal).
+
+In characteristic~$p$, this local parameter criterion recovers the stated log-coordinate convention: complete the boundary parameters at a strict normal crossings centre~$R$ to a regular system of parameters and append lifts of a $p$-basis of the residue field~$k_0$. These form a $p$-basis of~$R$. Indeed, Frobenius is finite on~$R$ because the chart is essentially of finite type over the $F$-finite field~$\kappa$; modulo the $p$-th powers of the regular parameters, the $p$-box spans by successive degrees and the residue $p$-basis, so Nakayama's lemma gives generation over~$R^p$. Frobenius is flat by regularity of~$R$, and the length comparison as in Lemma~\ref{lem:c3-mc-count} gives the rank $p^{\dim R} [k_0 : k_0^p]$ and hence linear independence. Conversely, orthant log coordinates yield such a regular parameter system: $\dim R$ equals the field $p$-degree minus the residue $p$-degree (by a transcendence basis and the dimension formula over~$\kappa$), so the prescribed generators of the maximal ideal have cardinality equal to~$\dim R$.
+
+Finally, on either side an intrinsic open logarithmic unit ball at a strict normal crossings centre fixes the geometric reduction, requires uniform nearness on the local ring, and fixes the leading terms of all boundary monomials. In mixed characteristic, uniform nearness means that the constant Witt components of representatives of values of each element of the local ring agree up to a common bound $s < 1$, chosen at least the boundary norm; representatives may be changed freely because $|p|$ is at most the boundary norm. For a boundary monomial, the leading-term condition requires a single Teichm\"uller representative for both values with error strictly smaller than its norm at each point. It suffices to test the boundary parameters, as every boundary monomial is a product of their powers times a local unit, and local units share the same nonzero residue. Restriction preserves all three tests. Conversely, lift a downstairs displacement to the product chart by retaining the same Witt representatives of all auxiliary fibre coordinates as at the original product point (or retaining their actual values in~$O^\flat$ in equal characteristic~$p$). The chart denominator remains a unit because the geometric reduction is unchanged. Polynomial operations and inversion of units preserve the common uniform bound~$s < 1$ (since reduction of constant Witt components modulo $\{|a| \le s\}$ is a ring homomorphism for $s \ge |p|$), so uniform nearness holds on the localized product ring as well, and the boundary parameters are pulled back. This produces the desired lifted point in the product unit ball, including when the original support is not generic.
+\end{proof}
+
+\begin{lemma}[Domination on the tilted side]
+\label{lem:c3-mc-domination}
+At a geometric point~$z$ representing~$\zeta$ whose centre on~$Y_{I'}$ has strict normal crossings boundary, the model~$I'$ controls an admissible ideal~$J'$ at~$\zeta$ if and only if $|J'|$ is constant on the intrinsic open logarithmic unit ball of~$z$ on~$Y_{I'}$.
+\end{lemma}
+
+\begin{proof}
+Use the regular local parameters and residue $p$-basis lifts at the centre~$R$ just verified in Lemma~\ref{lem:c3-mc-product-model}. The log Taylor family for the control test fixes the initial evaluation at the origin, multiplies each boundary parameter~$t_i$ by $1 + U_i$, and adds independent variables to the remaining regular parameters and residue lifts. Any allowed log coordinates at~$R$ yield such a family. To verify this also when a log presentation is initially specified by a saturated monoid~$M$ of rank~$a$ together with~$c$ complementary parameters, map~$M$ to the exponent vectors in~$\ZZ^s$ along the~$s$ actual boundary branches through~$R$. Each monomial divides a power of the cofinal boundary monomial, so every exponent vector lies in~$\NN^s$, and every nonzero element of~$M$ is a nonunit by the maximal-ideal condition. By the field and residue $p$-degrees, $\dim R = a + c$. Only monomials of total boundary order~$1$ (standard basis vectors of~$\ZZ^s$) have nonzero image in the cotangent space $\fm_R / \fm_R^2$; to span this $(a + c)$-dimensional space together with the~$c$ complementary parameters, at least~$a$ distinct standard basis vectors must occur in the exponent image of~$M$. Because the group $M^{\mathrm{gp}}$ has rank~$a$, every vector in its exponent image must vanish outside those~$a$ coordinates. Yet the image also contains the cofinal boundary vector, all~$s$ of whose entries are strictly positive; this forces $s = a$. The exponent map $M^{\mathrm{gp}} \to \ZZ^a$ is therefore a lattice isomorphism, and saturation forces~$M$ to be the whole orthant~$\NN^a$. The resulting monoid generators (up to units) together with their~$c$ complements thus form a regular system of parameters as before.
+
+By the $p$-basis lifting argument, the log Taylor family is unique for fixed coordinates, preserves the local ring~$R$ coefficientwise, and parametrizes the intrinsic open logarithmic unit ball on the open unit polydisc: the coordinate changes determine the parameters uniquely inside the open unit polydisc, and uniform nearness gives uniqueness of the resulting homomorphism by the $p^a$-box comparison used in Lemma~\ref{lem:c3-mc-sup}. The control condition asserts that for every element of the extended ideal~$J' R$, the supremum of its log Taylor coefficient norms is at most $|J'|(z)$. If this holds, any generator attaining $|J'|(z)$ has all positive-order terms strictly smaller in norm after any strict substitution into the open unit polydisc, while all other generators remain bounded by $|J'|(z)$, so $|J'|$ is constant on the ball. Conversely, constancy of $|J'|$ on the ball bounds every evaluated element of~$J' R$ by $|J'|(z)$, and Gauss testing on closed polydiscs of radii $s \to 1^-$ gives the coefficient bound. This proves the equivalence for the exact log Taylor test.
+\end{proof}
+
+\begin{proofidea}[Transfer of crossings, principality, and unit-ball constancy]
+Lemma~\ref{lem:c3-mc-count} supplies a uniform list of at most~$2\delta$ restricted directions on each product double chart working simultaneously for $(I, I')$, for $(J, J')$, and for their product $(IJ, I'J')$. On the middle pair $\widehat{V} \leftrightarrow V^\flat$, the overview's transfer theorem~(T1) transfers strict normal crossings and~(T3) transfers unit-ball constancy of the second ideal's norm; Lemmas~\ref{lem:c3-mc-product-model} and~\ref{lem:c3-mc-domination} pass both properties across the outer projections~$u, v$. Principality of the transform of~$J$ is characterized topologically as the fibre of the product blowup over the first blowup being a singleton (via openness of the quasi-finite locus and Zariski's Main Theorem), and is transferred by applying~(T4) compatibly to both the first model and the product model.
+\end{proofidea}
+
+\begin{theorem}[Transfer at a centre]
+\label{thm:c3-mc-links}
+Let $I, J$ on~$V$ and $I', J'$ on~$Y$ be stable ideals, with $(I, I')$ and $(J, J')$ each matched up to positive powers. At any $\zeta \mid P$, the centre on~$V_I$ has strict normal crossings boundary and principal transform of~$J$ if and only if the centre on~$Y_{I'}$ has strict normal crossings boundary and principal transform of~$J'$. Strict normal crossings alone is also equivalent. Under that crossing hypothesis,
+\[
+  |J|\big|_{B_1(P; V_I)} \text{ is constant}
+  \quad\Longleftrightarrow\quad
+  I' \text{ controls } J' \text{ at } \zeta,
+\]
+where $B_1(P; V_I)$ denotes the intrinsic open logarithmic unit ball of~$P$ on~$V_I$. This includes the unmodified models $I = I' = (1)$.
+\end{theorem}
+
+\begin{proof}
+The support of each boundary point lies off the boundary, where all models are unchanged, so the valuation on its residue field has a unique centre on every proper modification by the valuative criterion of properness. Choose corresponding representatives $\widehat{P}, \tau$ in the middle pair $\widehat{V} \leftrightarrow V^\flat$ witnessing $\zeta \mid P$. Lemma~\ref{lem:c3-mc-count} supplies the required restricted-direction polydiscs for both matched pairs $(\widehat{I}, I_b)$ and $(\widehat{J}, J_b)$, and also for their product $(\widehat{I}\widehat{J}, I_b J_b)$ (taking the matching powers separately): the product uses the exact same restricted directions and its norm is the product of the norms.
+
+By the transfer theorems of~\S6.3.2 of the overview, (T1) transfers strict normal crossings between the centres on $\widehat{V}_{\widehat{I}}$ and $(V^\flat)_{I_b}$, and (T3) transfers constancy of the norm of the second transformed ideal on their intrinsic open logarithmic unit balls (equivalently, each unit ball maps partners into the other and the matched powers have equal values; passing to positive powers does not change constancy). Lemmas~\ref{lem:c3-mc-product-model} and~\ref{lem:c3-mc-domination} carry both equivalences to~$V_I$ and~$Y_{I'}$.
+
+For principality, apply~(T4) on the middle spaces both to the first pair $(\widehat{I}, I_b)$ and to the product pair $(\widehat{I}\widehat{J}, I_b J_b)$. The product models admit natural proper birational morphisms to the first models: an invertible nonzero product ideal has invertible factors, and normalization satisfies the universal property for dominant maps from normal schemes. The two (T4)-identifications of boundary points commute with these morphisms. Indeed, realize any boundary point~$x$ of $\widehat{V}_{\widehat{I}\widehat{J}}$ as the centre of a valuation: normalize the blowup of the maximal ideal~$\fm_x$ of its local ring and take the order valuation along a generic point of the closed fibre. Properness ensures a nonempty closed fibre, and invertibility of the extended maximal ideal makes such a generic point height one (giving a discrete valuation) with positive finite boundary order. Geometrically realize the restricted multiplicative seminorm on~$\widehat{V}$; properness and separatedness recover the same centre~$x$ on the product model and its image on the first model. Taking a corresponding tilt partner, compatibility of~(T4) with centres identifies both~$x$ and its image with the centres of the partner on $(V^\flat)_{I_b J_b}$ and $(V^\flat)_{I_b}$; the reverse direction follows identically.
+
+It remains to read principality from this commuting diagram. The fibre of $\widehat{V}_{\widehat{I}\widehat{J}} \to \widehat{V}_{\widehat{I}}$ over the centre~$y$ on~$\widehat{V}_{\widehat{I}}$ is a singleton if and only if the transform of~$\widehat{J}$ is principal at~$y$. Indeed, if principal, then $\widehat{I}\widehat{J}$ is invertible on an open neighbourhood of~$y$ in~$\widehat{V}_{\widehat{I}}$, and the universal properties give an inverse morphism over that neighbourhood, so the fibre is a singleton. Conversely, a singleton fibre is finite, so the morphism is quasi-finite along it. By openness of the quasi-finite locus, properness of the image of its closed complement, and the criterion that a proper quasi-finite morphism is finite (Stacks Project, Tag~\texttt{02LS}), the morphism is finite over an open neighbourhood of~$y$. Being finite and birational with normal target, it is an isomorphism over that neighbourhood (Stacks Project, Tag~\texttt{0AB1}). Since the transform of~$\widehat{J}$ is invertible on the product model, it is invertible on that neighbourhood and hence principal at~$y$. Every point of the fibre over~$y$ lies in the boundary, so the commuting (T4)-bijections identify the two fibres bijectively. Hence principality of the transform of~$\widehat{J}$ at~$y$ is equivalent to principality of the transform of~$J_b$ at the partner centre on~$(V^\flat)_{I_b}$. Applying Lemma~\ref{lem:c3-mc-product-model} completes the proof.
+\end{proof}
+
+\section{Transporting a ball along a move}
+\label{sec:c3-mc-transport}
+
+Here the mixed frame lies over a base equipped with torus coordinates $v_1, \ldots, v_l$. Its function field is the rational function field in $v_1, \ldots, v_l$ over the base function field, with each~$v_i$ carrying the $i$-th standard weight. On the complement of the boundary where the~$v_i$ are units, the frame is an open in the corresponding product, since the monomial blowup in the definition of a frame over a base is unchanged there. Each~$v_i$ is nonzero at tube supports and has norm at most~$1$.
+
+A \emph{strict move} $P \to Q$ requires the two tuples of torus values of~$P$ and~$Q$ to be represented by $[b_i]$ and $[b_i c_i]$ in their respective untilts, where $|c_i - 1| < 1$. On the base, it either fixes the evaluation completely---including its support and untilt ideal (the \emph{fixed-base} case)---or moves to a point in the open logarithmic ball of radius~$r^N$ about the base evaluation of~$P$, where $N \ge 1$ is fixed and $r = |\pi|(P)$ (the \emph{positive-level} case); in the latter case the base has strict normal crossings. We assume equivariance of the open under these moves; in particular, the endpoint~$Q$ has the same geometric centre as~$P$ and unchanged norms of all boundary monomials.
+
+\begin{lemma}[Changing representatives below the boundary radius]
+\label{lem:c3-mc-fine}
+On a strict chart~$S$ with boundary norm~$r$, if two lifts $j, j'$ are near and their logarithmic distance is at most $b < 1$, then their difference on all elements of~$S$ has norm at most~$b$ in the second untilt, and the first defining equation~$j(F)$ has norm at most~$rb$ there. The same distance bound holds in the reverse direction, and the test is unchanged on passing to any other strict chart of the centre or any other lifts of the two points.
+\end{lemma}
+
+\begin{proof}
+The logarithmic coordinate norms of~$j$ and~$j'$ coincide by the strict relative bound $b < 1$ and the factorization of each lifted log parameter as a Teichm\"uller factor times a Witt unit. We may assume $b > 0$, passing to the limit for $b = 0$. Modulo the ideal of elements of norm at most~$b$ in the second untilt~$O_{\xi'}$, all coordinate values of~$j$ and~$j'$ agree. Since~$j$ and~$j'$ are uniformly near and~$p$ is nilpotent in this quotient (as $|p|_{\xi'} \le r < 1$ and $b > 0$), formal uniqueness as in Lemma~\ref{lem:c3-mix-increment} proves equality of the two maps modulo elements of norm at most~$b$, so $|j'(s) - j(s)|_{\xi'} \le b$ for all $s \in S$. The boundary monomial~$\pi$ changes by at most~$rb$ (since its relative change is at most~$b$ and $|\pi| = r$), and its multiplier~$g$ changes by at most~$b$, giving $|j(F)|_{\xi'} = |j(F) - j'(F)|_{\xi'} \le rb$ for $F = p - \pi g$.
+
+Write $\xi = j(F)$, $\xi' = j'(F)$, and choose $d \in O^\flat$ with $|d| = rb$. Then $\xi = u \xi' + [d] a$ in $W(O^\flat)$ for some $u, a \in W(O^\flat)$. Reduction to Witt vectors of the residue field (where $[d] \mapsto 0$ and both~$\xi, \xi'$ map to~$p$ times a unit) shows that~$u$ is a unit in~$W(O^\flat)$. Thus $\xi' = u^{-1}\xi - u^{-1}[d]a$, giving $|\xi'|_\xi \le rb$ as well. For every $s$ with $rb \le s \le 1$, choosing $d_s \in O^\flat$ with $|d_s| = s$ gives $(\xi, [d_s]) = (\xi', [d_s])$ in~$W(O^\flat)$, so a Witt element has norm at most~$s$ in either untilt if and only if it has norm at most~$s$ in the other. In particular, all bounds of level $s \ge rb$ on differences of representatives survive arbitrary changes of representatives by multiples of~$\xi$ or~$\xi'$. Every absolute coordinate tolerance used in the logarithmic distance is at least~$rb$, because every boundary coordinate~$x_i$ divides~$\pi$ and therefore satisfies $|x_i| \ge r$.
+
+The same ordinary bound~$b$ holds on the local ring of the centre by clearing unit denominators and using the resulting Witt representatives. Both points have the same geometric reduction (as $b < 1$). Each nonunit boundary parameter of a second strict chart at the centre is a local unit times the corresponding parameter of the first chart, and that local unit changes by at most~$b$, preserving every required relative bound. The remaining coordinates and unit log coordinates require only the ordinary bound~$b$. Every element of the completed second strict chart still satisfies that bound: approximate to arbitrary order in the boundary monomial (whose norm is~$r$ in either evaluation) and apply the independence of representatives just proved (since $b \ge rb$). This establishes uniform nearness on the second chart as well. Interchanging the two points proves symmetry. For a strict radius bound, choose an intermediate bound strictly below the given radius.
+\end{proof}
+
+\begin{lemma}[Removing the change of the torus values]
+\label{lem:c3-mc-correct}
+Let $P \to Q$ be a strict move. There is a one-unit twist~$Q_0$ of~$Q$ having representatives~$[b_i]$ for all its torus values, with unchanged base evaluation. This twist identifies the balls at~$Q$ and~$Q_0$ for every open radius~$s$ with $r < s \le 1$ and every closed radius~$s$ with $r < s < 1$. For paired points $Q', Q'_0$ of these balls, any strict move to~$Q'_0$ is also a strict move to~$Q'$.
+\end{lemma}
+
+\begin{proof}
+Twist~$Q$ by the tuple of Teichm\"uller one-units~$[c_i^{-1}]$, using the same Witt units in every untilt. On a homogeneous affine chart, a twist multiplies each homogeneous value of weight~$w$ by the corresponding character~$[c^{-w}]$ and fixes the geometric reduction (since $|c_i^{-1} - 1| < 1$). Hence it preserves all unit conditions and admits the inverse twist by~$[c_i]$. The base evaluation is fixed: the torus acts trivially on the base, as is also visible on the product off the boundary at the support; in particular, the evaluation and support of every base rational function regular there are unchanged.
+
+For the ball identification, work first at a closed cutoff $r \le b < 1$. Ordinary congruence modulo elements of norm at most~$b$ on first Witt components is preserved by the graded substitution, since every homogeneous piece of a chart element is scaled by the same constant unit~$c^{-w}$ at both points. For the relative test, choose homogeneous local equations of the boundary components passing through the centre. Such homogeneous equations exist: the split torus preserves the boundary, and for each irreducible component the image of its product with the torus is irreducible and contains the component, hence preserves it; thus the prime ideal of each component on a graded chart is homogeneous, and a homogeneous generator of its principal stalk can be selected from homogeneous generators by Nakayama's lemma. For these homogeneous equations, the character factors cancel in the comparison of ratios, while passing to any other unit multiples is equivalent by the ordinary test. Lemma~\ref{lem:c3-mix-cutoff} therefore identifies the closed $b$-balls at~$Q$ and~$Q_0$, and taking the union of smaller closed balls ($r \le b < s$) yields the open $s$-ball for every $r < s \le 1$.
+
+Finally, for paired points $Q', Q'_0$ (with $Q'$ the $[c_i]$-twist of~$Q'_0$), the torus values of~$Q'$ are obtained from those of~$Q'_0$ by multiplying by~$[c_i]$. Products of one-units are one-units, and the base evaluation is unchanged, so any strict move $P' \to Q'_0$ is automatically a strict move $P' \to Q'$.
+\end{proof}
+
+\begin{proofidea}[Transporting balls along strict moves]
+Lemma~\ref{lem:c3-mc-correct} first untwists~$Q$ to a point~$Q_0$ sharing the exact torus representatives~$[b_i]$ of~$P$, reducing the fixed-base case immediately to the identity $Q_0 = P$. In the positive-level case ($N \ge 1$), one uses the local expansion data of Theorem~\ref{thm:c3-mix-expansion} at the common centre: Lemma~\ref{lem:c3-mix-increment} expresses the base step $P \to Q_0$ as a displacement~$\beta$, producing an upstairs lift~$j_1$ whose reduction is the torsor translation~$\tau_\beta$ of~$P$. Lemma~\ref{lem:c3-mc-fine} bounds the equation norm $|k(F_B)|_{j_1} \le r^{N+2}$ (so relative base errors stay within~$r^{N+1}$ after dividing by log coordinates of norm at least~$r$), and the shared Teichm\"uller factor~$[b_i]$ bounds relative torus errors by~$r$ across all three untilts; rigidity then forces the reductions of~$j_0$ and~$j_1$ to match modulo~$\varpi$. Applying the inverse displacement~$-\beta$ to any point~$Q'_0$ in the ball around~$Q_0$ transports it by $\tau_{-\beta} \circ \tau_\beta = \mathrm{id}$ into the corresponding ball around~$P$ via a reversible strict move.
+\end{proofidea}
+
+\begin{theorem}[Moves carry the nearby balls onto one another]
+\label{thm:c3-mc-isometry}
+Let $P \to Q$ be a strict move and let~$Q'$ belong to the ball at~$Q$ of any of the open or closed radii of Lemma~\ref{lem:c3-mc-correct}. Then there is a point~$P'$ in the corresponding ball at~$P$ admitting a strict move $P' \to Q'$. In the positive-level case, this holds on any equivariant strict normal crossings open of a model equipped at its boundary points with the local expansion data of Theorem~\ref{thm:c3-mix-expansion}.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:c3-mc-correct} to obtain the one-unit twist~$Q_0$ of~$Q$ and the paired point~$Q'_0$ in the corresponding ball at~$Q_0$. In the fixed-base case, $Q_0$ defines the same evaluation as~$P$ after identifying their untilts: indeed, they agree on the base and on all torus coordinates~$v_i$, hence on the product off the boundary at their supports, and separatedness makes their centres on the model unique. Taking $P' = Q'_0$ gives the result by Lemma~\ref{lem:c3-mc-correct}.
+
+Suppose now that the level is $N \ge 1$. Choose local expansion data at the common centre (Theorem~\ref{thm:c3-mix-expansion}), with strict chart~$S$, base strict chart~$S_B$, and logarithmic map $\Phi\colon S_B \to S$. A lifted point~$j$ on~$S$ restricts to~$j\Phi$ on~$S_B$; the defining equations and boundary monomials correspond up to units, and each~$v_i$ is represented by a monomial in log coordinates times a unit of~$S$. We record the two point assertions of the expansion data as used below:
+\begin{enumerate}
+  \item Displace~$j\Phi$ by the increment $d_a \pi_B^N [\beta_a]$ of Lemma~\ref{lem:c3-mix-increment}, where~$d_a$ is the base log factor and $|\beta_a| < 1$. There exists an upstairs lift on~$S$ whose base restriction is near and within~$r^{N+1}$ of this displaced map, whose torus representatives differ relatively by at most~$r$ from those of~$j$ in the output untilt, and whose torsor reduction is the translation~$\tau_\beta$ of the input reduction.
+  \item \emph{Rigidity:} If two upstairs lifts on~$S$ have base restrictions near and within~$r^{N+1}$ and torus representatives relatively within~$r$ in the second untilt, then the two lifts are near and within~$r$ on~$S$.
+\end{enumerate}
+
+For the torsor reductions, fix elements $\xi_i \in O^\flat$ of the norms of the lifted log coordinates and set $\varpi = \prod \xi_i^{\alpha_i}$, so $|\varpi| = r$. The chart values in the reduction are the first Witt components modulo~$\varpi$; the auxiliary log variables are $\xi_i / j(x_i)_0 \bmod \varpi$, divided in~$\Frac(O^\flat)$ before reduction. Set any extra invertible variables to~$1$ and any unused ordinary variables to~$0$ at the input point. The translations~$\tau_\beta$ are defined on these reductions because their denominator equals~$1$ at zero and $|\beta_a| < 1$; they compose additively, so $\tau_{-\beta} \tau_\beta = \mathrm{id}$. Evaluation of~$\tau_\beta$ preserves congruences modulo every $h \in O^\flat$ with $r \le |h| < 1$, by the polynomial formulas and inversion of a unit. Two lifts with common log norms are near and within~$|h|$ if and only if their chart reductions and auxiliary log variables agree modulo~$h$: this is Lemma~\ref{lem:c3-mix-cutoff}, using $a'/a - 1$ or $a/a' - 1$ for two nonzero first components of equal norm. The extra invertible and unused ordinary variables play no role in this cutoff test.
+
+Choose lifts $j_P, j_0$ on~$S$ for $P, Q_0$. By Lemma~\ref{lem:c3-mc-fine}, the base step can be tested on~$S_B$ with the representatives $j_P \Phi$ and $j_0 \Phi$. Choose~$\beta$ (with $|\beta_a| < 1$) by Lemma~\ref{lem:c3-mix-increment} so that the displaced base lift~$k$ of~$j_P \Phi$ agrees with~$j_0 \Phi$ in the untilt of~$Q_0$. Point assertion~(1) applied to~$j_P$ and~$\beta$ produces an upstairs lift~$j_1$ with translated reduction $\tau_\beta(\mathrm{red}(j_P))$. We verify that rigidity~(2) compares~$j_0$ and~$j_1$.
+
+Indeed, $k(F_B)$ generates the untilt ideal of~$Q_0$, by distinguishedness and agreement of~$k$ with~$j_0 \Phi$ in that untilt. Its norm in the untilt of~$j_1$ is at most~$r^{N+2}$ by point assertion~(1) and Lemma~\ref{lem:c3-mc-fine}. Consequently, replacing~$k$ by~$j_0 \Phi$ changes elements of~$S_B$ by at most~$r^{N+2}$ in the untilt of~$j_1$ and therefore preserves the bound~$r^{N+1}$ even on relative coordinate differences, since every base log coordinate has norm at least~$r$. For the torus comparison, use the common sharp representatives~$[b_i]$ of $P$ and $Q_0$. Each of $j_P(v_i)$ and $j_0(v_i)$ equals~$[b_i]$ times a Witt unit, by the log factorizations and equality of norms. After dividing by~$[b_i]$, each Witt unit reduces to~$1$ in its original untilt, so its first Witt component differs from~$1$ by at most~$r$ (since $|p| \le r$ in each untilt). Because $|p| \le r$ also in the untilt of~$j_1$, the two representatives $j_P(v_i)$ and $j_0(v_i)$ differ relatively by at most~$r$ in the untilt of~$j_1$, where $j_1(v_i)$ has that same relative bound from~$j_P(v_i)$ by construction. Rigidity~(2) now implies that $j_0$ and $j_1$ are near and within~$r$ on~$S$. In particular, the chart and auxiliary log reductions of~$j_0$ agree with those of~$j_1$ modulo~$\varpi$. When unused ordinary variables are present, set their values in the reduction at~$j_0$ to equal the translated values at~$j_1$; this is permitted because those variables are unrestricted.
+
+Now choose $h \in O^\flat$ of norm equal to the specified closed radius, or of norm strictly below the open radius containing~$Q'_0$ (and at least the distance from~$Q_0$ to~$Q'_0$), with $r \le |h| < 1$. Lift~$Q'_0$ on the same strict chart~$S$. Its log norms are unchanged, and its reduction agrees with that of~$j_0$ modulo~$h$ (using the same auxiliary constants~$\xi_i$ and the same unused variable values). Apply point assertion~(1) with~$-\beta$ to this lift of~$Q'_0$. This produces a point~$P'$ whose reduction agrees with $\tau_{-\beta}(\mathrm{red}(j_0)) \equiv \tau_{-\beta}\tau_\beta(\mathrm{red}(j_P)) = \mathrm{red}(j_P)$ modulo~$h$, by congruence preservation (since $|h| \ge r = |\varpi|$) and the additive inverse identity. The cutoff test places~$P'$ in the required ball at~$P$.
+
+It remains to verify that $Q'_0 \to P'$ is a strict move. In the output untilt of~$P'$, the relative base coordinate errors from~$Q'_0$ are bounded by $\max(r^N \max_a |\beta_a|, r^{N+1}) < r^N$, obtained by adding the displacement error~$r^N \max_a |\beta_a|$ (measured in the output untilt using the common log norms) and the error~$r^{N+1}$ from point assertion~(1). Uniform nearness follows from the displacement construction---which agrees with its starting lift modulo the $N$-th boundary power in~$W(O^\flat)$---combined with point assertion~(1). The relative torus error~$\le r$ yields the requisite one-units: divide both torus representatives by the common Teichm\"uller factor of the original representative, then choose sharp representatives of the two remaining Witt units in their respective untilts; their residues agree by the error estimate and the first-Witt-component test, so their quotient is a one-unit. Strict moves are reversible by Lemma~\ref{lem:c3-mc-fine} and inversion of these one-units. Reversing the move gives a strict move $P' \to Q'_0$, and Lemma~\ref{lem:c3-mc-correct} yields a strict move $P' \to Q'$.
+\end{proof}
+
+\begin{theorem}[The supremum for an initially invariant ideal]
+\label{thm:c3-mc-wone}
+In an equivariant window~$V$ over a base, let~$I$ be an admissible ideal whose norm is invariant under the specified strict moves. In the torus variant, take any admissible ideal~$I$, with no extra moves imposed. Then some positive power of~$S_I$ is the norm of a stable ideal on~$V$.
+\end{theorem}
+
+\begin{proof}
+For any strict move $P \to Q$, equivariance preserves the radius $t = |T|(P)$ because~$T$ is a boundary monomial. Apply Theorem~\ref{thm:c3-mc-isometry} at the closed radius~$t$: for every $Q' \in \overline{B}_t(Q)$ there exists $P' \in \overline{B}_t(P)$ with a strict move $P' \to Q'$, so $|I|(Q') = |I|(P') \le S_I(P)$ by initial invariance of~$|I|$. Thus $S_I(Q) \le S_I(P)$, and reversing the move gives $S_I(P) = S_I(Q)$. On any open $T$-ball, the closed $T$-balls through any two of its points coincide, so~$S_I$ is constant on open $T$-balls. Taking the admissible representative of a positive power of~$S_I$ provided by Lemma~\ref{lem:c3-mc-sup}, its norm satisfies both stability tests. In the torus variant only the open $T$-ball test is required.
+\end{proof}
+
+\section{Two principalization assertions on a window}
+\label{sec:c3-mc-principalization}
+
+Continue with a nonempty connected boundary, the chosen tilt frame, and the transfer results of~\S6.3.2 as in Theorem~\ref{thm:c3-mc-links}. Call a tube point \emph{normalized} when its boundary norm equals $\exp(-1)$.
+
+\begin{theorem}[The window dictionary with two powers]
+\label{thm:c3-mc-dict}
+One localized frame~$Y$ over~$\kappa$, equipped with the relation $\zeta \mid P$ above, suffices for the following five assertions:
+\begin{enumerate}
+  \item Each mixed boundary point has a partner. Paired points are tube points with the same boundary norm in~$(0, 1)$, and~$Y$ has simple normal crossings everywhere.
+  \item Stable ideals ascend and descend as in Theorems~\ref{thm:c3-mc-ascent} and~\ref{thm:c3-mc-descent}. Moreover, every invertible monomial ideal on~$V$ ascends with exponent~$1$ to a stable ideal on~$Y$ that is principal everywhere.
+  \item The supremum lift and the Gauss estimate of Lemmas~\ref{lem:c3-mc-sup} and~\ref{lem:c3-mc-word} hold. The supremum~$S_I$ dominates the initial norm~$|I|$ even without homogeneity, and for an admissible ideal equals~$|I|$ on any subset closed under the moves and open $T$-ball steps preserving~$|I|$ throughout.
+  \item The strict normal crossings, principality, and intrinsic unit-ball assertions of Theorem~\ref{thm:c3-mc-links} hold for matching up to any two positive powers, including on the original unmodified window.
+  \item On the normalized blowup of any admissible ideal, each boundary point is the centre of some normalized mixed point. Off the boundary, the crossing and principality conclusions hold for any two coherent ideals cosupported on the boundary.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Coverage and equality of boundary norms follow from the move dictionary and the common boundary monomial. On~$Y$, the affine charts possess absolute $p$-bases including all the~$X_i$. Their local rings are therefore regular by Kunz's criterion (finite free Frobenius). At every point of~$Y$, the vanishing~$X_i$ are linearly independent in the cotangent space by the coordinate derivations and hence extend to a regular system of parameters, while the boundary is a monomial in them times a unit (this includes the empty list of vanishing~$X_i$ away from the boundary). Thus~$Y$ has simple normal crossings everywhere; the $p$-basis with residue lifts required for log coordinates was verified in Lemma~\ref{lem:c3-mc-product-model}.
+
+Pull an invertible monomial ideal on~$V$ back to~$\widehat{V}$. Its effective Cartier divisor is supported on the divisors of the global mixed boundary coordinates~$X_i$, each generating a height-one prime ideal on this normal affine space. Thus the pulled-back ideal equals $\bigl(\prod_i X_i^{a_i}\bigr)$ for integers $a_i \ge 0$, obtained by taking its orders along the distinct prime divisors (counting each distinct prime ideal once) and intersecting at height one. Form the same monomial ideal in the corresponding tilt coordinates on~$V^\flat$, and pull it back to~$Y$. In every double chart, these coordinates correspond via their Teichm\"uller values, so the monomial norms agree identically (exponent~$1$). This homogeneous ideal on~$Y$ is globally principal and contains a power of the boundary. Both mixed Taylor presentations fix all~$X_i$ and hence fix its generator, proving stability.
+
+The remaining norm and centre assertions in~(2)--(4) follow from the results already proved; in particular, the closed ball $\overline{B}_t(P)$ contains its centre~$P$ regardless of whether the ideal is homogeneous, and on any indicated invariant set the open-ball supremum formula gives $S_I = |I|$ for admissible ideals. For~(5), construct the exceptional discrete valuation centred at a given boundary point~$x$ of~$V_I$ exactly as in Theorem~\ref{thm:c3-mc-links}. Its order on~$\pi$ is finite and positive, so rescale the multiplicative absolute value by taking a positive real power to normalize $|\pi| = \exp(-1)$. On the original frame, the resulting seminorm is centred and satisfies the required norm bounds on all base parameters (since they lie in~$\pi$). The tube realization hypothesis supplies a normalized mixed point~$P$, and uniqueness of centres on proper models ensures its centre on~$V_I$ is~$x$. Off the boundary, all coherent ideals cosupported on the boundary are unit ideals and the normalized blowup is an isomorphism, so the window hypothesis supplies both crossing and principality there.
+\end{proof}
+
+We now import the following characteristic-$p$ inputs to the window argument from the relative resolution theorems over the $F$-finite field~$\kappa$ (Book~II and Part~2b~\S5). On localized frames over~$\kappa$, we use:
+\begin{itemize}
+  \item pointwise relative seeing, pointwise log order reduction for every effective dimension and order, and the uniform finite bound for log order;
+  \item the stable ideal and localization properties---specifically the stable ideal closure used in Theorem~\ref{thm:c3-mc-majorant}, the stable log refinement principalizing a controlled ideal at the centre, and the stable simple normal crossings refinement; and
+  \item the centre, log blowup, and domination properties (in particular, transitivity of control for stable ideals and mutual control along log blowups at log regular centres).
+\end{itemize}
+We specify explicitly below how each pointwise hypothesis is applied. Write $A \succ_w B$ when the model~$Y_A$ controls~$B$ at~$w$, and $A \sim_w B$ for mutual control ($A \succ_w B$ and $B \succ_w A$).
+
+\begin{lemma}[Refinement at the controlled points]
+\label{lem:c3-mc-controlled}
+Given stable ideals $A, B$ on~$Y$, there exists a single stable ideal~$s$ on~$Y$ such that at every tube point~$w$ with $A \succ_w B$, the centre of~$w$ on~$Y_s$ has simple normal crossings boundary with principal transform of~$B$, and $A \sim_w s$.
+\end{lemma}
+
+\begin{proof}
+Choose a stable log refinement~$A_1$ of~$A$ principalizing~$B$ at every centre where $A \succ_w B$. Then choose a stable refinement~$s$ of~$A_1$ producing simple normal crossings over the log regular locus of~$Y_{A_1}$ by a log blowup there. Both~$A_1$ and~$s$ are chosen before~$w$. Now let~$w$ be any tube point with $A \succ_w B$. Control implies that the centre of~$w$ on~$Y_A$ is log regular. The centre on~$Y_{A_1}$ is therefore log regular, the morphism $Y_{A_1} \to Y_A$ is a log blowup there, and the transform of~$B$ is principal at that centre. By uniqueness of centres, the centre of~$w$ on~$Y_s$ lies over this centre on~$Y_{A_1}$; hence $Y_s \to Y_{A_1}$ is also a log blowup at a log regular centre, gives simple normal crossings boundary there, and pulls back principality of~$B$. Log blowups at log regular centres yield mutual control ($A \sim_w A_1$ and $A_1 \sim_w s$), and transitivity of control for stable ideals gives $A \sim_w s$.
+\end{proof}
+
+\begin{proofidea}[The norm-ratio principalization window]
+Ascend $J, I_0, a, b$ to $J', I'_0, a', b'$ on~$Y$ with exponent~$1$ on the monomial ideals $a, b$ (so the norm ratio $|a|/|b|$ transfers verbatim). Pointwise relative seeing on the normalized characteristic-$p$ tube produces a stable ideal~$A$ controlling~$J'$ everywhere the implication holds, and mutually equivalent to~$I'_0$ below the lower threshold~$x'$ (with degenerate nonpositive thresholds $x' \le 0$ or $x \le 0$ handled cleanly by shifting the lower threshold or substituting the dummy ratio $\pi, \pi^2$ whose log-norm difference on the normalized tube is $+1 > 0$). Refining~$(A, J')$ by Lemma~\ref{lem:c3-mc-controlled} to~$s$ and descending~$s$ to~$I$ transfers crossings, principality, and mutual unit-ball constancy back to~$V$ via Theorem~\ref{thm:c3-mc-links}.
+\end{proofidea}
+
+\begin{theorem}[The norm ratio window]
+\label{thm:c3-mc-wthree}
+Let $J, I_0$ be stable ideals on~$V$, let $a, b$ be invertible monomial ideals on~$V$, and let $x' < x$ be real numbers. There exists a stable ideal~$I$ on~$V$ with the following pointwise conclusion. At any normalized mixed point~$P$, write $C(H)$ for the property that the centre of~$P$ on~$V_H$ has strict normal crossings boundary and principal transform of~$J$. If
+\[
+  |a|(P) \le x\,|b|(P) \implies C(I_0),
+\]
+then $C(I)$ holds. If in addition $|a|(P) \le x'\,|b|(P)$, then $|I|$ is constant on the intrinsic open logarithmic unit ball of~$P$ on~$V_{I_0}$, and $|I_0|$ is constant on the intrinsic open logarithmic unit ball of~$P$ on~$V_I$.
+\end{theorem}
+
+\begin{proof}
+Ascend $J, I_0, a, b$ to stable ideals $J', I'_0, a', b'$ on~$Y$ by Theorem~\ref{thm:c3-mc-dict}, using exponent~$1$ for the invertible monomial ideals $a, b$ (so $a', b'$ are globally principal on~$Y$). On the tilted frame~$Y$, choose a stable ideal~$A$ such that at every normalized tube point~$w$ satisfying the implication
+\[
+  |a'|(w) \le x\,|b'|(w) \implies
+  \bigl(I'_0 \succ_w J',\ I'_0 \succ_w a',\ I'_0 \succ_w b'\bigr)
+\]
+(where all three control assertions form the consequent), one has
+\[
+  A \succ_w J', \qquad
+  |a'|(w) \le x'\,|b'|(w) \implies A \sim_w I'_0.
+\]
+Let us verify how pointwise relative seeing supplies~$A$ in all sign regimes of $x' < x$, noting that all ideal norms are strictly positive on the tube by cosupport on~$\pi$. When $x > 0$, apply pointwise relative seeing to $J', a', b', I'_0$ with upper logarithmic threshold $\log x$ and lower threshold $\log x'$ if $x' > 0$, or $\log x - 1$ if $x' \le 0$: the test compares $\log|a'|(w) - \log|b'|(w)$ against these thresholds, and when $x' \le 0$ the requested lower test $|a'|(w) \le x'\,|b'|(w)$ never occurs. When $x \le 0$, apply pointwise relative seeing instead with the stable ideals $\pi, \pi^2$ in place of the ratio ideals and logarithmic thresholds $-1 < 0$: on the normalized tube ($|\pi|(w) = e^{-1}$), $\log|\pi|(w) - \log|\pi^2|(w) = (-1) - (-2) = +1 > 0$, so the antecedent $\le 0$ is false and the hypothesis holds automatically everywhere, while the original lower test $|a'|(w) \le x'\,|b'|(w)$ is impossible.
+
+Apply Lemma~\ref{lem:c3-mc-controlled} to $(A, J')$ to obtain a stable ideal~$s$ on~$Y$, and descend~$s$ by Theorem~\ref{thm:c3-mc-descent} to a stable ideal~$I$ on~$V$. Now fix any normalized mixed point~$P$ satisfying the stated implication, and pick a partner $w \mid P$ (necessarily normalized). The upper ratio inequality $|a|(P) \le x\,|b|(P)$ is equivalent to $|a'|(w) \le x\,|b'|(w)$. Whenever it holds, $C(I_0)$ holds at~$P$, so Theorem~\ref{thm:c3-mc-links} gives simple normal crossings boundary and principal transform of~$J'$ at the centre of~$w$ on~$Y_{I'_0}$. The transforms of~$a'$ and~$b'$ are principal there as well (since $a', b'$ are already principal on~$Y$). In the regular local ring at this centre, each principal generator divides a power of the boundary and is therefore a boundary monomial times a unit. Its log Taylor expansion has all coefficient norms bounded by its initial norm, because the unit expands with coefficients of norm at most~$1$ (and norm-$1$ constant term) while the boundary monomial expands as its initial value times a series with coefficients of norm at most~$1$. This gives all three control assertions $I'_0 \succ_w J'$, $I'_0 \succ_w a'$, and $I'_0 \succ_w b'$. Hence the tilt implication holds at~$w$ in either case.
+
+Consequently $A \succ_w J'$, so Lemma~\ref{lem:c3-mc-controlled} gives simple normal crossings boundary and principal transform of~$J'$ at the centre of~$w$ on~$Y_s$, together with $s \sim_w A$. Transferring back via Theorem~\ref{thm:c3-mc-links} yields~$C(I)$. If in addition $|a|(P) \le x'\,|b|(P)$, then $x' < x$ gives $C(I_0)$ as well, and $s \sim_w A \sim_w I'_0$. Applying the intrinsic unit-ball equivalence of Theorem~\ref{thm:c3-mc-links} in both orders---which accommodates $|I| = |s|^e$ from descent and $|I'_0| = |I_0|^d$ from ascent simultaneously---yields constancy of~$|I|$ on $B_1(P; V_{I_0})$ and constancy of~$|I_0|$ on $B_1(P; V_I)$.
+\end{proof}
+
+\begin{proofidea}[Resolving blowup preserving unit-ball constancy]
+Ascending~$J$ to~$J'$ on~$Y$ places us on the globally simple normal crossings model $Y = Y_{(1)}$. The uniform finite log order bound gives an order~$\nu$ at which the maximal log-derivative norm of~$J'$ up to order~$\nu$ equals the unit-ball supremum of~$|J'|$ everywhere on the tube. Pointwise log order reduction of order~$\nu$ (with trivial ratio ideals $(1), (1)$ and thresholds $0 < 1$) yields a stable~$A$ controlling~$J'$ everywhere on the normalized tube while preserving $1 \succ_w J' \Rightarrow 1 \succ_w A$. After refining~$A$ to~$s$ by Lemma~\ref{lem:c3-mc-controlled}, raising any non-normalized ultrametric seminorm to the positive real power $-1/\log|\pi|(w)$ extends $1 \succ_w J' \Rightarrow 1 \succ_w s$ to the entire tube $0 < |\pi|(w) < 1$, and descending~$s$ to~$I$ resolves~$J$ everywhere while preserving unit-ball constancy on~$V$.
+\end{proofidea}
+
+\begin{theorem}[A resolving blowup preserving unit-ball constancy]
+\label{thm:c3-mc-wfour}
+For every stable ideal~$J$ on~$V$, there exists a stable ideal~$I$ on~$V$ such that~$V_I$ has strict normal crossings boundary and principal transform of~$J$ everywhere. Moreover, at every mixed boundary point~$P$ where $|J|$ is constant on the intrinsic open logarithmic unit ball~$B_1(P; V)$ on~$V$, the norm~$|I|$ is also constant on~$B_1(P; V)$.
+\end{theorem}
+
+\begin{proof}
+Ascend~$J$ to a stable ideal~$J'$ on~$Y$. On~$Y$, the unit ideal~$(1)$ is stable and its normalized blowup is~$Y$ itself, which has simple normal crossings everywhere. Writing $D_{\le \nu}(1, J'; w)$ for the maximal log-derivative norm of~$J'$ of order at most~$\nu$ on~$Y$ at~$w$, and $S_1(1, J'; w)$ for the supremum of~$|J'|$ on the intrinsic unit ball on~$Y$ at~$w$, the uniform finite log order bound applied to $(1, J')$ yields an integer $\nu \ge 0$ such that on the whole boundary tube of~$Y$,
+\[
+  D_{\le \nu}(1, J'; w) = S_1(1, J'; w).
+\]
+Apply pointwise log order reduction of order~$\nu$ on~$Y$, with empty auxiliary list, ratio ideals and initial model all equal to~$(1)$, target ideal~$J'$, and logarithmic thresholds $0 < 1$. Because $\log|1| - \log|1| = 0$ satisfies both $0 \le 1$ and $0 \le 0$, the initial hypothesis at every normalized tube point~$w$ requires precisely the displayed equality together with $1 \succ_w 1$, the latter holding by log regularity of~$Y$. Pointwise log order reduction therefore supplies a stable ideal~$A$ on~$Y$ satisfying
+\[
+  A \succ_w J', \qquad
+  1 \succ_w J' \implies 1 \succ_w A
+\]
+for every normalized tube point~$w$. Refine $(A, J')$ by Lemma~\ref{lem:c3-mc-controlled} to a stable ideal~$s$ on~$Y$: at every normalized~$w$, $Y_s$ has simple normal crossings boundary and principal transform of~$J'$ at the centre of~$w$, and $A \sim_w s$, so transitivity gives $1 \succ_w J' \implies 1 \succ_w s$.
+
+This implication holds in fact for every tube point~$w$ with $0 < |\pi|(w) < 1$ (not only normalized ones). Indeed, set $\alpha = -1/\log|\pi|(w) > 0$ and replace the ultrametric seminorm~$w$ by its positive real power~$w^\alpha$. Because the seminorm is nonarchimedean and $\alpha > 0$, $w^\alpha$ remains a multiplicative ultrametric seminorm with the same support, centre, and boundedness conditions, now normalized to $|\pi|(w^\alpha) = \exp(-1)$. The Taylor coefficient inequalities defining control at that centre are preserved identically, since all norms---including finite maxima---are raised to the same strictly increasing power~$\alpha$. Thus $1 \succ_w J' \iff 1 \succ_{w^\alpha} J' \implies 1 \succ_{w^\alpha} s \iff 1 \succ_w s$.
+
+Descend~$s$ by Theorem~\ref{thm:c3-mc-descent} to a stable ideal~$I$ on~$V$. Every boundary point of~$V_I$ is the centre of some normalized mixed point~$P$ by Theorem~\ref{thm:c3-mc-dict}(5); choosing a partner $w \mid P$ (necessarily normalized) and transferring from~$Y_s$ via Theorem~\ref{thm:c3-mc-dict}(4) gives strict normal crossings boundary and principal transform of~$J$ at that point. Away from the boundary, Theorem~\ref{thm:c3-mc-dict}(5) already supplies both conclusions. For the final assertion, pick a partner $w \mid P$ of the given mixed boundary point~$P$ without normalizing: the intrinsic unit-ball test on the unmodified window~$V$ (Theorem~\ref{thm:c3-mc-links}) first converts constancy of~$|J|$ on $B_1(P; V)$ into $1 \succ_w J'$, the rescaled implication yields $1 \succ_w s$, and Theorem~\ref{thm:c3-mc-links} transfers $1 \succ_w s$ back to constancy of~$|I|$ on $B_1(P; V)$.
+\end{proof}
+
+\begin{proofidea}[Assembly across disconnected and empty boundaries]
+Decompose the Noetherian boundary of~$V$ into its finitely many clopen connected components~$Z_i$, each invariant under the connected split torus. Deleting $\bigcup_{k \neq i} Z_k$ produces equivariant open windows~$V_i$ with connected nonempty boundary on which moves, balls, and blowup unit balls stay local because all of them preserve centres. Applying Theorems~\ref{thm:c3-mc-wone}, \ref{thm:c3-mc-majorant}, \ref{thm:c3-mc-wthree}, and~\ref{thm:c3-mc-wfour} separately on each~$V_i$, equalizing exponents by passing to a common multiple where needed, and gluing across overlaps (where every output restricts to the unit ideal) delivers all four window assertions on arbitrary windows.
+\end{proofidea}
+
+\begin{theorem}[The four window assertions]
+\label{thm:c3-mc-window}
+Under the stated window premises and the characteristic-$p$ and transfer inputs above, suppose a tilt frame with its move dictionary is available for every window with connected nonempty boundary (and, in the positive-level case, use also the local expansion data of Theorem~\ref{thm:c3-mix-expansion}). Then the assertions of Theorems~\ref{thm:c3-mc-wone}, \ref{thm:c3-mc-majorant}, \ref{thm:c3-mc-wthree}, and~\ref{thm:c3-mc-wfour} hold on every window~$V$. This applies to the torus case with no extra moves, and to a frame over a base both at fixed base and at positive level.
+\end{theorem}
+
+\begin{proof}
+When the boundary is connected and nonempty, the four cited theorems apply directly. In general, the Noetherian boundary decomposes into finitely many connected components~$Z_i$, each closed and open in the boundary. Every~$Z_i$ is invariant under the split torus: the product of~$Z_i$ with the connected split torus is connected, maps into the boundary, and meets~$Z_i$ along the identity, hence maps into~$Z_i$. Define the open subschemes
+\[
+  V_i = V \setminus \bigcup_{k \neq i} Z_k.
+\]
+Each~$V_i$ inherits all window hypotheses with connected nonempty boundary~$Z_i$. In particular, inside any graded affine chart of~$V$, the complement of the torus-invariant closed set removed is covered by homogeneous principal opens. Equivariance restricts to~$V_i$ because all moves preserve centres; the same holds for the balls in the statements by reduction of their coordinate tests. On a normalized blowup, restriction to each open~$V_i$ commutes with the blowup construction, and every intrinsic unit-ball displacement at a centre over~$Z_i$ stays over~$V_i$.
+
+Apply the four theorems separately to each~$V_i$. On every overlap $V_i \cap V_j$ ($i \neq j$), there are no boundary points, so all output ideals restrict to the unit ideal and glue together (with the unit ideal away from the boundary). For the two assertions involving a positive exponent (Theorems~\ref{thm:c3-mc-wone} and~\ref{thm:c3-mc-majorant}), first raise each local output ideal on~$V_i$ to a positive power so that all finitely many exponents coincide at a common multiple; this preserves all norm inequalities, norm equalities, and stability. Every invariant subset~$\mathcal{T}$ in the majorant assertion restricts to an invariant subset on each~$V_i$ (as moves and open $T$-ball steps preserve centres), so equality holds simultaneously on all of them. The two model assertions (Theorems~\ref{thm:c3-mc-wthree} and~\ref{thm:c3-mc-wfour}) are checked locally on the cover $\{V_i\}$ together with the off-boundary complement. Finally, if the boundary is empty, every input ideal is the unit ideal, and the unit ideal works throughout with exponent~$1$.
+\end{proof}
+
+\subsection{The support of an evaluation and the fixed-base case}
+\label{subsec:c3-mc-support-fixed}
+
+We make explicit two technical conventions used when applying the four window assertions (corresponding in the anonymous exposition Part~2c to Proposition~7.5 and Lemma~8.4 for the first, and the end of~\S9.6 for the second).
+
+\begin{lemma}[Representatives in the tube]
+\label{lem:c3-mc-representative}
+In the closed or open balls used in the ball supremum~$S_I$ and in the intrinsic open logarithmic unit balls used in the constancy tests, allowing an evaluation whose support ring is an arbitrary local subalgebra of the function field yields the exact same sets of values of coherent ideals as restricting to tube representatives. This holds simultaneously for all coherent ideals on the given model and on all models below it.
+\end{lemma}
+
+\begin{proof}
+Write~$B$ for this local subalgebra of the function field~$K$. The evaluation on~$B$ has kernel equal to the maximal ideal~$\fm_B$ of~$B$, and on a witnessing affine chart $A \subset B$ its values are integral. Put
+\[
+  \fp = \{a \in A : |a| = 0\}, \qquad
+  \fq = \{a \in A : |a| < 1\}.
+\]
+In the intrinsic unit-ball test we may take~$A$ to be any affine neighbourhood of the common centre, since its local ring is contained in~$B$. The boundary generator~$\pi$ belongs to $\fq \setminus \fp$ by the lift condition (or by agreement of the leading terms of the boundary monomials). Every element of $A \setminus \fp$ is a unit in~$B$, so the evaluation restricts to $A_\fp \subset B$. This defines a genuine tube point with support~$A_\fp$ and centre~$A_\fq$, having the same untilt and the exact same values throughout the local ring~$A_\fq$. Because $\pi \notin \fp$, the support~$A_\fp$ lies off the boundary and therefore also belongs to the original frame, since all intervening admissible modifications are isomorphisms away from the boundary.
+
+For uniqueness even prior to this replacement, any two chart maps from~$\Spec B$ into a separated model agree at its generic point~$\Spec K$ and hence agree everywhere by separatedness and integrality of~$B$. They therefore induce the same map on the residue field~$B/\fm_B$, whose valued evaluation has a unique centre whenever one exists, again by separatedness. Consequently, all coherent ideal norms on the model and on models below it are computed at~$A_\fq$ (and its images below), and restriction preserves the evaluations at all projected centres. The chart lift witnessing the original ball inequality continues to witness it for the restricted tube point, and for the intrinsic unit-ball test all defining conditions depend solely on the evaluations in the common local ring~$A_\fq$ and remain unchanged. In particular, before transporting a point of a closed ball by Theorem~\ref{thm:c3-mc-isometry}, one may always replace it by a tube representative.
+\end{proof}
+
+\begin{lemma}[Restoring moves which fix the base]
+\label{lem:c3-mc-fixed}
+In Theorem~\ref{thm:c3-mc-window} at fixed base, it suffices to construct a tilt frame with the move dictionary of the torus case (with no extra moves imposed).
+\end{lemma}
+
+\begin{proof}
+The frame over the base has the same residue characteristic prime~$p$, invertible boundary by pullback, and the required containment of base parameters in the boundary by hypothesis, so the torus variant of Theorem~\ref{thm:c3-mc-window} applies directly to it. Every admissible ideal on~$V$ is automatically invariant in norm along all fixed-base strict moves: indeed, the torus coordinates~$v_i$ are nonzero at the support by the positivity clause in the tube description of a frame over a base, and twisting the endpoint~$Q$ of a fixed-base strict move $P \to Q$ back to~$Q_0$ as in Lemma~\ref{lem:c3-mc-correct} recovers the original evaluation~$P$ by the fixed-base argument of Theorem~\ref{thm:c3-mc-isometry}. Because that one-unit twist multiplies each homogeneous generator by a unit of norm~$1$, $|I|(Q) = |I|(Q_0) = |I|(P)$.
+
+Consequently, the stable ideals coincide for both move relations, and the torus supremum assertion (Theorem~\ref{thm:c3-mc-wone}) applies to all allowed inputs. Every subset of the tube closed under the larger relation with invariant norm satisfies the corresponding test for the smaller torus relation, so the majorant equality of Theorem~\ref{thm:c3-mc-majorant} persists. Finally, the two model assertions (Theorems~\ref{thm:c3-mc-wthree} and~\ref{thm:c3-mc-wfour}) depend solely on stability, centres, and intrinsic open logarithmic unit balls, so neither requires any change.
+\end{proof}
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter discharges the window-dictionary mechanism \texttt{MC-WINDOW-DICTIONARY}, aligning with Part~2c (\texttt{res-mixed-characteristic-2026-12-08}, \S\S5 and~9, Theorem~C / Window Clauses~W1--W4, Proposition~7.5, Lemma~8.4, and~\S9.6) and bridging the over-base tilt frame of Chapter~2 to the polydisc-section, Gauss-point, torus-descent, contraction-tower, interpolation, and local-chart chapters (Chapters~4--10).
+\begin{itemize}
+  \item The characteristic-$p$ stable-closure input invoked in Theorem~\ref{thm:c3-mc-majorant} corresponds to the third conclusion of \conccode{StableIdealClosureProperties} in the $F$-finite relative-resolution formalization (Book~II / Part~2b~\S5), together with pointwise relative seeing, pointwise log order reduction, and the uniform finite log order bound (where the maximal log-derivative norm $D_{\le\nu}(1, J'; w)$ and intrinsic unit-ball supremum $S_1(1, J'; w)$ in Theorem~\ref{thm:c3-mc-wfour} correspond formally to \conccode{maxDerivNorm} and \conccode{ballSup}).
+  \item External references cited in proofs: P.~Scholze, \emph{Perfectoid spaces}, Publ.\ Math.\ IH\'ES \textbf{116} (2012), 245--313, Proposition~3.8; and the Stacks Project, Tags~\texttt{07QS}, \texttt{031T}, \texttt{0EC0}, \texttt{02LS}, and~\texttt{0AB1}.
+\end{itemize}
+All underlying formal mathematics belongs to the anonymous author of the 6~December~2026 Lean~4 library \texttt{Resolution}.
+\end{provenancebox}

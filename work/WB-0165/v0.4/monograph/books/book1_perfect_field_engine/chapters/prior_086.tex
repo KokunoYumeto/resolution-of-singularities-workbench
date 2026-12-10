@@ -1,0 +1,1194 @@
+\chapter{Gauss fields and Taylor maps}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\section{Two complete producer targets}
+
+Throughout, a nonarchimedean norm is multiplicative and satisfies
+\(|a+b|\leq\max(|a|,|b|)\). For a finite variable set \(J\), put
+\[
+ \mathcal B_J(F)=\left\{f=\sum_{A\in\mathbf N^J}f_AX^A:
+       \sup_A|f_A|<\infty\right\},\qquad
+ \|f\|_{\rm G}=\sup_A|f_A|.
+\]
+The empty variable set is allowed. All power series in this section are
+formal series; their coefficients and products have their usual finite
+coefficient formulas. For \(I\in\mathbf N^J\), define the Hasse operator
+\[
+ D_I f=\sum_{A\in\mathbf N^J}
+       \binom{A+I}{I}f_{A+I}X^A,
+ \qquad \binom{A+I}{I}=\prod_{i\in J}\binom{A_i+I_i}{I_i}.
+\]
+
+An orthonormal \(p\)-basis of a valued field \(F\) is a finite tuple
+\(u=(u_i)_{i\in J}\) satisfying exactly
+\begin{align*}
+ &\forall x\in F\quad\exists (a_A)_{A\in\{0,\ldots,p-1\}^J}\subset F,
+       \quad x=\sum_Au^Aa_A^p,\\
+ &\forall (a_A)\quad\forall B\in\{0,\ldots,p-1\}^J,\quad
+   |a_B|^p\leq\left|\sum_Au^Aa_A^p\right|
+       \quad\hbox{and}\quad |u_i|\leq1\ \hbox{for every }i.
+\end{align*}
+The final bound is retained with the source quantifiers, including empty
+index sets. In characteristic \(p>0\), a finite \(p\)-basis without a norm
+means that the displayed expansion exists uniquely for every \(x\).
+
+\subsection{The complete Gauss field}
+
+Let \(k\) be a perfect field of characteristic \(p\), where \(p\) is prime.
+A large valued \(k\)-field \(P\) means the complete source predicate:
+\(P\) is a nonarchimedean normed \(k\)-field which is algebraically closed
+and spherically complete; every nonnegative real number is an element norm;
+every nonzero element of \(k\) has norm one in \(P\); and there is an
+uncountable subset \(S\subset P\) such that every nonzero polynomial in the
+variables indexed by \(S\), with coefficients in \(k\), has value of norm
+one at the inclusion \(S\hookrightarrow P\).
+Spherical completeness here says that every nonempty pairwise-intersecting
+family of closed metric balls has nonempty total intersection.
+
+For \(d\geq0\), a \emph{Gauss field record} over \(P\) consists of all the
+following data and properties. These are precisely the sixteen source
+fields, with the carrier and its instances displayed separately.
+\begin{enumerate}
+\item A \(P\)-subalgebra \(O\subset P[[X_0,\ldots,X_{d-1}]]\).
+\item For every series \(f\), membership \(f\in O\) is equivalent to
+      \(f\in\mathcal B_d(P)\).
+\item A field carrier \(E\).
+\item A multiplicative normed-field structure on \(E\).
+\item The norm on \(E\) is nonarchimedean.
+\item \(E\) is complete.
+\item A unital ring map \(\psi:O\longrightarrow E\).
+\item \(|\psi(f)|=\|f\|_{\rm G}\) for every \(f\in O\).
+\item For every \(x\in E\) and every \(\epsilon>0\), there are
+      \(a,b\in O\) with \(|x-\psi(a)/\psi(b)|<\epsilon\).
+\item Elements \(u_i\in O\), for \(0\leq i<d\).
+\item The underlying series of \(u_i\) is \(X_i\).
+\item The tuple \((\psi(u_i))_i\) is an orthonormal \(p\)-basis of \(E\).
+\item A unital ring map \(\tau:E\longrightarrow E[[H_0,\ldots,H_{d-1}]]\).
+\item The constant coefficient of \(\tau(x)\) equals \(x\), for all \(x\).
+\item \(\tau(\psi(u_i))=\psi(u_i)+H_i\), for every \(i\).
+\item \(|[H^I]\tau(x)|\leq |x|\), for all \(x\in E\) and all
+      multi-indices \(I\).
+\end{enumerate}
+In field division the expression with zero denominator has its usual
+totalized value; the source density conclusion does not separately require
+\(b\ne0\). A construction with nonzero denominators is permitted.
+
+\begin{theorem}[Complete Gauss-field producer]\label{thm:pff-gauss-field-exists}
+For every perfect field \(k\) of characteristic a prime \(p\), every
+integer \(d\geq0\), and every large valued \(k\)-field \(P\), there exists
+a Gauss field record containing all sixteen fields above.
+\end{theorem}
+
+This is the entire predicate
+\texttt{GaussFieldExists} of
+\path{CompleteValuedFields/GaussField.lean:102--104}, whose record is at
+lines29--45. The source producer is
+\path{LogResolution/UniformizationStates/GaussFieldExistence.lean:11}.
+
+\subsection{The full level context for Taylor compatibility}
+
+The normative companion \path{FORMAL\_STATEMENTS\_ONLY.lean} preserves
+the complete original binder and all record fields. In particular no
+existence of a new level, a new Taylor map, or a new coordinate family is
+added as a hypothesis. The statement below quantifies over each already
+given full source descent level, with its original data and axioms.
+
+Fix \(k,p\) as above, and one quotient kind
+\(\kappa\in\{\mathrm{top},\mathrm{inv},\mathrm{flat}\}\).
+The complete source quantifier ranges over fields \(K,P\), their
+\(k\)-algebra structures, a nonarchimedean norm on \(P\), a valuation
+\(v:K\to\mathbf R_{\geq0}\), a ground field record \(G\), an isometric
+\(k\)-embedding \(\eta:K\to P\), a finite tuple \(t\in K^n\), integers
+\(s,e',j\), and \(j\leq n\). The tuple and ground field satisfy the full
+\texttt{ValuedPBasisFrame} record and \(s\leq j\). It then ranges over
+every \texttt{DescentLevel} \(Y\) of kind \(\kappa\), subject to
+\(Y.s_F=s\), \(Y.e_F=e'\), and \(Y.T.\mathrm{an}.\mathrm{kap}=G.\mathrm{kap}\).
+The six conclusions do not change these ambient hypotheses.
+
+We use the following names for the existing fields of that record.
+The base field is \(P_0\), the bounded-series algebra is
+\(O=\mathcal B_n(P_0)\), and its isometric ring map to \(P\) is \(\xi\).
+The intermediate subfields of \(P\) are \(K_j\subset K_{K,j}\) and
+\(T.K'\subset T.KK\), with the exact source inclusions and identifications.
+Write
+\[
+ \theta=Y.\mathrm{tay}_j:K_{K,j}\longrightarrow P[[Z_0,\ldots,Z_{n-1}]],
+ \qquad
+ \lambda=Y.\mathrm{tay}':T.K'\longrightarrow P[[W_0,\ldots,W_{j-1}]].
+\]
+Their specified constant coefficients are the inclusions into \(P\),
+their coordinate values are the specified coordinate plus the corresponding
+formal variable, and their coefficients have norm at most that of the input.
+The source tangent model has field \(S.M\), map \(S.\Phi\), and the source
+quotient coordinates are \(w,\beta'\). All original fields of \(Y\),
+\(T\), the two tangent models, both quotient-coordinate records, and the
+ground-field records are retained in the companion. This notation changes
+no scalar field, index set, map type, or norm condition.
+
+\begin{theorem}[All six level Taylor compatibilities]
+\label{thm:pff-taylor-maps-compatible}
+For every full source level \(Y\) in the preceding quantifier, all of the
+following assertions hold simultaneously.
+\begin{enumerate}
+\item For every \(f,f'\in O\) and every multi-index \(I\), if the
+      underlying series of \(f'\) equals \(D_I f\), then
+      \[
+       [Z^I]\theta(\xi f)=\xi f'.
+      \]
+      Here \(\xi f\) is regarded as an element of \(K_{K,j}\) using the
+      record's membership field.
+\item For every \(h\in S.M\), one has \(\eta h\in K_{K,j}\), and
+      \(\theta(\eta h)=S.\Phi(h)\).
+\item For every \(x\in K_{K,j}\) whose value lies in \(K_j\), the series
+      \(\theta(x)\) uses only the variables \(Z_i\) with \(i<j\).
+      Equivalently, a nonzero coefficient at \(I\) forces every index in
+      the support of \(I\) to be less than \(j\).
+\item For every \(x\in T.K'\) whose value lies in \(T.P_0\),
+      \(\lambda(x)=C(x)\).
+\item For every \(x\in T.K'\) and every \(I\), the coefficient
+      \([W^I]\lambda(x)\) belongs to the actual subfield \(T.K'\subset P\).
+\item For every \(m<j\) and every \(x\in T.K'\) with
+      \(x=\eta(t_m)\), using the canonical inclusion \(\mathrm{Fin}(j)
+      \hookrightarrow\mathrm{Fin}(n)\), one has
+      \(\lambda(x)=\beta'_m\).
+\end{enumerate}
+The assertion holds for all three quotient kinds, including zero-dimensional
+base or ambient variable sets permitted by the source records.
+\end{theorem}
+
+This is exactly \texttt{TaylorMapsCompatible} in
+\path{LogResolution/OrthonormalFrames/TateFiniteness.lean:21--29}.
+The source producer is
+\path{LogResolution/OrthonormalFrames/TaylorMapsCompatibility.lean:11}.
+The full level is at
+\path{LogResolution/PurelyInseparableApproximation/DeckTransformation.lean:60--156}.
+
+
+
+
+\section{Four complete supporting statements}
+
+The definitions of \(\mathcal B_d(F)\), \(\|\cdot\|_{\rm G}\),
+\(D_I\), and finite \(p\)-basis are those of the target packet. In a formal
+power-series ring, \(\mathfrak m\) is the ideal generated by all the formal
+variables. Congruence modulo \(\mathfrak m^q\) means equality of every
+coefficient of total degree less than \(q\).
+
+\begin{lemma}[Bounded-series norm and Hasse operators]
+\label{lem:pff-bounded-gauss-hasse}
+Let \(F\) be any nonarchimedean normed field, without a completeness or
+characteristic assumption, and let \(d\geq0\). The bounded formal series
+\(\mathcal B_d(F)\) form an \(F\)-subalgebra of \(F[[X_0,\ldots,X_{d-1}]]\).
+The Gauss norm is a nonarchimedean multiplicative norm on this algebra:
+\[
+ \|f+g\|_{\rm G}\leq\max(\|f\|_{\rm G},\|g\|_{\rm G}),\quad
+ \|fg\|_{\rm G}=\|f\|_{\rm G}\|g\|_{\rm G},\quad
+ \|cf\|_{\rm G}=|c|\|f\|_{\rm G}.
+\]
+Each \(D_I\) is \(F\)-linear, maps this algebra to itself, and satisfies
+\[
+ \|D_If\|_{\rm G}\leq\|f\|_{\rm G},\qquad
+ D_0f=f,\qquad
+ D_I(fg)=\sum_{J+L=I}D_J(f)D_L(g).
+\]
+Furthermore \(D_I(1)\) is one for \(I=0\) and zero otherwise, while
+\(D_I(X_m)\) is \(X_m\) for \(I=0\), one for \(I\) the unit multi-index
+at \(m\), and zero otherwise.
+\end{lemma}
+
+\begin{lemma}[All Frobenius powers in the complete Gauss field]
+\label{lem:pff-gauss-frobenius-components}
+Let \(p\) be prime and let \(F\) be a perfect nonarchimedean normed field
+of characteristic \(p\). Put \(B=\mathcal B_d(F)\), equip
+\(L=\operatorname{Frac}(B)\) with the multiplicative Gauss norm, and let
+\(E\) be its valued-field completion. Denote the images of the variables
+in \(L\) and \(E\) by \(u_i\).
+For every integer \(r\geq0\), with \(q=p^r\), each element \(x\) of
+\(B\), \(L\), or \(E\), respectively, has a unique expression
+\[
+ x=\sum_{A\in\{0,\ldots,q-1\}^{\{0,\ldots,d-1\}}}u^A b_A^q
+\]
+with every \(b_A\) in the same algebra or field as \(x\); in \(B\),
+\(u_i\) denotes \(X_i\). For every coefficient family in each of these
+three objects,
+\[
+ \left|\sum_Au^A b_A^q\right|=\max_A|b_A|^q,
+\]
+where the Gauss norm is used for elements of \(B\). The tuple \((u_i)\)
+therefore has every coordinate of norm one and is an orthonormal
+\(p\)-basis of \(E\). All assertions include \(d=0\) and \(r=0\).
+\end{lemma}
+
+\begin{lemma}[Finite jets over a finite \(p\)-basis]
+\label{lem:pff-pbasis-finite-jets}
+Let \(p\) be prime, let \(F,Q\) be fields of characteristic \(p\), let
+\(u=(u_i)_{i<d}\) be a finite \(p\)-basis of \(F\), and let
+\(\iota:F\hookrightarrow Q\) be a unital field map. Let
+\(\theta:F\to Q[[Z_0,\ldots,Z_{n-1}]]\) be a unital ring map with
+constant coefficient \(\iota\), and write \(v_i=\theta(u_i)\).
+For every \(r\geq0\), \(q=p^r\), and \(x\in F\), there are unique
+\(c_A\in F\) such that
+\[
+ x=\sum_{A\in\{0,\ldots,q-1\}^d}u^A c_A^q,
+ \qquad
+ \theta(x)\equiv\sum_Av^A C(\iota(c_A)^q)
+                       \pmod{\mathfrak m^q}.
+\]
+Consequently \(\theta\) is uniquely determined by its constant map and its
+values on the \(u_i\). If a map of index sets \(\sigma:\{0,\ldots,d-1\}
+\to\{0,\ldots,n-1\}\) satisfies
+\(v_i=C(\iota(u_i))+Z_{\sigma(i)}\), then every coefficient of
+\(\theta(x)\) belongs to \(\iota(F)\), and every variable occurring in
+\(\theta(x)\) belongs to the range of \(\sigma\).
+Every perfect subfield \(F_0\subseteq F\) is sent by \(\theta\) to
+constant series, without an additional condition on \(\sigma\).
+\end{lemma}
+
+\begin{lemma}[Hasse coefficients after a bounded-series ring map]
+\label{lem:pff-hasse-map-compatibility}
+Let \(p\) be prime, \(F_0\) a perfect nonarchimedean normed field of
+characteristic \(p\), and \(B=\mathcal B_n(F_0)\). Let \(F,Q\) be fields
+of characteristic \(p\), let \(\xi:B\to F\) be a unital ring map, and
+let \(\iota:F\hookrightarrow Q\) be a unital field map. Suppose
+\(\theta:F\to Q[[Z_0,\ldots,Z_{n-1}]]\) is a unital ring map whose
+constant coefficient is \(\iota\), and
+\[
+ \theta(\xi(X_i))=C(\iota(\xi(X_i)))+Z_i\quad(0\leq i<n).
+\]
+Then for every bounded series \(f\in B\) and every multi-index \(I\),
+\[
+ [Z^I]\theta(\xi(f))=\iota\bigl(\xi(D_If)\bigr).
+\]
+Neither completeness of \(F_0\) nor injectivity of \(\xi\) on all of
+\(B\) is an additional hypothesis. The case \(n=0\) is included.
+\end{lemma}
+
+
+
+
+\section{Expanded mathematical data used by the level proof}
+
+This section expands all the data used in the proof of
+Theorem~\ref{thm:pff-taylor-maps-compatible}. These are projections
+of the given full descent-level record, not new existence assumptions.
+The companion preserves the other source fields, all 88 fields of the
+level itself and all its parent records. In particular the ground-field,
+valuation, frame, quotient-kind and level-equality quantifiers in the
+theorem are not dropped when this shorter list is used in the proof.
+
+For a finite set of variables, \(C(a)\) denotes the constant series
+and \([Z^I]f\) denotes its coefficient. A series uses a subset \(J\)
+of the variables if each nonzero coefficient has exponent support in
+\(J\). For a tuple \(a=(a_i)\) of origin-zero formal series,
+\(\operatorname{subst}_a f\) is the formal substitution: every
+fixed coefficient is the finite sum obtained from the input monomials
+of degree at most that coefficient's total degree.
+
+The map \(\mathrm{baseToAll}:P[[W_0,\ldots,W_{j-1}]]\to
+P[[Z_0,\ldots,Z_{n-1}]]\) sends \(W_i\) to \(Z_i\) under
+the specified inclusion \(j\leq n\). The zero fiber coefficient
+of a series in \(Z\) retains the coefficients whose last \(n-j\)
+exponents are zero, and views the first \(j\) exponents as a
+series in \(W\). Thus a series using only base variables is the
+base-to-all image of its zero fiber coefficient, directly by
+coefficient comparison.
+
+Write \(\iota_0:K\to P_0\) for the existing base embedding.
+The full tangent models \(S_0,S\) supply intermediate fields
+\(S_0.M,S.M\) of \(K/k\), and unital \(k\)-algebra maps
+\[
+ \Phi_0:S_0.M\longrightarrow P_0[[Z]],\qquad
+ \Phi:S.M\longrightarrow P[[Z]].
+\]
+The following existing identities and bounds are used:
+\begin{enumerate}
+\item The fields \(S_0.M\) and \(S.M\) are equal as subfields
+      of \(K\), and \(|[Z^I]\Phi_0(h)|\leq|\iota_0(h)|\)
+      for every \(h,I\).
+\item Each base element \(t_i\), \(i<j\), belongs to \(S.M\),
+      and \(\Phi(t_i)\) uses only the first \(j\) variables.
+      By definition \(\mathrm{baseMap}(S)_i\) is its zero
+      fiber coefficient.
+\item The given \(P_0\) is a large valued \(k\)-field;
+      \(O\) is exactly its bounded-series algebra. The map
+      \(\xi:O\to P\) is unital and isometric. If the underlying
+      series of \(f\in O\) is \(\Phi_0(h)\), then
+      \(\xi f=\eta h\).
+\item If \(h_0\in S_0.M\) and \(h\in S.M\) are the same
+      element of \(K\), and \(f\in O\) has underlying series
+      \(D_I\Phi_0(h_0)\), then \([Z^I]\Phi(h)=\xi f\).
+\item The intermediate subfields satisfy \(K_j\subseteq K_{K,j}\)
+      and \(\xi(O)\subseteq K_{K,j}\). There are tuples
+      \(u^j\in K_j^j\), \(\varepsilon^j\in K_{K,j}^n\),
+      each an orthonormal \(p\)-basis of its specified field,
+      with \(u_i^j=\xi X_i\) for \(i<j\) and
+      \(\varepsilon_i^j=\xi X_i\) for \(i<n\).
+\item The unital map \(\theta:K_{K,j}\to P[[Z]]\) has
+      constant the inclusion, satisfies
+      \(\theta(\varepsilon_i^j)=C(\varepsilon_i^j)+Z_i\),
+      and has \(|[Z^I]\theta(x)|\leq|x|\).
+\end{enumerate}
+
+The existing full setting \(T\) has actual subfields
+\(T.P_0\subseteq T.K'\subseteq T.KK\) of \(P\).
+The first is perfect in the precise sense
+\(\forall x\in T.P_0\ \exists y\in T.P_0\ (y^p=x)\).
+The field \(T.K'\) has its given orthonormal \(p\)-basis
+\(u=(u_i)_{i<j}\). Put \(V=\mathrm{Fin}(n)\sqcup
+\mathrm{Fin}(0)\); this is the exact source variable type,
+canonically identified with \(\mathrm{Fin}(n)\).
+The remaining used data are the following.
+\begin{enumerate}
+\item There is a unital map
+      \(\Theta:T.KK\to P[[V]]\) with constant the inclusion.
+      The tuple \(s=(s_i)_{i<j}\) in that series ring is
+      \(s_i=\Theta(u_i)-C(u_i)\). For every bounded
+      \(g\in P[[W]]\),
+      \(\|\operatorname{subst}_s g\|_{\rm G}=\|g\|_{\rm G}\).
+\item The unital map \(\lambda:T.K'\to P[[W]]\) has
+      constant the inclusion, satisfies
+      \(\lambda(u_i)=C(u_i)+W_i\) and
+      \(|[W^I]\lambda(x)|\leq|x|\), and obeys
+      \(\Theta(x)=\operatorname{subst}_s\lambda(x)\).
+\item The existing tuple \(c=(c_i)_{i<n}\) in \(P[[V]]\)
+      has coefficients of norm at most one and zero constant.
+      For every \(y\in K_{K,j}\) whose value belongs to
+      \(T.KK\),
+      \(\Theta(y)=\operatorname{subst}_{c}\theta(y)\).
+      The membership condition is part of this statement.
+\item The existing quotient coordinates \(w_i,\beta'_i\in
+      P[[W]]\) satisfy: each \(w_i\) has integral coefficients
+      and zero constant, each \(\beta'_i\) is bounded,
+      \(\mathrm{baseMap}(S)_i=\operatorname{subst}_w\beta'_i\),
+      and \(s_i=\operatorname{subst}_c(\mathrm{baseToAll}(w_i))\).
+      These are common fields of all three full quotient kinds.
+\end{enumerate}
+The literal names for \(\Theta,s\) are respectively
+\(T.\mathrm{taylor},T.\mathrm{st}\). The proof applies to
+these actual maps and fields. In particular its coefficient
+descent conclusion concerns the actual subfield \(T.K'\),
+and the final identity uses the originally given \(\beta'\).
+
+
+
+
+% Written from the frozen statements and exact definitions. No implementation
+% body of either named source producer was read before this proof freeze.
+\section{Bounded formal series and finite Frobenius jets}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pff-bounded-gauss-hasse}]
+Write \(\mathbf N^d\) for the set of multi-indices, including its
+single element when \(d=0\), and write \(|A|=\sum_i A_i\).
+For each fixed multi-index \(C\), there are only finitely many
+decompositions \(C=A+B\). Thus the usual convolution gives
+\[
+ |(fg)_C|\leq\max_{A+B=C}|f_A||g_B|
+             \leq\|f\|_{\rm G}\|g\|_{\rm G}.
+ \tag{1}
+\]
+Together with coefficientwise addition, scalar multiplication and
+the constant series, this proves that the bounded series form an
+\(F\)-subalgebra and that their Gauss norm is submultiplicative.
+The nonarchimedean triangle inequality and scalar equality follow
+coefficientwise. The norm is zero only for the zero series.
+
+We prove multiplicativity without assuming either that a largest
+coefficient exists or that the field is complete. For \(0<r<1\), put
+\[
+ N_r(f)=\sup_A |f_A|r^{|A|}.
+ \tag{2}
+\]
+If \(f\ne0\), this supremum is a positive maximum. Indeed, the
+coefficients are bounded, the weights tend to zero with the total
+degree, and there are only finitely many multi-indices of bounded
+total degree. There are also only finitely many maximizing indices.
+Choose the lexicographically least maximizing index \(A_0\) for
+\(f\) and \(B_0\) for a nonzero \(g\). In the coefficient
+at \(C=A_0+B_0\), the term \(f_{A_0}g_{B_0}\) has weighted norm
+\(N_r(f)N_r(g)\). Any other term attaining that same norm would
+have both indices maximizing. Its first index would then be
+lexicographically greater than \(A_0\), forcing its second index
+to be lexicographically less than \(B_0\), a contradiction.
+Hence this is the unique largest term in that finite coefficient
+sum. The ultrametric inequality, applied also after subtracting
+the other terms, gives
+\[
+ |(fg)_C|r^{|C|}=N_r(f)N_r(g),\qquad
+ N_r(fg)=N_r(f)N_r(g).
+ \tag{3}
+\]
+The opposite bound in the second equality follows from convolution
+as in (1). For each fixed \(f\),
+\[
+ \lim_{r\uparrow1}N_r(f)=\|f\|_{\rm G}.
+ \tag{4}
+\]
+The upper bound is immediate. For the lower bound choose one
+coefficient whose norm is arbitrarily close to the supremum,
+and then let \(r\) tend to one for its fixed exponent. Taking
+limits in (3) proves the asserted multiplicativity. A zero factor
+and the empty variable set satisfy the same statement directly.
+
+Every integer has norm at most one in a nonarchimedean normed
+field, by repeated addition of one. Consequently
+\[
+ |(D_I f)_A|
+   =\left|\binom{A+I}{I}f_{A+I}\right|
+   \leq |f_{A+I}|,
+ \tag{5}
+\]
+which proves boundedness and the norm estimate. Linearity and
+\(D_0f=f\) follow from this coefficient definition.
+For the product identity, expand a fixed coefficient on both
+sides. Only finitely many terms occur. The equality that remains
+for each pair of monomials is
+\[
+ \binom{A+B}{I}
+       =\sum_{J+L=I}\binom{A}{J}\binom{B}{L},
+ \tag{6}
+\]
+where a binomial coefficient with an excessive lower index is
+zero. This is the coefficient of \(T^I\) in the polynomial
+identity \((1+T)^A(1+T)^B=(1+T)^{A+B}\), coordinate by
+coordinate. Thus the finite Hasse product formula holds for all
+formal series. Applying the definition to the one-term series
+\(1\) and \(X_m\) gives all the remaining formulas.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pff-gauss-frobenius-components}]
+We first make explicit the valued-field completion appearing in
+the statement. Lemma~\ref{lem:pff-bounded-gauss-hasse} makes
+\(B\) an integral domain with a multiplicative norm. On its
+fraction field put
+\[
+ |a/b|=\|a\|_{\rm G}/\|b\|_{\rm G}\quad(b\ne0).
+ \tag{7}
+\]
+Cross multiplication and multiplicativity show that this is
+well defined; the field norm and ultrametric axioms follow by
+using common denominators. The metric completion of this field
+is again a field. Here are the details needed below. Represent
+its elements by Cauchy sequences in \(L\); add and multiply
+termwise. Cauchy sequences are bounded, so multiplication is
+well defined and continuous. If a sequence has nonzero limit
+norm, its terms eventually have a fixed positive norm: choose
+one late nonzero term and use the ultrametric inequality when
+the difference has strictly smaller norm. The identity
+\[
+ |a^{-1}-b^{-1}|=\frac{|a-b|}{|a||b|}
+ \tag{8}
+\]
+then makes the reciprocals of its late terms a Cauchy sequence.
+This defines inverses independently of representatives. The
+norm extends by limits, and its multiplicative and ultrametric
+identities pass to limits. The resulting field \(E\) is
+complete and contains \(L\) isometrically as a dense subfield.
+Its characteristic is \(p\), since the equation \(p\cdot1=0\)
+is preserved and the field is nonzero.
+
+Fix \(q=p^r\). The Frobenius \(q\)-power map on the perfect
+coefficient field \(F\) is bijective. For
+\(f=\sum_N a_NX^N\in B\) and a digit multi-index
+\(A\in\{0,\ldots,q-1\}^d\), define
+\[
+ b_A=\sum_{N\in\mathbf N^d} a_{A+qN}^{,1/q}X^N.
+ \tag{9}
+\]
+These are bounded series, since
+\(|a_{A+qN}^{1/q}|^q=|a_{A+qN}|\leq\|f\|_{\rm G}\).
+In characteristic \(p\), comparison of every finite formal
+jet gives
+\[
+ b_A^q=\sum_N a_{A+qN}X^{qN},\qquad
+ f=\sum_{A<q}X^A b_A^q.
+ \tag{10}
+\]
+The notation \(A<q\) means the componentwise digit bounds.
+The exponent classes \(A+q\mathbf N^d\) are disjoint.
+Therefore, for every family \((b_A)\) of bounded series,
+\[
+ \left\|\sum_{A<q}X^A b_A^q\right\|_{\rm G}
+      =\max_{A<q}\|b_A\|_{\rm G}^{,q}.
+ \tag{11}
+\]
+This proves both uniqueness and the exact norm assertion in
+\(B\). The finite digit set is nonempty even for \(d=0\).
+
+For \(x=a/b\in L\) with \(b\ne0\), apply (10) to
+\(ab^{q-1}\), writing it as \(\sum_A X^A d_A^q\). Then
+\[
+ x=\sum_{A<q}u^A(d_A/b)^q.
+ \tag{12}
+\]
+Given an arbitrary finite family in \(L\), choose one common
+nonzero denominator for all its entries and apply (11). The
+denominator norm cancels by (7), giving
+\[
+ \left|\sum_{A<q}u^A c_A^q\right|
+      =\max_{A<q}|c_A|^q
+ \quad(c_A\in L).
+ \tag{13}
+\]
+Uniqueness follows by subtracting two expressions and using
+\((a-b)^q=a^q-b^q\) and (13).
+
+Let \(C_A:L\to L\) denote these unique digit-coordinate
+maps. Uniqueness and the same Frobenius identity show that they
+are additive. Applying (13) to the difference of two expansions
+gives the precise continuity estimate
+\[
+ |C_A(x)-C_A(y)|^q\leq|x-y|.
+ \tag{14}
+\]
+Thus each \(C_A\) extends uniquely to a continuous map from
+\(E\) to \(E\): apply it to a Cauchy sequence from \(L\)
+and use (14) for independence of the sequence. Passing to the
+limit in the finite identity (12) proves existence of the
+expansion in \(E\). For an arbitrary family \((c_A)\) in
+\(E\), approximate all its finitely many entries in \(L\)
+and pass to the limit in (13). This proves the exact norm
+formula in \(E\), and hence uniqueness there as well.
+
+Each variable has Gauss norm one, and that norm is unchanged
+in the two field extensions. Taking \(q=p\) in the proven
+formulas gives precisely the two orthonormal \(p\)-basis
+conditions in the statement, including the coordinate bound.
+For \(r=0\) there is one digit and the expansion is simply
+\(x=b_0\). For \(d=0\) all the preceding arguments have one
+digit multi-index and remain valid.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pff-pbasis-finite-jets}]
+The defining unique \(p\)-expansions iterate to unique
+\(q\)-expansions. More explicitly, suppose the assertion is
+known for \(q\), and expand
+\(x=\sum_{B<p}u^B d_B^p\). Next write
+\(d_B=\sum_{A<q}u^A c_{A,B}^q\). Frobenius gives
+\[
+ x=\sum_{B<p}\sum_{A<q}u^{B+pA}c_{A,B}^{pq}.
+ \tag{15}
+\]
+Every digit vector less than \(pq\) is uniquely \(B+pA\).
+Conversely, regrouping any expansion at level \(pq\) in this
+way, uniqueness first at level \(p\) and then at level \(q\)
+recovers all its coefficients. Starting with \(q=1\) proves
+the claimed existence and uniqueness for every \(p^r\).
+
+For a formal series \(g\) in characteristic \(p\),
+\[
+ g^q=C(g_0^q)+\sum_{I\ne0}g_I^q Z^{qI}.
+ \tag{16}
+\]
+This follows on finite jets from Frobenius for polynomials;
+each fixed coefficient agrees with a sufficiently high
+polynomial truncation. All nonconstant terms in (16) have
+total degree at least \(q\). Apply \(\theta\) to the finite
+unique expansion of \(x\). Since its constant map is
+\(\iota\), one obtains
+\[
+ \theta(x)=\sum_{A<q}v^A\theta(c_A)^q
+   \equiv\sum_{A<q}v^A C(\iota(c_A)^q)
+                           \pmod{\mathfrak m^q}.
+ \tag{17}
+\]
+This includes \(q=1\), where it asserts equality of constants.
+
+For any specified coefficient index \(I\), choose a power
+\(q=p^r>|I|\). Formula (17) determines that coefficient
+from \(\iota\) and the \(v_i\). Applying this observation
+to all indices proves uniqueness of \(\theta\) with the
+given data. If \(v_i=C(\iota(u_i))+Z_{\sigma(i)}\), the
+right side of (17) is a polynomial with coefficients in
+\(\iota(F)\) and involving only variables in the range of
+\(\sigma\). Its coefficient at our arbitrary \(I\) is
+also the coefficient of \(\theta(x)\). This proves both
+the coefficient-field and support conclusions, with no
+injectivity requirement on \(\sigma\).
+
+Finally, if \(x\) lies in a perfect subfield \(F_0\),
+then for every \(q=p^r\) there is \(y\in F_0\) with
+\(y^q=x\). Thus \(\theta(x)=\theta(y)^q\) has no
+nonconstant term of total degree less than \(q\), by (16).
+Choosing \(q>|I|\) for each nonzero \(I\) shows that
+all these coefficients vanish. Its constant is \(\iota(x)\),
+so \(\theta(x)=C(\iota(x))\), independently of any
+coordinate description. The arguments also cover empty
+variable or \(p\)-basis index sets.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pff-hasse-map-compatibility}]
+Fix \(f\in B\) and a multi-index \(I\), and choose
+\(q=p^r>|I|\). The bounded-series part of
+Lemma~\ref{lem:pff-gauss-frobenius-components}, which requires
+no completeness, gives bounded \(g_A\) with
+\[
+ f=\sum_{A<q}X^A g_A^q.
+ \tag{18}
+\]
+Apply the two ring maps and use the coordinate hypothesis.
+Formula (16) shows that the nonconstant terms of
+\(\theta(\xi(g_A))^q\) have total degree at least \(q\).
+Consequently
+\[
+ [Z^I]\theta(\xi(f))
+  =\sum_{\substack{A<q\\ I\leq A}}
+      \binom{A}{I}
+      \prod_i\iota(\xi(X_i))^{A_i-I_i}
+      \iota(\xi(g_A))^q.
+ \tag{19}
+\]
+For any formal series \(g\), one has
+\(D_J(g^q)=0\) when \(0<|J|<q\). To see this directly,
+(16) shows that only exponents of the form \(qN\) occur
+in \(g^q\); and the coefficient of \(T^J\) in
+\((1+T)^{qN}=(1+T^q)^N\) is zero for such \(J\).
+Use the finite Hasse product rule in (18). Since every
+multi-index below \(I\) has degree less than \(q\), it
+gives the actual bounded-series identity
+\[
+ D_I f=\sum_{\substack{A<q\\I\leq A}}
+             \binom{A}{I}X^{A-I}g_A^q.
+ \tag{20}
+\]
+Applying \(\iota\circ\xi\) to (20) gives exactly (19).
+This proves the assertion. No inverse of \(\xi\), no
+limit of its values on polynomial truncations, and no
+completeness of \(F_0\) was used. When \(n=0\), the
+only coefficient is constant and the same formulas give
+the asserted equality.
+\end{proof}
+
+\section{Construction of the complete Gauss field}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pff-gauss-field-exists}]
+Fix the complete source data \(k,p,d,P\). The embedding of
+\(k\) gives characteristic \(p\) on \(P\). Because \(P\)
+is algebraically closed, every element has a \(p\)-th root;
+Frobenius is injective in a field, so \(P\) is perfect.
+Take
+\[
+ O=\mathcal B_d(P),\qquad L=\operatorname{Frac}(O),
+ \qquad E=\widehat L,
+ \tag{21}
+\]
+with the multiplicative norms and complete valued-field
+structure constructed in the first two lemmas. Regard \(O\)
+as the actual subalgebra of formal series, let \(\psi\)
+be its inclusion into \(E\), and put \(u_i=X_i\in O\).
+The subalgebra, exact membership equivalence, carrier,
+normed-field structure, ultrametric property and completeness
+are fields 1--6 of the required record. Its inclusion is a
+unital ring map and an isometry, giving fields 7--8.
+Density of \(L\) in its completion says that for every
+\(x\in E\) and \(\epsilon>0\) there is \(a/b\in L\),
+with \(a,b\in O\) and \(b\ne0\), whose distance from
+\(x\) is less than \(\epsilon\). This is field 9 at its
+full source scope; the stronger choice of a nonzero denominator
+causes no change to the requested conclusion. The specified
+variables and their literal underlying series give fields
+10--11. Lemma~\ref{lem:pff-gauss-frobenius-components} gives
+the orthonormal \(p\)-basis property, field 12.
+
+It remains to construct all the Taylor data on the completed
+field, rather than only on the bounded-series subalgebra.
+First define a formal series for each \(f\in O\) by
+\[
+ \tau_O(f)=\sum_I\psi(D_I f)H^I\in E[[H]].
+ \tag{22}
+\]
+Linearity, the unit formulas and the finite Hasse product
+rule show coefficient by coefficient that \(\tau_O\)
+is a unital ring map. Its constant is \(\psi(f)\), and
+each coefficient has norm at most \(\|f\|_{\rm G}\).
+For a nonzero \(b\in O\), its image has nonzero constant
+\(\psi(b)\) and is therefore a unit in the formal-series
+ring. Explicitly, if \(v=\tau_O(b)\) and \(e=v^{-1}\),
+its coefficients are determined successively by
+\[
+ e_0=v_0^{-1},\qquad
+ e_I=-v_0^{-1}\sum_{\substack{0<J\leq I}}v_J e_{I-J}
+                    \quad(I\ne0).
+ \tag{23}
+\]
+The sum is finite and only involves smaller total degrees.
+Since \(|v_J|\leq|v_0|=\|b\|_{\rm G}\), induction and
+the ultrametric inequality yield
+\[
+ |e_I|\leq\|b\|_{\rm G}^{-1}\quad\text{for every }I.
+ \tag{24}
+\]
+Define
+\[
+ \tau_L(a/b)=\tau_O(a)\tau_O(b)^{-1}.
+ \tag{25}
+\]
+If two fractions agree, cross multiplication in \(O\)
+and the ring-map property of \(\tau_O\) prove equality
+of (25). The same calculation proves that \(\tau_L\)
+is a unital ring map, and its constant coefficient is \(a/b\).
+Each product coefficient is a finite sum; (24) therefore
+gives the crucial estimate
+\[
+ |[H^I]\tau_L(x)|\leq|x|\quad(x\in L).
+ \tag{26}
+\]
+
+For each \(I\), put \(\Delta_I(x)=[H^I]\tau_L(x)\).
+It is additive, and (26) applied to \(x-y\) gives
+\[
+ |\Delta_I(x)-\Delta_I(y)|\leq|x-y|.
+ \tag{27}
+\]
+Because its codomain \(E\) is complete, this coefficient
+map extends uniquely from the dense subfield \(L\) to
+all of \(E\). Denote the extension by the same symbol
+and define
+\[
+ \tau(x)=\sum_I\Delta_I(x)H^I.
+ \tag{28}
+\]
+Additivity and the unit coefficient formulas pass to
+limits. For multiplicativity, approximate \(x,y\in E\)
+by sequences \(x_m,y_m\in L\). Their products converge
+to \(xy\). For every fixed \(I\), the product formula
+on \(L\) is a finite equality
+\[
+ \Delta_I(x_my_m)=\sum_{J+K=I}
+                          \Delta_J(x_m)\Delta_K(y_m).
+ \tag{29}
+\]
+Continuity of each coefficient and of multiplication in
+\(E\) allows passage to the limit in this finite sum.
+Thus (28) is a unital ring map. The identity
+\(\Delta_0(x)=x\) follows by density from the constant
+formula on \(L\). The coordinate formulas in the first
+lemma give
+\[
+ \tau(\psi(u_i))=C(\psi(u_i))+H_i.
+ \tag{30}
+\]
+Finally (26) passes to limits and gives
+\(|\Delta_I(x)|\leq|x|\) for every \(x\in E\) and
+every \(I\). These are precisely fields 13--16.
+
+This construction has supplied every field simultaneously.
+It uses no prior Gauss-field producer and requires no
+analytic evaluation of a general bounded series at a tuple
+of norm one. The index set \(d=0\) simply gives one
+coefficient in each formal series; the construction and all
+sixteen verifications still apply. The extra largeness
+conditions on \(P\) remain the given source hypotheses;
+the argument in fact only needed its perfectness and
+nonarchimedean norm.
+\end{proof}
+
+\section{The six Taylor compatibility conclusions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pff-taylor-maps-compatible}]
+Fix all the source quantifiers and a full level \(Y\),
+including its chosen kind \(\kappa\). We use exactly
+its existing maps and subfields. A field contained in \(P\)
+is always identified with its specified subfield, so a
+membership conclusion below refers to that actual subfield.
+All scalar fields have characteristic \(p\), inherited
+from \(k\). The field \(P_0\) is perfect because its
+given large-field record makes it algebraically closed.
+The exact field \(O_{\rm eq}\) identifies the given
+subalgebra \(O\) with \(\mathcal B_n(P_0)\); this
+identification preserves its underlying formal series and
+ring operations. No replacement Taylor map is constructed.
+
+\paragraph{First conclusion: all Hasse coefficients.}
+The field \(O_{\rm le}\) makes
+\[
+ \xi_K:O\longrightarrow K_{K,j},\qquad
+ f\longmapsto\xi(f),
+ \tag{31}
+\]
+a unital ring map. Its composite with the inclusion into
+\(P\) is the original \(\xi\). For the coordinate
+element \(X_i\in O\), the fields \(\varepsilon^j_{\rm eq}\)
+and \(\mathrm{tay}_{j,\varepsilon}\) give
+\[
+ \theta(\xi_K(X_i))=C(\xi(X_i))+Z_i.
+ \tag{32}
+\]
+Its constant map is the inclusion by \(\mathrm{tay}_{j,c}\).
+Apply Lemma~\ref{lem:pff-hasse-map-compatibility} with
+\(F_0=P_0\), \(F=K_{K,j}\), \(Q=P\) and \(\xi_K\).
+It follows that
+\[
+ [Z^I]\theta(\xi_K f)=\xi(D_I f).
+ \tag{33}
+\]
+The Hasse derivative belongs to \(O\) by the first lemma
+and \(O_{\rm eq}\). If the given \(f'\in O\) has that
+underlying series, it is that same element of the subalgebra.
+Hence (33) is the entire first conclusion with its original
+quantification over \(f,f',I\).
+
+\paragraph{Second conclusion: the source tangent field.}
+Take \(h\in S.M\). The equality \(M_{\rm eq}\) supplies
+the same element \(h_0\in S_0.M\) of \(K\). The virtual
+coordinate bound in \(S_0.\mathrm{vc}\) bounds every
+coefficient of \(S_0.\Phi(h_0)\) by
+\(|\iota_0(h_0)|\). Thus this series represents an
+element \(f\in O\). The existing field \(\xi_L\)
+gives \(\xi f=\eta h\), and \(O_{\rm le}\) proves
+the required membership \(\eta h\in K_{K,j}\).
+For every \(I\), the first lemma gives an element
+\(f_I\in O\) with underlying series
+\(D_I(S_0.\Phi(h_0))\). The level field \(\Phi_{\rm eq}\)
+then gives
+\[
+ [Z^I]S.\Phi(h)=\xi f_I.
+ \tag{34}
+\]
+The first conclusion applied to \(f,f_I\) identifies
+the right side with \([Z^I]\theta(\eta h)\).
+Equality of every coefficient proves
+\(\theta(\eta h)=S.\Phi(h)\), with the membership
+witness just constructed. This proves the second conclusion.
+
+\paragraph{Third conclusion: the base-variable support.}
+Restrict \(\theta\) along the given inclusion
+\(K_j\subseteq K_{K,j}\). Its constant map is the
+inclusion into \(P\). The tuple \(u^j\) is an
+orthonormal \(p\)-basis of \(K_j\); its expansions are
+unique because subtraction and the orthonormal inequality
+force all coefficient differences to vanish. For \(i<j\),
+the coordinate fields \(u^j_{\rm eq}\) and
+\(\varepsilon^j_{\rm eq}\), applied to the same
+\(X_i\in O\), identify \(u_i^j\) with
+\(\varepsilon_i^j\) in \(P\). Therefore
+\[
+ \theta(u_i^j)=C(u_i^j)+Z_i\quad(i<j).
+ \tag{35}
+\]
+Apply Lemma~\ref{lem:pff-pbasis-finite-jets} with the
+canonical index inclusion \(\mathrm{Fin}(j)\hookrightarrow
+\mathrm{Fin}(n)\). Every element of \(K_j\) has an
+image under \(\theta\) using only these base variables.
+An \(x\in K_{K,j}\) whose value belongs to \(K_j\)
+is the image of that same subfield element. Hence the
+assertion applies to the originally quantified \(x\),
+proving the third conclusion.
+
+\paragraph{Fourth conclusion: the perfect constant field.}
+The fields \(T.P_{0,\rm perf}\) and \(T.\mathrm{le}_1\)
+say that \(T.P_0\) is a perfect subfield of \(T.K'\):
+every element has a \(p\)-th root in that subfield, and
+iteration gives roots for every \(p^r\). The map
+\(\lambda:T.K'\to P[[W]]\) has constant map the
+inclusion. The perfect-subfield assertion of
+Lemma~\ref{lem:pff-pbasis-finite-jets} therefore gives
+\(\lambda(x)=C(x)\) for each of the elements in the
+fourth conclusion. Alternatively its proof applies
+directly to these roots and does not require the
+coordinate description of \(\lambda\).
+
+\paragraph{Fifth conclusion: coefficients in the actual field.}
+The tuple \(T.u\) is an orthonormal \(p\)-basis of
+\(T.K'\), hence a unique algebraic \(p\)-basis by the
+same subtraction argument as above. The given fields
+\(\mathrm{tay}'_c\) and \(\mathrm{tay}'_u\) say
+\[
+ [W^0]\lambda(x)=x,\qquad
+ \lambda(T.u_i)=C(T.u_i)+W_i.
+ \tag{36}
+\]
+The coefficient-field conclusion of
+Lemma~\ref{lem:pff-pbasis-finite-jets}, with the identity
+index map, puts every coefficient of \(\lambda(x)\)
+in the image of the specified inclusion \(T.K'\hookrightarrow
+P\). That image is exactly the actual subfield \(T.K'\),
+as required. No extension of its scalar field is made.
+
+\paragraph{Sixth conclusion: the original quotient coordinates.}
+Fix \(m<j\), put \(h=t_m\in K\), and let the given
+\(x\in T.K'\) have value \(\eta h\). The field
+\(S.\mathrm{base}_{\rm mem}\) gives \(h\in S.M\).
+By the second conclusion there is \(y\in K_{K,j}\)
+with that same value, and
+\[
+ \theta(y)=S.\Phi(h).
+ \tag{37}
+\]
+The series on the right uses only the first \(j\)
+variables, by \(S.\mathrm{base}\). Its restriction to
+those variables is, by definition, \(\mathrm{baseMap}(S)_m\):
+the zero fiber coefficient selects exactly the exponents
+having zero complementary coordinates. Therefore
+\[
+ S.\Phi(h)=\mathrm{baseToAll}
+                         (\mathrm{baseMap}(S)_m)
+           =\mathrm{baseToAll}(\operatorname{subst}_w\beta'_m).
+ \tag{38}
+\]
+The second equality is the factorization field of the
+given quotient-coordinate record, which is present for
+each of the three quotient kinds.
+
+Let \(c\) be the existing coordinate series of the
+level, in variables indexed by \(\mathrm{Fin}(n)\sqcup
+\mathrm{Fin}(0)\). Every coordinate of \(c\) has
+zero constant by \(c_{\rm int}\). The series \(w_i\)
+also have zero constant by the quotient-coordinate record.
+Finally each \(T.\mathrm{st}_i\) has zero constant:
+use its defining difference
+\(T.\mathrm{taylor}(T.u_i)-C(T.u_i)\) and
+\(T.\mathrm{constantCoeff}_{\rm taylor}\).
+Consequently all the following formal substitutions and
+their associations are defined. For completeness,
+associativity here is coefficientwise finite: to compute
+terms of degree at most \(N\) after substituting
+origin-zero series, only input monomials of degree at
+most \(N\) are relevant. Polynomial substitution on
+these finite jets is associative, hence so is the full
+formal substitution. The same argument proves its
+additivity and compatibility with the injective renaming
+\(\mathrm{baseToAll}\).
+
+The value of \(y\) belongs to \(T.KK\), since it equals
+that of \(x\in T.K'\) and \(T.\mathrm{le}_2\) is a
+given inclusion. Apply the level's full comparison
+\(\mathrm{taylor\_eq\_subst\_coordSeries\_taylorCompleted}\)
+to this \(y\) with precisely that membership witness.
+Also apply \(\mathrm{tay}'_{\rm eq}\) to \(x\).
+Using (37)--(38), the two formulas for the same element
+of \(T.KK\) give
+\[
+ \begin{split}
+ \operatorname{subst}_{T.\mathrm{st}}\lambda(x)
+   &=T.\mathrm{taylor}(x)
+     =\operatorname{subst}_{c}\theta(y)\\
+   &=\operatorname{subst}_{c}
+           \bigl(\mathrm{baseToAll}
+                    (\operatorname{subst}_{w}\beta'_m)\bigr)
+     =\operatorname{subst}_{T.\mathrm{st}}\beta'_m.
+ \end{split}
+ \tag{39}
+\]
+The last equality uses the just justified associativity
+and the exact level identity
+\(T.\mathrm{st}_i=\operatorname{subst}_{c}
+                       (\mathrm{baseToAll}(w_i))\).
+There is no assertion that \(c\) is invertible.
+
+Every coefficient of \(\lambda(x)\) is bounded by
+\(|x|\), by \(\mathrm{tay}'_{\rm le}\), and
+\(\beta'_m\) is bounded by the factorization field of
+the quotient-coordinate record. Their difference \(g\)
+is therefore a bounded series. From (39) and additivity,
+\(\operatorname{subst}_{T.\mathrm{st}}g=0\). The
+actual isometry field \(T.\mathrm{st}_{\rm iso}\) applies
+to every bounded series, hence
+\[
+ \|g\|_{\rm G}
+     =\|\operatorname{subst}_{T.\mathrm{st}}g\|_{\rm G}=0.
+ \tag{40}
+\]
+Thus every coefficient of \(g\) is zero and
+\(\lambda(x)=\beta'_m\), the sixth conclusion.
+
+All uses of a base-variable inclusion above are the
+specified canonical inclusions from \(j\leq n\).
+The empty complementary set \(\mathrm{Fin}(0)\)
+only supplies the corresponding canonical renaming and
+never creates an extra coordinate. When \(j=0\), the
+sixth conclusion has no index \(m\); the other arguments
+continue with their singleton zero multi-index where
+appropriate. The proof used the common factorization
+fields of the quotient-coordinate records, all of which
+are part of each full kind. All the remaining ambient
+axioms of the full level remain unchanged, so the proof
+has established the complete quantified source predicate
+for top, inv and flat simultaneously.
+\end{proof}
+
+
+
+\section{Exact controls and the hypotheses they test}
+
+The accompanying executable diagnostics check finite algebraic
+identities and exact source fragments. They do not prove the
+completion or infinite-series assertions by testing finitely
+many instances. Those assertions are proved above. The five
+examples in the first group refute specifically modified
+auxiliary statements. They are not represented as full
+descent-level records or as counterexamples to a weakened
+large-field producer.
+
+\subsection{Five genuine auxiliary hypothesis-removal examples}
+
+\paragraph{CM1: remove the nonarchimedean condition in the norm lemma.}
+Take \(F=\mathbf R\), its usual absolute value, and \(f=g=1+X\).
+These are bounded series of Gauss norm one, whereas
+\(fg=1+2X+X^2\) has Gauss norm two. The multiplicative-norm
+conclusion of Lemma~\ref{lem:pff-bounded-gauss-hasse} is false
+with this single hypothesis removed.
+
+\paragraph{CM2: remove perfectness in the Frobenius lemma.}
+Take \(F=\mathbf F_p(s)\) with the trivial norm, and \(d=0\).
+This is a nonarchimedean complete field: a Cauchy sequence
+for the trivial norm is eventually constant. Its bounded-series
+algebra, fraction field and completion are all \(F\).
+For \(q=p\), the proposed expansion in zero variables would
+say that every element is a \(p\)-th power. But \(s\)
+is not one. Indeed its order at the prime \(s\) is one,
+whereas the order of every nonzero \(p\)-th power is
+divisible by \(p\). This contradicts the modified lemma
+while retaining every other hypothesis.
+
+\paragraph{CM3: remove the \(p\)-basis condition in the finite-jet lemma.}
+Let \(F=Q=\mathbf F_p(s)\), let \(\iota\) be the identity,
+and choose the empty tuple \(u\). The constant map and
+the map \(\theta(s)=s+Z\) are distinct unital maps
+\(F\to F[[Z]]\) with the same constant map and the
+same, empty, tuple of specified coordinate values. The
+second map is defined on a rational function by substituting
+\(s+Z\) in numerator and denominator: a nonzero
+denominator has its original nonzero value at \(Z=0\)
+and is a formal unit. Thus the asserted uniqueness fails.
+The empty tuple is precisely what ceases to be a \(p\)-basis.
+
+\paragraph{CM4: remove the coordinate-image condition in Hasse compatibility.}
+Take \(F_0=\mathbf F_p\) with trivial norm, \(n=1\),
+\(B=\mathbf F_p[[X]]\), \(F=Q=\mathbf F_p((X))\),
+and the usual inclusion \(\xi\) and identity \(\iota\).
+Every series is bounded for this coefficient norm. Choose
+\(\theta\) to be the constant-series inclusion of the
+field. It has the required constant map and satisfies
+all the remaining hypotheses. For \(f=X\) and \(I=1\),
+however, the left side of Hasse compatibility is zero and
+the right side is \(D_1X=1\).
+
+\paragraph{CM5: remove the prescribed constant map in Hasse compatibility.}
+Use \(p=2\), \(F_0=\mathbf F_4\) with trivial norm,
+\(B=\mathbf F_4[[X]]\), and \(F=Q=\mathbf F_4((X))\).
+Let \(\xi\) be the inclusion and \(\iota\) the identity.
+The coefficient Frobenius automorphism \(\sigma\) fixes
+\(X\) and sends a root \(a\) of \(a^2+a+1=0\) to
+\(a^2=a+1\ne a\). Let \(\tau\) be the Hasse Taylor
+map on this fraction field, constructed by (22)--(25),
+and put \(\theta=\tau\circ\sigma\). Those formulas
+have all their coefficients in \(F\), so this is a
+map to \(F[[Z]]\). It satisfies
+\(\theta(X)=C(X)+Z\), all the other hypotheses, and
+its constant map is \(\sigma\). For the bounded constant
+\(f=a\) and \(I=0\), the proposed conclusion says
+\(a^2=a\), which is false. This example does not question
+the already proved construction of \(\tau\).
+
+\subsection{Five controls on internal proof claims}
+
+\paragraph{CM6: unrestricted substitution is not available.}
+In \(\mathbf F_p[[X]]\) with trivial coefficient norm,
+the bounded series \(f=\sum_{n\geq0}X^n\) satisfies
+\((1-X)f=1\) formally. Substituting the nonzero constant
+one would require summing the family \((1)_{n\geq0}\)
+in the coefficient field. Its terms do not tend to zero,
+so this family is not summable. In particular bounded
+formal series are not being evaluated on a closed unit
+ball in the proof. Substitution there is always through
+origin-zero formal series.
+
+\paragraph{CM7: an arbitrary substitution need not be injective.}
+The unital formal substitution \(W\mapsto0\) on
+\(\mathbf F_p[[W]]\) kills the nonzero bounded series
+\(W\). Equality after a substitution alone does not
+justify cancellation in (39). The proof uses the actual
+isometry field \(T.\mathrm{st}_{\rm iso}\) on the
+bounded difference, giving (40).
+
+\paragraph{CM8: the finite-jet inequality must be strict.}
+In \(F=\mathbf F_p(u)\), with \(u\) its one-element
+\(p\)-basis, let \(\theta(u)=u+Z\). For \(x=u^q\)
+the level-\(q\) digit formula is \(x=c_0^q\) with
+\(c_0=u\). Its constant approximation is \(C(u^q)\),
+but \(\theta(x)=C(u^q)+Z^q\). The approximation is
+valid below degree \(q\), and does not determine the
+coefficient of degree \(q\). Every application above
+therefore chooses \(q>|I|\).
+
+\paragraph{CM9: the inverse bound includes the denominator norm.}
+In \(\mathbf F_p((t))\) with \(|t|=1/2\), the
+constant series \(b=t\) has inverse constant of norm
+two. A uniform bound one on the inverse coefficients
+would fail. Bound (24) correctly uses \(\|b\|^{-1}\),
+and (26) consequently uses the norm of the whole fraction.
+
+\paragraph{CM10: the unweighted coefficient supremum need not be attained.}
+Let \(F\) be the fraction field of
+\(\overline{\mathbf F}_p[t^{\mathbf Q}]\), with norm
+\(e^{-a}\) on a monomial \(t^a\), extended by the
+least-exponent valuation. Finite support makes this a
+well-defined multiplicative nonarchimedean norm; the
+least term of a nonzero product cannot cancel. The series
+\[
+ f(X)=\sum_{n\geq0}t^{1/(n+1)}X^n
+\]
+has bounded coefficients with supremum one, and no
+coefficient of norm one. The argument for (3) therefore
+works at radii \(r<1\), where the weighted maximum
+is attained, and uses the justified limit (4).
+
+\paragraph{Scope of the executable record.}
+The script uses exact arithmetic over finite fields,
+their rational-function fields and rational valuation
+weights. It checks finite Hasse product identities,
+Frobenius digit decompositions, nonconstant rational
+denominators and inverse jets, coefficient-field and
+base-support behavior, the strict jet boundary, and
+the geometric bounded series with sufficient truncation
+depth. Every canonical definition fragment is compared
+byte for byte. The ten examples above are classified
+as five auxiliary hypothesis removals and five internal
+failure examples, with no new source-producer count.
+
+
+
+
+\section{Construction and comparison}
+
+The four auxiliary statements are proved in this article,
+not imported as unnamed existence assumptions. In particular
+the earlier restricted-series Gauss result has not been used
+as an automatic replacement for the bounded-series field
+construction.
+The source Gauss constructor supplies its Taylor map by a
+general finite-basis construction. Here (22)--(29) construct
+all its coefficients directly by Hasse operators, fraction
+inverses and completion. Both give the entire sixteen-field
+interface. The Taylor proof keeps the full original maps,
+the arbitrary element in each quantified subfield, and all
+three quotient kinds. Its last step uses the specified
+isometry on bounded series; no inverse-coordinate producer
+is assumed. The source and this proof agree at those exact
+interfaces.
+
+For classical background, Sutherland's exposition
+\cite[Section 8.1, p.~2]{p86-Sutherland} describes the Cauchy-sequence
+construction of a completed valued field and its inverse
+operation. Equations (7)--(8) and the surrounding argument give
+the details needed here. This is a background comparison,
+not an attribution of either full producer to that source.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p86-Resolution}
+Anonymous Resolution author,
+\emph{Resolution formalization}, commit
+\path{32627f6d12354ea639356e1ab151e8c55f4b5273},
+the supplied canonical source tree and exact files above.
+
+\bibitem{p86-Sutherland}
+Andrew V. Sutherland,
+\emph{Complete fields and valuation rings},
+MIT 18.785 Number Theory I, Lecture 8, 2 October 2017,
+Section 8.1, especially p.~2.
+\url{https://math.mit.edu/classes/18.785/2017fa/LectureNotes8.pdf}.
+\end{thebibliography}\endgroup
+\endgroup

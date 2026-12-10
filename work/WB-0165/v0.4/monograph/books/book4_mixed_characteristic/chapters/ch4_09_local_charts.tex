@@ -1,0 +1,1676 @@
+\chapter[Local Charts and the Mixed-Characteristic Jacobian Criterion]{Local Charts and the Mixed-Characteristic Jacobian Criterion}
+\label{ch:book4-local-charts}
+
+This chapter establishes the local strict normal crossings chart theorem
+for faithful quasi-projective frames in mixed characteristic
+(Theorem~\ref{thm:c3-local-chart}), supplying the local input consumed by
+the simultaneous divisor induction of Chapter~10. Taking as input the
+adic log charts and toric resolutions of Chapter~1, the window dictionary
+and ball-comparison estimates of Chapters~3--4, the radius torsors and
+character-ideal torus quotients of Chapter~6, the Schwarz-growth,
+polydisc-section, contraction, and family-extension theorems of
+Chapter~7, the global toric principalization corollary of Chapter~8, and
+the composition of admissible models from Chapter~10, we build a
+self-contained local resolution engine in three stages.
+
+First (Section~1), we develop the coordinate derivations and
+mixed-characteristic Jacobian rank criterion on polynomial algebras over
+a complete regular local base~$\Lambda$ equipped with a Frobenius lift
+(Lemma~\ref{lem:c3-minors-base} and Theorem~\ref{thm:c3-minors-rank}),
+pass from pointwise rank to a uniform lower bound on minors over a
+norm-sphere neighbourhood and its augmented columns in every untilt
+(Lemmas~\ref{lem:c3-minors-sphere} and~\ref{lem:c3-minors-wedge}), clear
+the differential cokernel on an ambient strict normal crossings frame
+(Lemma~\ref{lem:c3-growth-image}), and deduce a uniform linear growth
+exponent for the next defining equation across all representing boundary
+untilts (Theorem~\ref{thm:c3-growth}). Second (Section~2), we prove that
+growth is preserved under passing to a specified radius lift on a
+monomial blowup of the radius torsor (Lemma~\ref{lem:c3-order-lift}) and
+that a finite contraction tower reduces a vanishing locally principal
+equation with positive growth to a boundary monomial times a transverse
+regular parameter (Theorem~\ref{thm:c3-order-drop}). Third (Section~3),
+we embed any faithful quasi-projective rank-zero frame into a projective
+open admitting a nearby ambient strict normal crossings structure
+(Lemma~\ref{lem:c3-local-ambient}), track normalized closures through
+admissible blowups and radius torsors (Lemma~\ref{lem:c3-local-closure}),
+ascend an inductive tower of ambient strict normal crossings frames
+cutting out the defining equations one by one while retaining all lifts
+of a sphere neighbourhood (Theorem~\ref{thm:c3-local-step}), and contract
+successively downward by torus quotients to obtain a nearby strict normal
+crossings structure and the local chart assertion for the norm-sphere
+germ (Theorem~\ref{thm:c3-local-chart}).
+
+\begin{scopebox}[Alignment with 8 December Part~2c]
+This chapter discharges the local-chart tower mechanism
+(\conccode{MC-LOCAL-CHART-TOWER}), corresponding to \S14 of the 8~December
+2026 anonymous exposition \textbf{Part~2c}
+(\monofile{res-mixed-characteristic-2026-12-08}). Specifically:
+\begin{itemize}
+  \item Section~1 gives the local coordinate computation of the ordinary
+        and mixed Jacobian ranks using the chosen Frobenius lift and its
+        single $p$-derivation row $\delta G = (\varphi(G) - G^p)/p$,
+        yielding uniform minor lower bounds and a common linear growth
+        exponent on all untilt lifts over a norm-sphere neighbourhood;
+  \item Section~2 discharges Part~2c Lemma~14.8 and Theorem~14.7,
+        showing that radius-lift extensions preserve growth and that
+        a finite window contraction tower reduces a vanishing defining
+        equation to a boundary monomial times a parameter transverse to
+        all boundary branches;
+  \item Section~3 discharges Part~2c Theorem~14.9, constructing the
+        ambient projective strict normal crossings chart, the upward
+        inductive tower of ambient frames cutting out the $c$ defining
+        equations on all lifts, and the downward tower of character-ideal
+        torus contractions producing a nearby strict normal crossings
+        structure and the local chart assertion for every admissible
+        ideal, which feeds directly into Chapter~10's simultaneous
+        divisor induction.
+\end{itemize}
+\end{scopebox}
+
+\begin{conventionsbox}[Active Conventions in This Chapter]
+Throughout this chapter we work under
+Conventions~\extref{conv:C2}{C2}, \extref{conv:V1}{V1},
+and~\extref{conv:M2}{M2 (Module~0B)}:
+\begin{itemize}
+  \item $\Lambda$ denotes a complete regular local base ring with regular
+        system of parameters $p, t_1, \ldots, t_m$, residue field
+        $\kappa$ of characteristic $p > 0$ with a finite $p$-basis
+        represented by lifts $s_1, \ldots, s_e \in \Lambda$, and a
+        Frobenius lift $\varphi \colon \Lambda \to \Lambda$ sending
+        $s_1, \ldots, s_e$ and $t_1, \ldots, t_m$ to their $p$-th powers.
+  \item $O$ denotes the perfect complete rank-one valuation ring of
+        characteristic~$p$ satisfying the window and point-realization
+        hypotheses of Theorem~\ref{thm:c3-window-join}, with Witt vector
+        ring $W = W(O)$ and Witt Frobenius $F_W \colon W \to W$. For any
+        distinguished element $\xi \in W$, we write $V = W/(\xi)$ for the
+        resulting untilt valuation ring equipped with its multiplicative
+        norm normalized by $|[a]| = |a|$ on Teichm\"uller lifts.
+  \item Every frame considered here has boundary ideal containing the
+        base parameters $p, t_1, \ldots, t_m$, and points $w$ of its
+        norm sphere are normalized by $|\pi|_w = \exp(-1)$.
+\end{itemize}
+\end{conventionsbox}
+
+\section{Detecting the next equation on all lifts of a neighbourhood}
+\label{sec:c4-09-detecting}
+
+\subsection{The ordinary and mixed ranks}
+\label{subsec:c4-09-ranks}
+
+The two rank tests below are due to Hochster and Jeffries~\cite{HJ24}
+(Lemmas~4.6 and~4.7; see also Saito~\cite{Saito22} and
+Takeuchi~\cite{Tak26} for Frobenius--Witt differential formulations). We
+give the direct local coordinate calculation with the chosen Frobenius
+lift~$\varphi$, following Part~2c,~\S14. For the subsequent estimates on
+polydiscs and balls, both the integrality of the matrix entries and the
+specific coordinate representatives matter.
+
+Let $\Lambda$ be the complete regular local base with parameters
+$p, t_1, \ldots, t_m$, residue field $\kappa$ with finite $p$-basis
+represented by $s_1, \ldots, s_e \in \Lambda$, and Frobenius lift
+$\varphi$ carrying these two lists to their $p$-th powers. Set
+$A = \Lambda[x_1, \ldots, x_N]$ and write the combined coordinate tuple
+as $z = (s, t, x) = (s_1, \ldots, s_e, t_1, \ldots, t_m, x_1, \ldots, x_N)$.
+Extend $\varphi$ to a ring endomorphism of $A$ by the same rule
+$\varphi(x_l) = x_l^p$.
+
+\begin{lemma}[Coordinate derivations]\label{lem:c3-minors-base}
+There is a complete discrete valuation subring $C$ of $\Lambda$, with
+uniformizer~$p$, residue field~$\kappa$, and containing
+$s_1, \ldots, s_e$, for which $\Lambda = C[[t]]$. The reductions of~$z$
+form an absolute $p$-basis of $A/p$. There exist integral derivations
+$\partial_i$ of~$A$ dual to~$z$ (that is, $\partial_i(z_j) = \delta_{ij}$).
+For any $p$-adically separated $A$-module~$M$, every derivation
+$d \colon A \to M$ satisfies
+\[
+  df = \sum_i (\partial_i f)\, dz_i \qquad (f \in A).
+\]
+\end{lemma}
+
+\begin{proof}
+Set $C_0 = \Lambda/(t)$, which is a complete discrete valuation ring with
+uniformizer~$p$ and residue field~$\kappa$ by regularity of~$\Lambda$. We
+lift the identity map of~$C_0$ to a ring section $C_0 \to \Lambda$
+prescribing the original elements $s_1, \ldots, s_e$ as the images of
+their classes in~$C_0$. Indeed, in $C_0/p = \kappa$ those classes form a
+$p$-basis. The coordinate lifting argument of Lemma~\ref{lem:c3-adic-change}
+(together with the relative-Frobenius cotangent-complex vanishing of
+Lemma~\ref{lem:c3-adic-lift}) gives formal \'etaleness of $C_0/p^k$ over
+the polynomial ring $(\ZZ/p^k)[S_1, \ldots, S_e]$ for every $k \ge 1$.
+Here flatness modulo~$p$ follows because $\kappa$ is a field extension of
+the rational function field $\FF_p(\cl{s}_1, \ldots, \cl{s}_e)$ in that
+$p$-basis, whose elements are algebraically independent over~$\FF_p$ by
+the box expansion: a minimal-degree nonzero polynomial relation in
+$\FF_p[S_1, \ldots, S_e]$ groups as
+$\sum_{\alpha \in \{0, \ldots, p-1\}^e} F_\alpha(S)^p S^\alpha$, forcing
+every $F_\alpha(\cl{s}) = 0$ by linear independence of the box monomials
+$\cl{s}^\alpha$ over $\kappa^p$ and thus contradicting minimality of the
+degree. Hence $\FF_p[S_1, \ldots, S_e] \to \kappa$ is flat and its
+relative Frobenius is an isomorphism. For each $k \ge 1$, the ring
+$\Lambda/(p, t)^k$ is killed by~$p^k$ and surjects onto
+$C_0/p^k = \Lambda/((t) + (p, t)^k)$ with nilpotent kernel, so the
+identity of~$C_0/p^k$ lifts uniquely to a $(\ZZ/p^k)[S]$-algebra
+homomorphism $C_0/p^k \to \Lambda/(p, t)^k$ sending the classes of~$s_i$
+to the prescribed elements $s_i \bmod (p, t)^k$. Passing to the inverse
+limit over~$k$ yields the desired section $C_0 \to \Lambda$. Letting $C$
+be its image in~$\Lambda$, the continuous $C$-algebra homomorphism
+$C[[t]] \to \Lambda$ is surjective by successive approximation in the
+maximal ideal~$(p, t)$ and injective by equality of Krull dimensions
+($\dim C[[t]] = m + 1 = \dim \Lambda$, with $C[[t]]$ a Noetherian local
+domain). Expanding each coefficient of an element of
+$A/p = \kappa[[t]][x]$ in the $p$-basis of~$\kappa$ and grouping the
+exponents of~$t$ and~$x$ by their residues modulo~$p$ proves that the
+reductions of $z = (s, t, x)$ form an absolute $p$-basis of~$A/p$.
+
+The same coordinate lifting argument applies to~$\Lambda$ with
+coordinates $(s, t)$. To verify flatness modulo~$p$ of
+$\FF_p[S, T] \to \Lambda/p = \kappa[[t]]$, first extend the polynomial
+ring $\FF_p[S, T]$ by base change along the flat map
+$\FF_p[S] \to \kappa$ to $\kappa[T]$, and then complete $\kappa[T]$ at
+the ideal~$(T)$ (which is flat since $\kappa[T]$ is Noetherian). The
+relative Frobenius is again an isomorphism by the absolute $p$-basis
+property of $(\cl{s}, t)$ in $\kappa[[t]]$, so $\Lambda/p^k$ is formally
+\'etale over $(\ZZ/p^k)[S, T]$ for every $k \ge 1$. Consequently, for
+each coordinate $z_i$ among $s, t$, the identity map of $\Lambda/p^k$
+lifts uniquely into the dual-numbers ring
+$(\Lambda/p^k)[\varepsilon]/(\varepsilon^2)$ with prescribed first
+increment $\delta_{ij}\varepsilon$ on the coordinates $z_j$ ($s, t$).
+Passing to the $p$-adic inverse limit yields integral derivations
+$\partial_i \colon \Lambda \to \Lambda$ dual to $(s, t)$, which extend to
+$A = \Lambda[x_1, \ldots, x_N]$ by killing~$x_l$, together with the usual
+partial derivatives $\partial/\partial x_l$ killing~$\Lambda$. On
+$\Lambda = C[[t]]$, the derivations $\partial/\partial t_j$ kill~$C$ (by
+uniqueness of lifting from~$C$ fixing~$s$), so the derivatives in~$t$
+and~$x$ are the usual ones.
+
+Finally, let $M$ be a $p$-adically separated $A$-module and let
+$D \colon A \to M$ be a derivation killing every~$z_i$. Modulo~$p$, the
+box expansion expresses any $f \in A$ as a sum of $p$-th powers times
+box monomials in~$z$ plus a multiple of~$p$, so the Leibniz rule places
+$D(f)$ in~$pM$. Inductively, if $D(A) \subseteq p^h M$, applying $D$ to
+the same lifted expansion
+$f = \sum_\alpha g_\alpha^p z^\alpha + p r$ ($g_\alpha, r \in A$) gives
+$D(f) = \sum_\alpha p g_\alpha^{p-1} D(g_\alpha) z^\alpha + p D(r) \in p^{h+1} M$.
+Hence $D(A) \subseteq \bigcap_{h \ge 0} p^h M = 0$. Applying this to
+$D(f) = df - \sum_i (\partial_i f)\, dz_i$ proves the displayed
+identity.
+\end{proof}
+
+\begin{proofidea}
+At a prime $Q \subset A$ containing~$p$, the ordinary derivations
+$\partial_i$ modulo~$Q$ already separate every cotangent direction except
+the line spanned by~$p$ (proved by splitting the square-zero extension
+$(A_Q/p)/\mathfrak{n}^2 \to \kappa(Q)$ via $p$-th powers and a $p$-basis),
+while the single $p$-derivation row $\delta(G) = (\varphi(G) - G^p)/p$
+induces a Frobenius-semilinear functional on $QA_Q/Q^2A_Q$ sending~$p$
+to~$1$; twisting the ordinary derivative rows by Frobenius puts the entire
+matrix on the same semilinear footing without changing rank. Away
+from~$p$, excellence and the Jacobson property of $A[1/p]$ allow one to
+specialize to a closed point $Q' \in \Spec A[1/p]$ where $Q' \cap \Lambda$
+defines a one-dimensional complete quotient finite over~$C$; the residue
+field of~$Q'$ is finite separable over $\Frac C$, splitting its first
+infinitesimal neighbourhood and reducing the chain rule to the ordinary
+$t, x$ derivations alone.
+\end{proofidea}
+
+\begin{theorem}[The rank at a support]\label{thm:c3-minors-rank}
+For a prime $Q \subset A$ and elements $G_1, \ldots, G_c \in Q$, the
+rank (over $\kappa(Q)$) of their classes in $Q A_Q / Q^2 A_Q$ equals the
+column rank at~$Q$ of the following matrix:
+\begin{enumerate}
+  \item when $p \notin Q$, the matrix of $t, x$ derivatives
+        $\bigl(\partial_{t_r} G_k, \partial_{x_l} G_k\bigr)$;
+  \item when $p \in Q$, the matrix with columns
+        \[
+          \left(\delta G_k,\; \bigl((\partial_i G_k)^p\bigr)_i\right)^{\!t},
+          \qquad \delta G = \frac{\varphi(G) - G^p}{p},
+        \]
+        with all coordinates of $z = (s, t, x)$ in the derivative list.
+\end{enumerate}
+In particular, linear independence of $G_1, \ldots, G_c$ in
+$Q A_Q / Q^2 A_Q$ yields a $c \times c$ minor of the indicated matrix
+outside~$Q$.
+\end{theorem}
+
+\begin{proof}
+Suppose first that $p \in Q$. Because $\varphi(a) \equiv a^p \pmod{pA}$
+and $p \in Q$, any $u \in A \setminus Q$ satisfies $\varphi(u) \notin Q$,
+so $\varphi$ extends uniquely to the localization~$A_Q$, which remains
+$p$-torsion-free. Denote its residue field by $k = A_Q / \fm$ and its
+maximal ideal by $\fm = Q A_Q$. On~$\fm$, the reduction of
+$\delta(a) = (\varphi(a) - a^p)/p$ modulo~$\fm$ is additive by the
+binomial expansion: every intermediate binomial term
+$\frac{1}{p}\binom{p}{r} a^r b^{p-r}$ ($1 \le r \le p - 1$) lies in
+$\fm^p \subseteq \fm$. The exact product identity
+\[
+  \delta(ab) = \varphi(a)\,\delta b + b^p\,\delta a
+\]
+shows that $\delta(\fm^2) \subseteq \fm$ (as $\varphi(a) \equiv a^p \in \fm$
+for $a \in \fm$) and that $\delta(ab) \equiv a^p \delta b \pmod{\fm}$ for
+$a \in A_Q$, $b \in \fm$, so $\delta \bmod \fm$ defines a
+Frobenius-semilinear functional $\cl{\delta} \colon \fm/\fm^2 \to k$. Its
+value on~$p$ is
+\[
+  \delta(p) = \frac{\varphi(p) - p^p}{p} = 1 - p^{p-1} \equiv 1 \pmod{\fm};
+\]
+in particular, the class of~$p$ in $\fm/\fm^2$ is nonzero.
+
+We next show that the ordinary $k$-linear derivative map
+$\fm/\fm^2 \to k^{e+m+N}$, $f \bmod \fm^2 \mapsto (\partial_i f \bmod \fm)_i$,
+has kernel precisely the $k$-span of $p \bmod \fm^2$. Put $R = A_Q/p$,
+with maximal ideal $\mathfrak{n} = \fm/p A_Q$, so that
+$\mathfrak{n}/\mathfrak{n}^2 = \fm/(\fm^2 + p A_Q)$ and
+$R/\mathfrak{n} = k$. The surjection $R/\mathfrak{n}^2 \to k$ splits over
+$\FF_p$: define a ring homomorphism $k^p \to R/\mathfrak{n}^2$ by sending
+each $y^p \in k^p$ to $\tilde{y}^p$ for an arbitrary lift
+$\tilde{y} \in R/\mathfrak{n}^2$ of~$y$ (this is independent of the
+lift because $(\tilde{y} + \varepsilon)^p = \tilde{y}^p + \varepsilon^p = \tilde{y}^p$
+for $\varepsilon \in \mathfrak{n}/\mathfrak{n}^2$, as $\operatorname{char}(R/\mathfrak{n}^2) = p$
+and $\mathfrak{n}^2 = 0$ in $R/\mathfrak{n}^2$), and then lift a $p$-basis
+of~$k$ arbitrarily into $R/\mathfrak{n}^2$. Since the defining relations of
+$k$ as a $k^p$-algebra are precisely the $p$-th power relations on that
+$p$-basis, these choices assemble into an $\FF_p$-algebra section
+$\sigma \colon k \to R/\mathfrak{n}^2$. Subtracting $\sigma$ composed
+with the reduction $R \to k$ from the quotient map
+$R \to R/\mathfrak{n}^2$ yields a derivation
+$R \to \mathfrak{n}/\mathfrak{n}^2$ that acts as the identity on
+$\mathfrak{n}/\mathfrak{n}^2$. By Lemma~\ref{lem:c3-minors-base} (and
+the quotient rule for localization at~$Q$), the composition of this
+derivation with $A \to R$ is expressed in terms of the ordinary
+derivatives $\partial_i f \bmod \fm$, so the $k$-linear map
+$(c_i)_i \mapsto \sum_i c_i\, d(z_i)$ retracts the ordinary differential
+map $\mathfrak{n}/\mathfrak{n}^2 \to k^{e+m+N}$. This proves that the
+ordinary differential map is injective on
+$\mathfrak{n}/\mathfrak{n}^2 = \fm/(\fm^2 + p A_Q)$, establishing the
+kernel assertion (including that an element of~$\fm$ with all ordinary
+derivatives vanishing modulo~$\fm$ belongs to $\fm^2 + (p)$). Note that
+the splitting argument works for every square-zero extension of a field
+in characteristic~$p$ by an $\FF_p$-algebra, giving also the field
+lifting property.
+
+Complete the nonzero class of~$p$ in $\fm/\fm^2$ to a $k$-basis
+$v_0 = (p \bmod \fm^2), v_1, \ldots, v_r$ of $\fm/\fm^2$. By the kernel
+assertion, the ordinary derivative columns of $v_1, \ldots, v_r$ are
+$k$-linearly independent, hence admit a nonzero $r \times r$ minor in~$k$.
+Raising that submatrix entrywise to the $p$-th power raises its
+determinant to the $p$-th power, which remains nonzero in~$k$; thus the
+entrywise $p$-th power derivative columns of $v_1, \ldots, v_r$ are still
+$k$-linearly independent. Since $v_0$ has mixed column
+$(1, 0, \ldots, 0)^t$, the $r + 1$ mixed columns
+$\bigl(\cl{\delta}(v_a), ((\partial_i v_a)^p)_i\bigr)^t$ ($0 \le a \le r$)
+are $k$-linearly independent. Expanding each $G_k \bmod \fm^2$ as
+$\sum_{a=0}^r c_{ak} v_a$ ($c_{ak} \in k$), Frobenius-semilinearity of
+both $\cl{\delta}$ and $f \mapsto (\partial_i f \bmod \fm)^p$ expresses
+the mixed column of~$G_k$ as the linear combination of the independent
+basis columns with coefficients~$c_{ak}^p$. Finally, taking entrywise
+$p$-th powers of a coefficient matrix $(c_{ak})$ preserves its rank over
+any field~$k$ of characteristic~$p$ (even imperfect), because a minor
+$\det(M^{(p)}) = (\det M)^p$ is nonzero in~$k$ if and only if
+$\det M \neq 0$. This proves the asserted rank when $p \in Q$.
+
+Suppose now that $p \notin Q$. Because the $t, x$ derivations kill
+$\fm^2$ and act $k$-linearly on $\fm/\fm^2$, the column rank of the
+$(t, x)$-derivative matrix at~$Q$ is at most the rank of
+$G_1, \ldots, G_c$ in $\fm/\fm^2$. To prove equality it therefore
+suffices to show that any sublist whose classes in $\fm/\fm^2$ are
+$k$-linearly independent has a nonzero minor outside~$Q$. We detect such
+a minor at a closed specialization $Q' \in \Spec A[1/p]$ containing~$Q$.
+
+To establish the existence of such a closed point, we first verify that
+$\Lambda[1/p]$ is Jacobson and that every maximal ideal of $\Lambda[1/p]$
+contracts to a prime $P \subset \Lambda$ with $\dim(\Lambda/P) = 1$.
+Indeed, let $B = \Lambda/\fp$ be a local domain quotient of dimension at
+least~$2$ with $p \notin \fp$, and let $f \in \fm_B$ be a nonzero element
+divisible by~$p$ (taking $f = p g$ for any prescribed $g \in B \setminus \{0\}$
+to be avoided). By Krull's Principal Ideal Theorem, $f$ belongs to only
+finitely many height-one primes of~$B$, none of which equals~$\fm_B$
+since $\dim B \ge 2$. By prime avoidance, choose an element of~$\fm_B$
+outside all of them; any minimal prime~$\fq$ over this chosen element
+has height~$1$ and avoids~$f$. Passing to $B/\fq$ strictly lowers the
+Krull dimension while preserving $\dim(B/\fq) \ge 1$ (since $f$ remains a
+nonzero nonunit in $B/\fq$). Iteration yields a one-dimensional quotient
+$\Lambda/P$ avoiding~$f = p g$, which simultaneously proves that
+$\Lambda[1/p]$ is Jacobson (every prime is an intersection of such
+maximal primes) and that every maximal prime of $\Lambda[1/p]$ contracts
+to a prime~$P$ with $\dim(\Lambda/P) = 1$ (otherwise applying one step
+to $f = p$ would produce a strictly larger prime avoiding~$p$). Because
+$A[1/p] = \Lambda[1/p][x_1, \ldots, x_N]$ is of finite type over the
+Jacobson ring $\Lambda[1/p]$, $A[1/p]$ is also Jacobson, and closed
+points of $\Spec A[1/p]$ map to closed points of $\Spec \Lambda[1/p]$
+with finite residue field extensions.
+
+Consider the reduced closed subscheme $Z = \Spec(A[1/p]/Q[1/p])$ of
+$\Spec A[1/p]$. Since $\Lambda$ is complete Noetherian local, it is
+excellent, so $A[1/p]$ and $Z$ are excellent; hence the regular locus
+$U_{\mathrm{reg}}$ of~$Z$ is a nonempty open subset containing the
+generic point~$Q$. On $U_{\mathrm{reg}}$, the conormal sheaf
+$\widetilde{Q/Q^2}$ is locally free and its fibres inject into the
+ambient cotangent spaces. Indeed, at any $Q' \in U_{\mathrm{reg}}$, both
+$R' = A_{Q'}$ and $R'/I'$ (where $I' = Q A_{Q'}$) are regular local rings.
+Choose elements of~$I'$ lifting a basis of
+$\operatorname{im}(I' \to \fm'/\fm'^2)$ (where $\fm' = Q' A_{Q'}$). They
+form part of a regular system of parameters of~$R'$, cutting out a
+regular local domain whose Krull dimension equals
+$\dim R' - \dim_{k'} \operatorname{im}(I' \to \fm'/\fm'^2) = \dim_{k'}((\fm'/I')/(\fm'/I')^2) = \dim(R'/I')$.
+The residual surjection between regular local domains of equal dimension
+is therefore an isomorphism, so $I'$ is generated by these regular
+parameters; this proves both local freeness of $I'/I'^2$ and injectivity
+of $I'/\fm' I' \to \fm'/\fm'^2$. Because the selected sublist of
+$G_1, \ldots, G_c$ is linearly independent in the generic fibre
+$Q A_Q / Q^2 A_Q$ of the locally free sheaf $\widetilde{Q/Q^2}|_{U_{\mathrm{reg}}}$,
+linear independence in $Q A_{Q'}/Q' Q A_{Q'}$---and hence in
+$Q' A_{Q'}/(Q')^2 A_{Q'}$---persists on a nonempty open subset of
+$U_{\mathrm{reg}}$. By the Jacobson property, this nonempty open contains
+a closed point $Q' \in \Spec A[1/p]$.
+
+For this closed point~$Q'$, set $P = Q' \cap \Lambda$, so $p \notin P$
+and $\dim(\Lambda/P) = 1$. Then $\Lambda/P^2$ is a finite $C$-module:
+it is complete for its maximal ideal, and since $\fm_\Lambda$ is the
+unique prime of~$\Lambda$ strictly containing~$P$, the ideal $(p)$ is
+primary to the maximal ideal of $\Lambda/P^2$, so the maximal-ideal and
+$p$-adic topologies on $\Lambda/P^2$ agree and $(\Lambda/P^2)/(p)$ is a
+finite-dimensional $\kappa$-vector space; lifting a $\kappa$-basis to
+$\Lambda/P^2$ and approximating successively in~$p$ expresses
+$\Lambda/P^2$ as a finitely generated $C$-module. In particular,
+$\Frac(\Lambda/P) = (\Lambda/P)[1/p]$ is finite over $\Frac C$, and by
+the field form of the Nullstellensatz the residue field $k' = \kappa(Q')$
+is a finite extension of $\Frac(\Lambda/P)$ and hence finite separable
+over the characteristic-zero field $\Frac C$. Consequently, the
+square-zero $(\Frac C)$-algebra extension
+$A_{Q'}/(Q')^2 A_{Q'} \to k'$ admits a $(\Frac C)$-algebra section,
+obtained by lifting a simple primitive root of $k'/\Frac C$ through the
+square-zero ideal $V = Q' A_{Q'}/(Q')^2 A_{Q'}$ (via one Newton step).
+
+Subtracting this section composed with reduction from
+$A_{Q'} \to A_{Q'}/(Q')^2 A_{Q'}$ produces a $(\Frac C)$-linear
+derivation $\Delta \colon A_{Q'} \to V$ that restricts to the identity on
+$V = Q' A_{Q'}/(Q')^2 A_{Q'}$ and kills~$C$. On~$\Lambda$, $\Delta$
+factors through the finite $C$-module $\Lambda/P^2$ (since
+$P^2 \subseteq (Q')^2$ is killed by~$\Delta$) and takes values in the
+finite-dimensional $(\Frac C)$-vector space~$V$. For any $f \in \Lambda = C[[t]]$
+and any $h \ge 1$, because the maximal-ideal and $p$-adic topologies on
+$\Lambda/P^2$ agree, truncating~$f$ at a sufficiently large degree~$M$ in
+$t_1, \ldots, t_m$ gives $f = f_{<M} + r_M$ with $f_{<M} \in C[t]$ and
+$r_M, \partial_{t_j} r_M \in p^h \Lambda + P^2$. Since
+$\Delta(f_{<M}) = \sum_{j=1}^m (\partial_{t_j} f_{<M})\,\Delta(t_j)$,
+the difference $\Delta(f) - \sum_{j=1}^m (\partial_{t_j} f)\,\Delta(t_j)$
+lies in $p^h L$, where $L = \Delta(\Lambda/P^2) + \sum_{j=1}^m (\Lambda/P)\Delta(t_j)$
+is a finitely generated $C$-submodule of the finite-dimensional
+$(\Frac C)$-vector space~$V$. Because $\bigcap_{h \ge 0} p^h L = 0$
+(every finitely generated $C$-submodule of a finite-dimensional
+$(\Frac C)$-vector space is $p$-adically separated), we obtain
+$\Delta(f) = \sum_{j=1}^m (\partial_{t_j} f)\,\Delta(t_j)$ on~$\Lambda$,
+and therefore the chain rule
+\[
+  \Delta(f) = \sum_{j=1}^m (\partial_{t_j} f)\,\Delta(t_j)
+            + \sum_{l=1}^N (\partial_{x_l} f)\,\Delta(x_l)
+\]
+for all $f \in A = \Lambda[x_1, \ldots, x_N]$ with the $t, x$ derivatives
+alone. Since the selected sublist of $G_1, \ldots, G_c$ maps to linearly
+independent elements of~$V$ under~$\Delta$, the corresponding columns of
+the $(t, x)$-derivative matrix are linearly independent at~$Q'$, yielding
+a minor outside~$Q'$ and hence outside~$Q$. All localized containments
+and local-freeness identifications used on the open neighbourhood of~$Q$
+are cleared by a single denominator outside~$Q$.
+\end{proof}
+
+\subsection{A uniform lower bound in projective coordinates}
+\label{subsec:c4-09-sphere-lower}
+
+Consider now a closed embedding of a rank-zero frame~$X$ into an open
+subscheme $Y \subset \PP^N_\Lambda$, with pulled-back boundary ideal
+$\pi$ containing the base parameters $p, t_1, \ldots, t_m$. Fix a
+norm-sphere point~$w$ of~$X$ normalized by $|\pi|_w = \exp(-1)$. Let
+$G_1, \ldots, G_c$ be homogeneous forms of a common degree vanishing
+on~$X$ whose dehomogenizations are linearly independent in the cotangent
+space of~$Y$ at the image of the support of~$w$. In each standard affine
+chart of~$\PP^N_\Lambda$ we use the same symbols $G_k$ for their
+dehomogenizations. This independence condition is independent of the
+choice of standard chart containing the support, because on overlaps the
+local representatives vanish at the support and differ by a common unit
+factor.
+
+\begin{lemma}[Minors on the sphere]\label{lem:c3-minors-sphere}
+There exist an open neighbourhood of~$w$ in the norm sphere of~$X$ and a
+constant $0 < \eta \le 1$ such that, for every point~$w'$ in this
+neighbourhood and every standard affine chart containing the centre
+of~$w'$, a $c \times c$ minor of the matrix in
+Theorem~\ref{thm:c3-minors-rank} has norm strictly greater than~$\eta$
+at~$w'$. The type of minor (ordinary or mixed) is fixed by the original
+support of~$w$. In the mixed case ($p$ vanishing at the support of~$w$),
+one also has $|p|_{w'} < \eta^p$ throughout this neighbourhood.
+\end{lemma}
+
+\begin{proof}
+Any homogeneous polynomial~$D$ of degree~$d$ defines a morphism
+$\cO_X(-d) \to \cO_X$ whose image is a coherent ideal sheaf $\cI_D$ on~$X$.
+Adding $\pi^h$ ($h \ge 1$) produces an admissible ideal $\cI_D + \pi^h$
+whose norm at any norm-sphere point~$w'$ whose centre lies in standard
+chart~$b$ equals $\max\{|D_b|_{w'}, \exp(-h)\}$, where $D_b$ is the
+dehomogenization of~$D$ on chart~$b$. Letting $h \to \infty$, these
+continuous admissible ideal norms converge uniformly on the sphere to
+$|\cI_D|_{w'}$, so $w' \mapsto |\cI_D|_{w'}$ is continuous on the norm
+sphere.
+
+For each coordinate $Z_b$ ($0 \le b \le N$), having centre in the
+standard chart~$b$ is equivalent to $|\cI_{Z_b}|_{w'} = 1$, which is a
+closed condition on the sphere. Excluding the finitely many charts
+missing the original centre of~$w$ yields an open neighbourhood of~$w$ in
+which every standard chart containing the centre of~$w'$ also contains
+the original centre of~$w$. Every such chart therefore contains the
+original support of~$w$. In each such chart~$b$, choose a $c \times c$
+minor from Theorem~\ref{thm:c3-minors-rank} that is nonzero at the
+support of~$w$ (of ordinary type if $p$ does not vanish at the support
+of~$w$, and of mixed type otherwise), and homogenize it using the chart
+coordinate~$Z_b$. The resulting homogeneous polynomials~$D^{(b)}$ all
+have strictly positive ideal norms at~$w$. Pick a common strict positive
+lower bound $0 < \eta \le 1$ smaller than all of these values at~$w$, and
+shrink the neighbourhood by continuity so that $|\cI_{D^{(b)}}|_{w'} > \eta$
+for every such chart~$b$. In the mixed case, $|p|_w = 0$, and the
+function $w' \mapsto |p|_{w'}$ is likewise continuous on the sphere by
+uniform approximation with $(p) + \pi^h$, so shrinking once more secures
+$|p|_{w'} < \eta^p$.
+\end{proof}
+
+Let $O$ be the perfect complete valuation ring used for untilts and set
+$W = W(O)$. At an untilt point lying over a sphere point~$w'$ in the
+neighbourhood of Lemma~\ref{lem:c3-minors-sphere}, whose centre lies in a
+chosen standard affine chart $A = \Lambda[x_1, \ldots, x_N]$, write
+$V = W/(\xi)$ for its untilt valuation ring, with $\xi \in W$
+distinguished. We construct a ring lift $\beta \colon A \to W$ of the
+evaluation $A \to V$ taking Teichm\"uller values on all coordinates
+$z = (s, t, x)$. Such a lift exists by sharp surjectivity and the
+coordinate lifting argument for~$\Lambda$: first choose Teichm\"uller
+lifts $[a_i] \in W$ mapping modulo~$\xi$ to the evaluated images of~$z_i$
+in~$V$; next choose $b \in O$ with $0 < |b| < 1$ bounding $|p|_V$ and all
+$|t_j|_V$, which is possible because $p, t_1, \ldots, t_m$ belong to the
+boundary ideal~$\pi$ and $|\pi|_{w'} = \exp(-1) < 1$. Because $\xi$ is
+distinguished, its first Witt component has norm $|p|_V \le |b|$, so the
+ideals $(\xi, [b])$ and $(p, [b])$ coincide in~$W$. The reduction
+$\Lambda \to W/(\xi, [b]) = W/(p, [b])$ lifts uniquely to the
+$(p, [b])$-adically complete ring~$W$ with the prescribed coordinate
+values $[a_{s_i}], [a_{t_j}]$ (by formal \'etaleness of $\Lambda/p^k$
+over $(\ZZ/p^k)[S, T]$ through the nilpotent quotients
+$W/(p, [b])^k \to W/(p, [b])$, proved in Lemma~\ref{lem:c3-minors-base}).
+Modulo~$\xi$, this lift agrees with the original evaluation on~$\Lambda$
+by the same uniqueness through the successive $[b]$-power quotients
+$V/([b]^k)$ (since $p \in (\xi, [b])$ is nilpotent in $V/([b]^k)$ and $V$
+is $[b]$-adically separated). Adjoining the polynomial variables~$x_l$
+with their prescribed Teichm\"uller lifts extends $\beta$ to
+$\beta \colon A \to W$.
+
+\begin{lemma}[The augmented columns]\label{lem:c3-minors-wedge}
+In the setting above, write $\beta(G_k) = q_k \xi$ in~$W$ ($1 \le k \le c$).
+In~$V$, form the augmented columns
+\[
+  v_k = \bigl(q_k,\; (\beta(\partial_i G_k))_i\bigr)^{\!t}
+  \in V^{1 + e + m + N}
+\]
+(taking images in $V = W/(\xi)$). With the maximum norm on every exterior
+power in these coordinates, one has
+\[
+  \norm{v_1 \wedge \cdots \wedge v_c} > \eta.
+\]
+\end{lemma}
+
+\begin{proof}
+In the ordinary case, every $c \times c$ minor of the $(t, x)$-derivative
+matrix evaluated in~$V$ is directly one of the $c \times c$ determinants
+appearing in the maximum norm $\norm{v_1 \wedge \cdots \wedge v_c}$, so
+Lemma~\ref{lem:c3-minors-sphere} immediately gives
+$\norm{v_1 \wedge \cdots \wedge v_c} > \eta$.
+
+In the mixed case, observe first that the Witt Frobenius
+$F_W \colon W \to W$ satisfies $F_W \circ \beta = \beta \circ \varphi$
+on~$A$. Indeed, this equality holds on every coordinate~$z_i$ because
+$\beta(z_i) = [a_i]$ is a Teichm\"uller lift and
+$F_W([a_i]) = [a_i]^p = \beta(z_i^p) = \beta(\varphi(z_i))$, and it holds
+modulo~$p$ since both $F_W$ and~$\varphi$ reduce to the $p$-th power
+Frobenius modulo~$p$. By formal \'etaleness of $\Lambda/p^k$ over
+$(\ZZ/p^k)[S, T]$ (Lemma~\ref{lem:c3-minors-base}), uniqueness of
+coordinate lifting modulo successive powers of~$p$ yields equality on
+$\Lambda$, and hence on $A = \Lambda[x_1, \ldots, x_N]$. Consequently,
+using $p$-torsion-freeness of~$W$ and expanding
+$F_W(q_k \xi) - q_k^p \xi^p = (F_W(q_k) - q_k^p) F_W(\xi) + q_k^p(F_W(\xi) - \xi^p)$,
+where $F_W(\xi) \equiv \xi^p \equiv 0 \pmod{(p, \xi)}$, we obtain
+\[
+  \beta(\delta G_k)
+  = \frac{F_W(q_k \xi) - (q_k \xi)^p}{p}
+  \equiv q_k^p\,\frac{F_W(\xi) - \xi^p}{p}
+  \pmod{(p, \xi)}.
+\]
+The factor $\delta_W(\xi) = (F_W(\xi) - \xi^p)/p$ belongs to~$W$ and
+therefore has norm at most~$1$ in~$V$. All derivative entries
+$\beta((\partial_i G_k)^p) = \beta(\partial_i G_k)^p$ in the mixed matrix
+are already $p$-th powers. Reducing any mixed $c \times c$ minor~$\Delta$
+modulo~$p$ in~$V$ (where $a \mapsto a^p$ is a ring homomorphism, so
+$\det(M^{(p)}) \equiv (\det M)^p \pmod{pV}$) therefore gives
+\[
+  |\beta(\Delta)| \le \max\bigl\{|p|,\; \norm{v_1 \wedge \cdots \wedge v_c}^p\bigr\}.
+\]
+By Lemma~\ref{lem:c3-minors-sphere}, for the chosen mixed minor~$\Delta$
+we have $|\beta(\Delta)| > \eta$ and $|p| < \eta^p \le \eta$ (since
+$0 < \eta \le 1$). Thus the left-hand side is strictly larger than~$|p|$,
+forcing
+\[
+  \norm{v_1 \wedge \cdots \wedge v_c}^p \ge |\beta(\Delta)| > \eta \ge \eta^p,
+\]
+and hence $\norm{v_1 \wedge \cdots \wedge v_c} > \eta$.
+\end{proof}
+
+\subsection{The image of the differential on an ambient chart}
+\label{subsec:c4-09-diff-image}
+
+Retain the projective notation of Subsection~\ref{subsec:c4-09-sphere-lower}.
+Let $H$ be an integral strict normal crossings frame, faithful over the
+base~$\Lambda$, with $\trdeg_{\Frac \Lambda} K(H) = N$. Suppose $H$ is
+equipped with a morphism $H \to Y \times \AAff^j$, where the extra affine
+coordinates are denoted $T_1, \ldots, T_j$. Assume that the boundary of~$H$
+is pulled back from~$Y$, contains the base parameters
+$p, t_1, \ldots, t_m$, and is generated by~$T_l^{r_0}$ for every
+$l = 1, \ldots, j$ (for a fixed integer $r_0 > 0$). Assume further that
+at points off the boundary, the local rings of~$H$ are localizations of
+the image of the ambient coordinates from $Y \times \AAff^j$ with the
+$T_l$ inverted; in particular, this holds whenever $H \to Y \times \AAff^j$
+is an immersion off the boundary.
+
+We say that a coherent ideal~$f$ on~$H$ has \emph{growth~$b$} at a
+boundary untilt point~$P$ on~$H$ if $|f|_P = 0$ and
+\[
+  b r \le \sup_{Q \in B_H(P, r)} |f|_Q \qquad (0 < r \le 1).
+\]
+Equivalently, for every $0 < r < 1$ and every $\epsilon > 0$, there
+exists a point $Q \in B_H(P, r)$ with $|f|_Q > b r - \epsilon$; the
+endpoint $r = 1$ then follows automatically by letting $r \uparrow 1$
+inside $B_H(P, r) \subseteq B_H(P, 1)$.
+
+\begin{lemma}[Clearing a differential cokernel]\label{lem:c3-growth-image}
+Over each standard affine chart of~$Y$, the boundary centres of~$H$ are
+covered by finitely many strict charts with affine ring~$B$, boundary
+monomial~$\mu$, lifted ring~$S$, defining equation $E = p - \mu g$, and
+completion $D = S/(E) = \widehat{B}_{(\mu)}$. There is a single integer
+exponent $a \ge 0$ such that in every one of these charts, with
+$n = e + m + N + 1$,
+\[
+  \mu^a D^n \subset L = \langle dE,\, d\widetilde{z}_i,\, d\widetilde{T}_l \rangle \subseteq D^n.
+\]
+Here the tildes denote arbitrary lifts to~$S$, and $d \colon S \to D^n$
+denotes the column of strict chart coordinate derivatives, multiplied by
+the respective coordinate in logarithmic slots and then reduced
+modulo~$E$.
+\end{lemma}
+
+\begin{proof}
+Work over the inverse image of a fixed standard affine chart of~$Y$. At
+each boundary centre of~$H$ lying over this chart, the orthant chart
+construction of Lemmas~\ref{lem:c3-adic-first} and~\ref{lem:c3-adic-lift}
+together with the coordinate count of Lemma~\ref{lem:c3-disc-refine}
+supplies a strict chart with affine ring~$B$, boundary monomial~$\mu$,
+lifted ring~$S$, and equation $E = p - \mu g$. Indeed, because the
+boundary contains the base parameters $p, t_1, \ldots, t_m$, every
+boundary point lies over the closed point of $\Spec \Lambda$, so the
+dimension formula and the $p$-degree formula yield a total coordinate
+count of
+\[
+  \dim \cO_{H, q} + \log_p[\kappa(q) : \kappa(q)^p]
+  = \dim \Lambda + \trdeg_{\Frac \Lambda} K(H) + \log_p[\kappa : \kappa^p]
+  = (m + 1) + N + e = n.
+\]
+The local ring is regular, with the vanishing logarithmic boundary
+parameters forming part of a regular system of parameters. By
+Noetherianity, finitely many such strict charts cover the boundary
+centres over each standard chart of~$Y$. The integral coordinate
+derivations on~$S$ exist by the dual-number lifting argument of
+Lemma~\ref{lem:c3-minors-base} applied to the strict chart coordinate
+basis.
+
+Modulo~$L$, the derivation $d \colon S \to D^n$ kills~$E$ and therefore
+factors through a derivation $\cl{d} \colon D \to D^n/L$; moreover,
+changing any lift $\widetilde{z}_i$ or $\widetilde{T}_l$ by a multiple
+of~$E$ alters its image under~$d$ by a multiple of~$dE \in L$, so both
+$L$ and~$\cl{d}$ are independent of the chosen lifts. Because $D = \widehat{B}_{(\mu)}$
+is Noetherian and $\mu$-adically complete (hence $\mu$ lies in the
+Jacobson radical of~$D$), the finitely generated $D$-module $D^n/L$ is
+$\mu$-adically separated by Krull's Intersection Theorem, and therefore
+also $p$-adically separated since $p = \mu g \in (\mu)$ in~$D$.
+Lemma~\ref{lem:c3-minors-base} shows that $\cl{d}$ kills the image of
+$A = \Lambda[x_1, \ldots, x_N]$, and it kills $T_1, \ldots, T_j$ by
+definition of~$L$; hence $\cl{d}$ kills the subring $B_0 \subseteq B$
+generated by the images of $\Lambda[x_1, \ldots, x_N, T_1, \ldots, T_j]$.
+
+Choose finitely many algebra generators~$h$ of~$B$ over~$B_0$, and for
+each~$h$ consider the ideal
+\[
+  I_h = \{v \in B_0 : v h \in B_0\}\, B \subseteq B.
+\]
+At every prime $\fp \subset B$ off the boundary (so $\mu \notin \fp$),
+the localization hypothesis expresses~$h$ in~$B_\fp$ as a quotient of
+elements of $B_0[T_1^{-1}, \ldots, T_j^{-1}]$ with denominator
+outside~$\fp$. Since each $T_l^{r_0}$ generates the boundary ideal
+$(\mu)$ locally, no $T_l$ belongs to~$\fp$, so the negative powers of the
+$T_l$ can be cleared into the same denominator in $B_0 \setminus \fp$.
+Because $B$ is an integral domain, the resulting identity $v h = u$
+($u, v \in B_0$, $v \notin \fp$) already holds in~$B$, showing that
+$I_h \not\subseteq \fp$. Thus $V(I_h) \subseteq V(\mu)$ in $\Spec B$, so
+a single sufficiently large power $\mu^b$ lies in $I_h$ for all the
+finitely many generators~$h$. For any $v \in B_0$ with $v h \in B_0$, the
+Leibniz rule gives $v\,\cl{d}(h) = \cl{d}(vh) - h\,\cl{d}(v) = 0$ in
+$D^n/L$, so $I_h \cdot \cl{d}(h) = 0$ and therefore $\mu^b\,\cl{d}(B) = 0$
+in $D^n/L$.
+
+Because $\mu$ is a monomial in the logarithmic coordinates and the
+logarithmic slots of~$d$ are multiplied by those coordinates, $d\mu$ is
+divisible by~$\mu$ in~$D^n$, whence $\cl{d}(\mu^k) \in \mu^k (D^n/L)$ for
+all $k \ge 1$. Approximating any element of $D = \widehat{B}_{(\mu)}$
+modulo~$\mu^k$ by an element of~$B$ and using $\mu$-adic separatedness
+of $D^n/L$ extends the vanishing $\mu^b\,\cl{d}(D) = 0$ to all of~$D$.
+Evaluating on each strict chart coordinate gives $\mu^b \lambda_i e_i \in L$
+for each $1 \le i \le n$, where $\lambda_i$ is the coordinate itself in a
+logarithmic slot and~$1$ otherwise. Every logarithmic coordinate divides
+the boundary monomial~$\mu$, so multiplying by $\mu/\lambda_i$ yields
+$\mu^{b+1} D^n \subseteq L$ on this chart. Taking $a$ to be the maximum
+of $b + 1$ over the finitely many strict charts across all standard
+charts of~$Y$ completes the proof.
+\end{proof}
+
+\begin{proofidea}
+At a boundary untilt point~$P$ on~$H$ over a sphere point~$w'$, the
+relative power-series expansion $J \colon S \to W[[U_1, \ldots, U_n]]$
+specializes its linear terms to the differential~$d$ of
+Lemma~\ref{lem:c3-growth-image}, while comparing a Witt lift $j_0 \circ \iota$
+of~$A$ with the Teichm\"uller lift~$\beta$ of
+Lemma~\ref{lem:c3-minors-wedge} modulo~$\xi$ yields a second derivation
+$d_h = (j_0(\widetilde{h}) - \beta(h))/\xi \bmod \xi$. Combining both
+derivations into an $n \times (n + j)$ matrix~$\Theta$ with right
+inverse~$\Psi$ up to $u = \mu(P)^a$ turns the zero-constant-corrected
+linear column of $J(\widetilde{G}_k)$ precisely into $\Theta v_k$. Since
+$\Theta$ has rank~$n$ and kills $v_1, \ldots, v_j$ (as $G_1, \ldots, G_j$
+vanish on~$H$), $v_1, \ldots, v_j$ span $\ker \Theta$, so wedging
+$u v_{j+1} - \Psi\Theta v_{j+1} \in \ker \Theta$ with $v_1 \wedge \cdots \wedge v_j$
+forces $\norm{\Theta v_{j+1}} \ge |u|\,\norm{v_1 \wedge \cdots \wedge v_{j+1}} > |\pi|_P^a \eta$;
+the Schwarz growth lemma then converts this uniform linear lower bound
+into growth $|\pi|_P^{M'}$.
+\end{proofidea}
+
+\begin{theorem}[A common growth exponent]\label{thm:c3-growth}
+Suppose the first $j < c$ homogeneous forms $G_1, \ldots, G_j$ vanish
+identically on~$H$. Consider all boundary untilt points~$P$ on~$H$ whose
+projections to~$Y$ come from norm-sphere points of~$X$ in the
+neighbourhood of Lemma~\ref{lem:c3-minors-sphere}. Then the ideal of the
+next form~$G_{j+1}$ has growth $|\pi|_P^{M'}$ at all such points~$P$,
+with a single integer $M' \ge 0$ independent of~$P$ and of the
+representing untilt. If at least one such point exists, this ideal is
+nonzero and locally principal everywhere on~$H$ (and homogeneous when
+$H \to Y$ is equivariant with trivial torus action on~$Y$).
+\end{theorem}
+
+\begin{proof}
+Fix such a boundary untilt point~$P$ on~$H$, choose a standard affine
+chart of~$Y$ containing the image centre of~$P$, and choose a strict
+chart of~$H$ from Lemma~\ref{lem:c3-growth-image} containing the centre
+of~$P$ on~$H$. Let $j_0 \colon S \to W$ be a Witt lift of~$P$, let
+$J \colon S \to W[[U_1, \ldots, U_n]]$ be the associated relative
+expansion, and set $\Phi = J(E)$ and $\xi = j_0(E)$, so the central
+untilt is $V = W/(\xi)$. For each $h \in S$, write $K_h \in V^n$ for the
+linear coefficient column of $J(h)$ reduced modulo~$\xi$. Then
+$h \mapsto K_h$ coincides with the specialization of~$dh$ along
+$j_0 \bmod \xi$, because both are derivations $S \to V^n$ taking the same
+values on all strict chart coordinates into the $p$-adically separated
+module~$V^n$ (whether $\operatorname{char} V = 0$ or
+$\operatorname{char} V = p$, since $\bigcap_k p^k V = 0$, and $S/p^k$ is
+formally \'etale over the polynomial coordinates). To apply the chain
+rule on~$S$, choose a ring lift $\iota \colon A \to S$ of $A \to D = S/(E)$
+prescribing arbitrary lifts $\widetilde{z}_i \in S$ of the coordinates
+$z = (s, t, x)$: modulo each $(p, \mu)^k$, the kernel generated by
+$E = p - \mu g \in (p, \mu)$ is nilpotent and $p^k = 0$, so formal
+\'etaleness of $\Lambda/p^k$ over $(\ZZ/p^k)[S, T]$
+(Lemma~\ref{lem:c3-minors-base}) lifts $\Lambda \to D/(\mu)^k$ uniquely
+to $\Lambda \to S/(p, \mu)^k$ with the prescribed lifts of $s, t$;
+passing to the $(p, \mu)$-adic inverse limit and sending
+$x_l \mapsto \widetilde{x}_l$ yields~$\iota$. Write $\widetilde{h} = \iota(h)$
+for $h \in A$, and choose arbitrary lifts $\widetilde{T}_l \in S$ of
+$T_1, \ldots, T_j$.
+
+Let $\beta \colon A \to W$ be the Teichm\"uller coordinate lift of
+Lemma~\ref{lem:c3-minors-wedge}. Since both $j_0 \circ \iota$ and~$\beta$
+reduce modulo~$\xi$ to the same evaluation $A \to V$, we may define
+\[
+  d_h = \frac{j_0(\widetilde{h}) - \beta(h)}{\xi} \bmod \xi \in V
+  \qquad (h \in A).
+\]
+By subtraction and the product rule in~$W$, $h \mapsto d_h$ is also a
+derivation $A \to V$ at the same evaluation. Similarly, define
+$d_{T_l} \in V$ ($1 \le l \le j$) by subtracting a Teichm\"uller
+representative of the evaluated value of~$T_l$ from $j_0(\widetilde{T}_l)$,
+dividing by~$\xi$, and reducing modulo~$\xi$. Form the $n \times (n + j)$
+matrix over~$V$ with columns
+\[
+  \Theta = \Bigl[-K_E,\; (K_{\widetilde{z}_i} - d_{z_i} K_E)_i,\;
+                  (K_{\widetilde{T}_l} - d_{T_l} K_E)_l\Bigr].
+\]
+Its columns are obtained from the specializations of the generators of
+$L = \langle dE, d\widetilde{z}_i, d\widetilde{T}_l \rangle$ by
+invertible column operations over~$V$, so they span the specialization
+of~$L$ in~$V^n$. By Lemma~\ref{lem:c3-growth-image}, setting
+$u = \mu(P)^a \in V \setminus \{0\}$ (nonzero because
+$|\mu(P)| = |\pi|_P = \exp(-1) > 0$), every vector $u e_r$ ($1 \le r \le n$)
+lies in the $V$-column-span of~$\Theta$. Lifting these $n$ combinations
+yields an integral $(n + j) \times n$ matrix $\Psi$ over~$V$ satisfying
+\[
+  \Theta \Psi = u\, 1_n.
+\]
+(One may equally use exponent $a + 1$ by multiplying~$\Psi$ by the extra
+factor~$\mu(P)$.)
+
+Pad each augmented column $v_k$ from Lemma~\ref{lem:c3-minors-wedge} with
+$j$ terminal zeros so that $v_k \in V^{n + j}$ (note that
+$1 + e + m + N + j = n + j$). Applying the chain rule of
+Lemma~\ref{lem:c3-minors-base} to both derivations $h \mapsto K_{\widetilde{h}}$
+and $h \mapsto d_h$ into the $p$-adically separated modules $V^n$ and~$V$
+yields
+\[
+  \Theta v_k = K_{\widetilde{G}_k} - (q_k + d_{G_k}) K_E.
+\]
+Because $\beta(G_k) = q_k \xi$ in~$W$, we have
+$q_k + d_{G_k} = (j_0(\widetilde{G}_k)/\xi) \bmod \xi$ in~$V$. Thus
+$\Theta v_k$ is precisely the linear coefficient column modulo~$\xi$ of
+the series
+\[
+  J(\widetilde{G}_k) - \frac{j_0(\widetilde{G}_k)}{\xi}\,\Phi \in W[[U_1, \ldots, U_n]],
+\]
+whose constant term in~$W$ is identically zero. More generally, adding
+any multiple $r \Phi$ ($r \in W[[U]]$) to a series before performing this
+zero-constant correction alters the result by $(r - r(0))\Phi$, whose
+linear term is divisible by $\Phi(0) = \xi$ and hence vanishes
+modulo~$\xi$; thus the reduced linear column is unchanged. In particular,
+for $1 \le k \le j$, the form~$G_k$ vanishes identically on~$H$, so
+$\widetilde{G}_k \in (E)$ in~$S$, hence $J(\widetilde{G}_k)$ is a
+multiple of~$\Phi$ and therefore
+\[
+  \Theta v_k = 0 \qquad (1 \le k \le j).
+\]
+
+Over $\Frac V$, the matrix $\Theta$ has $n + j$ columns and rank~$n$
+(since $\Theta \Psi = u\,1_n$ with $u \neq 0$), so $\dim_{\Frac V} \ker \Theta = j$.
+By Lemma~\ref{lem:c3-minors-wedge}, $\norm{v_1 \wedge \cdots \wedge v_c} > \eta > 0$,
+so $v_1, \ldots, v_j$ are linearly independent over $\Frac V$ and
+therefore form a basis of $\ker \Theta$. Consider the vector
+$u v_{j+1} - \Psi \Theta v_{j+1} \in V^{n + j}$; applying $\Theta$ gives
+$\Theta(u v_{j+1} - \Psi \Theta v_{j+1}) = u \Theta v_{j+1} - u \Theta v_{j+1} = 0$,
+so it belongs to $\ker \Theta$ and wedges to zero with
+$v_1, \ldots, v_j$:
+\[
+  u\,(v_1 \wedge \cdots \wedge v_j \wedge v_{j+1})
+  = v_1 \wedge \cdots \wedge v_j \wedge (\Psi \Theta v_{j+1}).
+\]
+Expanding every $(j + 1) \times (j + 1)$ minor on the right along its
+last column and using integrality of $v_1, \ldots, v_j$ and~$\Psi$ over~$V$
+(and Laplace expansion along the remaining $c - j - 1$ integral columns
+$v_{j+2}, \ldots, v_c$ for the second inequality), together with
+Lemma~\ref{lem:c3-minors-wedge} and $|u| = |\pi|_P^a$, we obtain
+\[
+  \norm{\Theta v_{j+1}}
+  \ge |u|\,\norm{v_1 \wedge \cdots \wedge v_{j+1}}
+  \ge |\pi|_P^a\,\norm{v_1 \wedge \cdots \wedge v_c}
+  > |\pi|_P^a \eta.
+\]
+Note that the first inequality $\norm{\Theta v_{j+1}} \ge |u|\,\norm{v_1 \wedge \cdots \wedge v_{j+1}}$
+requires no lower bound on the independence of $v_1, \ldots, v_j$ (if they
+are dependent its right-hand side is zero); it relies only on
+$\dim \ker \Theta = j$, the right inverse~$\Psi$ up to~$u$, and the two
+chain rules, and therefore applies equally with any number of auxiliary
+columns for which $\ker \Theta$ still has dimension~$j$.
+
+Because the projection of~$P$ to~$Y$ comes from a norm-sphere point of~$X$,
+the form $G_{j+1}$ vanishes at~$P$. Applying Lemma~\ref{lem:c3-jac-schwarz}
+to $J(\widetilde{G}_{j+1})$ shows that for every $0 < r \le 1$, the
+supremum of $|G_{j+1}|$ on the open radius-$r$ ball $B_H(P, r)$ is at
+least $r\,\norm{\Theta v_{j+1}} > r\,|\pi|_P^a \eta$. Choose an integer
+$m_0 \ge 0$ such that $\exp(-m_0) < \eta$, and set $M' = a + m_0$. Since
+the boundary of~$H$ is pulled back from~$Y$ and the projection of~$P$
+comes from a norm-sphere point of~$X$, we have $|\pi|_P = \exp(-1)$, so
+$|\pi|_P^{M'} = |\pi|_P^a \exp(-m_0) < |\pi|_P^a \eta$, proving that the
+ideal of~$G_{j+1}$ has growth $|\pi|_P^{M'}$ at every such~$P$.
+
+If at least one such point~$P$ exists, these estimates rule out identical
+vanishing of $G_{j+1}$ on the integral frame~$H$. On the inverse image of
+each standard affine chart of~$Y$, the dehomogenization of $G_{j+1}$ then
+supplies a nonzero local generator, and on overlaps these local generators
+differ by units via the projective trivialization of~$\cO_Y(d)$. When
+$H \to Y$ is equivariant with trivial torus action on~$Y$, these local
+generators have weight zero, so the resulting nonzero locally principal
+ideal is homogeneous.
+\end{proof}
+
+\section{Reducing a vanishing equation to a parameter}
+\label{sec:c4-09-param-reduction}
+
+Throughout this section we maintain the hypotheses on~$O$, valuations,
+strict charts, and point realization of Theorem~\ref{thm:c3-window-join}.
+Combining the growth estimate of Theorem~\ref{thm:c3-growth} with the
+contraction argument of Part~2c, Theorem~14.7, we reduce a vanishing
+locally principal ideal to a boundary monomial times a transverse
+parameter on the terminal window. We first establish a direct distance
+estimate for passing to the first window on a monomial blowup of the
+radius torsor (corresponding to Part~2c, Lemma~14.8).
+
+\begin{lemma}[Growth at a specified radius lift]\label{lem:c3-order-lift}
+Let $H$ be a strict normal crossings domain with invertible boundary
+ideal~$\pi$, and form the radius torsor over~$H$ with variable~$T$ of
+positive degree~$r_0$, so that $(T^{r_0}) = \pi$. Let $U_0$ be a strict
+normal crossings open in a normalized monomial blowup of this torsor. Fix
+a boundary untilt point~$P'$ centred on~$U_0$, restricting to~$P$ on~$H$.
+Then for every $0 < r \le 1$, every tuple of values of coherent ideal
+norms attained on $B_H(P, r)$ is also attained for the pulled-back ideals
+on $B_{U_0}(P', r)$. In particular, growth is preserved with the same
+lower bound.
+\end{lemma}
+
+\begin{proof}
+Choose a strict chart of~$H$ around the centre of~$P$ with affine
+ring~$B$ and boundary monomial $\mu = \prod_i x_i^{\alpha_i}$ in the
+branch coordinates~$x_i$. Put $b = |\pi|_P \in (0, 1)$. Fix Witt lifts
+$j$ of~$P$ on the lower strict chart and $j'$ of~$P'$ on an upper strict
+chart of~$U_0$ around the centre of~$P'$, taking Teichm\"uller values
+$j(x_i) = [a_i]$ on the branch coordinates below. Because $P'$ restricts
+to~$P$, the two central distinguished ideals in~$W$ coincide, say equal
+to~$(\xi)$. By sharp surjectivity, choose $c \in O$ such that $[c]$
+represents the specified value $T(P')$ in $W/(\xi)$; then $|c|^{r_0} = b$.
+
+Given any point of $B_H(P, r)$ and any finite tuple of coherent ideals
+on~$H$, Lemma~\ref{lem:c3-mc-representative} replaces it by a tube
+representative $Q \in B_H(P, r)$ realizing the same tuple of ideal norms,
+with a Witt lift~$k$ on the lower strict chart. Pick $0 < d < r$ bounding
+the logarithmic distance between~$Q$ and~$P$ (note $d < 1$). The
+estimates of Lemma~\ref{lem:c3-mc-fine} apply on the lower chart: modulo
+the distinguished element $\xi_Q$ of~$Q$, every element of the lower
+lifted ring changes by at most~$d$ between~$j$ and~$k$, with the relative
+bound~$d$ on each branch coordinate~$x_i$ (so
+$|k(x_i) - [a_i]|_{\xi_Q} \le d |a_i|$). Moreover, the central
+distinguished element~$\xi$ has norm at most $bd$ in the new untilt
+$W/(\xi_Q)$; consequently, any two integral Witt representatives of the
+same element of $W/(\xi)$ differ by at most $bd$ in $W/(\xi_Q)$.
+
+In the new untilt $W/(\xi_Q)$, keep the evaluation~$Q$ on~$B$ and set the
+new value of~$T$ equal to $[c] \bmod \xi_Q$. Since $|\mu|_Q = b > 0$ and
+$|c| = b^{1/r_0} > 0$, this defines an evaluation on the Laurent product
+$B[\mu^{-1}][T, T^{-1}]$ off the boundary. To locate its centre on~$U_0$,
+apply the toric chart description of Lemma~\ref{lem:c3-star-charts} with
+the extra axis~$t$ for the exponent of~$T$: starting from the orthant
+lattice downstairs, the radius torsor adjoins~$t$ together with both
+signs $\pm(r_0 t - \alpha)$ and saturates, and each chart of the further
+monomial blowup adjoins differences of exponents and saturates again.
+Hence an affine chart of~$U_0$ at the chosen upper centre is obtained
+locally by adjoining finitely many Laurent characters $\chi = x^v T^l$
+($v \in \ZZ^r$, $l \in \ZZ$) to~$B$ and localizing at functions of unit
+value at the centre of~$P'$. For each such character~$\chi$, even when
+exponents are negative, the denominators are nonzero at both supports
+($|x_i|_P = |x_i|_Q = |a_i| \ge b > 0$ and $|c| > 0$), and the old value
+$\chi(P')$ is represented by $[a^v c^l]$, which is integral in~$W$
+because $|a^v c^l| = |\chi(P')| \le 1$ at the centre of~$P'$. Because
+each factor $k(x_i)$ differs relatively from $[a_i]$ by at most $d < 1$
+in $W/(\xi_Q)$ and $[c]$ is unchanged, multiplication and division of
+factors with relative error at most $d < 1$ show that the new value of
+$\chi = x^v T^l$ in $W/(\xi_Q)$ differs relatively from $[a^v c^l]$ by at
+most~$d$ (and hence absolutely by at most~$d$).
+
+Because changing integral Witt representatives of an old central value
+costs at most $bd < d$, the new values on all chart generators differ
+absolutely by at most~$d$ from any integral Witt representatives of their
+old values. By the ultrametric inequality, the same absolute bound~$d$
+holds for every polynomial in these generators, and it persists after
+inverting any function~$f$ with unit value at the centre of~$P'$: an
+integral Witt vector~$w_f$ with unit value in $W/(\xi)$ has invertible
+first component in~$O$, so $w_f$ is a unit in~$W$ and therefore also has
+norm~$1$ in $W/(\xi_Q)$; since $d < 1$, the new value of~$f$ is likewise
+a unit in $W/(\xi_Q)$ with inverse differing from $w_f^{-1}$ by at
+most~$d$. Because $d < 1$, an element of the localized chart ring has
+norm strictly less than~$1$ under the new evaluation if and only if it
+does at~$P'$; thus the new evaluation has the exact same centre on~$U_0$,
+including on the strict affine refinement used for~$j'$.
+
+For any upper boundary parameter~$y$ at this centre, we strengthen the
+error to the relative bound~$d$. By the saturated monomial chart
+description, $y$ is a character $\chi = x^v T^l$ multiplied by a unit~$u$
+of the chart ring. Both $\chi$ and~$u$ have relative error at most~$d$
+from $[a^v c^l]$ and~$j'(u)$ respectively, so their product~$y$ has
+relative error at most~$d$ from $[a^v c^l] j'(u)$. Replacing this integral
+Witt representative of $y(P')$ by $j'(y)$ costs at most $bd$, and since
+$y$ divides the boundary we have $b \le |y|_{P'}$, hence
+$bd \le d |y|_{P'}$. By the Teichm\"uller factorization of central
+logarithmic representatives, the norms of the central representatives are
+unchanged in any untilt, so $y$ satisfies the relative bound~$d$ with
+respect to~$j'(y)$.
+
+Localize at the kernel of the new evaluation to define the boundary
+untilt point~$Q'$ on~$U_0$, and choose a strict Witt lift $k'$ of~$Q'$ on
+the upper strict chart. The absolute bound~$d$ on the affine ring extends
+to the entire upper lifted ring~$S'$: modulo the upper defining equation
+$E'$, any element of~$S'$ is approximated by an affine element up to a
+multiple of $(\mu')^k$ for arbitrarily large~$k$, whose norm in either
+evaluation is at most~$b^k$; meanwhile $j'(E')$ generates $(\xi)$ and
+hence has norm at most $bd$ in $W/(\xi_Q)$, whereas $k'(E')$ vanishes
+there. Choosing~$k$ so that $b^k \le d$ yields the uniform bound~$d$ on
+all of~$S'$. Thus $j'$ and~$k'$ are near, and the ordinary and relative
+coordinate estimates place their logarithmic distance at most $d < r$.
+Since their common centre lies in~$U_0$, we have $Q' \in B_{U_0}(P', r)$.
+By construction, the restriction of~$Q'$ to~$H$ coincides with~$Q$ and
+therefore computes the exact same ideal norms on all pulled-back coherent
+ideals from~$H$.
+\end{proof}
+
+\begin{proofidea}
+Tracking the open unit-ball supremum $s_i = s_i(1)$ and the linear growth
+slope $l_i = \inf_{0 < r \le 1} s_i(r)/r$ of~$f$ across the windows
+$U_0, \ldots, U_L$ balances two opposing estimates: ball inclusion under
+radius-stable blowups (Lemma~\ref{lem:c3-jac-section}) bounds the slope
+drop by $l_{i+1} \ge \tau l_i$, while principality of the supremum ideal
+$J_i$ on $U_{i+1}$ together with the quadratic Schwarz bound
+$\cl{s}_i(\tau) \le \max\{\tau l_i, \tau^2 s_i\}$ (Lemma~\ref{lem:c3-jac-schwarz})
+forces $s_{i+1}/l_{i+1} \le \max\{1, \tau s_i/l_i\}$. Once $i \ge b$, the
+ratio collapses to $s_i = l_i$; one further step ($L \ge b + 1$) locks
+$s_L = l_L$ equal to the norm of the full boundary monomial factor~$m$
+of~$f = (m u)$, leaving the cofactor~$u$ with growth~$1$, which forbids
+$u \in (y_1, \ldots, y_k) + \fm^2$ by the Schwarz bound.
+\end{proofidea}
+
+\begin{theorem}[A transverse equation on the last window]\label{thm:c3-order-drop}
+Let $f$ be a coherent homogeneous ideal on~$U_0$ generated locally by a
+single nonzero element, and denote its pullback on all subsequent windows
+by the same letter~$f$. Fix a monomial radius~$T$ with $(T^{r_0}) = \pi$
+($r_0 > 0$) and nonnegative integers $M, M', L$ satisfying
+\[
+  b = r_0 M', \qquad b + 1 \le L, \qquad b + L < r_0 M.
+\]
+Let $U_0, \ldots, U_L$ be a tower of strict normal crossings windows in
+which each $U_{i+1}$ is open in the normalized blowup of an ideal on~$U_i$
+that is stable for the radius~$T$. At each step $0 \le i < L$, let $J_i$
+be an admissible ideal on~$U_i$ representing the $D_i$-th power
+($D_i > 0$) of the closed $|T|$-ball supremum of $f + \pi^M$ on~$U_i$.
+Assume that $P$ is a boundary untilt point centred on the last window
+$U_L$ and that each $J_i$ becomes principal at the centre of~$P$ on
+$U_{i+1}$. If $f$ has growth $|\pi|_P^{M'}$ at~$P$ on~$U_0$, then at the
+final centre of~$P$ on~$U_L$ one has
+\[
+  f = (m u),
+\]
+where $m$ is a boundary monomial and $u$ is a regular parameter
+independent of all the boundary branch parameters at that centre, with
+$u(P) = 0$.
+\end{theorem}
+
+\begin{proof}
+Set $\tau = |T|_P \in (0, 1)$, so $|\pi|_P = \tau^{r_0}$,
+$|\pi|_P^{M'} = \tau^b$, and $|\pi|_P^M = \tau^{r_0 M}$. For each
+$0 \le i \le L$, let $s_i(r)$ and $\cl{s}_i(r)$ denote the open and
+closed radius-$r$ ball suprema of $|f|$ on~$U_i$ centred at~$P$, and put
+\[
+  s_i = s_i(1), \qquad l_i = \inf_{0 < r \le 1} \frac{s_i(r)}{r}.
+\]
+Because $f$ has growth $\tau^b$ at~$P$ on~$U_0$, we have $|f|_P = 0$ at
+every stage and $l_0 \ge \tau^b$. For each $0 \le i \le L$, applying
+Lemma~\ref{lem:c3-jac-schwarz} (with $r = 1$) to a local generator of~$f$
+at the centre of~$P$ on~$U_i$ gives
+\[
+  \cl{s}_i(r) \le \max\{r l_i,\, r^2 s_i\} \qquad (0 < r < 1),
+\]
+since every point of $\cl{B}_{U_i}(P, r)$ lies in the open unit ball
+$B_{U_i}(P, 1)$ and shares the same centre on~$U_i$.
+
+Fix $0 \le i < L$. By stability of the ideal defining the modification
+$U_{i+1} \to U_i$, its norm is constant on the old open $\tau$-ball
+$B_{U_i}(P, \tau)$ (using the support convention of
+Lemma~\ref{lem:c3-mc-representative}). Lemma~\ref{lem:c3-jac-section}
+therefore gives
+\[
+  B_{U_i}(P, \tau r) \subseteq B_{U_{i+1}}(P, r) \quad (0 < r \le 1),
+  \qquad\text{and hence}\qquad
+  l_{i+1} \ge \tau l_i.
+\]
+On the other hand, the argument of Theorem~\ref{thm:c3-zoom} at the
+single centre of~$P$ yields
+\[
+  s_{i+1} \le \max\{\cl{s}_i(\tau),\, \tau^{r_0 M}\}
+          \le \max\{\tau l_i,\, \tau^2 s_i,\, \tau^{r_0 M}\}.
+\]
+Indeed, $J_i$ is admissible and principal at the centre of~$P$ on
+$U_{i+1}$, hence generated by a boundary monomial there (by factoriality
+of the regular local ring); its norm is therefore constant on the upper
+open unit ball $B_{U_{i+1}}(P, 1)$. For every point $Q \in B_{U_{i+1}}(P, 1)$,
+the closed $|T|_Q$-ball on~$U_i$ centred at~$Q$ contains~$Q$ itself, so
+$|f|_Q^{D_i} \le |f + \pi^M|_Q^{D_i} \le |J_i|_Q = |J_i|_P$. Meanwhile,
+at~$P$, the boundary norm $|\pi| = \tau^{r_0}$ is constant throughout the
+old closed $\tau$-ball $\cl{B}_{U_i}(P, \tau) \subseteq B_{U_i}(P, 1)$,
+so $|J_i|_P = \max\{\cl{s}_i(\tau), \tau^{r_0 M}\}^{D_i}$. Taking
+$D_i$-th roots and taking the supremum over $Q \in B_{U_{i+1}}(P, 1)$
+gives the displayed upper bound on~$s_{i+1}$.
+
+From $l_0 \ge \tau^b$ and $l_{i+1} \ge \tau l_i$, induction yields
+$l_i \ge \tau^{b + i}$ for all $0 \le i \le L$. Since $b + L < r_0 M$ and
+$\tau \in (0, 1)$, for every $0 \le i < L$ we have
+$\tau^{r_0 M} < \tau^{b + i + 1} \le l_{i+1} \le s_{i+1}$, so the last
+term $\tau^{r_0 M}$ in the upper bound for~$s_{i+1}$ can be dropped.
+Dividing $s_{i+1} \le \max\{\tau l_i, \tau^2 s_i\}$ by $l_{i+1}$ and
+using $l_{i+1} \ge \tau l_i$ yields
+\[
+  1 \le \frac{s_{i+1}}{l_{i+1}} \le \max\left\{1,\, \tau\,\frac{s_i}{l_i}\right\}
+  \qquad (0 \le i < L).
+\]
+Because $s_0 \le 1$ and $l_0 \ge \tau^b$, we have
+$s_0 / l_0 \le \tau^{-b}$, and induction gives
+$s_i / l_i \le \max\{1, \tau^{i - b}\}$. Thus $s_i = l_i$ for all
+$b \le i \le L$. Because $b + 1 \le L$, this applies to both $i = L - 1$
+and $i = L$, giving
+\[
+  s_L = l_L \ge \tau^{b + L} > \tau^{r_0 M}
+  \qquad\text{and}\qquad
+  \cl{s}_{L-1}(\tau) \le \max\{\tau l_{L-1},\, \tau^2 s_{L-1}\}
+                     = \tau l_{L-1} \le l_L = s_L.
+\]
+
+At the final centre of~$P$ on~$U_L$, write $J_{L-1} = (h)$, $f = (g)$,
+and $D = D_{L-1} > 0$. For each boundary prime divisor passing through
+this centre, consider its generic discrete valuation, realized as a
+boundary untilt point on~$U_L$ (and hence on~$U_{L-1}$). The closed
+radius-ball on~$U_{L-1}$ centred at this boundary untilt point contains
+the point itself, so $|g|^D \le |f + \pi^M|^D \le |h|$ at that discrete
+valuation. Because the regular local ring at the final centre is
+factorial and $h$ divides a power of the boundary monomial (as $J_{L-1}$
+is admissible), every prime factor of~$h$ is a boundary branch parameter,
+so the valuation inequalities force $h \mid g^D$. Factor $g = m u$ in the
+final local ring, where $m$ is the full boundary monomial factor of~$g$
+and $u$ is divisible by no boundary branch parameter. Factoriality then
+gives $h \mid m^D$, and evaluating at~$P$ yields
+\[
+  |m|_P^D \le |h|_P
+  = \max\{\cl{s}_{L-1}(\tau),\, \tau^{r_0 M}\}^D
+  \le s_L^D,
+\]
+so $|m|_P \le s_L$. Conversely, $m$ has constant norm $|m|_P$ on the
+open unit ball $B_{U_L}(P, 1)$ while $|u| \le 1$ there, so
+$s_L \le |m|_P$. Hence $s_L = l_L = |m|_P > 0$. Dividing the relation
+$s_L(r) = |m|_P \sup_{Q \in B_{U_L}(P, r)} |u|_Q$ by $|m|_P = l_L$ shows
+that $u(P) = 0$ and that $u$ has growth~$1$ at~$P$ on~$U_L$.
+
+Finally, let $\fm$ be the maximal ideal of the local ring at the final
+centre on~$U_L$, and let $y_1, \ldots, y_k$ be the boundary branch
+parameters through that centre. Suppose for contradiction that
+$u \in (y_1, \ldots, y_k) + \fm^2$. Expand such a finite expression for
+$u$ in the relative power-series coordinates $J \colon S_L \to W[[U]]$ on
+a strict chart at the final centre; local denominators have unit value at
+the centre and are therefore invertible in $W[[U]]$. For each logarithmic
+branch parameter~$y_i$, both the constant term and the linear coefficient
+of $J(y_i) = j_0(y_i)(1 + U_i)$ have central norm $|y_i|_P < 1$. In any
+product of two elements of~$\fm$, each linear coefficient is a sum of
+products containing a constant term of central norm strictly less
+than~$1$. Hence every linear entry of the expansion of~$u$ before
+zero-constant correction has central norm strictly less than~$1$. The
+zero-constant correction subtracts a $W$-multiple of the moving defining
+equation $\Phi = J(E_L) = p - J(\mu_L) J(g_L)$, whose linear entries are
+divisible by $j_0(\mu_L)$ and thus have central norm at most
+$|\pi|_P < 1$. By the ultrametric inequality, the corrected linear norm
+of~$u$ is strictly less than~$1$, contradicting
+Lemma~\ref{lem:c3-jac-schwarz} since $u$ has growth~$1$. Therefore
+$u \notin (y_1, \ldots, y_k) + \fm^2$, so $y_1, \ldots, y_k, u$ are
+linearly independent in $\fm/\fm^2$. Completing them to a regular system
+of parameters and adjoining lifts of a residue $p$-basis supplies the
+ordinary coordinate slots of a positive orthant chart with~$u$ as one of
+them.
+\end{proof}
+
+\section{The local chart and its successive contractions}
+\label{sec:c4-09-local-chart}
+
+An \emph{snc structure} on a frame~$X$ is a nonempty homogeneous open
+subscheme of an admissible normalized blowup of~$X$ whose pulled-back
+boundary is principal with strict normal crossings. It is \emph{near} a
+norm-sphere point~$w$ of~$X$ when the set of norm-sphere points whose
+centres lie in this open contains a neighbourhood of~$w$ in the norm
+sphere. In this section we establish the local assertion of Part~2c,
+Theorem~14.9. The radius exponent $r_0$ used below depends on the
+dimension~$N$ of the ambient projective space at every stage. Throughout,
+we retain the ground and point hypotheses of Theorems~\ref{thm:c3-window-join}
+and~\ref{thm:c3-growth}.
+
+\begin{lemma}[The ambient chart]\label{lem:c3-local-ambient}
+Let $X$ be a faithful quasi-projective rank-zero frame over~$\Lambda$
+with boundary ideal~$\pi$ containing the base parameters
+$p, t_1, \ldots, t_m$. For any point~$w$ on the norm sphere of~$X$, there
+is a closed embedding of~$X$ into an open subscheme
+$Y \subset \PP^N_\Lambda$ such that, writing $\pi_Y$ for the inverse
+image ideal of~$\pi$ under $\cO_Y \to \cO_X$, there exists an ideal
+$\mathfrak{n} \subseteq \pi_Y$ generated by the base parameters
+$p, t_1, \ldots, t_m$ together with the hyperplane ideal of one
+projective coordinate, and the image sphere point~$w_Y$ satisfies
+$|\mathfrak{n}|_{w_Y} > 0$. Moreover, for any such projective open~$Y$
+and hyperplane ideal, every norm-sphere point of~$Y$ with
+$|\mathfrak{n}| > 0$ admits a nearby snc structure for~$\pi_Y$.
+\end{lemma}
+
+\begin{proof}
+Choose a projective closure $\cl{X} \subset \PP^M_\Lambda$ of~$X$ and
+extend~$\pi$ to a coherent ideal $\cl{\pi}$ on~$\cl{X}$ by taking the
+schematic closure of $V(\pi)$ in~$\cl{X}$. For a sufficiently high
+positive degree~$d$, the twist $\cl{\pi}(d)$ is generated by global
+sections on~$\cl{X}$. Because $|\pi|_w = \exp(-1) > 0$, some global
+section $s \in H^0(\cl{X}, \cl{\pi}(d))$ has nonzero value at the support
+of~$w$ in a local trivialization of $\cO_{\cl{X}}(d)$ at the centre
+of~$w$. Adjoin~$s$ as one additional homogeneous coordinate $Z_N$
+alongside the $d$-th Veronese coordinate list $M_0, \ldots, M_{N-1}$ of
+$\PP^M_\Lambda$, obtaining a morphism $\cl{X} \to \PP^N_\Lambda$. On the
+open subset $W_0 \subset \PP^N_\Lambda$ where the Veronese list does not
+simultaneously vanish, projection away from the new coordinate~$Z_N$
+recovers the original locally closed embedding of~$X$ into an open
+$U_{\mathrm{old}} \subset \PP^{N-1}_\Lambda$. Since $W_0 \to \PP^{N-1}_\Lambda$
+is the total space of a separated line bundle, the morphism from~$X$ to
+the preimage $Y \subset W_0 \subset \PP^N_\Lambda$ of~$U_{\mathrm{old}}$
+is the graph of a section over the old locally closed image and is
+therefore a closed immersion. Letting $\mathfrak{n} \subseteq \cO_Y$ be
+generated by $p, t_1, \ldots, t_m$ and the hyperplane ideal $\cI_{Z_N}$,
+on every standard chart $a < N$ the ratio $Z_N/Z_a = s/M_a$ restricts into
+$\pi$ on~$X$, while on chart $a = N$ the section~$s$ is invertible on~$X$
+so $\pi$ restricts to the unit ideal there; hence $\mathfrak{n} \subseteq \pi_Y$
+everywhere on~$Y$, and $|\mathfrak{n}|_{w_Y} \ge |\cI_{Z_N}|_{w_Y} > 0$.
+In general, for any closed embedding $X \hookrightarrow Y$ with
+pulled-back boundary $\pi_Y = \ker(\cO_Y \to \cO_X/\pi)$, the image
+sphere point~$w_Y$ is defined by the exact same valued residue field at
+the image support; its centre is the image of the centre of~$w$, all
+corresponding ideal norms coincide (in particular
+$|\pi_Y|_{w_Y} = |\pi|_w$), and the lift is unique. The resulting map of
+norm spheres $w \mapsto w_Y$ is continuous by pullback of admissible
+ideal norms, with no assumption of generic support.
+
+Now let $w_0$ be any norm-sphere point of~$Y$ with $|\mathfrak{n}|_{w_0} > 0$.
+On each standard chart~$a$, $\mathfrak{n} = (p, t_1, \ldots, t_m, Z_b/Z_a)$,
+where $b$ is the designated hyperplane coordinate. Wherever proper (that
+is, on charts $a \neq b$ along $V(p, t, Z_b/Z_a)$), $\mathfrak{n}$ is
+generated by part of a regular system of parameters of~$Y$. Its ordinary
+blowup $Y_1 = \Bl_{\mathfrak{n}}(Y)$ is therefore regular everywhere with
+strict normal crossings principal boundary $\mathfrak{n}\cO_{Y_1}$: on
+the chart of any generator~$g_0$ of~$\mathfrak{n}$, replacing each other
+generator by its ratio to~$g_0$ exhibits the exceptional locus $V(g_0)$
+as a projective bundle over the regular centre $V(\mathfrak{n})$, regular
+of codimension~$1$ and cut out by the single element~$g_0$, so the local
+rings of~$Y_1$ along $V(g_0)$ are regular by the local parameter
+criterion; where $\mathfrak{n}$ is the unit ideal there is nothing to
+check. Thus $(Y_1, \mathfrak{n}\cO_{Y_1})$ is a faithful rank-zero
+quasi-projective global strict normal crossings frame for the boundary
+$\mathfrak{n}\cO_{Y_1}$ (so every point of its norm sphere already has a
+nearby snc structure, namely $Y_1$ itself).
+
+Choose an integer $q \ge 1$ such that $|\pi_Y|_{w_0}^q < |\mathfrak{n}|_{w_0}$.
+By uniform approximation $|\mathfrak{n} + \pi_Y^h| \to |\mathfrak{n}|$,
+the norm $|\mathfrak{n}|$ is continuous on the norm sphere of~$Y$, so the
+strict inequality $|\pi_Y|_{w'}^q < |\mathfrak{n}|_{w'}$ holds on an open
+neighbourhood $W_Y$ of~$w_0$ in the norm sphere of~$Y$. Apply the base
+principalization of Corollary~\ref{cor:c3-base-toric} on
+$(Y_1, \mathfrak{n}\cO_{Y_1})$ to the product of the two pullbacks
+\[
+  \pi_Y \cO_{Y_1}, \qquad (\pi_Y^q + \mathfrak{n})\cO_{Y_1}.
+\]
+Both ideals contain the boundary $\mathfrak{n}\cO_{Y_1}$ and are thus
+admissible on~$Y_1$. Invertibility of their product on the resulting
+admissible normalized blowup $Y_2 \to Y_1$ implies invertibility of each
+factor individually. Composing $Y_2 \to Y_1 \to Y$ via
+Lemma~\ref{lem:c3-compose-centers} represents~$Y_2$ as a single
+normalized blowup $\NBl_J(Y)$ in a coherent ideal $J \supseteq \mathfrak{n}^d$
+($d > 0$) with global strict normal crossings boundary
+$\mathfrak{n}\cO_{Y_2}$.
+
+Every sphere point $w' \in W_Y$ satisfies
+$|\mathfrak{n}|_{w'} > |\pi_Y|_{w'}^q = \exp(-q) > 0$, so its support
+lies outside $V(\mathfrak{n})$ and it lifts uniquely to a centre on~$Y_2$
+by properness of $Y_2 \to Y$. At the centre of~$w'$ on~$Y_2$, the
+invertible ideal $(\pi_Y^q + \mathfrak{n})\cO_{Y_2}$ is generated by a
+single element from $\mathfrak{n}\cO_{Y_2}$, since no element of
+$\pi_Y^q \cO_{Y_2}$ attains its norm at~$w'$. Let $V_2 \subseteq Y_2$ be
+the open locus where $\pi_Y^q \cO_{Y_2} \subseteq \mathfrak{n}\cO_{Y_2}$
+(the locus where $\mathfrak{n}\cO_{Y_2}$ generates the invertible ideal
+$(\pi_Y^q + \mathfrak{n})\cO_{Y_2}$); then $V_2$ contains the centres of
+all $w' \in W_Y$. On~$V_2$, the two invertible ideals $\pi_Y \cO_{V_2}$
+and $\mathfrak{n}\cO_{V_2}$ have the same radical, so by factoriality of
+regular local rings $\pi_Y \cO_{V_2}$ is also a strict normal crossings
+boundary monomial on~$V_2$.
+
+Finally, replace~$J$ on~$Y$ by the $\pi_Y$-admissible ideal
+$J' = J + \pi_Y^{qd}$. On~$V_2$, we have
+$\pi_Y^{qd}\cO_{V_2} \subseteq \mathfrak{n}^d \cO_{V_2} \subseteq J\cO_{V_2}$,
+so on any generator chart $\Spec(A[J/f]^\nu)$ of~$Y_2$, around each point
+$y \in V_2$ there is a principal open $D(h) \subseteq V_2$ on which every
+ratio $g/f$ ($g \in \pi_Y^{qd}$) is regular. Thus
+$A[J'/f] = A[J/f, \pi_Y^{qd}/f] \subseteq A[J/f]^\nu[1/h]$ while
+$A[J/f]^\nu \subseteq A[J'/f]^\nu$, and normality of $A[J/f]^\nu[1/h]$
+gives $A[J'/f]^\nu[1/h] = A[J/f]^\nu[1/h]$. Hence $V_2$ embeds as an open
+subscheme of the $\pi_Y$-admissible model $\NBl_{J'}(Y)$, supplying the
+required nearby snc structure for~$\pi_Y$.
+\end{proof}
+
+\subsection{The two towers}
+\label{subsec:c4-09-two-towers}
+
+Keep any closed embedding $X \hookrightarrow Y \subset \PP^N_\Lambda$
+equipped with a nearby ambient snc structure at~$w_Y$, whether produced
+by Lemma~\ref{lem:c3-local-ambient} or given in advance. Because
+$|\pi|_w = \exp(-1) > 0$, the supports of~$w$ on~$X$ and of~$w_Y$ on~$Y$
+lie outside the boundary, so their local rings $\cO_{X, \supp(w)}$ and
+$\cO_{Y, \supp(w_Y)}$ are regular. By the regular-quotient argument in
+the proof of Theorem~\ref{thm:c3-minors-rank}, the defining ideal of~$X$
+at $\supp(w_Y)$ is generated by part of a regular system of parameters of
+$\cO_{Y, \supp(w_Y)}$. Their number is
+\[
+  c = N - \trdeg_{\Frac \Lambda} K(X),
+\]
+since faithfulness of~$X$ over~$\Lambda$ allows the height of the
+defining prime to be computed after inverting the nonzero elements
+of~$\Lambda$. Clearing denominators outside $\supp(w_Y)$ on one standard
+affine chart containing it, homogenizing the resulting generators, and
+multiplying by powers of that chart coordinate to equalize their degrees
+produces homogeneous forms $G_1, \ldots, G_c$ of a common degree. Each
+form vanishes at the generic point of~$X$ and therefore vanishes on all
+of~$X$; in every standard affine chart containing $\supp(w_Y)$, their
+dehomogenizations generate the defining ideal of~$X$ and are linearly
+independent in the cotangent space at $\supp(w_Y)$. We denote both the
+homogeneous forms and their local representatives by $G_1, \ldots, G_c$.
+
+On a single open neighbourhood $U \subseteq Y \setminus V(\pi_Y)$ of
+$\supp(w_Y)$, the first~$j$ equations cut out regular integral
+subschemes $Z_j = V(G_1, \ldots, G_j) \cap U$ of codimension~$j$ in~$U$
+for every $0 \le j \le c$, with $Z_0 = U$ and $Z_c = X \cap U$. Indeed,
+this holds at the local ring $\cO_{Y, \supp(w_Y)}$ by the regular
+parameter test, regularity is open by excellence of~$Y$, the finitely
+many other irreducible components missing $\supp(w_Y)$ can be removed,
+and equality of the coherent ideals $(G_1, \ldots, G_c)$ and $\cI_X$ at
+$\supp(w_Y)$ spreads to an open neighbourhood. Restrict the norm sphere
+of~$X$ near~$w$ so that the \emph{supports} lie in $X \cap U$: the
+coherent ideal defining the closed complement $X \setminus (X \cap U)$
+has strictly positive norm at~$w$, and positivity is an open condition on
+the sphere by the same uniform approximation as in
+Lemma~\ref{lem:c3-minors-sphere}. Intersect this open subset with the
+preimage of the ambient snc neighbourhood of~$w_Y$ on~$Y$ and with the
+neighbourhood of Lemma~\ref{lem:c3-minors-sphere}; denote the resulting
+open neighbourhood of~$w$ in the norm sphere of~$X$ by~$C$.
+
+Set $X_0 = \NBl_\pi(X)$, and recursively define $X_{j+1}$ to be the
+normalized radius torsor on~$X_j$ of its pulled-back boundary~$\pi$ and
+the unit ideal with radius index
+\[
+  r_0 = 4(N + m + e + 2) + 1.
+\]
+Denote the newly adjoined variable at step $j + 1$ by $T_{j+1}$ while
+retaining $T_1, \ldots, T_j$. At level~$j$, the function field is
+$K(X_j) = K(X)(T_1, \ldots, T_j)$ with the standard $\ZZ^j$-grading in
+which $K(X)$ has degree zero, and the boundary is already invertible at
+level~$0$. Above each $w_0 \in C$, its unique lift at level~$0$ uses the
+same support off the boundary and the same valuation (centred on~$X_0$ by
+properness). At each successor $j \to j + 1$, take \emph{all} valuations
+with support on~$X_{j+1}$ restricting to a level-$j$ lift of~$w_0$ and
+satisfying $|T_{j+1}|^{r_0} = |\pi|_{w_0}$. The support local rings
+contract to those at level~$j$ and the norms on them agree; these are
+centred norm-sphere points of~$X_{j+1}$ by Lemma~\ref{lem:c3-q-torsor}.
+Every lift at level~$j$ admits at least one successor at level $j + 1$,
+namely the weighted Gauss extension on the Laurent line over its support
+residue field with $|T_{j+1}| = |\pi|_{w_0}^{1/r_0}$. In fact, this
+tower of lifts is well defined above every norm-sphere point of~$X$.
+
+\begin{lemma}[Normalized closure in the model]\label{lem:c3-local-closure}
+Let an integral closed subspace in an ambient model have generic point
+off the boundary.
+\begin{enumerate}
+  \item Its normalized closure after a normalized admissible blowup of
+        the ambient model is the normalized blowup of its normalization
+        in the restricted ideal.
+  \item After adjoining a radius variable, the normalized closure of its
+        Laurent product off the boundary is the normalized radius torsor
+        on that normalization.
+  \item Both assertions restrict compatibly to open subschemes.
+  \item The radius torsor on an invariant open of an admissible model of
+        $X_j$ is an invariant open on an admissible model of $X_{j+1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For an affine ambient ring~$A$, let $B$ be the image of~$A$ in the
+residue field~$K$ of the indicated generic point, and let $B^\nu$ be its
+normalization in~$K$. For a normalized blowup in an admissible ideal
+generated by $a_1, \ldots, a_s \in A$, on the chart of~$a_i$ the image of
+$A[a_l/a_i]$ in~$K$ is $B[\cl{a}_l/\cl{a}_i]$ when $\cl{a}_i \neq 0$,
+whereas any chart with $\cl{a}_i = 0$ misses the generic point and hence
+misses its closure. When $\cl{a}_i \neq 0$, the generic point lies off
+the boundary and thus off the cosupport of the blowup ideal, so the
+normalized ambient chart $A[a_l/a_i]^\nu$ maps to~$K$ with image integral
+over $B[\cl{a}_l/\cl{a}_i]$. Since $B^\nu[\cl{a}_l/\cl{a}_i]$ is also
+integral over $B[\cl{a}_l/\cl{a}_i]$ inside the same field~$K$, both have
+the identical normalization in~$K$, proving~(1).
+
+For~(2), let $h \in A$ be a local boundary generator (so $\cl{h} \neq 0$
+in~$B$). Replacing the blowup image ring by
+\[
+  B[T,\, T^{r_0}/\cl{h},\, \cl{h}/T^{r_0}] \subseteq (\Frac B)(T),
+\]
+where the generic residue map is prescribed on the Laurent open off the
+boundary, the exact same integrality argument identifies the normalized
+closure with the normalized radius torsor on $\Spec B^\nu$. For~(3),
+localization commutes with taking images, adjoining fractions, and
+normalization.
+
+For~(4), trivialize the invertible boundary on an affine chart of~$X_j$.
+Adjoining the blowup ratios of the model ideal and the two inverse radius
+ratios $T^{r_0}/h, h/T^{r_0}$ in either order and taking integral closure
+in $K(X_{j+1})$ yields the same ring, because intermediate integral
+extensions do not affect the normalization in a fixed field; localization
+commutes with every step. Finally, any coherent homogeneous ideal on an
+invariant open containing a power of the boundary extends to the ambient
+model by taking schematic closure and adding that boundary power,
+successive admissible models compose by Lemma~\ref{lem:c3-compose-centers},
+and all ratio rings and normalizations respect the torus action by the
+grading argument of Lemma~\ref{lem:c3-q-torsor}.
+\end{proof}
+
+We also record how quasi-projective sections are maintained on all
+ambient frames throughout the induction. Start from the projective
+embedding $Y \subset \PP^N_\Lambda$ with trivial torus action. An
+invariant admissible ideal gives a natural torus linearization on the
+relatively ample invertible ideal of its blowup, which remains relatively
+ample after finite normalization. A radius torsor is affine over the
+previous frame and hence pulls ample linearized line bundles back to
+ample linearized line bundles. After a projective blowup step, tensor the
+relative bundle with a sufficiently high pullback of an ample linearized
+bundle from below, and restrict to any invariant closed subspace or
+invariant open subscheme. Given any resulting ample linearized line
+bundle, choose a finite list of global sections of a high power defining
+a locally closed immersion into projective space, and replace each
+section by all of its finitely many torus weight components. A linear
+projection from the enlarged projective space to the original one
+(summing the weight components of each original section) is defined on an
+open containing the image and recovers the old immersion; because this
+linear projection is separated, the enlarged equivariant map is still a
+locally closed immersion. On the torus-invariant projective closure, pick
+homogeneous eigenvector equations of a common degree cutting out the
+invariant complement, so that their nonvanishing loci are affine opens
+covering the frame (such equations exist by finite homogeneous generation
+and multiplying by powers of the eigenvector coordinates to equalize
+degrees). Divide by one eigenvector section nonzero at the generic point
+and discard any zero entries. For the resulting homogeneous rational
+functions $f_\alpha$, the ratio chart where all $f_\beta / f_\alpha$ are
+regular coincides precisely with the affine locus where the $\alpha$-th
+section generates the line bundle, so these affine ratio charts cover the
+frame. Conversely, any such finite family of homogeneous rational
+functions with affine ratio charts covering the frame defines a morphism
+to projective space that is affine over the standard affine cover, so
+pulling back the projective twisting sheaf recovers an ample linearized
+line bundle. This handles restrictions starting from the quasi-projective
+sections themselves.
+
+\begin{proofidea}
+At stage~$j$, the first~$j$ forms $G_1, \ldots, G_j$ already vanish on
+the ambient snc frame~$H_j$, and Theorem~\ref{thm:c3-growth} supplies a
+single growth exponent~$M'$ for the next form~$G_{j+1}$ across all
+representing boundary untilts of level-$j$ lifts of~$C$. Passing to a
+monomial snc subdivision $U_0$ of the radius torsor $H^+$ over~$H_j$
+preserves the growth exponent~$M'$ by Lemma~\ref{lem:c3-order-lift} and
+shifts the window dimension parameter to $\delta = N + m + e + 2$,
+matching $r_0 = 4\delta + 1$. Running $L = r_0 M' + 1$ steps of the
+empty-relation torus window theorem on $f + \pi^{2M'+2}$ forces $G_{j+1}$
+at every designated centre on~$U_L$ to factor as a boundary monomial
+times a transverse parameter~$u$ (Theorem~\ref{thm:c3-order-drop}). The
+reduced closure $H^*$ of $Z_{j+1} \times \GG_m^{j+1}$ in~$U_L$ is
+therefore locally cut out by~$(u)$ at every designated centre, so its
+regular transverse-boundary open locus $H_{j+1} \subseteq H^*$ retains
+all level-$(j+1)$ lifts and preserves $\trdeg = N$.
+\end{proofidea}
+
+\begin{theorem}[All the lifts at one level]\label{thm:c3-local-step}
+For every $0 \le j \le c$, there exists a faithful integral
+quasi-projective snc frame $H_j$ of torus rank~$j$ and relative
+transcendence degree $\trdeg_{\Frac \Lambda} K(H_j) = N$, equipped with an
+equivariant morphism $H_j \to Y \times \AAff^j$ that is an immersion off
+the boundary, such that:
+\begin{enumerate}
+  \item the boundary of~$H_j$ is the pullback of~$\pi_Y$ and is generated
+        by $T_l^{r_0}$ for every $1 \le l \le j$;
+  \item the first~$j$ forms $G_1, \ldots, G_j$ vanish identically
+        on~$H_j$;
+  \item the preimage of~$U$ in~$H_j$ is an open subscheme of
+        $Z_j \times \GG_m^j$;
+  \item the normalized closure of the generic point of
+        $(X \cap U) \times \GG_m^j$ in~$H_j$ is open on an admissible
+        model of~$X_j$ and contains the centres of all lifts of~$C$ at
+        level~$j$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first make explicit the maps at supports for any frame~$H_j$
+satisfying the stated properties. Inside the off-boundary open
+$H_j|_U \subseteq Z_j \times \GG_m^j$, the intersection with
+$(X \cap U) \times \GG_m^j$ is closed and normal (as $X \cap U = Z_c$ is
+regular), so normalization leaves it unchanged. Any level-$j$ lift of a
+point in~$C$ whose support lies in this intersection has its original
+residue field there. The valuation ring map defining its centre on~$H_j$
+factors through the reduced closure of $(X \cap U) \times \GG_m^j$ in
+$H_j$, because the defining equations of~$X$ vanish at the generic point
+of that valuation spectrum; it then lifts uniquely to the normalization
+by properness with the specified generic map. Conversely, projection
+recovers the same centre on~$H_j$ by separatedness. This holds for every
+support prime. In particular, the local ring of~$H_j$ at the generic
+point of this closure has residue field exactly $K(X)(T_1, \ldots, T_j)$,
+with quotient sending each coordinate~$T_l$ to the $l$-th tower variable
+and every function regular at the generic point of~$X$ in~$Y$ to its
+original residue in~$K(X)$. At every designated support, the same
+quotient of the local ring recovers the support local ring of the lift;
+hence evaluating a regular function on~$H_j$ at the lift agrees with
+evaluating its residue on~$X_j$, and projection to~$Y$ yields the
+original image point on~$Y$ with the same boundary norm and the same
+centre in every standard affine chart.
+
+For the base case $j = 0$, take $H_0$ to be the given ambient snc open on
+the admissible model of~$Y$. Over~$U$, the ambient modification is the
+identity wherever retained, and all designated supports lie in $H_0|_U$
+because their centres lie in~$H_0$. In particular, $H_0|_U$ contains the
+generic point of~$X$. The first part of Lemma~\ref{lem:c3-local-closure}
+identifies the normalized closure of the generic point of $X \cap U$ in
+$H_0$ as an open on an admissible model of~$X$. If the boundary~$\pi$ of
+$X$ was not initially invertible, compose with $X_0 = \NBl_\pi(X)$ first:
+because $\pi$ is already principal on the normalized closure by pullback
+from~$H_0$, the normalized blowup of the product of the model ideal with
+$\pi$ agrees with the normalized closure over this open, and on~$X_0$
+that product blowup is the normalized blowup of the other factor by the
+same fraction charts. Thus the normalized closure is open on an
+admissible model of~$X_0$.
+
+Now suppose $j < c$ and that $H_j$ has been constructed. Because $Z_{j+1}$
+has codimension~$1$ in~$Z_j$, the next form~$G_{j+1}$ does not vanish
+identically on~$H_j$ and defines an invariant locally principal nonzero
+ideal~$f$ on~$H_j$ whose local generators vanish at every designated
+support. Theorem~\ref{thm:c3-growth} provides a single integer $M' \ge 0$
+such that $f$ has growth $|\pi|_P^{M'}$ at all boundary untilts~$P$ on
+$H_j$ representing level-$j$ lifts of~$C$. Form the normalized radius
+torsor $H^+$ over~$H_j$ of index $r_0$ with new variable~$T_{j+1}$; by
+Lemma~\ref{lem:c3-q-torsor}, $H^+$ is log regular with invertible
+boundary. Choose a regular homogeneous monomial subdivision
+$U_0 \to H^+$ via Theorem~\ref{thm:c3-star-resolution}, so $U_0$ has
+global strict normal crossings boundary. Every designated lift at level
+$j + 1$ has a centre on~$U_0$: its restriction at level~$j$ is centred on
+the normalized closure in~$H_j$, the two new radius ratios have norm~$1$
+there, Lemma~\ref{lem:c3-local-closure} places the lift on the ambient
+torsor~$H^+$, and properness of $U_0 \to H^+$ supplies its centre
+on~$U_0$. The same reasoning centres every extension of a designated
+ambient evaluation with the required radius and support on the Laurent
+product. Realizing any such lifted point as a boundary untilt~$P'$ on
+$U_0$ and restricting to the lower coordinates on~$H_j$ (using the
+point-realization hypothesis of Theorem~\ref{thm:c3-window-join}) leaves
+the prescribed boundary norm and central distinguished ideal unchanged,
+so Lemma~\ref{lem:c3-order-lift} shows that $f$ retains growth
+$|\pi|_{P'}^{M'}$ at~$P'$ on~$U_0$.
+
+The torus window theorem (Theorem~\ref{thm:c3-window-join}, case~(2),
+with empty move relation) applies at every successive snc model of~$H^+$.
+Indeed, $(T_{j+1}^{r_0}) = \pi$; at every boundary centre, the dimension
+plus residue $p$-degree equals $\delta = N + m + e + 2$ by the dimension
+formula and the one additional variable~$T_{j+1}$, so
+$4\delta + 1 = 4(N + m + e + 2) + 1 = r_0$; and the homogeneous chart,
+quasi-projective section, and strict normal crossings hypotheses hold by
+the section construction above. Set
+\[
+  L = r_0 M' + 1, \qquad M = 2 M' + 2.
+\]
+For each $0 \le i < L$, apply the first assertion of
+Theorem~\ref{thm:c3-window-join} in its empty-relation case to $f + \pi^M$
+on~$U_i$ to obtain a stable supremum ideal~$J_i$, and apply the fourth
+assertion to~$J_i$ to obtain a stable ideal whose entire normalized
+resolving blowup $U_{i+1} \to U_i$ has global strict normal crossings
+boundary and principal transform of~$J_i$ everywhere. Because each step
+uses the entire normalized blowup (proper), every designated centre lifts
+to~$U_{i+1}$. Composing the steps via Lemma~\ref{lem:c3-compose-centers}
+exhibits $U_L$ as a single admissible normalized model of~$H^+$ with
+strict normal crossings everywhere. With $b = r_0 M'$, we have
+$b + 1 = L$ and $b + L = 2 r_0 M' + 1 < 2 r_0 M' + 2 r_0 = r_0 M$ (as
+$r_0 > 1$), so all inequalities of Theorem~\ref{thm:c3-order-drop} hold.
+Hence, at every designated centre on~$U_L$, the transform of~$f$ is
+generated by a boundary monomial times a transverse regular parameter~$u$
+vanishing at the support.
+
+Let $H^*$ be the reduced closure of the generic point of
+$Z_{j+1} \times \GG_m^{j+1}$ inside~$U_L$. The off-boundary open
+$U_L|_U \subseteq Z_j \times \GG_m^{j+1}$ contains the designated
+supports (which lie in $(X \cap U) \times \GG_m^{j+1} \subseteq Z_{j+1} \times \GG_m^{j+1}$)
+and therefore contains the generic point of the irreducible scheme
+$Z_{j+1} \times \GG_m^{j+1}$. All designated centres on~$U_L$ are
+specializations of their supports and therefore lie in~$H^*$. Moreover,
+$H^*$ is an irreducible codimension-one component of the zero divisor
+of~$f$ on~$U_L$ and is not a boundary component (since its generic point
+lies off the boundary). In the regular local ring of~$U_L$ at any
+designated centre, where $f = (m u)$ with $m$ a boundary monomial and $u$
+a prime regular parameter, the prime ideal of~$H^*$ must therefore be
+precisely~$(u)$, the sole non-boundary prime factor of~$f$.
+
+Define $H_{j+1} \subseteq H^*$ to be the invariant open locus where $H^*$
+is regular and its pulled-back boundary has strict normal crossings,
+requiring the old boundary branches of~$U_L$ through each boundary point
+to cut $H^*$ transversally (and off the boundary keeping the regular
+locus of~$H^*$). This locus is open (tested by regularity and expected
+codimension of the finitely many branch intersections), torus-invariant
+(since $H^*$ and every boundary component of~$U_L$ are invariant), and
+contains every designated centre (where $\cO_{H^*, q} = \cO_{U_L, q}/(u)$
+is regular with the old branch parameters remaining part of a regular
+system of parameters). The frame $H_{j+1}$ inherits the equivariant map
+to $Y \times \AAff^{j+1}$ (still an immersion off the boundary), the
+quasi-projective sections, and the vanishing of $G_1, \ldots, G_{j+1}$.
+Over~$U$, $H_{j+1}|_U$ is open in $Z_{j+1} \times \GG_m^{j+1}$. Since
+passing from~$H_j$ to~$H_{j+1}$ adjoins one Laurent variable~$T_{j+1}$
+and cuts out one codimension-one divisor~$G_{j+1}$, we still have
+$\trdeg_{\Frac \Lambda} K(H_{j+1}) = N$. The function field $K(H_{j+1})$
+is generated over~$\Frac \Lambda$ by the rational image of~$Y$ and
+$T_1, \ldots, T_{j+1}$; it contains~$\Lambda$ faithfully because the cut
+$Z_{j+1} \times \GG_m^{j+1}$ contains $(X \cap U) \times \GG_m^{j+1}$,
+and all radius identities $(T_l^{r_0}) = \pi$ persist. Finally, taking
+the closure of the generic point of $(X \cap U) \times \GG_m^{j+1}$
+inside~$H^*$ coincides with taking it inside~$U_L$, so
+Lemma~\ref{lem:c3-local-closure} and the valuation lifting argument at
+the start of the proof show that its normalization inside~$H_{j+1}$ is
+open on an admissible model of~$X_{j+1}$ and contains all designated
+level-$(j+1)$ centres. This completes the induction.
+\end{proof}
+
+\begin{proofidea}
+At the top level $j = c$ of Theorem~\ref{thm:c3-local-step}, the cut
+$Z_c$ coincides with $X \cap U$, so the ambient snc frame $H_c$ is
+already an snc open on an admissible model of $X_c$ containing all
+level-$c$ lifts of~$C$. Descending one variable at a time from $i + 1$ to
+$i$, one blows up the character ideal $W$ and takes the torus quotient
+$q(\cdot)$ in $T_{i+1}$ (Theorems~\ref{thm:c3-q-log}
+and~\ref{thm:c3-q-ends}), catching every level-$i$ lift via its weighted
+Gauss successor, and then resolves the resulting log regular open back to
+strict normal crossings by a homogeneous monomial subdivision
+(Theorem~\ref{thm:c3-star-resolution}). Composing down to $X_0 = \NBl_\pi(X)$
+and then to~$X$ yields a nearby snc structure, after which the rank-zero
+family extension theorem (Theorem~\ref{thm:c3-q-family}) supplies the
+norm-sphere germ chart for any prescribed admissible ideal.
+\end{proofidea}
+
+\begin{theorem}[Contraction to a local snc structure]\label{thm:c3-local-chart}
+Every norm-sphere point of a faithful quasi-projective rank-zero frame
+over~$\Lambda$ whose boundary ideal contains the base parameters
+$p, t_1, \ldots, t_m$ admits a nearby snc structure. When the boundary is
+invertible, this yields the local chart assertion of the norm-sphere germ
+for every admissible ideal.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:c3-local-ambient} to embed $X \hookrightarrow Y \subset \PP^N_\Lambda$
+with a nearby ambient snc structure at~$w_Y$, and then apply
+Theorem~\ref{thm:c3-local-step} up to level $j = c$. Because
+$Z_c = X \cap U$, the generic points of $Z_c \times \GG_m^c$ and
+$(X \cap U) \times \GG_m^c$ coincide. Consequently, the normalized
+closure at level~$c$ is $H_c$ itself (already regular, hence normal, with
+function field $K(X_c)$), supplying a homogeneous snc open on an
+admissible model of~$X_c$ that contains the centres of all lifts of~$C$
+at level~$c$.
+
+We now descend inductively from level~$c$ to level~$0$. Whenever
+$V_{i+1}$ is a homogeneous snc open on an admissible model of~$X_{i+1}$
+containing the centres of all lifts of~$C$ at level $i + 1$, take its
+character-ideal blowup and torus quotient $q(V_{i+1})$ in the last
+variable~$T_{i+1}$ by Theorems~\ref{thm:c3-q-log} and~\ref{thm:c3-q-ends}.
+The resulting quotient $q(V_{i+1})$ is a homogeneous log regular open on
+an admissible model of~$X_i$. For each lift of~$C$ at level~$i$, choose
+its weighted Gauss successor at level $i + 1$; this successor is centred
+on~$V_{i+1}$, lifts by properness to the character-ideal blowup, and
+contracts under the torus quotient to place the centre of the given
+level-$i$ lift inside $q(V_{i+1})$. A regular homogeneous monomial
+subdivision of $q(V_{i+1})$ (Theorem~\ref{thm:c3-star-resolution}) then
+supplies a homogeneous snc open~$V_i$ retaining all level-$i$ centres;
+extending its monomial centre ideal to the ambient model of~$X_i$ (adding
+a high boundary power) and composing by Lemma~\ref{lem:c3-compose-centers}
+places~$V_i$ on a single admissible model of~$X_i$.
+
+Repeating this contraction down to level~$0$ yields a strict normal
+crossings open~$V_0$ on an admissible model of $X_0 = \NBl_\pi(X)$
+containing all level-$0$ centres of~$C$, and composing with the original
+boundary blowup $X_0 \to X$ via Lemma~\ref{lem:c3-compose-centers} yields
+an admissible normalized blowup of~$X$ whose snc open~$V_0$ has boundary
+tube containing the entire neighbourhood~$C$ of~$w$.
+
+Finally, when the boundary~$\pi$ is invertible on~$X$, apply the
+rank-zero, empty-member assertion of Theorem~\ref{thm:c3-q-family} to the
+model just constructed and any prescribed admissible ideal~$I$. Seeing
+of~$I$ holds throughout the good locus of that model, hence on a
+neighbourhood of~$w$ in the norm sphere. In rank zero with no extra
+moves, every level class is a singleton because all admissible ideal
+norms are available and separate norm-sphere points; this gives the local
+chart assertion of the norm-sphere germ for~$I$.
+\end{proof}
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter discharges the mixed-characteristic local-chart tower
+mechanism (\conccode{MC-LOCAL-CHART-TOWER}, workbench target
+\conccode{WB-0165.017}), corresponding to \monofile{overview.pdf} \S6.3(D)
+and explicit omission~\S6.6, and aligned section-by-section with \S14
+(including Lemma~14.8, Theorem~14.7, and Theorem~14.9) of the 8~December
+2026 anonymous exposition \textbf{Part~2c}
+(\monofile{res-mixed-characteristic-2026-12-08}). Its principal results are
+Theorems~\ref{thm:c3-minors-rank}, \ref{thm:c3-growth},
+\ref{thm:c3-order-drop}, \ref{thm:c3-local-step},
+and~\ref{thm:c3-local-chart}, which together supply the local strict
+normal crossings structures consumed by the simultaneous divisor
+induction of Chapter~10.
+
+Classical and contemporary mathematical literature referenced in this
+chapter:
+\begin{itemize}
+  \item M.~Hochster and J.~Jeffries~\cite{HJ24}, Lemmas~4.6--4.7
+        (cotangent rank tests at and away from~$p$, compared with
+        Theorem~\ref{thm:c3-minors-rank}; the pure-height formulation of
+        Theorem~4.9 there is not needed here, and the subsequent uniform
+        lift bounds are established directly in
+        Lemmas~\ref{lem:c3-minors-sphere}--\ref{lem:c3-minors-wedge} and
+        Theorem~\ref{thm:c3-growth});
+  \item T.~Saito~\cite{Saito22}, Proposition~2.6 and~(2.9)
+        (Frobenius-twisted injection into Frobenius--Witt differentials),
+        and R.~Takeuchi~\cite{Tak26}, Theorem~4.5 (logarithmic criterion
+        via log Frobenius--Witt differentials);
+  \item standard commutative-algebra facts for complete local rings,
+        Jacobson rings, excellence, and regular local quotients (Stacks
+        Project, Tags~00G3, 02IJ, 07QW, 0892).
+\end{itemize}
+\end{provenancebox}

@@ -1,0 +1,221 @@
+\chapter{Gauss compatibility of a family}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section*{Gauss extension: the remaining family-compatibility clause}
+
+
+We add compatibility with the coordinate families to the
+Gauss extension of Proposition~\ref{prop:sc-formal-gauss-extension}.
+
+\paragraph{Literal context.}
+Let \(k\) be a perfect field and let \(\Omega\) be a complete algebraically
+closed nonarchimedean normed \(k\)-field satisfying the SC LargeField
+predicate. Let \(L\subset\Omega\) be an intermediate field and \(A\) a formal
+flow on \(L\), with coefficient map \(\tau:L\to L[[U]]\), cap, ring \(S\),
+polynomial/separable presentation, and formal group-law data exactly as
+in \texttt{StableCharts/FormalFlows.lean}. In particular \(S\) is bounded
+and every coefficient \(\tau_e\) preserves \(S\).
+Let \(b=(b_i)_{i<m}\) be a Gauss tuple over \(L\) with radii
+\(0<r_i\le1\), put \(L'=L(b)\), and let \(A'\) be the extension constructed
+in G1: it fixes every \(b_i\), has the same cap and law coefficient, and
+has ring
+\[
+ S'=(S[b_0,\ldots,b_{m-1}])_w,
+\]
+where the subscript \(w\) inverts the elements of norm one. The coefficient
+maps of \(A'\) preserve \(S'\). G2 and G3 give equality of radii and
+tightness at every admissible radius; no radius inequality is assumed
+in the next statement.
+
+For a subfield \(F\subset\Omega\), write \(F^h\) for the elements of
+\(\Omega\) that are separably algebraic over \(F\) and lie in its metric
+closure. The source isometric-family record for \(L\) and a tuple \(a\)
+is an isometric \(k\)-automorphism \(\Phi.g\) of \(\Omega\) fixing each \(a_i\)
+and preserving \(L(a)^h\) with its inverse; the corresponding record for
+\(L'\) uses \(L'(a)^h\).
+The exact formal-family assertion is
+\[
+\begin{split}
+ \operatorname{IsFormalFlowFamily}(A,z,j,\Phi)
+ \quad\Longleftrightarrow\quad&
+ \forall f\in S:\quad
+ \sum_{e\ge0}\tau_e(f)(za_j)^e=\Phi.g(f),\\
+ &\forall f\in L\ (f=z):\quad
+ \tau(f)=f\ \text{as a constant series},\quad\Phi.g(z)=z.
+\end{split}
+\]
+The displayed sums mean convergence with the stated sum.
+
+\begin{theorem}[G4: compatibility of an extended isometric family]
+\label{thm:sc-gauss-family-compatibility}
+Let \(a=(a_i)_{i<N}\) be a unit Gauss tuple over \(L'\), let \(j<N\),
+and let \(z\in L\) satisfy \(|z|<1\). Let \(\Phi\) and \(\Phi'\) be
+isometric-family records for \((L,a)\) and \((L',a)\) respectively. Suppose
+\[
+ \operatorname{IsFormalFlowFamily}(A,z,j,\Phi),\qquad
+ \Phi'.g|_{L(a)^h}=\Phi.g|_{L(a)^h},\qquad
+ \Phi'.g(b_i)=b_i\quad(i<m).
+\]
+Then \(\operatorname{IsFormalFlowFamily}(A',z,j,\Phi')\).
+Consequently G1--G3 together with this theorem supply every conjunct
+of the literal predicate \texttt{FormalFlowExtendsToGauss}.
+\end{theorem}
+
+\paragraph{Exact primary binding.}
+The target is the final universally quantified conjunct of
+\texttt{StableCharts/CoordinateFamilyTransport.lean:10--16}; its
+formal-family definition is \texttt{StableCharts/FormalFlows.lean:56--58}.
+The hypotheses on perfection, completeness, algebraic closure and
+largeness are retained from the source, without a claim that each is
+needed by this isolated compatibility argument. No connected-group,
+absorbing-word, global-cover or whole-SC conclusion is an input.
+
+
+\section*{Explicit all-scale successor to G2--G3}
+
+
+The same coefficient and reciprocal recurrences work at
+every nonnegative admissible scale in G2 and G3.
+
+\begin{proposition}[All nonnegative admissible scales]
+\label{prop:sc-gauss-all-admissible-scales}
+For the formal flow \(A\) and its fixed-Gauss extension \(A'\) in G1,
+and for every real \(t\ge0\), one has
+\[
+ \bigl(\forall f\in L',\ e\ge0:\
+       |\tau'_e(f)|t^e\le|f|\bigr)
+ \quad\Longleftrightarrow\quad
+ \bigl(\forall f\in L,\ e\ge0:\
+       |\tau_e(f)|t^e\le|f|\bigr).
+\]
+Whenever these conditions hold, \(A'\) is tight at \(t\) if and only if
+\(A\) is tight at \(t\). Tightness means that a nonzero field element and
+a positive coefficient index realize equality. No condition \(t\le1\)
+is imposed here. At \(t=0\) neither flow is tight.
+\end{proposition}
+
+
+\section*{Independent derivation of the remaining Gauss-family clause}
+
+
+This proof was derived from the exact statement and the already reviewed
+G1--G3 interface. The primary compatibility-helper body has not been read.
+Only the definitions and the short final assembly wrapper were exposed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-gauss-family-compatibility}]
+Put $w=za_j$. The unit Gauss condition gives $|a_j|=1$, so $|w|=|z|<1$.
+All elements of $S'$ have norm at most one, and every coefficient of
+$\tau'(f)$ belongs to $S'$ when $f\in S'$. Therefore
+\[
+ E(f)=\sum_{e\ge0}\tau'_e(f)w^e\qquad(f\in S')
+\]
+is a convergent series in the complete field $\Omega$. Its tail from
+degree $q$ is bounded by $|w|^q$. If $w=0$, the same assertion is read
+directly: the sum equals the constant coefficient $f$.
+
+The map $E:S'\to\Omega$ is a $k$-algebra homomorphism. Additivity and
+preservation of constants follow from coefficientwise additivity of
+$\tau'$ and limits of finite partial sums. For multiplicativity, let
+$f,g\in S'$. Each coefficient of
+$\tau'(f)\tau'(g)$ is the finite convolution
+$\sum_{i=0}^e\tau'_i(f)\tau'_{e-i}(g)$, and all factors are bounded by
+one. The difference between the product of the degree-$q$ partial sums
+and the partial sum of the convolution through degree $q-1$ is a finite
+sum of terms whose total degree is at least $q$, so its norm is at most
+$|w|^q$. The remaining tails obey the same bound. Passing to the limit
+proves $E(fg)=E(f)E(g)$. This justifies the Cauchy-product step without
+an interchange of an uncontrolled double series.
+
+For $f\in S$, the coefficient restriction in G1 and the original formal
+family hypothesis give
+\[
+ E(f)=\sum_{e\ge0}\tau_e(f)w^e=\Phi.g(f).
+\]
+The inclusion $S\subset L\subset L(a)^h$ and the assumed equality of
+the two automorphisms on $L(a)^h$ identify this with $\Phi'.g(f)$.
+For every adjoined variable, $\tau'(b_i)$ is constant, and hence
+\[
+ E(b_i)=b_i=\Phi'.g(b_i).
+\]
+Thus the two $k$-algebra homomorphisms agree on $S[b]$.
+
+Every element of $S'$ is $p/q$ with $p,q\in S[b]$ and $|q|=1$.
+Both $q$ and $q^{-1}$ belong to $S'$. Multiplicativity gives
+$E(q)E(q^{-1})=1$, while the same identity holds for the field
+automorphism $\Phi'.g$. Since the two maps agree on $p$ and $q$, they
+agree on $p/q$. Consequently $E(f)=\Phi'.g(f)$ for every $f\in S'$.
+This is the entire summation clause of
+$\operatorname{IsFormalFlowFamily}(A',z,j,\Phi')$.
+
+For completeness, a denominator of norm one also remains visibly a
+unit under the analytic evaluation: all positive-degree terms in its
+series have norm at most $|w|<1$, so $|E(q)-q|\le |w|<1$ and
+$|E(q)|=1$. The algebra-homomorphism argument above already proves the
+required inversion identity.
+
+Finally choose the element of $L$ whose image is $z$. The original
+formal-family assertion says $\tau(z)=z$ as a constant series and
+$\Phi.g(z)=z$. Restriction of $\tau'$ gives $\tau'(z)=z$, and the
+agreement of $\Phi'$ with $\Phi$ on $L(a)^h$ gives $\Phi'.g(z)=z$.
+Any element of the intermediate field $L'$ whose ambient value is $z$
+is this same element, so the universal equality formulation in the
+literal source predicate is satisfied. This proves the second clause
+and completes the theorem.
+\end{proof}
+
+\paragraph{Assembly at the exact source scope.}
+The original target requires $0<r_i\le1$, so the variables $v_i$ in
+the more general G1 statement are precisely $b_i$. Its localization
+identity gives
+\[
+ S'=\bigl(S[b]\bigr)_w
+   =\operatorname{localizationAtCenterSubalgebra}
+      \bigl(S\mathbin{\vee}k[b]\bigr).
+\]
+G1 also gives the three clauses of $A.\operatorname{ExtendsTo}(A')$:
+unchanged cap, unchanged coefficients on $L$, and constant series for
+the elements of the named tuple. G2 gives the requested equality of
+radii; G1 retains the law coefficient. G3 gives the tightness
+equivalence whenever $A$ is norm-nonincreasing on the specified disc.
+For $t>1$, if such a disc is allowed by the source's universal
+$t\in\mathbb R_{\ge0}$ quantifier, the identical G3 proof applies:
+it uses only the coefficient inequalities at that $t$ and finite
+coefficient sums, not the auxiliary restriction $t\le1$ used to define
+the capped radius set. The same observation extends the nonincreasing
+coefficient estimate from G2 to such an individual $t$.
+The theorem just proved supplies the final family-compatibility
+conjunct. Together these statements give the complete literal
+\nolinkurl{FormalFlowExtendsToGauss} producer. This assembly uses neither
+a positive lower bound on the radius nor any word or covering theorem.
+
+\paragraph{Scope correction retained explicitly.}
+The offline G1--G3 statement restricted its parameter $t$ to $[0,1]$.
+The literal source tightness conjunct quantifies over all nonnegative
+$t$ satisfying the disc inequality. Its extension above is a new
+post-source normalization of that clause, justified by the same full
+finite-coefficient proof; it is not represented as a verbatim part of
+the earlier frozen statement. The earlier G1--G3 results remain
+unchanged and valid.
+
+\begin{proof}[The all-scale assertion]
+In the Gauss extension the norm of a polynomial is the maximum
+of the weighted coefficient norms. At any positive scale satisfying
+the coefficient inequalities below, apply these inequalities term by
+term to a polynomial with the Gauss variables fixed. For its reciprocal
+compare positive-degree coefficients in the product with the original
+polynomial, inducting on degree. Each term is bounded by the same
+weighted estimate, and the product rule treats all fractions.
+If all positive-degree inequalities below are strict on nonzero inputs,
+the finite maximum for a polynomial remains strict in each positive
+degree, and every positive-degree product or reciprocal term has at
+least one such strict factor. The converse implications are restriction
+to the coefficient field. At zero the positive-degree expressions
+all vanish. No upper bound on the scale was used.
+\end{proof}
+\endgroup

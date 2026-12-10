@@ -1,0 +1,348 @@
+\chapter{Restricted series at a Gauss tuple}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\section{The complete restricted-series Gauss-norm target}
+
+All fields in this packet carry a multiplicative real-valued norm. A
+nonarchimedean norm means that \(|x+y|\leq\max(|x|,|y|)\). Completeness
+is with respect to the metric defined by this norm. A subfield \(S\subseteq F\)
+need not be closed or complete; \(\overline S\) denotes its closure in \(F\).
+
+Fix an arbitrary integer \(e\geq0\). Put \(D=\mathbf N^{\{1,\ldots,e\}}\),
+including the singleton zero multi-index when \(e=0\). For \(d\in D\), put
+\[
+ |d|=\sum_{i=1}^{e}d_i,
+ \qquad \sigma^d=\prod_{i=1}^{e}\sigma_i^{d_i}.
+\]
+The empty product is one. A coefficient family \(c:D\to F\) tends to zero
+along the cofinite filter if for every \(\varepsilon>0\), only finitely many
+\(d\) satisfy \(|c_d|\geq\varepsilon\).
+
+For a set \(A\subseteq F\), a tuple \(\sigma\in F^e\), and \(r\in\mathbf R\),
+write \(\operatorname{Gauss}(A,\sigma,r)\) if every polynomial
+\(P=\sum_{d\in D}a_dX^d\in F[X_1,\ldots,X_e]\) whose coefficients all
+belong to \(A\) satisfies
+\begin{equation}\tag{G1}
+ |a_d|r^{|d|}\leq |P(\sigma)|\qquad\text{for every }d\in D.
+\end{equation}
+All coefficients, including the zero coefficients outside the finite support,
+are included in this condition. This is the complete source definition
+\texttt{IsGaussTupleOver}.
+
+An unordered sum \(\sum_{d\in D}x_d\) means the limit of finite partial
+sums, directed by inclusion of finite subsets of \(D\), when that limit
+exists. In the formal source \(\sum'\) is the corresponding total sum
+operator, set to zero when the family is not summable.
+
+\begin{theorem}[Restricted-series Gauss norm]\label{thm:scf-restricted-series-gauss-norm}
+Let \(F\) be any complete nonarchimedean normed field, \(S\subseteq F\)
+any subfield, \(e\geq0\), \(\sigma\in F^e\), and \(r\in\mathbf R\).
+Suppose
+\begin{equation}\tag{G2}
+ 0<r\leq1,\qquad
+ \operatorname{Gauss}(S,\sigma,r),\qquad
+ |\sigma_i|\leq r\quad(1\leq i\leq e).
+\end{equation}
+For every coefficient family \(c:D\to F\) tending to zero along the
+cofinite filter and satisfying \(c_d\in\overline S\) for every \(d\),
+there is \(d_0\in D\) such that
+\begin{equation}\tag{G3}
+ \left|\sum_{d\in D}'c_d\sigma^d\right|
+       =|c_{d_0}|r^{|d_0|},
+ \qquad
+ |c_d|r^{|d|}\leq |c_{d_0}|r^{|d_0|}
+       \quad(d\in D).
+\end{equation}
+No characteristic, algebraic-closure, countability, finite-generation or
+closedness assumption on \(S\) is added.
+\end{theorem}
+
+For the application of this norm identity see Theorem~\ref{thm:scf-exists-pushed-valuation}.
+
+
+
+\section{Proof of the complete producer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scf-restricted-series-gauss-norm}]
+We first extend the finite-polynomial hypothesis to the precise coefficient
+set that occurs in the conclusion. Let
+\(P=\sum_{d\in E}a_dX^d\) have coefficients in \(\overline S\), with
+\(E\subseteq D\) finite. The zero polynomial causes no difficulty, so
+suppose for this paragraph that \(E\) is nonempty. Given
+\(\varepsilon>0\), choose \(b_d\in S\) with
+\(|a_d-b_d|<\varepsilon\) for every \(d\in E\), and set
+\(Q=\sum_{d\in E}b_dX^d\). The coefficients outside \(E\) are zero in
+both polynomials and therefore belong to \(S\). Since \(0<r\leq1\),
+\[
+ |\sigma^d|\leq r^{|d|}\leq1.
+\]
+The finite ultrametric inequality gives
+\begin{equation}\tag{H1}
+ |P(\sigma)-Q(\sigma)|<\varepsilon.
+\end{equation}
+For every \(d\in E\), the given Gauss inequality for \(Q\) and the
+ultrametric inequality for its coefficient give
+\begin{align*}
+ |a_d|r^{|d|}
+ &\leq \max\bigl(|a_d-b_d|r^{|d|},\ |b_d|r^{|d|}\bigr)\\
+ &\leq \max\bigl(\varepsilon,\ |Q(\sigma)|\bigr)
+ \leq \max\bigl(\varepsilon,\ |P(\sigma)|\bigr).
+\end{align*}
+As this holds for every \(\varepsilon>0\), it follows that
+\(|a_d|r^{|d|}\leq|P(\sigma)|\). Explicitly, if the left side were
+larger, a positive \(\varepsilon\) smaller than it and than that strict
+gap would make the displayed inequality impossible. The same conclusion
+is immediate for coefficients outside \(E\). The reverse bound follows
+from the finite ultrametric inequality and \(|\sigma^d|\leq r^{|d|}\).
+Thus, for every such finite polynomial, we have the exact identity
+\begin{equation}\tag{H2}
+ |P(\sigma)|=\max_{d\in E}|a_d|r^{|d|},
+\end{equation}
+where the maximum is understood to be zero for an empty support. No
+closedness or completeness of \(S\) has been used: each approximation
+in (H1) involves only finitely many of its elements.
+
+We next justify the infinite sum in the target statement. Put
+\[
+ x_d=c_d\sigma^d,\qquad w_d=|c_d|r^{|d|}.
+\]
+For every \(d\),
+\begin{equation}\tag{H3}
+ |x_d|\leq w_d\leq|c_d|.
+\end{equation}
+Consequently both \(x_d\) and the nonnegative real family \(w_d\) tend
+to zero along the cofinite filter. We give an explicit convergence
+argument to identify the total-sum operator with an actual unordered
+sum. Let
+\(E_N=\{d\in D:|d|\leq N\}\). These are finite, increase with \(N\),
+and exhaust \(D\), including when \(e=0\). For any \(\eta>0\), the
+exceptional set \(\{d:|x_d|\geq\eta\}\) is finite and is contained in
+some \(E_N\). Every finite sum of terms outside this \(E_N\) then has
+norm strictly smaller than \(\eta\). Hence the sums
+\(s_N=\sum_{d\in E_N}x_d\) are Cauchy and, by completeness of \(F\),
+converge to some \(s\in F\).
+
+This limit is the unordered sum. Indeed, given \(\varepsilon>0\), choose
+\(N\) so large that \(|s-s_N|<\varepsilon/2\) and every term outside
+\(E_N\) has norm less than \(\varepsilon/2\). For every finite
+\(E\supseteq E_N\),
+\[
+ \left|\sum_{d\in E}x_d-s\right|
+ \leq\max\left(\left|\sum_{d\in E\setminus E_N}x_d\right|,
+                   |s_N-s|\right)<\varepsilon.
+\]
+Thus the finite-subset net converges to \(s\), and
+\(s=\sum'_d c_d\sigma^d\). The same proof applies to every subfamily
+of \((x_d)\). It also proves the following useful bound: if every term
+of a subfamily has norm at most a fixed \(B\geq0\), then its sum has
+norm at most \(B\), since all its finite sums do and the closed ball
+of radius \(B\) is closed.
+
+There is a maximal weighted coefficient. If every \(w_d=0\), choose
+the zero multi-index \(d_0\). Equation (H3) makes every \(x_d=0\), and
+both conclusions of (G3) follow. Otherwise choose \(a\in D\) with
+\(w_a>0\). The set
+\[
+ E=\{d\in D:w_d\geq w_a\}
+\]
+is finite by (H3) and cofinite decay of the coefficients; it is nonempty
+because it contains \(a\). Let \(d_0\in E\) maximize \(w_d\) on this
+finite set, and put \(M=w_{d_0}>0\). Indices outside \(E\) have
+\(w_d<w_a\leq M\), so
+\begin{equation}\tag{H4}
+ w_d\leq M\qquad(d\in D).
+\end{equation}
+In particular this is an attained maximum, not merely a supremum.
+
+To determine the norm of the sum, choose the finite set
+\[
+ A=\{d\in D:w_d\geq M/2\}.
+\]
+It contains \(d_0\). For the polynomial
+\(P_A=\sum_{d\in A}c_dX^d\), the coefficients lie in \(\overline S\),
+and (H2) and (H4) give
+\begin{equation}\tag{H5}
+ |P_A(\sigma)|=M.
+\end{equation}
+The complementary terms satisfy \(|x_d|\leq w_d<M/2\). Their
+convergent sum therefore has norm at most \(M/2\), by the bound just
+proved. Splitting off the finite set \(A\) in the unordered sum yields
+\begin{equation}\tag{H6}
+ |s-P_A(\sigma)|\leq M/2<M.
+\end{equation}
+For completeness, whenever \(|u-v|<|v|\) in a nonarchimedean normed
+field, the ultrametric inequality gives \(|u|\leq|v|\); if it were
+strict, applying the inequality to \(v=u-(u-v)\) would give
+\(|v|<|v|\), a contradiction. Thus \(|u|=|v|\). Applying this to
+(H5)--(H6) proves \(|s|=M=w_{d_0}\). Together with (H4), this is exactly
+both conclusions of (G3).
+
+The proof includes the zero coefficient family and the empty variable
+tuple. It uses no condition on the characteristic, no algebraic closure
+of \(F\), and no completeness of the subfield. All quantifiers occur
+in their original order: for each allowed \(F,S,e,\sigma,r\) and
+each allowed coefficient family, it constructs a corresponding index
+\(d_0\). This proves the full predicate
+\texttt{RestrictedPowerSeriesGaussNorm}.
+\end{proof}
+
+
+
+\section{Exact controls and the hypotheses they test}
+
+All norms in the following Laurent-series examples satisfy \(|t|=1/2\).
+The field \(\mathbf F_3(U_1,\ldots,U_e)((t))\), with its \(t\)-adic
+norm, is complete: for a Cauchy sequence every coefficient eventually
+stabilizes, the negative support has a common lower bound after discarding
+finitely many initial terms, and the resulting Laurent series is the
+limit. The same applies after writing \(t=q^2\) and using Laurent
+series in \(q\). We retain the residue variables symbolically, so their
+algebraic independence prevents false cancellation in a finite-field
+specialization.
+
+\paragraph{Finite polynomials, ties and a radius outside the coefficient value group.}
+Take \(S=\mathbf F_3(t)\) and
+\[
+ F=\mathbf F_3(U,V)((q)),\qquad t=q^2,
+ \qquad \sigma=(t^bU,t^bV),\qquad r=|t|^b,
+ \quad b\in\{0,\tfrac12,1,2\}.
+\]
+For any nonzero polynomial \(P=\sum a_{ij}X^iY^j\) over \(S\), let
+\(m=\min(v_t(a_{ij})+b(i+j))\). Dividing \(P(\sigma)\) by
+\(t^m\) and taking the residue gives a nonzero polynomial in \(U,V\):
+its distinct monomials have exactly the nonzero leading coefficients
+of the terms of order \(m\). Consequently
+\[
+ |P(\sigma)|=\max_{i,j}|a_{ij}|r^{i+j}.
+\]
+This verifies the Gauss hypothesis for the actual infinite coefficient
+field, not only for the finite samples. For \(b=1/2\), the radius does
+not belong to \(|S^\times|\); the theorem therefore cannot be checked
+by assuming a scalar in \(S\) with absolute value \(r\).
+
+The program tests the six monomials of total degree at most two, with
+each coefficient independently chosen from
+\(0,1,t,t^{-1}-t\), at all four radii. All \(4\cdot4^6=16384\)
+evaluated polynomials have the predicted order. The record distinguishes
+tied maxima and coefficients with norm greater than one. The calculation
+uses exact rational orders and symbolic residue monomials.
+
+\paragraph{Coefficients in the closure that are not in the subfield.}
+In \(\mathbf F_3((t))\), put
+\[
+ a=\sum_{j\geq0}t^{3^j}.
+\]
+It is the limit of polynomials in \(t\), so \(a\in\overline{\mathbf F_3(t)}\),
+and the convergent Frobenius identity is \(a^3-a=-t\). It does not
+belong to \(\mathbf F_3(t)\). Indeed, with the valuation at infinity
+on that rational function field, a solution of nonnegative order would
+give a left side of nonnegative order, whereas \(v_\infty(t)=-1\).
+A solution of negative order \(m\in\mathbf Z\) would give left-side
+order \(3m\), which cannot equal \(-1\).
+
+For
+\[
+ c_n=t^{n^2-4n}(1+a),\qquad \sigma=t^bU,
+ \qquad b\in\{0,\tfrac12,1,2\},
+\]
+every \(c_n\) lies in \(\overline S\setminus S\), and the coefficients
+tend to zero because \(n^2-4n\to+\infty\). Their weighted orders are
+\(n^2-4n+bn\). The least order is attained among \(0\leq n\leq16\);
+the orders are strictly increasing thereafter. Its leading residue is
+the sum of the distinct monomials \(U^n\) at the minimizing indices,
+and is nonzero. This proves the claimed norm of this genuinely infinite
+series directly. The finite diagnostics check the Frobenius equation
+modulo \(t^{81}\), the minimizing indices, the leading residue, and the
+first omitted order. They do not replace the preceding convergence and
+nonrationality arguments.
+
+\paragraph{Removing closure membership.}
+Take \(F=\mathbf F_3((t))\), \(S=\mathbf F_3\), \(\sigma=t\), and
+\(r=|t|\). A nonzero polynomial over \(S\) has evaluation norm given
+by its lowest nonzero degree, so (G1) holds. The finite coefficient
+family \(c_0=-t,c_1=1\) evaluates to zero, although its largest
+weighted coefficient has norm \(|t|>0\). Here \(S\) is closed: it is
+finite and the ambient metric is Hausdorff. Thus only the coefficient
+closure requirement fails, and that requirement cannot be removed.
+
+\paragraph{Removing the coordinate upper bound.}
+Use the same \(F,S,\sigma\) but set \(r=|t|^2\). If the least
+nonzero degree of a polynomial over \(S\) is \(j\), then its evaluation
+norm is \(|t|^j\), while every coefficient weight \(r^n\), \(n\geq j\),
+is at most \(|t|^j\). Hence (G1) still holds. The family with \(c_1=1\)
+and all other coefficients zero has evaluation norm \(|t|\), whereas
+its maximum weight is \(|t|^2\). The conclusion fails; here the sole
+missing premise is \(|\sigma|\leq r\).
+
+\paragraph{Removing the upper bound on the radius.}
+Take \(F=\mathbf F_3(U)((t))\), \(S=\mathbf F_3(t)\),
+\(\sigma=U/t\), \(r=|t|^{-1}>1\), and \(c_n=t^n\).
+The same leading-residue calculation proves the full polynomial Gauss
+hypothesis at this radius. All coefficients lie in \(S\), and they
+tend to zero. Nevertheless every term \(c_n\sigma^n=U^n\) has norm
+one. The family cannot be summable, since convergence of finite partial
+sums forces the individual terms to tend to zero along the cofinite
+filter. In the formal convention its total sum is therefore zero,
+whereas every weighted coefficient norm is one. This refutes the
+statement obtained by omitting \(r\leq1\).
+
+\paragraph{Removing coefficient decay.}
+In the preceding field and subfield, use \(\sigma=U\), \(r=1\), and
+\(c_n=1\) for all \(n\). The Gauss and coordinate conditions hold,
+and all coefficients lie in \(S\). Again every summand has norm one,
+so the total-sum convention gives zero while the maximum weighted
+coefficient norm is one. Thus coefficient decay is also indispensable.
+
+For \(e=0\), the family has the single zero multi-index and the identity
+is simply \(|c_0|=|c_0|\). Four constant examples, including zero,
+are included in the controls. All computations are bounded diagnostics;
+no local Lean execution or universal formal certificate is asserted.
+
+
+
+\section{Scope of the Gauss identity}
+The predicate retains an arbitrary complete nonarchimedean normed field,
+an arbitrary possibly nonclosed subfield, every finite variable count,
+an arbitrary real radius in \((0,1]\), all cofinally vanishing
+coefficients in the subfield's closure, and an attained maximizing
+index. The proof above establishes each of these clauses and proves
+actual summability before using the formal total-sum notation.
+
+The source implementation uses a finite large-coefficient set and a
+polynomial approximation from the subfield. The present proof first
+extends the finite-polynomial equality to closure coefficients and
+then isolates a strict tail bound. These give the same complete target.
+Theorem~\ref{thm:scf-exists-pushed-valuation} also uses Theorem~\ref{thm:scf-presented-tate-expansion}.
+
+\paragraph{Classical human comparison.}
+Bosch's \emph{Lectures on Formal and Rigid Geometry}
+\cite[\S2.1, Proposition2 and Lemma3, p.10;
+\S2.2, Lemma1, Definition2 and Proposition3, pp.12--14]{p71-Bosch}
+contains the strict ultrametric norm identity, the convergence
+criterion for series, and the classical restricted-series Gauss norm.
+Bosch's standing convention uses a nontrivial norm; the argument here
+also handles trivial norms. Conrad's
+\cite[Definition1.1.2 and Exercise1.1.3, p.3]{p71-Conrad}
+provides a second precise comparison for the Tate-algebra definition
+and its Gauss norm; the exercise is not represented as a printed proof.
+Neither reference is claimed here to state the exact weighted
+closure-coefficient formulation above.
+
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p71-Bosch}
+Siegfried Bosch, \emph{Lectures on Formal and Rigid Geometry},
+Lecture Notes in Mathematics2105, Springer, 2014,
+\S\S2.1--2.2. DOI:
+\href{https://doi.org/10.1007/978-3-319-04417-0}{10.1007/978-3-319-04417-0}.
+Primary text consulted at
+\url{https://www.math.purdue.edu/~tongliu/seminar/rigid/Bosch.pdf}.
+\bibitem{p71-Conrad}
+Brian Conrad, \emph{Several approaches to non-archimedean geometry},
+Chapter2, \S1.1, Definition1.1.2 and Exercise1.1.3,
+\url{https://math.stanford.edu/~conrad/papers/aws.pdf}.
+\end{thebibliography}\endgroup
+\endgroup

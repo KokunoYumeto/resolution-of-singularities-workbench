@@ -1,0 +1,2528 @@
+\chapter[Monomials and Completion in Mixed Characteristic]{Monomials, Toric Adic Charts, and Completion in Mixed Characteristic}
+\label{ch:book4-adic-monomials}
+
+This chapter opens Book~IV by building the toric and adic infrastructure
+needed for mixed-characteristic local log principalization.
+Working over a complete Noetherian local base $\Lambda$ (ultimately a
+Cohen power series ring $\Lambda = O[[t_1,\ldots,t_b]]$ with finite
+residue $p$-basis and Frobenius lift), we construct $(p,\chi^\alpha)$-adically
+complete, $p$-torsion-free toric adic charts at every log regular boundary
+point, establish all twelve algebraic and combinatorial properties of
+monomial ideals and boundary components on these charts
+(Corollary~\ref{cor:c3-adic-twelve}), and prove that log blowups compose,
+preserve log regularity, and resolve any coherent monomial ideal supported
+over the boundary to strict normal crossings while retaining the old
+crossings principal locus (Theorem~\ref{thm:c3-star-resolution}).
+These results supply the local toric geometry, monomial persistence, and
+star-subdivision engine consumed throughout Chapters~2--10 of Book~IV.
+
+\begin{scopebox}[Alignment with 8 December Part~2c]
+This chapter discharges the toric-adic mechanism (\texttt{MC-TORIC-ADIC}),
+corresponding to \S\S2--3 of the 8~December 2026 anonymous exposition
+\textbf{Part~2c} (\texttt{res-mixed-characteristic-2026-12-08.pdf}:
+log blowups over a Cohen base, monomial ideals, characters, facets, local
+cones, persistence, and star subdivisions).
+Section~\ref{sec:c3-mc-sources} first situates all nine mechanisms of
+Book~IV against established human-literature comparison theorems
+(Nizio\l{}, Stacks Project, Cohen, Temkin, Scholze, Scholze--Weinstein,
+Bhatt--Morrow--Scholze, Dine--Ishizuka, Bosch, Fantini, Koll\'ar,
+Abramovich--Temkin, Hochster--Jeffries, Saito, and Takeuchi).
+Sections~\ref{sec:c3-toric-charts}--\ref{sec:c3-star-subdivisions} then
+give the complete, self-contained proofs for toric adic charts, exact
+monomial calculations, toric enlargements, facet orders, deformation
+lifting of the first truncation, direct images and composition of log
+blowups, and star-subdivision desingularization.
+\end{scopebox}
+
+\begin{conventionsbox}[Active Conventions in This Chapter (see Module~0B)]
+\begin{itemize}
+\item \textbf{Convention~\extref{conv:C2}{C2}:} Complete local bases
+$\Lambda$ with residue field of characteristic $p$ and finite $p$-basis,
+together with $p$-torsion-free adic chart rings $S$ that are complete for
+both $(p)$ and $(p,t)$ and carry the defining relation $d = p - tg$
+identifying $S/(d) \simeq \widehat{A}_{(a)}$.
+\item \textbf{Convention~\extref{conv:M2}{M2}} (bridged to
+\textbf{Convention~\extref{conv:M1}{M1}}): Separated normal schemes of
+finite type over $\Lambda$ with function field $K$ are represented
+equivalently via their sets of local rings inside $K$, and a \emph{log
+blowup} denotes the normalized blowup $\NBl_J(V)$ of a coherent boundary
+monomial ideal $J$ locally containing a power of $\pi$.
+\item \textbf{Convention~\extref{conv:V1}{V1}} (paired here with the
+additive cone notation of \textbf{Convention~\extref{conv:V2}{V2}}):
+Weight valuations on sharp toric monoids $P_R$ and order functionals on
+dual cones $\sigma_R = \operatorname{Hom}(P_R,\RR_{\ge 0})$ are written
+additively in this chapter; they translate into the multiplicative
+nonarchimedean norms of Chapters~2--10 via the exponential dictionary
+of Remark~\extref{rem:V1-V2-dict}{V1--V2}.
+\end{itemize}
+\end{conventionsbox}
+
+\section{Sources for the mixed-characteristic comparison}
+\label{sec:c3-mc-sources}
+
+Before developing the local chart calculus, we record which ingredients
+across Book~IV come from established comparison theorems in the
+literature and how they interface with the explicit chart arguments in
+Chapters~1--10 (and with \S\S6--14 and the bibliography of Part~2c).
+Page numbers in the linked references refer to the indicated copies.
+
+\paragraph{The log modification and the lift.}
+For a coherent log ideal on a log regular scheme, identifying the
+saturated log blowup with the normalized ordinary blowup is due to
+Wies{\l}awa Nizio{\l},
+\href{https://webusers.imj-prg.fr/~wieslawa.niziol/resol7.pdf}{\emph{Toric
+singularities: log-blow-ups and global resolutions} (2006),
+Proposition~4.3, pp.~12--13}. In that proof, $\operatorname{Tor}$-vanishing
+for monomial ideals identifies the graded pieces before saturation and
+keeps the monomial denominators regular after saturation. Her
+Theorems~5.9--5.10 (pp.~22--23 of that copy) give resolution by log
+blowup. Theorem~\ref{thm:c3-star-resolution} keeps track also of the old
+local rings to be retained, the given ideal, and the finite lists of
+additional boundary branches. The deformation lift in
+Lemma~\ref{lem:c3-adic-lift} uses the Stacks Project,
+\href{https://stacks.math.columbia.edu/tag/08QQ}{Lemma~92.6.2 (Tag~08QQ)}
+and
+\href{https://stacks.math.columbia.edu/tag/0G5X}{Section~92.10 (Tag~0G5X;
+Lemma~92.10.2, Tag~0G5Z)}. Flatness and relative Frobenius make the
+induced map on the cotangent complex simultaneously invertible and zero.
+In
+\href{https://stacks.math.columbia.edu/tag/08SM}{Section~92.16 (Tag~08SM;
+Lemma~92.16.1, Tag~08SP)}, the obstruction therefore vanishes. The
+prescribed choice of kernel at each infinitesimal step is essential for
+flatness and ultimately for obtaining the presentation by $p - tg$.
+
+\paragraph{The base of a component.}
+The relevant Cohen structure argument is the finite inclusion of a power
+series subring into a complete local domain; see the Stacks Project,
+\href{https://stacks.math.columbia.edu/tag/0323}{Lemma~10.160.11,
+Case~II (Tag~0323)}. One lifts parameters modulo $p$, proves finiteness
+by successive approximation, and uses Krull dimension for injectivity.
+In Theorems~\ref{thm:c3-scalar-induction}
+and~\ref{thm:c3-simultaneous-successor} (Chapter~10), one must also
+preserve the closed subset defining the boundary and lift centres from
+its components. A related result allowing a change of generic field is
+Michael Temkin's
+\href{https://arxiv.org/pdf/1508.06255}{\emph{Tame distillation and
+desingularization by $p$-alterations} (2017), Theorem~1.2.5, pp.~2--3},
+which yields a regular alteration with normal-crossings inverse image
+for a nowhere dense closed subset when the scheme is of finite type over
+a quasi-excellent base of dimension at most three; the component
+induction of Chapter~10, by contrast, requires a birational model.
+
+\paragraph{From one characteristic to the other.}
+The possibility of passing from positive to mixed characteristic by
+perfectoid methods was discussed by Peter Scholze in his
+\href{https://mathoverflow.net/questions/387531/perfectoid-approach-to-resolution-of-singularities-in-char-p/390520}{answer
+of 18~April~2021 to Arna, MathOverflow~387531}. For the construction of
+an untilt we use Peter Scholze and Jared Weinstein,
+\href{https://www.math.uni-bonn.de/people/scholze/Berkeley.pdf}{\emph{Berkeley
+Lectures on $p$-adic Geometry} (2020), Theorem~6.2.11, p.~47}: a
+primitive ideal of degree one in the Witt ring of the integral part
+specifies the untilt of a perfectoid Tate--Huber pair. For the
+evaluation of Teichm\"uller representatives see Bhargav Bhatt, Matthew
+Morrow, and Peter Scholze,
+\href{https://arxiv.org/pdf/1602.03148}{\emph{Integral $p$-adic Hodge
+theory}, Lemma~3.3, pp.~19--20}. For the inverse limit and the passage
+of algebraic closedness from the tilt in Lemma~\ref{lem:c3-mc-roots},
+see Peter Scholze,
+\href{https://arxiv.org/pdf/1111.4914}{\emph{Perfectoid spaces},
+Lemma~3.4 and Proposition~3.8, pp.~15--18}. In
+Lemma~\ref{lem:c3-mix-increment} (Chapter~2), the displacement of a log
+coordinate carries an extra factor given by the old coordinate; after
+division by that factor and by the power of the boundary, sharp
+surjectivity supplies the small parameter. Theorem~\ref{thm:c3-atlas-frame}
+requires these choices simultaneously on overlapping charts compatibly
+with the torus action and the projections.
+
+\paragraph{Ideals and windows.}
+Scholze's Theorem~6.3(i) (p.~30 of the same copy of
+\emph{Perfectoid spaces}) identifies rational subsets of perfectoid
+affinoids across tilting. Dimitri Dine and Ryo Ishizuka,
+\href{https://arxiv.org/pdf/2308.09600}{\emph{Tilting and untilting for
+ideals in perfectoid rings}, Theorem~3.5, p.~9}, identify ideals giving
+perfectoid quotients in characteristic zero with $p^\flat$-adically
+closed radical ideals of the tilt. Theorem~\ref{thm:c3-window-join}
+(Chapter~3) treats admissible ideals on paired Noetherian models: a root
+of the auxiliary monic polynomial recovers a norm after truncation at
+$r^m$, and detecting the centre on a normalized blowup then requires
+strict tests against powers of the ideal together with control on the
+entire prescribed ball.
+
+\paragraph{Polydiscs.}
+Over a fixed complete ground field, the classical calculation is the
+maximum principle for a Tate algebra; see Siegfried Bosch,
+\href{https://www.math.purdue.edu/~tongliu/seminar/rigid/Bosch.pdf}{\emph{Lectures
+on Formal and Rigid Geometry} (2014), \S2.2, Proposition~5, p.~15, and
+\S3.1, Proposition~8, p.~34}. The first of these takes points over the
+algebraic closure. In Lemma~\ref{lem:c3-disc-divide} (Chapter~4), the
+target of evaluation at $[y]$ is itself the quotient by
+$p - [\varpi] H([y])$, so the same scalar may have to be tested across
+different untilts. The divisibility test by $[d]$ in the common series
+quotient yields the completeness and estimates needed to pass to a
+section in Theorem~\ref{thm:c3-disc-section}. Uniqueness with a
+prescribed centre enters separately in
+Theorem~\ref{thm:c3-disc-embeddings}.
+
+\paragraph{The sphere and the hull.}
+Over a trivially valued field, Lorenzo Fantini,
+\href{https://arxiv.org/pdf/1412.4676}{\emph{Normalized Berkovich spaces
+and surface singularities}, (3.2)--(3.6), pp.~12--13 of the preprint},
+divides out positive rescaling; the condition $|\pi| = \exp(-1)$ in
+Chapter~5 fixes such a scale. The Gauss operation of
+Theorem~\ref{thm:c3-germ-gauss} instead takes a supremum along moves at
+that scale. For the smallest monomial ideal containing a given ideal,
+see J\'anos Koll\'ar,
+\href{https://msp.org/tunis/2019/1-1/tunis-v1-n1-p02-s.pdf}{\emph{Partial
+resolution by toroidal blow-ups} (2019), Definition--Theorem~17, p.~9},
+whose construction on a crossings pair over a field collects the
+monomials appearing in expansions along strata.
+Lemma~\ref{lem:c3-germ-hull} uses local monomial membership over the
+Cohen base and tests where the original ideal becomes principal; a
+common refinement for the tests on a finite list is needed in
+Theorem~\ref{thm:c3-germ-leaf}.
+
+\paragraph{The torus quotient.}
+The torification and log regularity of the quotient in
+Theorem~\ref{thm:c3-q-log} (Chapter~6) use Dan Abramovich and Michael
+Temkin,
+\href{https://arxiv.org/pdf/1407.2629}{\emph{Torification of
+diagonalizable group actions on toroidal schemes} (2017),
+Theorem~3.3.12(i), Corollary~4.4.7, and Theorem~4.5.1, pp.~21, 36--39}.
+A homogeneous unit of weight $r$ confines the stabilizer to $\mu_r$, and
+restriction of the chosen weights covers its nonzero characters even
+when $p \mid r$. The remaining descent includes the power $r$ in the
+norm comparison, control of homogeneous opens, and the prescribed sides
+of a wall in Theorem~\ref{thm:c3-slice}.
+
+\paragraph{Inverse radii and towers.}
+A useful comparison exists in one dimension: in Michael Temkin,
+\href{https://arxiv.org/pdf/1410.6892}{\emph{Metric uniformization of
+morphisms of Berkovich curves}, Theorems~3.4.7 and~3.5.5, pp.~15 and~18},
+profiles describe the change of radii under a finite morphism of nice
+compact curves; for degree $p$ in the generically \'etale case, the
+break at a type-two skeleton point is determined by the different.
+In Chapters~7--8, a change of lift alters the evaluated determinant by a
+unit ratio (Theorem~\ref{thm:c3-jac-ideal}). For determinant norm $a$,
+Theorem~\ref{thm:c3-jac-ball} converts a lower displacement $\rho < a^2$
+into an upper displacement at most $\rho/a$, with the given untilt
+equation. In Theorem~\ref{thm:c3-zoom}, the repeated bound
+$b_i \le \max\{\gamma, \tau s_i\}$ for suprema, together with
+principality of the chosen transforms, forces finite length. The
+interpolation of Theorem~\ref{thm:c3-interpolate} must also preserve
+both prescribed ends.
+
+\paragraph{Rank at the support.}
+A different Jacobian appears in Theorem~\ref{thm:c3-minors-rank}
+(Chapter~9). The exact rank tests are due to Melvin Hochster and Jack
+Jeffries,
+\href{https://arxiv.org/pdf/2106.01996}{\emph{A Jacobian criterion for
+nonsingularity in mixed characteristic} (2024), Lemmas~4.6--4.7,
+pp.~15--16}. Above $p$, their proof uses the Frobenius pullback of the
+cotangent space and its injection into the fibre of the Frobenius--Witt
+differentials, due to Takeshi Saito,
+\href{https://arxiv.org/pdf/2008.04728}{\emph{Frobenius--Witt
+differentials and regularity} (2022), Proposition~2.6, (2.9), pp.~9--10}.
+For a logarithmic criterion see Ryoma Takeuchi,
+\href{https://arxiv.org/pdf/2604.17394}{\emph{A criterion for log
+regularity via log Frobenius--Witt differentials} (2026), Theorem~4.5,
+pp.~15--17}: for instance, for a Noetherian local prelog ring with sharp
+fine saturated monoid and residue field $k$ of characteristic $p$ with
+$[k:k^p] = p^r$, log regularity is equivalent to dimension $\dim R + r$
+of the fibre of the log Frobenius--Witt differentials at the maximal
+ideal. Our calculation in Chapter~9 keeps the mixed column with the
+chosen Frobenius lift together with the derivatives in the residue
+$p$-basis directions; passing from pointwise rank to
+Theorems~\ref{thm:c3-order-drop} and~\ref{thm:c3-local-chart} still
+requires a common exponent valid on the lifts of a neighbourhood and a
+tower of actual ambient modifications.
+
+\section{Toric charts along a single monomial}
+\label{sec:c3-toric-charts}
+
+\begin{setup}[Toric adic charts]
+\label{setup:c3-adic-chart}
+Write $L = \ZZ^r$, and let $Q \subset L$ be a finitely generated
+saturated additive monoid generating $L$ (meaning $Q - Q = L$). Thus $Q$
+consists of the lattice points of its rational cone
+$\cone_\QQ(Q) \cap L$, by clearing denominators. Let $A$ be a Noetherian
+algebra over a base ring $\Lambda$, contained in a field $K$. Fix a
+group homomorphism $L \to K^\times$, $a \mapsto x^a$, mapping $Q$ into
+$A$. Choose $\alpha, \beta \in Q$, with $\beta$ \emph{interior}, meaning
+that for each $a \in Q$ some $n\beta - a$ ($n \in \NN$) belongs to $Q$
+(equivalently $Q + \NN(-\beta) = L$). There is no interior condition on
+$\alpha$.
+
+The additional data of an \emph{adic chart} at a prime number $p$
+consist of a finite tuple $y$ in $A$, a Noetherian ring $S$ equipped
+with characters $\chi^q$ ($q \in Q$, forming a monoid homomorphism
+$Q \to S$) and lifts of the entries of $y$, and an element $g \in S$,
+subject to the following conditions:
+\begin{enumerate}
+\item $S$ is $p$-torsion-free and complete for both the $(p)$-adic and
+the $(p, \chi^\alpha)$-adic topologies;
+\item with $B = \ZZ[Q][Y]$, the ring homomorphism $B \to S$ sending
+characters and variables to the given elements is flat modulo $p$ and
+formally \'etale modulo $p^n$ for every $n > 0$;
+\item the Frobenius endomorphism on $S/pS$ is finite;
+\item putting
+\[
+  a = x^\alpha, \qquad t = \chi^\alpha, \qquad d = p - tg,
+\]
+there is a ring homomorphism $A \to S/(d)$ identifying the indicated
+monomials ($x^q \mapsto \chi^q \bmod d$) and the entries of $y$ (mapped
+to their lifts modulo $d$) and inducing isomorphisms
+\[
+  A / a^n A \;\simeq\; S / (d, t^n) \qquad (n > 0).
+\]
+\end{enumerate}
+\end{setup}
+
+Because $S$ is Noetherian and $(p,t)$-adically complete, the quotient
+$S/(d)$ is $(p,t)$-adically complete by exactness of completion on
+finitely generated modules (Stacks Project, Tag~00MB). Modulo $d$, the
+identity $p = tg$ turns the ideal $(p,t)$ into $(t)$, so $S/(d)$ is
+$(t)$-adically complete and therefore identifies with
+$\widehat{A}_{(a)} = \varprojlim_n A/a^n A$. The chart definition does
+not require the homomorphism $A \to S/(d)$ to be injective.
+
+\begin{lemma}[Changing the chart ring]
+\label{lem:c3-adic-change}
+Under Standing setup~\ref{setup:c3-adic-chart}, the adic chart restricts
+to each localization $A[1/f]$ ($0 \neq f \in A$). When
+$Q = Q_1 \times \NN^b$, $\alpha = (\alpha_1, 0)$, and
+$\beta = (\beta_1, \mathbf{1})$ (with $\mathbf{1} = (1,\ldots,1) \in \NN^b$),
+it also gives an adic chart with monoid $Q_1$ and these first
+coordinates. For any toric enlargement $Q \subset Q' \subset L$ (that
+is, a finitely generated saturated submonoid of $L$ containing $Q$), set
+\[
+  D = A \otimes_{\ZZ[Q]} \ZZ[Q'], \qquad
+  S' = \bigl(S \otimes_{\ZZ[Q]} \ZZ[Q']\bigr)^\wedge_{(p,t)}.
+\]
+Then the same chart ring conditions hold for $S'$ over $\ZZ[Q'][Y]$,
+and $\widehat{D}_{(a)} = S'/(d)$ compatibly with the characters and
+coefficients.
+\end{lemma}
+
+\begin{proof}
+We first verify that $B \to S$ itself is flat. Since $S$ is
+$(p)$-adically complete, $p$ lies in the Jacobson radical of $S$, so
+every maximal ideal $\fm$ of $S$ contains $p$. Let $\fq = B \cap \fm$.
+At the local homomorphism $B_\fq \to S_\fm$, the derived reduction
+$S_\fm \otimes^{\mathbf{L}}_{B_\fq} (B_\fq / p B_\fq)$ is concentrated
+in degree zero (and equals $S_\fm / p S_\fm$) because $p$ is a
+nonzerodivisor on both $B_\fq$ and $S_\fm$. Since $S_\fm / p S_\fm$ is
+flat over $B_\fq / p B_\fq$ and $p \in \fq$, derived associativity gives
+\[
+  \operatorname{Tor}_1^{B_\fq}(S_\fm, \kappa(\fq))
+  \;\simeq\;
+  \operatorname{Tor}_1^{B_\fq / p B_\fq}(S_\fm / p S_\fm, \kappa(\fq))
+  \;=\; 0.
+\]
+By the local flatness criterion (Stacks Project, Tag~00MK), $B_\fq \to S_\fm$
+is flat for every maximal ideal $\fm$ of $S$, hence $B \to S$ is flat.
+The exact same argument applies whenever the stated chart ring
+conditions hold.
+
+For the localization $A[1/f]$, lift the image of $f$ in $S/(d)$ to an
+element $u \in S$ and form $S[1/u]^\wedge_{(p,t)}$. For a toric
+enlargement $Q \subset Q' \subset L$, note first that $\beta$ remains
+interior in $Q'$: since $Q - Q = L$, any $q' \in Q'$ writes as
+$q' = q_1 - q_2$ with $q_1, q_2 \in Q$, and choosing $n \in \NN$ with
+$n\beta - q_1 \in Q$ yields $n\beta - q' = (n\beta - q_1) + q_2 \in Q \subseteq Q'$.
+In both constructions, before $(p,t)$-adic completion, the ring
+$T = S[1/u]$ (resp.\ $T = S \otimes_{\ZZ[Q]} \ZZ[Q'] \cong S \otimes_B \ZZ[Q'][Y]$)
+is Noetherian by finite type over $S$, flat over the corresponding
+polynomial monoid ring $B^\circ = \ZZ[Q][Y]$ (resp.\ $B^\circ = \ZZ[Q'][Y]$)
+by localization and base change of the flat map $B \to S$, and formally
+\'etale over $B^\circ$ modulo each $p^n$ by stability of formal
+\'etaleness under localization, composition, and base change (Stacks
+Project, Tag~00UP). Frobenius modulo $p$ remains finite on $T/pT$
+because finiteness of Frobenius passes to finite-type algebras (using
+the box of exponents strictly below $p$ on the finitely many new
+generators) and to localizations (writing $x/w = (x w^{p-1})/w^p$).
+After $(p,t)$-adic completion, the map $B^\circ \to \widehat{T}_{(p,t)}$
+remains flat because completion of a Noetherian ring is flat; in
+particular, since $p$ is a nonzerodivisor on the free $\ZZ$-module
+$B^\circ$, $\widehat{T}_{(p,t)}$ is $p$-torsion-free. Completeness of
+$\widehat{T}_{(p,t)}$ for the $(p)$-adic topology follows from
+Noetherianity and $(p,t)$-adic completeness: every $(p)$-adic Cauchy
+sequence is $(p,t)$-adically Cauchy and therefore converges in the
+$(p,t)$-adic topology, and each ideal $(p^n)$ is $(p,t)$-adically closed
+by Krull's intersection theorem on $\widehat{T}_{(p,t)}/(p^n)$, so the
+limit is also the $(p)$-adic limit (while separatedness follows from
+$\bigcap_n (p^n) \subseteq \bigcap_n (p,t)^n = 0$).
+
+Moreover, reducing modulo $(d, t^n)$ commutes with $(p,t)$-adic
+completion because $(p, t)^n \subseteq (d, t^n)$: indeed, substituting
+$p = d + tg$ expands $p^i t^{n-i} = (d+tg)^i t^{n-i}$ into terms
+divisible by $d$ together with $g^i t^n \in (t^n)$. Computing modulo
+$(d, t^n)$ before completion therefore commutes with localization at $u$
+(resp.\ tensoring with $\ZZ[Q']$ over $\ZZ[Q]$), turning the old
+truncations $A/a^n A \simeq S/(d, t^n)$ into
+$A[1/f]/a^n A[1/f] \simeq S[1/u]^\wedge_{(p,t)}/(d, t^n)$ (resp.\
+$D/a^n D \simeq S'/(d, t^n)$). Taking the inverse limit over $n > 0$
+yields the asserted completion isomorphism (in particular supplying the
+ring homomorphism from the uncompleted algebra $A[1/f]$ or $D$ into the
+quotient by $d$).
+
+We now verify that formal \'etaleness modulo $p^n$ and finiteness of
+Frobenius modulo $p$ pass through completion. First consider a formally
+\'etale homomorphism $C \to E$ of Noetherian rings of characteristic $p$
+whose Frobenius endomorphisms $F_C$ and $F_E$ are both finite. Form the
+relative Frobenius map
+\[
+  \Phi \colon E \otimes_{C, F_C} C \longrightarrow E,
+  \qquad z \otimes b \longmapsto z^p b,
+\]
+where $C$ acts on $E$ ordinarily and on the second factor $C$ through
+$F_C$ (so $zc \otimes b$ and $z \otimes c^p b$ both map to $z^p c^p b$).
+We claim that $\Phi$ is an isomorphism. First, $\Phi$ is formally
+\'etale: both source and target are formally \'etale over the second
+factor $C$ (the target by hypothesis, and the source as the base change
+of $C \to E$ along $F_C$), so any square-zero lift over the second $C$
+into a target algebra is uniquely determined and therefore automatically
+compatible with the source $E \otimes_{C, F_C} C$. Next, $\Phi$ is
+finite because $F_E$ factors as
+$E \xrightarrow{z \mapsto z \otimes 1} E \otimes_{C, F_C} C \xrightarrow{\Phi} E$
+and $F_E$ is finite; likewise, the source $E \otimes_{C, F_C} C$ is
+finite over the first factor $E$ because $F_C$ is finite, hence is
+Noetherian. Thus $\Phi$ is formally \'etale and of finite presentation,
+hence \'etale (Stacks Project, Tag~00UP). Every element
+$\sum z_i \otimes b_i \in \ker(\Phi)$ satisfies
+$(\sum z_i \otimes b_i)^p = \sum z_i^p \otimes b_i^p
+= (\sum z_i^p b_i) \otimes 1 = 0$, so $\ker(\Phi)$ is killed by $p$-th
+powers, and every $e \in E$ has $e^p = \Phi(e \otimes 1)$ in the image
+of $\Phi$. Hence $\Phi$ induces a surjective radicial morphism on
+spectra; being finite \'etale, all its geometric fibres have degree~1,
+so $\Phi$ is an isomorphism.
+
+View $\Phi$ as an isomorphism of finitely generated modules over the
+first factor $E$ (acting by $z \mapsto z \otimes 1$ on the source and
+by $F_E$ on the target). Completing both finite modules at the desired
+ideal $I = (t) \subset E$ is computed by tensoring over the first $E$
+with $\widehat{E}_I$. On the source this yields
+$\widehat{E}_I \otimes_{C, F_C} C$. On the target, the $E$-module
+structure via $F_E$ gives the completion for the ideal $I^{[p]}$
+generated by $p$-th powers of elements of $I$; since $I$ is finitely
+generated, the powers of $I^{[p]}$ are cofinal with the powers of $I$,
+so the completed target is $\widehat{E}_I$. Thus
+\[
+  \widehat{E}_I \otimes_{C, F_C} C \xrightarrow{\;\sim\;} \widehat{E}_I,
+  \qquad \hat{z} \otimes b \longmapsto \hat{z}^p b,
+\]
+is an isomorphism, which simultaneously proves finiteness of Frobenius
+on $\widehat{E}_I$ (as the left-hand side is finite over the first
+$\widehat{E}_I$). Conversely, this relative Frobenius identity implies
+formal \'etaleness of $C \to \widehat{E}_I$: given a square-zero
+extension $R' \to R'/K$ of $C$-algebras ($K^2 = 0$, $p R' = 0$) and a
+$C$-algebra map $\bar{u} \colon \widehat{E}_I \to R'/K$, mapping each
+$z \in \widehat{E}_I$ to $\tilde{z}^p \in R'$ for an arbitrary lift
+$\tilde{z}$ of $\bar{u}(z)$ is well-defined (since
+$(\tilde{z} + k)^p = \tilde{z}^p + k^p = \tilde{z}^p$ for $k \in K$) and
+a ring homomorphism compatible over $F_C$ with the structural map
+$C \to R'$. Composing the resulting map
+$\widehat{E}_I \otimes_{C, F_C} C \to R'$ with the inverse of the
+relative Frobenius isomorphism yields the unique $C$-algebra lift
+$\widehat{E}_I \to R'$.
+
+This establishes formal \'etaleness modulo $p$. To pass to modulo $p^n$
+($n > 0$), write $C_n \to E_n$ for the completed ring map modulo $p^n$
+(with $E_n = \widehat{T}_{(p,t)} / p^n \widehat{T}_{(p,t)}$). For the
+square-zero lifting test, pull back a given square-zero extension of
+$C_n$-algebras along the map from $E_n$ to obtain a square-zero
+extension $\pi \colon E' \to E_n$ of $C_n$-algebras with kernel $J$
+($J^2 = 0$), and seek a unique $C_n$-algebra section $E_n \to E'$.
+Since $p^n = 0$ in $E'$, filtering $J$ by $p^i J$ ($0 \le i \le n$) and
+pulling back inductively reduces the problem to the case $p J = 0$.
+In that case, $J \cap p E' = 0$, so $J$ injects into $E'/pE'$: indeed,
+if $p w \in J$ for some $w \in E'$, then $p \pi(w) = 0$ in $E_n$, which
+forces $\pi(w) \in p^{n-1} E_n$ because $\widehat{T}_{(p,t)}$ is
+$p$-torsion-free; lifting gives $w = p^{n-1} v + j'$ ($v \in E'$,
+$j' \in J$), and multiplying by $p$ yields $p w = p^n v + p j' = 0$.
+Since $J \cap p E' = 0$ and $(E'/pE')/J \cong E_n/pE_n = E_1$, the
+natural ring homomorphism
+\[
+  E' \longrightarrow E_n \times_{E_1} (E'/pE')
+\]
+is an isomorphism (injective by $J \cap p E' = 0$, and surjective
+because any pair $(x, y)$ with common image in $E_1$ lifts from any
+preimage $x' \in E'$ of $x$ by subtracting the unique $j \in J$ whose
+image in $E'/pE'$ is the discrepancy $(x' \bmod pE') - y$). The
+extension $E'/pE' \to E_1$ is a square-zero extension of $C_1$-algebras,
+so formal \'etaleness modulo $p$ supplies a unique $C_1$-algebra section
+$s_1 \colon E_1 \to E'/pE'$. Via the fibre-product isomorphism,
+$C_n$-algebra sections $E_n \to E'$ correspond bijectively to
+$C_n$-algebra maps $E_n \to E'/pE'$ lifting $E_n \to E_1$, and since
+$p = 0$ in $E'/pE'$ every such map factors uniquely through $s_1$. This
+proves formal \'etaleness modulo $p^n$.
+
+Finally, in the orthant case $Q = Q_1 \times \NN^b$ with
+$\alpha = (\alpha_1, 0)$ and $\beta = (\beta_1, \mathbf{1})$, the last
+$b$ basis characters of $\NN^b$ are simply additional polynomial
+variables. Moving them and their images in $A$ into the two $y$-lists
+leaves the polynomial monoid ring $B$, the ring map $B \to S$, the
+element $t = \chi^{\alpha_1}$, the ideals $(p)$ and $(p,t)$, and the
+relation $d = p - tg$ unchanged. Projection onto the first factor shows
+directly that $Q_1$ is finitely generated, saturated in $L_1$, generates
+$L_1$, and contains $\beta_1$ in its interior.
+\end{proof}
+
+\section{Monomial ideals at the boundary}
+\label{sec:c3-monomial-ideals}
+
+Continuing under Standing setup~\ref{setup:c3-adic-chart}, let $\fm$ be
+a prime ideal of $A$ containing $a = x^\alpha$, and write $R = A_\fm$.
+Let
+\[
+  F = \{q \in Q : x^q \in R^\times\}
+\]
+be the unit face of $Q$ at $R$, and set $G = F^{\mathrm{gp}} \subseteq L$
+and $P = \operatorname{im}(Q \to L/G)$. Because $Q$ is saturated and $F$
+is a face of $Q$, $F$ is itself saturated in $L$; adding a sufficiently
+large multiple of an integral relative interior point of $F$ (for
+instance the sum of a finite generating set of $F$) moves any vector in
+$L \cap \Span_\QQ(F)$ into $F$. Hence $G = L \cap \Span_\QQ(F)$ is a
+saturated subgroup of $L$, so $L/G$ is free abelian. Choosing any
+lattice splitting $L \simeq (L/G) \oplus G$ identifies the localization
+$Q + G$ of $Q$ by $F$ with $P \oplus G$, where $P$ is finitely
+generated, saturated in $L/G$, and sharp ($P \cap (-P) = \{0\}$). Write
+$z^b \in R$ ($b \in P$) for the resulting split monomials of $P$ in $R$;
+each $z^b$ is an associate in $R$ of $x^q$ for any $q \in Q$ projecting
+to $b$. By an \emph{ideal} (or \emph{upper set}) of an additive monoid
+we mean a subset closed under addition by elements of the monoid. Write
+$I(E)$ for the ideal generated by the monomials with exponents in $E$,
+and set
+\[
+  I = I(P \setminus \{0\}), \qquad H = R / I.
+\]
+
+\begin{lemma}[Exact monomial calculations]
+\label{lem:c3-adic-exact}
+With the notation above, the quotient ring $H = R/I$ is regular local
+and
+\[
+  \dim R = \rk P^{\mathrm{gp}} + \dim H.
+\]
+Intersections of monomial ideals in $R$ and colons of monomial ideals by
+monomials are computed by intersection and translation of their exponent
+sets in $P$:
+\[
+  I(E_1) \cap I(E_2) = I(E_1 \cap E_2), \qquad
+  (I(E) : z^b) = I(\{c \in P : b + c \in E\}).
+\]
+Membership of $x^q$ ($q \in Q$) in the ideal $I(E)$ of an upper set
+$E \subseteq Q$ is equivalent to $q + f \in E$ for some $f \in F$. For
+any strictly positive integral weight on $P \setminus \{0\}$, the
+associated graded ring of $R$ for the filtration by ideals of monomials
+of at least the indicated weight is $H[P]$. The ideal $I(P \setminus P_0)$
+of the complement of each face $P_0$ of $P$ is prime in $R$.
+\end{lemma}
+
+\begin{proof}
+Since $a \in \fm$, the prime $\fm / a A$ of $A/aA \simeq S/(d,t)$ pulls
+back to a prime $\fP \subset S$ containing $(d,t)$ (and hence containing
+$p = d + tg$ and $t$). Set $U = S_\fP$. Since $A \to \widehat{A}_{(a)} \simeq S/(d)$
+is flat and $\fm \widehat{A}_{(a)}$ is the prime ideal corresponding to
+$\fP/(d)$ (as $a \in \fm$ implies $\widehat{A}_{(a)} / \fm \widehat{A}_{(a)} \simeq A/\fm$),
+the localized map $R \to U/(d)$ is faithfully flat and local, with
+maximal ideal $\fm (U/(d))$ and identical residue field. We may
+therefore test the stated ideal identities after extending along
+$R \to U/(d)$. Every $\chi^f$ ($f \in F$) is outside $\fP$ and hence a
+unit in $U$, so $B \to U$ factors through the localization
+$B_F = \ZZ[G][P][Y]$, and $B_F \to U$ is flat by the proof of
+Lemma~\ref{lem:c3-adic-change}.
+
+We next show that for every monomial ideal $J \subset B_F$ (including
+$J = 0$), the element $d$ is a nonzerodivisor on $U/JU$. First, $B_F/J$
+admits a finite filtration whose successive quotients are shifted face
+rings $\ZZ[G][P_0][Y]$ for faces $P_0 \subseteq P$. Indeed, if $J \neq B_F$,
+then by Noetherianity of $B_F$ we may choose a monomial class $z^{b_0}$
+surviving in $B_F/J$ whose annihilator $K = \operatorname{Ann}_{B_F}(z^{b_0} \bmod J)$
+is maximal among annihilators of surviving monomial classes. Because
+$B_F$ is $P$-graded and $J$ is monomial, $K$ is monomial; let $P_0 \subseteq P$
+be the set of exponents of monomials outside $K$. Then $P_0$ is a face
+of $P$: it contains $0$, is downward closed under addition in $P$, and
+for $c_1, c_2 \in P_0$ the class $z^{b_0 + c_1}$ survives modulo $J$
+with annihilator containing (hence by maximality equal to) $K$, so
+$z^{c_2}$ does not annihilate $z^{b_0 + c_1}$ and hence $c_1 + c_2 \in P_0$.
+Thus the submodule generated by $z^{b_0}$ is isomorphic to
+$B_F/K \simeq \ZZ[G][P_0][Y]$. Replacing $J$ by $J + (z^{b_0})$ and
+repeating terminates in finitely many steps by Noetherianity.
+
+Tensoring this finite filtration with the flat $B_F$-algebra $U$ yields
+a finite filtration of $U/JU$ with successive quotients
+$M = U \otimes_{B_F} \ZZ[G][P_0][Y]$. We check that $d$ acts injectively
+on each $M$. Note that $t = \chi^\alpha$ is a unit in $B_F$ times
+$z^{\bar{\alpha}}$. If $\bar{\alpha} \notin P_0$, then $t$ kills $M$,
+so $d = p - tg$ acts on $M$ as $p$, which is a nonzerodivisor on the
+free $\ZZ$-module $\ZZ[G][P_0][Y]$ and hence on $M$ by flatness. If
+instead $\bar{\alpha} \in P_0$, then $z^{\bar{\alpha}}$ is a
+nonzerodivisor on the domain $\ZZ[G][P_0][Y]$, and
+$\ZZ[G][P_0][Y]/(z^{\bar{\alpha}})$ remains a free $\ZZ$-module, so
+$(t, p)$ is a regular sequence on $M$ by flatness. Thus $d v = 0$ in $M$
+gives $p v = t g v \equiv 0 \pmod{tM}$, forcing $v = t v_1$ for some
+$v_1 \in M$; cancelling the nonzerodivisor $t$ from $t(d v_1) = 0$ gives
+$d v_1 = 0$. Iterating puts $v \in \bigcap_{n \ge 1} t^n M$, which
+vanishes by Krull's intersection theorem since $M$ is a finite module
+over the Noetherian local ring $U$ and $t \in \fP U$. Hence $d$ is a
+nonzerodivisor on every $U/JU$.
+
+In particular ($J = 0$), $0 \to U \xrightarrow{\cdot d} U \to U/(d) \to 0$
+is a flat $B_F$-resolution of $U/(d)$, so for every monomial ideal
+$J \subset B_F$ we have
+\[
+  \operatorname{Tor}_i^{B_F}(B_F/J, U/(d)) = 0 \qquad (i > 0).
+\]
+Consequently, tensoring over $B_F$ with $U/(d)$ preserves exactness of
+the short exact sequences
+\[
+  0 \longrightarrow B_F/(J_1 \cap J_2)
+    \longrightarrow B_F/J_1 \oplus B_F/J_2
+    \longrightarrow B_F/(J_1 + J_2) \longrightarrow 0
+\]
+and
+\[
+  0 \longrightarrow B_F/(J : z^b)
+    \xrightarrow{\;\cdot z^b\;} B_F/J
+    \longrightarrow B_F/(J + (z^b)) \longrightarrow 0,
+\]
+since $J_1 + J_2$ and $J + (z^b)$ are again monomial ideals. This
+transports the intersection and colon formulas from the free
+$\ZZ[G][Y]$-module $B_F$ to $U/(d)$, and faithful flatness of
+$R \to U/(d)$ descends them to $R$. In particular, for an upper set
+$E \subseteq P$ and $b \in P \setminus E$, the colon $(I(E) : z^b)$ is
+generated by nonunit monomials (since $0 \notin E - b$), hence is
+contained in $I \subseteq \fm R$ and cannot contain $1$; thus
+$z^b \notin I(E)$. Returning from $P$ to $Q$, an element $x^q$
+($q \in Q$) lies in $I(E)$ (for an upper set $E \subseteq Q$) if and
+only if the image of $q$ in $P$ lies in the image of $E$, which by
+clearing face denominators in $G = F - F$ is equivalent to $q + f \in E$
+for some $f \in F$. Note that localization by $F$ also respects
+intersections of upper sets $E_1, E_2 \subseteq Q$: if $q + f_1 \in E_1$
+and $q + f_2 \in E_2$ ($f_1, f_2 \in F$), then
+$q + f_1 + f_2 \in E_1 \cap E_2$ by adding the two clearing
+denominators.
+
+For a strictly positive integral weight $w$ on $P \setminus \{0\}$, set
+$F_n = \{b \in P : w(b) \ge n\}$. In $B_F$, the quotient
+$I(F_n)/I(F_{n+1})$ is the direct sum of copies of $B_F/I$, one for each
+$b \in P$ of weight $n$. From the exact sequence
+$0 \to I(F_n)/I(F_{n+1}) \to B_F/I(F_{n+1}) \to B_F/I(F_n) \to 0$ and
+vanishing of $\operatorname{Tor}_1^{B_F}(B_F/I(F_n), U/(d))$, tensoring
+with $U/(d)$ transports this direct-sum decomposition together with the
+multiplication maps to $U/(d)$, and faithful flatness of $R \to U/(d)$
+descends the isomorphism $\operatorname{gr}_w R \simeq H[P]$ (with the
+chosen splitting basis $z^b$) to $R$.
+
+Next we prove that $H$ is regular local. Because $a = x^\alpha \in \fm R$,
+we have $\alpha \notin F$, so $a \in I$ and $t \in I U$. Modulo $I U$,
+the relation $d = p - tg$ reduces to $p$, and since $a \in I$ and
+$R/aR \simeq U/(d, t)$ via the first truncation, we obtain a canonical
+isomorphism
+\[
+  H = R/I \;\xrightarrow{\;\sim\;}\; U/(d, I U) = U/(p, I U).
+\]
+Set $R_0 = \FF_p[G][Y]$. Modulo $p$, the map $B/pB \to S/pS$ is formally
+\'etale with finite Frobenius on $S/pS$, so its relative Frobenius is an
+isomorphism by Lemma~\ref{lem:c3-adic-change}. Localizing at
+$\{\chi^f : f \in F\}$, taking the base change along
+$\FF_p[G][P][Y] \to R_0$ (which preserves the relative Frobenius
+isomorphism via the identification
+${}_{F_{R_0}} R_0 \simeq ({}_{F_{B_F/pB_F}} (B_F/pB_F)) \otimes_{B_F/pB_F} R_0$),
+and localizing the target at $\fP$ (where inverting $w^p$ is equivalent
+to inverting $w$) shows that $R_0 \to H$ is formally \'etale with finite
+Frobenius and satisfies
+\[
+  H \otimes_{R_0, F_{R_0}} R_0 \;\xrightarrow{\;\sim\;}\; H.
+\]
+Because $R_0$ is a Laurent polynomial ring over $\FF_p$, its Frobenius
+$F_{R_0}$ is flat (in fact free); by base change along $R_0 \to H$, the
+Frobenius endomorphism $F_H \colon H \to H$ is flat. Therefore $H$ is
+regular by Kunz's theorem (Stacks Project, Tag~0EC0).
+
+For the dimension formula, let $\fq = B_F \cap \fP U$. Applying the flat
+local dimension formula to $(B_F)_\fq \to U$ and to its quotient
+$(B_F)_\fq / (p, I) \to U / (p, I) U = H$ (which have the exact same
+closed fibre $U/\fq U$) gives
+\[
+  \dim U - \dim H = \dim (B_F)_\fq - \dim \bigl((B_F)_\fq / (p, I)\bigr).
+\]
+Because $\fq$ contains $p$ and $I$, the dimension formula for
+finite-type domains over $\ZZ$ at primes over $(p)$ (Stacks Project,
+Tag~02JU) gives
+\[
+  \dim (B_F)_\fq = 1 + \rk L + \#Y - \trdeg_{\FF_p} \kappa(\fq),
+\]
+whereas for the finite-type $\FF_p$-domain $B_F/(p, I) = \FF_p[G][Y]$
+with the same residue field $\kappa(\fq)$ it gives
+\[
+  \dim \bigl((B_F)_\fq / (p, I)\bigr)
+  = \rk G + \#Y - \trdeg_{\FF_p} \kappa(\fq).
+\]
+Hence $\dim U - \dim H = 1 + \rk L - \rk G = 1 + \rk P^{\mathrm{gp}}$.
+Cutting $U$ by the nonzerodivisor $d \in \fP U$ subtracts $1$, giving
+$\dim(U/(d)) = \rk P^{\mathrm{gp}} + \dim H$. Because $R \to U/(d)$ is
+flat local with field closed fibre, $\dim R = \dim(U/(d)) = \rk P^{\mathrm{gp}} + \dim H$.
+
+Finally, let $P_0 \subseteq P$ be a face and set $J_0 = I(P \setminus P_0) \subset R$.
+If $P = \{0\}$, then $J_0 = 0$ and $R = H$ is a regular local domain.
+Assume $P \neq \{0\}$ and choose a strictly positive integral weight $w$
+on $P \setminus \{0\}$. Filtering $R/J_0$ by the images of the monomial
+ideals $I\bigl((P \setminus P_0) \cup \{b \in P : w(b) \ge n\}\bigr)$
+and applying the exact same $\operatorname{Tor}$-vanishing calculation
+identifies the associated graded ring of $R/J_0$ with $H[P_0]$, which is
+an integral domain (as $H$ is a domain and $P_0 \subseteq L/G$ is
+torsion-free and cancellative). Letting $M \ge 1$ bound the weights of a
+finite generating set of $P \setminus \{0\}$, every $b \in P$ with
+$w(b) \ge M n$ is a sum of at least $n$ generators, forcing
+$z^b \in I^n$; hence the filtration on the Noetherian local ring $R/J_0$
+is separated by Krull's intersection theorem. A ring with a separated
+filtration whose associated graded ring is a domain is itself a domain;
+thus $J_0$ is prime.
+\end{proof}
+
+\begin{proofidea}
+Reduced expansions arise by intersecting all monoid ideals of $P$ whose
+associated ideals in $R$ contain $f$; using a strictly positive weight
+and Krull's intersection theorem, finite subintersections stabilize below
+each weight cutoff, so $f$ lies in the full intersection and Dickson's
+lemma extracts finitely many minimal exponents. The termwise membership
+test then follows from the colon formula of
+Lemma~\ref{lem:c3-adic-exact}. Factors of monomials are forced to have a
+single exponent by passing initial forms into the Laurent ring
+$H[P^{\mathrm{gp}}]$ and using connectedness of the open cone of
+positive weights; integral closure of monomial ideals is characterized
+by pairing these weight valuations with rational polyhedral separation
+in $(L/G)_\RR$.
+\end{proofidea}
+
+\begin{theorem}[Reduced expansions and integral closure]
+\label{thm:c3-adic-mono}
+In the setting of Lemma~\ref{lem:c3-adic-exact}, every nonzero $f \in R$
+admits a finite sum expression
+\[
+  f = \sum_{q \in E} x^q h_q,
+  \qquad E \subset Q, \quad h_q \in R \setminus I,
+\]
+where no two distinct terms have comparable monomials for divisibility
+in $R$ (that is, distinct $q \in E$ have incomparable images in $P$).
+In any such reduced expansion, membership of $f$ in a monomial ideal
+holds precisely term by term. Every integral weight on $Q$ vanishing on
+$F$ and strictly positive on $Q \setminus F$ defines an additive
+valuation on nonzero elements of $R$ whose value on $f$ is the minimum
+of the weights of the displayed exponents $q \in E$. Every factor in $R$
+of a monomial $x^q$ ($q \in Q$) is a monomial times a unit of $R$.
+
+If $R$ is normal (integrally closed) in $K$, then the integral closure
+in $K$ of the ideal $I(E_0)$ of an upper set $E_0 \subseteq Q$ is
+generated by those $x^q$ ($q \in Q$) satisfying all inequalities
+\[
+  \lambda(q) \ge b
+  \quad \text{whenever } \lambda(E_0) \ge b, \quad
+  b \in \ZZ, \quad \lambda \in \operatorname{Hom}(L, \ZZ), \quad
+  \lambda(Q) \ge 0, \quad \lambda(F) = 0.
+\]
+\end{theorem}
+
+\begin{proof}
+Work with the sharp monoid $P$. Let $U_0 \subseteq P$ be the
+intersection of all monoid ideals $U \subseteq P$ such that
+$f \in I(U)$. We claim that $f \in I(U_0)$. If $P = \{0\}$, then
+$U_0 = \{0\}$ since $f \neq 0$, and the claim is trivial. Otherwise, fix
+a strictly positive integral weight $w$ on $P \setminus \{0\}$. For each
+cutoff $N \ge 1$, only finitely many exponents $b \in P$ satisfy
+$w(b) < N$ (each generator has weight at least $1$, bounding the sum of
+coefficients below $N$). Hence a finite subintersection of the ideals
+defining $U_0$ agrees with $U_0$ below weight $N$, so its exponent set
+is contained in $U_0 \cup F_N$, where $F_N = \{b \in P : w(b) \ge N\}$.
+By the finite-intersection formula of Lemma~\ref{lem:c3-adic-exact},
+$f \in I(U_0) + I(F_N)$ for every $N \ge 1$. Since $I(F_N) \subseteq I^{\lfloor N/M \rfloor} \subseteq \fm_R^{\lfloor N/M \rfloor}$
+(where $M$ is the maximum weight of a finite generating set of
+$P \setminus \{0\}$), Krull's intersection theorem in $R/I(U_0)$ yields
+$f \in I(U_0)$. Let $E_P$ be the set of minimal elements of $U_0$ under
+the partial order induced by addition in $P$; $E_P$ is finite by
+Noetherianity of the monoid algebra $\ZZ[P]$ and nonempty because
+$f \neq 0$. Writing $f = \sum_{b \in E_P} z^b h_b$ ($h_b \in R$), no
+coefficient $h_b$ can belong to $I$, because otherwise $z^b h_b$ would
+lie in $I(b + (P \setminus \{0\}))$ and $f$ would belong to
+$I(U_0 \setminus \{b\})$, contradicting the minimality of $U_0$.
+Choosing a lift $q \in Q$ for each $b \in E_P$ and absorbing the unit
+ratio $z^b / x^q \in R^\times$ into $h_b$ gives the desired expansion.
+By the membership criterion of Lemma~\ref{lem:c3-adic-exact},
+divisibility of monomials in $R$ coincides with the addition order on
+$P$, so the displayed monomials are pairwise incomparable.
+
+Conversely, suppose $f = \sum_{q \in E} x^q h_q$ is any reduced
+expansion belonging to $I(E_0)$ for an upper set $E_0 \subseteq Q$, and
+suppose for contradiction that some $q_0 \in E$ satisfies
+$x^{q_0} \notin I(E_0)$. Subtracting all other terms gives
+$x^{q_0} h_{q_0} \in I(E')$, where
+$E' = \overline{E}_0 \cup \bigcup_{q \in E \setminus \{q_0\}} (\bar{q} + P) \subseteq P$.
+By hypothesis and the antichain condition, $\bar{q}_0 \notin E'$, so
+$0 \notin E' - \bar{q}_0$. By the colon formula of
+Lemma~\ref{lem:c3-adic-exact},
+$h_{q_0} \in (I(E') : z^{\bar{q}_0}) = I(E' - \bar{q}_0) \subseteq I$,
+contradicting $h_{q_0} \in R \setminus I$. This proves the termwise
+membership test.
+
+Let $w$ be an integral weight on $Q$ vanishing on $F$ and strictly
+positive on $Q \setminus F$; it descends to a strictly positive weight
+on $P \setminus \{0\}$. For nonzero $f \in R$, define $v_w(f)$ to be the
+largest $n \in \NN$ with $f \in I(F_n)$, and set $v_w(0) = +\infty$.
+This value is finite on nonzero elements by separatedness of the weight
+filtration. Since $\operatorname{gr}_w R \simeq H[P]$ is a domain
+(Lemma~\ref{lem:c3-adic-exact}), $v_w$ is additive on products and
+satisfies $v_w(f_1 + f_2) \ge \min(v_w(f_1), v_w(f_2))$, extending to
+fractions in $\Frac(R)$ (and if needed to a function on $K$ by assigning
+arbitrary values outside $\Frac(R)$). The termwise membership test
+immediately gives $v_w(f) = \min_{q \in E} w(q)$.
+
+Now suppose $f_1 f_2 = x^q$ in $R$ ($q \in Q$). If $P = \{0\}$, then
+$x^q \in R^\times$ and $f_1$ is a unit, so the claim is immediate.
+Assume $P \neq \{0\}$. For every strictly positive integral weight $w$
+on $P \setminus \{0\}$, the initial forms
+$\operatorname{in}_w(f_1), \operatorname{in}_w(f_2) \in H[P]$ multiply
+to a unit of $H$ times $z^{\bar{q}}$. Passing to the Laurent polynomial
+ring $H[P^{\mathrm{gp}}]$ over the domain $H$, whose only units are
+single monomials with unit coefficients in $H^\times$, each initial form
+$\operatorname{in}_w(f_i)$ must itself be a single monomial with
+coefficient in $H^\times$. Since every coefficient $h_b$ in a reduced
+expansion of $f_1$ is nonzero modulo $I$, the exponent set $E_P$ of
+$f_1$ must have a unique minimizer for every strictly positive integral
+(hence rational) weight $w$ on $P \setminus \{0\}$. The same holds for
+every real weight in the open cone
+$U = \operatorname{int}(\operatorname{Hom}(P, \RR_{\ge 0}))$: indeed,
+a tied minimum $w(b_1) = w(b_2) \le w(b)$ ($b \in E_P$, $b_1 \neq b_2$)
+cuts out a rational polyhedral cone $C$ whose rational points are dense
+in $C$, so if $U \cap C \neq \varnothing$ then $U \cap C$ would contain
+a rational weight, a contradiction. Partitioning the connected open cone
+$U$ by the open sets where each $b \in E_P$ is the unique minimizer
+shows that a single $b_0 \in E_P$ minimizes every $w \in U$. By
+continuity, $w(b - b_0) \ge 0$ for all $w \in \operatorname{Hom}(P, \RR_{\ge 0})$
+and all $b \in E_P$, which by polyhedral duality and saturation of $P$
+forces $b - b_0 \in P$. Since $E_P$ is an antichain, $E_P = \{b_0\}$, so
+$f_1 = z^{b_0} h_{b_0}$ with $h_{b_0} \bmod I \in H^\times$, hence
+$h_{b_0} \in R^\times$ because $I \subseteq \fm_R$. In particular, this
+applies to factors of $x^{n\beta}$ and $x^{n\alpha}$; in the latter
+case, a representative $q \in Q$ of the factor satisfies
+$n\alpha + f_0 - q \in Q$ for some $f_0 \in F$ by the membership test.
+
+For the integral closure formula, assume $R$ is integrally closed in $K$.
+If $E_0 = \varnothing$, then $I(E_0) = (0)$ and the inequality
+$\lambda(q) \ge b$ for $\lambda = 0$ and arbitrary $b \in \ZZ$ excludes
+every $q \in Q$, matching the fact that the field $K$ has no nonzero
+nilpotents. Assume now $E_0 \neq \varnothing$. Every $v \in K$ integral
+over $I(E_0)$ is integral over $R$, hence lies in $R$ by normality. If
+$P = \{0\}$, then $I(E_0) = R$ and all inequalities hold trivially;
+assume $P \neq \{0\}$ and $v \neq 0$, with reduced expansion
+$v = \sum_{q \in E} x^q h_q$. For any strictly positive integral weight
+$w$ on $Q \setminus F$ vanishing on $F$, the integral equation
+$v^m + c_1 v^{m-1} + \cdots + c_m = 0$ ($c_i \in I(E_0)^i$) implies
+$v_w(v) \ge \min w(E_0)$ by the unique-smallest-term test, so
+$w(q) \ge \min w(E_0)$ for every $q \in E$. For an arbitrary nonnegative
+integral weight $\lambda \in \operatorname{Hom}(L, \ZZ)$ with
+$\lambda(Q) \ge 0$, $\lambda(F) = 0$, and $\lambda(E_0) \ge b$, fix one
+strictly positive weight $w_0$ and apply the preceding inequality to the
+strictly positive weights $M\lambda + w_0$ ($M \in \ZZ_{>0}$): dividing
+by $M$ and letting $M \to \infty$ gives $\lambda(q) \ge b$ for every
+$q \in E$. Conversely, in the quotient lattice $L/G$, the finitely many
+minimal generators $S_0 \subset P$ of the image of $E_0$ define the
+closed rational polyhedron $\operatorname{conv}_\RR(S_0) + \cone_\RR(P)$,
+which by rational polyhedral separation (and clearing denominators)
+contains precisely the points satisfying all stated inequalities for
+$\lambda \in \operatorname{Hom}(P, \NN)$. Writing $\bar{q}$ as a
+rational convex combination of $S_0$ plus a rational point of
+$\cone_\RR(P)$ and clearing denominators yields $N > 0$ such that
+$N \bar{q}$ equals a sum of $N$ elements of $S_0$ plus an element of
+$P$. Thus $(x^q)^N \in I(E_0)^N$, proving $x^q$ is integral over
+$I(E_0)$. Sums and $R$-multiples of such elements remain integral over
+$I(E_0)$ because the integral closure of the Rees algebra
+$R[I(E_0) T] \subseteq K[T]$ is a graded $R$-subalgebra whose degree-$1$
+piece consists precisely of elements integral over $I(E_0)$ (by taking
+the homogeneous part of the integral equation in the corresponding
+degree).
+\end{proof}
+
+\begin{corollary}[Log coordinates]
+\label{cor:c3-adic-good}
+Suppose that at the chart points of $A$, the ideal $\pi$ is generated by
+$a = x^\alpha$, and the total boundary ideal (including the specified
+divisors) has radical $\sqrt{(x^\beta)}$. Then each point $R = A_\fm$
+over $a = 0$ is log regular for that total boundary, with $\pi$
+principal. Its log coordinates can be chosen with every monomial
+associated to an old $x^q$ ($q \in Q$). The total boundary has strict
+normal crossings at $R$ if and only if $Q$ is free modulo the units at
+$R$ (that is, $P$ is a free monoid).
+\end{corollary}
+
+\begin{proof}
+At $R$, take the sharp saturated monoid $P$, the split characters $z^b$
+($b \in P$), and lifts in $R$ of a regular system of parameters of the
+regular local ring $H = R/I$. The maximal ideal generation and dimension
+equality $\dim R = \rk P^{\mathrm{gp}} + \dim H$ follow from
+Lemma~\ref{lem:c3-adic-exact}. By Theorem~\ref{thm:c3-adic-mono} and
+interiority of $\beta$, the monoid of nonzero elements of $R$ dividing a
+power of the boundary equation $x^\beta$, modulo $R^\times$, is
+precisely $P$: indeed, equality of two character classes $z^{b_1}, z^{b_2}$
+modulo units forces mutual divisibility and hence $b_1 = b_2$ in $P$ by
+Lemma~\ref{lem:c3-adic-exact} and sharpness of $P$, and the image of
+$\beta$ in $P$ is interior. These are precisely the log coordinate
+conditions.
+
+Any strict normal crossings coordinate system identifies this same
+intrinsic boundary monoid with a free orthant $\NN^s$; conversely, a
+free basis of $P$ together with lifts of a regular system of parameters
+of $H$ forms a regular system of parameters of $R$ whose boundary
+monomials generate the boundary radical. Finally, to compare with
+freeness of $Q$ modulo units, an arbitrary $b \in L$ satisfies
+$x^b \in R^\times$ if and only if $b \in G$: write $b = q_1 - q_2$ with
+$q_1, q_2 \in Q$ and test both divisibilities between $x^{q_1}$ and
+$x^{q_2}$ in $R$ via Lemma~\ref{lem:c3-adic-exact}. Hence $P$ coincides
+with $Q$ modulo the unit subgroup of $L$, and the required lists are
+precisely lifts in $Q$ of free bases of $P$.
+\end{proof}
+
+\section{Adjoining characters}
+\label{sec:c3-adjoining}
+
+\begin{lemma}[The tensor algebra near the boundary]
+\label{lem:c3-adic-tensor}
+For a toric enlargement $Q \subset Q' \subset L$ as in
+Lemma~\ref{lem:c3-adic-change}, put $A' = A[x^{q'} : q' \in Q'] \subset K$
+and $D = A \otimes_{\ZZ[Q]} \ZZ[Q']$. Then the natural surjection
+$D \to A'$ is an isomorphism locally at every prime of $D$ containing
+$a$, and $A'$ admits an adic chart with $Q', \alpha, \beta$.
+\end{lemma}
+
+\begin{proof}
+Because $\beta$ is interior in $Q$, inverting $\beta$ turns both $Q$ and
+$Q'$ into $L$ (which also confirms that $\beta$ is interior in $Q'$).
+Hence after inverting $x^\beta$, both $D[1/x^\beta]$ and $A'[1/x^\beta]$
+coincide with $A[1/x^\beta]$, so $\ker(D \to A')$ consists solely of
+$x^\beta$-power torsion.
+
+Let $S' = (S \otimes_{\ZZ[Q]} \ZZ[Q'])^\wedge_{(p,t)}$ be the completed
+chart ring from Lemma~\ref{lem:c3-adic-change}. By flatness of
+$\ZZ[Q'][Y] \to S'$, the character $\chi^\beta$ is a nonzerodivisor in
+$S'$. At every maximal ideal $\fP'$ of $S'$ (which contains $(p,t)$ by
+completeness), localizing $\ZZ[Q'][Y]$ at the face of characters outside
+$\fP'$ and applying the monomial-quotient filtration argument of
+Lemma~\ref{lem:c3-adic-exact} shows that $d$ acts injectively on
+$S'_{\fP'} / (\chi^\beta)$ (trivially if $\chi^\beta \notin \fP'$).
+If $\chi^\beta v = d w$ in $S'_{\fP'}$, then $d w \equiv 0 \pmod{\chi^\beta}$
+implies $w = \chi^\beta w_1$, and cancelling the nonzerodivisor
+$\chi^\beta$ yields $v = d w_1$. Thus $\chi^\beta$ is a nonzerodivisor
+on $S'_{\fP'}/(d)$ at every maximal ideal $\fP'$, hence on
+$S'/(d) = \widehat{D}_{(a)}$ by Lemma~\ref{lem:c3-adic-change}.
+
+For any prime $\fq \subset D$ containing $a$, the completion map
+$D_\fq \to (\widehat{D}_{(a)})_{\fq \widehat{D}_{(a)}}$ is faithfully
+flat, so $x^\beta$ is a nonzerodivisor on $D_\fq$. Thus the
+$x^\beta$-torsion kernel $\ker(D \to A')$ vanishes at $\fq$, proving
+that $D_\fq \xrightarrow{\sim} A'_\fq$. Consequently
+$D/a^n D \xrightarrow{\sim} A'/a^n A'$ for every $n > 0$ (both sides
+vanish away from $V(a)$ and agree locally at every prime over $a$). The
+completion comparison $A'/a^n A' \simeq D/a^n D \simeq S'/(d, t^n)$
+therefore endows the Noetherian ring $A'$ with an adic chart for
+$Q', \alpha, \beta$ compatibly with all new characters.
+\end{proof}
+
+\begin{theorem}[Two normal extensions]
+\label{thm:c3-adic-adjoin}
+Suppose $A$ is a normal affine chart, finitely generated over $\Lambda$
+with fraction field $K$. Then $A' = A[x^{q'} : q' \in Q']$ is a normal
+affine chart and equals its own normalization in $K$ in each of the
+following two situations:
+\begin{enumerate}
+\item For some $q_0 \in Q$, one has
+$Q' \subseteq Q + \ZZ \alpha + \ZZ q_0$ and
+$-q_0 \in Q' + \ZZ \alpha$. In this case regularity on the open locus
+$a \neq 0$ is preserved.
+\item For some $j \in Q$, every $q' \in Q'$ satisfies
+$q' + n j \in Q$ for some $n \ge 0$, and at each point of $\Spec A$
+where $a$ is a unit there exists $\gamma \in Q$ with $\gamma - j \in Q'$
+and $x^\gamma$ a unit at that point.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In situation~(1), $-q_0 \in Q' + \ZZ \alpha$ puts
+$x^{-q_0} \in A'[1/a]$, while $Q' \subseteq Q + \ZZ \alpha + \ZZ q_0$
+puts every $x^{q'}$ ($q' \in Q'$) in $A[1/a, 1/x^{q_0}]$; thus
+$A'[1/a] = A[1/a, 1/x^{q_0}]$, which is a localization of $A[1/a]$,
+preserving both normality and regularity on $a \neq 0$. In situation~(2),
+let $\fq' \in \Spec A'[1/a]$ lie over $\fq = \fq' \cap A \in \Spec A[1/a]$,
+and pick $\gamma \in Q$ with $\gamma - j \in Q'$ and $x^\gamma \notin \fq$.
+In $A'_{\fq'}$, $x^\gamma$ is a unit and $x^{\gamma - j} \in A'$, so
+$1/x^j = x^{\gamma - j} / x^\gamma \in A'_{\fq'}$; hence
+$x^j \in (A'_{\fq'})^\times \cap A = A \setminus \fq$, so $x^j$ is
+already invertible in $A_\fq$. The denominator bound $q' + nj \in Q$
+then gives $x^{q'} = x^{q' + nj} / (x^j)^n \in A_\fq$ for every
+$q' \in Q'$, so $A' \subseteq A_\fq \subseteq A'_{\fq'}$ and therefore
+$A'_{\fq'} = A_\fq$ (locally a localization of $A$). Thus $A'[1/a]$ is
+normal in both situations. Finite generation of $A'$ over $\Lambda$ (as
+$Q'$ is finitely generated) and $\Frac(A') = K$ follow immediately.
+
+Now let $v \in K$ be integral over $A'$. Since $A'[1/a]$ is normal with
+fraction field $K$, we have $v \in A'[1/a]$, so $a^n v \in A'$ for some
+$n \ge 0$. Assume $v \neq 0$ (otherwise $v \in A'$ trivially), and let
+$\fm' \in \Spec A'$ be any prime containing $a$, with $R' = A'_{\fm'}$.
+By Lemma~\ref{lem:c3-adic-tensor}, $A'$ carries an adic chart with
+$Q', \alpha, \beta$, so the first part of Theorem~\ref{thm:c3-adic-mono}
+(which does not presuppose normality of $R'$) applies at $R'$. Every
+strictly positive integral weight $w$ on the sharp quotient $P'$ of $Q'$
+at $R'$ defines an additive valuation $v_w$ on $R'$ (extending to $K$)
+that is nonnegative on $R'$; from the monic integral equation of $v$
+over $R'$, the unique-smallest-term test gives $v_w(v) \ge 0$, whence
+$v_w(a^n v) \ge v_w(a^n) = w(n\alpha)$. Writing a reduced expansion of
+$a^n v$ in $R'$, every exponent $q'$ in its support satisfies
+$w(q' - n\alpha) \ge 0$ for every strictly positive integral weight $w$
+on $P' \setminus \{0\}$ (note $P' \neq \{0\}$ since $a \in \fm'$). By
+continuity, polyhedral duality, and saturation of $P'$, the image of
+$q' - n\alpha$ in $L / (F')^{\mathrm{gp}}$ belongs to $P'$. The
+membership criterion of Lemma~\ref{lem:c3-adic-exact} then gives
+$x^{q'} \in (a^n) R'$ for every term of the expansion, so
+$a^n v \in a^n R'$ and hence $v \in R'$. Since $v$ lies in $A'_{\fm'}$
+for every prime $\fm'$ both over $a$ and away from $a$, we conclude
+$v \in A'$.
+\end{proof}
+
+\begin{proofidea}
+To prevent cancellation inside a single unit equivalence class $C$ at a
+point $R' \supset R$ of the enlarged chart $A'$ (even without assuming
+domination), we use Lemma~\ref{lem:c3-adic-tensor} to identify $R'/I'$
+as a localization of a Laurent polynomial domain over
+$(R/J)[(x^f)^{-1} : f \in F_1]$, where $J$ is the prime face ideal
+generated by old monomials outside $F_1 = F' \cap Q$. Grouping $C$ by
+cosets modulo $F_1^{\mathrm{gp}}$ separates distinct Laurent monomials,
+and within each coset clearing face denominators shifts the exponents by
+a common vector in $L$, preserving the reduced antichain over $R$ so
+that Theorem~\ref{thm:c3-adic-mono} guarantees nonvanishing modulo $J$.
+\end{proofidea}
+
+\begin{theorem}[No cancellation in a unit class]
+\label{thm:c3-adic-class}
+Let $R \subset R'$ be chart local rings of $A$ and $A'$ (with no
+domination assumption), and suppose that $a$ is a nonunit of $R'$. In a
+reduced expansion $f = \sum_{q \in E} x^q h_q$ over $R$, choose
+$q_0 \in E$. If $C$ consists of the exponents $q \in E$ such that
+$x^{q - q_0} \in (R')^\times$, then
+\[
+  \sum_{q \in C} x^{q - q_0} h_q
+\]
+lies outside the ideal $I'$ of nonunit monomials of $R'$.
+\end{theorem}
+
+\begin{proof}
+Write $F' = \{q' \in Q' : x^{q'} \in (R')^\times\}$ for the unit face in
+$Q'$, set $F_1 = F' \cap Q$, and let $F_0 = \{q \in Q : x^q \in R^\times\}$
+be the unit face in $R$. Since $R \subset R'$, we have
+$F_0 \subseteq F_1$ (without needing $R'$ to dominate $R$). Let
+$J \subset R$ be the ideal generated by $\{x^q : q \in Q \setminus F_1\}$.
+Because $F_1$ is a face of $Q$ containing $F_0$, its image in the sharp
+monoid $P$ of $R$ is a face of $P$, so $J$ is a prime ideal of $R$ by
+Lemma~\ref{lem:c3-adic-exact}. Moreover $J \subseteq I$, so each
+$h_q \in R \setminus I$ remains nonzero modulo $J$.
+
+By Lemma~\ref{lem:c3-adic-tensor}, $R'$ is a localization of
+$D = A \otimes_{\ZZ[Q]} \ZZ[Q']$ at a prime containing $a$. Since
+$R = A_\fm \subset R'$, every element of $A \setminus \fm$ is already
+invertible in $R'$, so $R'$ is equally a localization of
+$R \otimes_{\ZZ[Q]} \ZZ[Q']$. Passing to $R'/I'$ kills the characters
+outside $F'$ and inverts those in $F'$; in the tensor presentation this
+replaces $\ZZ[Q']$ by $\ZZ[(F')^{\mathrm{gp}}]$, and the resulting map
+on $\ZZ[Q]$ kills precisely the characters outside $F_1 = F' \cap Q$
+while inverting those in $F_1$. Hence $R'/I'$ is a localization of
+\[
+  B_1 \otimes_{\ZZ[F_1^{\mathrm{gp}}]} \ZZ[(F')^{\mathrm{gp}}],
+  \qquad B_1 = (R/J)\bigl[(x^f)^{-1} : f \in F_1\bigr].
+\]
+Because $F_1$ is a face of $Q$, no $x^f$ ($f \in F_1$) lies in the prime
+ideal $J$, so $B_1$ is a domain. Since both face lattices
+$F_1^{\mathrm{gp}} \subseteq (F')^{\mathrm{gp}}$ are saturated in $L$,
+their quotient $(F')^{\mathrm{gp}} / F_1^{\mathrm{gp}}$ is free abelian,
+making $B_1 \otimes_{\ZZ[F_1^{\mathrm{gp}}]} \ZZ[(F')^{\mathrm{gp}}]$ a
+Laurent polynomial algebra over the domain $B_1$ (hence a domain into
+which it injects upon localization to the nonzero ring $R'/I'$).
+
+For every $q \in C$, the condition $x^{q - q_0} \in (R')^\times$ gives
+$q - q_0 \in (F')^{\mathrm{gp}}$ by testing both divisibilities in the
+new chart $R'$ (as in Corollary~\ref{cor:c3-adic-good}). Their cosets
+modulo $F_1^{\mathrm{gp}}$ need not be distinct from the antichain
+condition over $R$ alone. Group the exponents in $C$ (which is nonempty
+as $q_0 \in C$) according to the coset of $q - q_0$ in
+$(F')^{\mathrm{gp}} / F_1^{\mathrm{gp}}$. For each group $C_r$, choose a
+representative $q_r \in C_r$; then every $q \in C_r$ satisfies
+$q - q_r \in F_1^{\mathrm{gp}} = F_1 - F_1$. Writing each of the
+finitely many differences $q - q_r = a_q - b_q$ ($a_q, b_q \in F_1$) and
+multiplying by the common face denominator $x^b$
+($b = \sum_{q \in C_r} b_q \in F_1$), the group coefficient becomes
+\[
+  x^b \sum_{q \in C_r} x^{q - q_r} h_q = \sum_{q \in C_r} x^{f_q} h_q \in R,
+\]
+where $f_q = a_q + \sum_{q' \in C_r \setminus \{q\}} b_{q'} \in F_1$
+satisfies $f_q - f_{q'} = q - q'$ for all $q, q' \in C_r$. Because all
+pairwise differences are unchanged in $L$, the translated monomials
+$x^{f_q}$ remain pairwise incomparable for divisibility in $R$, so
+$\sum_{q \in C_r} x^{f_q} h_q$ is still a reduced expansion over $R$.
+Since $f_q \in F_1$ and $F_0 \subseteq F_1$, none of the monomials
+$x^{f_q}$ belongs to $J$ by the face membership test of
+Lemma~\ref{lem:c3-adic-exact}. By Theorem~\ref{thm:c3-adic-mono}, this
+sum is nonzero modulo $J$, so after dividing back by the unit $x^b$ in
+$B_1$ every group coefficient is nonzero in $B_1$. Because distinct
+groups carry distinct Laurent monomials in
+$B_1 \otimes_{\ZZ[F_1^{\mathrm{gp}}]} \ZZ[(F')^{\mathrm{gp}}]$, the
+total sum is nonzero there and therefore stays nonzero in the
+localization $R'/I'$.
+\end{proof}
+
+\section{Facets through the chart point}
+\label{sec:c3-facets}
+
+\begin{setup}[Centred chart points on a separated normal variety]
+\label{setup:c3-facet-point}
+Suppose $\Lambda$ is a complete Noetherian local ring, the chart points
+of $A$ lie on a separated normal variety $V$ of finite type over
+$\Lambda$ with function field $K$, and the boundary is as in
+Corollary~\ref{cor:c3-adic-good} (on $A$, $\pi = (a)$ and the total
+boundary ideal has radical $\sqrt{(x^\beta)}$). Assume strict normal
+crossings of the total boundary on the locus where $a$ is a unit. Fix a
+point $R = A_\fm$ over $a = 0$ at which $Q$ is sharp and all its nonzero
+elements give nonunits in $R$ (so $F = \{0\}$ and $P = Q$). The extra
+shrinking condition of a centred chart (constructed in
+Theorem~\ref{thm:c3-adic-existence}) is harmless here.
+\end{setup}
+
+We adopt the convention that points of $V$ are identified with their
+local rings inside $K$. Under this convention, every point $R_1$ of $V$
+containing $R$ is a localization of $R$: indeed, letting
+$\fp = \fm_{R_1} \cap R$, any valuation ring of $K$ dominating $R_1$
+also dominates $R_\fp$, and since both $R_1$ and $R_\fp$ are points of
+the separated scheme $V$, they coincide.
+
+\begin{lemma}[Generizations off the adic divisor]
+\label{lem:c3-adic-unit}
+Under Standing setup~\ref{setup:c3-facet-point}, let $R_1 \supset R$ be
+a chart point where $a$ is a unit, and let $F_1 = \{q \in Q : x^q \in R_1^\times\}$
+be its unit face. There exist elements $t_i \in Q$ and primitive facet
+forms $\varphi_i \in \operatorname{Hom}(L, \ZZ)$ of $Q$ vanishing on
+$F_1$ such that
+\[
+  \varphi_i(t_j) = \delta_{ij}, \qquad
+  q + f_2 = f_1 + \sum_i n_i t_i
+  \qquad (q \in Q,\ f_1, f_2 \in F_1,\ n_i \in \NN),
+\]
+where the second equality asserts existence of $f_1, f_2 \in F_1$ and
+$n_i \ge 0$ for each $q \in Q$. For every such choice, the elements
+$x^{t_i}$ are prime in $R_1$ and no one divides another. The point $R_1$
+is regular, the classes of the $x^{t_i}$ form a free basis modulo
+$R_1^\times$, and the boundary radical at $R_1$ is $\sqrt{(\prod_i x^{t_i})}$.
+\end{lemma}
+
+\begin{proof}
+First, $R_1$ is regular: in orthant log coordinates (from the strict
+normal crossings hypothesis where $a$ is a unit), the total number of
+boundary and transverse coordinates equals $\dim R_1$ and they generate
+$\fm_{R_1}$. To transfer regularity upstairs to $\ZZ[Q][Y]$, we invoke
+excellence. Every local ring of $A$ is a point of $V$ and hence a
+localization of a finite-type algebra over the complete Noetherian local
+ring $\Lambda$; therefore $A$ is a G-ring by the local definition
+(Stacks Project, Tags~07QS and~07QW), and the completion map
+$A \to \widehat{A}_{(a)} \simeq S/(d)$ is regular (Tag~0AH2). In the
+notation of Lemma~\ref{lem:c3-adic-exact}, lift the prime $\fp_1 \subset R$
+of $R_1 = R_{\fp_1}$ to a prime $\widetilde{\fp}_1 \subset U/(d)$ via
+faithful flatness of $R \to U/(d)$. The localized map
+$R_1 \to (U/(d))_{\widetilde{\fp}_1}$ is flat local with regular base
+$R_1$ and regular fibre (a localization of a geometrically regular fibre
+of $A \to \widehat{A}_{(a)}$); hence $(U/(d))_{\widetilde{\fp}_1}$ is
+regular by the flat local dimension formula (Stacks Project, Tag~00ON)
+and lifting generators of the maximal ideals. Letting $\fP_1 \subset U$
+be the preimage of $\widetilde{\fp}_1$, the localization $U_{\fP_1}$ is
+regular because $d \in \fP_1 U_{\fP_1}$ is a nonzerodivisor on $U$ with
+regular quotient $U_{\fP_1}/(d)$. Letting $\fq_1 = B \cap \fP_1$,
+regularity descends along the flat local homomorphism
+$B_{\fq_1} \to U_{\fP_1}$ (Stacks Project, Tags~00NU and~00OF), so
+$B_{\fq_1}$ is regular.
+
+The characters $\chi^q$ ($q \in Q$) outside $\fq_1$ are precisely those
+with $q \in F_1$ (since $\widetilde{\fp}_1 \cap R = \fp_1$). Inverting
+them does not change $B_{\fq_1}$ and splits $Q + F_1^{\mathrm{gp}} \simeq F_1^{\mathrm{gp}} \oplus P_1$
+with $P_1$ sharp and saturated. Writing $C = \ZZ[F_1^{\mathrm{gp}}][Y]$,
+the ring $B_{\fq_1}$ is the localization of $C[P_1]$ at a prime
+$\fq'_1 = \fq_C \oplus I_+$ containing the augmentation ideal
+$I_+ = \bigoplus_{b \in P_1 \setminus \{0\}} C z^b$, where
+$\fq_C = \fq'_1 \cap C$. Note that $C$ is a Laurent polynomial ring over
+$\ZZ$, so $C_{\fq_C}$ is automatically regular, and $\fq_C \cap \ZZ$ is
+either $(0)$ or $(p)$ (as $\fq_C$ generalizes $\fP \cap C$ over $(p)$).
+By the dimension formula (Stacks Project, Tag~02JU, applied over $\QQ$
+if $\fq_C \cap \ZZ = (0)$ and over $\ZZ$ otherwise), the Krull dimension
+of $B_{\fq_1}$ exceeds $\dim C_{\fq_C}$ by $\rk P_1^{\mathrm{gp}}$. On
+the other hand, because $P_1$ is sharp,
+$(\fq'_1)^2 = \fq_C^2 \oplus (\fq_C I_+ + I_+^2)$, so modulo
+$(\fq'_1)^2$ the nonconstant $P_1$-monomials that survive are precisely
+the indecomposable elements of $P_1$ with coefficients in the residue
+field $\kappa(\fq_C)$, independently of the degree-zero part
+$\fm_{C_{\fq_C}} / \fm_{C_{\fq_C}}^2$. Thus the embedding dimension of
+$B_{\fq_1}$ exceeds that of $C_{\fq_C}$ by the number of indecomposables
+of $P_1$. Because both $B_{\fq_1}$ and $C_{\fq_C}$ are regular, the
+number of indecomposables equals $\rk P_1^{\mathrm{gp}}$. Induction on a
+strictly positive weight shows that the indecomposables generate $P_1$
+(and hence the free abelian group $P_1^{\mathrm{gp}}$), so they form a
+free basis of $P_1$.
+
+Lift this free basis of $P_1$ to elements $t_i \in Q$, and pull back its
+dual coordinate functionals along $L \to L/F_1^{\mathrm{gp}} = P_1^{\mathrm{gp}}$
+to obtain forms $\varphi_i \in \operatorname{Hom}(L, \ZZ)$ vanishing on
+$F_1$ with $\varphi_i(t_j) = \delta_{ij}$. Each $\varphi_i$ is primitive
+(since $\varphi_i(t_i) = 1$) and is a facet form of $Q$: indeed, its
+kernel lattice $\ker(\varphi_i) \subseteq L$ is generated by
+$F_1^{\mathrm{gp}}$ and the remaining lifts $t_j$ ($j \neq i$), all of
+which lie in $Q \cap \ker(\varphi_i)$ (up to signs in $F_1$). For any
+$q \in Q$, writing its image in $P_1$ as $\sum_i n_i \bar{t}_i$
+($n_i = \varphi_i(q) \ge 0$) gives $q - \sum_i n_i t_i \in F_1^{\mathrm{gp}} = F_1 - F_1$,
+yielding the displayed decomposition $q + f_2 = f_1 + \sum_i n_i t_i$.
+Conversely, for any lists $(t_i, \varphi_i)$ satisfying the stated
+conditions, applying $\varphi_i$ to the decomposition shows that the
+images $\bar{t}_i \in P_1$ form a free basis of the sharp monoid $P_1$,
+and hence coincide with the indecomposable basis up to permutation.
+
+For each $i$, let $H_i = Q \cap \ker(\varphi_i)$. By
+Lemma~\ref{lem:c3-adic-exact}, the ideal $\fp_i = I_R(Q \setminus H_i)$
+is prime in $R$. Since $F_1 \subseteq H_i$, every generator of $\fp_i$
+is a nonunit in $R_1$, so $\fp_i \subseteq \fp_1$ and $\fp_i R_1$ is a
+proper prime ideal of $R_1$. The decomposition
+$q + f_2 = f_1 + \sum_j n_j t_j$ gives $n_i = \varphi_i(q) \ge 1$ for
+every $q \in Q \setminus H_i$, while $x^{f_1}, x^{f_2} \in R_1^\times$,
+so $\fp_i R_1 = (x^{t_i}) R_1$; thus $x^{t_i}$ is prime in $R_1$. For
+$i' \neq i$, we have $t_{i'} \in H_i$, so $x^{t_{i'}} \notin \fp_i$ by
+the membership criterion at $R$ and hence $x^{t_{i'}} \notin \fp_i R_1 = (x^{t_i}) R_1$;
+no $x^{t_i}$ divides another. To verify freeness modulo $R_1^\times$,
+write any $b \in L$ as $q_1 - q_2$ ($q_1, q_2 \in Q$); the decomposition
+expresses $x^b$ up to a unit of $R_1$ as $\prod_i (x^{t_i})^{m_i}$
+($m_i = \varphi_i(b) \in \ZZ$). If $x^b \in R_1^\times$, then all
+exponents $m_i$ vanish by primality and pairwise non-association of the
+$x^{t_i}$. Finally, because $\beta$ is interior in $Q$, every
+$\varphi_i(\beta) > 0$, so $x^\beta$ is a unit times
+$\prod_i (x^{t_i})^{\varphi_i(\beta)}$, giving the asserted boundary
+radical (including for the empty list when $F_1 = Q$).
+\end{proof}
+
+\begin{theorem}[The components and their orders]
+\label{thm:c3-adic-comps}
+Under Standing setup~\ref{setup:c3-facet-point}, the boundary components
+through $R$ correspond bijectively to the primitive facet forms
+$\varphi$ of $Q$. For each such component, its valuation order on $x^b$
+equals $\varphi(b)$ for every $b \in L$, and the component lies in the
+support of $\pi$ if and only if $\varphi(\alpha) \neq 0$. Moreover, the
+assertions of Lemma~\ref{lem:c3-adic-unit} hold at every generization of
+$R$ in $V$ where $a$ is invertible.
+\end{theorem}
+
+\begin{proof}
+For each primitive facet form $\varphi$ of $Q$, let
+$H_\varphi = Q \cap \ker(\varphi)$ and set
+$\fp_\varphi = I_R(Q \setminus H_\varphi)$, which is prime in $R$ by
+Lemma~\ref{lem:c3-adic-exact}. By the finite-intersection formula of
+Lemma~\ref{lem:c3-adic-exact}, $\bigcap_\varphi \fp_\varphi$ is
+generated by the monomials $x^q$ with $\varphi(q) > 0$ for every facet
+form $\varphi$. For any such $q$, choosing $N \in \ZZ_{>0}$ large enough
+makes $\varphi(Nq - \beta) \ge 0$ for every $\varphi$, hence
+$Nq - \beta \in Q$ by saturation of $Q$, so $(x^q)^N \in (x^\beta)$.
+Conversely, $\beta$ is interior, so $\varphi(\beta) > 0$ for all
+$\varphi$ and $x^\beta \in \bigcap_\varphi \fp_\varphi$. Hence
+$\bigcap_\varphi \fp_\varphi = \sqrt{(x^\beta)}$. Distinct facets are
+incomparable, so their primes $\fp_\varphi$ are incomparable by the
+membership criterion at $R$. Thus the $\fp_\varphi$ are precisely the
+minimal primes of $(x^\beta)$ in the normal local domain $R$, hence
+precisely the height-$1$ primes in the total boundary.
+
+At each facet prime $\fp_\varphi$, the local ring $R_{\fp_\varphi}$ is a
+discrete valuation ring by normality of $R$, and its unit face in $Q$ is
+$H_\varphi$ by the membership criterion. Since $\varphi$ is primitive,
+choose $v \in L$ with $\varphi(v) = 1$, and add a sufficiently large
+multiple of an integral relative interior point $h_0$ of $H_\varphi$ to
+obtain $t_0 \in Q$ with $\varphi(t_0) = 1$. By the same argument, every
+$w \in \ker(\varphi) \subseteq L$ lies in $H_\varphi - H_\varphi$. Hence
+for every $b \in L$, $b - \varphi(b) t_0 \in H_\varphi - H_\varphi$, so
+$x^b$ is a unit of $R_{\fp_\varphi}$ times $(x^{t_0})^{\varphi(b)}$.
+Since every generator $x^q$ ($q \in Q \setminus H_\varphi$) of
+$\fp_\varphi$ has $\varphi(q) \ge 1$, the element $x^{t_0}$ generates
+the maximal ideal of $R_{\fp_\varphi}$. This proves both the order
+formula $\ord_{R_{\fp_\varphi}}(x^b) = \varphi(b)$ and the criterion
+$\varphi(\alpha) \neq 0$ for support in $\pi = (x^\alpha)$.
+
+To match this with the intrinsic definition of a boundary component,
+recall that an intrinsic component is a log regular stratum point whose
+boundary monoid modulo units has a single nonunit generator. In log
+coordinates this forces monoid rank $1$, while the stratum condition
+makes the quotient by nonunit monomials zero-dimensional, giving local
+dimension $1$. Conversely, each discrete valuation ring $R_{\fp_\varphi}$
+above has log coordinates given by its uniformizer $x^{t_0}$ with
+boundary radical equal to its maximal ideal, satisfying both the stratum
+and single-generator properties. By separatedness of $V$, every
+intrinsic component through $R$ is a localization of $R$, so the list
+$\{R_{\fp_\varphi}\}$ is exhaustive and its intrinsic order agrees with
+the calculation above. Finally, separatedness likewise implies that
+every generization of $R$ in $V$ is a localization of $R$ and hence a
+chart point of $A$, so Lemma~\ref{lem:c3-adic-unit} applies at every
+generization where $a$ is invertible.
+\end{proof}
+
+\section{Building a chart at a log regular point}
+\label{sec:c3-building-chart}
+
+The key advantage of completing along $a = x^\alpha$ is that the entire
+adic chart can be lifted from its first truncation $A/aA$ by deformation
+theory. It is essential to include lifts of an absolute residue
+$p$-basis among the polynomial variables, even when they are inseparable
+over the original coefficient field.
+
+\begin{lemma}[The first truncation]
+\label{lem:c3-adic-first}
+Let $A$ be a Noetherian ring and let $R = A_\fm$ have log coordinates
+consisting of a sharp toric monoid $Q \subset L = \ZZ^r$, monomials
+$x^q$ ($q \in Q$), and transverse elements $y_1, \ldots, y_c$, so that
+the nonconstant monomials and the $y_i$ generate $\fm_R$ and
+$\dim R = r + c$. Let $a = x^\alpha$ be a nonunit of $R$, with
+$\alpha \in Q$. Suppose that $A/aA$ is of finite type over a field of
+characteristic $p > 0$ with finite $p$-basis, and that all specified
+monomials $x^q$ and transverse elements $y_i$ lie in $A$. Then, after
+shrinking $A$ to a single principal open containing $\fm$, there exist
+additional elements $z_j \in A$ such that for
+\[
+  B = \ZZ[Q][Y, Z], \qquad t = \chi^\alpha, \qquad
+  B_1 = B/(p, t), \qquad C = A/aA,
+\]
+the homomorphism $B_1 \to C$ defined by $x, y, z$ is flat and its
+relative Frobenius $C \otimes_{B_1, F} B_1 \to C$ is an isomorphism.
+\end{lemma}
+
+\begin{proof}
+Let $l = R/\fm_R$ be the residue field at $\fm$. Both $C = A/aA$ and $l$
+have finite Frobenius, since finiteness of Frobenius holds on polynomial
+rings over a field with finite $p$-basis (by the $p$-box calculation)
+and passes to quotients and localizations. Choose lifts $z_j \in A$ of a
+finite $p$-basis $\bar{z}_j$ of $l$ after clearing finitely many
+denominators outside $\fm$.
+
+Choose a strictly positive integral weight $w$ on $Q \setminus \{0\}$
+and assign each $y_i$ weight $1$. Filter $R$ by the ideals $F_n$
+generated by all products $x^q y^b$ of weight $w(q) + |b| \ge n$. We
+claim that the natural graded surjection
+\[
+  \psi \colon l[Q][Y] \longrightarrow \operatorname{gr} R
+\]
+is an isomorphism. Surjectivity holds because $F_1 = \fm_R$, so
+multiplication by $\fm_R$ raises weight. Letting $M \ge 1$ bound the
+weights of a finite generating set of $Q \setminus \{0\}$ (and $1$ for
+$Y$; note $r \ge 1$ because $a = x^\alpha$ is a nonunit), we have
+$\fm_R^n \subseteq F_n \subseteq \fm_R^{\lceil n/M \rceil}$ for all
+$n \ge 1$. By the Hilbert--Samuel dimension theorem (Stacks Project,
+Tag~00KQ), the cumulative lengths $\operatorname{length}_R(R/F_n)
+= \dim_l((\operatorname{gr} R)_{<n})$ therefore grow proportionally to
+$n^{r+c}$ as $n \to \infty$. If $\ker(\psi)$ were nonzero, it would
+contain a nonzero homogeneous element $g$ of some positive degree $h \ge 1$
+(degree $0$ is the identity on $l$). Since $l[Q][Y]$ is a domain,
+multiplication by $g$ is injective, so
+\[
+  \dim_l\bigl((l[Q][Y]/(g))_{<n}\bigr)
+  = \dim_l\bigl(l[Q][Y]_{[n-h, n)}\bigr)
+\]
+for $n \ge h$. Because $w$ is strictly positive on the sharp closed cone
+$\cone_\RR(Q) \setminus \{0\}$, the region of weight at most $n$ in
+$\cone_\RR(Q) \times \RR_{\ge 0}^c$ lies inside a coordinate box of side
+$O(n)$ in $\RR^{r+c}$. Fixing all coordinates except one whose weight
+coefficient is nonzero leaves $O(n^{r+c-1})$ choices, and for each such
+choice the condition $w(q) + |b| \in [n-h, n)$ allows boundedly many
+integer values for the remaining coordinate. Thus
+$\dim_l((\operatorname{gr} R)_{<n}) = O(n^{r+c-1})$, contradicting the
+$n^{r+c}$ growth rate. Hence $\psi$ is an isomorphism.
+
+Because the initial form $t = \chi^\alpha$ of $a$ is a nonzerodivisor in
+the domain $l[Q][Y] \simeq \operatorname{gr} R$ and $\bigcap_n F_n = 0$
+by Krull's intersection theorem, we have $F_n \cap aR = a F_{n - w(\alpha)}$
+for all $n$ (setting $F_k = R$ for $k \le 0$), so passage to $R/(a)$
+yields $\operatorname{gr}(R/(a)) \simeq l[Q][Y]/(t)$. Consequently, the
+$\fm$-adic completion $\widehat{R}_1$ of $R/(a)$ (which has
+characteristic $p$) identifies with
+\[
+  l[[Q, Y]] / (t),
+\]
+where completion is at the ideal $(Q \setminus \{0\}, Y)$. To ensure
+that this identification maps the residue $p$-basis $\bar{z}_j$ to the
+prescribed lifts $z_j$, we construct the coefficient field
+$\sigma \colon l \to \widehat{R}_1$ explicitly modulo $\fm^n$ for each
+$n \ge 1$. Choose $h \ge 1$ with $p^h \ge n$. Every $u \in l$ has a
+unique representation $u = \sum_I c_I^{p^h} \bar{z}^I$ ($c_I \in l$)
+with multi-indices $I \in \{0, \ldots, p^h - 1\}^s$. Taking arbitrary
+lifts $\tilde{c}_I \in \widehat{R}_1/\fm^n$ of $c_I$, set
+\[
+  \sigma_{n, h}(u) = \sum_I \tilde{c}_I^{p^h} z^I \;\in\; \widehat{R}_1/\fm^n.
+\]
+Since $p^h \ge n$ and $\operatorname{char}(\widehat{R}_1) = p$, any
+change of lift $\tilde{c}_I \mapsto \tilde{c}_I + m$ ($m \in \fm/\fm^n$)
+leaves $\tilde{c}_I^{p^h}$ unchanged. Additivity is immediate in
+characteristic $p$, and multiplicativity holds modulo $\fm^n$ including
+carries: writing $I + J = p^h Q_{I,J} + R_{I,J}$ with
+$R_{I,J} \in \{0, \ldots, p^h - 1\}^s$, each carry factor
+$z^{p^h Q_{I,J}} = (z^{Q_{I,J}})^{p^h}$ transfers into the $p^h$-th root
+coefficient, giving a valid lift of the product's root coefficient in
+$l$. Clearly $\sigma_{n, h}(\bar{z}_j) = z_j$ (as $p^h \ge p > 1$).
+Refining the box from $h$ to $h + 1$ produces the exact same map by the
+same lift-independence, and the maps are compatible as $n$ varies,
+defining a coefficient field $\sigma \colon l \to \widehat{R}_1$ in the
+inverse limit with $\sigma(\bar{z}_j) = z_j$. The induced map
+$l[[Q, Y]]/(t) \to \widehat{R}_1$ agrees with the graded isomorphism
+$l[Q][Y]/(t) \xrightarrow{\sim} \operatorname{gr}(R/(a))$ and is
+therefore an isomorphism by completeness and separatedness.
+
+We now verify that the relative Frobenius of $B_1 \to \widehat{R}_1$ is
+an isomorphism. The map $\FF_p[Z] \to l$ ($Z_j \mapsto \bar{z}_j$) has
+isomorphism relative Frobenius by comparing the two $p$-boxes. This
+property passes to base change along $\FF_p[Z] \to B_1$ (giving
+$B_1 \to l[Q][Y]/(t)$), and then to completion at $(Q \setminus \{0\}, Y)$
+by the finite-module completion argument of
+Lemma~\ref{lem:c3-adic-change}, yielding
+$\widehat{R}_1 \otimes_{B_1, F} B_1 \xrightarrow{\sim} \widehat{R}_1$.
+Now consider the relative Frobenius homomorphism
+$\Phi_C \colon C \otimes_{B_1, F} B_1 \to C$ as a map of finitely
+generated modules over the first factor $C$ (finite because $F_{B_1}$
+and $F_C$ are finite). Localizing at $\fm/aA$ and tensoring over the
+first $C$ with $\widehat{R}_1$ recovers
+$\widehat{R}_1 \otimes_{B_1, F} B_1 \xrightarrow{\sim} \widehat{R}_1$
+(using cofinality of $\fm^{[p]}$ with $\fm$ on the finite
+$F_{R/(a)}$-module $R/(a)$). By faithful flatness of
+$R/(a) \to \widehat{R}_1$, the localization of $\Phi_C$ at $\fm/aA$ is
+an isomorphism. Since $\ker(\Phi_C)$ and $\operatorname{coker}(\Phi_C)$
+are finitely generated $C$-modules, inverting a single element of
+$C \setminus (\fm/aA)$ (whose lift to $A \setminus \fm$ combines with
+the earlier denominator clearing into one principal open of $A$) makes
+$\Phi_C$ an isomorphism.
+
+By the square-zero lifting argument of Lemma~\ref{lem:c3-adic-change},
+the map $B_1 \to C$ is therefore formally \'etale. For any prime
+$\fp \subset C$ and $\fq = B_1 \cap \fp$, the local homomorphism
+$(B_1)_\fq \to C_\fp$ remains formally \'etale (units lift across
+square-zero ideals), hence formally smooth for the maximal-ideal
+topology. By the local Noetherian formal smoothness criterion (Stacks
+Project, Tag~07NQ), $(B_1)_\fq \to C_\fp$ is flat, so $B_1 \to C$ is
+flat.
+\end{proof}
+
+\begin{proofidea}
+Starting from the first truncation $B_1 \to C$ of
+Lemma~\ref{lem:c3-adic-first}, the flatness and relative Frobenius
+isomorphism make the Frobenius square a derived pushout, forcing
+$L_{C/B_1}$ to be both isomorphic to its Frobenius pullback and zero,
+hence $L_{C/B_1} = 0$. The same vanishing holds modulo every power of
+$J = (p, t)$ by nilpotent Nakayama, killing the $\operatorname{Ext}^2$
+obstruction to flat infinitesimal lifting $C_n \mapsto C_{n+1}$ at every
+step. Taking $S = \varprojlim C_n$ produces a Noetherian $(p,t)$-adically
+complete lift; formal \'etaleness modulo every $p^n$ then inductively
+lifts $S \to A/a^n A$, and choosing $g \in S$ lifting $p/a$ identifies
+$S/(p - tg) \simeq \widehat{A}_{(a)}$.
+\end{proofidea}
+
+\begin{lemma}[Lifting the first truncation]
+\label{lem:c3-adic-lift}
+With the notation and conclusions of Lemma~\ref{lem:c3-adic-first},
+there exists a Noetherian $(p, t)$-adically complete $B$-algebra $S$
+with $S/(p, t) = C$ satisfying all the chart ring conditions of
+Standing setup~\ref{setup:c3-adic-chart} before the choice of $g$ (it is
+$p$-torsion-free, complete for $(p)$ and $(p,t)$, flat over $B$ modulo
+$p$, formally \'etale over $B$ modulo $p^n$ for every $n > 0$, and has
+finite Frobenius modulo $p$). If moreover $p \in aA$, $A$ is Noetherian,
+and $a$ is a nonzerodivisor in $A$, then there exists $g \in S$ giving a
+compatible isomorphism
+\[
+  S / (p - tg) \;\simeq\; \widehat{A}_{(a)}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $J = (p, t) \subset B$ and $B_n = B/J^n$. We first show that the
+cotangent complex $L_{C/B_1}$ vanishes in $D(C)$. Because $B_1 \to C$ is
+flat and $C \otimes_{B_1, F} B_1 \xrightarrow{\sim} C$, the commutative
+square formed by the Frobenius endomorphisms of $B_1$ and $C$ is a
+derived base change square ($C \otimes^{\mathbf{L}}_{B_1, F} B_1 \simeq C$).
+By base change for the cotangent complex (Stacks Project, Tag~08QQ,
+Lemma~92.6.2), the induced map
+\[
+  L_{C/B_1} \otimes^{\mathbf{L}}_{C, F} C \longrightarrow L_{C/B_1}
+\]
+is an isomorphism in $D(C)$. On the other hand, this map is zero by the
+Frobenius homotopy (Stacks Project, Tag~0G5X / Lemma~92.10.2, Tag~0G5Z):
+equivalently, on a simplicial polynomial resolution $P_\bullet \to C$
+over $B_1$, the Frobenius lift $F_{P_\bullet}$ over $F_{B_1}$ acts on
+relative K\"ahler differentials by $d(x) \mapsto d(x^p) = p x^{p-1} dx = 0$
+in every simplicial degree. Since the map is both an isomorphism and
+zero, $L_{C/B_1} = 0$.
+
+We now construct a compatible inverse system of flat Noetherian
+$B_n$-algebras $C_n$ starting from $C_1 = C$. Assume $C_n$ has been
+constructed with $C_n / J C_n \simeq C$. By flat base change (Tag~08QQ),
+$L_{C_n/B_n} \otimes^{\mathbf{L}}_{C_n} C \simeq L_{C/B_1} = 0$. Since
+$L_{C_n/B_n}$ is bounded above in cohomological degrees ($\le 0$), any
+nonzero top cohomology module $H^k(L_{C_n/B_n})$ would satisfy
+$H^k(L_{C_n/B_n}) \otimes_{C_n} C = 0$, impossible because $J C_n$ is
+nilpotent (so $M = J M$ implies $M = J^n M = 0$ for any $C_n$-module $M$).
+Hence $L_{C_n/B_n} = 0$. In passing from $B_n$ to $B_{n+1}$, the kernel
+$E = J^n / J^{n+1}$ is square-zero. We require a $B_{n+1}$-algebra
+extension $C_{n+1} \to C_n$ with square-zero kernel
+$E \otimes_{B_n} C_n$ and structural map $E \to E \otimes_{B_n} C_n$,
+$e \mapsto e \otimes 1$. By the Stacks Project (Tag~08SM / Lemma~92.16.1,
+Tag~08SP), the sole obstruction lies in
+\[
+  \operatorname{Ext}^2_{C_n}\bigl(L_{C_n/B_n},\; E \otimes_{B_n} C_n\bigr),
+\]
+which vanishes. The resulting extension $C_{n+1}$ is Noetherian because
+$C_n$ is Noetherian and the square-zero kernel $E \otimes_{B_n} C_n$ is
+a finitely generated $C_n$-module. By construction,
+$E C_{n+1} = \ker(C_{n+1} \to C_n) \simeq E \otimes_{B_n} C_n$, so
+$C_{n+1} / E C_{n+1} = C_n$ and the multiplication map
+$E \otimes_{B_{n+1}} C_{n+1} \to C_{n+1}$ is injective. From the
+exact sequence $0 \to E \to B_{n+1} \to B_n \to 0$, this gives
+$\operatorname{Tor}_1^{B_{n+1}}(B_n, C_{n+1}) = 0$, so the nilpotent
+flatness criterion (Stacks Project, Tag~00ML) proves that $C_{n+1}$ is
+flat over $B_{n+1}$.
+
+Set $S = \varprojlim_n C_n$, with limit filtration
+$K_n = \ker(S \to C_n)$. Because $(p, t)$ is a regular sequence in
+$B = \ZZ[Q][Y, Z]$ ($B$ is $\ZZ$-free and $B/pB$ is a domain with
+$t \neq 0$), the associated graded algebra $\bigoplus_{h \ge 0} J^h/J^{h+1}$
+is the polynomial ring $B_1[P, T]$ on the initial forms $P, T$ of $p, t$:
+explicitly, if $\sum_{i=0}^h b_i p^i t^{h-i} \in J^{h+1}$, reducing
+modulo $p$ and cancelling the regular element $t$ gives
+$b_0 = p u + t v \in J$, hence
+$p\bigl((b_1 + u t) t^{h-1} + \sum_{i=2}^h b_i p^{i-1} t^{h-i}\bigr) \in J^{h+1} \cap pB = p J^h$,
+and cancelling $p$ yields $b_i \in J$ for all $i$ by induction on $h$.
+By flatness of $B_n \to C_n$, we obtain
+$\bigoplus_{h \ge 0} K_h / K_{h+1} \simeq C[P, T]$. We claim that
+$K_n = J^n S$: clearly $J^n S \subseteq K_n$, and conversely for any
+$x \in K_n$, because $C[P, T]_{\ge n}$ is generated by the $n + 1$
+monomials $P^i T^{n-i}$, successive subtraction expresses $x$ as a
+combination of $p^i t^{n-i}$ with coefficients given by convergent
+series of orders $0, 1, \ldots$ in the $\{K_m\}$-complete ring $S$.
+Hence $S$ is $J$-adically complete with $S/J^n S = C_n$ (in particular
+$S/(p, t) = C$). The same successive-approximation argument applied to
+lifts of a finite generating set of the initial ideal in the Noetherian
+ring $C[P, T]$ shows that every ideal of $S$ is finitely generated, so
+$S$ is Noetherian. Because $P$ is a nonzerodivisor in $C[P, T]$ and $S$
+is $J$-adically separated, $p$ is a nonzerodivisor in $S$; moreover,
+$S/pS$ has associated graded ring $C[T]$ for the $(t)$-adic filtration
+and is $(t)$-adically separated, so $t$ is a nonzerodivisor in $S/pS$.
+Completeness of $S$ for $(p)$ follows from $(p, t)$-adic completeness
+and Noetherianity exactly as in Lemma~\ref{lem:c3-adic-change}.
+
+Write $S_0 = S/pS$ and $B_0 = B/pB$. Since $S_0$ is $(t)$-adically
+complete, $t$ lies in every maximal ideal of $S_0$; since $t$ is regular
+on both $B_0$ and $S_0$ and $S_0 / t S_0 = C$ is flat over
+$B_0 / t B_0 = B_1$, the local flatness criterion along $(t)$ (Tag~00MK)
+shows that $S_0$ is flat over $B_0$. Now consider the relative Frobenius
+map
+\[
+  \Phi_0 \colon S_0 \otimes_{B_0, F} B_0 \longrightarrow S_0,
+  \qquad s \otimes b \longmapsto s^p b.
+\]
+Both source and target are flat over the second factor $B_0$ (the source
+by base change of $B_0 \to S_0$ along $F_{B_0}$), so $t_2$ (the element
+$t$ acting from the second $B_0$) is a nonzerodivisor on both modules.
+On the source, the first $t$ satisfies $t_1 (s \otimes b) = s \otimes (t^p b) = t_2^p (s \otimes b)$;
+in particular, modulo $t_2$ the image of $t_1$ vanishes, so
+$\Phi_0 \bmod t_2$ identifies with the first-truncation isomorphism
+$C \otimes_{B_1, F} B_1 \xrightarrow{\sim} C$. By regularity of $t_2$ on
+both sides and induction on $n$ (via the five lemma on multiplication by
+$t_2^n$), $\Phi_0$ is an isomorphism modulo $t_2^n$ for every $n \ge 1$.
+Both modules are complete and separated for the $t_2$-adic topology: the
+target $S_0$ directly, and the source because it is a finitely generated
+module over the first $S_0$ (as $B_0$ has finite Frobenius), hence
+$t_1$-adically complete and separated, while $t_1 = t_2^p$ makes the
+$t_1$-adic and $t_2$-adic topologies coincide. Passing to the inverse
+limit over $n$ proves that $\Phi_0$ is an isomorphism, which also gives
+finiteness of Frobenius on $S_0$. The lifting argument of
+Lemma~\ref{lem:c3-adic-change} now establishes formal \'etaleness of
+$B \to S$ modulo every $p^n$ ($n > 0$).
+
+Finally, assume $p \in aA$, $A$ is Noetherian, and $a$ is a
+nonzerodivisor in $A$. Then $B \to A$ induces $B/p^n B \to A/a^n A$ for
+every $n \ge 1$ (as $p^n \in a^n A$). Starting from
+$\psi_1 \colon S \to S/(p, t) = C = A/aA$, for each $n \ge 2$ the
+surjection $A/a^n A \to A/a^{n-1} A$ is a square-zero extension of
+$B/p^n B$-algebras (since $2(n-1) \ge n$), so formal \'etaleness modulo
+$p^n$ inductively supplies a unique compatible $B$-algebra lift
+$\psi_n \colon S \to A/a^n A$. Taking the inverse limit gives a
+$B$-algebra homomorphism $\psi \colon S \to \widehat{A}_{(a)}$ sending
+$t \mapsto a$ and inducing $S/(p, t) \xrightarrow{\sim} A/aA$ modulo
+$t$. Because $S$ is $(t)$-adically complete (by $(p, t)$-adic
+completeness and closedness of $(t^n)$), successive approximation by
+multiples of $t^n$ shows that $\psi$ is surjective. Choose $g \in S$
+mapping under $\psi$ to $p/a \in A \subseteq \widehat{A}_{(a)}$ (well
+defined since $p \in aA$ and $a$ is regular in $A$). Then
+$\psi(p - tg) = 0$, giving a surjection
+$\bar{\psi} \colon S/(p - tg) \twoheadrightarrow \widehat{A}_{(a)}$
+which is an isomorphism modulo $t$. Since $a$ remains a nonzerodivisor
+on the flat completion $\widehat{A}_{(a)}$, any $x \in \ker(\bar{\psi})$
+lies in $t(S/(p - tg))$, and cancelling $a$ and iterating places $x$ in
+$\bigcap_{n \ge 1} t^n (S/(p - tg))$. That intersection vanishes because
+$S/(p - tg)$ is $(p, t)$-adically separated and $(p, t) = (t)$ modulo
+$p - tg$. Thus $\bar{\psi}$ is an isomorphism.
+\end{proof}
+
+\begin{theorem}[The centred chart]
+\label{thm:c3-adic-existence}
+Let $\Lambda$ be a complete Noetherian local ring whose maximal ideal is
+generated by the prime $p$ and a finite tuple $t_i$, and whose residue
+field has characteristic $p$ with finite $p$-basis. Let $A \subset K$ be
+a normal affine chart (of finite type over $\Lambda$). Suppose $\pi$ is
+given on $A$ by finitely many generators and everywhere contains $p$ and
+the $t_i$. Fix finitely many finite lists of discrete valuation rings of
+$K$ as additional divisors. At a point $R = A_\fm$ where $\pi$ is
+principal and proper, assume log regularity for the total boundary. Then
+for every given log coordinate system at $R$, there is a principal open
+neighbourhood of $R$ in $\Spec A$ admitting an adic chart using exactly
+its monoid and characters, on which $\pi$ is generated by $x^\alpha$,
+the total boundary has radical $\sqrt{(x^\beta)}$, and the chart is
+centred and shrunk at $R$.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{D}$ be the finite union of the given lists of discrete
+valuation rings of $K$. At each point $A_\fp$ of $\Spec A$, the
+additional-divisor ideal consists of those elements of $A_\fp$ that are
+nonunits in every $W \in \mathcal{D}$ containing $A_\fp$. Consider the
+finite intersection $I_{\mathcal{D}} = \bigcap_{W \in \mathcal{D},\, A \subseteq W} (\fm_W \cap A)$
+of prime centres in $A$. For each $W \in \mathcal{D}$ with
+$A \subseteq W$, we have $A_\fp \subseteq W$ if and only if
+$\fm_W \cap A \subseteq \fp$; upon localizing $I_{\mathcal{D}}$ at $\fp$,
+every prime centre not contained in $\fp$ becomes the unit ideal, while
+every centre contained in $\fp$ localizes to
+$(\fm_W \cap A) A_\fp = \fm_W \cap A_\fp$ (since elements of
+$A \setminus \fp$ are units in $W$). Hence the additional-divisor ideal
+on $\Spec A$ is the localization of $I_{\mathcal{D}}$, and the total
+boundary ideal is $\pi \cdot I_{\mathcal{D}}$.
+
+At $R$, the total boundary radical is $\sqrt{(x^\beta)}$ for an interior
+element $\beta \in Q$. Because $\pi \cdot I_{\mathcal{D}} \subseteq \pi$,
+some positive power of $x^\beta \in K^\times$ belongs to $\pi R$, so the
+generator of $\pi R$ is nonzero and divides a power of $x^\beta$. By the
+log coordinate property, this generator is therefore an associate in $R$
+of $x^\alpha$ for some $\alpha \in Q$ (with $\alpha \neq 0$ since
+$\pi R$ is proper). Injectivity of $Q$ modulo $R^\times$ ensures that
+$Q$ is sharp and all its nonconstant monomials are nonunits in $R$ (the
+centring condition at $R$). Clearing finitely many denominators outside
+$\fm$ realizes on a single principal open neighbourhood of $R$ all
+finitely many monoid generators of $Q$, all transverse elements $y_i$,
+the ideal equality $\pi = (x^\alpha)$, and both radical inclusions
+$\sqrt{\pi \cdot I_{\mathcal{D}}} = \sqrt{(x^\beta)}$ (the latter
+requiring only power tests on finite generating sets). On that open,
+$\fm_\Lambda = (p, t_1, \ldots) \subseteq \pi = (x^\alpha)$, so
+$A/(x^\alpha)$ is of finite type over the residue field $\Lambda/\fm_\Lambda$,
+and $x^\alpha \in K^\times$ is regular in the domain $A$. Applying
+Lemmas~\ref{lem:c3-adic-first} and~\ref{lem:c3-adic-lift} (and composing
+$A \to \widehat{A}_{(a)}$ with the inverse of
+$S/(p - tg) \xrightarrow{\sim} \widehat{A}_{(a)}$) yields the required
+adic chart on a principal open neighbourhood of $R$.
+
+To enforce the shrinking condition at $R$, consider every nonzero
+functional $\lambda \in \operatorname{Hom}(Q, \NN)$ and the ideal
+$I_\lambda = (x^q : q \in Q,\ \lambda(q) > 0)$. Using a fixed finite
+generating set of $Q$, $I_\lambda$ is generated by the subset of
+generators on which $\lambda$ is positive, so only finitely many
+distinct ideals $I_\lambda$ arise. For each such $I_\lambda$ and each of
+its finitely many minimal primes $\fp$ not contained in $\fm$ (that is,
+irreducible components of $V(I_\lambda)$ missing $R$), choose one
+element in $\fp \setminus \fm$ and invert the product of all these
+elements. On the resulting principal open, every minimal prime of every
+$I_\lambda$ is contained in $\fm$; consequently, for every point in
+$V(I_\lambda)$, a minimal prime of $I_\lambda$ contained in its prime
+gives a common generization with $R$ inside $V(I_\lambda)$, which is the
+shrinking condition. Lemma~\ref{lem:c3-adic-change} preserves the adic
+chart under this localization, and clearing denominators combines all
+successive principal opens into a single principal open of the original
+ring $A$.
+\end{proof}
+
+\begin{corollary}[The twelve chart properties]
+\label{cor:c3-adic-twelve}
+For every local ground ring, the complete collection of twelve toric
+adic chart properties holds, with the stipulated Frobenius-lift
+complete-base hypotheses in the clauses that invoke them.
+\end{corollary}
+
+\begin{proof}
+A Frobenius-lift base is complete Noetherian local with maximal ideal
+generated by $p$ and finitely many parameters and with finite residue
+$p$-basis. Theorem~\ref{thm:c3-adic-existence} supplies chart existence
+together with centring and shrinking. Lemma~\ref{lem:c3-adic-change}
+gives localization and orthant removal over an arbitrary ground ring.
+Lemma~\ref{lem:c3-adic-exact} and Theorem~\ref{thm:c3-adic-mono}
+establish the exact monomial ideal identities, weight valuations, and
+integral closure formula (with normality at $R$ following by
+localization from the normal affine chart $A$ with fraction field $K$).
+Corollary~\ref{cor:c3-adic-good} gives boundary log regularity and
+strict normal crossings characterization. Lemma~\ref{lem:c3-adic-tensor}
+and Theorem~\ref{thm:c3-adic-adjoin} provide both toric enlargement
+properties, and Theorem~\ref{thm:c3-adic-class} gives the unit-class
+noncancellation theorem. Finally, Lemma~\ref{lem:c3-adic-unit} supplies
+the quotient and prime-element assertions off the adic divisor, and
+Theorem~\ref{thm:c3-adic-comps} identifies all boundary components and
+their orders.
+\end{proof}
+
+\section{The local cones and the normalized charts}
+\label{sec:c3-local-cones}
+
+\begin{setup}[Good chart spaces and log blowups over a Cohen base]
+\label{setup:c3-good-space}
+We now work over $\Lambda = O[[t_1, \ldots, t_b]]$, where $O$ is a Cohen
+ring with finite residue $p$-basis and chosen Frobenius lift. Let $X$ be
+a normal quasi-projective variety over $\Lambda$ with function field $K$
+containing $\Lambda$, equipped with a nonzero coherent boundary ideal
+$\pi$ containing $p, t_1, \ldots, t_b$ (we write $\pi$ both for this
+ideal and for its pullbacks to birational models over $X$). Fix
+finitely many finite sets $D_i$ of codimension-$1$ points of $X$ lying
+off $V(\pi)$ as additional divisors. Assume that on $X \setminus V(\pi)$
+the total boundary has strict normal crossings and at most one member of
+each list $D_i$ passes through any point. At each point, the \emph{total
+boundary ideal} is the product of $\pi$ and the ideal of local functions
+vanishing along all listed divisors containing the local ring. A
+\emph{boundary monomial} is a nonzero local element dividing a power of
+a local equation of the total boundary up to radical (equivalently, its
+zero locus is contained in the total boundary).
+
+Let $V$ be a separated normal variety of finite type over $\Lambda$ with
+function field $K$, lying over $X$ (meaning every local ring of $V$
+dominates a local ring of $X$). We call $V$ a \emph{good chart space}
+if $\pi$ is locally principal on $V$, $V$ is log regular for the total
+boundary, and on $V \setminus V(\pi)$ the total boundary has strict
+normal crossings with at most one member of each list $D_i$ through any
+point. On a good chart space, Theorem~\ref{thm:c3-adic-existence}
+supplies centred shrunk adic charts at all points of $V(\pi)$. A
+\emph{log blowup} of $V$ means the normalized blowup $\NBl_J(V)$ of a
+nonzero coherent ideal $J$ on $V$ that is generated locally by boundary
+monomials and locally contains a power of $\pi$.
+\end{setup}
+
+We record how the local-subalgebra point convention (identifying points
+of $V$ with their local rings in $K$) interacts with schemes, gluing,
+and listed divisors. Finitely many normal finite-type affine charts in
+$K$ glue along their shared local rings: at any common local ring $R$,
+all finitely many generators of either chart lie in $R$ and hence in a
+principal localization of the other, so the rational identity maps
+identify principal open neighbourhoods (both composites being the
+identity on the generic point of integral affine charts). Uniqueness of
+centres of valuation rings of $K$ ensures separatedness: on any pair of
+affine charts $\Spec A_1, \Spec A_2$, the closure of the generic
+diagonal in $\Spec(A_1 \otimes_\Lambda A_2)$ is $\Spec(A_1 \cdot A_2)$
+(for the subalgebra $A_1 \cdot A_2 \subset K$ generated by $A_1, A_2$).
+Every local ring of $A_1 \cdot A_2$ is dominated by a valuation ring of
+$K$ (Stacks Project, Tag~00IA), whose centres on $\Spec A_1$ and
+$\Spec A_2$ must coincide; on a common affine open neighbourhood
+$U = \Spec A_0$ of that shared point, the diagonal $\Delta(U) \subset U \times_\Lambda U$
+is closed, so the point lies in $\Delta(V)$ and the whole diagonal is
+closed. The same comparison of affine generators shows that domination
+defines the morphism $V \to X$, and coherent ideals in the chart
+description agree with ordinary coherent ideal sheaves by localization.
+Finally, every listed discrete valuation ring $W \in D_i$ containing a
+point ring $R \in V$ is a height-$1$ localization of $R$: letting
+$R_X \in X$ be the ring dominated by $R$, we have
+$R_X \subseteq R \subseteq W$, so separatedness of $X$ gives
+$W = (R_X)_\fp$ for $\fp = \fm_W \cap R_X$; putting $\fq = \fm_W \cap R$
+gives $\fq \cap R_X = \fp$ and hence $W = (R_X)_\fp \subseteq R_\fq \subseteq W$,
+so $W = R_\fq$ with $\htp(\fq) = \dim W = 1$. Thus the listed divisors
+through a point of $V$ are actual height-$1$ generizations, and their
+ideals vary coherently by the intersection-of-centres description in
+Theorem~\ref{thm:c3-adic-existence}.
+
+\begin{lemma}[Faces and strata]
+\label{lem:c3-star-faces}
+At a point $R \in V$ of a good chart space, let $P_R$ be the monoid of
+boundary monomials modulo $R^\times$, and set
+\[
+  \sigma_R = \operatorname{Hom}(P_R, \RR_{\ge 0}), \qquad
+  N_R = \operatorname{Hom}(P_R^{\mathrm{gp}}, \ZZ).
+\]
+The boundary components through $R$ correspond bijectively to the
+primitive rays of $\sigma_R$, acting by their valuation orders. The
+\emph{monomial lattice} is the image of $P_R^{\mathrm{gp}}$ under
+evaluation on these primitive rays. Its index in $\ZZ^{\#\{\text{rays}\}}$
+is finite if and only if $\sigma_R$ is simplicial, and equals $1$ if and
+only if $R$ is a strict normal crossings point of the total boundary.
+
+A \emph{stratum point} is the generic point of a local intersection of
+boundary components (including the empty intersection, which gives $K$);
+equivalently, the radical of the ideal of nonunit boundary monomials is
+its maximal ideal. The stratum points generalizing $R$ correspond
+bijectively to the faces of $\sigma_R$, ordered by reverse inclusion of
+local rings. Globally on $V$, the stratum points are finite in number.
+Every generization $R_1 \supseteq R$ has cone $\sigma_{R_1}$ equal to
+the face of $\sigma_R$ corresponding to its stratum, with lattice
+$N_{R_1} = N_R \cap \Span_\RR(\sigma_{R_1})$.
+\end{lemma}
+
+\begin{proof}
+At a point $R \in V(\pi)$, apply Theorem~\ref{thm:c3-adic-existence} to
+choose a centred adic chart around $R$. By
+Theorem~\ref{thm:c3-adic-comps}, the boundary components through $R$
+correspond bijectively to the primitive facet forms of the sharp monoid
+$P_R$, which are precisely the primitive rays of $\sigma_R$. In
+particular, each component order is additive on products, subtracts on
+quotients of monomials, vanishes on units, and vanishes on a boundary
+monomial if and only if that monomial becomes a unit at the component.
+The same calculation holds for an intrinsic boundary component on any
+normal affine chart: the stratum and single-generator conditions force a
+discrete valuation ring by the rank-and-dimension argument of
+Theorem~\ref{thm:c3-adic-comps}, and multiplication by a unit preserves
+whether an element is a unit times a power of the uniformizer. Off
+$V(\pi)$, ordinary strict normal crossings coordinates identify $P_R$
+with a free orthant $\NN^s$, where distinct boundary parameters are
+prime (as quotienting a regular local ring by any subset of a regular
+system of parameters produces a regular local domain) and divisors of
+their products are products up to units by successive primality.
+
+For every generization $R_1 \supseteq R$, the boundary monoid $P_{R_1}$
+is the image of $P_R$ modulo the group generated by its face $F_1$ of
+monomials becoming units in $R_1$: this follows from
+Corollary~\ref{cor:c3-adic-good} when $\pi$ remains proper at $R_1$,
+from Lemma~\ref{lem:c3-adic-unit} and primality of the $x^{t_i}$ when
+$R \in V(\pi)$ and $R_1 \notin V(\pi)$, and directly in an orthant when
+$R \notin V(\pi)$. Thus every boundary monomial at $R_1$ lifts to $R$ up
+to a unit of $R_1$. Dually, $\sigma_{R_1} = F_1^\perp \cap \sigma_R$ is
+the face of $\sigma_R$ cut out by any relative interior element of
+$F_1$, so precisely the components with zero order on $F_1$ pass through
+$R_1$. Because $F_1^{\mathrm{gp}}$ is saturated in $P_R^{\mathrm{gp}}$
+(as in Lemma~\ref{lem:c3-adic-exact}), the dual lattice
+$N_{R_1} = \operatorname{Hom}(P_R^{\mathrm{gp}}/F_1^{\mathrm{gp}}, \ZZ)$
+identifies with $N_R \cap F_1^\perp = N_R \cap \Span_\RR(\sigma_{R_1})$.
+
+For each face $\tau \preceq \sigma_R$, the ideal
+$\fp_\tau \subset R$ generated by the monomials strictly positive
+somewhere on $\tau$ is prime in $R$ by Lemma~\ref{lem:c3-adic-exact} (or
+the parameter description off $V(\pi)$). Because a monomial in $P_R$
+vanishes on $\tau$ if and only if it vanishes on every primitive ray of
+$\tau$, $\fp_\tau$ is literally the sum of the component primes for the
+rays of $\tau$ (and $(0)$ for $\tau = \{0\}$). Localizing $R$ at
+$\fp_\tau$ yields the corresponding stratum point, whose maximal ideal
+is generated by its nonunit boundary monomials. Conversely, if
+$R_1 = R_\fp \supseteq R$ is any stratum point, then by the lifting
+property just proved, the nonunit boundary monomials of $R_1$ generate
+$\fp_{\tau} R_1$ (where $\tau = \sigma_{R_1}$), which is already prime
+and has radical $\fp R_1$, forcing $\fp = \fp_\tau$. In particular, any
+boundary monomial determines a stratum having precisely the components
+of zero order on it and making that monomial a unit. Globally on the
+Noetherian space $V$, there are finitely many boundary components, and
+the intersection of each subset has finitely many irreducible
+components, proving that the total number of stratum points is finite.
+
+Finally, divisibility of boundary monomials is equivalent to the
+coordinatewise order inequalities on the primitive rays of $\sigma_R$ by
+saturation of $P_R$, and each primitive ray attains the value $1$ on a
+monomial by Theorem~\ref{thm:c3-adic-comps}. Because the primitive rays
+span $N_{R, \RR}$, the evaluation map $P_R^{\mathrm{gp}} \to \ZZ^{\#\{\text{rays}\}}$
+is injective; its image has finite index if and only if the rays are
+linearly independent (that is, $\sigma_R$ is simplicial), and has index
+$1$ if and only if the rays form a $\ZZ$-basis of $N_R$ (equivalently,
+$P_R$ is free, hence $R$ is a strict normal crossings point by
+Corollary~\ref{cor:c3-adic-good}).
+\end{proof}
+
+\begin{lemma}[The charts of a log blowup]
+\label{lem:c3-star-charts}
+A log blowup $f \colon V_1 \to V$ of a good chart space preserves the
+good chart space conditions and is the identity on local rings where the
+centre ideal is principal. At any $R \in V(\pi)$, choose centred
+characters $x^q$ ($q \in Q$) on an affine chart $A$ around $R$ and a
+finite monomial generating set $\Gamma \subseteq Q$ for the centre
+ideal, including $n\alpha$ for some $n > 0$. Over a neighbourhood of
+$R$, the chart of the normalized blowup indexed by $j \in \Gamma$ is
+given by
+\[
+  Q_j = \operatorname{Sat}_L\Bigl(Q + \sum_{q \in \Gamma} \NN(q - j)\Bigr),
+  \qquad A_j = A[x^b : b \in Q_j].
+\]
+Its total boundary still has equation $x^\beta$ up to radical.
+\end{lemma}
+
+\begin{proof}
+Shrink the centred affine chart $A$ around $R$ using finite generation
+so that $\{x^q : q \in \Gamma\}$ generates the centre ideal $J$ on $A$
+(including $n\alpha$ for some $n > 0$, since $J$ locally contains a
+power of $\pi = (x^\alpha)$). The ordinary blowup $\Bl_J(\Spec A)$ is
+covered by the affine charts $B_j = A[x^{q - j} : q \in \Gamma] \subset K$
+for $j \in \Gamma$ (Stacks Project, Tag~01OF). Each element of $Q_j$ has
+a positive integral multiple in $Q + \sum_{q \in \Gamma} \NN(q - j)$,
+so $A_j$ is integral over $B_j$. Moreover $Q_j$ is finitely generated
+(Gordan's lemma): writing any $b \in Q_j$ as a nonnegative rational
+combination of the finite generating set of
+$Q + \sum_{q \in \Gamma} \NN(q - j)$ and subtracting integer parts
+leaves a remainder in a bounded parallelepiped containing only finitely
+many lattice points of $L$.
+
+To check Case~(2) of Theorem~\ref{thm:c3-adic-adjoin} for $Q \subset Q_j$,
+let $b \in Q_j$, so $k b = q_0 + \sum_{q \in \Gamma} c_q (q - j)$ for
+some $k > 0$, $q_0 \in Q$, and $c_q \in \NN$. Choosing $m \in \NN$ with
+$k m \ge \sum c_q$ yields $k(b + m j) \in Q$, whence $b + m j \in Q$ by
+saturation of $Q$. Furthermore, $\gamma = n\alpha \in \Gamma \subseteq Q$
+satisfies $\gamma - j \in Q_j$ and $x^\gamma = a^n$ is a unit wherever
+$a$ is a unit. Case~(2) of Theorem~\ref{thm:c3-adic-adjoin} and
+Lemma~\ref{lem:c3-adic-tensor} therefore show that $A_j$ is normal
+(hence equals the normalization $\overline{B_j}$) and admits an adic
+chart with $Q_j, \alpha, \beta$. Where $J$ is principal, the ordinary
+blowup is an isomorphism and normalization leaves the normal base
+unchanged, so $f$ is the identity on local rings there.
+
+We next verify that the total boundary radical on $A_j$ remains
+$\sqrt{(x^\beta)}$. Away from $V(\pi)$, $J$ is the unit ideal, so $f$ is
+an isomorphism on $V_1 \setminus V_1(\pi)$. Every listed valuation ring
+containing a point ring of $V_1$ contains the ring of its centre on $V$,
+so each element of the old divisor ideal vanishes along all such
+valuations upstairs. Testing equality of radicals on prime ideals
+$\fp' \in \Spec A_j$: if $\pi \subseteq \fp'$, then both the new total
+boundary ideal $\pi \cdot I_{\mathcal{D}, V_1}$ and $x^\beta$ lie in
+$\fp'$ (since $(x^\beta)^N \in \pi A$ for some $N > 0$); if
+$\pi \not\subseteq \fp'$, then $f$ is an isomorphism at $(A_j)_{\fp'}$
+and identifies the new and old total boundary ideals, which have the
+same radical as $(x^\beta)$. Thus $\sqrt{(\pi \cdot I_{\mathcal{D}, V_1}) A_j} = \sqrt{(x^\beta) A_j}$.
+Log regularity of $V_1$ along $V_1(\pi)$ now follows from
+Corollary~\ref{cor:c3-adic-good}, while on $V_1 \setminus V_1(\pi)$ the
+strict normal crossings and divisor-list conditions are unchanged.
+Finally, the normalized blowup (of any coherent centre on $V$) is
+proper, birational, and of finite type over $V$, because the ordinary
+blowup has these properties and normalization is finite over the
+excellent ground ring $\Lambda$ (Stacks Project, Tags~07QS, 07QW,
+and~035S).
+\end{proof}
+
+\section{Persistence and composition}
+\label{sec:c3-persistence}
+
+\begin{theorem}[Persistence of the monomials]
+\label{thm:c3-star-persist}
+For every element $f \in R \in V$ of a good chart space, there exists a
+finite list of boundary monomials at $R$ spanning $f$ (as an $R$-linear
+combination) with the following property: if $R' \supseteq R$ is a point
+ring of a given log blowup of $V$, and a monomial ideal $M'$ at $R'$
+contains $f$ and a power of $\pi$, then $M'$ contains the entire list.
+\end{theorem}
+
+\begin{proof}
+Use the empty list when $f = 0$, and the singleton $\{1\}$ when $\pi$ is
+a unit in $R$ (in which case $\pi$ is a unit in $R'$, forcing $M' = R'$).
+Otherwise, $f \neq 0$ and $R \in V(\pi)$; choose a centred adic chart
+$A$ around $R$ (Theorem~\ref{thm:c3-adic-existence}) and take the finite
+list of monomials $\{x^q : q \in E\}$ occurring in a reduced expansion
+$f = \sum_{q \in E} x^q h_q$ over $R$ (Theorem~\ref{thm:c3-adic-mono}).
+
+Let $R' \supseteq R$ be a point ring of a log blowup $V_1 \to V$, and
+let $M'$ be a monomial ideal at $R'$ containing $f$ and a power of
+$\pi$. If $\pi$ becomes a unit in $R'$, then $M' = R'$ and there is
+nothing to check. Assume therefore that $\pi$ remains proper in $R'$.
+Letting $\fp = \fm_{R'} \cap R$, the localization $R_\fp \in V$ is
+dominated by $R'$; by separatedness of $V$, the centre of $R'$ on $V$
+coincides with $R_\fp$ and therefore lies in $\Spec A$. Thus $R'$ is a
+local ring of one of the normalized blowup charts $A_j$ of
+Lemma~\ref{lem:c3-star-charts} around $R$.
+
+In $R'$, group the exponents $q \in E$ into equivalence classes whose
+monomials $x^q$ are associates in $R'$. Factoring one representative
+$x^{q_r}$ from each group $C_r$ expresses $f = \sum_r x^{q_r} \tilde{h}_r$,
+where $\tilde{h}_r = \sum_{q \in C_r} x^{q - q_r} h_q$ lies outside the
+ideal $I'$ of nonunit monomials of $R'$ by
+Theorem~\ref{thm:c3-adic-class}. Retain only the minimal classes under
+divisibility in $R'$, and assign each non-minimal group to one minimal
+class dividing it, absorbing the quotient monomial times its
+coefficient into the minimal coefficient. Because each such quotient
+belongs to $I'$ by the exponent divisibility criterion, every minimal
+coefficient remains outside $I'$. This produces a reduced expansion of
+$f$ in the new chart $R'$. By Theorem~\ref{thm:c3-adic-mono} applied at
+$R'$, the monomial ideal $M'$ contains all minimal representatives, and
+hence contains all original monomials $x^q$ ($q \in E$). Notice that
+this calculation at a boundary point $R' \in V_1(\pi)$ applies to any
+monomial ideal $M'$ of $R'$, whether or not $M'$ contains a power of
+$\pi$.
+\end{proof}
+
+\begin{proofidea}
+Normal models satisfy $f_* \cO_{V_1} = \cO_V$ by intersecting valuation
+rings, so direct images of coherent ideals upstairs are coherent ideals
+downstairs, tested pointwise along fibres by properness of $f$.
+Monomiality descends through direct images immediately from persistence
+(Theorem~\ref{thm:c3-star-persist}). To compose two log blowups $V_2 \to V_1 \to V$
+with centres $J$ and $H$, one pushes down $B_n = f_*((J \cO_{V_1})^n H)$
+for $n \gg 0$ so that $B_n \cO_{V_1} = (J \cO_{V_1})^n H$, and checks
+via the universal properties of blowing up and normalization that
+$\NBl_{J B_n}(V) \simeq V_2$.
+\end{proofidea}
+
+\begin{theorem}[Direct images and log composition]
+\label{thm:c3-star-compose}
+On a good chart space $V$, log blowups compose to a single log blowup.
+The direct image $f_* H$ of any coherent monomial ideal $H$ containing a
+power of $\pi$ locally along a log blowup $f \colon V_1 \to V$ is again
+such an ideal. Any integrally closed coherent ideal on $V$ containing a
+power of $\pi$ locally that becomes principal on a log blowup is
+monomial. These conclusions apply in particular on an open subset of a
+normalized blowup model of $X$ on which $\pi$ is principal and the total
+boundary has strict normal crossings with the divisor-list condition.
+\end{theorem}
+
+\begin{proof}
+Let $f \colon V_1 \to V$ be a log blowup with centre ideal $J$, and let
+$H \subseteq \cO_{V_1}$ be a coherent ideal. We first show that
+$f_* H \subseteq \cO_V$ is a coherent ideal on $V$. Over any affine open
+$U = \Spec A \subseteq V$, every section $u \in \Gamma(f^{-1}(U), \cO_{V_1}) \subset K$
+belongs to every valuation ring $\cO_v$ of $K$ containing $A$: choosing
+a generator $j_i$ of $J(U)$ of smallest valuation puts the ordinary
+blowup chart $A[J/j_i]$ inside $\cO_v$, and integral closedness of
+$\cO_v$ puts its normalization inside $\cO_v$, whence $u \in \cO_v$.
+Because $A$ is normal, $A$ is the intersection of all valuation rings of
+$K$ containing it: indeed, if $x \in K$ is not integral over a domain
+$B$, then $x^{-1}$ generates a proper ideal of $B[x^{-1}]$ by the monic
+equation test, so a valuation ring dominating the localization at a
+maximal ideal containing $x^{-1}$ excludes $x$ (Stacks Project,
+Tags~00IA and~00IC). Thus $f_* \cO_{V_1} = \cO_V$ and $f_* H$ is an
+ideal sheaf. Coherence follows from covering $f^{-1}(U)$ by finitely
+many affine charts: for any $s \in A \setminus \{0\}$, a section of
+$f_* H$ over $D(s)$ lies in $H$ on each chart over $U$ after multiplying
+by a common power of $s$, showing that $(f_* H)(U)$ commutes with
+principal localization, and it is finitely generated by Noetherianity of
+$A$.
+
+A germ $u \in R$ at a point $R \in V$ belongs to $(f_* H)_R$ if and only
+if $u \in H_{R'}$ for all points $R' \in V_1$ dominating $R$: for a
+regular representative of $u$ on an affine neighbourhood $U$ of $R$, the
+failure locus $\operatorname{Supp}((u \cO_{f^{-1}(U)} + H)/H)$ is closed
+in $f^{-1}(U)$, so its image in $U$ is closed by properness of $f$
+(Lemma~\ref{lem:c3-star-charts}) and misses $R$, yielding an open
+neighbourhood of $R$ where $u \in f_* H$. When $H$ is monomial and
+locally contains a power of $\pi$, applying
+Theorem~\ref{thm:c3-star-persist} to any $u \in (f_* H)_R$ shows that
+all boundary monomials in the spanning list of $u$ lie in $H_{R'}$ for
+every $R'$ dominating $R$, hence lie in $(f_* H)_R$; thus $f_* H$ is
+monomial. Because $f$ is the identity away from $V(\pi)$ and $H$ is the
+unit ideal off $V_1(\pi)$, $f_* H$ is the unit ideal off $V(\pi)$ and
+therefore locally contains a power of $\pi$.
+
+Now let $g \colon V_2 \to V_1$ be a second log blowup with centre $H$,
+and set
+\[
+  B_n = f_*\bigl((J \cO_{V_1})^n H\bigr) \qquad (n \ge 0).
+\]
+By Lemma~\ref{lem:c3-star-charts}, old boundary monomials remain
+boundary monomials on $V_1$, so $(J \cO_{V_1})^n H$ is a coherent
+monomial ideal on $V_1$ locally containing a power of $\pi$; hence each
+$B_n$ is a coherent monomial ideal on $V$ locally containing a power of
+$\pi$. We claim that $B_n \cO_{V_1} = (J \cO_{V_1})^n H$ for all
+sufficiently large $n$. Over an affine open $U = \Spec A$ of a finite
+affine cover of $V$, choose nonzero generators $j_1, \ldots, j_m$ of
+$J(U)$, giving normalized blowup charts $\Spec C_i$
+($C_i = \overline{A[J/j_i]}$). For each $i$ and each generator $h$ of
+the finitely generated ideal $H_i = H(\Spec C_i)$, on any other
+normalized chart $\Spec C_k$ we have
+$C_k[1/(j_i/j_k)] = C_i[1/(j_k/j_i)]$, so the restriction of $h$ lies in
+$H_k[1/(j_i/j_k)]$. Thus $(j_i/j_k)^n h \in H_k$ for a common integer
+$n$ across all finitely many pairs $(i, k)$, generators $h$, and affine
+opens $U$. Then $j_i^n h = j_k^n \cdot ((j_i/j_k)^n h) \in j_k^n H_k$
+for every $k$, so $j_i^n h \in B_n(U)$; on chart $\Spec C_i$, these
+elements generate $j_i^n H_i = ((J \cO_{V_1})^n H)(\Spec C_i)$, proving
+$B_n \cO_{V_1} = (J \cO_{V_1})^n H$.
+
+We claim that the normalized blowup $W = \NBl_{J B_n}(V)$ coincides with
+$V_2$. First, on any local domain $R_0$, a product $I_1 I_2$ of nonzero
+ideals is invertible (principal) if and only if both factors are
+invertible: if $I_1 I_2 = (c)$, then $1 = \sum c^{-1} a_k b_k$
+($a_k \in I_1, b_k \in I_2$) forces some term $u = c^{-1} a_1 b_1$ to be
+a unit in $R_0$, and then for every $x \in I_1$ writing $x b_1 = r c$
+gives $x u c = x a_1 b_1 = r a_1 c$, hence $x = r u^{-1} a_1 \in (a_1)$,
+so $I_1 = (a_1)$ and symmetrically $I_2 = (b_1)$. Consequently, on $W$
+both $J \cO_W$ and $B_n \cO_W$ are invertible; by the universal property
+of blowing up (Stacks Project, Tag~0806) and factorization of dominant
+birational morphisms from normal schemes through normalization, $W \to V$
+factors through $V_1$, where $B_n \cO_{V_1} = (J \cO_{V_1})^n H$ forces
+$H \cO_W$ to be invertible as well, so $W \to V_1$ factors through
+$V_2$. Conversely, on $V_2$,
+$(J B_n) \cO_{V_2} = (J \cO_{V_2})^{n+1} (H \cO_{V_2})$ is invertible,
+so $V_2 \to V$ factors through $W$. The resulting morphisms between $W$
+and $V_2$ fix $K$ and are therefore inverse isomorphisms identifying
+their sets of local rings in $K$. Because $J B_n$ is a coherent monomial
+ideal locally containing a power of $\pi$, this exhibits the composite
+as a single log blowup.
+
+Finally, suppose $I \subseteq \cO_V$ is an integrally closed coherent
+ideal locally containing a power of $\pi$ whose extension $I \cO_{V_1}$
+is principal on a log blowup $f \colon V_1 \to V$. Locally on $V_1$, a
+generator of $I \cO_{V_1}$ divides a power of the local $\pi$-generator,
+hence divides a power of the local total boundary equation (since some
+power of the boundary equation lies in $\pi$), so $I \cO_{V_1}$ is a
+monomial ideal. By the direct-image assertion already proved,
+$f_*(I \cO_{V_1})$ is monomial; it remains to check that
+$f_*(I \cO_{V_1}) = I$. Suppose $u \in R \setminus I_R$ at some
+$R \in V$. Because $I_R$ is integrally closed, $u \neq 0$ and the ideal
+$(I_R / u) R[I_R / u]$ is proper in $R[I_R / u]$ (clearing denominators
+in an expression for $1$ would give a monic integral equation for $u$
+over $I_R$). The quotient $R[I_R/u] / (I_R/u) R[I_R/u]$ is a nonzero
+quotient of the local ring $R$, so any maximal ideal $\mathfrak{n}$ of
+$R[I_R/u]$ containing $(I_R/u)$ contracts to $\fm_R$. A valuation ring
+$\cO_v$ of $K$ dominating $R[I_R/u]_{\mathfrak{n}}$ dominates $R$, satisfies
+$I_R \cO_v \subseteq u \fm_v$ (hence $u \notin I_R \cO_v$), and by
+properness of $f$ has a centre $R' \in V_1$ dominating $R$ with
+$u \notin I_R R'$; thus $u \notin (f_*(I \cO_{V_1}))_R$. (This also
+proves the same integral-closure test for any normalized blowup.) The
+final specialization to an open subset $U$ of a normalized blowup model
+of $X$ follows immediately because $U$ is itself a good chart space (by
+Theorem~\ref{thm:c3-adic-existence} along $U(\pi)$ and the given strict
+normal crossings off $U(\pi)$, and trivially if $U = \varnothing$).
+\end{proof}
+
+\begin{corollary}[Extension from an open]
+\label{cor:c3-star-open}
+Every log blowup of an open subspace $U \subseteq V$ of a good chart
+space extends to a log blowup of $V$. Specifically, for any coherent
+monomial ideal $M \subseteq \cO_U$ locally containing a power of $\pi$,
+its contraction $\widetilde{M} = \ker(\cO_V \to j_*(\cO_U / M))$ (where
+$j \colon U \hookrightarrow V$ is the inclusion) is a coherent monomial
+ideal on $V$ locally containing a power of $\pi$ whose restriction to
+$U$ is $M$.
+\end{corollary}
+
+\begin{proof}
+If $U = \varnothing$, take $\widetilde{M} = \cO_V$ (the unit ideal).
+Over any affine open $W = \Spec A \subseteq V$, quasi-compactness of
+$U \cap W$ yields a finite principal open cover
+$D(f_1), \ldots, D(f_k)$ of $U \cap W$, identifying
+$\widetilde{M}(W) = \bigcap_{i=1}^k (M(D(f_i)) \cap A)$. Because
+contraction from principal localizations and finite intersections both
+commute with localization at any $s \in A \setminus \{0\}$,
+$\widetilde{M}$ is coherent, restricts to $M$ on $U$, and satisfies the
+pointwise criterion $u \in \widetilde{M}_R \iff u \in M_{R'}$ for all
+generizations $R' \supseteq R$ lying in $U$. By quasi-compactness of
+$U$, a single power $\pi^N$ lies in $M$ on all of $U$, hence lies in
+$\widetilde{M}$ on $V$. Applying Theorem~\ref{thm:c3-star-persist} with
+the identity blowup $\mathrm{id} \colon V \to V$ to any germ
+$u \in \widetilde{M}_R$ shows that all boundary monomials in the
+spanning list of $u$ lie in $M_{R'}$ for every generization
+$R' \supseteq R$ in $U$, and therefore lie in $\widetilde{M}_R$; hence
+$\widetilde{M}$ is monomial. Because blowing up and normalizing commute
+with restriction to the open subspace $U$, $\NBl_{\widetilde{M}}(V)$
+extends $\NBl_M(U)$.
+\end{proof}
+
+\section{Star subdivisions}
+\label{sec:c3-star-subdivisions}
+
+We write $u_i$ for the primitive ray vectors of the cone $\sigma_R$ at a
+point $R$, indexed by the boundary components through $R$. Every face of
+a cone contains the vertex $0$, and its lattice is the intersection of
+its real span with the ambient cocharacter lattice.
+
+\begin{lemma}[The normal fan of a truncation]
+\label{lem:c3-star-fan}
+Let $\sigma = \operatorname{Hom}(Q, \RR_{\ge 0})$ be the dual cone of a
+sharp toric monoid $Q \subset L$. Suppose $v = \sum_{i \in T} w_i u_i$
+is integral in $L^\vee$, where $w_i \in \QQ_{>0}$ and $T$ is the set of
+primitive rays of a face $\tau \preceq \sigma$ of dimension at least $2$.
+Write $v = c v_0$ with $v_0 \in L^\vee$ primitive and $c \in \ZZ_{>0}$.
+Then there exists a positive integer $N_0$ such that for every positive
+multiple $N$ of $N_0$, the normalized blowup cones of the monoid ideal
+\[
+  E_N = \{q \in Q : v(q) \ge N\}
+\]
+form precisely the star subdivision of $\sigma$ at $v_0$. More
+precisely, for any generator $j$ in a finite generating set $\Gamma$ of
+$E_N$, the dual cone $\sigma_j = \operatorname{Hom}(Q_j, \RR_{\ge 0})$
+of $Q_j = \operatorname{Sat}_L(Q + \sum_{q \in \Gamma} \NN(q - j))$ is
+generated by the old face $\sigma \cap j^\perp$ together with the ray
+$\RR_{\ge 0} v_0$ when $v(j) = N$ (and by $\sigma \cap j^\perp$ alone
+when $v(j) > N$). The old face $\sigma \cap j^\perp$ does not contain
+$\tau$. Every face of $\sigma_j$ whose relative interior meets
+$\operatorname{int}(\sigma)$ is the join of $\RR_{\ge 0} v_0$ with a
+face of $\sigma \cap j^\perp$.
+\end{lemma}
+
+\begin{proof}
+In the real dual $L_\RR$ of $\sigma$, consider the polyhedron
+$\Pi_N = \cone_\RR(Q) \cap \{x \in L_\RR : v(x) \ge N\}$. For $N = 1$,
+each vertex of $\Pi_1$ is the intersection of $\{v(x) = 1\}$ with an
+extremal ray of $\cone_\RR(Q)$ on which $v > 0$: indeed, any vertex must
+lie on the cutting hyperplane $\{v = 1\}$, and if its minimal supporting
+face in $\cone_\RR(Q)$ had dimension at least $2$, intersecting that
+face's span with $\ker(v)$ would leave at least one nonzero direction
+along $\{v = 1\}$, contradicting extremality. The recession cone of
+$\Pi_1$ is $\cone_\RR(Q) = \sigma^\vee$. Choose $N_0 \in \ZZ_{>0}$ to
+clear the denominators of all finitely many rational vertices of
+$\Pi_1$. Then for every positive multiple $N$ of $N_0$, every vertex of
+$\Pi_N = N \cdot \Pi_1$ is an integral point of $E_N$, so $\Pi_N$ equals
+the convex hull of its lattice points plus $\sigma^\vee$. Because any
+finite generating list $\Gamma$ of $E_N$ must contain every vertex of
+$\Pi_N$ (a vertex cannot be written as another point of $\Pi_N$ plus a
+nonzero element of $Q$), we have
+$\Pi_N = \operatorname{conv}_\RR(\Gamma) + \sigma^\vee$.
+
+For any $j \in \Gamma$, the dual cone
+$\sigma_j = \operatorname{Hom}(Q_j, \RR_{\ge 0})$ consists precisely of
+those functionals $u \in \sigma$ satisfying $u(q - j) \ge 0$ for all
+$q \in \Gamma$---that is, the functionals minimized on $\Pi_N$ at $j$.
+The tangent cone of feasible directions $\RR_{\ge 0} \cdot (\Pi_N - j)$
+at $j$ is cut out by the active inequalities of $\Pi_N$ at $j$: namely
+$u_i(y) \ge 0$ for the rays $u_i$ with $u_i(j) = 0$, together with
+$v_0(y) \ge 0$ if and only if $v(j) = N$. By polyhedral duality, the
+normal cone $\sigma_j$ for minima is generated by their inward normals:
+the rays of $\sigma \cap j^\perp$ and, when $v(j) = N$, the ray $v_0$.
+Since $v(j) \ge N > 0$ and $v = \sum_{i \in T} w_i u_i$ with $w_i > 0$,
+at least one ray of $\tau$ is strictly positive on $j$, so
+$\sigma \cap j^\perp$ omits at least one ray of $\tau$ and does not
+contain $\tau$. Moreover, $v_0(j) = v(j)/c > 0$ while every functional
+in $\Span_\RR(\sigma \cap j^\perp)$ vanishes on $j$, so $v_0$ is
+linearly independent of $\Span_\RR(\sigma \cap j^\perp)$. Consequently,
+all faces of $\sigma_j$ are either old faces contained in the proper
+face $\sigma \cap j^\perp$ (which never meet $\operatorname{int}(\sigma)$)
+or joins of $\RR_{\ge 0} v_0$ with a face of $\sigma \cap j^\perp$ (which
+arise only when $v(j) = N$). The maximal cones of the normal fan arise
+at the vertices of $\Pi_N$ and are precisely the joins of $v_0$ with the
+facets of $\sigma$ omitting $\tau$. In particular, the same description
+restricts to every proper face of $\sigma$ containing $\tau$, while
+faces not containing $\tau$ remain unsubdivided.
+
+Translated into monoid terms (including when $Q_j$ is not sharp, i.e.\
+when $\dim \sigma_j < \rk L$), let $F'$ be a face of $Q_j$ such that
+$F' \cap Q = \{0\}$, and let $\sigma' = (F')^\perp \cap \sigma_j$ be its
+dual face. Then $\relint(\sigma') \subseteq \operatorname{int}(\sigma)$:
+otherwise $\sigma'$ would lie in a proper face of $\sigma$, whose
+nonzero supporting element in $Q$ would belong to $F' \cap Q$, a
+contradiction. By the preceding paragraph, $v(j) = N$ and $\sigma'$ is
+the join of $v_0$ with an old face $\delta' = \cone(S') \preceq \sigma \cap j^\perp$.
+The old rays $S'$ form the zero set on old rays of some integral
+$b \in Q$, and each vanishes on $j$. The primitive rays of $\sigma_j$
+vanishing on $F'$ (that is, the primitive facet forms of $Q_j / (F')^{\mathrm{gp}}$)
+are precisely $S' \cup \{v_0\}$. The element $j \in Q_j$ vanishes on
+$S'$ and is positive on $v_0$, and any primitive ray of $\sigma_j$
+vanishing on all elements of $Q_j$ that annihilate $S'$ belongs to $S'$
+by face duality, since $\cone(S')$ is a face of $\sigma_j$. This
+supplies all required face statements even for nonsharp chart monoids
+$Q_j$.
+\end{proof}
+
+\begin{proofidea}
+At a stratum $\eta \in V(\pi)$ with at least two boundary components,
+any integral weighted order $v \in N_\eta$ defines an $\fm_\eta$-primary
+threshold ideal $I_{\eta, N}$, which glues by contraction on affines
+containing $\eta$ (and the unit ideal elsewhere) to a coherent log
+centre $J$. Persistence (Theorem~\ref{thm:c3-star-persist}) identifies
+every stalk $J_R$ ($R \subseteq \eta$) with the weight-threshold
+monomial ideal $E_N$. Taking $N$ divisible by the lcm of the bounds from
+Lemma~\ref{lem:c3-star-fan} across the finitely many strata gives the
+global star subdivision, while inverting $x^j$ identifies the old
+stratum $\rho$ and old components verbatim across the blowup.
+\end{proofidea}
+
+\begin{theorem}[The global star ideal]
+\label{thm:c3-star-dictionary}
+Let $\eta \in V(\pi)$ be a stratum point of a good chart space $V$.
+Choose strictly positive rational weights on the boundary components
+through $\eta$, assumed at least two in number, giving an integer
+weighted order $v$ on the boundary monomials at $\eta$. Define an ideal
+at each $R \subseteq \eta$ to be generated by the boundary monomials at
+$R$ of weighted order at least $N$, and at each $R \not\subseteq \eta$
+to be the unit ideal. Then for every sufficiently divisible positive
+integer $N$, these ideals form a coherent log centre $J$ on $V$.
+
+Suppose a point $R'$ of the normalized blowup $V_1 = \NBl_J(V)$
+dominates a point $R \subseteq \eta$. Then $R'$ is log regular, and
+every boundary monomial at $R'$ is a quotient of two boundary monomials
+at $R$ up to a unit of $R'$. There is a stratum point $\rho$ containing
+both $R$ and $R'$, not contained in $\eta$, whose components omit at
+least one component of $\eta$. The boundary components through $R'$
+consist precisely of those through $\rho$ together with one new point
+$\xi' \notin V$. For every boundary monomial $m$ at $R$,
+\[
+  c\,\ord_{\xi'}(m) = v(m)
+\]
+for a single positive integer $c$ (the content of $v$ in $N_\eta$,
+independent of $R$, $R'$, and $m$).
+\end{theorem}
+
+\begin{proof}
+At $\eta$, the functional $v \in N_\eta$ is strictly positive on
+$P_\eta \setminus \{0\}$ and therefore defines an additive valuation on
+$\eta$ by Theorem~\ref{thm:c3-adic-mono}. Its threshold ideal
+$I_{\eta, N}$ is generated by the boundary monomials at $\eta$ of
+$v$-value at least $N$. Because $\eta$ is a stratum point, its nonunit
+boundary monomials generate $\fm_\eta$, so
+$\fm_\eta^N \subseteq I_{\eta, N} \subseteq \fm_\eta$ and $I_{\eta, N}$
+is $\fm_\eta$-primary (for $N \ge 1$). Define a coherent ideal sheaf $J$
+on $V$ by setting $J(U) = I_{\eta, N} \cap A$ on each affine open
+$U = \Spec A$ containing $\eta$ (say at prime $\fp_\eta$) and
+$J(U) = A$ on affines missing $\eta$. Compatibility on principal
+localizations follows from $\fm_\eta$-primaryness: inverting an element
+$s \in \fp_\eta$ turns $J(U)$ into the unit ideal (since $s^k \in I_{\eta, N}$
+for $k \gg 0$), while inverting $s \notin \fp_\eta$ commutes with
+contraction from $A_{\fp_\eta}$. Clearly $J_R = R$ whenever
+$R \not\subseteq \eta$. For $R \subseteq \eta$, we have
+$J_R = I_{\eta, N} \cap R$. Because $\pi$ is proper at $\eta$,
+$\pi^N \eta \subseteq \fm_\eta^N \subseteq I_{\eta, N}$; applying
+persistence (Theorem~\ref{thm:c3-star-persist}) for the identity blowup
+with later point $\eta$ to a reduced expansion of any $f \in I_{\eta, N} \cap R$
+shows that every monomial of the expansion meets the threshold $v \ge N$
+separately. This proves the stated stalk formula and the $\pi$-power
+support condition, so $J$ is a coherent log centre.
+
+For each $R \subseteq \eta$, let $\tau \preceq \sigma_R$ be the face
+corresponding to $\eta$ (Lemma~\ref{lem:c3-star-faces}); since $\sigma_R$
+is strongly convex and $\tau$ has at least two distinct primitive rays,
+$\dim \tau \ge 2$. Every boundary monomial at $\eta$ lifts to $R$ modulo
+units, so $v \in N_\eta = N_R \cap \Span_\RR(\tau)$ defines an integral
+vector in $N_R \cap \relint(\tau)$. Because $N_\eta$ is saturated in
+$N_R$, writing $v = c v_0$ with $v_0$ primitive in $N_\eta$ and
+$c \in \ZZ_{>0}$ gives the exact same primitive vector $v_0$ and content
+$c$ in $N_R$ for every $R \subseteq \eta$. Only finitely many cones
+$(\sigma_R, N_R)$ with marked face $\tau$ occur (each is determined by
+its stratum point, and there are finitely many strata by
+Lemma~\ref{lem:c3-star-faces}). Take $N$ to be any positive multiple of
+the common multiple of the bounds from Lemma~\ref{lem:c3-star-fan} over
+these finitely many cones.
+
+Now let $R' \in V_1$ dominate $R \subseteq \eta$. Choose a centred adic
+chart $A$ around $R$; by coherence, the threshold description holds on
+$A$ after shrinking, and $n\alpha \in E_N$ for $n \gg 0$ since
+$v(\alpha) > 0$. By Lemma~\ref{lem:c3-star-charts}, $R'$ is a local ring
+of a normalized blowup chart $A_j = A[x^b : b \in Q_j]$ for some
+$j \in \Gamma$ (with $n\alpha \in \Gamma$), and $R'$ is log regular.
+Let $F' = \{b \in Q_j : x^b \in (R')^\times\}$ be its unit face. Since
+$R'$ dominates $R$ and every nonzero element of $Q$ is a nonunit in $R$,
+we have $F' \cap Q = \{0\}$. By the monoid translation at the end of
+Lemma~\ref{lem:c3-star-fan}, we must have $v(j) = N$ and the dual cone
+at $R'$ is the join
+\[
+  \sigma_{R'} = (F')^\perp \cap \sigma_j = \cone(\delta, v_0)
+\]
+for an old face $\delta \preceq \sigma_R \cap j^\perp$ not containing
+$\tau$. By Corollary~\ref{cor:c3-adic-good}, every boundary monomial at
+$R'$ is represented up to a unit by $x^b$ for some $b \in Q_j \subset L = Q - Q$,
+hence by a quotient of two boundary monomials at $R$. By
+Lemma~\ref{lem:c3-star-faces}, the boundary components through $R'$
+correspond to the primitive rays of $\sigma_{R'}$ in the saturated
+lattice $N_{R'} = N_R \cap \Span_\RR(\sigma_{R'})$, which are precisely
+the primitive rays of $\delta$ together with $v_0$.
+
+We identify the old stratum and old components as literal local rings in
+$K$. Let $\fp_\delta \subset R$ be the prime of the stratum for $\delta$
+(generated by $\{x^q : q \in Q,\ u(q) > 0 \text{ for some } u \in \delta\}$),
+and let $\fp'_\delta \subset R'$ be the prime of the same face $\delta \preceq \sigma_{R'}$
+in $R'$. Clearly $\fp_\delta \subseteq \fp'_\delta \cap R$. Conversely,
+for any $f \in \fp'_\delta \cap R$, the final remark of the proof of
+Theorem~\ref{thm:c3-star-persist} (which tests membership in any
+monomial ideal at a point of $V_1(\pi)$, without requiring a power of
+$\pi$) forces every monomial $x^q$ of a reduced expansion of $f$ at $R$
+to lie in $\fp'_\delta$; since every $u \in \delta$ vanishes on $F'$,
+the membership test at $R'$ gives $u(q) > 0$ for some $u \in \delta$, so
+$x^q \in \fp_\delta$ and $f \in \fp_\delta$. Hence
+$\fp'_\delta \cap R = \fp_\delta$. Because $\delta \subseteq \sigma_R \cap j^\perp$,
+we have $x^j \notin \fp_\delta$ and $x^j \notin \fp'_\delta$. Inverting
+$x^j \in J(A)$ makes the centre $J$ the unit ideal on $D(x^j)$, where
+$A[1/x^j] = A_j[1/x^j]$ (as every $b \in Q_j$ has $b + mj \in Q$ for
+some $m \ge 0$). Localizing at $\fp_\delta = \fp'_\delta \cap R$
+therefore gives the identical local ring
+\[
+  \rho := R_{\fp_\delta} = R'_{\fp'_\delta},
+\]
+which contains both $R$ and $R'$. The exact same argument identifies the
+component ring of each ray of $\delta$ in $V_1$ with its old component
+ring in $V$ (also handling $\delta = \{0\}$, where $\rho = K$ has no
+components). Since $\delta$ omits at least one ray of $\tau$, the
+components through $\rho$ omit at least one component of $\eta$, so
+$\rho \not\subseteq \eta$. Finally, the remaining component $\xi'$
+through $R'$ corresponds to the primitive ray $v_0 = v/c$, giving
+$c\,\ord_{\xi'}(m) = v(m)$ for every boundary monomial $m$ at $R$. If
+$\xi'$ belonged to $V$, separatedness of $V$ would make $\xi'$ a
+height-$1$ boundary generization of $R$ in $V$ (since $v_0(\beta) > 0$),
+hence one of the old primitive rays $u_k$ of $\sigma_R$ by
+Theorem~\ref{thm:c3-adic-comps}; this is impossible because
+$v_0 \in \relint(\tau)$ and $\dim \tau \ge 2$, whereas an extreme ray
+cannot lie in the relative interior of a face of dimension at least $2$.
+Thus $\xi' \notin V$.
+\end{proof}
+
+\begin{proofidea}
+Combinatorial resolution of the cone complex of $V$ proceeds in two
+completely explicit star-subdivision stages that never disturb the
+strict normal crossings locus. First, blowing up a minimal nonsimplicial
+stratum $\eta$ with weight $1$ on every ray replaces every changed cone
+by a join $\cone(\delta, v_0)$ where $v_0 \notin \Span_\RR(\delta)$, so
+no changed cone can be minimal nonsimplicial, while $\eta$ itself
+disappears from the model; this shrinks the finite set of minimal
+nonsimplicial strata until all cones are simplicial. Second, at a
+simplicial stratum attaining the maximum lattice index $m > 1$, a
+nonzero lattice point in the half-open fundamental parallelepiped of its
+rays yields fractional weights $0 < w_i < 1$ on a nonregular face $\tau$
+with at least two rays; starring at $\tau$ multiplies the determinant of
+every maximal replacement cone by $w_i/c < 1$, strictly decreasing the
+lexicographic pair $(\max \operatorname{index}, \#\{\text{maximizers}\})$.
+\end{proofidea}
+
+\begin{theorem}[Decrease under the stars]
+\label{thm:c3-star-decrease}
+On a good chart space $V$, a finite sequence of star blowups from
+Theorem~\ref{thm:c3-star-dictionary} makes all local cones simplicial,
+strictly decreasing the finite set of minimal nonsimplicial strata at
+every step. Once all local cones are simplicial and at least one is not
+regular, a single star blowup preserves simpliciality of all cones and
+strictly decreases the lexicographic pair consisting of the largest
+monomial lattice index among strata and the number of strata attaining
+that maximum index. Every such star blowup uses the unit ideal at every
+strict normal crossings point.
+\end{theorem}
+
+\begin{proof}
+For the first stage, suppose some local cone of $V$ is nonsimplicial.
+Because every cone occurs at a stratum point and there are finitely many
+strata (Lemma~\ref{lem:c3-star-faces}), choose a stratum $\eta$ whose
+cone $\tau = \sigma_\eta$ is minimal nonsimplicial under passage to
+faces (so $\tau$ is nonsimplicial, whereas every proper face of $\tau$
+is simplicial). Since every cone off $V(\pi)$ is regular, we have
+$\eta \in V(\pi)$, and $\tau$ has at least two (in fact at least four)
+primitive rays. Apply Theorem~\ref{thm:c3-star-dictionary} at $\eta$
+with weight $w_i = 1$ on every ray of $\tau$, obtaining a log blowup
+$V_1 \to V$.
+
+At any changed point $R' \in V_1$ dominating $R \subseteq \eta$, the new
+cone is $\sigma_{R'} = \cone(\delta, v_0)$ with $v_0$ linearly
+independent of $\Span_\RR(\delta)$. Hence if $\sigma_{R'}$ is
+nonsimplicial, then its proper face $\delta$ is already nonsimplicial,
+so $R'$ cannot be a minimal nonsimplicial stratum of $V_1$. Outside
+$\overline{\{\eta\}}$ (that is, for $R \not\subseteq \eta$), the centre
+is the unit ideal, so $R$ and all of its generizations (none of which
+can lie in $\overline{\{\eta\}}$) are unchanged in $V_1$; thus no new
+minimal nonsimplicial stratum can appear there. Moreover, the chosen
+stratum $\eta$ itself is absent from $V_1$: if the local ring $\eta$
+occurred in $V_1$, its centre on $V$ would be $\eta$ itself, so
+Theorem~\ref{thm:c3-star-dictionary} would supply a new boundary
+component $\xi' \notin V$ through $\eta$, whereas the unchanged local
+ring $\eta$ together with its unchanged boundary radical $\sqrt{(x^\beta)}$
+determines its height-$1$ boundary generizations completely inside $V$.
+Therefore the finite set of minimal nonsimplicial strata strictly
+decreases, so repeating this step terminates with all cones simplicial.
+
+For the second stage, assume all local cones of $V$ are simplicial and
+the largest monomial lattice index among strata is $m > 1$. For any
+simplicial cone $\sigma_R$ with primitive rays $u_1, \ldots, u_k \in N_R$,
+expressing the evaluation map $P_R^{\mathrm{gp}} \to \ZZ^k$ in dual
+bases shows that the monomial lattice index equals the index
+$[N_R : \sum_{i=1}^k \ZZ u_i]$ of the ray lattice in the saturated
+lattice $N_R$, by equality of transpose determinants. For any face
+$\delta \preceq \sigma_R$, linear independence of the rays implies that
+the natural map $N_\delta / N_{\delta, \mathrm{ray}} \to N_R / N_{R, \mathrm{ray}}$
+is injective, so the index of every face divides the index of $\sigma_R$.
+
+Choose a stratum $R_0 \in V$ attaining the maximum index $m > 1$. Pick
+an element of $N_{R_0} \setminus N_{R_0, \mathrm{ray}}$, write it as a
+rational linear combination of the primitive rays $u_i$ of $\sigma_{R_0}$,
+and subtract integer parts to obtain a nonzero lattice point
+$v = \sum_i w_i u_i \in N_{R_0}$ with $w_i \in [0, 1) \cap \QQ$ in the
+half-open fundamental parallelepiped. Its positive support
+$T = \{i : w_i > 0\}$ defines a face $\tau \preceq \sigma_{R_0}$ with at
+least two rays (a single ray $v = w_{i_0} u_{i_0}$ with $0 < w_{i_0} < 1$
+contradicts primitivity of $u_{i_0}$ in $N_{R_0}$). Let $\eta$ be the
+stratum corresponding to $\tau$, so $R_0 \subseteq \eta$. Since
+$v \in N_\eta \setminus N_{\eta, \mathrm{ray}}$, $\tau$ is not regular,
+whence $\eta \in V(\pi)$. Moreover, $v \in N_\eta = N_{R_0} \cap \Span_\RR(\tau)$
+defines an integral functional at $\eta$ and in every containing cone.
+Apply Theorem~\ref{thm:c3-star-dictionary} at $(\eta, v)$, writing
+$v = c v_0$ with $v_0$ primitive and $c \in \ZZ_{>0}$.
+
+In any changed cone $\sigma_R$ ($R \subseteq \eta$), which is simplicial,
+each maximal replacement cone in the star subdivision omits one ray
+$u_{i_0}$ ($i_0 \in T$) and inserts $v_0$. Because $v_0 = \frac{w_{i_0}}{c} u_{i_0} + \sum_{i \in T \setminus \{i_0\}} \frac{w_i}{c} u_i$
+with $0 < w_{i_0}/c < 1$, each maximal replacement cone is simplicial
+and has lattice index multiplied by $w_{i_0}/c < 1$, hence strictly less
+than $\operatorname{index}(\sigma_R) \le m$. Every new cone $\sigma_{R'}$
+over $R \subseteq \eta$ is a face of such a maximal replacement cone in
+$\sigma_R$, so $\sigma_{R'}$ is simplicial and its index divides that of
+the maximal replacement cone and is therefore strictly less than $m$.
+All unchanged cones ($R \not\subseteq \eta$) remain simplicial with
+unchanged index at most $m$. Meanwhile, the old maximizer $R_0 \subseteq \eta$
+disappears from $V_1$ (by the same argument as in the first stage, or
+because every point over $R_0$ now has index strictly less than $m$).
+Hence the lexicographic pair consisting of the maximum index and the
+number of strata attaining it strictly decreases.
+
+Finally, neither stage affects any strict normal crossings point $R \in V$:
+every face of a regular cone $\sigma_R$ is regular (in particular
+simplicial), whereas in the first stage $\tau$ is nonsimplicial and in
+the second stage the nonzero box point $v$ certifies that $\tau$ is not
+regular; hence $R \not\subseteq \eta$ and the star ideal at $R$ is the
+unit ideal.
+\end{proof}
+
+\begin{theorem}[One monomial ideal]
+\label{thm:c3-star-resolution}
+On a good chart space $V$, there exists a single log blowup producing
+strict normal crossings for the total boundary while retaining every old
+point with that property (as the exact same local ring in $K$). Given
+instead a coherent monomial ideal $M$ on $V$ locally containing a power
+of $\pi$, there exists a single log blowup that makes $M$ principal and
+produces strict normal crossings for the total boundary while retaining
+every old strict normal crossings point at which $M$ was already
+principal. At every point of the final model, $\pi$ is principal and at
+most one member of each list $D_i$ passes through the point.
+\end{theorem}
+
+\begin{proof}
+For the first assertion, apply Theorem~\ref{thm:c3-star-decrease} first
+until all local cones are simplicial and then until the maximum monomial
+lattice index equals $1$. Both decreases terminate by well-foundedness
+(on finite sets and on $\NN \times_{\mathrm{lex}} \NN$), and index $1$
+at every stratum gives strict normal crossings everywhere by
+Lemma~\ref{lem:c3-star-faces}. Every star step uses the unit ideal at
+every strict normal crossings point, hence retains every old strict
+normal crossings local ring in $K$. Composing the finite sequence of log
+blowups by Theorem~\ref{thm:c3-star-compose} yields a single log blowup
+(using the unit ideal if no steps are needed).
+
+For the second assertion, first form the normalized blowup
+$V_1 = \NBl_M(V)$. By Lemma~\ref{lem:c3-star-charts}, $V_1$ is again a
+good chart space on which $M \cO_{V_1}$ is invertible (principal) and
+every old point where $M$ was principal is retained unchanged. Applying
+the first assertion to $V_1$ yields a log blowup $V_2 \to V_1$ producing
+strict normal crossings while retaining every strict normal crossings
+point of $V_1$ (and hence every old crossings point where $M$ was
+principal); the ideal $M \cO_{V_2}$ remains principal by extension of
+ideals, and composing $V_2 \to V_1 \to V$ via
+Theorem~\ref{thm:c3-star-compose} gives a single log blowup. Because all
+birational identifications fix $K$, retaining a point means literal
+equality of its local ring in $K$.
+
+Finally, $\pi$ is locally principal on the final good chart space $V_2$.
+Suppose for contradiction that two distinct listed divisors
+$W_1, W_2 \in D_i$ from the same list pass through a final point
+$R \in V_2$. Because $R$ is regular with strict normal crossings total
+boundary and $W_1, W_2$ are height-$1$ boundary generizations of $R$,
+their maximal ideals in $R$ are generated by two distinct boundary
+parameters $z_1, z_2$ from a regular system of parameters
+$z_1, \ldots, z_s, y_1, \ldots, y_c$ of $R$. A local generator of $\pi$
+at $R$ is a unit times a monomial in $z_1, \ldots, z_s$; neither $z_1$
+nor $z_2$ appears in it because $W_1, W_2$ lie off $V(\pi)$. Therefore
+the prime ideal $\fq = (z_1, z_2) \subset R$ defines a generization
+$R_1 = R_\fq \in V_2$ where $\pi$ is a unit (since the remaining
+boundary parameters stay nonzero in the domain $R/(z_1, z_2)$) and which
+is still contained in both $W_1$ and $W_2$. The centre $R_X \in X$
+dominated by $R_1$ then lies in $X \setminus V(\pi)$ and is contained in
+both $W_1$ and $W_2$, contradicting the divisor-list hypothesis on
+$X \setminus V(\pi)$.
+\end{proof}
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter discharges the mixed-characteristic toric-adic mechanism
+\texttt{MC-TORIC-ADIC} (corresponding to \texttt{overview}~\S6.2 and
+explicit omission~\S6.6, and to Part~2c \S\S2--3): the twelve toric adic
+chart properties (Corollary~\ref{cor:c3-adic-twelve}), centred chart
+existence (Theorem~\ref{thm:c3-adic-existence}), monomial persistence
+and log-blowup composition (Theorems~\ref{thm:c3-star-persist}
+and~\ref{thm:c3-star-compose}), and star-subdivision resolution of a
+monomial ideal (Theorem~\ref{thm:c3-star-resolution}).
+In the census of the 6~December 2026 Lean~4 library \texttt{Resolution},
+this mechanism is recorded as \texttt{WB-0165.009} (named by mechanism
+in the formal census), with key headline results anchored at
+Corollary~\ref{cor:c3-adic-twelve} and
+Theorem~\ref{thm:c3-star-resolution}. All underlying formal mathematics
+belongs solely to the anonymous author of \texttt{Resolution}.
+\end{provenancebox}

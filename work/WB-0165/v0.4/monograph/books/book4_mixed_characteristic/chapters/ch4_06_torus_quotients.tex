@@ -1,0 +1,471 @@
+\chapter[Torus Quotients, Gluing, and Slicing]{Torus-Quotient Descent, Gluing, and One-Coordinate Slicing}
+\label{ch:book4-torus-quotients}
+
+\begin{scopebox}[Alignment with 8 December Part~2c]
+This chapter discharges the first half of \texttt{MC-TORUS-DESCENT} and completes the germ dictionary axioms of \texttt{MC-GERM-DICTIONARIES}, corresponding to \S11.3, \S11.6, \S\S11.10--11.12, and \S12.2 (including Proposition~12.5 and Corollary~12.6) of the 8~December 2026 anonymous exposition \textbf{Part~2c} (\texttt{res-mixed-characteristic-2026-12-08}).
+
+Concretely, we construct the descent of graded admissible modifications through the last torus coordinate via the radius torsor and the product $W = \prod_{0 \le l < r} W_l$ of character ideals, establish Zariski log regularity of the torified modification and its quotient via the torification theorem of Abramovich and Temkin~\cite{AT17}, prove constancy of the character norms along strict moves in mixed characteristic, and descend equivariance to contracted opens. Combining these descent mechanisms with the leaf and common-open theorems of Chapter~5, we then prove the interval-gluing axiom ($\mathrm{CanGlue}$) for both the rank-zero norm-sphere germ and the cube-tower germ, and the one-coordinate slicing axiom ($\mathrm{SliceExtension}$) for the cube-tower germ.
+\end{scopebox}
+
+This chapter takes as input the adic monomial-chart calculus and log-blowup resolution theorems of Chapter~1 (Lemmas~\ref{lem:c3-adic-first}, \ref{lem:c3-star-charts} and Theorems~\ref{thm:c3-star-compose}, \ref{thm:c3-star-resolution}), the mixed-characteristic over-base displacement charts and rigidity estimates of Chapter~2 (Lemmas~\ref{lem:c3-mix-increment}, \ref{lem:c3-mix-equation}, \ref{lem:c3-mix-zero}, \ref{lem:c3-mix-rigid} and Theorem~\ref{thm:c3-mix-expansion}), the equivariant model-composition lemma of Chapter~10 (Lemma~\ref{lem:c3-compose-centers}), and the Gauss-point, leaf, and common-open machinery of Chapter~5 (Lemmas~\ref{lem:c3-germ-centres}, \ref{lem:c3-germ-test}, \ref{lem:c3-germ-cube} and Theorems~\ref{thm:c3-germ-open}, \ref{thm:c3-germ-leaf}, \ref{thm:c3-germ-common}).
+
+Section~1 constructs the radius torsor, descends any homogeneous admissible modification to a normalized blowup downstairs (tracking every upstairs local ring, including nonhomogeneous primes), and establishes log regularity and simultaneous monomial endpoint presentations for the quotient of the character-ideal blowup. Section~2 proves that the norms of all character ideals $W_l$ are invariant under strict moves and deduces equivariance after contraction for both cubes of arbitrary positive height and radius torsors, together with the realization of cube-open quotients and the embedding of radius torsors into cube models. Section~3 establishes interval gluing ($\mathrm{CanGlue}$) via weighted sums of models with shared local rings on the overlap, and Section~4 descends a wall along a slicing fibre $\Gamma_w$ to establish one-coordinate slicing ($\mathrm{SliceExtension}$). These results are exported directly to the finite-contraction and family-extension theorems of Chapter~7, the interpolation arguments of Chapter~8, and the local chart-tower assembly of Chapter~9.
+
+\begin{conventionsbox}[Active Conventions in This Chapter (see Module 0B)]
+\begin{itemize}
+\item \textbf{Grading conventions:} On a frame over a base with an added torus coordinate $T$, \emph{weight} without qualifier means the last weight (the exponent of the last $\GG_m$-factor, with $\deg T = 1$ and weight $0$ on coefficients from the lower field $K$); \emph{full-homogeneous} refers to homogeneity for the full split torus including all old weights.
+\item \textbf{Conventions~\extref{conv:C2}{C2}, \extref{conv:V1}{V1}, and~\extref{conv:M2}{M2}:} Strict log charts over complete Noetherian Cohen bases $\Lambda$ with lifts into Witt vectors $W(O)$ and untilts $U_\zeta$; multiplicative real nonarchimedean norms normalized on the norm sphere by $|\pi|_w = e^{-1}$; Zariski log regularity and normalized blowups of homogeneous admissible ideals.
+\end{itemize}
+\end{conventionsbox}
+
+\section{Descending a modification through the last torus coordinate}
+
+Let $V$ be a nonempty invariant open in a normalized admissible model of a frame, with function field $K$. Its affine cover is homogeneous. The ground is the complete Noetherian ground of the mixed-characteristic argument, so all normalizations below are finite. Write $\pi$ for the pulled-back boundary ideal. Let $N \subset D$ be homogeneous ideals generated locally by single boundary monomials. On a homogeneous normal affine chart $\Spec C$ of $V$, write $N = (a)$ and $D = (b)$, with $a, b$ homogeneous. Such charts cover $V$: at any stalk one chooses homogeneous generators from a finite homogeneous generating set using Nakayama's lemma, and then shrinks to the homogeneous locus where those elements generate (using the homogeneous annihilators of the finite quotient modules). Set $h = a/b \in C$, take an integer $r \ge 1$, and let $T$ be an indeterminate of new weight $1$ and old weights $0$. On coefficients from $C$ (and $K$) the new weight is $0$. The \emph{radius torsor} of $(N, D)$ with index $r$ has chart
+\[
+  u = T^r / h, \qquad
+  B = \text{integral closure of } C[u, u^{-1}] \text{ in } K(T).
+\]
+Throughout this section, \emph{weight} means the last weight; the full grading includes all old weights as well. Note that $a, b$ are full-homogeneous for the old torus, so $h = a/b$ is full-homogeneous of last weight $0$ and $u = T^r/h$ is full-homogeneous of last weight $r$.
+
+\begin{lemma}[The torsor and its points]\label{lem:c3-q-torsor}
+These charts define a normal frame with function field $K(T)$, boundary extended from $V$, and the indicated grading. The inclusion $C \to B$ identifies $C = B \cap K = B_0$. For a local seminorm with support on this frame, membership in its tube is equivalent to restriction to the original tube centred in $V$ together with the equality
+\[
+  |T|^r |D| = |N|.
+\]
+If the downstairs boundary is invertible and log regular on $V$, then the lifted boundary is log regular.
+\end{lemma}
+
+\begin{proof}
+The charts glue because changing the homogeneous generators $(a, b)$ on an overlap changes $h$ and hence $u$ by a unit, and integral closure commutes with localization. Equivalently, one takes the line torsor of the quotient invertible ideal $N D^{-1}$ and normalizes it in the field extension $K(T)/K(u)$. The element $T$ is integral over $C[u, u^{-1}]$ by the monic relation $T^r = hu$. Off the boundary, $h$ is a unit (as $a$ divides a power of $\pi$), so $T$ is a unit there and the chart $B[1/\pi]$ is the ordinary Laurent extension $C[1/\pi][T, T^{-1}]$ in $T$.
+
+The normalization $B$ is graded for the full torus. Indeed, the torus coaction on $K(T)$ extends into the fraction field of $B \otimes_\ZZ \ZZ[M]$ (where $M$ is the character lattice of the full split torus) and carries a monic integral equation over $C[u, u^{-1}]$ to a monic integral equation over the Laurent polynomial ring $B \otimes_\ZZ \ZZ[M]$. Since $B$ is normal, the Laurent polynomial ring $B \otimes_\ZZ \ZZ[M]$ is also normal, so the coaction carries every element of $B$ into $B \otimes_\ZZ \ZZ[M]$. Its Laurent coefficients give the weight summands in $B$. The same coaction argument applies to all homogeneous ratio charts constructed below.
+
+A rational function in $K(T)$ invariant under scaling $T$ belongs to $K$: writing it as a quotient of polynomials in $T$ over $K$, clearing Laurent denominators in the coaction equation, and comparing powers of an independent scaling character shows that the numerator is a $K$-multiple of the denominator. Thus $B_0 = B \cap K$. An element of $K$ integral over $C[u, u^{-1}]$ is integral over $C$, by reading the constant ($u^0$) terms in a monic integral equation over $C[u, u^{-1}]$ (as $u$ is transcendental over $K$). Since $C$ is normal in $K$, this proves $C = B \cap K = B_0$. The requirements on the ground prime and degree-zero local boundary generators are inherited from the original frame by extension, and the boundary-free locus is regular because $C[1/\pi][T, T^{-1}]$ is smooth over the regular ring $C[1/\pi]$.
+
+For the tube criterion, the support of a tube point on the torsor lies off the boundary. Its restriction to the original frame is given by contracting the support prime in a product chart, and its centre projects to a centre in $V$, so the restriction lies in the original tube centred in $V$. At the upstairs centre, both $u$ and $u^{-1}$ belong to $B$ and hence $u$ is a unit at the centre, yielding $|u| = 1$ and therefore $|T|^r |D| = |N|$. Conversely, suppose a local seminorm with support on the torsor frame restricts to the original tube centred in $V$ and satisfies $|T|^r |D| = |N|$. The restricted support lies off the boundary, where both $N$ and $D$ contain powers of $\pi$ and hence have positive norm; therefore $T$ is nonzero at the support. The specified support above that locus is thus a point of the Laurent product over the restricted support. Choosing a chart $C$ around the downstairs centre in $V$, the norm equality implies that both $u$ and $u^{-1}$ have norm $1$. Since all elements of $B$ are defined at this support (after inverting the boundary the extension is the Laurent extension in $T$) and the values of $C$ and $u^{\pm 1}$ lie in the valuation ring of the seminorm, integrality places all values of $B$ in that valuation ring as well. This produces a centre on $\Spec B$, placing the point in the torsor tube.
+
+For the last assertion, suppose the downstairs boundary is invertible and log regular on $V$. At a boundary point, take a sharp boundary chart $P$ in which $h$ is represented by an element $c \in P$, after absorbing a unit of $C$ into $u$. The monoid of the normalized chart is
+\[
+  P' = \Bigl(\operatorname{im}\bigl(P \oplus \NN t \oplus \ZZ e \longrightarrow P^{\mathrm{gp}} \oplus \ZZ t\bigr)\Bigr)^{\mathrm{sat}},
+  \qquad e \longmapsto rt - c.
+\]
+Indeed, since $T$ is integral over $C[u, u^{-1}]$, normalizing $C[u, u^{-1}]$ is the same as adjoining $T$ and inverting the ratio $T^r/h$ before normalizing. This is precisely the intersection of the two normalized monomial ratio charts of $(T^r, h)$ on the affine line over $C$ with the added axis $V(T)$. The monomial chart calculation for a log blowup (Lemma~\ref{lem:c3-star-charts}) yields exactly this saturation $P'$ and establishes log regularity. In invoking that calculation, one may have only $p$ in the boundary ideal, even over the complete coefficient ring $\Lambda$. Indeed, the proof of Lemma~\ref{lem:c3-adic-first} uses its finite-type hypothesis solely to obtain finite Frobenius on the first truncation and on the residue field. This holds here as well because $\Lambda/p$ has a finite $p$-basis, and finite Frobenius passes to finite-type algebras, quotients, and localizations. Thus that proof, the adic lift, and the normalized chart computation apply in this case too. On the intersection chart we have $T^r = hu$ with $u$ a unit (and $h$ divides a power of the boundary), so the support of the enlarged boundary $V(\pi T)$ coincides with the support $V(\pi)$ of the original boundary. When $h$ is a unit ($c = 0$), this simply yields a Laurent product over $C$.
+\end{proof}
+
+\begin{proofidea}
+To descend a homogeneous admissible ideal $J$ from the radius torsor to $V$, one replaces each full-homogeneous generator $g_i$ of last weight $d_i$ by the weight-zero section $b_i = g_i^r u^{-d_i} \in C$. These generate an ideal $H_0$ over which the full weight-zero slice $H = (J^r)_0$ is integral, so their normalized blowups coincide. On the $g_j$-chart $E$, the identity $(g_i/g_j)^r u^{d_j - d_i} = b_i/b_j$ exhibits $E$ as an integral extension of $C_j[u, u^{-1}]$, identifying $E_0$ with the $b_j$-chart of $\NBl_H(V)$; for any prime $\fq \subset E$ (even nonhomogeneous), raising a homogeneous denominator $s \notin \fq$ of weight $d$ to the invariant element $s^r u^{-d} \notin \fq \cap E_0$ yields exact contraction $E_\fq \cap K = (E_0)_\fp$ and saturation of all homogeneous opens.
+\end{proofidea}
+
+\begin{theorem}[The ideal and the quotient model]\label{thm:c3-q-model}
+For a homogeneous admissible ideal $J$ on the radius torsor, let $H$ on $V$ consist locally of the weight-zero sections of $J^r$. Then $H$ is homogeneous and admissible, and for every tube point and its restriction one has
+\[
+  |H| = |J|^r.
+\]
+The image of the normalized blowup of $J$ by contraction of local rings to $K$ is exactly the normalized blowup of $H$. There is a homogeneous affine cover upstairs. Every homogeneous open has open image and is its full inverse image, and images of such opens commute with finite intersections. On any such open, if the extension of a coherent downstairs ideal is principal at each point, then its transform is principal at each point of the image.
+\end{theorem}
+
+\begin{proof}
+Over a chart $\Spec C$ of $V$, choose nonzero full-homogeneous generators $g_i \in B$ of $J$ of last weights $d_i$ (which exist because $J$ is admissible and hence nonzero). Set
+\[
+  b_i = g_i^r u^{-d_i}, \qquad H_0 = (b_i : i) \subset C.
+\]
+Each $b_i$ lies in $J^r \cap B_0 = J^r \cap C = H(C)$, so $H_0 \subset H$. Because elements of $C = B_0$ have last weight $0$, formation of $H = (J^r)_0$ commutes with localization in $C$. Moreover, $H$ is homogeneous for the old torus (as $J^r$ is graded for the full torus), coherent by Noetherianity, and contains a power of $\pi$ since $J$ does (hence $\pi^{mr} \subset J^r \cap C = H$ whenever $\pi^m \subset J$). At a local ring $R$ of $V$, the stalk $HR$ consists precisely of those $f \in R$ lying in $J^r$ at every upstairs local ring whose contraction contains $R$. Indeed, the inverse image of $\Spec R$ on an affine chart $\Spec B$ over $\Spec C$ is the corresponding localization of $B$, where membership in $J^r$ can be tested at all primes. Conversely, any upstairs local ring containing $R$ maps into this base chart $\Spec R \subset \Spec C$ by separatedness (comparing the morphisms on the generic point) and contracts to a localization of $R$.
+
+For any $r$-fold product $g = g_{i_1} \cdots g_{i_r}$ of last weight $d = d_{i_1} + \cdots + d_{i_r}$ and any $c \in B$ of last weight $-d$, we have
+\[
+  (cg)^r = (c^r u^d) \prod_{k=1}^r b_{i_k} \in H_0^r,
+\]
+because $c^r u^d \in B_0 = C$. The elements $cg$ generate $H$ by projection of $J^r$ to weight $0$. Thus every generator of $H$ is integral over $H_0$, so $H$ is integral over $H_0$, and the normalized blowups of $H$ and $H_0$ coincide by integral extension of their Rees algebras. For the norm assertion, $H_0 \subset H$ and $HB \subset J^r$ yield $|H_0| \le |H| \le |J|^r$, while $|u| = 1$ at every tube point (Lemma~\ref{lem:c3-q-torsor}) gives $|b_i| = |g_i|^r$ and hence $|H_0| = |J|^r$, forcing $|H| = |J|^r$.
+
+On the ratio chart of $g_j$, let $E$ be the normalization of $B[g_i/g_j : i]$ in $K(T)$, and put $C_j = C[b_i/b_j : i]$. By the coaction argument of Lemma~\ref{lem:c3-q-torsor}, $\Spec E$ is a graded affine chart (supplying the homogeneous affine cover upstairs). The algebraic identity
+\[
+  (g_i/g_j)^r u^{d_j - d_i} = b_i/b_j
+\]
+shows that $E$ contains $C_j[u, u^{-1}]$ and is integral over it (since $B$ is integral over $C[u, u^{-1}]$ and each $g_i/g_j$ satisfies $(g_i/g_j)^r = (b_i/b_j) u^{d_i - d_j}$). Taking constant ($u^0$) terms in integral equations over $C_j[u, u^{-1}]$ and using normality of $E$ in $K(T)$ in the opposite direction identifies $E_0 = E \cap K$ with the normalization of $C_j$ in $K$. Every point of $\Spec E_0$ is reached by contraction: adjoining the Laurent indeterminate $u$ is faithfully flat (hence surjective on $\Spec$), and $E_0[u, u^{-1}] \to E$ is an integral extension of domains (hence surjective by lying over). The chart maps glue because, by the identity above and invertibility of $u$ in $E$, the overlap where $g_i/g_j$ is invertible is exactly the preimage of the overlap where $b_i/b_j$ is invertible.
+
+Now let $\fq \subset E$ be any prime (not necessarily homogeneous) with contraction $\fp = \fq \cap E_0 \subset E_0$. We claim that
+\[
+  E_\fq \cap K = (E_0)_\fp.
+\]
+The inclusion $(E_0)_\fp \subseteq E_\fq \cap K$ is immediate. Conversely, for $f \in E_\fq \cap K$, the denominator ideal $(E :_E f) = \{s \in E : sf \in E\}$ is graded in the last weight (since $f \in K$ has weight $0$) and is not contained in $\fq$. Choose a last-weight homogeneous element $s \in (E :_E f) \setminus \fq$, say of weight $d$. Then $s^r u^{-d} \in E_0 \setminus \fp$ is an invariant denominator outside $\fp$, and $(s^r u^{-d})f = (sf) s^{r-1} u^{-d} \in E \cap K = E_0$, so $f \in (E_0)_\fp$. This proves both the contraction formula and the asserted pointwise description of the quotient model.
+
+Similarly, for any homogeneous element $s \in E$ of last weight $d$, the basic open $D_E(s)$ is the full preimage of $D_{E_0}(s^r u^{-d})$ (since $u$ is a unit in $E$). These basic opens form a basis of the invariant opens, because for a split torus the radical ideal of any invariant closed subset is homogeneous. Because the quotient map is surjective, it follows that every homogeneous open has open image, equals the full preimage of its image, and that images of such opens commute with finite intersections. Finally, let $\cI$ be a coherent downstairs ideal whose extension to a homogeneous open upstairs is locally principal. At a point $y$ of the image, lift $y$ to a point $x$ of the upstairs open. If $\cI_y = 0$, it is trivially principal; if $\cI_y \ne 0$, then by locality (Nakayama's lemma) one of the generators of $\cI_y$ generates $\cI \cO_x$ upstairs. The ratios of all generators of $\cI_y$ to this chosen generator lie in $\cO_x \cap K = \cO_y$ by the contraction formula just proved, so the same generator generates $\cI_y$ downstairs as well.
+\end{proof}
+
+\subsection{The product of the character ideals}
+
+For each $l \in \ZZ$, write $W_l$ for the ideal generated at each local ring by the full-homogeneous rational functions regular there whose last weight is $l$, and set
+\[
+  W = \prod_{0 \le l < r} W_l.
+\]
+We also use these ideals on opens of a model in $K(T)$ other than models of a radius torsor. In that broader setting, suppose that the invariant field for the last torus is $K$, that the indeterminate $T$ of last weight $1$ is a unit off the boundary, and that locally there is a full-homogeneous unit $u$ of last weight $r$. Suppose in addition that the invertible boundary is locally generated by elements of $K$, compatibly with the boundary on the contracted local rings. These assumptions hold on radius-torsor models; they also hold in the cube application with one extra coordinate, as verified in Section~2 below.
+
+\begin{proofidea}
+On an invariant affine open $\Spec E$ carrying a full-homogeneous unit $u$ of last weight $r$, clearing homogeneous denominators with $a^r u^{-d}$ identifies $W_l$ with $E \cdot E_l$ and guarantees coherence, homogeneity, and admissibility. The last $\GG_m$ acts simply and relatively affinely on the strict normal crossings open $\Spec E$ with every geometric stabilizer contained scheme-theoretically in $\mu_r$ (by the unit $u$), so the characters $1, \dots, r-1$ cover the support of every stratum signature and $W$ is the associated torific ideal of Abramovich--Temkin~\cite{AT17}. Their torification and toroidal-quotient theorems then yield Zariski log regularity on both $\NBl_W$ and its weight-zero quotient, whose local rings are precisely the contractions to $K$.
+\end{proofidea}
+
+\begin{theorem}[Torification by the character ideals]\label{thm:c3-q-log}
+On an invariant open with strict normal crossings boundary under the hypotheses above, the ideals $W_l$ are coherent and homogeneous, and their product $W$ is admissible. The normalized blowup of $W$ has log regular invertible boundary, and the same holds at the contraction of each of its local rings to $K$.
+\end{theorem}
+
+\begin{proof}
+Work on a homogeneous affine open $\Spec E$ on which the full-homogeneous unit $u$ of last weight $r$ and its inverse $u^{-1}$ are regular; such charts cover the open by clearing homogeneous denominators of $u$ and $u^{-1}$ at each point. If $f \in E_\fq$ is a full-homogeneous rational function of last weight $l$ regular at a prime $\fq \subset E$, its denominator ideal $(E :_E f)$ is homogeneous and not contained in $\fq$, so it contains a homogeneous element $a \notin \fq$ of some last weight $d$. Then
+\[
+  f = \frac{(af) a^{r-1} u^{-d}}{a^r u^{-d}}.
+\]
+The numerator lies in $E_l$ and the denominator $a^r u^{-d} \in E_0$ has last weight $0$ and is a unit in $E_\fq$. Thus $W_l$ is the coherent ideal on $\Spec E$ generated by $E_l$, since every section in $E_l$ decomposes into its full-homogeneous components (all of last weight $l$). This description agrees on overlaps by the stalk computation, giving coherence and homogeneity of $W_l$. Because $T^l$ is a unit off the boundary, $W_l$ restricts to the unit ideal away from the boundary, so by coherence and Noetherianity each $W_l$---and hence $W$---contains locally a power of the boundary ideal, proving admissibility.
+
+We now apply the torification theory of Abramovich and Temkin~\cite[\S\S2.2.1, 4.2, 4.5; Theorem~3.3.12(i), Corollary~4.4.7, and Theorem~4.5.1]{AT17} locally on $\Spec E$ to the action of the last $\GG_m$. Because $\Spec E$ is affine, the action is relatively affine. The action is simple, because the connected torus $\GG_m$ preserves each irreducible component of the strict normal crossings boundary and therefore fixes the branch generators of the characteristic monoid at every point. At any geometric point, the existence of the weight-$r$ unit $u$ forces the stabilizer to be a subgroup scheme of $\mu_r$ (this holds scheme-theoretically, covering nonreduced stabilizers when $p \mid r$). Consequently, the nonzero restrictions of the characters $1, \dots, r-1$ cover every nonzero character of that stabilizer, and in particular include the support of the signature on every stratum. The fixed list gives a constant coherent multiset by~\cite[\S4.2.7]{AT17}, and the associated torific ideal is exactly $W$ by~\cite[\S4.2.1 and Lemma~4.2.6]{AT17}: indeed, $W_0$ is the unit ideal, and shifting a character by a multiple of $r$ (the weight of the unit $u$) leaves its generated ideal unchanged.
+
+By~\cite[Corollary~4.4.7]{AT17}, the torific blowup coincides with the ordinary normalized blowup $\NBl_W(\Spec E)$, and~\cite[Theorem~4.5.1]{AT17} shows that $\NBl_W(\Spec E)$ is a toroidal pair with a toroidal $\GG_m$-action. In that proof, one first works on the monoid chart enlarged by the nonzero transverse characters: on each ratio chart, the chosen generator of the ideal of a character divides every transverse variable of that character, so the resulting quotient has weight $0$; the argument then passes through the strictly local chart and equivariant localization. In our application, $W$ is the unit ideal off the old boundary, so the exceptional support adds nothing outside the old boundary. By~\cite[Theorem~3.3.12(i)]{AT17}, the quotient is toroidal, with the quotient boundary supported on the invariant equation of the old boundary. On each normalized ratio chart $E'$ of $\NBl_W(\Spec E)$, the quotient is given by the weight-zero subring $E'_0 = E' \cap K$. The contraction formula $E'_\fq \cap K = (E'_0)_\fp$ in Theorem~\ref{thm:c3-q-model} applies verbatim here, since its proof for local rings uses only the invariant field $K$ and the unit $u$ of last weight $r$. Hence the local rings of the toroidal quotient are precisely the contractions of the local rings of $\NBl_W(\Spec E)$ to $K$.
+
+For complete clarity, the toroidal structure here is Zariski by the convention of~\cite[\S2.2.1]{AT17}. At any stalk $R$ of $\NBl_W$ or of its quotient, take the sharp saturated characteristic monoid $P$ and split its free group completion $P^{\mathrm{gp}}$ multiplicatively into the fraction field. The resulting monomials represent the regular elements invertible outside the boundary divisor, uniquely up to units. The boundary generator represents an interior element of $P$, since it has strictly positive order on every branch. Quotienting $R$ by the ideal generated by the nonunit monomials produces a regular local ring; lifting a regular system of parameters of this quotient yields the remaining generators of the maximal ideal of $R$, and log regularity gives $\dim R = \dim(R/I_P) + \rk(P^{\mathrm{gp}})$. This is the exact log-regular coordinate form required, and the original invertible boundary ideal retains its given multiplicities.
+\end{proof}
+
+\begin{proofidea}
+Since the affine coherence of $W$ does not require strict normal crossings, $W$ extends to the entire ambient torsor model; composing $\NBl_W$ equivariantly with the model ideal, descending via Theorem~\ref{thm:c3-q-model}, and extending from $V$ by schematic closure places $q(U)$ inside a single downstairs admissible model. When a subopen admits a monomial presentation over an snc open, the grading on the saturated torsor monoid $P'$ forces both the weight ideals $W_l$ and the descended adjusted powers $m^r u^{-\deg m}$ to be monomial, so the quotient is open in a single log blowup by log composition; because $W_l$ is defined intrinsically on the graded function field, two endpoint opens with different monomial presentations are handled simultaneously.
+\end{proofidea}
+
+\begin{theorem}[Open quotients and monomial endpoints]\label{thm:c3-q-ends}
+Let $U$ be an invariant open of a normalized admissible model of the radius torsor over $V$. Write $q(U)$ for the contraction to $K$ of the normalized blowup of $W|_U$. Then $q(U)$ is a homogeneously covered open of a normalized admissible model downstairs. This construction respects invariant subopens and their intersections, and a tube point centred in such a subopen has its restriction centred in the indicated downstairs open. Moreover, on each invariant subopen identified over the base and the graded function field with an open of a monomial modification of the torsor over an snc open, the quotient is open in a log blowup of that snc open. In particular, this last assertion applies simultaneously to two endpoint opens that carry different monomial presentations.
+\end{theorem}
+
+\begin{proof}
+The ideal $W$ exists as a coherent, homogeneous, admissible ideal on the entire ambient torsor model, by the affine calculation in the first paragraph of the proof of Theorem~\ref{thm:c3-q-log}, which uses only the weight-$r$ unit and the off-boundary invertibility of $T$. Its normalized blowup is again a normalized admissible model of the torsor by composition (Lemma~\ref{lem:c3-compose-centers}). Notice that the composition calculation of Lemma~\ref{lem:c3-compose-centers} is equivariant: a sufficiently divisible Veronese subalgebra of a normalized homogeneous Rees algebra remains graded for the torus, and the ample twists and direct images in that calculation carry their induced torus linearizations, so the resulting composite ideal is homogeneous. Apply Theorem~\ref{thm:c3-q-model} to this composite ideal on the whole torsor over $V$, and restrict to the inverse image of $U$.
+
+If $V$ itself is only an invariant open of a normalized admissible model downstairs, extend the resulting downstairs ideal from $V$ to that ambient model by taking the schematic closure of its zero scheme. The extended ideal is coherent by Noetherianity and quasi-compactness, homogeneous by torus invariance, and equal to the unit ideal off the boundary by the closed support condition (hence admissible). Composing once more via equivariant Lemma~\ref{lem:c3-compose-centers} realizes $q(U)$ as an open of a normalized admissible model of the downstairs frame. The quotient opens remain homogeneously covered for the old torus by the invariant basic open description in Theorem~\ref{thm:c3-q-model}, which also yields compatibility with invariant subopens and finite intersections. A tube point centred in an invariant subopen of $U$ lifts to the weight blowup $\NBl_{W|_U}(U)$ by properness, since its support lies off the boundary (where $W$ is the unit ideal); its restricted valuation is then centred on the contraction by the local-ring contraction formula.
+
+For a monomial presentation over an snc open $V_0 \subseteq V$, use the saturated monoid $P'$ of Lemma~\ref{lem:c3-q-torsor}. By the normalized monomial chart calculation (Lemma~\ref{lem:c3-star-charts}), a normalized monomial ratio chart of the given monomial modification over $V_0$ has monoid obtained from $P'$ by adjoining the differences of the generating exponents from the chosen one and saturating, and its algebra is generated over the downstairs chart $C$ by the corresponding monomials. The grading assigns $t$ weight $1$, $e = rt - c$ weight $r$, and $P$ (and $C$) weight $0$. Consequently, projecting any element of the chart ring to last weight $l$ retains only those monomials whose $t$-weight is $l$, so every weight ideal $W_l$ on this chart is monomial.
+
+To see intrinsically that the descended ideal downstairs is also monomial, consider the monomial ideal $J$ on the whole torsor over $V_0$ before restriction. Each local monomial representative $m$ on the torsor is a product of a downstairs monomial and powers of $T, u$ (with integer exponents allowed in the fraction field). Its adjusted power $m^r u^{-\deg m}$ belongs to the invariant ring $B_0 = C$ and is a boundary monomial there: indeed, if $\pi^k / m$ is regular upstairs, then $(\pi^k/m)^r u^{\deg m} = \pi^{kr} / (m^r u^{-\deg m})$ is both regular upstairs and invariant, hence lies in $C$. The normalized quotient charts calculated from the generators $b_i = m_i^r u^{-\deg m_i}$ in Theorem~\ref{thm:c3-q-model} are therefore normalized monomial charts downstairs. One can take the global descended ideal to be monomial as well: locally, the weight-zero products in $H = (J^r)_0$ are generated by invariant monomials by taking the degree-zero part in the monomial presentation over $C$ (or alternatively, take the integral closure of the descended ideal, which locally coincides with the integral closure of the monomial ideal $H_0$).
+
+Apply this descent argument first to the given monomial modification of the torsor over $V_0$, obtaining a log blowup $V_1 \to V_0$, and then to the weight modification $\NBl_W$ on that monomial modification. For this second application, each normalized ratio chart $E$ of the first modification is again the integral closure of $E_0[u, u^{-1}]$ in $K(T)$, as proved in Theorem~\ref{thm:c3-q-model}, and $W$ is monomial on it, yielding a second log blowup $V_2 \to V_1$. Because both downstairs modifications are logarithmic over the good chart space $V_0$, their composition $V_2 \to V_0$ is a single log blowup by Theorem~\ref{thm:c3-star-compose}. All these computations localize on invariant opens. In particular, an identification of opens preserving the base and the graded function field $K(T)$ identifies the stalkwise ideals $W_l$ identically by definition, and contracts the points of $\NBl_W$ to the exact same local rings in $K$. This establishes the simultaneous assertion for two endpoint opens with different monomial presentations.
+\end{proof}
+
+\section{Character norms and the descent of strict moves}
+
+We now adopt the assumptions on the base, its level $N \ge 1$, the frame, the valuation, and the equivariant strict normal crossings open of Theorem~\ref{thm:c3-mix-expansion}. The number of torus coordinates is positive, and $W_l$ denotes the character ideal for the last torus coordinate. We pass from the centre prime $\fq$ to its largest full-homogeneous prime subideal $\fp \subseteq \fq$ and perform the local generation argument directly at the prime of the displaced evaluation.
+
+\begin{proofidea}
+To prove $|W_l|(Q) = |W_l|(P)$ along a strict move $P \to Q$, pass from the common centre $\fq$ to its homogeneous prime $\fp \subseteq \fq$, choose full-homogeneous regular parameters $x_1, \dots, x_s$ generating $\fp$ together with a minimal-weight full-homogeneous unit $\eta$ of weight $d \mid r$, and build a strict chart $S$ at $\fp$ whose homogeneous shrinking still contains $\fq$. In the finite-precision displaced rings $B_k = (D/(F', M^k))[1/h]$, the ideal $I = (x_1, \dots, x_s, Y)$ satisfies $B_k/I = A/\fp$, whose nonzero weights are multiples of $d$; pigeonhole factoring of $z^d \tilde{\eta}^{-\deg z} \in I$ at length $\#X(d-1)+1$ and Nakayama's lemma generate $(B_k)_l$ at every prime over $I$ by short monomials $X^\lambda \tilde{\eta}^a$ of weight $l$. Evaluating in the untilt of $Q$ via a Teichm\"uller lift of $P$ and twisting torus coordinates by norm-$1$ units bounds $|f|(Q) \le \max\{|W_l|(P), c^k\}$; letting $k \to \infty$ and reversing the symmetric strict move yields equality.
+\end{proofidea}
+
+\begin{theorem}[Constancy of the character norms]\label{thm:c3-q-weight}
+Assume that at every point of the equivariant strict normal crossings open there is a full-homogeneous unit of last weight $r > 0$. Then for every strict move $P \to Q$ starting on this open,
+\[
+  |W_l|(Q) = |W_l|(P) \qquad (l \in \ZZ).
+\]
+In particular, the norm of $W = \prod_{0 \le l < r} W_l$ is constant on strict moves.
+\end{theorem}
+
+\begin{proof}
+Choose an invariant affine neighbourhood $\Spec A$ of the common centre $\fq$ of $P$ and $Q$ on which a full-homogeneous unit of last weight $r$ is defined (by clearing homogeneous denominators at $\fq$). Let $\fp \subset A$ be the ideal generated by all full-homogeneous elements of $\fq$. Then $\fp$ is a prime ideal, being the kernel of the torus coaction on $A$ followed by reduction of coefficients modulo $\fq$ (which lands in the integral domain $(A/\fq)[\mathbf{Z}^{\pm 1}]$). Every homogeneous basic neighbourhood of $\fp$ contains $\fq$, since a full-homogeneous element outside $\fp$ cannot lie in $\fq$. Moreover, $\fp$ and $\fq$ lie on the exact same boundary components, because every boundary component prime is full-homogeneous.
+
+Choose full-homogeneous elements $x_1, \dots, x_s \in \fp$ generating the maximal ideal of $A_\fp$ minimally, starting with the boundary parameters at $\fp$. This is possible by the strict normal crossings assumption (giving full-homogeneous generators for each boundary component prime through $\fp$ by Nakayama's lemma) and the fact that full-homogeneous elements of $\fp$ span the cotangent space $\fp A_\fp / \fp^2 A_\fp$. After homogeneous shrinking (inverting a full-homogeneous element in the annihilator of the graded quotient $\fp / (x_1, \dots, x_s)$ outside $\fp$), the elements $x_1, \dots, x_s$ generate $\fp$ on $\Spec A$. The last weights of full-homogeneous fractions that are units in $A_\fp$ form a nonzero subgroup of $\ZZ$ containing $r$, hence equal $d\ZZ$ for a unique integer $d > 0$ dividing $r$. Choose such a full-homogeneous unit $\eta \in A_\fp^\times$ of last weight $d$, and shrink homogeneously so that $\eta$ and $\eta^{-1}$ are regular on $\Spec A$.
+
+Use $x_1, \dots, x_s$ among the coordinates of the strict chart at $\fp$ constructed in Theorem~\ref{thm:c3-mix-expansion}. Indeed, on the intersection of the boundary branches through $\fp$, the remaining $x_i$ form a regular system of parameters at $\fp$. Complete them by lifts of a basis for the absolute differentials of the residue field $\kappa(\fp)$ chosen among the images of full-homogeneous elements of $A$: these images generate $\kappa(\fp)$ as a field by fractions, so their differentials span $\Omega^1_{\kappa(\fp)/\FF_p}$, and $\kappa(\fp)$ has finite $p$-degree. This yields the required absolute $p$-basis by the completed local calculation in Theorem~\ref{thm:c3-mix-expansion}. The base chart can be taken at the image of $\fp$, and the resulting homogeneous shrinking of $\Spec A$ still contains $\fq$. Write $M$ for the boundary monomial, $S$ for the strict ring, and $\tilde{\eta} \in S$ for a full-homogeneous lift of $\eta$. Because the defining equation $F$ belongs to the Jacobson radical of the $(p, M)$-adically complete ring $S$, the lift $\tilde{\eta}$ is invertible in $S$.
+
+Adjoin displacement variables $Y$ of weight $0$, and use the $(p, M)$-adic completion $D = S[Y]^\wedge$, the displaced equation $F'$, and the invariant denominator $h$ of Lemmas~\ref{lem:c3-mix-equation} and~\ref{lem:c3-mix-zero}. For each integer $k \ge 1$, put
+\[
+  B_k = (D/(F', M^k))[1/h], \qquad I = (x_1, \dots, x_s, Y) \subset B_k.
+\]
+Since $F' - F \in M^{N+1}(Y)$ and $F = p - Mg$, we have $p \in (F', M)$ and hence $(p, M)^k$ vanishes in $B_k$; thus $B_k$ is a quotient of the polynomial ring $(S/(p, M)^k)[Y]$ localized at $h$, making $B_k$ a Noetherian graded ring. The target homomorphism $A \to B_k$ (induced by Lemma~\ref{lem:c3-mix-zero}) preserves weights at every precision $k$. Indeed, on the generating rational subalgebra of base functions and affine torus coordinates this holds directly by the formulas for $\psi$ and $g_a$. For an arbitrary full-homogeneous $f \in A$, clear a nonzero full-homogeneous denominator $s$ from that subalgebra and compare the two coactions in $(D/(F'))[1/h]$: cancellation of the image of $s$ is valid before reduction modulo $M^k$, and remains valid after adjoining Laurent coaction variables and $(p, M)$-adically completing, by flatness of these operations and regularity of the denominator on the irreducible component containing the zero section. Reducing modulo $M^k$ yields weight preservation in $B_k$.
+
+Furthermore, specialization at $Y = 0$ gives $B_k / I = A / \fp$, because $M \in (x_1, \dots, x_s) \subseteq I$ (as $\fp$ is a boundary point) and $h$ restricts to $1$ on $Y = 0$ modulo $M$. Every nonzero last-weight component of $B_k / I = A / \fp$ has weight divisible by $d$: if $(A/\fp)_l \ne 0$, some full-homogeneous summand of $A$ of last weight $l$ survives outside $\fp$ and hence is a full-homogeneous unit at $\fp$, forcing $d \mid l$.
+
+Let $J_l \subset B_k$ be the ideal generated by the last-weight-$l$ component $(B_k)_l$. We claim that at every prime ideal $\mathfrak{r} \subset B_k$ containing $I$, the localized ideal $(J_l)_{\mathfrak{r}}$ is generated by the short monomials
+\[
+  X^\lambda \tilde{\eta}^a, \qquad X = (x_1, \dots, x_s, Y), \qquad |\lambda| \le \#X(d - 1), \quad a \in \ZZ, \qquad \deg(X^\lambda) + ad = l,
+\]
+where $\deg$ denotes last weight. Let $K_l \subseteq J_l$ be the ideal generated by these short monomials. To verify this claim, take any element of $(B_k)_l$ and reduce modulo $I$. Any surviving term in $(B_k/I)_l$ has weight $l = ad$ divisible by $d$, and is therefore the image of $c_0 \tilde{\eta}^a \in K_l$ for a weight-zero lift $c_0 \in (B_k)_0$ of its quotient by $\tilde{\eta}^a$ modulo $I$. The remainder lies in $I \cap (B_k)_l$; expand it in the homogeneous generators $X$ of $I$ with homogeneous coefficients of the complementary weights, and iterate the reduction modulo $I$ on each coefficient. At total degree $|\lambda| = \#X(d - 1) + 1$, the pigeonhole principle implies that every monomial $X^\lambda$ is divisible by $z^d$ for some generator $z \in X$ of $I$. Writing $X^\lambda = z^d X^{\lambda'}$ and factoring out $z^d \tilde{\eta}^{-\deg z} \in I$ (which has last weight $0$), the remaining factor $c_\lambda X^{\lambda'} \tilde{\eta}^{\deg z}$ has last weight $l$ and therefore belongs to $J_l$. Thus $J_l \subseteq K_l + I J_l$. Since $B_k$ is Noetherian and $I \subseteq \mathfrak{r}$, Nakayama's lemma applied to $(J_l/K_l)_{\mathfrak{r}}$ proves $(J_l)_{\mathfrak{r}} = (K_l)_{\mathfrak{r}}$.
+
+Now choose a Witt lift $j\colon S \to W(O)$ of $P$ using sharp representatives on all the strict coordinates of $S$, so that their images under $j$ are Teichm\"uller elements; this uses the prescribed absolute $p$-basis, including $[0] = 0$ for coordinates vanishing at $P$. In the untilt $U_Q$ of $Q$, evaluate $D = S[Y]^\wedge$ via $j$ on $S$ and via the displaced base parameters of $Q$ on $Y$ (each of norm strictly less than $1$), obtained by dividing the base coordinate differences by the log factors and the scale as in Lemma~\ref{lem:c3-mix-increment}. Coordinate uniqueness identifies the evaluated displaced base map $\psi$ with the base evaluation of $Q$; in particular, $F'$ vanishes under this evaluation. The denominator $h$ has norm $1$ because it is congruent to $1$ modulo $(M, Y)$. Write $\nu$ for the resulting multiplicative seminorm on $(D/(F'))[1/h]$. Since $j(M)$ is a Teichm\"uller element, we have $\nu(M) = |M|(P) = c$ with $0 < c < 1$. Reduction to the residue field of $U_Q$ therefore kills $M^k$ and factors through $B_k$, with kernel $\mathfrak{r}$ containing $I$: indeed, every $y \in Y$ has $\nu(y) < 1$, and every $x_i \in \fp \subseteq \fq$ vanishes at the centre of $P$, so $\nu(x_i) = |x_i|(P) < 1$ by the Teichm\"uller prescription. Consequently, every denominator outside $\mathfrak{r}$ arising from the local generation calculation in $(B_k)_{\mathfrak{r}}$ has $\nu$-norm $1$.
+
+For any full-homogeneous $f \in A$, its target evaluation in $U_Q$ has $\nu$-norm equal to $|f|(Q)$. Indeed, the target evaluation agrees with $Q$ on the base, and the values of the affine torus coordinates under the target evaluation are their monomial-times-unit lifts $j(g_a)$ read in $U_Q$. Because units of $S$ lift to units of $W(O)$ (of norm $1$ in every untilt) and log coordinates map to Teichm\"uller elements, these values have their original positive norms $|v_a|(P)$, which also equal their norms $|v_a|(Q)$ since $P \to Q$ is a strict move. Twisting the evaluation by the unit ratios $v_a(Q) / j(g_a)$ (each of norm $1$) does not alter the norm of any full-homogeneous element and produces an evaluation agreeing with $Q$ on both the base and the torus coordinates. Because the modifications are open immersions into the product of base and torus off the boundary (as in Lemma~\ref{lem:c3-mix-rigid}), the twisted evaluation coincides with $Q$ on all of $A$.
+
+Suppose now that $f \in A$ is full-homogeneous of last weight $l$, and apply the local generation of $(J_l)_{\mathfrak{r}}$ in $B_k$ to its target image. Each short monomial $X^\lambda \tilde{\eta}^a$ has $\nu$-norm bounded above by $|W_l|(P)$: the factors from $Y$ have $\nu$-norm at most $1$ and last weight $0$, and after dropping them the remaining product $x^{\lambda'} \eta^a \in A$ is a full-homogeneous regular section of last weight $l$ at $\fq$, whose lifted $\nu$-norm in $U_Q$ equals its original norm $|x^{\lambda'} \eta^a|(P) \le |W_l|(P)$ by the Teichm\"uller prescription and invertibility of $\tilde{\eta}$. Lifting the ideal membership in $(B_k)_{\mathfrak{r}}$ back to $(D/(F'))[1/h]$ before truncation modulo $M^k$ (with denominator of $\nu$-norm $1$ and integral coefficients) yields
+\[
+  |f|(Q) \le \max\{ |W_l|(P),\, c^k \}.
+\]
+Letting $k \to \infty$ gives $|f|(Q) \le |W_l|(P)$. Since $W_l$ is generated at $\fq$ by full-homogeneous elements of $A$ of last weight $l$ (by the stalk computation in Theorem~\ref{thm:c3-q-log}), taking the maximum over a finite generating set yields $|W_l|(Q) \le |W_l|(P)$. The reverse move $Q \to P$ is also a strict move, because the boundary norm is unchanged and both the strict base-ball and residue-$1$ torus-multiplier conditions are symmetric. Reversing the roles of $P$ and $Q$ therefore yields $|W_l|(Q) = |W_l|(P)$. Finally, finite products of finitely generated ideals have multiplicative norms (attained by multiplying generators of largest norm in each factor), so $|W|(Q) = |W|(P)$.
+\end{proof}
+
+\subsection{Two frames with one extra coordinate}
+
+Consider two frames $X'$ and $X''$ over the same base, where $X''$ retains all coordinates of $X'$ and adds one extra coordinate $T$ of last weight $1$. Writing $K'$ for the function field of $X'$, the function field of $X''$ is $K'(T)$ with $T$ of last weight $1$; this identification, including the grading on the subfield $K'$, follows from algebraic independence and generation over the base with the specified weights. Keep the mixed-characteristic hypotheses above, together with the realization of points on both frames.
+
+Let $V''$ be an equivariant strict normal crossings open with a homogeneous cover on an admissible normalized model of $X''$. Suppose that $N_1, D_1$ are two admissible homogeneous ideals on $X'$ that pull back at every point of $V''$ to principal ideals generated respectively by $a, b \in K'$ such that
+\[
+  u = T^r b / a \quad \text{is a unit}
+\]
+at that point. Here pulling back an ideal from $X'$ to a local ring $R''$ of $V''$ means taking the ideal generated in $R''$ by the images of the stalk of the ideal at the local ring of $X'$ dominated by the contraction $R'' \cap K'$ (with an empty set of generators yielding the zero ideal if no point of $X'$ is dominated).
+
+\begin{lemma}[Boundary and character ideals on two frames]\label{lem:c3-q-two}
+The normalized blowup $Z''$ of $W$ on $V''$ has a homogeneous affine cover and is equivariant. Its boundary is log regular and invertible, and the same holds for the boundary at each point of the contraction $Z'$ of $Z''$ to $K'$. Moreover, the upstairs boundary is generated by the downstairs boundary at corresponding points.
+\end{lemma}
+
+\begin{proof}
+At any local ring $R''$ of $V''$, the unit condition forces both pulled-back ideals to be nonzero, ensuring by the pullback convention that the contraction $R'' \cap K'$ dominates a point of $X'$; this point is unique by separatedness of $X'$. Choosing full-homogeneous generators of $N_1$ and $D_1$ on a homogeneous affine neighbourhood of that point in $X'$, Nakayama's lemma implies that one member of each list generates its pulled-back ideal in $R''$. We may therefore replace $a$ and $b$ by full-homogeneous elements of $K'$ without changing the unit condition, so that $u = T^r b/a$ is full-homogeneous of last weight $r$. The projections of both frames to the common separated base send $R''$ and $R'' \cap K'$ to the same base point (by separatedness applied to $R''$ on the generic point). Hence the boundary is generated on both sides by a single base equation $\pi \in K'$, and this persists on all further modifications and their contractions. Clearing homogeneous denominators and restricting to homogeneous generation loci shows that these properties hold on homogeneous affine neighbourhoods covering $V''$.
+
+The coordinate $T$ is regular on $V''$ (as $X''$ is a frame with $T$ among its affine coordinates), and off the boundary it is a unit because the admissible ideals $N_1, D_1$ are unit ideals there and $u = T^r b/a$ is a unit everywhere on $V''$. All hypotheses of Theorem~\ref{thm:c3-q-log} are therefore satisfied on $V''$. That theorem gives coherence, homogeneity, and admissibility of $W$, together with log regularity and invertibility of the boundary on $Z'' = \NBl_W(V'')$ and at each point of its contraction $Z'$. Normalized homogeneous ratio charts provide the homogeneous affine cover of $Z''$. By Theorem~\ref{thm:c3-q-weight}, the norm $|W|$ is constant on all strict moves starting on $V''$, so Lemma~\ref{lem:c3-germ-centres} applied on $V''$ yields preservation of the geometric centre and all boundary monomial norms on $Z''$. Combined with log regularity, this establishes equivariance of $Z''$.
+\end{proof}
+
+\begin{proofidea}
+To descend equivariance from $Z''$ to its contraction $Z'$, take a strict move $P \to Q$ starting at a centre $R' = R'' \cap K'$ in $Z'$, set $h = a/b \in R'$, and observe that the cube or torsor relations force $|h|(P)^{1/r}$ into the exact range $[c^{c_0}, 1]$ or $\{c^{1/r}\}$ required for the tube of $X''$. Lifting $P$ and $Q$ simultaneously by $T = [z]$ for a single tilt element $z$ of norm $|h|(P)^{1/r}$ produces a strict move $\tilde{P} \to \tilde{Q}$ on $X''$; for every homogeneous chart element $e = fT^l \in E$, the identity $f^r h^l = e^r u^{-l} \in E_0 \subset R'$ and normality of the support ring place $\tilde{P}$ in the tube of $Z''$, so equivariance of $Z''$ (Lemma~\ref{lem:c3-q-two}) contracts directly back to $Z'$.
+\end{proofidea}
+
+\begin{theorem}[Strict moves after contraction]\label{thm:c3-q-equiv}
+In either of the following two cases, the contraction $Z'$ is equivariant:
+\begin{enumerate}
+\item $X''$ is the cube of positive integral height $c_0$ over $X'$, given by the normalized chart adjoining $\pi^{c_0}/T$ over the affine line in $T$.
+\item $X''$ is the radius torsor of the boundary of $X'$ with index $r$, and $N_1, D_1$ are the boundary ideal and the unit ideal respectively.
+\end{enumerate}
+More precisely, every strict move $P \to Q$ starting in the tube of $Z'$ lifts to a strict move starting in the tube of $Z''$ that keeps a single tilt representative for $T$ at the two endpoints.
+\end{theorem}
+
+\begin{proof}
+Let $P \to Q$ be a strict move starting in the tube of $Z'$, with centre $R'$ of $P$ in $Z'$. Choose an upstairs local ring $R''$ of $Z''$ contracting to $R'$, and take a homogeneous affine chart $\Spec E$ of $Z''$ through $R''$ on which the full-homogeneous unit $u = T^r b/a$ and its inverse $u^{-1}$ are regular. By the denominator argument of Theorem~\ref{thm:c3-q-model}, $R' = R'' \cap K'$ is a localization of the last-weight-zero subring $E_0 = E \cap K'$. Set $h = a/b \in K'$. In the cube case, both $T$ and $\pi^{c_0}/T$ are regular on $X''$ (hence in $R''$) and $u^{\pm 1} \in R''$, so
+\[
+  h = T^r / u \in R'' \cap K' = R', \qquad
+  \pi^{c_0 r} / h = (\pi^{c_0}/T)^r u \in R'' \cap K' = R'.
+\]
+In the radius-torsor case we have $h = \pi \in R'$. In either case, $h$ divides a power of $\pi$ in $R'$ and is therefore invertible at the support of $P$, where $\pi$ is invertible. Writing $c = |\pi|(P) \in (0, 1)$, boundedness of $R'$ at $P$ yields
+\[
+  c^{c_0} \le |h|(P)^{1/r} \le 1 \quad \text{in the cube case}, \qquad
+  |h|(P)^{1/r} = c^{1/r} \quad \text{in the radius case}.
+\]
+Choose a tilt element $z$ of norm $|z| = |h|(P)^{1/r}$, using sharp representability and existence of $r$-th roots in the perfect tilt valuation ring.
+
+Lift $P$ and $Q$ to $\tilde{P}$ and $\tilde{Q}$ by setting $T = [z]$ in their respective untilts. Explicitly, to construct the supports, adjoin $T$ and $T^{-1}$ to each original support local ring and localize at the kernel of the evaluation into the untilt fraction field. Because the maximal ideal of each original support ring is the kernel of the old evaluation, the localized rings contract precisely to the original support rings. Off the boundary, both the cube and the radius torsor are Laurent products in $T$, so these local rings are genuine support points of $X''$. Restricting the evaluations to $K'$ retains all original values, including the norms of differences with arbitrary Witt constants. Moreover, both $\tilde{P}$ and $\tilde{Q}$ lie in the tube of $X''$: the boundary norm remains $c$ at both endpoints, and the displayed norm bounds make the additional cube ratios $T$ and $\pi^{c_0}/T$---or both $u$ and $u^{-1}$ in the radius-torsor case---integral at the centre; integrality then bounds the entire normalized charts.
+
+We next verify that the first lift $\tilde{P}$ is centred on $Z''$ (specifically on $\Spec E$). Take any last-weight homogeneous element $e \in E$ of last weight $l \in \ZZ$, and write $e = f T^l$ with $f = e T^{-l} \in K'$. Then
+\[
+  f^r h^l = e^r u^{-l} \in E_0 \subset R'.
+\]
+Since $R'$ is contained in the original support ring of $P$ (as $Z'$ is birational to $X'$ and an isomorphism off the boundary) and $h$ is a unit at that support, $f^r$ belongs to the original support ring of $P$. By normality of that support ring, $f$ belongs to it as well. Consequently, $e = f T^l$ is defined at the lifted support $\tilde{P}$, and its norm satisfies
+\[
+  |e|(\tilde{P})^r = |f^r|(P) \cdot |z|^{rl} = |f^r h^l|(P) \le 1.
+\]
+Decomposing arbitrary elements of $E$ into their last-weight homogeneous summands bounds all of $E$ by $1$ at $\tilde{P}$, yielding a centre of $\tilde{P}$ on $\Spec E \subseteq Z''$ (note that this centre need not coincide with the initially chosen ring $R''$, though its contraction is still $R'$ by uniqueness of the centre of $P$ on $\Spec E_0$).
+
+Because $\tilde{P}$ and $\tilde{Q}$ satisfy the original strict base-displacement inequality with the unchanged boundary norm $c$, retain all original tilt multipliers on the coordinates of $X'$, and have multiplier $1$ for $T$, the move $\tilde{P} \to \tilde{Q}$ is a strict move starting in the tube of $Z''$. Applying Lemma~\ref{lem:c3-q-two} yields a common geometric centre of $\tilde{P}$ and $\tilde{Q}$ on $Z''$ and preserves the norms of all boundary monomials there. Contracting this common centre to $K'$ gives the common centre of $P$ and $Q$ in $Z'$, and equality of residue maps restricts to the contracted ring. Every boundary monomial of the contracted ring divides a power of the same boundary generator $\pi$ and therefore remains a boundary monomial upstairs, so its norm is unchanged as well. Together with log regularity from Lemma~\ref{lem:c3-q-two}, this proves that $Z'$ is equivariant.
+\end{proof}
+
+\begin{corollary}[The quotient of a cube open]\label{cor:c3-q-cube}
+In the cube case of Theorem~\ref{thm:c3-q-equiv}, the contraction $Z'$ has a homogeneous cover and is open in an admissible normalized model of $X'$. Moreover, if an admissible ideal from $X'$ becomes principal on $V''$, then its transform is principal on $Z'$.
+\end{corollary}
+
+\begin{proof}
+We carry out the comparison with a radius torsor for arbitrary positive integral height $c_0$. On $X'$, form the normalized blowup $M_C \to X'$ of the homogeneous admissible ideal
+\[
+  N_1 D_1 (N_1 + D_1)(N_1 + \pi^{c_0 r} D_1),
+\]
+where $\pi^{c_0 r}$ denotes the corresponding power of the boundary ideal. Let $C \subseteq M_C$ be the homogeneous open locus where $N_1 \subset D_1$ and $\pi^{c_0 r} D_1 \subset N_1$ after extension. These inclusions define open conditions because each of the four factors is invertible on $M_C$: indeed, in any local domain, each factor of a nonzero principal product of ideals is invertible (with fractional inverse given by the product of the remaining factors divided by a generator of the product). On $V''$, writing $h = a/b$, the equations
+\[
+  T^r = hu, \qquad (\pi^{c_0}/T)^r = (\pi^{c_0 r}/h) u^{-1}
+\]
+show that both $h$ and $\pi^{c_0 r}/h$ are regular on $V''$, so both inclusions $N_1 \subset D_1$ and $\pi^{c_0 r} D_1 \subset N_1$ hold on $V''$. Thus the four-fold product pulls back to an invertible ideal on $V''$, and by normality and the universal property of the blowup the projection $V'' \to X'$ factors through $M_C$; checking the inclusions at stalks shows that its image lies inside $C$.
+
+Over $C$, form the radius torsor $Y$ of $(N_1, D_1)$ with index $r$. Each of $N_1$ and $D_1$ is generated locally on $C$ by a single boundary monomial, since it is invertible and contains a power of $\pi$. The two displayed equations show that $T$ and $\pi^{c_0}/T$ are integral over the Laurent charts $\cO_C[u, u^{-1}]$ of $Y$. By normality, this produces a morphism $Y \to X''$ to the normalized cube chart. Conversely, the unit condition on $u^{\pm 1}$ and normality of $V''$ yield a morphism $V'' \to Y$ compatible with $V'' \to X''$. Both morphisms are the identity on the function field $K'(T)$.
+
+Let $J$ be the admissible homogeneous ideal defining the ambient normalized model of $X''$ containing $V''$. The normalized blowup $\NBl_{J\cO_Y}(Y)$ maps to that ambient model of $X''$ and is isomorphic to it over $V''$: because $J\cO_{V''}$ is principal, the morphism $V'' \to Y$ lifts to $\NBl_{J\cO_Y}(Y)$, and the two compositions with the projection agree with the identities on the generic point, hence everywhere on the respective opens by separatedness. The same generic-point and separatedness argument with the torus action shows that these isomorphisms preserve the gradings. Thus $V''$ is identified with an invariant open of an admissible normalized model of the radius torsor $Y$, leaving its intrinsically defined character ideals $W_l$ unchanged. Theorem~\ref{thm:c3-q-ends} now realizes $Z'$ as a homogeneously covered open in an admissible normalized model of $X'$. For the last assertion, pull the given admissible ideal from $X'$ to $C$ and apply the generator-ratio argument of Theorem~\ref{thm:c3-q-model} at each point of $Z''$.
+\end{proof}
+
+\begin{lemma}[The radius torsor inside a cube model]\label{lem:c3-q-inclusion}
+Return to the setting of Lemma~\ref{lem:c3-q-torsor}, and suppose that $\pi^{r c_0} D \subset N$ on $V$ for an integer $c_0 \ge 1$. Then the radius torsor of $(N, D)$ with index $r$ is an invariant open of a normalized admissible model of the cube of height $c_0$ on the original frame. This assertion allows a boundary ideal $\pi$ with several generators.
+\end{lemma}
+
+\begin{proof}
+Pull the admissible ideal defining the model containing $V$ to the cube of height $c_0$ over the original frame, and take its normalized blowup. By the universal property of blowups and normality, this model maps to the original model containing $V$. On the inverse image of $V$, take the normalized blowup of the extended ideal $N + T^r D$, which is homogeneous and admissible because $N$ contains a power of $\pi$. Restrict to the common ratio open where $N = T^r D$.
+
+On a downstairs chart $\Spec C$ of $V$ with $N = (a)$, $D = (b)$, and $h = a/b \in C$, passing to the common ratio open adjoins $u = T^r/h$ and its inverse $u^{-1}$. The cube coordinates $T$ and $f/T$ (for $f \in \pi^{c_0}$) are all integral over the Laurent ring $C[u, u^{-1}]$ by the relations
+\[
+  T^r = hu, \qquad (f/T)^r = (f^r / h) u^{-1},
+\]
+where $f^r / h \in C$ because $f^r \in \pi^{r c_0}$ and $\pi^{r c_0} D \subset N$. Consequently, the normalized common ratio open is precisely the torsor chart $B$. More explicitly, over a ratio chart of the original model, the base ring of the first blowup on the cube is obtained from the original cube ring by adjoining the old blowup ratios and normalizing; this yields the exact same normalization as first adjoining the old ratios downstairs and normalizing to $C$ and then adjoining the cube coordinates, since intermediate integral extensions do not change the final integral closure. The calculation persists upon localizing to arbitrary further basic opens covering $V$. Extending the second centre from the inverse image of $V$ by schematic closure and composing the two blowups as in Theorem~\ref{thm:c3-q-ends} produces the stated normalized admissible model of the cube.
+\end{proof}
+
+\section{Gluing at a prescribed interval}
+
+In this section we work with either the rank-zero norm-sphere germ under its stated axioms, or a fixed level of the cube-tower germ under the positive-level hypotheses and base-germ axioms of Chapter~5. Every ideal below is assumed admissible, and in the cube case also stable; note that the unit ideal, the boundary ideal $\pi$, sums, products, and positive powers remain in this class (in the cube case this follows immediately from multiplicativity and the maximum rule for ideal norms along moves). Recall that on the norm sphere we have $|\pi|_w = e^{-1}$.
+
+\begin{lemma}[The same local ring on two models]\label{lem:c3-glue-common}
+Let $s, t$ be models and let $J_1, \dots, J_n$ be a finite list of ideals. There exist models $B_1, B_2$ satisfying the following conclusions simultaneously at every sphere point $w$:
+\begin{enumerate}
+\item If $w$ is good for $s$ and $s$ sees every $J_i$, then $B_1 \sim_w s$ and every $J_i$ is principal at the good centre of $w$ on $X_{B_1}$.
+\item Analogously, if $w$ is good for $t$ and $t$ sees every $J_i$, then $B_2 \sim_w t$ and every $J_i$ is principal at the good centre of $w$ on $X_{B_2}$.
+\item If both hypotheses hold and $s \sim_w t$, then the two resulting centre local rings on $X_{B_1}$ and $X_{B_2}$ coincide inside the common function field.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Apply Theorem~\ref{thm:c3-germ-leaf} separately to $s$ and to $t$ for the list $J_1, \dots, J_n$. On the specified overlap where both sides have good centres seeing the list and satisfy $s \sim_w t$, the resulting leaf models see one another by transitivity (Theorem~\ref{thm:c3-germ-leaf}). Apply Theorem~\ref{thm:c3-germ-common} to those two leaves with that overlap set to obtain refined regular log modifications carried by models $B_1, B_2$. Every old centre on either leaf lifts through its proper log modification, principalities of $J_1, \dots, J_n$ persist by extension of ideals, and equivalence with the original models ($B_1 \sim_w s$ and $B_2 \sim_w t$) follows from the persistence clause of Theorem~\ref{thm:c3-germ-leaf}. Over the overlap, the identified common open yields the exact same local ring in the common function field by uniqueness of the centre. If either side has no good points, one may take the unit model on that side with no comparison to perform; the case of an empty list ($n = 0$) is covered in the same way.
+\end{proof}
+
+\begin{lemma}[The weighted sum]\label{lem:c3-glue-sum}
+Given models $B_1, B_2$ and ideals $\alpha, \beta$, choose an integer $M > 0$ such that $\pi^M \subseteq B_1$ and $\pi^M \subseteq B_2$, and set
+\[
+  r = B_1 \beta^M + B_2 \alpha^M.
+\]
+Then:
+\begin{enumerate}
+\item At any good centre of $w$ on $X_{B_1}$ where $\alpha, \beta, \alpha + \pi\beta$ are principal and $|\alpha|_w \le e^{-1} |\beta|_w$, one has $r \sim_w B_1$.
+\item Symmetrically, at any good centre of $w$ on $X_{B_2}$ where $\alpha, \beta, \pi\alpha + \beta$ are principal and $|\beta|_w \le e^{-1} |\alpha|_w$, one has $r \sim_w B_2$.
+\item At any common good centre of $w$ on $X_{B_1}$ and $X_{B_2}$ with identical local rings where $\alpha$ and $\beta$ are principal, $r$ is equivalent to both $B_1$ and $B_2$ at $w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+A uniform integer $M > 0$ exists by quasi-compactness, since $B_1$ and $B_2$ locally contain powers of $\pi$. We first establish a domination rule. At the centre $R_r$ of $w$ on $X_r$, any element of $r$ attaining $|r|_w$ generates $r R_r$, because $|r|_w > 0$ and its quotient by a local generator of $r R_r$ has norm $1$ and is therefore a unit. If the first summand $B_1 \beta^M$ attains $|r|_w$, choose a product $b f^M$ attaining $|r|_w$, where $b$ belongs to a finite generating set of $B_1$ and $f$ to one of $\beta$ near the centre of $w$ on $X$. Then for every $b' \in B_1$ at that centre,
+\[
+  \frac{b'}{b} = \frac{b' f^M}{b f^M} \in R_r.
+\]
+By normality of $R_r$, the normalized ratio chart of $X_{B_1}$ at $b$ maps into $R_r$; localizing at the contraction of the maximal ideal of $R_r$ shows by uniqueness of centres that $R_r$ dominates the centre of $w$ on $X_{B_1}$. The same argument applies to the second summand $B_2 \alpha^M$ and $X_{B_2}$. Notice that this domination rule includes ties $|B_1 \beta^M|_w = |B_2 \alpha^M|_w = |r|_w$, because $|r|_w > 0$ and any quotient of norm $1$ is a unit.
+
+In case~(1), recall that $|\pi|_w = e^{-1}$, so $|\alpha|_w \le |\pi \beta|_w$. By the same unit test (which holds also at equality $|\alpha|_w = e^{-1} |\beta|_w$), $\pi \beta$ generates the principal sum $\alpha + \pi \beta$ at the good centre $R_1$ of $w$ on $X_{B_1}$. Consequently $\alpha \subseteq \pi \beta$ at $R_1$, and therefore
+\[
+  B_2 \alpha^M \subseteq \alpha^M \subseteq \pi^M \beta^M \subseteq B_1 \beta^M
+\]
+in $R_1$. Thus $r R_1 = B_1 \beta^M R_1$ is principal in $R_1$, and the first summand attains $|r|_w$. By the domination rule, $R_r$ dominates $R_1$; conversely, principality of $r R_1$ and normality of $R_1$ imply that $R_1$ dominates $R_r$. Hence $R_r = R_1$ is a good centre at which both $r$ and $B_1$ are principal boundary monomial ideals, giving $r \sim_w B_1$. Case~(2) follows identically upon interchanging $(B_1, \beta)$ and $(B_2, \alpha)$.
+
+In case~(3), call the common good centre local ring $R$. Both summands of $r R$ are principal boundary monomial ideals in $R$, since $B_1, B_2, \alpha, \beta$ are all principal and admissible at $R$. Whichever summand attains $|r|_w$, the domination rule shows that $R_r$ dominates $R$. We claim that $R_r$ coincides with the centre $R_{\mathrm{bl}}$ of $w$ on the normalized blowup $\NBl_{rR}(\Spec R)$: indeed, $r R_r$ is principal and $R_r$ is normal over $R$, so $R_r$ maps to $\NBl_{rR}(\Spec R)$ and dominates $R_{\mathrm{bl}}$; conversely, $r R_{\mathrm{bl}}$ is principal and $R_{\mathrm{bl}}$ is normal over $X$, so $R_{\mathrm{bl}}$ maps to $X_r$ and dominates $R_r$, yielding $R_r = R_{\mathrm{bl}}$. Because $R$ lies in the log regular open of $X_{B_1}$ where $r$ is locally generated by two boundary monomials and contains a power of $\pi$, this monomial blowup is log regular by Lemma~\ref{lem:c3-star-charts}, so $R_r$ is a good centre on $X_r$. At $R_r$, both $B_1$ and $B_2$ remain principal, giving $r \vdash_w B_1$ and $r \vdash_w B_2$; conversely, at the good centre $R$, the ideal $r R$ is generated by two boundary monomials whose maximum norm equals $|r|_w$, giving $B_1 \vdash_w r$ and $B_2 \vdash_w r$. Thus $r \sim_w B_1$ and $r \sim_w B_2$.
+\end{proof}
+
+\begin{proofidea}
+Given rational ideals $a, b$ and a gluing interval $[x, y]$ for $\psi = d_a^{-1}\log|a| - d_b^{-1}\log|b|$, scale and shift by powers of $\pi$ to form ordinary ideals $\alpha = a^{nd_b} \pi^{e'D}$ and $\beta = b^{nd_a} \pi^{eD}$ whose log-norm difference $D(n\psi - (e'-e))$ is $\le -1$ for $\psi \le x$ and $\ge 1$ for $\psi \ge y$. Aligning the local rings of $s$ and $t$ on the overlap while principalizing $\alpha, \beta, \alpha + \pi\beta, \pi\alpha + \beta$ (Lemma~\ref{lem:c3-glue-common}) and taking the weighted sum $r = B_1 \beta^M + B_2 \alpha^M$ (Lemma~\ref{lem:c3-glue-sum}) glues $s$ and $t$ pointwise; applying the construction once to shrunken cuts $x < x' < y' < y$ gives the full interior version $\mathrm{CanGlue}$, including at the endpoints $x'$ and $y'$ where the unconditional overlap clause takes over.
+\end{proofidea}
+
+\begin{theorem}[Glue for both germs]\label{thm:c3-glue}
+For rational ideals $a, b$ with denominators $d_a, d_b \ge 1$, evaluate the underlying integral ideals under each absolute value and set
+\[
+  \psi = \frac{\log |a|}{d_a} - \frac{\log |b|}{d_b}.
+\]
+For any models $s, t$ and real numbers $x < y$, there exists a model $r$ satisfying the following pointwise implication: if $s$ sees $a, b$ whenever $\psi(w) \le y$, if $t$ sees $a, b$ whenever $\psi(w) \ge x$, and if $s \sim_w t$ whenever $x \le \psi(w) \le y$, then
+\[
+  \psi(w) \le y \;\Longrightarrow\; r \sim_w s, \qquad
+  \psi(w) \ge x \;\Longrightarrow\; r \sim_w t.
+\]
+There is also a choice of $r$ for the interior version on any compact set under the corresponding interior hypotheses. Consequently, both germs satisfy $\mathrm{CanGlue}$.
+\end{theorem}
+
+\begin{proof}
+First take arbitrary ordinary admissible ideals $\alpha, \beta$. Apply Lemma~\ref{lem:c3-glue-common} to $s, t$ with the list of four ideals
+\[
+  \alpha, \quad \beta, \quad \alpha + \pi\beta, \quad \pi\alpha + \beta,
+\]
+and then form $r = B_1 \beta^M + B_2 \alpha^M$ via Lemma~\ref{lem:c3-glue-sum}. At any point where a model sees $\alpha$ and $\beta$, it automatically sees all four ideals by the product and sum rules for seeing. Lemma~\ref{lem:c3-glue-sum} and transitivity (Theorem~\ref{thm:c3-germ-leaf}) therefore give three independent implications at every sphere point $w$:
+\begin{enumerate}
+\item[(i)] if $s$ sees $\alpha, \beta$ and $|\alpha|_w \le e^{-1} |\beta|_w$, then $r \sim_w s$;
+\item[(ii)] if $t$ sees $\alpha, \beta$ and $|\beta|_w \le e^{-1} |\alpha|_w$, then $r \sim_w t$;
+\item[(iii)] if both $s$ and $t$ see $\alpha, \beta$ and $s \sim_w t$, then $r \sim_w s$ and $r \sim_w t$ unconditionally (regardless of the ratio $|\alpha|_w / |\beta|_w$).
+\end{enumerate}
+
+Now choose positive integers $n, e, e'$ satisfying $nx + 1 \le e' - e \le ny - 1$ (by choosing $n$ large enough that $n(y - x) \ge 3$ so the closed interval $[nx+1, ny-1]$ contains an integer, and then shifting $e$ and $e'$ upward together to make both positive). Set $D = d_a d_b \ge 1$ and define
+\[
+  \alpha = a^{n d_b} \pi^{e' D}, \qquad \beta = b^{n d_a} \pi^{e D}.
+\]
+Because $\log |\pi|_w = -1$, we compute
+\[
+  \log |\alpha|_w - \log |\beta|_w = D\bigl(n \psi(w) - (e' - e)\bigr).
+\]
+Whenever $\psi(w) \le x$, we have $n\psi(w) - (e'-e) \le -1$ and hence $\log|\alpha|_w - \log|\beta|_w \le -D \le -1$, so the inequality in~(i) holds. Whenever $\psi(w) \ge y$, we have $n\psi(w) - (e'-e) \ge 1$ and hence $\log|\alpha|_w - \log|\beta|_w \ge D \ge 1$, so the inequality in~(ii) holds. Seeing $a, b$ implies seeing $\alpha, \beta$ by the power and product rules. Combining~(i) on $\psi \le x$, (iii) on $x \le \psi \le y$, and~(ii) on $\psi \ge y$ proves the pointwise claim.
+
+For the interior version on a compact set, choose intermediate cuts $x < x' < y' < y$ and apply the construction above once with $(x', y')$ in place of $(x, y)$ to obtain a single model $r$. At any point of the given compact set with $\psi(w) < x'$, both $\psi < x'$ and the seeing hypothesis for $s$ hold on an open neighbourhood of $w$, so~(i) gives $r \sim^\circ_w s$; if in addition $\psi(w) \ge x$, then $s \sim^\circ_w t$ holds and transitivity yields $r \sim^\circ_w t$ as well. Symmetrically, at points with $\psi(w) > y'$, implication~(ii) yields $r \sim^\circ_w t$ (and $r \sim^\circ_w s$ whenever $\psi(w) \le y$). At every point in the remaining closed interval $x' \le \psi(w) \le y'$, we have $x < \psi(w) < y$, so both seeing hypotheses and $s \sim_w t$ hold simultaneously throughout an open neighbourhood of $w$; implication~(iii) then yields both $r \sim^\circ_w s$ and $r \sim^\circ_w t$, including at the new endpoints $x'$ and $y'$. Finally, in the rank-zero germ every level above $0$ has empty point space, so the unique trivial model suffices at all positive levels.
+\end{proof}
+
+\section{One-coordinate slicing}
+
+Fix a cube-tower germ satisfying the base-germ axioms over an admissible base of positive level, together with its good perfect valuation. Write $X$ for the frame at level $i$ and $Y$ for the next cube (of height $1$) with extra coordinate $\mu$, and let $p_0$ denote restriction of sphere points from $Y$ to $X$. For stable rational ideals $a, b, J$ on $X$, denote their underlying integral ideals by the same letters and set
+\[
+  D = d_a d_b, \qquad A = a^{d_b}, \qquad B = b^{d_a}, \qquad
+  \psi(w) = D^{-1} \log\bigl(|A|_w / |B|_w\bigr).
+\]
+Set $E = A + \mu^D B$ on $Y$ (with extensions of downstairs ideals left implicit). The slicing fibre over a lower sphere point $w$ is
+\[
+  \Gamma_w = \{u : p_0(u) = w,\; \log |\mu|_u = \psi(w)\}.
+\]
+
+Whenever $-1 \le \psi(w) \le 0$, the fibre $\Gamma_w$ is nonempty. Indeed, on the residue field of the support of $w$ (which lies off the boundary), form the Gauss valuation extending $w$ with $|\mu| = \exp\psi(w)$: explicitly, take the generic point of the Laurent line over that support ring, equip its residue field with the weighted polynomial maximum norm $\left|\sum c_k \mu^k\right| = \max_k |c_k|_w \exp(k\psi(w))$, and extend to quotients. Multiplicativity follows by taking the largest index attaining the maximum in each factor. The resulting local support ring contracts precisely to the support ring of $w$, and the norm is bounded by $1$ on the cube chart of $Y$ because both $|\mu| = \exp\psi(w) \le 1$ and $|\pi/\mu| = \exp(-1 - \psi(w)) \le 1$ (using a local generator for $\pi$). Integrality on the normalized cube chart then yields a centre on $Y$, producing a sphere point $u \in \Gamma_w$. The exact same proof yields nonemptiness for the range $|\mu| \in [e^{-c_0}, 1]$ on a cube of arbitrary positive height $c_0 > 0$, using $\pi^{c_0}/\mu$.
+
+\begin{lemma}[The open defined by the unit ratio]\label{lem:c3-slice-chart}
+Let $V$ be a homogeneous equivariant strict normal crossings open of an admissible model of $Y$, and let $V^\times \subseteq V$ be the open locus where $A, B$ are principal and $A = \mu^D B$. On $V^\times$, form the normalized blowup of
+\[
+  W = \prod_{0 \le l < D} W_l, \qquad
+  W_l = (\text{regular full-homogeneous functions of last weight } l).
+\]
+Then the contraction of $\NBl_W(V^\times)$ to the lower function field is an equivariant homogeneous log regular open $U$ of an admissible model of $X$. If a sphere point $u$ has centre in $V^\times$, then its restriction $p_0(u)$ has centre in $U$. Moreover, any downstairs admissible ideal whose extension is principal at that upstairs centre is generated by a boundary monomial at the restricted centre.
+\end{lemma}
+
+\begin{proof}
+If $V^\times$ is empty, take the empty open in the unit model. Otherwise, $V^\times$ is a homogeneous open of $V$: on the homogeneous open locus where $A$ and $B$ are principal, the equality $A = \mu^D B$ asserts that both $A$ and $\mu^D B$ generate their sum $E = A + \mu^D B$, which is an invariant open condition. Thus $V^\times$ inherits equivariance and strict normal crossings from $V$.
+
+Apply Theorem~\ref{thm:c3-q-equiv}(1) and Corollary~\ref{cor:c3-q-cube} with $c_0 = 1$, $T = \mu$, $N_1 = A$, $D_1 = B$, and $r = D$. Both $A$ and $B$ are admissible, homogeneous, and stable by the norm rules, and at every point of $V^\times$ the full-homogeneous unit of last weight $D$ is $v = \mu^D b'/a'$ for full-homogeneous generators $a', b'$ of $A, B$ chosen from downstairs (one member of each homogeneous generating list works by Nakayama's lemma). The two-frame boundary hypotheses hold by the cube construction. In particular, on the downstairs open $C$ produced in Corollary~\ref{cor:c3-q-cube}, we have
+\[
+  A \subseteq B, \qquad \pi^D B \subseteq A.
+\]
+Setting $h = a'/b'$, the normalized radius torsor over $C$ coincides with the unit-ratio chart of the normalized blowup of $E$ on the cube over $C$, since $\mu^D = hv$ and $(\pi/\mu)^D = (\pi^D/h) v^{-1}$ make the cube coordinates integral. The quotient construction of Corollary~\ref{cor:c3-q-cube} therefore uses precisely the ideal $W$ defined here, yielding the equivariant homogeneous log regular open $U$ of an admissible model of $X$.
+
+If $u$ has centre in $V^\times$, its centre lifts to $\NBl_W(V^\times)$ by properness (as the support of $u$ lies off the boundary), and contraction gives the centre of $p_0(u)$ in $U$. Finally, if a downstairs admissible ideal has principal extension at the upstairs centre (hence also at the lifted centre on $\NBl_W(V^\times)$), choose a finite generating set downstairs and select one generator generating the extension upstairs by Nakayama's lemma. Its ratios with all other generators are regular at the lifted upstairs centre and lie in the lower function field, hence belong to the contracted local ring. Thus the same element generates the ideal downstairs, and because the ideal contains a power of $\pi$, that generator is a boundary monomial.
+\end{proof}
+
+\begin{lemma}[A side of the wall]\label{lem:c3-slice-side}
+Let $s$ be a stable model on $X$, and suppose that some sphere point sees $a, b$ from $s$. Then there exists a nonempty homogeneous strict normal crossings leaf $L$ on a stable model of $X$ containing centres of all such points, such that $s, A, B$ are principal on $L$ and monomial bounds on $L$ contract to $s$. Furthermore, there exists a log blowup $V_s$ of the cube over $L$ with strict normal crossings and $E$ principal, realized as a homogeneous equivariant open of a stable model $I_s$ on $Y$, such that for every sphere point $w$ seeing $a, b$ from $s$ and every $u \in \Gamma_w$, the centre of $u$ lies in $V_s$ and $I_s \sim_u s^\uparrow$.
+
+More generally, take any such leaf $L$ and any strict normal crossings log blowup of the cube over $L$ on which $E$ is principal. After any further log blowup (giving $Z$), restrict to the unit-ratio open $Z^\times$ and form $\NBl_W(Z^\times)$. At the contraction of any resulting centre, $s$ is principal and every downstairs admissible ideal principal there is seen from $s$ at the restricted point.
+\end{lemma}
+
+\begin{proof}
+For the first assertion, take the leaf of $s$ for $A, B$ given by Theorem~\ref{thm:c3-germ-leaf} on a stable model $s'$, and restrict to the homogeneous open $L$ where $A$ and $B$ are both principal. This retains all centres of points seeing $a, b$ from $s$, so $L$ is nonempty. On the cube $\mathrm{Cube}(L)$ over $L$, the ideal $E = A + \mu^D B$ is monomial, because the generators of $A$ and $B$ divide powers of $\pi$ and $\mu$ divides $\pi$. By Lemma~\ref{lem:c3-germ-cube}, $\mathrm{Cube}(L)$ is a homogeneous log regular open of the pulled-back stable model $(s')^\uparrow$ on $Y$; apply Theorem~\ref{thm:c3-star-resolution} to $\mathrm{Cube}(L)$ with the monomial ideal $E$ to obtain a strict normal crossings log blowup $V_s \to \mathrm{Cube}(L)$ making $E$ principal. Log regularity, equivariance of $\mathrm{Cube}(L)$, and equivariance of the monomial modification $V_s$ follow from Lemmas~\ref{lem:c3-germ-cube} and~\ref{lem:c3-germ-centres}, so Theorem~\ref{thm:c3-germ-open} realizes $V_s$ unchanged as an open of a stable model $I_s$ on $Y$.
+
+For any $w$ seeing $a, b$ from $s$ and any $u \in \Gamma_w$, the centre of $u$ on $\mathrm{Cube}(X_{s'})$ maps to the centre of $w$ in $L$, hence lies in $\mathrm{Cube}(L)$ and lifts by properness to $V_s$. Since $s' \sim_w s$, pulling up to the cube gives $(s')^\uparrow \sim_u s^\uparrow$ by Lemma~\ref{lem:c3-germ-cube}. On $\mathrm{Cube}(L)$, $(s')^\uparrow$ is principal; on $V_s$, both $(s')^\uparrow$ and $I_s$ are principal, giving $I_s \vdash_u (s')^\uparrow$, while contracting the monomial bound for $I_s$ back through the log blowup $V_s \to \mathrm{Cube}(L)$ (Lemma~\ref{lem:c3-germ-test}) gives $(s')^\uparrow \vdash_u I_s$. Transitivity yields $I_s \sim_u s^\uparrow$, completing the first assertion.
+
+For the general assertion, work over $L$ and perform one additional monomial modification $L' \to L$ downstairs by the monomial ideal $(A + B)(A + \pi^D B)$, taking its ratio open $L'_0 \subseteq L'$ where $A \subseteq B$ and $\pi^D B \subseteq A$. (This step is necessary when $A$ and $B$ are principal on $L$ without being ordered.) Let $Z$ be the final log modification of $\mathrm{Cube}(L)$ before restricting to $Z^\times$. On $Z^\times$, the unit-ratio condition $A = \mu^D B$ implies $A \subseteq B$ and $\pi^D B \subseteq A$, so the pulled-back centre $(A + B)(A + \pi^D B)$ is already principal there, and $Z^\times$ maps to $L'_0$ and hence to the radius torsor over $L'_0$.
+
+The graph comparison of Corollary~\ref{cor:c3-q-cube} now has monomial centres on both sides. More explicitly, on $\mathrm{Cube}(L)$ form the product of the monomial centre defining the log blowup $Z \to \mathrm{Cube}(L)$ (combined via Theorem~\ref{thm:c3-star-compose}), the pullback of $(A + B)(A + \pi^D B)$, and $E$. Its normalized blowup $\widetilde{Z}$ is a log blowup of $\mathrm{Cube}(L)$. The projection $\widetilde{Z} \to Z$ is an isomorphism over $Z^\times$, because both $(A + B)(A + \pi^D B)$ and $E$ are already principal on $Z^\times$. On the other hand, over the radius torsor of $(A, B)$ on $L'_0$ (which is the unit-ratio open of the normalized blowup of $E$ on $\mathrm{Cube}(L'_0)$ by Lemma~\ref{lem:c3-q-inclusion}), $\widetilde{Z}$ is a log blowup given by the remaining pulled-back monomial centre. By Theorem~\ref{thm:c3-q-ends}, the contraction of $\NBl_W(Z^\times)$ is therefore open in a log blowup of the ratio open $L'_0$. Note that the monomial chart calculation in Theorem~\ref{thm:c3-q-ends} applies verbatim even though $L'_0$ is only log regular (rather than strict normal crossings): indeed, that calculation requires only a saturated base monoid and saturated normalized ratio charts, which exist on $L'_0$ by Lemma~\ref{lem:c3-star-charts} (equivalently, one takes the log blowup of $L'_0$ by the descended monomial ideal constructed in the proof of Theorem~\ref{thm:c3-q-ends}, without replacing the local rings of $Z^\times$ by regular refinements).
+
+Every contracted centre from $\NBl_W(Z^\times)$ thus dominates a centre of $L$ through log blowups (first to $L'_0 \subseteq L'$, and then to $L$). Consequently, the transform of $s$ remains principal there. Moreover, any downstairs admissible ideal that is principal at this contracted centre is generated by a boundary monomial there, giving a monomial bound that contracts first to $L$ by Lemma~\ref{lem:c3-germ-test} and then to $s$ by the leaf property of $L$. This proves the general assertion.
+\end{proof}
+
+\begin{proofidea}
+Starting from the central leaf of $\Xi$ for $(A, B, J, E)$, every designated point $u \in \Gamma_w$ automatically lands in the unit-ratio open because $|a'|_u = |\mu^D b'|_u$ forces both summands of the principal ideal $E$ to generate it. Aligning this central leaf simultaneously with the side models $V_{s_1}, V_{s_2}$ of Lemma~\ref{lem:c3-slice-side} via the common-open theorem (Theorem~\ref{thm:c3-germ-common}) produces a single equivariant strict crossings open $V$ whose unit-ratio quotient $U \subset X_I$ (Lemma~\ref{lem:c3-slice-chart}) principalizes $J$ everywhere and agrees in the graded function field with the side quotients along each comparison locus, so Lemma~\ref{lem:c3-slice-side} yields both principality of $s$ and $s \vdash_w I$.
+\end{proofidea}
+
+\begin{theorem}[Descent of the wall]\label{thm:c3-slice-wall}
+Fix a stable model $\Xi$ of $Y$ and stable models $s_1, s_2$ of $X$. There exist an admissible ideal $I$ of $X$ and a homogeneous equivariant log regular open $U \subset X_I$ with the following properties:
+\begin{enumerate}
+\item Whenever $-1 < \psi(w) < 0$ and $\Xi$ sees $a, b, J$ upstairs along all of $\Gamma_w$, the centre of $w$ belongs to $U$, and $J$ is principal at that centre.
+\item For either $s \in \{s_1, s_2\}$, if in addition $s$ sees $a, b$ at $w$ and $\Xi \sim_u s^\uparrow$ for every $u \in \Gamma_w$, then $s$ is principal at this same centre and $s \vdash_w I$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Call a point $u$ of the upper sphere \emph{designated} if $u \in \Gamma_w$ (for $w = p_0(u)$) with $-1 < \psi(w) < 0$ and $\Xi \vdash_u a, b, J$. The construction operates simultaneously on all designated lifts. If there are no designated lifts, take $U = \emptyset$ and $I = (1)$.
+
+Otherwise, apply Theorem~\ref{thm:c3-germ-leaf} to take the equivariant strict normal crossings leaf $C_0$ of $\Xi$ on $Y$ for the list $A, B, J, E$. Every designated point $u$ sees this entire list from $\Xi$, using the power, product, and sum rules for seeing together with the fact that $\mu$ is a principal boundary factor on $Y$. Thus every designated lift has its centre in $C_0$, with $A, B, J, E$ all principal there. Moreover, at the centre of a designated lift $u \in \Gamma_w$, choosing generators $a', b'$ of $A, B$, we have $|a'|_u = |a|_w^{d_b}$ and $|b'|_u = |b|_w^{d_a}$, while $E = (a', \mu^D b')$ is principal and $|\mu^D b'|_u = |a'|_u > 0$ (by $\log|\mu|_u = \psi(w)$). By locality (Nakayama's lemma), one of $a', \mu^D b'$ generates $E$, and by the unit test (their ratio has norm $1$) the other does as well. Hence $A = \mu^D B$ at the centre of $u$, placing every designated centre inside the unit-ratio open $C_0^\times$.
+
+For each distinct side $s \in \{s_1, s_2\}$ whose comparison set (designated lifts $u \in \Gamma_w$ with $s \vdash_w a, b$ and $\Xi \sim_u s^\uparrow$) is nonempty, Lemma~\ref{lem:c3-slice-side} provides a leaf $L_s$ on $X$ and a strict normal crossings log blowup $V_s$ of $\mathrm{Cube}(L_s)$ on a stable model $I_s$ of $Y$ such that every lift $u$ in that comparison set has its centre in $V_s$ and satisfies $I_s \sim_u s^\uparrow$. At all such lifts, the central leaf model and $I_s$ are equivalent by transitivity. Apply Theorem~\ref{thm:c3-germ-common} to the central leaf $C_0$ and these nonempty side opens $V_s$, each with its specified comparison set of lifts. Write $V$ for the resulting refined regular log modification of $C_0$, and $V_s^*$ for the refined side log blowups. Every designated centre lifts to $V$, where the principalities of $A, B, J, E$ and the unit-ratio equality $A = \mu^D B$ persist. The comparison open for a side is the common homogeneous open $D_s \subseteq V, V_s^*$ produced by Theorem~\ref{thm:c3-germ-common} (or the empty set if no comparison is needed for that side). Thus the level data are maintained simultaneously on the single equivariant strict normal crossings open $V$.
+
+Apply Lemma~\ref{lem:c3-slice-chart} to $V$, obtaining a homogeneous equivariant log regular open $U \subset X_I$ for an admissible ideal $I$ of $X$. Every designated lift $u \in \Gamma_w$ lands in $V^\times$ with $J$ principal, and hence produces a downstairs centre of $w$ in $U$ with $J$ principal. At any comparison lift $u$ for a side $s \in \{s_1, s_2\}$, the common open $D_s$ identifies open neighbourhoods in $V$ and $V_s^*$ by the identity on the full graded function field; consequently, the unit-ratio opens, the stalkwise character ideals $W_l$, and all local rings of $\NBl_W$ and their contractions agree identically on $D_s \cap V^\times = D_s \cap (V_s^*)^\times$. The second assertion of Lemma~\ref{lem:c3-slice-side} therefore applies to the contracted centre of $w$ in $U$, proving that $s$ is principal there and that every downstairs admissible ideal principal at that centre is seen from $s$ at $w$. In particular, this holds for the model ideal $I$ of any realization $U \subset X_I$, giving $s \vdash_w I$. Because $\Gamma_w$ is nonempty whenever $-1 < \psi(w) < 0$ (as shown at the start of this section), picking any $u \in \Gamma_w$ establishes both assertions under the stated fibre hypotheses.
+\end{proof}
+
+\begin{proofidea}
+Theorem~\ref{thm:c3-germ-open} places the equivariant open $U \subset X_I$ of Theorem~\ref{thm:c3-slice-wall} unchanged inside a single stable model $X_r$, turning the pointwise principalities and $s \vdash_w I$ directly into $r \vdash_w J$ and $r \sim_w s$ via $I \vdash_w r$ and transitivity. Because the upper sphere is compact and the lower sphere Hausdorff, the set $\{w : \Gamma_w \subset O\}$ is open downstairs for every upper open $O$, upgrading the fibre hypotheses on the compact sets $C_1, C_2 \subset K$ directly into open neighbourhoods and discharging $\mathrm{SliceExtension}$.
+\end{proofidea}
+
+\begin{theorem}[Slice for the cube germ]\label{thm:c3-slice}
+Under the setting of Theorem~\ref{thm:c3-slice-wall}, there exists a single stable model $r$ on $X$ such that under the first hypothesis on $w$ and $\Gamma_w$ in Theorem~\ref{thm:c3-slice-wall} one has $r \vdash_w J$, and under the additional hypotheses for either side $s \in \{s_1, s_2\}$ one has $r \sim_w s$. This establishes $\mathrm{SliceExtension}$, with interior conclusions on the given compact sets.
+\end{theorem}
+
+\begin{proof}
+Let $I$ and $U \subset X_I$ be given by Theorem~\ref{thm:c3-slice-wall}. If $U$ is empty, take $r$ to be the unit model. Otherwise, Theorem~\ref{thm:c3-germ-open} places the identical open $U$ (over $X$) inside a stable model $X_r$. At every point $w$ satisfying the first hypothesis of Theorem~\ref{thm:c3-slice-wall}, the centre of $w$ lies in $U \subset X_r$ (hence is a good centre of $X_r$) with $J$ principal there, giving $r \vdash_w J$. Under the additional hypotheses for a side $s \in \{s_1, s_2\}$, $s$ is principal at this same centre, giving $r \vdash_w s$. Conversely, because the exact same local ring in $U$ is the centre of $w$ on both $X_I$ and $X_r$, the ideal $r$ is principal at this good centre of $X_I$, yielding $I \vdash_w r$. Combining $s \vdash_w I$ (from Theorem~\ref{thm:c3-slice-wall}) with $I \vdash_w r$ by transitivity (Theorem~\ref{thm:c3-germ-leaf}) yields $s \vdash_w r$, and therefore $r \sim_w s$. (Note that this implication $s \vdash_w I \Rightarrow s \vdash_w r$ holds for every model $s$ seeing $I$ at a point centred in $U$.)
+
+To obtain the interior conclusions of $\mathrm{SliceExtension}$ on given compact sets $C_1, C_2 \subset K$ in the lower sphere, observe first that for any open subset $O$ of the upper sphere, the condition $\Gamma_w \subset O$ defines an open subset of the lower sphere. Indeed, its complement is the image under $p_0$ of the set
+\[
+  \{u : \log |\mu|_u = \psi(p_0 u)\} \setminus O,
+\]
+which is closed in the compact upper sphere (as $\log|\mu|$, $\psi$, and $p_0$ are continuous by the base-germ axioms), hence compact; its image under the continuous map $p_0$ into the Hausdorff lower sphere is therefore closed. Apply this openness criterion first to the intersection $O_0$ of the three upper seeing interiors for $\Xi$ seeing $a, b, J$, and separately to each upper equivalence interior $O_j$ for $\Xi \sim^\circ_u s_j^\uparrow$ ($j = 1, 2$). The strict inequalities $-1 < \psi(w) < 0$ and the downstairs seeing interiors for $s_j$ seeing $a, b$ are also open. Consequently, on an open neighbourhood of every point of $K$ the first pointwise implication applies, and on an open neighbourhood of every point of $C_j \subset K$ both the first implication and the side implication for $s_j$ apply. Hence $K$ lies in the interior of $\{w : r \vdash_w J\}$ and each $C_j$ lies in the interior of $\{w : r \sim_w s_j\}$, establishing $\mathrm{SliceExtension}$.
+\end{proof}
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter reconstructs the first half of \texttt{MC-TORUS-DESCENT} (Lemmas~\ref{lem:c3-q-torsor}, \ref{lem:c3-q-two}, \ref{lem:c3-q-inclusion}; Theorems~\ref{thm:c3-q-model}, \ref{thm:c3-q-log}, \ref{thm:c3-q-ends}, \ref{thm:c3-q-equiv}; and Corollary~\ref{cor:c3-q-cube}) together with the gluing and slicing dictionary theorems completing \texttt{MC-GERM-DICTIONARIES} (Lemmas~\ref{lem:c3-glue-common}, \ref{lem:c3-glue-sum}, \ref{lem:c3-slice-chart}, \ref{lem:c3-slice-side}; and Theorems~\ref{thm:c3-glue}, \ref{thm:c3-slice-wall}, \ref{thm:c3-slice}). In the 8~December 2026 anonymous exposition \textbf{Part~2c} (\texttt{res-mixed-characteristic-2026-12-08}), these results align with \S11.3, Proposition~11.6 (\S11.6, pp.~83--87), Proposition~11.10, Lemma~11.11, Proposition~11.12, pp.~90--91, and \S12.2 (Proposition~12.5 and Corollary~12.6). The logarithmic torification and quotient regularity step in Theorem~\ref{thm:c3-q-log} invokes the classical theorem of D.~Abramovich and M.~Temkin~\cite[\S\S2.2.1, 4.2, 4.5; Theorem~3.3.12(i), Corollary~4.4.7, and Theorem~4.5.1]{AT17}. In the 6~December 2026 Lean~4 library \texttt{Resolution}, these statements belong to the formal mechanisms \texttt{MC-TORUS-DESCENT} and \texttt{MC-GERM-DICTIONARIES} (tracked at the mechanism level in the formal census); all underlying formal mathematics belongs solely to the anonymous author of \texttt{Resolution}.
+\end{provenancebox}

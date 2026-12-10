@@ -1,0 +1,136 @@
+\chapter{Maps of chart rings}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section*{Exact chart and local-ring context}
+
+
+Let \(k\) be perfect, \(\Omega\) algebraically closed over \(k\), and \(w:\Omega\to\mathbb R_{\ge0}\) a valuation trivial on \(k^\times\). Completeness is not assumed in this packet. A bounded affine model \(A\) of \(K/k\) is a finitely generated bounded \(k\)-subalgebra with fraction field \(K\). Put
+\[
+ A_w=\{u/v:u,v\in A,\ w(v)=1\}.
+\]
+A monomial chart \(C=(R;x,y,W)\) has an affine-model presentation \(R=A_w\). The tuples \(x,y\) generate its maximal ideal, all their entries have value less than one, and the values of the nonzero \(x_i\) are multiplicatively independent. The residues of \(W\) are algebraically independent, every residue in \(R\) is separable algebraic over \(k(\overline W)\), and
+\[
+ r=\operatorname{ratrank}w|_K,\qquad
+ s=\operatorname{residueTrdeg}_k w|_K,\qquad
+ r+c+s=\operatorname{trdeg}_kK.
+\]
+The separability clause has its literal source meaning: for every \(f\in R\) there is a polynomial over \(k[W]\) whose value at \(f\) is strictly small and whose derivative there has value one. The field-extension formulation is equivalent by clearing a nonzero polynomial denominator in the independent residues.
+
+A monomial is \(ux^a\), \(a\in\mathbb Z^r\), with \(u\in R\) of value one. It is adapted when it belongs to \(R\) if bounded, and its quotient by \(\prod_i x_i\) belongs to \(R\) if strictly small. A chart has monomial denominators over \(A\) if \(A\subset R\) and every \(f\in R\) admits a monomial \(0\ne b\in A\) with \(fb\in A\). Domination means monomial denominators over the old chart ring and monomiality of every old boundary coordinate. These definitions are literal StableCharts/MonomialCharts definitions, not birational domination alone.
+
+The checked real-weight lattice input is Lemma scf-positive-lattice-basis in \nolinkurl{work/res_human/scf_proof_cp35/sharp_assembly/scf_toric_refinement.tex}: for positive rationally independent weights and finitely many integer vectors of positive weight, there is a unimodular basis with positive weights in which every prescribed vector has strictly positive coordinates. Only this statement is reused. Its proof and the related SCF toric construction were exposed before this packet; the SC chart verification and exact SC predicates are separately written here. The accepted product-atlas packet supplies the actual chart regularity and normality facts, though the arguments below do not require normality of local henselizations. The new chart-selection packet supplies finite directed domination under the full local monomialization hypothesis; its independent status is tracked separately.
+
+For a bounded \(k\)-subalgebra \(B\subset\Omega\), the literal SC local henselization is the set
+\[
+ \operatorname{LH}(B)=\left\{z:\begin{array}{l}
+ G\in B_w[T]\text{ is monic},\quad\theta_0\in B_w,\\
+ G(\theta)=0,\quad w(G'(\theta))=1,\quad
+ w(\theta-\theta_0)<1,\quad z\in(B[\theta])_w
+ \end{array}\right\}.
+\]
+This is the definition in StableCharts/StableCharts.lean:9, with its localization and monicity clauses retained. The human algebraic inputs are the ordinary henselization of a local ring as a filtered colimit of pointed etale neighborhoods with unchanged residue field (Stacks Project Tag 04GN), its local universal property, and the existence of a standard etale presentation near a chosen point (Tag 00UE). A standard etale presentation has the form \(R[T]_g/(f)\), where \(f\) is monic and \(f'\) is invertible. No SCF formal-ground-series closure is used or identified with this set.
+
+
+\section*{Statements}
+\begin{theorem}[The complete SC toric-refinement predicate]\label{thm:sc-toric-refinement}
+For every monomial chart \(C\) and finite set \(\Psi\) of its monomials, there is a dominating monomial chart \(C^*\) such that every element of \(\Psi\) and every quotient of two such elements is adapted on \(C^*\). Its boundary coordinates are Laurent monomials in the old boundary, it has precisely the old remaining parameters and residue coordinates, and
+\[
+ R_{C^*}=(R_C[x_1^*,\ldots,x_r^*])_w.
+\]
+Every field of ExistsToricRefinement in ChartsOfValuations/LocalUniformizationReductions.lean is supplied, including the case of empty boundary.
+\end{theorem}
+
+\begin{theorem}[A single model and directedness in the literal sense]\label{thm:sc-single-model-directed}
+The full predicate LocalMonomializationSingleModelAndDirected holds. More explicitly, suppose a fixed affine model \(A_0\) of \(K\) has the property that every finite \(\Psi\subset K^\times\) is monomial on some chart having monomial denominators over \(A_0\). Then for every affine model \(A\) and every finite \(\Psi\subset K^\times\), there is a chart having monomial denominators over \(A\) and adapting every member of \(\Psi\). Under this local monomialization property every two existing charts have a common dominating chart.
+\end{theorem}
+
+\begin{theorem}[Literal local henselization and all its closure clauses]\label{thm:sc-chart-henselization-closed}
+For every bounded \(k\)-subalgebra \(B\subset\Omega\), let \(R=B_w\). The literal \(\operatorname{LH}(B)\) equals the image in \(V_\Omega\) of the ordinary local henselization \(R^h\) under the local homomorphism extending \(R\subset V_\Omega\). It is a bounded \(k\)-subalgebra containing \(B\), and it contains the inverse of each of its value-one elements. For every bounded \(k\)-subalgebra \(D\subset\operatorname{LH}(B)\),
+\[
+ \operatorname{LH}(D)\subset\operatorname{LH}(B).
+\]
+In particular this proves both clauses of ChartHenselizationClosed for every SC chart, without a fullness or completeness assumption. The assertion is about the image; it does not assert injectivity of \(R^h\to\Omega\) for arbitrary \(B\).
+\end{theorem}
+
+\begin{theorem}[The literal Gauss product chart]\label{thm:sc-product-chart}
+For every chart \(C=(R;x,y,W)\) of \(K\) and every finite unit Gauss tuple \(a\) over \(K\), the field \(K(a)\) has a monomial chart with ring \((R[a])_w\), the original boundary \(x\), the original remaining parameters \(y\), and residue coordinates exactly the concatenation \((W,a)\). This is the complete predicate ExistsProductChart, including its parameter identities and residue-index equivalence. The tuple \(a\) may be empty.
+\end{theorem}
+
+
+\section*{Proofs}
+\begin{proof}[Proof of Theorem~\ref{thm:sc-toric-refinement}]
+Write each \(\psi\in\Psi\) as \(u_\psi x^{a_\psi}\), with \(w(u_\psi)=1\). Such a unit has its inverse in \(R\): this follows directly from \(R=A_w\). Set \(h_i=-\log w(x_i)>0\). The \(h_i\) are rationally independent. Form the finite list of all \(a_\psi\), all differences \(a_\psi-a_\phi\), and all standard basis vectors, retaining those of strictly positive \(h\)-weight. Apply the checked positive-lattice-basis lemma to this list. It gives a unimodular basis \(b_j\) with positive weights in which every retained vector has strictly positive coordinates. Put
+\[
+ x_j^*=x^{b_j},\qquad R^*=(R[x^*])_w.
+\]
+Every new boundary value is strictly between zero and one and the values remain independent. Every old \(x_i\) is a product of strictly positive powers of all the \(x_j^*\). If \(r=0\), every monomial is a unit and we simply keep \(C\); all the following verifications then have their empty interpretation.
+
+We verify all chart fields. If \(R=A_w\), then \(R^*=(A[x^*])_w\), by clearing the finitely many value-one denominators from \(A\). The algebra \(A[x^*]\) is bounded and finitely generated, and has fraction field \(K\). The old \(y,W\) belong to \(R^*\). In a polynomial expression \(f=\sum_\alpha r_\alpha(x^*)^\alpha\) with \(r_\alpha\in R\), every nonconstant term is strictly small. Thus \(w(f)<1\) implies \(w(r_0)<1\). Write \(r_0\) in the old ideal \((x,y)R\); all old \(x_i\) belong to \((x^*)R^*\). This proves that the maximal ideal of \(R^*\) is \((x^*,y)R^*\), also after dividing by a value-one denominator. The same calculation shows that reduction induces an isomorphism between the residue fields of \(R\) and \(R^*\): a denominator of value one has constant term of value one, and that constant term is invertible in \(R\). Hence the old independent residues \(W\), their full separability condition, and the residue-transcendence-degree equality are unchanged. The field, rational rank, and parameter counts are unchanged, so the dimension equality is unchanged. This supplies every source chart field, with precisely the asserted remaining and residue coordinates.
+
+For domination, let \(f=P(x^*)/Q(x^*)\in R^*\), where \(P,Q\in R[X]\) and \(w(Q(x^*))=1\). Replace the \(x_j^*\) by their Laurent expressions in \(x\). Choose a sufficiently large old monomial \(M=x^v\), \(v_i\ge0\), to clear all negative exponents in both finite expressions. Then \(MP(x^*),MQ(x^*)\in R\). The element \(b=MQ(x^*)\) is nonzero and monomial on \(C^*\), because \(M\) is a monomial in \(x^*\) and \(Q(x^*)\) is a value-one unit of \(R^*\). Also \(fb=MP(x^*)\in R\). This is the required denominator property. The old boundary coordinates were already expressed as monomials in the new ones.
+
+Every prescribed element and quotient remains a unit times the corresponding integer monomial. If its value is strictly less than one, its vector was retained and all its new exponents are at least one; both its membership and divisibility by the full new boundary follow. If its value is one, rational independence of the weights forces its exponent vector to be zero, so it is an old unit. Elements of value greater than one impose no further adaptedness clause. The asserted equality of rings and Laurent formulas were the construction itself. This proves the literal toric-refinement predicate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-single-model-directed}]
+Fix \(A\) and \(\Psi\). Choose finite algebra generators of \(A\). As \(\operatorname{Frac}A=K\), a common nonzero denominator \(d\in A\) for a finite set of algebra generators of \(A_0\) gives
+\[
+ A_0\subset A[1/d].
+\]
+Apply the single-model assumption to the finite set consisting of \(\Psi\), \(d\), and the nonzero generators of \(A\). It gives a chart \(C\) with monomial denominators over \(A_0\), on which all these elements are monomial. Apply Theorem~\ref{thm:sc-toric-refinement} to make them adapted on a dominating chart \(D\). The generators of \(A\) are bounded, so adaptedness gives \(A\subset R_D\).
+
+Monomial denominators over \(A_0\) persist through this domination. Indeed, for \(f\in R_D\), choose a monomial \(b\in R_C\) with \(fb\in R_C\). Clear both \(b\) and \(fb\) by the product of their two monomial denominators from \(A_0\). The product \(b'\) of \(b\) with those denominators lies in \(A_0\), is monomial on \(D\), and satisfies \(fb'\in A_0\). Old monomials remain monomial on a dominating chart because old value-one units remain such units.
+
+Now \(b',fb'\in A_0\subset A[1/d]\). For a sufficiently large single integer \(m\), both \(d^m b'\) and \(d^m fb'\) belong to \(A\). The element \(d\) is monomial on \(D\), so \(d^m b'\) is a nonzero monomial denominator from \(A\). This establishes all monomial denominators over \(A\), and \(D\) adapts \(\Psi\). No inclusion between the two initial affine models was assumed.
+
+The directedness clause is Lemma sc-finite-adapted-domination in the chart-selection packet, applied to the two given charts and the empty extra finite set. That lemma uses the full local monomialization property just obtained and verifies monomial denominators over each old ring by a separate common denominator. It gives the literal domination relation required here. Thus both halves of LocalMonomializationSingleModelAndDirected hold.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-chart-henselization-closed}]
+First the valuation ring \(V=V_\Omega\) is henselian, even though no completeness was assumed. For a monic polynomial with coefficients in \(V\), every root in the algebraically closed \(\Omega\) has value at most one, by leading-term dominance. If a residue class is a simple root, lift it to \(c\in V\) and factor the polynomial into linear factors. The product at \(c\) has value less than one, so one root \(\theta\) has \(w(\theta-c)<1\). The simple-residue condition forces exactly one such root. Equivalently, if two roots in this residue class existed, subtracting their equations and factoring their difference would leave a unit factor, a contradiction. This is the simple-root definition of a henselian local ring.
+
+The ring \(R=B_w\) is local with maximal ideal its strictly small elements, and \(R\to V\) is local. The ordinary henselization constructed in Stacks Project Tag 04GN is henselian, has the same residue field as \(R\), and is the filtered colimit of its pointed etale neighborhoods. Its local universal property, Tag 08HR, gives a unique local map
+\[
+ \iota:R^h\longrightarrow V
+\]
+extending the given inclusion and the induced residue-field map. Set \(H=\iota(R^h)\). It is a bounded subalgebra containing \(R\). If \(w(\iota u)=1\), locality says \(u\) is outside the maximal ideal of \(R^h\), hence is a unit there; therefore \((\iota u)^{-1}\in H\).
+
+We prove equality with the literal single-root set. An element of \(R^h\) is represented in an etale \(R\)-algebra with a chosen prime having residue field \(\kappa(R)\). By the local standard-etale presentation theorem, Stacks Project Tag 00UE, after inverting an element outside that prime this algebra has the form
+\[
+ R[T]_g/(f),\qquad f\text{ monic},\qquad f'\text{ invertible}.
+\]
+Let \(\theta\) be the image of \(T\) in \(V\). The chosen residue point gives an element \(\theta_0\in R\) lifting its residue. Thus \(f(\theta)=0\), \(w(f'(\theta))=1\), and \(w(\theta-\theta_0)<1\). Every represented element is a polynomial in \(\theta\) over \(R\), divided by a denominator of value one. Clearing the finitely many value-one denominators in \(R=B_w\) puts it in \((B[\theta])_w\). This is exactly a literal LH witness. Hence \(H\subset\operatorname{LH}(B)\). This use of Tag 00UE is the finite single-root compression step; it is not replaced by mere separable-algebraic field membership.
+
+Conversely, let \(G,\theta_0,\theta\) be a witness in the definition of \(\operatorname{LH}(B)\). Monicity and bounded coefficients give \(w(\theta)\le1\). Since \(\theta\) and \(\theta_0\) differ by a strictly small element, polynomial evaluation gives
+\[
+ w(G(\theta_0))<1,\qquad w(G'(\theta_0))=1.
+\]
+The standard etale algebra \(R[T]_{G'}/(G)\) therefore has the pointed residue map \(T\mapsto\overline{\theta_0}\) with residue field \(\kappa(R)\). Its evaluation \(T\mapsto\theta\) is local at that point. The uniqueness in the etale local mapping property, Tag 08HQ, identifies this evaluation with its map through \(R^h\). Thus \(\theta\in H\). Since \(H\) contains \(B\) and all its value-one inverses, every element of \((B[\theta])_w\) belongs to \(H\). We have proved equality, without claiming that \(\iota\) is injective for arbitrary \(B\).
+
+Finally let \(D\subset H\), and let \(G,\theta_0,\theta\) witness membership in \(\operatorname{LH}(D)\). The value-one inverse property gives \(D_w\subset H\), so all coefficients and \(\theta_0\) lie in \(H\). Lift this finite data to \(R^h\), keeping the leading coefficient exactly one. The polynomial value at the lifted approximate root lies in its maximal ideal, and its derivative is a unit, because \(\iota\) is local. Henselianity of \(R^h\) gives a root \(\eta\in R^h\) lifting that simple residue root. Its image is a root of \(G\) differing strictly from \(\theta_0\) by less than one. The valuation simple-root uniqueness proved at the start forces \(\iota\eta=\theta\). All the remaining norm-one localizations in the witness remain in \(H\). Thus \(\operatorname{LH}(D)\subset H\), which proves the nesting clause as well as the first subalgebra and inverse clause of ChartHenselizationClosed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-product-chart}]
+Write \(R=A_w\) for the actual affine model of \(C\), and set \(L=K(a)\), \(R'=(R[a])_w=(A[a])_w\). The tuple \(a\) is algebraically independent over \(K\), by its Gauss equality. Thus \(A[a]\) is a bounded finite-type affine model of \(L\), and \(\operatorname{trdeg}_kL=\operatorname{trdeg}_kK+N\).
+
+For a polynomial \(P(a)\) with coefficients in \(R\), Gauss equality says that its value is strictly less than one exactly when every coefficient has value less than one. Such coefficients lie in \((x,y)R\). Hence the strictly small elements of \(R[a]\), and then of its localization \(R'\), form the ideal \((x,y)R'\). Reduction gives
+\[
+ R'/\mathfrak m_{R'}=\kappa(R)(\overline a).
+\]
+Indeed the Gauss coordinates remain algebraically independent over \(\kappa(R)\), and localization inverts precisely all nonzero residue polynomials. The residues \((\overline W,\overline a)\) are algebraically independent over \(k\). Every element of \(\kappa(R)(\overline a)\) is separable algebraic over \(k(\overline W,\overline a)\), because \(\kappa(R)\) is separable algebraic over \(k(\overline W)\). For any such residue, clear the nonzero coefficient denominators in a separable polynomial over this rational function field. The resulting polynomial over \(k[W,a]\) has strictly small value and value-one derivative at any lift of that residue. This verifies the literal res\_sep chart field.
+
+For completeness the field-valued invariants have the stated values too. Every nonzero polynomial in \(a\) over \(K\) has the value of one of its nonzero coefficients; every rational function therefore has the value of a quotient of coefficients in \(K\). The value groups of \(L\) and \(K\) are equal, so their rational ranks are equal. Normalize numerator and denominator of a value-one rational function by dominant coefficients. Reducing the resulting bounded coefficient polynomials shows that the valuation residue field of \(L\) is \(\kappa(w|_K)(\overline a)\). Conversely all those rational residues occur by lifting their coefficients to \(V_K\). The Gauss equality proves algebraic independence over this full residue field just as it did over \(\kappa(R)\). Consequently the valuation residue transcendence degree increases by exactly \(N\).
+
+Keep the old integers \(r,c\), replace \(s\) by \(s+N\), and take \(x,y,(W,a)\). Their membership, smallness, value independence and ideal-generation clauses have just been checked. The identities for rational rank and residue transcendence degree follow from the preceding paragraph, and
+\[
+ r+c+(s+N)=\operatorname{trdeg}_kK+N=\operatorname{trdeg}_kL.
+\]
+This verifies the remaining dimension field. The identity identifications of the boundary and remaining parameter tuples give HasParameters, and the canonical equivalence of the concatenated index set gives the precise residue-coordinate assertion. For \(N=0\) the construction is the original chart.
+\end{proof}
+\endgroup

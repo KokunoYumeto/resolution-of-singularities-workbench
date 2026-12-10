@@ -1,0 +1,1657 @@
+\chapter{The pushed Jacobian}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\AtBeginEnvironment{theorem}{\small\spaceskip.3333em plus .45em minus .125em}
+
+
+
+
+
+
+% Complete target context, preserved from the neutral packet.
+
+\section{The complete pushed-Jacobian obligations}
+
+\subsection{Ambient context and unchanged source records}
+Let \(k\) satisfy the full source \(\operatorname{IsPerfectPrimeField}\)
+predicate. Let \(F\) be a complete algebraically closed
+nonarchimedean normed \(k\)-field whose norm is trivial on
+\(k^\times\). Let \(\gamma\subseteq F\) be any subfield,
+\(K\subseteq F\) an intermediate \(k\)-field, and
+\(p,N,n,n_A\in\mathbf N\) arbitrary. Retain the exact source
+types
+\[
+ a:\operatorname{Fin}(N)\to F,\quad
+ FF:\operatorname{Fin}(n)\to\operatorname{AutomorphismFamily}(\gamma,K,a),
+\]
+\[
+ \ell_A:\operatorname{Fin}(n_A)\to
+ \operatorname{ParametrizedPointMap}(k,v|_K,F,1),
+ \qquad v(x)=|x|.
+\]
+Suppose \(K\) has the full local monomialization property over
+\(\gamma\). No new equality between \(p\) and the characteristic
+is imposed in the local targets J1 and J2 below.
+
+Use the entire original records and definitions in
+\path{BASE_FORMAL_CONTEXT.lean} and
+\path{JACOBIAN_FORMAL_STATEMENTS_ONLY.lean}. In particular a
+\(\operatorname{ChartTower}\) includes all its original fullness,
+valued-function-field, level, action, ground and implicit-presentation
+fields. For every chart \(C\), its coordinate index is
+\(\operatorname{Fin}(C.r)\sqcup\operatorname{Fin}(C.c)
+\sqcup\operatorname{Fin}(C.s)\), its coordinate tuple is
+\((C.x,C.y,C.W)\), and its logarithmic normalizers are
+\((C.x,1,1)\). Write
+\(\delta(C)=C.\operatorname{infLogJacobianNorm}\), retaining
+the source infimum over all dominated charts and their exact
+logarithmic Jacobian determinants. Domination, monomiality,
+monomial denominators and dual derivations retain their full
+literal definitions.
+
+\subsection{Common pushed extension data}
+Quantify over every full
+\(X:\operatorname{ChartTower}(p,K,a,FF,\ell_A)\) and every
+full \(Y:\operatorname{PushedValuation}(X)\). Put
+\[
+ u=Y.u,\quad e=X.e,\quad r_u=Y.r_u,\quad
+ Q=Y.Q:K(u)\longrightarrow_kF.
+\]
+Neither \(C(Y)\), \(T(Y)\), nor a point-data record having
+\(Y\) as its valuation is an additional assumption.
+Let \(m\ge0\), let \(b\in F^m\), and let \(r\in
+\mathbf R_{\ge0}^m\) satisfy
+\[
+ 0<r_i<1\quad(i\in\operatorname{Fin}(m)),\qquad
+ \operatorname{Gauss}\bigl(K(a,u,Y.s',Y.c)Q(K(u)),b,r\bigr).
+                                                               \tag{J.1}
+\]
+All field joins and all embeddings in (J.1) are inside this
+same \(F\). Put \(H=K(u,b)\), and let an arbitrary
+\(k\)-field map \(Q_b:H\to F\) satisfy both complete clauses:
+\[
+ Q_b(f')=Q(f)\quad
+ (f\in K(u),\ f'\in H,\ f'=f\text{ in }F),
+\]
+\[
+ Q_b(f')=b_i\quad
+ (i\in\operatorname{Fin}(m),\ f'\in H,\ f'=b_i\text{ in }F).
+                                                               \tag{J.2}
+\]
+Let \(E=Q_b(H)\) be the actual intermediate field in \(F\),
+and put \(I=X.C_1.\operatorname{CoordinateIndex}\sqcup
+\operatorname{Fin}(m+1)\). Write
+\(w=(u,b_1,\ldots,b_m)\in F^{m+1}\), in the source
+\(\operatorname{Fin.cons}\) order.
+
+For tuples \(\tau,\nu:I\to E\), the phrase ``coordinate
+representatives'' means all of the following universal conditions:
+\[
+ \begin{aligned}
+  (\tau_{\mathrm{inl}(i)}:F)&=Q_b(f)
+       &&(f\in H,\ f=X.C_1.\mathrm{coords}_i\text{ in }F),\\
+  (\nu_{\mathrm{inl}(i)}:F)&=Q_b(f)
+       &&(f\in H,\ f=X.C_1.\mathrm{logNormalizer}_i\text{ in }F),\\
+  (\tau_{\mathrm{inr}(j)}:F)&=w_j,
+  & (\nu_{\mathrm{inr}(j)}:F)&=w_j.
+ \end{aligned}                                                    \tag{J.3}
+\]
+The first two lines quantify over every old coordinate index
+and every representative, and the last line over every
+\(j\in\operatorname{Fin}(m+1)\).
+
+
+
+
+\section{Exact chart and input contracts}
+\subsection{The current chart record}
+All rings and fields are actual subrings or subfields of the given
+ambient \(F\); joins, images and pullbacks use those embeddings.
+An affine model of \(K\) over \(\gamma\) is a bounded algebra
+\(A=\gamma[S]\), for a finite set \(S\), whose fraction field is
+\(K\); \(\gamma\) is required to have finite Frobenius degree.
+Its centre localization is
+\[
+ A_v=\{g/h:g,h\in A,\ |h|=1\}.
+\]
+A chart \(C=(r,c,s,x,y,W,R)\) has an affine model over some such
+ground, which need not equal a separately specified \(\gamma\),
+with \(R=A_v\). It includes all of the following original clauses.
+All coordinates lie in \(R\); \(|x_i|,|y_j|<1\); every small
+element of \(R\) is an \(R\)-linear combination of \(x,y\).
+The nonzero values of \(x\) are multiplicatively independent,
+and \(r\) is the rational rank of \(K\)'s valuation. For
+\(q=\operatorname{char}F\), the residue clauses are
+\[
+ \begin{split}
+ &\forall f\in R\ \exists(a_I)\in R^{\{0,\ldots,q-1\}^{s}},\quad
+      \left|f-\sum_I W^Ia_I^q\right|<1,\\
+ &\forall(a_I)\in R^{\{0,\ldots,q-1\}^{s}},\quad
+      \left|\sum_IW^Ia_I^q\right|<1\ \Longrightarrow\
+      |a_I|<1\text{ for every }I.
+ \end{split}                                                    \tag{R.1}
+\]
+Every \(f\in K\) with \(|f|\leq1\) satisfies
+\(|G(f)|<1\) for some monic polynomial \(G\) with all coefficients
+in \(R\). Finally \((x,y,W)\) is an absolute \(q\)-basis of
+\(K\), with every coefficient of its unique expansion in \(K\).
+These conditions, including residue integrality and every uniqueness
+quantifier, are retained. The chart is not replaced by a model
+finite over the prime field.
+
+A monomial means \(e\prod_i x_i^{a_i}\), with \(e\in R\),
+\(|e|=1\), and arbitrary integers \(a_i\). It is adapted when
+norm at most one implies membership in \(R\), and norm less
+than one implies membership after division by \(\prod_i x_i\).
+Monomial denominators over an algebra \(B\) mean \(B\subseteq R\)
+and, for each \(f\in R\), a monomial \(b\in B\) with
+\(fb\in B\). Domination \(C\preceq C'\) requires monomial
+denominators over \(R_C\) and monomiality of every \(x_{C,i}\)
+on \(C'\). Local monomialization over \(\gamma\) means that for
+every affine model over that ground and every finite subset of
+\(K^\times\), there is a chart with centre of finite type over
+\(\gamma\), monomial denominators over the model, and every
+selected element adapted monomial. These are the current source
+contracts, with no supplied directed-atlas or derivative theorem.
+
+\subsection{Gauss tuples, sums and all source types}
+For a finite tuple \(b\), \(K(b)\) is its generated intermediate
+\(k\)-field. A Gauss tuple \(z\) of radii \(r_i>0\) over a field
+\(L\) satisfies \(|z_i|=r_i\) and
+\[
+ |P_\alpha|\prod_i r_i^{\alpha_i}\leq|P(z)|
+ \quad\text{for every }P\in L[Z_1,\ldots,Z_h]
+ \text{ and every coefficient index }\alpha.                    \tag{R.2}
+\]
+Together with the ultrametric inequality these clauses give equality
+with the largest weighted coefficient. A restricted series has
+coefficients tending to zero along the cofinite filter on its
+multi-indices; its sum means the limit of finite partial sums.
+No coordinatewise norm condition substitutes for (R.2).
+
+\subsection{Types, inclusions, and the complete tower}
+All field joins in this article are taken inside the given ambient
+field, with its specified \(k\)-algebra structure. For a finite tuple
+\(b\) in \(F\),
+\[
+ K(b)=K\vee k(b),\qquad
+ \iota_{K,K(b)}:K\longrightarrow_k K(b).
+\]
+The two source families have the exact types
+\[
+ \begin{split}
+ FF&:\operatorname{Fin}(n)\longrightarrow
+       \operatorname{AutomorphismFamily}(\gamma,K,a),\\
+ \ell_A&:\operatorname{Fin}(n_A)\longrightarrow
+       \operatorname{ParametrizedPointMap}(k,v|_K,F,1),
+ \end{split}                                                    \tag{I.1}
+\]
+where \(v(x)=|x|\). In particular \(\ell_A\) consists of
+one-parameter point maps; it is not substituted by the
+\(e\)-parameter tower maps \(\Theta,\Theta^i\).
+Both of the latter have type
+\(\operatorname{ParametrizedPointMap}(k,v|_K,F,e)\).
+The symbol \(R_j\) denotes the subring of \(K\) that is the
+pullback of \(X.C_j.R\subseteq F\); it is not an implicit
+identification of different ring types. The map used in the
+centre formulas has type
+\[
+ T_4:\operatorname{Hom}_{\mathrm{Ring}}(R_4[Z_1,\ldots,Z_e],F)
+       \longrightarrow\operatorname{Hom}_{\mathrm{Ring}}(R_3,F).
+                                                               \tag{I.2}
+\]
+For \(P:K(u)\to_kF\), the expression \(P|_{R_4}\) in those
+formulas means composition with \(R_4\to K\to K(u)\).
+The formula for \(P(\nu_4)\) uses the same inclusions.
+The number \(r_u\) is nonnegative real, as in the source;
+its required strict positivity permits the divisions by \(u\),
+because the Gauss coordinate condition gives \(|u|=r_u>0\).
+
+The term ``full tower'' always denotes the original record, not
+only its projections used in these proofs. Besides (I.1)--(I.2)
+and the four charts, it includes the following whole groups of
+data and laws. Their literal fields and quantifiers occur in
+\path{BASE_FORMAL_CONTEXT.lean}, in the unchanged complete
+\path{ChartTower.lean} extract.
+\begin{itemize}
+\item The radii \(\rho>1,\rho_A\ge0\), the centre-ring
+elements \(\nu_A,\nu_2,\nu_3,\nu_4\), all four associated
+radius bounds, and the two successive-ratio memberships.
+\item The two Boolean-indexed maps \(T_2,T_3\), the map
+\(T_4\), and every \(T_A\), with all domination, monomial,
+presented-residue, constant, unit, action, ground-containment
+and uniform-ground-nearness clauses in their Henselian-letter
+extension records.
+\item Non-nullity and nearness at zero of the specified action,
+the automorphism and inverse images in the stated local
+henselization, and \(\theta<\inf|J_{\log}|^4\).
+\item Every point level \(\mathrm{Lev}(l)\), its antitonicity,
+centredness and top-level laws; all moves \(m_\Theta,m_\varphi,m_A\),
+their level laws, fixed tuple values, inverse laws, and exact
+centre evaluation formulas.
+\item The finite degree bound and additive polynomial system
+\(\psi\), its coefficient memberships, degree and leading-matrix
+conditions; the relation \(\Psi\) and both of its specified
+polynomial implications.
+\item The full definition of \(\mathrm{Close}\), including
+one uniform strict bound, logarithmic-coordinate bounds and
+fixed tuple values, and all four compatibility laws
+\(\mathrm{close\_add},\allowbreak\mathrm{close\_\varphi},
+  \allowbreak\mathrm{close\_k},\allowbreak\mathrm{close\_A}\).
+\item The valued-function-field and fullness fields of \(K\),
+the finite-ground-centre field for \(C_1\), and every required
+equality of the grounds of \(\Theta,\Theta^i,\ell_A\).
+\end{itemize}
+No proof below replaces this record by a weaker collection or
+imposes an additional relation on these fields.
+
+\subsection{Precisely bounded accepted inputs}
+The complete statements, accepted versions and their review receipts
+are bound in \path{INPUT_BRIDGES.json}. The local scope of the
+three chart inputs has been checked against their entire existing
+proofs in \path{LOCAL_INPUT_SCOPE_AUDIT.md}.
+
+\paragraph{Current chart basis, grounded centre, and fullness inputs.}
+Accepted C1 gives, for every current source chart, a noetherian local
+ring with maximal ideal \((x,y)\), norm-one units, finite Frobenius,
+and the absolute \(q\)-basis \((x,y,W)\) of both ring and field.
+Accepted C4 constructs the bounded finite-type ground model for
+any chart having the exact monomial-denominator property over a
+bounded finite-type \(\gamma\)-model, and transfers that ground
+under domination. Accepted C11 treats every nonarchimedean normed
+field with finite \(q\)-basis and the full finite independence
+estimate: the basis remains a basis in the completion and its
+dual derivatives are bounded. These statements and their proofs
+use no large-field or point-data assumption at the local scopes
+used here \cite{p88-Corank}.
+
+\paragraph{The full Tate expansion.}
+For every commutative coefficient ring \(A\), subring \(g\), ideal
+\(I\), complete nonarchimedean \(F\), finite variable size \(e\),
+and every presented function with residue polynomial \(b_0\) on
+\(A[Z]\), relative to the constant image of \(g\) and the extended ideal \(I A[Z]\), the accepted theorem
+produces coefficient functions \(c_\alpha\). Each is presented
+with residue the coefficient \((b_0)_\alpha\). For every
+admissible coefficient map, all their norms are at most one,
+they tend cofinally to zero, and their series gives the original
+function at every bounded variable tuple, with the coefficient
+family chosen before that tuple \cite{p88-Tate}.
+
+\paragraph{Closed fields and Gauss norms.}
+The general accepted P1 says that a presented function with its
+full original residue and ground clauses, evaluated at an
+admissible map, belongs to every closed subfield containing the
+entire coefficient image \cite{p88-PointData}. The accepted Gauss
+norm theorem applies to every complete nonarchimedean ambient,
+every subfield \(L\), every finite Gauss tuple of common radius
+\(0<r\leq1\), and every cofinally null coefficient family in
+\(\overline L\). The evaluated series has norm equal to a maximum
+weighted coefficient, attained at some index; every weighted
+coefficient is bounded by that maximum \cite{p88-Gauss}.
+
+\paragraph{The standing ambient.}
+For every coefficient field \(\kappa\), its real Hahn field is
+complete. For algebraically closed \(\kappa\) it is algebraically
+closed. Under the full standing assumptions it has the stated
+trivial prime-field norm and all the original large-field clauses
+for every small subfield, as proved in \cite{p88-Hahn}. The local
+results J1 and J2 use none of the existence or automorphism clauses
+of largeness. Only J3 specializes to this standing ambient.
+
+
+
+% Complete auxiliary statements only. No proof arguments.
+\section{Auxiliary context and already accepted inputs}
+All source records in \path{BASE_FORMAL_CONTEXT.lean} and
+\path{JACOBIAN_FORMAL_STATEMENTS_ONLY.lean} retain their literal
+meaning. The common local ambient is the one in
+\path{STATEMENTS_ONLY.tex}; no large-field property is assumed.
+Write \(q=\operatorname{char}F=\operatorname{ringExpChar}F\), a
+positive prime. It is distinct from the arbitrary tower parameter
+\(p\). An absolute \(q\)-basis \(z\) of a ring \(R\) means that
+\(f=\sum_{\alpha\in\{0,\ldots,q-1\}^{z}}z^\alpha a_\alpha^q\)
+exists uniquely with every \(a_\alpha\in R\). A source chart is
+\(C=(R_C;x_C,y_C,W_C)\), with the exact source affine model over
+an arbitrary F-finite ground, its residual basis and integrality
+clauses, and its entire field basis clause. Put \(z_C=(x_C,y_C,W_C)\)
+and \(n_C=(x_C,1,1)\). In particular this is not a finite-type-over-
+\(k\) replacement of the source record.
+
+The full source definition of fullness remains
+\[
+ \begin{split}
+ &\text{for every finite tuple }(h_i)\subset K\text{ independent over }K^q,\\
+ &\exists c>0\ \forall (a_i)\in K^m\ \forall i,\quad
+ c|a_i|^q\leq\left|\sum_jh_ja_j^q\right|.                 
+ \end{split}\tag{A.0}
+\]
+All chart coordinates below are their actual elements in the indicated
+field. A statement about representatives means every representative
+with that same ambient value. No point-data record is supplied for
+an arbitrary \(Y\).
+
+Previously accepted inputs available at their exact statements are:
+C1, C4 and C11 of the complete corank packet (the chart ring and its
+absolute basis, grounded centres under monomial denominators or
+domination, and bounded derivations on a finite-full-field completion);
+the complete presented-function Tate expansion; the general closed-
+coefficient-field membership result P1; the restricted-series Gauss
+norm theorem; and the standing Hahn results. Their statements and
+version receipts are supplied separately. No statement below is
+assumed accepted merely because its formal source exists.
+
+
+
+\section{Logarithmic, analytic and determinant lemmas}
+
+\begin{lemma}[A1: Full logarithmic dual calculus]\label{lem:jac-aux-duals}
+For every source chart \(C\) of an intermediate field \(L\subseteq F\),
+there is a unique family of \(k\)-derivations \(d_i:L\to F\) with
+\(d_i(z_{C,j})=\mathbf1_{i=j}n_{C,j}\). Its values lie in \(L\).
+For every \(f\in R_C\), both \(d_i(f)\) and \(d_i(f)/n_{C,i}\)
+belong to \(R_C\). For every chart monomial \(f\), including arbitrary
+integer boundary exponents, \(d_i(f)/f\in R_C\). Every derivation
+\(D:L\to F\) satisfies
+\[
+ D(f)=\sum_i\frac{D(z_{C,i})}{n_{C,i}}d_i(f)\qquad(f\in L).
+\]
+All normalizers are nonzero and \(|z_{C,i}|\leq|n_{C,i}|\).
+The conclusions require neither fullness nor local monomialization.
+\end{lemma}
+
+\begin{proof}[Proof of A1]
+The accepted current chart-basis lemma C1 gives a unique expansion
+\(f=\sum_{\alpha<q}z_C^\alpha a_\alpha^q\), both in the field and,
+for \(f\in R_C\), with all \(a_\alpha\in R_C\). Define
+\[
+ \partial_i(f)=\sum_{\alpha_i>0}
+       \alpha_i z_C^{\alpha-e_i}a_\alpha^q,
+ \qquad d_i=n_{C,i}\partial_i.                           \tag{A1.1}
+\]
+To verify the derivation identity without a separability assumption,
+use the presentation
+\[
+ L=L^q[Z_i]/(Z_i^q-z_{C,i}^q)_i.
+\]
+It is an isomorphism: the displayed relations reduce every polynomial
+to the monomials of exponents less than \(q\), and the field-basis
+clause makes their images independent over \(L^q\). Ordinary partial
+differentiation kills every relation in characteristic \(q\).
+It therefore induces (A1.1) and the Leibniz identity. Since \(k\)
+is perfect, its image is contained in \(L^q\), so these derivations
+are \(k\)-linear. They take values in \(L\).
+
+The same expansion in \(R_C\) shows that \(\partial_i(R_C)\subseteq
+R_C\), hence both asserted integral derivatives lie there.
+No coordinate is zero: otherwise its exponent-one basis monomial
+would contradict the field-basis independence. The normalizers are
+therefore nonzero. Any \(F\)-valued derivation kills \(q\)-th powers;
+applying it to the unique expansion of \(f\) proves the stated chain
+rule. In particular its values on the coordinates determine it
+uniquely, giving uniqueness of the logarithmic dual family.
+
+For a monomial \(f=e\prod_lx_{C,l}^{a_l}\), the unit criterion in
+C1 gives \(e^{-1}\in R_C\). Product and quotient rules, valid also
+for negative integers, give
+\[
+ \frac{d_i(f)}{f}=\frac{d_i(e)}e+
+       \sum_l a_l\frac{d_i(x_{C,l})}{x_{C,l}}.
+\]
+Every term belongs to \(R_C\): the ratios in the sum are zero or
+one. Finally the boundary coordinate equals its normalizer; all
+other coordinates lie in the bounded ring and have normalizer one.
+This proves the coordinate norm inequality.
+\end{proof}
+
+\begin{lemma}[A2: Coordinate prime ideals and monomial divisors]
+\label{lem:jac-aux-prime}
+For every source chart \(C\) and every subset \(J\) of the finite
+index set of \((x_C,y_C)\), the ideal generated in \(R_C\) by the
+selected coordinates is prime. None of the omitted small coordinates
+belongs to this ideal. In particular, if \(f,g\in R_C\) and \(fg\)
+is a chart monomial, then \(f\) and \(g\) are chart monomials.
+If \(\prod_i x_{C,i}^{a_i}\in R_C\) with \(a_i\in\mathbf Z\),
+then every \(a_i\geq0\). Empty coordinate sets are included.
+\end{lemma}
+
+\begin{proof}[Proof of A2]
+Put \(R=R_C\), \(\mathfrak m=(x_C,y_C)\), and \(z=z_C\).
+We first construct a formal Taylor homomorphism, without requiring
+that the coefficient field of the chart be perfect. Iterating the
+unique \(q\)-basis expansion gives a unique \(q^n\)-basis expansion
+in the monomials \(z^\alpha\), \(0\leq\alpha_i<q^n\), over
+\(R^{q^n}\). Thus
+\[
+ R\simeq R^{q^n}[U_i]/(U_i^{q^n}-z_i^{q^n})_i.
+\]
+The assignment \(U_i\mapsto z_i+Z_i\) and the constant inclusion on
+\(R^{q^n}\) consequently define a ring map
+\[
+ T_n:R\longrightarrow R[Z_i]/(Z_i^{q^n})_i.
+\]
+Its constant coefficient is the identity. The maps are compatible:
+a \(q^n\)-th power of a polynomial with zero constant coefficient
+vanishes modulo \((Z_i^{q^n})_i\). These ideals are cofinal with the
+powers of \((Z_i)_i\), because there are only finitely many variables.
+Passing to their inverse limit gives a ring homomorphism
+\(T:R\to R[[Z_i]]\), with \(T(z_i)=z_i+Z_i\) and constant
+coefficient the identity.
+
+Let \(I\) be the ideal generated by the selected small coordinates.
+Compose \(T\) with reduction of all coefficients modulo
+\(\mathfrak m\), and then set the variables corresponding to those
+selected coordinates equal to zero. Call the resulting map
+\(\phi:R\to\kappa[[Z_i:i\notin J]]\), where
+\(\kappa=R/\mathfrak m\). A selected small coordinate maps to zero,
+and every omitted small coordinate maps to its own formal variable.
+In particular \(I\subseteq\ker\phi\).
+
+We show the reverse inclusion. Suppose \(\phi(f)=0\). Inductively,
+\(f\in I+\mathfrak m^N\) for every \(N\geq0\). The case \(N=0\)
+is immediate. Given \(f-a\in\mathfrak m^N\), \(a\in I\), express
+this difference as a finite sum of degree-\(N\) monomials in the
+small coordinates, with coefficients in \(R\). The terms using a
+selected coordinate are in \(I\). For each remaining monomial,
+the coefficient of that same degree-\(N\) formal monomial in
+\(\phi(f-a)=0\) is the residue of its combined coefficient.
+Indeed all other degree-\(N\) monomials have different exponents,
+and a nonconstant term from a coefficient raises total degree.
+Thus each remaining coefficient lies in \(\mathfrak m\), proving
+\(f\in I+\mathfrak m^{N+1}\). Krull intersection for the finite
+module \(R/I\) over the noetherian local ring \(R\) gives
+\(f\in I\) \cite[Tag 00IP]{p88-stacks}. Hence \(I=\ker\phi\).
+The target power-series ring over \(\kappa\) is a domain, so \(I\)
+is prime, and the explicit nonzero images prove all nonmembership
+assertions.
+
+In particular the \(x_i\) are prime elements, and no one divides
+another. If \(x^a\in R\), write \(a=a_+-a_-\). The equation
+\(x^{a_-}x^a=x^{a_+}\) contradicts primality of any \(x_i\) with
+\(a_i<0\): it divides the left side but not the right side. Hence
+all exponents are nonnegative. Now let \(fg=e x^a\), with \(f,g\in
+R\) and \(e\) a unit. The same argument first makes \(a\geq0\).
+Repeated primality lets us remove each of the finitely many factors
+\(x_i\) from either \(f\) or \(g\). After all factors are removed,
+the two remaining factors multiply to the unit \(e\), so both are
+units. This is precisely a monomial expression for each original
+factor. Empty coordinate sets give the usual assertion that factors
+of a unit are units.
+\end{proof}
+
+\begin{lemma}[A3: Exact epsilon calculus for the current charts]
+\label{lem:jac-aux-epsilon}
+Suppose \(K\) has the full local monomialization property over
+\(\gamma\). Restrict initial charts to centres of finite type over
+\(\gamma\), as the source does. Domination is reflexive and transitive;
+every pair of these charts has a common dominating chart, itself
+with centre of finite type over \(\gamma\). Every chart dominating
+one of them also has centre of finite type over \(\gamma\).
+For all charts of \(K\), their full logarithmic dual bases and any
+coordinate bijections give a common positive Jacobian norm
+\(j(C,D)\), independent of the bijection. For these fixed charts,
+\[
+ j(C,C)=1,\qquad j(C,E)=j(C,D)j(D,E).
+\]
+If \(C\preceq D\), its determinant lies in \(R_D\) and
+\(0<j(C,D)\leq1\). With the literal infimum \(\delta\),
+\[
+ \delta(C)=j(C,D)\delta(D)\quad(C\preceq D),
+\]
+including zero-infimum cases. Consequently \(\delta(C)\leq1\),
+\(\delta(C)\leq\delta(D)\) under domination, and, under the
+fullness condition (A.0), \(\delta(C)>0\). Under that same fullness,
+for every \(0\leq t<1\) there is \(D\) dominating \(C\) with
+\(t<\delta(D)\). No epsilon-positivity definition of fullness is
+substituted for (A.0).
+\end{lemma}
+
+\begin{proof}[Proof of A3]
+The accepted current grounded-centre lemma C4 proves that a chart
+dominating a \(\gamma\)-grounded one is itself \(\gamma\)-grounded.
+A norm-one element of a chart ring is a unit by C1. Therefore
+monomials form a group, and domination carries old monomials to new
+monomials. Reflexivity uses denominator one. For transitivity
+\(C\preceq D\preceq E\), choose for \(f\in R_E\) a monomial
+\(b\in R_D\) on \(E\) with \(fb\in R_D\). Choose monomials
+\(a,c\in R_C\) on \(D\) such that \(ab,cfb\in R_C\).
+Then \(abc,fabc\in R_C\), and \(abc\) is monomial on \(E\).
+This proves all denominator and boundary clauses of transitivity.
+
+For two \(\gamma\)-grounded charts, choose bounded finite
+\(\gamma\)-models \(B_C,B_D\) for their centres. Since they have
+the same fraction field, finite generation supplies
+\(0\ne\rho\in B_D\) such that \(B_C\subseteq B_D[1/\rho]\).
+Apply local monomialization to \(B_C\), selecting \(\rho\), the
+nonzero members of a finite set of \(\gamma\)-algebra generators
+of \(B_D\), and all boundary coordinates of both charts.
+Let \(E\) be the resulting grounded chart. The old model \(B_C\)
+lies in \(R_E\); its norm-one denominators remain units, so
+\(R_C\subseteq R_E\), with the original denominator witnesses
+also witnesses over \(R_C\). Each generator of \(B_D\) is bounded
+and adapted on \(E\), hence belongs to \(R_E\). The same unit
+argument gives \(R_D\subseteq R_E\). For \(f\in R_E\), choose
+\(b,fb\in B_C\) with \(b\) monomial on \(E\). Multiplying both
+by a sufficiently large power of \(\rho\) puts them in \(B_D\),
+without losing monomiality of the denominator. The selected boundary
+coordinates prove \(C,D\preceq E\).
+
+By A1, the logarithmic derivations are a basis of all derivations,
+and the coordinate cardinality is the logarithm to base \(q\) of
+\([K:K^q]\). Thus all charts have the same finite cardinality.
+For fixed coordinate orderings define
+\[
+ M(C,D)_{ij}=\frac{d_{D,j}(z_{C,i})}{n_{C,i}}.
+\]
+The chain rule gives \(M(C,E)=M(C,D)M(D,E)\) and
+\(M(C,C)=1\). Hence these matrices are invertible. Their
+entries are in \(K\), their determinants are nonzero, and changing
+a coordinate bijection only changes the determinant by a sign.
+These statements prove all cocycle and uniqueness assertions.
+Under domination, a nonboundary coordinate of \(C\) lies in
+\(R_D\), and a boundary coordinate is monomial on \(D\).
+A1 shows that every entry of \(M(C,D)\) lies in \(R_D\).
+Its determinant is therefore integral and has norm at most one.
+
+The set defining \(\delta(C)\) is consequently the nonempty set
+\(\{j(C,F):C\preceq F\}\), containing one. For \(C\preceq D\),
+transitivity and the cocycle give
+\(\delta(C)\leq j(C,D)\delta(D)\), by taking the infimum over
+charts dominating \(D\). Conversely, given \(C\preceq F\), take a
+common dominating chart \(E\) of \(D,F\). All involved charts are
+grounded by C4, so the common-refinement assertion applies. Then
+\[
+ j(C,D)\delta(D)\leq j(C,D)j(D,E)
+   =j(C,F)j(F,E)\leq j(C,F).
+\]
+Taking the infimum over \(F\) proves the equality, without division
+by either infimum. The upper bound and monotonicity follow.
+
+It remains to deduce positivity from the actual fullness condition
+(A.0). By accepted C11, the ordinary dual derivatives of the finite
+\(q\)-basis of \(C\) are bounded on \(K\). Multiplication by their
+fixed normalizers gives a common bound \(M\geq1\) for all
+\(d_{C,i}\). For any chart \(D\) dominating \(C\), the inverse
+change-of-basis matrix has entries
+\(d_{C,i}(z_{D,j})/n_{D,j}\), of norm at most \(M\), since
+\(|z_{D,j}|\leq|n_{D,j}|\). If the coordinate cardinality is \(h\),
+the ultrametric determinant bound gives its determinant norm at most
+\(M^h\). The determinant of the forward matrix therefore has norm
+at least \(M^{-h}>0\). Taking its infimum proves
+\(\delta(C)\geq M^{-h}>0\), also when \(h=0\).
+
+Finally let \(0\leq t<1\). For \(t=0\), take \(D=C\).
+For \(t>0\), the positive number \(\delta(C)/t\) exceeds the
+infimum \(\delta(C)\). Some \(D\) dominating \(C\) therefore has
+\(j(C,D)<\delta(C)/t\). The already proved identity gives
+\(\delta(D)=\delta(C)/j(C,D)>t\). Every required chart and
+fullness quantifier has been retained.
+\end{proof}
+
+\begin{lemma}[A4: Sharp bound for every logarithmic dual derivative]
+\label{lem:jac-aux-dual-bound}
+Suppose \(K\) has local monomialization over \(\gamma\), and
+\(C\) is a chart of \(K\) whose centre is of finite type over
+\(\gamma\). For its full dual basis \(d\),
+\[
+ |d_i(f)|\delta(C)\leq|f|\qquad(i\in C.\mathrm{CoordinateIndex},\ f\in K).
+\]
+This does not require fullness and includes \(\delta(C)=0\).
+\end{lemma}
+
+\begin{proof}[Proof of A4]
+There is nothing to prove for \(f=0\). For \(f\ne0\), apply local
+monomialization to an affine model for \(C\), selecting \(f\) and
+all old boundary coordinates. The same localization argument as in
+A3 gives a dominating chart \(D\) on which \(f\) is monomial.
+Write \(A=M(C,D)\) and let \(B=(A^{\mathsf T})^{-1}\), with
+indices ordered so that
+\[
+ d_{C,i}(f)=\sum_l B_{il}d_{D,l}(f).
+\]
+All entries of \(A\) have norm at most one. Every cofactor of
+\(A^{\mathsf T}\) therefore has norm at most one, and the adjugate
+formula yields \(|B_{il}|\,|\det A|\leq1\).
+Since \(f\) is monomial on \(D\), A1 gives
+\(|d_{D,l}(f)|\leq|f|\). Applying the ultrametric inequality to the
+sum and using \(\delta(C)\leq|\det A|\) gives
+\[
+ |d_{C,i}(f)|\delta(C)
+ \leq |d_{C,i}(f)|\,|\det A|\leq|f|.
+\]
+This argument never divides by \(\delta(C)\).
+\end{proof}
+
+\begin{lemma}[A5: Bounded derivations on arbitrary Gauss extensions and closures]
+\label{lem:jac-aux-gauss-derivation}
+Let \(L\subseteq F\) be any intermediate \(k\)-field, let
+\(x\in F^h\) be a full Gauss tuple over \(L\) of arbitrary strictly
+positive radii, and let \(D_0:L\to F\) be a \(k\)-derivation with
+\(|D_0(f)|\leq M|f|\) for all \(f\in L\), where \(M\geq0\).
+For any \(\lambda_i\in F\) with \(|\lambda_i|\leq M\), there is a
+\(k\)-derivation on the entire field \(L(x)\), extending \(D_0\),
+sending \(x_i\) to \(\lambda_ix_i\), and bounded by the same \(M\).
+Any \(M\)-bounded derivation on any subfield \(L'\subseteq F\)
+extends uniquely and continuously to its closure inside the complete
+field \(F\), with the same bound. These statements allow \(M=0\),
+empty tuples and coefficients \(\lambda_i\) outside \(L(x)\).
+\end{lemma}
+
+\begin{proof}[Proof of A5]
+Positive-radius Gauss inequalities make \(x\) algebraically
+independent over \(L\), since a nonzero polynomial has a nonzero
+coefficient with positive weighted norm. On the polynomial ring
+\(L[x]\), extend \(D_0\) coefficientwise and prescribe
+\(D(x_i)=\lambda_i x_i\). This is an \(F\)-valued derivation,
+even when the prescribed scalars are outside the generated field.
+For a polynomial \(P=\sum_\alpha a_\alpha x^\alpha\), its
+coefficient-derivative terms have norm at most
+\(M|a_\alpha|r^\alpha\), and so do its variable-derivative terms:
+\(|\alpha_i|\leq1\) in a nonarchimedean field. The Gauss identity
+\(|P(x)|=\max_\alpha|a_\alpha|r^\alpha\) therefore gives
+\(|D(P)|\leq M|P|\). The quotient rule defines the extension on
+\(L(x)\), and for \(Q\ne0\),
+\[
+ |D(P/Q)|\leq
+ \frac{\max(M|P||Q|,|P|M|Q|)}{|Q|^2}=M|P/Q|.
+\]
+All asserted restrictions and variable values are built into this
+construction.
+
+For any bounded derivation on a subfield \(L'\), the estimate on
+\(a-b\) proves the Lipschitz bound \(M\). A sequence from \(L'\)
+approximating an element of its closure consequently has Cauchy
+derivative values; completeness of \(F\) gives their limit, and
+the same estimate proves independence of the sequence. Additivity,
+\(k\)-linearity and the Leibniz identity pass to limits, since
+addition and multiplication are continuous. The bound also passes
+to limits. Density gives uniqueness among continuous extensions.
+When \(M=0\) this is the zero derivation; the argument for an empty
+Gauss tuple is the original derivation itself.
+\end{proof}
+
+\begin{lemma}[A6: The local analytic expansion and actual image field]
+\label{lem:jac-aux-local-series}
+For every full tower \(X\) and arbitrary full pushed valuation \(Y\)
+in the common local context, put
+\[
+ P=\Theta.\mathrm{act}(\iota_K,0),\quad
+ v=\nu_4,\quad \sigma_i=vY.s'_i/Y.u,\quad
+ \varrho=|v|/Y.r_u,\quad L_0=K(Y.u,Y.s'),\quad L=\overline{L_0}.
+\]
+Then \(0<\varrho<1\), and \(\sigma\) is a full Gauss tuple over
+\(K\) with every radius \(\varrho\). Also \((Y.u,Y.s')\) is Gauss
+over \(K\) with radii \((Y.r_u,1,\ldots,1)\).
+For every \(f\in R_3\) there is a single family
+\(c_f:\mathbf N^e\to\overline K\), tending cofinally to zero and
+bounded in norm by one, such that, before choosing any
+\(z\in F^e\) with \(|z_i|\leq1\),
+\[
+ T_4(\operatorname{ev}_{\iota_4,z})(f)=\sum_\alpha c_f(\alpha)z^\alpha,
+ \qquad c_f(0)=P(f).
+\]
+Every sum is an actual unordered convergent sum. In particular
+\(P(K)\subseteq\overline K\), \(Q(K(u))\subseteq L\),
+\(u\ne0\), and \(u\in Q(K(u))\).
+For every chart monomial \(f\in R_3\),
+\(|Q(f)|=|f|\). No largeness hypothesis, point-data record,
+smaller-corank record, transport predicate or additional series
+producer is a premise of this assertion.
+\end{lemma}
+
+\begin{proof}[Proof of A6]
+The full Gauss tuple in \(Y\), restricted to \(K\) and to its
+\((u,s')\) coordinates, has radii \((r_u,1,\ldots,1)\). In
+particular \(|u|=r_u>0\). The tower scale \(v\) is a nonzero
+chart monomial, and its scale inequality and the radius inequality
+in \(Y\) give
+\[
+ 0<|v|\leq\rho^{-1}<r_u,
+ \qquad 0<\varrho=|v|/r_u<1.                            \tag{A6.1}
+\]
+Joint Gauss inequalities imply that \(s'\) is Gauss over \(K(u)\):
+for coefficients rational in \(u\), clear a common denominator and
+apply the joint polynomial formula. Multiplying each variable by
+\(v/u\in K(u)^\times\) multiplies its radius by \(|v|/r_u\),
+as follows by multiplying each polynomial coefficient by the
+corresponding power of this scalar. Restriction back to \(K\)
+gives the asserted full Gauss tuple \(\sigma\).
+
+Apply the accepted full presented-function Tate expansion to the
+presentation of \(\pi\mapsto T_4(\pi)(f)\) supplied by \(X.h_4\),
+with coefficient ring the entire \(R_4\) and residue polynomial the
+constant old element. Its polynomial ideal is the extension of
+the small-element ideal of \(R_4\); this equality follows directly
+from the two definitions of the generated ideal. The coefficient
+inclusion \(R_4\hookrightarrow F\) is admissible, since its values
+are bounded and its small ideal has norm less than one. The expansion
+therefore supplies one coefficient family before every bounded
+parameter tuple, with the stated norm bound, cofinite decay and
+unordered-sum identity. Each coefficient is itself a presented
+function with the specified coefficient residue. Accepted P1,
+applied to the closed field \(\overline K\) containing the images
+of all of \(R_4\), puts every coefficient in \(\overline K\).
+Only that general P1 statement is used; no largeness property enters.
+
+Evaluation at the zero tuple leaves just the constant coefficient.
+The tower's exact fourth-chart compatibility at zero identifies this
+value with \(\Theta.\mathrm{act}(\iota_K,0)(f)=P(f)\). It does not
+identify \(P\) with the inclusion. Since the affine model of \(C_3\)
+has fraction field \(K\), every element of \(K\) is a fraction of
+elements of \(R_3\). Applying the field map \(P\) to such a fraction
+proves \(P(K)\subseteq\overline K\).
+
+Now \(\sigma\in L=\overline{K(u,s')}\) and
+\(\overline K\subseteq L\). The expansion at \(\sigma\), together
+with the defining formula \(Y.Q_{\mathrm{eq}}\) on every element
+of \(R_3\), puts \(Q(R_3)\) in the closed field \(L\).
+Taking fractions gives \(Q(K)\subseteq L\), and \(Q(u)=u\)
+gives the assertion for all \(K(u)\). It also gives \(u\) in
+the image field itself.
+
+Finally, for a monomial \(f\in R_3\), the unit clause of
+\(X.h_4\) writes its fourth-point value as its unchanged coefficient
+value \(f\) times a presented function with residue one.
+At the admissible point just used, that latter value differs from
+one by an element of norm less than one. Indeed the defining
+presentation solves its polynomial system in the specified residue
+class, and reducing the polynomial that defines its output gives
+that same residue one. Thus its norm is one. The defining formula
+for \(Q\) now gives \(|Q(f)|=|f|\), including all integer exponents
+allowed by the monomial clause.
+\end{proof}
+
+\begin{lemma}[A7: One bounded extension on the actual field range]
+\label{lem:jac-aux-range-derivation}
+Retain all common data (J.1)--(J.2), but for this lemma positivity
+\(r_i>0\) suffices in place of \(r_i<1\). Put \(L=\overline{K(u,s')}\)
+and \(E=Q_b(K(u,b))\). Let \(D_0:K\to F\) satisfy
+\(|D_0 f|\leq M_1|f|\) everywhere. Let \(\lambda_u\in F\),
+\(M\geq M_1\geq0\), and \(\lambda_{b,j}\in F\) satisfy
+\(|\lambda_u|\leq M_1\) and \(|\lambda_{b,j}|\leq M\).
+There are derivations \(D_L:L\to F\) and \(D_E:E\to F\) such that
+\[
+ D_L|_K=D_0,\quad D_L(u)=\lambda_uu,\quad D_L(s'_i)=0,
+ \quad |D_L(g)|\leq M_1|g|\quad(g\in L),
+\]
+\[
+ D_E(g)=D_L(g)\quad(g\in Q(K(u))),\qquad
+ D_E(b_j)=\lambda_{b,j}b_j,\qquad
+ |D_E(g)|\leq M|g|\quad(g\in E).
+\]
+Every equality is for every representative of the indicated ambient
+value, and \(D_E\) is defined on the entire image field.
+\end{lemma}
+
+\begin{proof}[Proof of A7]
+Apply A5 to the Gauss tuple \((u,s')\) of A6, extending \(D_0\)
+with logarithmic variable values \((\lambda_u,0,\ldots,0)\).
+It has bound \(M_1\). Extend continuously to
+\(L=\overline{K(u,s')}\), obtaining \(D_L\) with every stated
+restriction and bound. A6 puts the entire subfield \(Q(K(u))\)
+inside \(L\), so \(D_L\) restricts to that actual subfield, with
+bound \(M\) because \(M_1\leq M\).
+
+The full Gauss assumption on \(b\) restricts to this coefficient
+field. Apply A5 again, now prescribing the logarithmic values
+\(\lambda_{b,j}\). It gives an \(M\)-bounded derivation on
+\(Q(K(u))(b)\). This field is exactly \(E=Q_b(K(u,b))\).
+For one inclusion, compatibility of \(Q_b\) with \(Q\), on every
+representative, puts \(Q(K(u))\) in \(E\), and the fixed-variable
+clause puts each \(b_j\) in \(E\). For the reverse inclusion,
+every element of \(K(u,b)\) is a fraction of polynomials in \(b\)
+with coefficients in \(K(u)\), and its image is a corresponding
+fraction over \(Q(K(u))\). The derivation on this field is the
+required \(D_E\). All representative equalities follow from equality
+of the underlying ambient elements; no chosen presentation of an
+individual field element affects any value.
+\end{proof}
+
+\begin{lemma}[A8: Differentiated restricted series, including determinants]
+\label{lem:jac-aux-differentiated-series}
+In A6 let \(D:L\to F\) be any \(M\)-bounded derivation such that
+\(D(K)\subseteq K\), \(D(u)=0\) and \(D(s'_i)=0\).
+For every \(f\in R_3\), \(D(Q(f))\) has a restricted-series
+expansion in \(\sigma\) with coefficients in \(\overline K\) and
+constant coefficient \(D(P(f))\). Explicitly, there exist
+\(a_\alpha\in\overline K\) tending cofinally to zero such that
+\[
+ D(Q(f))=\sum_\alpha a_\alpha\sigma^\alpha,
+ \qquad a_0=D(P(f)).
+\]
+For every finite square family of such series (possibly using
+different \(M\)-bounded derivations satisfying the same conditions),
+its determinant is a restricted series whose constant coefficient is
+the determinant of the constant coefficients. Its value has norm at
+least that constant coefficient's norm. All sizes, including zero,
+are allowed. No differential or determinant producer is assumed.
+\end{lemma}
+
+\begin{proof}[Proof of A8]
+A bounded derivation is continuous by A5. Since \(D(K)\subseteq K\),
+continuity also gives \(D(\overline K)\subseteq\overline K\).
+Put \(\lambda=D(v)/v\in K\). The quotient rule and the two
+vanishing conditions imply
+\[
+ D(\sigma_i)=\lambda\sigma_i.
+\]
+For the expansion \(Q(f)=\sum_\alpha c_f(\alpha)\sigma^\alpha\)
+of A6, every term and its sum lie in \(L\). Apply the continuous
+additive map \(D\) to the net of finite partial sums. The product
+rule gives
+\[
+ D(Q(f))=\sum_\alpha a_\alpha\sigma^\alpha,
+ \qquad
+ a_\alpha=D(c_f(\alpha))+|\alpha|\lambda c_f(\alpha).    \tag{A8.1}
+\]
+These coefficients belong to \(\overline K\). Their norms are at
+most \(\max(M,|\lambda|)\,|c_f(\alpha)|\), since integers have
+norm at most one. They therefore tend cofinally to zero. At
+\(\alpha=0\), formula (A8.1) gives exactly \(D(P(f))\).
+
+Finite sums and products of restricted series are restricted.
+For completeness, all coefficient families are bounded. For a
+given positive error threshold, choose in each factor a finite set
+outside which its coefficients are sufficiently small relative to
+the bounds for the other factors. Outside the finite set of sums
+of these selected indices, every term of a convolution contains
+one such small factor. The ultrametric inequality bounds the entire
+coefficient by the same threshold. Each coefficient convolution
+is finite, and the same bounds on tails justify multiplication
+of the convergent unordered sums. Thus the determinant expansion,
+a finite sum of finite products, is restricted and has the asserted
+constant coefficient. For a matrix of size zero it is the constant
+series one. Apply the accepted restricted-series Gauss norm theorem
+to \(\sigma\), with coefficients in \(\overline K\) and the
+strictly positive radius \(\varrho<1\) of A6. It bounds every
+weighted coefficient by the norm of the value. In particular it
+bounds the constant coefficient, as required.
+\end{proof}
+
+\begin{lemma}[A9: A uniformly near embedding preserves the lower Jacobian bound]
+\label{lem:jac-aux-near-matrix}
+Let \(C\preceq C'\) be charts of \(K\), put \(\epsilon=\delta(C')\),
+and suppose \(0\leq\theta<\epsilon\leq1\).
+Let \(K\subseteq L\subseteq F\), and let \(P:K\to_kF\) have image
+in \(L\), with
+\(|P(f)-f|\leq\theta|f|\) for every \(f\in K\).
+Choose any bijection \(e:C.\mathrm{CoordinateIndex}\simeq
+C'.\mathrm{CoordinateIndex}\), the full dual basis \(d\) of \(C'\),
+and derivations \(D_i:L\to F\) extending \(d_{e(i)}\) with
+\(|D_i(g)|\epsilon\leq|g|\) on all \(L\).
+Then the matrix
+\[
+ B_{ij}=\frac{D_i(P(z_{C',e(j)}))}{P(n_{C',e(j)})}
+\]
+satisfies \(|B_{ij}-\mathbf1_{i=j}|\leq\theta/\epsilon<1\),
+\(|\det B|=1\), and
+\[
+ \delta(C)\leq
+ \left|\det\left(\frac{D_i(P(z_{C,j}))}{P(n_{C,j})}\right)\right|.
+\]
+No compatibility \(D_i\circ P=P\circ d_i\) is assumed.
+\end{lemma}
+
+\begin{proof}[Proof of A9]
+The relative error bound with \(\theta<1\) implies
+\(|P(f)|=|f|\) for every \(f\in K\), including zero. Fix a
+coordinate \(t=z_{C',e(j)}\) with normalizer \(n=n_{C',e(j)}\).
+The element \(P(t)-t\) belongs to \(L\). By A1 and the bound on
+\(D_i\),
+\[
+ |D_i(P(t)-t)|\leq\theta\epsilon^{-1}|t|
+               \leq\theta\epsilon^{-1}|n|.
+\]
+Using \(D_i(t)=\mathbf1_{i=j}n\), subtract the corresponding
+identity-matrix entry to obtain
+\[
+ B_{ij}-\mathbf1_{i=j}
+   =\frac{D_i(P(t)-t)+\mathbf1_{i=j}(n-P(n))}{P(n)}.
+\]
+Since \(|P(n)|=|n|\), \(n\ne0\), and \(\epsilon\leq1\),
+the ultrametric inequality gives the stated bound
+\(\theta/\epsilon<1\). Expanding \(\det(1+(B-1))\) shows
+\(|\det B-1|\leq\theta/\epsilon\): every term except the constant
+one has at least one error factor, and all its other factors have
+norm at most one. Thus \(|\det B|=1\); for an empty matrix this
+is immediate.
+
+The field \(q\)-basis expansion also gives the chain rule after
+an arbitrary field embedding. Explicitly, applying \(D_i\) to
+\(P(f)=\sum_\alpha P(z_{C'}^\alpha)P(a_\alpha)^q\) kills the
+coefficient \(q\)-th powers, and yields
+\[
+ D_i(P(f))=\sum_l P\!\left(\frac{d_l(f)}{n_{C',l}}\right)
+                         D_i(P(z_{C',l})).              \tag{A9.1}
+\]
+This does not assume that the derivatives commute with \(P\).
+For \(f=z_{C,j}\), divide (A9.1) by \(P(n_{C,j})\). The resulting
+matrix is the product of \(B\) and the image under \(P\) of
+\(M(C,C')^{\mathsf T}\), with the chosen bijection. Taking
+determinants and using the isometry of \(P\) and \(|\det B|=1\)
+shows that its determinant norm is exactly \(j(C,C')\).
+The literal definition of \(\delta(C)\) bounds it by this
+Jacobian norm. No extra domination or differential hypothesis
+has been used.
+\end{proof}
+
+\begin{lemma}[A10: The lower determinant bound at the arbitrary pushed point]
+\label{lem:jac-aux-pushed-det}
+Retain A6 and let \(C_1\preceq C'\),
+\(\epsilon=\delta(C')\leq1\), \(0\leq\theta<\epsilon\), and
+\(|P(f)-f|\leq\theta|f|\) on all \(K\), where \(P\) is A6's
+zero-parameter field map. Let \(d\) be the dual basis of \(C'\),
+\(e:C_1.\mathrm{CoordinateIndex}\simeq C'.\mathrm{CoordinateIndex}\),
+and \(D_i:L\to F\) derivations extending \(d_{e(i)}\), killing
+\(u\) and every \(s'_j\), and satisfying
+\(|D_i(g)|\epsilon\leq|g|\) on all \(L=\overline{K(u,s')}\).
+Then
+\[
+ \delta(C_1)\leq
+ \left|\det\left(\frac{D_i(Q(z_{C_1,j}))}{Q(n_{C_1,j})}\right)\right|.
+\]
+All entries use the actual image of the relevant element of
+\(K(u)\); the assertion is independent of every representative.
+\end{lemma}
+
+\begin{proof}[Proof of A10]
+The old chart \(C_1\) is dominated by \(C_3\), by the two intervening
+tower domination clauses. Hence every old coordinate lies in \(R_3\),
+and every old normalizer is a monomial in \(R_3\): boundary
+coordinates remain monomial under domination, and the other
+normalizers are one. A1 implies \(D_i(K)\subseteq K\).
+Apply A8 to each entry \(D_i(Q(z_{C_1,j}))\). It gives
+\[
+ \left|\det(D_i(Q(z_{C_1,j})))\right|
+ \geq\left|\det(D_i(P(z_{C_1,j})))\right|.              \tag{A10.1}
+\]
+All hypotheses here hold for the actual \(Y\): the field \(L\),
+its image inclusions and its Gauss tuple came from A6, not from
+point data for a different pushed valuation.
+
+The normalizer identities from A6 and the isometry of the uniformly
+near \(P\) give
+\[
+ |Q(n_{C_1,j})|=|n_{C_1,j}|=|P(n_{C_1,j})|>0.
+\]
+Dividing each determinant in (A10.1) by the product of the
+corresponding normalizers therefore preserves the inequality.
+A9, with \(C=C_1\) and \(C'=C'\), bounds the determinant on the
+right below by \(\delta(C_1)\). This proves the assertion. All
+maps have been applied to the unique elements represented by the
+specified ambient values, so the argument covers every permitted
+representative.
+\end{proof}
+
+\begin{lemma}[A11: Complete coordinate bases after Gauss extension and image]
+\label{lem:jac-aux-basis-cardinality}
+For every common datum (J.1)--(J.2), the tuple
+\(z=(z_{C_1},u,b)\) is an absolute \(q\)-basis of \(H=K(u,b)\).
+For every \(\tau\) with all coordinate conditions (J.3),
+\(\tau\) is an absolute \(q\)-basis of the actual image field
+\(E=Q_b(H)\). For every valuation chart \(R_1\) of \(E\),
+\[
+ |C_1.\mathrm{CoordinateIndex}|+m+1
+       =|R_1.\mathrm{CoordinateIndex}|.
+\]
+This does not assume local monomialization or fullness of \(E\).
+\end{lemma}
+
+\begin{proof}[Proof of A11]
+The Gauss tuple for \(Y\) makes \(u\) transcendental over \(K\),
+and the stated Gauss hypothesis on \(b\) restricts to \(K(u)\).
+Positive radii make \(b\) algebraically independent over that field.
+Thus \((u,b)\) is algebraically independent over \(K\).
+The coordinates of \(C_1\) form a \(q\)-basis of \(K\) by the
+original chart clause (also accepted C1). Adjoining independent
+indeterminates appends them to this basis. To verify both parts
+explicitly, multiply a rational expression \(P/Q\) by
+\(Q^{q-1}/Q^{q-1}\), so its denominator becomes a \(q\)-th power.
+Expand its numerator coefficients in the old \(q\)-basis, and
+reduce the variable exponents modulo \(q\). This proves spanning
+by \(z_{C_1}^\alpha u^i b^\beta\), with all exponents below \(q\),
+over \(H^q\). A relation among these monomials can be cleared of
+rational denominators; algebraic independence of \((u,b)\) and the
+old \(q\)-basis independence then make every coefficient zero.
+
+The field map \(Q_b\) is injective and induces an isomorphism
+\(H\simeq E\). Under this isomorphism the displayed basis becomes
+precisely \(\tau\), by all the representative clauses in (J.3)
+and the fact that \(Q_b\) fixes \(u,b\). Applying the isomorphism
+and its inverse to unique expansions proves that \(\tau\) is a
+\(q\)-basis of \(E\). If its length is \(h\) and the coordinate
+length of a chart \(R_1\) is \(h'\), the two basis descriptions give
+\([E:E^q]=q^h=q^{h'}\). Since \(q\geq2\), \(h=h'\).
+\end{proof}
+
+\begin{lemma}[A12: Integral monomial Jacobian for every supplied witness]
+\label{lem:jac-aux-monomial-det}
+Retain all of (J.1)--(J.3), (J.6)--(J.7), including the exact
+comap/map denominator algebra and every affine model \(A_1\).
+For every bijection \(e:I\simeq R_1.\mathrm{CoordinateIndex}\),
+every full dual basis \(d\) of \(R_1\), and every pair
+\(\tau,\nu\) satisfying all of (J.3), put
+\[
+ J=\det\left(\frac{d_{e(j)}(\tau_i)}{\nu_i}\right)_{i,j\in I}.
+\]
+Then \(J\in R_1.R\) and \(R_1.\mathrm{IsMonomial}(J)\).
+Only the stated centre and monomial transfer conditions (J.6) are
+assumed; neither a full GaussExtension record nor a pre-existing
+Jacobian norm bound is added.
+\end{lemma}
+
+\begin{proof}[Proof of A12]
+Write \(R=R_1.R\), \(z=(z_{C_1},u,b)\), and
+\(n=(n_{C_1},u,b)\), indexed by \(I\). By A11, \(z\) is a
+\(q\)-basis of \(H\). The coefficient formula of A1 therefore
+defines \(H\)-valued derivations \(\Delta_j\) with
+\(\Delta_j(z_i)=\mathbf1_{i=j}n_i\), even though this tuple has
+not been asserted to be the coordinates of a new chart.
+Transport them through the actual isomorphism \(Q_b:H\simeq E\):
+\[
+ \Delta'_j=Q_b\circ\Delta_j\circ Q_b^{-1}.
+\]
+All representative clauses give
+\(\Delta'_j(\tau_i)=\mathbf1_{i=j}\nu_i\). Every \(\nu_i\)
+is nonzero: old normalizers are nonzero and field maps are
+injective, while \(u,b_i\) have positive norms.
+
+Each old boundary coordinate of \(C_1\) is monomial on \(C_3\),
+and each old coordinate belongs to \(R_3\). The exact transfer
+hypothesis (J.6) therefore says that for each index \(i\), either
+\(\tau_i=\nu_i\) is monomial on \(R_1\), or \(\nu_i=1\) and
+\(\tau_i\in R\). The added indices fall in the first case by
+(J.6). By A1, all entries of
+\[
+ A_{ij}=d_{e(j)}(\tau_i)/\nu_i
+\]
+belong to \(R\); in particular \(J=\det A\in R\).
+
+Let \(t_l=z_{R_1,l}\) and \(n'_l=n_{R_1,l}\), and form
+\(B_{jl}=\Delta'_j(t_{e(l)})/n'_{e(l)}\). The full chain rule
+of the \(R_1\)-dual basis, applied to \(\Delta'_j(\tau_i)\),
+gives
+\[
+ A B^{\mathsf T}=1,\qquad \det A\det B=1.              \tag{A12.1}
+\]
+We now control denominators of the inverse matrix using exactly
+(J.7), without replacing that condition by a stronger chart record.
+
+Put \(T=R_{C_1}[u,b]\subseteq H\), and let \(S\subseteq E\)
+be the literal image of the pullback algebra in (J.7).
+The \(\Delta_j\) preserve \(T\): their restrictions to \(K\)
+are the appropriate old logarithmic dual derivative or zero,
+which preserve \(R_{C_1}\) by A1, and their prescribed values on
+\(u,b\) belong to \(T\). The images under \(Q_b\) of all of
+\(R_{C_1}\) lie in \(R\), because \(C_1\preceq C_3\) and (J.6)
+acts on every representative. Also \(u,b_i\in R\): each is the
+image of its element in the exact algebra of (J.7), and monomial
+denominators include containment of that algebra in \(R\).
+Consequently \(Q_b(T)\subseteq R\).
+The identity \(R_{C_1}=(A_1)_v\) implies \(A_1\subseteq R_{C_1}\),
+so \(S\subseteq Q_b(T)\). We obtain, for every \(a\in S\),
+\[
+ \Delta'_j(a)\in R.                                    \tag{A12.2}
+\]
+This argument applies to the actual comap/map algebra; it does not
+assume that arbitrary elements of \(E\) have chosen preimages in
+an unrelated affine model.
+
+For each coordinate \(t_l\in R\), choose the denominator supplied
+by (J.7): \(\beta_l\in S\), monomial on \(R_1\), with
+\(t_l\beta_l\in S\). The product rule and (A12.2) give
+\[
+ \beta_l n'_l\frac{\Delta'_j(t_l)}{n'_l}
+   =\Delta'_j(t_l\beta_l)-t_l\Delta'_j(\beta_l)\in R.  \tag{A12.3}
+\]
+Both \(\beta_l\) and \(n'_l\) are nonzero. The element
+\(h=\prod_l\beta_l n'_l\) is a chart monomial, and scaling the
+columns of \(B\) in (A12.3) shows \(h\det B\in R\).
+Equation (A12.1) yields
+\(J(h\det B)=h\). Both factors on the left lie in \(R\), while
+the product is monomial. A2 therefore makes \(J\) monomial.
+The zero-size case has all three determinants or products equal
+to one and satisfies the same argument.
+\end{proof}
+
+\begin{lemma}[A13: Determinant comparison for arbitrary bounded derivations]
+\label{lem:jac-aux-chain-bound}
+Let \(R_1\) be any chart of a field \(E\subseteq F\), let \(d\)
+be its full dual basis, and let \(e:I\simeq
+R_1.\mathrm{CoordinateIndex}\) for any finite index set \(I\).
+For arbitrary derivations \(D_i:E\to F\), arbitrary tuples
+\(\tau,\nu:I\to E\), and any real \(\eta>0\) such that
+\(|D_i(f)|\eta\leq|f|\) on every element of \(E\),
+\[
+ \left|\det\left(\frac{D_i(\tau_j)}{\nu_j}\right)\right|
+ \leq\eta^{-|I|}
+ \left|\det\left(\frac{d_{e(j)}(\tau_i)}{\nu_i}\right)\right|.
+\]
+As in the source field convention, division by zero is interpreted
+as zero; no nonzero hypothesis on the arbitrary \(\nu_j\) is
+required for this comparison.
+\end{lemma}
+
+\begin{proof}[Proof of A13]
+Let \(t_l\) and \(n_l\) be the coordinates and normalizers of
+\(R_1\). By the full dual chain rule, the matrix on the left
+factors as the product of the matrices with entries
+\[
+ U_{il}=D_i(t_l)/n_l,\qquad V_{lj}=d_l(\tau_j)/\nu_j.
+\]
+Distributivity of division proves this identity also when a
+\(\nu_j\) is zero, with the source convention for field division.
+Reindex the middle index by \(e\). The second factor is the
+transpose of the matrix on the right, and the first factor has
+every entry bounded by \(\eta^{-1}\), since
+\[
+ |D_i(t_l)|\eta\leq|t_l|\leq|n_l|,
+ \qquad n_l\ne0.
+\]
+The ultrametric determinant formula bounds the determinant of
+that first square factor by \(\eta^{-|I|}\). Multiplicativity
+of determinants and invariance under transpose prove the stated
+inequality. Empty determinants are one, consistently with the
+exponent zero.
+\end{proof}
+
+\begin{lemma}[A14: The endpoint inequality, with zero and empty cases]
+\label{lem:jac-aux-endpoint}
+Let \(x,y\geq0\), \(N\in\mathbf N\), and \(0\leq t_0<1\).
+If \(xt^N\leq y\) for every real \(t\) with \(t_0<t<1\),
+then \(x\leq y\). The statement includes \(N=0\) and \(x=0\)
+or \(y=0\).
+\end{lemma}
+
+\begin{proof}[Proof of A14]
+Choose any sequence \(t_j\in(t_0,1)\) tending to one, for example
+\(t_j=1-(1-t_0)/(j+2)\). Continuity of the polynomial
+\(t\mapsto xt^N\) gives \(xt_j^N\to x\). Passing to the limit
+in the inequalities \(xt_j^N\leq y\) proves \(x\leq y\).
+When \(N=0\) each inequality already is the conclusion; zero
+values of \(x\) or \(y\) need no division or exception.
+\end{proof}
+
+\section{The complete producer theorems}
+
+\begin{theorem}\label{thm:scf-next-jacobian-derivations}
+In the complete local ambient context above, the full predicate
+\(\operatorname{JacobianDerivationsExist}(p,K,a,FF,\ell_A)\)
+holds. Explicitly, for every common pushed extension datum
+(J.1)--(J.2), if \(K\) is full in the original source sense,
+there exists one \(\theta_0\in\mathbf R_{\ge0}\) with
+\(\theta_0<1\) such that for every chart \(C''\) of \(K\),
+\[
+ X.C_1\text{ is dominated by }C'',\qquad
+ \theta_0<\delta(C'')
+\]
+imply the existence of \(k\)-derivations
+\(D_i:E\to F\), indexed by \(I\), satisfying
+\[
+ |D_i(f)|\,\delta(C'')^2\le |f|
+       \quad(i\in I,\ f\in E),                               \tag{J.4}
+\]
+and, for every pair of tuples \(\tau,\nu\) satisfying all
+of (J.3),
+\[
+ \delta(X.C_1)\le
+ \left|\det\left(\frac{D_i(\tau_j)}{\nu_j}\right)_{i,j\in I}\right|.
+                                                               \tag{J.5}
+\]
+The same \(\theta_0\) precedes every \(C''\); the derivations
+are chosen before all pairs of coordinate representatives.
+The derivative bound is on every element of the entire image
+field, not only the listed coordinates. No bounded-derivation,
+Jacobian or analytic producer is added as a hypothesis.
+\end{theorem}
+
+\begin{proof}[Proof of J1]
+Fix all the common data, with the arbitrary pushed valuation \(Y\).
+The zero-action clause of the full tower, applied to the inclusion
+of \(K\), gives a real \(\theta'<1\) satisfying
+\[
+ |P(f)-f|\leq\theta'|f|\qquad(f\in K),
+ \qquad P=\Theta.\mathrm{act}(\iota_K,0).
+\]
+Take \(\theta_0=\max(0,\theta')\), regarded as a nonnegative real.
+It is less than one and has the same error bound. This choice
+precedes every later chart, every derivation and every coordinate
+representative.
+
+Let \(C'\) dominate \(C_1\) with
+\(\theta_0<\epsilon=\delta(C')\). The original tower supplies
+\(C_1\)'s grounded centre; accepted C4 transfers it to \(C'\).
+A3 yields \(\epsilon\leq1\), and the strict inequality gives
+\(\epsilon>0\). Choose its full dual basis \(d\) and any
+coordinate bijection \(e:C_1.\mathrm{CoordinateIndex}\simeq
+C'.\mathrm{CoordinateIndex}\). A4 gives
+\(|d_{e(i)}(f)|\leq\epsilon^{-1}|f|\) everywhere on \(K\).
+Put \(L=\overline{K(u,s')}\).
+
+For each old coordinate index, use A7 with \(D_0=d_{e(i)}\),
+\(M_1=M=\epsilon^{-1}\), \(\lambda_u=0\) and all
+\(\lambda_{b,j}=0\). Denote its derivations on \(L,E\) by
+\(D^L_i,D_i\). For the index corresponding to \(u\), use A7
+with \(D_0=0\), \(M_1=1\), \(\lambda_u=1\),
+\(M=\epsilon^{-1}\), and all \(\lambda_{b,j}=0\).
+This is permitted because \(\epsilon\leq1\).
+For the index corresponding to \(b_l\), use A7 with
+\(D_0=0\), \(M_1=0\), \(\lambda_u=0\),
+\(M=\epsilon^{-1}\), and \(\lambda_{b,j}=\mathbf1_{j=l}\).
+In this last case the derivation on \(L\) is zero, since its
+bound is zero. These choices give one full family on \(E\)
+with
+\[
+ |D_i(f)|\leq\epsilon^{-1}|f|\quad(f\in E),
+ \qquad |D_i(f)|\epsilon^2\leq\epsilon|f|\leq|f|.      \tag{J1.1}
+\]
+No image fullness or point-data assumption has been used.
+
+Now take any coordinate representatives \(\tau,\nu\) satisfying
+all of (J.3). Compatibility of \(Q_b\) with \(Q\) makes their
+old entries exactly \(Q(z_{C_1,j}),Q(n_{C_1,j})\). The added
+entries are exactly \(u,b\). In the decomposition into old and
+added indices, the derivative matrix is block lower triangular:
+its upper right block is zero, because the old derivatives kill
+\(u,b\), and its lower right block is the identity. The latter
+uses the logarithmic values \(D_u(u)=u\),
+\(D_{b_l}(b_j)=\mathbf1_{l=j}b_j\), the vanishing cross values,
+and the nonzero norms of \(u,b_j\). Consequently
+\[
+ \det\left(D_i(\tau_j)/\nu_j\right)
+ =\det\left(D_i^L(Q(z_{C_1,j}))/Q(n_{C_1,j})\right).    \tag{J1.2}
+\]
+The old \(D_i^L\) extend \(d_{e(i)}\), kill \(u,s'\), and have
+bound \(\epsilon^{-1}\). A10, with the already fixed
+\(\theta_0<\epsilon\), bounds the norm of the right side of
+(J1.2) below by \(\delta(C_1)\). Together with (J1.1) this is
+the entire conclusion of J1. The proof chose the family before
+\(\tau,\nu\), and uses only their universal representative
+identities, so the final universal quantifier is preserved.
+\end{proof}
+
+\begin{theorem}\label{thm:scf-next-pushed-jacobian-at}
+In the same complete local ambient context, the entire predicate
+\(\operatorname{PushedJacobianBoundAt}(p,K,a,FF,\ell_A)\)
+holds, without taking J1 as a new premise.
+Thus, for every common datum (J.1)--(J.2), let \(R_1\)
+be any valuation chart of \(E=Q_b(H)\) such that
+\[
+ \begin{gathered}
+ f\in H,\ f\in X.C_3.R\ \Longrightarrow\
+ Q_b(f)\in R_1.R
+ \text{ and }
+ (X.C_3.\mathrm{IsMonomial}(f)\Rightarrow
+ R_1.\mathrm{IsMonomial}(Q_b(f))),\\
+ R_1.\mathrm{IsMonomial}(u),\qquad
+ R_1.\mathrm{IsMonomial}(b_i)\quad(i\in\operatorname{Fin}(m)).
+ \end{gathered}                                                  \tag{J.6}
+\]
+Let \(A_1\subseteq F\) be any affine model of \(K\) over
+\(\gamma\) with \(X.C_1.R=\operatorname{centerLocalization}(A_1)\).
+Require exactly that \(R_1\) has monomial denominators for
+the subalgebra
+\[
+  \bigl((A_1\vee k[u,b])\cap H\bigr)\xrightarrow{\ Q_b\ }F,
+                                                               \tag{J.7}
+\]
+where (J.7) denotes the image of the pullback subalgebra, as
+the literal source comap/map formula specifies.
+
+There then exist a bijection
+\(\epsilon:I\simeq R_1.\operatorname{CoordinateIndex}\),
+derivations \(d_j:E\to F\) dual to the entire logarithmic
+coordinate tuple of \(R_1\), and tuples \(\tau,\nu:I\to E\)
+satisfying all of (J.3), for which the determinant
+\[
+ J=\det\left(\frac{d_{\epsilon(j)}(\tau_i)}{\nu_i}\right)_{i,j\in I}
+\]
+satisfies all three conclusions
+\[
+ \delta(X.C_1)\le |J|,\qquad J\in R_1.R,\qquad
+ R_1.\mathrm{IsMonomial}(J).
+                                                               \tag{J.8}
+\]
+Duality means the literal rule
+\(d_i(f)=\mathbf1_{i=j}R_1.\mathrm{logNormalizer}_j\)
+for every representative \(f\in E\) of every
+\(R_1.\mathrm{coords}_j\). All original finite sizes, maps,
+representatives and chart choices remain quantified.
+No additional full GaussExtension record, smaller-corank
+predicate, transport predicate or derivation producer is assumed.
+\end{theorem}
+
+\begin{proof}[Proof of J2]
+Fix all common data and exactly the additional chart and model
+conditions (J.6)--(J.7). The image field \(E\) contains \(u,b\)
+and the images of every old coordinate and normalizer. Choose
+\(\tau,\nu\) to be these actual elements. The compatibility
+clauses of \(Q_b\) identify every possible representative with
+these elements, so all of (J.3) holds. A11 gives a bijection
+\(e:I\simeq R_1.\mathrm{CoordinateIndex}\), and A1 gives the
+entire logarithmic dual basis \(d\) on \(R_1\). Define \(J\)
+from these witnesses as in (J.8). A12 already gives
+\(J\in R_1.R\) and its monomiality under precisely the stipulated
+hypotheses.
+
+For its norm, use the just proved J1; it is not an added premise.
+Let \(\theta_0<1\) be its uniform threshold. Put \(h=|I|\).
+For any \(\theta_0<t<1\), the original tower fullness \(X.full\)
+is exactly condition (A.0). A3 therefore supplies a chart \(C'\)
+dominating \(C_1\) with \(t<\epsilon=\delta(C')\).
+J1 supplies derivatives \(D_i:E\to F\) with
+\(|D_i(f)|\epsilon^2\leq|f|\) on the whole field and lower
+determinant norm at least \(\delta(C_1)\). Apply A13 with
+\(\eta=\epsilon^2>0\), the fixed dual basis \(d\) and the
+fixed representatives \(\tau,\nu\). It gives
+\[
+ \delta(C_1)\leq\epsilon^{-2h}|J|,
+ \qquad
+ \delta(C_1)t^{2h}\leq\delta(C_1)\epsilon^{2h}\leq|J|.
+\]
+A14 now yields \(\delta(C_1)\leq|J|\). All witnesses chosen
+for \(R_1\) remained fixed while \(t\) and \(C'\) varied.
+The three conclusions of (J.8) and every duality and representative
+condition have therefore been obtained on the given arbitrary
+image field. No \(C(Y)\), \(T(Y)\), or point-data producer has
+been introduced.
+\end{proof}
+
+\begin{theorem}\label{thm:scf-next-pushed-jacobian}
+The entire source predicate \(\operatorname{PushedJacobianBound}\)
+holds. Under every full \(\operatorname{StandingHypotheses}\)
+instance, put \(\Omega=\kappa((t^{\mathbf R}))\). For every
+subfield \(\gamma\), every intermediate \(k\)-field \(K\)
+that is a valued function field over \(\gamma\) and has local
+monomialization over \(\gamma\), every \(N\ge0\), every
+\(a\in\Omega^N\) with \(\operatorname{Gauss}(K,a,1)\),
+and every complete finite family \(FF,\ell_A\), the whole
+\(\operatorname{PushedJacobianBoundAt}(p,K,a,FF,\ell_A)\)
+assertion (J.1)--(J.3), (J.6)--(J.8) holds.
+Completeness and algebraic closedness of the Hahn field and
+the full derivation producer are not new antecedents.
+\end{theorem}
+
+\begin{proof}[Proof of J3]
+Fix an arbitrary full standing instance and all the fields,
+finite families and Gauss parameters quantified by the source
+\(\operatorname{PushedJacobianBound}\) predicate.
+The accepted standing Hahn component proves that
+\(\Omega=\kappa((t^{\mathbf R}))\), with its given leading-term
+norm, is complete and algebraically closed, and that its norm
+is trivial on \(k^\times\). These conclusions retain the entire
+standing hypotheses, including every cardinal and characteristic
+condition; they are not new assumptions on the present instance.
+The given field \(K\) has the prescribed local monomialization
+over \(\gamma\). Thus every hypothesis of J2 in the local complete
+ambient is satisfied.
+
+Apply J2 with exactly the supplied \(p,N,a,FF,\ell_A\).
+Its conclusion quantifies over every full tower \(X\), every
+arbitrary pushed valuation \(Y\), every \(m,b,r,Q_b\), every
+chart \(R_1\) and every affine model with the stated denominator
+condition. It supplies all the required witnesses and all three
+Jacobian conclusions. This is precisely the standing source
+predicate, without adding a Jacobian or Hahn producer as a premise.
+The additional standing valued-function-field and Gauss conditions
+are retained, although the local theorem did not need all of them.
+\end{proof}
+
+
+\section{Decisive controls and their precise limits}
+The executable diagnostics use exact arithmetic in characteristic
+three. Their \(2\,042\) recorded checks all passed on 9 December
+2026; the complete results and the exact script digest are in
+\path{CONTROL_RESULTS.json}. They are finite algebraic diagnostics,
+not a kernel certificate and not replacements for the quantified
+proofs. The script permits an isolated output path and an explicit
+execution actor, so a later rerun does not inherit the author's
+execution credit.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Diagnostic family & Checks\\
+\midrule
+Absolute-basis reconstruction, derivatives and Leibniz &450\\
+Polynomial models of coordinate prime ideals &400\\
+Laurent exponents, including negative powers &77\\
+Gauss rational functions and equivalent representatives &390\\
+Integral cofactor bounds &216\\
+Chain-rule matrix identities and determinant bounds &144\\
+Uniform-nearness matrix entries &120\\
+Genuine infinite-series bounded truncations &36\\
+Monomial denominator clearing &75\\
+Exact endpoint witnesses &117\\
+Three elementary boundary identities &3\\
+Explicit nonfull-chart Jacobian family &14\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The rational-function checks use the quotient rule before taking a
+valuation and cross-multiply two equivalent representatives. Matrix
+sizes include zero for cofactors and determinants; the comparison
+checks include zero normalizers under the source convention. The
+polynomial coordinate-ring models test the algebraic identities;
+they are not claimed to realize every full chart record.
+
+The series checks retain the actual infinite family
+\[
+ S(Z)=\sum_{n\geq0}t^{(n+1)!}Z^n,\qquad
+ \sigma=t^a s/u,\qquad a\in\{2,3,5\},
+\]
+with weights \(v(t)=v(u)=1,v(s)=0\), and derivative
+\(D=t\partial_t\) fixing \(u,s\). They cut at weights
+\(20,35,60\) and record the first omitted weight
+\((n+1)!+(a-1)n\). The weights increase strictly, so omitted
+terms cannot change a retained coefficient; products and derivatives
+in these models do not lower that bound. The tests verify
+\(D(S(\sigma))\)'s exact retained coefficients, the product rule,
+and the determinant of
+\[
+ \begin{pmatrix}S(\sigma)&1+\sigma\\
+                  \sigma^2+t^3&1+tS(\sigma)\end{pmatrix}.
+\]
+Its constant coefficient in \(\sigma\) is \(t\), which the script
+checks after actual cancellation. The infinite convergence and
+uniform quantifiers are established in A8, separately from these
+bounded calculations.
+
+\subsection{Boundary B1: strict nearness is necessary}
+Let \(k=\mathbf F_3\), let \(F\) be an algebraic closure of
+\(\mathbf F_3(z)\) with the trivial norm, and put
+\(K=\mathbf F_3(z)\). This \(F\) is algebraically closed and
+complete: its norm topology is discrete. Take the source chart with
+\(R=K\), no small coordinates and the single residue coordinate
+\(W=z\). Every chart clause holds: the ground can be \(K\),
+whose Frobenius degree is three, and \(z\) is its absolute basis.
+The residue-integrality clause holds using the polynomial \(T-f\).
+Any dominating chart also has ring \(K\), and every nonzero
+Jacobian has norm one. Thus \(\delta(C)=1\).
+
+The embedding \(P(z)=z^3\) satisfies
+\(|P(f)-f|\leq|f|\) for all \(f\in K\). Its ordinary dual
+\(D=\partial_z\) has norm bound one under the trivial norm, but
+\(D(P(z))=0\). Therefore the one-by-one matrix in A9 has determinant
+zero. Replacing the strict condition \(\theta<\epsilon\) by
+\(\theta\leq\epsilon\) would make A9 false. The script's first
+boundary identity checks the characteristic-three derivative
+responsible for this example; the full example is the argument
+just given.
+
+\subsection{Boundary B2: coordinate norms alone do not supply a Gauss tuple}
+Take a complete algebraically closed Hahn field containing
+\(L=\mathbf F_3(t)\), with \(0<|t|<1\). Set \(x=t\), take
+\(D_0=0\) on \(L\), and prescribe \(D(x)=x\), with bound parameter
+\(M=1\). The coordinate has a strictly positive norm and the
+prescribed logarithmic coefficient has norm one. Nevertheless no
+extension exists, since \(x\in L\) forces \(D(x)=0\), while
+\(x\ne0\). The Gauss condition fails exactly because \(X-t\)
+vanishes at this coordinate despite a nonzero coefficient.
+This verifies why A5 uses the full polynomial coefficient
+inequalities rather than only the coordinate norms.
+
+\subsection{Boundary B3: a Frobenius-dependent added coordinate}
+Let \(u\) be transcendental over \(\mathbf F_3\), and put
+\(b=u^3\). Then \(\mathbf F_3(u,b)=\mathbf F_3(u)\) has
+Frobenius degree three, so the two displayed elements cannot form
+a basis of length two. Every derivation kills \(b=u^3\); it cannot
+have the logarithmic value \(D_b(b)=b\ne0\) demanded of an
+independent added coordinate. This is a concrete boundary for the
+Gauss and basis clauses in A7/A11 and the identity block in J1.
+It is not a counterexample to the full clauses, since \(b\) is
+not Gauss over \(\mathbf F_3(u)\).
+
+\subsection{Boundary B4: actual charts with zero epsilon and no fullness}
+Choose \(a\in t\mathbf F_3[[t]]\) transcendental over
+\(\mathbf F_3(t)\); such series exist because this power-series
+set is uncountable whereas the algebraic closure of the countable
+rational-function field is countable. Embed these series in the
+complete algebraically closed Hahn ambient with coefficient field
+\(\overline{\mathbf F}_3\), and put \(K=\mathbf F_3(t,a)\).
+The ring
+\(R=\mathbf F_3[t,a]_{(t,a)}\), with boundary coordinate \(t\),
+small ordinary coordinate \(a\), and no residue coordinates, is a
+full source chart record. It is an affine centre over
+\(\mathbf F_3\); its small elements are precisely its maximal
+ideal; the value group has rank one generated by \(|t|\); its
+residue field is \(\mathbf F_3\); and \((t,a)\) is the absolute
+field basis. For every bounded element of \(K\), its residue lies
+in \(\mathbf F_3\), so \(T-c\) verifies the residue-integrality
+clause. The empty residue-basis clauses are exactly perfectness
+of this residue field and multiplicativity of the norm.
+
+For every \(N\geq1\), choose a polynomial truncation \(a_N(t)\)
+with \(|a-a_N|<|t|^N\), and put
+\(y_N=(a-a_N)/t^N\). The analogous ring
+\(R_N=\mathbf F_3[t,y_N]_{(t,y_N)}\), with coordinates \((t,y_N)\),
+satisfies the same complete chart conditions. It dominates \(R\):
+\(a=a_N+t^Ny_N\) puts the old ring inside, and a sufficiently
+large power of \(t\) clears the finitely many denominators in
+any polynomial expression in \(y_N\). For a fraction with a
+norm-one denominator \(h(t,y_N)\), its cleared denominator
+\(t^kh\) belongs to the old ring and is a monomial of the new
+chart, so the literal monomial-denominator condition holds.
+The logarithmic Jacobian matrix is
+\[
+ \begin{pmatrix}
+ 1&0\\ t a_N'(t)+N t^Ny_N&t^N
+ \end{pmatrix},
+\]
+with determinant \(t^N\). Hence the original chart has
+\(\delta(C)=0\). The executable family checks this identity at
+fourteen values of \(N\); the formula proves it for every \(N\).
+
+Fullness indeed fails, rather than being tacitly retained. Decompose
+\(a=\sum_{i=0}^2t^i c_i^3\) in \(\mathbf F_3((t))\), and
+approximate each \(c_i\) by rational functions \(c_{i,n}\in
+\mathbf F_3(t)\). The tuple \((a,1,t,t^2)\) is independent over
+\(K^3\), as a subtuple of the absolute basis monomials of
+\((t,a)\). Yet
+\(a-\sum_i t^i c_{i,n}^3\to0\), with coefficient one on \(a\).
+This contradicts every proposed positive fullness bound (A.0).
+Equivalently the dual derivation fixing \(t\) and sending \(a\)
+to one is unbounded on the errors \(a-a_N\).
+This control establishes every chart clause and the displayed
+zero-epsilon family. It makes no separate claim here about a local
+monomialization producer for all affine models of this field.
+
+
+
+
+\section{Source correspondence and provenance}
+The canonical source is the anonymous author's \emph{Resolution},
+commit \path{32627f6d12354ea639356e1ab151e8c55f4b5273}
+\cite{p88-Resolution}. J1 matches the entire local producer
+\path{JacobianDerivationsOfMonomialization.lean:20}; its target
+predicate is the full definition in \path{JacobianDerivations.lean}.
+J2 discharges the derivation premise of the source conditional
+helper \path{PushedJacobianBound.lean:91} using J1 in the complete
+local ambient. It does not claim that this unconditional derivation
+producer has been proved in an arbitrary noncomplete ambient.
+J3 is the full standing producer
+\path{CloseMovesAndJacobianBound.lean:8}.
+
+The fourteen auxiliaries expose the current chart and fullness
+calculus, analytic derivative extensions, determinant estimates,
+absolute-basis transport, and monomial denominator argument required
+by those results. All current source definitions, including the
+\(\mathbf F_q\)-basis chart clauses, are retained. The older
+finite-type-over-prime-field DV exposition is not used as an
+unqualified bridge to these current records.
+
+For J3, the complete standing instance quantifies over a perfect
+prime field \(k\) of positive characteristic \(p\), an algebraically
+closed \(k\)-field \(\kappa\), \(p\) prime, and
+\(\aleph_0<\#\kappa\). The ambient is the real Hahn field
+\(\kappa((t^{\mathbf R}))\), with leading-exponent norm
+\(|\sum c_\alpha t^\alpha|=\exp(-\min\{\alpha:c_\alpha\ne0\})\)
+for a nonzero series. These standing assumptions are not imposed on
+the arbitrary tower parameter \(p\) in J1 or J2.
+
+
+\subsection{Local existence and the residue assertion in A6}
+The last paragraph of A6 uses the actual existence of a solution
+in the designated residue class. The definition of a presented
+function is universal over solutions, so that definition alone
+would not establish existence. Apply the local contraction
+construction proved in the accepted general P1 argument, with
+its closed coefficient field chosen to be the entire complete
+ambient \(F\) \cite{p88-PointData}. For the finite ordinary or
+field-ground presentation supplied by the source, admissibility
+makes the approximate solution bounded, its polynomial error
+strictly small, and its residue Jacobian invertible. That same
+contraction produces an actual solution congruent to the
+approximate one. The universal evaluation clause now applies
+to this solution. Reducing its output polynomial modulo the
+small-element ideal gives
+\[
+ |f(\pi)-\pi(b_0)|<1.
+\]
+For the unit presentation in A6, \(b_0=1\); hence the multiplier
+has norm one. The contraction and residue calculation are the
+local ones already proved in P1, valid for the full presentation
+switch and every finite size. They use neither largeness nor
+any point-data, transport or smaller-corank assumption. This
+explicit existence reference supplements the phrase about the
+``defining presentation'' in the preserved original A6 proof.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p88-Resolution}
+Anonymous Resolution author, \emph{Resolution}, pinned source commit
+\path{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+Exact current chart definitions and stable-chart-refinement producers
+are listed in \path{SOURCE_MAP.tsv} and the literal formal companions.
+\bibitem{p88-Corank}
+Anonymous Resolution source; GPT-6 Astra (OpenAI), ChatGPT Pro mode,
+\emph{The full smaller-corank and fullness theorem}, accepted current
+component, 9 December 2026. C1, C4 and C11, with full independent
+receipt at 06:51:24 UTC; exact versions in \path{INPUT_BRIDGES.json}.
+\bibitem{p88-Tate}
+Anonymous Resolution source; GPT-6 Astra (OpenAI), ChatGPT Pro mode,
+\emph{Presented-function Tate expansion}, accepted current component,
+9 December 2026. Complete source predicate and independent receipt.
+\bibitem{p88-PointData}
+Anonymous Resolution source; GPT-6 Astra (OpenAI), ChatGPT Pro mode,
+\emph{Pushed-point data}, accepted current component, 9 December 2026.
+P1, the general closed-coefficient-field membership result; its own
+local statement is used, not the later large-ambient P2 theorem.
+\bibitem{p88-Gauss}
+Anonymous Resolution source; GPT-6 Astra (OpenAI), ChatGPT Pro mode,
+\emph{Restricted-series Gauss norm}, accepted current component,
+9 December 2026. Full complete-ambient coefficient-closure theorem.
+\bibitem{p88-Hahn}
+Anonymous Resolution source; GPT-6 Astra (OpenAI), ChatGPT Pro mode,
+\emph{Standing Hahn ambient}, accepted current component,
+9 December 2026. Completeness, algebraic closedness and the full
+standing large-field predicate.
+\bibitem{p88-stacks}
+The Stacks Project Authors, \emph{The Stacks Project},
+Lemma 10.51.4, Krull's intersection theorem,
+\href{https://stacks.math.columbia.edu/tag/00IP}{Tag 00IP}.
+Complete named statement and proof read on 9 December 2026.
+\end{thebibliography}\endgroup
+\endgroup

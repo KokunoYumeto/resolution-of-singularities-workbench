@@ -1,0 +1,1270 @@
+\chapter{Tate spanning on a polydisc hull}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\section{Tate spanning from a flag basis and finite reduction}
+
+\paragraph{Full setting.}
+Let \(p\) be a prime and let \(k\) be a field of characteristic
+\(p\). Quantify over every field \(K\) with a \(k\)-algebra
+structure, every nonarchimedean normed field \(P\) with a
+\(k\)-algebra structure, every \(k\)-algebra map
+\(\eta:K\to P\), every \(n,n',j,m\geq0\), and every
+complete record
+\[
+ T:\operatorname{SettingWithHull}(p,\eta,n,n',j,m).
+\]
+The complete defining records
+\(\operatorname{GroundFieldApproximation}\),
+\(\operatorname{UltrametricSetting}\),
+\(\operatorname{PolydiscHull}\), and
+\(\operatorname{SettingWithHull}\)
+are supplied verbatim in
+\texttt{INPUT\_RECORDS\_STATEMENTS\_ONLY.md}.
+The definitions of their auxiliary terms are in
+\texttt{SUPPLEMENTARY\_DEFINITIONS\_ONLY.lean}.
+These record hypotheses are retained in full.
+
+Write \(K'=T.K'\), \(P_0=T.P_0\), and let
+\(H:K\to P\langle Z_1,\ldots,Z_m\rangle\) be the
+restricted-series map in the hull record. Put
+\[
+ \mathcal A_T=\overline{\operatorname{Ring}(K'\cup\eta(K))}
+ \subseteq P,
+\]
+where the bar denotes closure for the given norm topology.
+For a restricted series, \(\|\cdot\|_{\mathrm G}\) denotes
+the supremum of the norms of its coefficients.
+An arbitrary formal series is restricted precisely when, for
+every positive real \(\epsilon\), only finitely many of its
+coefficients have norm at least \(\epsilon\).
+
+\paragraph{The two exact input conditions.}
+Given \(M\geq0\), \(h=(h_a)_{a<M}\in K^M\), and
+\(A=(A_{a\ell})\in\operatorname{Mat}_M(P)\), put
+\[
+ x_a=\sum_{\ell<M}A_{a\ell}\eta(h_\ell),\qquad
+ z_a=\sum_{\ell<M}A_{a\ell}H(h_\ell).
+\]
+The condition \(\operatorname{IsOrthonormalFlagBasis}(T,h,A)\)
+means all five of the following: the entries of \(A\) lie in
+\(K'\); every diagonal entry belongs to \(P_0\setminus\{0\}\);
+\(A_{a\ell}=0\) for \(a<\ell\); \(|x_a|\leq1\) for
+every \(a\); and for all \(c_a\in K'\),
+\[
+ |c_a|\leq\left|\sum_{b<M}c_bx_b\right|
+ \qquad(a<M).
+\]
+
+The condition \(\operatorname{ReductionFinite}(T,h,A)\)
+means that there exist \(s_0\geq0\) and polynomials
+\(q_i\in P[Z_1,\ldots,Z_m]\), \(i<s_0\), all of whose
+coefficients have norm at most one, with this property:
+for every polynomial \(G\in P[Z_1,\ldots,Z_m]\) with
+coefficients of norm at most one, there are polynomials
+\(C_i\in P[X_1,\ldots,X_M]\), also with coefficients of
+norm at most one, such that
+\[
+ \left\|G-\sum_{i<s_0}C_i(z)q_i\right\|_{\mathrm G}<1.
+\]
+Here the polynomials and the substitutions are viewed in the
+formal series ring in the \(m\) variables. This hypothesis
+contains no chosen uniform contraction factor below one.
+
+\begin{theorem}[The complete Tate-span producer]
+\label{thm:pff-tate-span-of-flag-basis}
+For every complete setting above and every \(M,h,A\), assume
+exactly \(\operatorname{IsOrthonormalFlagBasis}(T,h,A)\) and
+\(\operatorname{ReductionFinite}(T,h,A)\).
+There exist polynomials
+\[
+ W_\ell\in K'[X_1,\ldots,X_M]\quad(\ell<m),
+\]
+all of whose coefficients have norm at most one, an integer
+\(s\geq0\), and elements \(b_i\in\mathcal A_T\),
+\(i<s\), with \(|b_i|\leq1\), such that, on putting
+\(w_\ell=W_\ell(x)\), both of the following hold.
+
+First, \(w\) is a tuple of Gauss variables over \(K'\):
+\(|w_\ell|\leq1\) for all \(\ell\), and for every
+polynomial \(F\in K'[Z_1,\ldots,Z_m]\) and every
+multi-index \(I\),
+\[
+ |F_I|\leq|F(w)|.
+\]
+
+Second, for every \(y\in\mathcal A_T\), there are
+restricted series \(f_i\in K'\langle Z_1,\ldots,Z_m\rangle\),
+\(i<s\), such that every coefficient of each \(f_i\) has
+norm at most \(|y|\), and
+\[
+ y=\sum_{i<s}f_i(w)b_i.
+\]
+All objects \(W_\ell,b_i\) are chosen once for the given
+\(T,M,h,A\); only the series \(f_i\) vary with \(y\).
+This is the full predicate
+\(\operatorname{TateSpanOfFlagBasis}(k,p)\), including the
+exact coefficient bound, the closure \(\mathcal A_T\), the
+polynomial dependence of \(w\) on the original flag tuple,
+and the cases of empty finite index sets.
+\end{theorem}
+
+
+
+
+\section{Auxiliary statements for the complete Tate-span target}
+
+Throughout, valued fields have real-valued nonarchimedean absolute values.
+For a complete valued field \(F\), write \(F\langle Z\rangle\) for
+the restricted power-series algebra, with its Gauss norm. A finite tuple
+\(w\) in a valued extension of \(F\) is a Gauss tuple over \(F\) if
+\(\lvert G(w)\rvert=\max_I\lvert G_I\rvert\) for every polynomial
+\(G\) over \(F\). Evaluation then identifies \(F\langle Z\rangle\)
+isometrically with a subring, denoted \(F\langle w\rangle\).
+The empty tuple and zero-dimensional free modules are permitted.
+
+\begin{lemma}[A1: finite normalization with a degree bound]
+\label{lem:pff-ts-polynomial-normalization}
+Let \(\kappa\) be a field of characteristic \(p>0\) with
+\([\kappa:\kappa^p]<\infty\). Put
+\(R=\kappa[Z_1,\ldots,Z_m]\), \(F=\operatorname{Frac}R\),
+and let \(L/F\) be a finite field extension with a prescribed basis
+\(e_1,\ldots,e_d\). There are \(0\ne\Delta\in R\) and an integer
+\(C\geq0\) such that, for every \(a\in L\) and integers \(s,N\geq0\),
+if
+\[
+ a^s+\sum_{i<s}f_i a^i=0,\qquad
+ f_i\in R,\qquad \deg f_i\leq(s-i)N,
+\]
+then there are \(g_i\in R\), \(\deg g_i\leq N+C\), with
+\(\Delta a=\sum_{i=1}^{d}g_i e_i\).
+In particular the integral closure of \(R\) in \(L\) is a finite
+\(R\)-module.
+\end{lemma}
+
+\begin{lemma}[A2: a Tate algebra and its finite normalizations]
+\label{lem:pff-ts-tate-normalization}
+Let \(F\) be a complete valued field of characteristic \(p>0\) having
+a finite orthonormal \(p\)-basis \(u_1,\ldots,u_j\). Put
+\(B=F\langle Z_1,\ldots,Z_m\rangle\) and
+\(L_0=\operatorname{Frac}B\). Then \(B\) is noetherian and integrally
+closed. Every \(b\in B\) has a unique expansion
+\[
+ b=\sum_{\substack{0\leq I_i<p\\0\leq J_l<p}}
+       u^I Z^J b_{IJ}^{\,p},\qquad b_{IJ}\in B,
+ \qquad \|b\|=\max_{I,J}\|b_{IJ}\|^p.
+\]
+The same monomials form a basis of \(L_0\) over \(L_0^p\).
+If \(K_c\) is the completion of the Gauss-valued field \(F(Z)\),
+they also form an orthonormal \(p\)-basis expansion in \(K_c\).
+Thus \(K_c/L_0\) is a separable field extension, in the sense that it
+is linearly disjoint from \(L_0^{1/p}\) over \(L_0\).
+For every finite field extension \(L/L_0\), the integral closure of
+\(B\) in \(L\) is a finite \(B\)-module. Given any \(L_0\)-basis
+\(e_1,\ldots,e_d\) of \(L\), there is \(0\ne\delta\in B\) such that
+every integral \(a\in L\) belongs to
+\(\delta^{-1}\sum_i B e_i\).
+\end{lemma}
+
+\begin{lemma}[A3: stability over a spherical coefficient field]
+\label{lem:pff-ts-gauss-stability}
+Let \(F\) be spherically complete of characteristic \(p>0\), with
+surjective norm \(\lvert F\rvert=\mathbb R_{\geq0}\), and with a finite
+orthonormal \(p\)-basis. Let \(K_c\) be the completion of
+\(F(Z_1,\ldots,Z_m)\) with the Gauss norm. Every finite valued field
+extension \(L/K_c\) has a finite orthonormal \(K_c\)-basis. Equivalently,
+there are \(e_1,\ldots,e_d\in L\), \(\lvert e_i\rvert=1\), such that
+\[
+ L=\bigoplus_i K_c e_i,
+ \qquad \left|\sum_i a_i e_i\right|=\max_i|a_i|.
+\]
+The assertion includes inseparable extensions. In particular
+\([L:K_c]=[\widetilde L:\widetilde F(\widetilde Z)]\).
+\end{lemma}
+
+\paragraph{The complete dense-model data for A4.}
+Let \(E\) be a complete valued field of characteristic \(p>0\),
+\(F\subset E\) a closed subfield, and \(L\) a field of characteristic
+\(p\). A datum \(D\) consists of all the following objects and conditions:
+a subfield \(k_*\subset L\) with a finite \(p\)-basis
+\((s_0,s_1)\); finite generation of \(L/k_*\); a \(p\)-basis
+\((t_1,\ldots,t_l,y_1,\ldots,y_m)\) of \(L\); occurrence of every
+entry of \(s_0\) among the \(t_i\); a field map \(x:L\hookrightarrow E\)
+with \(x(t_i)\in F\); a field map \(\alpha:k_*\hookrightarrow E\)
+with image in \(F\), \(|\alpha(c)|\leq1\) for every \(c\), and
+\(\alpha(s_{0,i})=x(s_{0,i})\); and a real \(\rho_0<1\) such that
+\(|x(c)-\alpha(c)|\leq\rho_0\) for every \(c\in k_*\).
+These are exactly the fields of the source record
+\(\operatorname{DenseModelData}(p,F,L)\), preserved in the companion
+formal context. Put \(C=\overline{F(x(L))}\subset E\).
+
+\begin{lemma}[A4: the complete dense-model Gauss-basis interface]
+\label{lem:pff-ts-dense-gauss-basis}
+For every datum \(D\) just specified, assume additionally that \(F\)
+is spherically complete, has surjective norm, and has a finite
+orthonormal \(p\)-basis. For every \(m\)-tuple \(w\in C^m\) which
+is a Gauss tuple over \(F\), put \(K_c=\overline{F(w)}\subset E\).
+There are finitely many \(e_i\in C\) of norm one which form an
+orthonormal \(K_c\)-basis of \(C\). Also
+\(\widetilde C/\widetilde F(\widetilde w)\) is a finite field extension.
+No additional dense-model or stability producer is an assumption.
+\end{lemma}
+
+\begin{lemma}[A5: finite reduction over a polynomial normalization]
+\label{lem:pff-ts-reduction-normalization}
+Let \(k_0\subset\kappa\) be fields of characteristic \(p>0\), with
+\(k_0\) finite over \(k_0^p\) and \(\kappa\) algebraically closed.
+Let \(R\subset\kappa[Z_1,\ldots,Z_m]\) be a \(k_0\)-subalgebra,
+and let \(x_1,\ldots,x_M\in R\). Assume:
+\begin{enumerate}
+\item \(\kappa[Z]\) is finite over \(\kappa[x]\);
+\item \(\operatorname{trdeg}_{k_0}\operatorname{Frac}R\leq m\);
+\item for every algebraically independent \(m\)-tuple
+\(w\in k_0[x]^m\), the degree
+\([\operatorname{Frac}R:k_0(w)]\) is finite.
+\end{enumerate}
+There are \(w_1,\ldots,w_m\in k_0[x]\) and finitely many \(b_i\in R\)
+such that the \(w_l\) are algebraically independent over \(\kappa\),
+\(\kappa[Z]\) is finite over \(\kappa[w]\), and
+\(R=\sum_i k_0[w]b_i\).
+\end{lemma}
+
+\begin{lemma}[A6: exact norm bounds for Tate submodules]
+\label{lem:pff-ts-normed-submodule}
+Let \(F\) be a complete valued field with surjective norm, and put
+\(B=F\langle Z_1,\ldots,Z_m\rangle\). Equip \(B^d\) with the
+maximum of the coordinate Gauss norms. Every \(B\)-submodule
+\(N\subset B^d\) has a finite family \(n_1,\ldots,n_r\in N\),
+each of norm one, such that every \(v\in N\) has a representation
+\[
+ v=\sum_i f_i n_i,\qquad f_i\in B,
+ \qquad \|f_i\|\leq\|v\|.
+\]
+For \(N=0\) one takes the empty family. Every such submodule is closed.
+\end{lemma}
+
+\begin{lemma}[A7: minimum-polynomial coefficients in a bounded finite algebra]
+\label{lem:pff-ts-minpoly-bounded-algebra}
+Let \(H\) be a complete valued field, \(F\subset H\) a closed
+norm-surjective subfield, \(w\in H^m\) a Gauss tuple over \(F\),
+and \(K_c=\overline{F(w)}\). Let \(A\subset H\) be a subring
+containing \(B=F\langle w\rangle\). Suppose there are fixed
+\(b_1,\ldots,b_s\in A\), \(|b_i|\leq1\), such that every \(y\in A\)
+has a representation \(y=\sum_i f_i b_i\), with \(f_i\in B\) and
+\(\|f_i\|\leq|y|\). For every \(y\in A\) with \(|y|\leq1\),
+every coefficient of its monic minimal polynomial over \(K_c\)
+belongs to \(B\) and has Gauss norm at most one.
+\end{lemma}
+
+\begin{lemma}[A8: descent of minimum-polynomial coefficients]
+\label{lem:pff-ts-minpoly-descent}
+Let \(H\) be a complete valued field of characteristic \(p>0\).
+Let \(F\subset P\subset H\) be valued subfields. Assume that \(P\)
+is algebraically closed, spherically complete and norm-surjective;
+that \(F\) is spherically complete; and that
+\[
+ |F|_{\mathrm{card}}<|\widetilde P|_{\mathrm{card}},
+ \qquad\aleph_0<|\widetilde P|_{\mathrm{card}}.
+\]
+For any Gauss tuple \(w\in H^m\) over \(P\), put
+\(K_c=\overline{F(w)}\) and \(P_c=\overline{P(w)}\).
+Let \(y\in H\) be algebraic over \(K_c\). If every coefficient
+of its monic minimal polynomial over \(P_c\) belongs to
+\(P\langle w\rangle\) with Gauss norm at most one, then every
+coefficient of its monic minimal polynomial over \(K_c\) belongs to
+\(F\langle w\rangle\) with Gauss norm at most one.
+No automorphism-extension or retraction producer is an added hypothesis.
+\end{lemma}
+
+\begin{lemma}[A9: the full Tate-span-from-finite-reduction interface]
+\label{lem:pff-ts-finite-reduction-span}
+Let \(E\) be a complete valued field of characteristic \(p>0\),
+\(F\subset E\) a closed norm-surjective subfield with a finite
+orthonormal \(p\)-basis, \(w\in E^m\) a Gauss tuple over \(F\),
+and \(K_c=\overline{F(w)}\). Let \(A\subset E\) be a closed subring
+containing \(F\) and every \(w_l\). Suppose:
+\begin{enumerate}
+\item fixed \(e_1,\ldots,e_d\in A\), \(|e_i|\leq1\), are orthonormal
+over \(K_c\), and \(A\subset\sum_i K_c e_i\);
+\item fixed \(b_1,\ldots,b_s\in A\) satisfy \(|b_i|\leq1\);
+\item for every \(y\in A\), all coefficients of its minimal polynomial
+over \(K_c\) belong to \(F\langle w\rangle\), with no common norm
+bound required in this hypothesis;
+\item for every \(y\in A\), \(|y|\leq1\), there exist
+\(f_i\in F\langle w\rangle\), \(\|f_i\|\leq1\), with
+\(\left|y-\sum_i f_i b_i\right|<1\).
+\end{enumerate}
+Then every \(y\in A\) has an exact representation
+\[
+ y=\sum_i f_i b_i,\qquad f_i\in F\langle w\rangle,
+ \qquad\|f_i\|\leq|y|.
+\]
+In particular the last hypothesis has no prescribed uniform contraction
+factor; the conclusion retains the original generators \(b_i\).
+\end{lemma}
+
+
+
+
+% Writer proofs. Not part of either statement-only review packet.
+\section{Algebraic and normed-module arguments}
+
+% BEGIN PROOF: lem:pff-ts-polynomial-normalization
+\begin{proof}[Proof of Lemma~\ref{lem:pff-ts-polynomial-normalization}]
+We first produce a denominator for all integral elements, without a degree
+estimate. For a finite separable extension choose an integral field basis
+\(\beta_1,\ldots,\beta_d\), by multiplying any basis by a nonzero
+polynomial. The trace matrix \(T_{ij}=\operatorname{Tr}(\beta_i\beta_j)\)
+has entries in \(R\) and nonzero determinant. Indeed, a polynomial ring
+over a field is a unique factorization domain, hence normal, and the trace
+pairing of a finite separable field extension is nondegenerate. For an
+integral \(a\), every \(\operatorname{Tr}(a\beta_j)\) belongs to \(R\).
+Cramer's rule, followed by one fixed change of basis, supplies a common
+nonzero denominator for its coordinates in the prescribed basis.
+
+For a general finite extension let \(L_s\) be its maximal separable
+subextension, and choose \(q=p^r\) with \(L^q\subset L_s\). Use the
+separable case with a basis \(\beta_j\) of \(L_s/F\) and a denominator
+\(D\ne0\). Write
+\[
+ D e_i^q=\sum_j A_{ji}\beta_j,\qquad A_{ji}\in F.
+\]
+Because \(\kappa\) is finite over \(\kappa^p\), it is finite over
+\(\kappa^q\). Choose a \(\kappa^q\)-basis \(v_a\) of \(\kappa\).
+Then the finitely many \(v_a Z^I\), \(0\leq I_l<q\), are a basis
+of \(F/F^q\), and give a direct-sum expansion of \(R\) over \(R^q\).
+This follows first for polynomials by grouping exponents modulo \(q\)
+and expanding their coefficients, and then for fractions by multiplying
+numerator and denominator by the \((q-1)\)-st power of the denominator.
+Write \(A_{ji}=\sum_{a,I}v_aZ^I a_{ji,aI}^{\,q}\).
+The matrix \((a_{ji,aI})_{(j,a,I),i}\) has column rank \(d\): a vector
+\((c_i)\) in its kernel would give
+\(D(\sum_i c_i e_i)^q=0\), and hence \(c_i=0\) for all \(i\).
+
+If \(a=\sum_i c_i e_i\) is integral over \(R\), the coordinates of
+\(Da^q\) in the \(\beta\)-basis are polynomials \(P_j\). Expand
+\(P_j=\sum_{a,I}v_aZ^I P_{j,aI}^{\,q}\) with \(P_{j,aI}\in R\).
+Uniqueness of the Frobenius expansion gives
+\(\sum_i a_{ji,aI}c_i=P_{j,aI}\). An invertible maximal minor of the
+fixed matrix and a common denominator for its inverse give
+\(\Delta c_i\in R\), for a fixed \(\Delta\ne0\). This proves the
+ungraded denominator assertion in every finite extension. Its integral
+closure is a submodule of \(\Delta^{-1}R^d\), so is finite because
+\(R\) is noetherian.
+
+For the degree bound suppose first \(m>0\). Introduce the other polynomial
+chart
+\[
+ U_1=Z_1^{-1},\qquad U_l=Z_l/Z_1\ (l>1),\qquad
+ R'=\kappa[U_1,\ldots,U_m].
+\]
+The same denominator assertion, in this chart and the same field basis,
+gives \(D'\in R'\setminus\{0\}\). The specified equation implies that
+\(U_1^N a\) is integral over \(R'\), since
+\(U_1^{(s-i)N}f_i(Z)\in R'\). Write
+\(\Delta a=\sum_i g_i e_i\), \(g_i\in R\). Then
+\(D'U_1^N g_i/\Delta\in R'\). For a nonzero polynomial \(g\in R\),
+its order along \(U_1=0\) is \(-\deg g\): the highest homogeneous
+part becomes a nonzero polynomial in \(1,U_2,\ldots,U_m\).
+Taking this order gives
+\[
+ \deg g_i\leq N+\deg\Delta+\operatorname{ord}_{U_1}(D').
+\]
+The last two terms are a fixed nonnegative integer. Zero coordinates
+satisfy the bound. If \(m=0\), all polynomial degrees are zero and the
+first denominator assertion suffices. For \(s=0\) the alleged equation
+is \(1=0\), so that case is vacuous.
+\end{proof}
+% END PROOF: lem:pff-ts-polynomial-normalization
+
+% BEGIN PROOF: lem:pff-ts-normed-submodule
+\begin{proof}[Proof of Lemma~\ref{lem:pff-ts-normed-submodule}]
+Fix a multiplicative well-order on module monomials \(Z^I e_l\), for
+example total degree followed by lexicographic order and the component.
+The norm of a nonzero vector in \(B^d\) is attained at a coefficient.
+After division by such a coefficient it has norm one and a nonzero
+polynomial reduction. Take the greatest monomial in that reduction.
+The monomials obtained from nonzero elements of \(N\), and all their
+monomial multiples, form a monomial submodule. Dickson's lemma supplies
+finitely many generators for it. To recall the finite combinatorial fact:
+an infinite sequence in \(\mathbb N^m\) has an earlier term componentwise
+at most a later one, by successive infinite subsequences in each coordinate
+(either some value occurs infinitely often or an increasing subsequence
+can be chosen). Thus there is no infinite antichain of minimal exponents.
+There are only \(d\) components.
+
+Choose \(n_1,\ldots,n_r\in N\) realizing these generators, and divide
+each by its leading coefficient. They have norm one and leading coefficient
+exactly one. For any nonzero remainder \(v\in N\), its leading monomial
+is divisible by one of theirs. Subtract the corresponding monomial
+multiple of \(n_i\), with coefficient equal to the leading coefficient
+of \(v\). The norm does not increase; at its current norm the greatest
+monomial strictly decreases. Repeat.
+
+Here is the convergence detail for this division, which matters over a
+nondiscrete value group. For each of the finitely many \(n_i\), separate
+its finitely many coefficients of norm one from the remaining restricted
+tail. There is a common \(0\leq\theta<1\) bounding all these tails.
+For a fixed threshold \(\epsilon>0\), the initial vector has only finitely
+many coefficients of norm at least \(\epsilon\). A descendant coefficient
+which has used a tail term \(a\) times has norm at most
+\(\|v\|\theta^a\). Hence only finitely many tail uses are possible above
+the threshold. At any such use only finitely many terms of the restricted
+tail can stay above the threshold. Between tail uses, every monomial
+strictly decreases under the chosen well-order. Consequently only finitely
+many reductions can occur above \(\epsilon\): otherwise the finitely
+branching reduction tree would have an infinite branch, and after its
+last possible tail use that branch would be a strictly decreasing infinite
+sequence of monomials. Equivalently, one can perform the same division
+successively on these finite truncations. This also covers \(\theta=0\),
+when there are no tail descendants.
+
+The subtracted multiples therefore have norms tending to zero, unless
+division terminates. Their coefficients in each of the finitely many
+\(n_i\) converge in the complete Tate algebra to \(f_i\), with
+\(\|f_i\|\leq\|v\|\). The remainders tend to zero. This proves the
+required equality and bound.
+
+For closedness, take a convergent sequence in \(N\) and a subsequence
+whose consecutive differences have norms tending geometrically to zero.
+Represent its first term and these differences using the \(n_i\) with
+the proved bounds. The corresponding coefficient series converge in
+\(B\); their sums represent the limit. Thus the limit belongs to \(N\).
+The zero module and \(d=0\) require no generators. Notice that the proof
+only normalized attained coefficient norms. The same proof of finite
+generation and closedness works over any complete coefficient field,
+without norm surjectivity.
+\end{proof}
+% END PROOF: lem:pff-ts-normed-submodule
+
+% BEGIN PROOF: lem:pff-ts-tate-normalization
+\begin{proof}[Proof of Lemma~\ref{lem:pff-ts-tate-normalization}]
+We first record the ring facts over an arbitrary complete valued field;
+the characteristic and \(p\)-basis assumptions are not needed for this
+paragraph. The division proof just given, with \(d=1\), makes every
+ideal in a Tate algebra finitely generated. We give the additional
+normality argument to specify the ring fact being used later.
+
+Induct on the number of variables. After division by a maximal coefficient,
+a nonzero series has norm one and a nonzero polynomial reduction. A
+triangular substitution \(Z_i\mapsto Z_i+Z_m^{N_i}\), \(i<m\), with
+successively large integers \(N_i\), makes that reduction have a unique
+highest \(Z_m\)-term, with nonzero constant leading coefficient. This is
+possible because its support is finite: choose the weights so that all
+weighted degrees of its monomials are distinct. Such substitutions and
+their inverse substitutions preserve the Tate algebra and its norm. The
+transformed series is distinguished in \(Z_m\): after multiplication
+by a unit in the smaller Tate algebra its coefficient in degree \(D\)
+is one, all higher coefficients have common norm below one, and all lower
+coefficients have norm at most one.
+
+Write it \(f=q_0+h\), where \(q_0\) is monic of degree \(D\) in
+\(Z_m\), its lower coefficients have norm at most one, and \(\|h\|<1\).
+Polynomial division by \(q_0\) is norm nonincreasing, for both quotient
+and remainder. Applying it termwise to restricted series is legitimate:
+the term norms tend to zero, and each individual quotient and remainder
+has at most the term's norm. To divide by \(f\), correct the quotient
+and remainder for the error \(h\) repeatedly. Each correction decreases
+their norm by the factor \(\|h\|\); completeness gives division with
+remainder of \(Z_m\)-degree less than \(D\), and the same bounds.
+Uniqueness follows by applying this contraction to a zero dividend.
+Dividing \(Z_m^D\) by \(f\) gives a quotient within norm less than one
+of \(1\), hence a unit. Thus \(f\) is a unit times a monic polynomial
+of degree \(D\), with integral coefficients in the smaller Tate algebra.
+
+Assume the smaller Tate algebra is a unique factorization domain. Factor
+this monic polynomial there. Its monic factors have norm one: the Gauss
+norm is multiplicative, and a monic polynomial has norm at least one.
+They are distinguished. A distinguished polynomial irreducible in the
+polynomial ring remains prime in the larger Tate algebra: division
+identifies its quotient ring with the polynomial quotient, which is a
+domain. If it factors as two series, reduction shows that both factors
+are distinguished after multiplication by units (their leading coefficients
+multiply to a nonzero constant); preparation and the uniqueness of
+division give the corresponding polynomial factorization. It follows
+that every nonzero series is a product of prime elements and a unit.
+The induction starts with the coefficient field. The Tate algebra is
+therefore a unique factorization domain, in particular integrally closed.
+
+Now use the orthonormal \(p\)-basis of \(F\). Expand every coefficient
+of a series in the unique form \(\sum_Iu^I a_I^p\), and group its
+exponent as \(pJ+J_0\), \(0\leq(J_0)_l<p\). This gives the displayed
+expansion. The resulting coefficient families are restricted: their
+\(p\)-th-power norms are bounded by the original coefficient norms,
+which tend to zero. Conversely every original coefficient is a finite
+orthogonal \(p\)-basis sum. Its norm is the maximum of the constituent
+\(p\)-th-power norms, proving both uniqueness and the exact norm formula.
+The same grouping, after multiplying a fraction's numerator by the
+\((p-1)\)-st power of its denominator, proves the field-basis assertion
+for \(L_0\). It proves the orthogonal expansion first in \(F(Z)\).
+For a Cauchy sequence there, each of its finitely many coefficient
+sequences is Cauchy by the norm formula. Passing to the completion gives
+the same expansion in \(K_c\). Thus the displayed \(p\)-basis of
+\(L_0\) remains \(p\)-independent in \(K_c\), precisely the claimed
+linear disjointness. Iteration gives the analogous statement for every
+\(p^r\).
+
+For finite normalization repeat the denominator proof of A1 with \(B\)
+in place of \(R\). In its separable part normality of \(B\) makes all
+the integral trace coordinates lie in \(B\). In its inseparable part
+use the just-proved finite direct sum
+\(B=\sum_{I,J}u^IZ^J B^{p^r}\), with its unique coefficients.
+The same full-rank matrix and an invertible minor give a common
+denominator for all integral elements in any prescribed field basis.
+The integral closure is consequently a submodule of a finite free
+\(B\)-module after one denominator. Noetherianity makes it finite.
+\end{proof}
+% END PROOF: lem:pff-ts-tate-normalization
+
+\section{Finite extensions and their dense models}
+
+% BEGIN PROOF: lem:pff-ts-gauss-stability
+\begin{proof}[Proof of Lemma~\ref{lem:pff-ts-gauss-stability}]
+Write \(\kappa=\widetilde F\). Reducing the orthonormal \(p\)-basis
+shows that \(\kappa\) is finite over \(\kappa^p\). The residue field
+of \(K_c\) is \(\kappa(\widetilde Z)\): normalize numerator and
+denominator of a rational function and reduce; completion changes neither
+the value group nor the residue field.
+
+First suppose \(L/K_c\) is separable, of degree \(n\). Its residue
+degree \(f\) is finite and at most \(n\). Indeed, lifts of a
+residue-independent family are linearly independent over \(K_c\): scale
+a putative relation so its largest coefficient has norm one and reduce.
+Norm surjectivity supplies that scaling.
+
+Choose a primitive element and approximate its separable minimal polynomial
+by a monic polynomial over \(F(Z)\), keeping the degree \(n\).
+There is a root in \(L\) as close to the primitive element as desired.
+Here is the analytic justification: at the original simple root the
+derivative has some norm \(a>0\); on a sufficiently small ball all
+higher Taylor coefficients are bounded by \(B\), and the derivative
+retains norm \(a\). Make the new residual small enough that its first
+Newton displacement \(r\) satisfies \(Br<a\). Subsequent displacements
+satisfy \(r_{i+1}\leq(B/a)r_i^2\), stay in that ball, and converge
+to a root. For a sufficiently close root the determinant of its power
+basis, in the original power basis, stays nonzero. It therefore still
+generates \(L\). Clearing polynomial denominators and multiplying this
+root by the common denominator gives a generator \(t\) whose monic
+minimal polynomial \(G\) belongs to \(F[Z][T]\) and has degree \(n\)
+in \(T\). Let \(c\) bound the total \(Z\)-degrees of its coefficients.
+
+For \(D\geq0\), the space
+\[
+ V_D=\operatorname{span}_F\{Z^I t^a:|I|\leq D,\ 0\leq a<n\}
+\]
+has dimension \(n\binom{D+m}{m}\). It has an orthonormal \(F\)-basis.
+One precise way to obtain this familiar spherical-completeness consequence
+uses the already proved norm-one retraction: for a unit vector \(v\)
+in the ambient field, \(x\mapsto\pi(x/v)\) is a norm-one functional
+with value one on \(v\). Its kernel splits off \(Fv\) orthogonally.
+Repeat on the finite-dimensional kernel, normalizing each selected vector
+using the surjective norm. The residues of the resulting unit vectors are
+linearly independent over \(\kappa\).
+
+For \(a\in V_D\), multiplication by \(a\) in the power basis of
+\(t\) has polynomial matrix entries of degree at most \(D+nc\).
+Consequently its characteristic polynomial has coefficients \(H_i\)
+with \(\deg H_i\leq(n-i)(D+nc)\). If \(|a|=1\), all these
+coefficients have norm at most one: every conjugate of \(a\) has norm
+one, since a complete field's absolute value has a unique extension to
+each algebraic extension. The Gauss identity then bounds every polynomial
+coefficient of each \(H_i\) by one. Reducing gives an integral equation
+for \(\bar a\) with the same degree bounds.
+
+Apply A1 to the fixed finite extension
+\(\widetilde L/\kappa(\widetilde Z)\), choosing a basis of size \(f\).
+There are a nonzero polynomial \(\Delta\) and a constant \(C\),
+independent of \(D\), such that all the residues of the orthonormal
+basis of \(V_D\), after multiplication by \(\Delta\), lie in the
+\(\kappa\)-span of
+\(\widetilde Z^I b_l\), \(|I|\leq D+C\), \(1\leq l\leq f\).
+Their independence yields
+\[
+ n\binom{D+m}{m}\leq f\binom{D+C+m}{m}.
+\]
+For \(m=0\) this gives \(n\leq f\) immediately; otherwise divide
+by the first binomial coefficient and let \(D\) tend to infinity.
+The ratio on the right tends to one. Thus \(f=n\). Lifts of any
+residue basis are now an orthonormal \(K_c\)-basis of \(L\), since
+they are independent and their number equals its dimension.
+
+For a general finite extension choose its maximal separable subextension
+\(M\) and \(q=p^r\) with \(L^q\subset M\). Work in an algebraic
+closure with its uniquely extended norm. The field \(F^{1/q}\) is
+spherically complete, norm-surjective and has the finite orthonormal
+\(p\)-basis \(u^{1/q}\): raising to the \(q\)-th power transports
+balls and the basis norm identities. The field \(K_c^{1/q}\) is the
+completed Gauss field over \(F^{1/q}\) in variables \(Z^{1/q}\).
+The extension \(M^{1/q}/K_c^{1/q}\) is finite separable, so has an
+orthonormal basis by the preceding case. The finite extension
+\(K_c^{1/q}/K_c\) has the explicit orthonormal basis
+\(u^{I/q}Z^{J/q}\), \(0\leq I_i,J_l<q\), by A2.
+Products of these two bases form an orthonormal \(K_c\)-basis of
+\(M^{1/q}\).
+
+Every linear subspace of a finite coordinate maximum-norm space has an
+orthonormal basis: choose a nonzero vector, divide by a coordinate of
+largest norm, and use that coordinate as a pivot to eliminate it from
+the remaining space. This elimination is norm nonincreasing. Iterating
+over the finite coordinate list gives the claimed basis and norm equality.
+Apply it to \(L\subset M^{1/q}\). Reducing that basis shows that its
+residues span and are independent, proving the last degree equality too.
+\end{proof}
+% END PROOF: lem:pff-ts-gauss-stability
+
+% BEGIN PROOF: lem:pff-ts-dense-gauss-basis
+\begin{proof}[Proof of Lemma~\ref{lem:pff-ts-dense-gauss-basis}]
+Apply the accepted finite ring \(p\)-basis construction and separable
+dense-model theorem to the complete datum \(D\). They give a finite
+separable extension \(F_1/F(x(y))\), inside \(C\), with
+\(x(L)\subset\overline{F_1}\). Their approximants lie in the closed
+ring generated by \(F\) and \(x(L)\), so in \(C\). It follows that
+\(C=\overline{F_1}\), and \(\operatorname{trdeg}_F F_1\leq m\).
+Choose \(w'_l\in F_1\) with \(|w'_l-w_l|\leq\theta<1\), for one
+fixed \(\theta\); for \(m=0\) there is no approximation to make.
+
+For an integral polynomial and two unit tuples at distance at most
+\(\theta\), telescoping each monomial bounds the change in its value
+by \(\theta\) times its largest coefficient norm. Thus \(w'\) is
+also Gauss over \(F\). It is algebraically independent, so the finitely
+generated field \(F_1\) is finite over \(F(w')\). Its completion
+\(C\) is finite over \(K_c'=\overline{F(w')}\): take a finite field
+spanning list before completion; its span over the complete base is
+closed and contains the dense field. For completeness, finite-dimensional
+subspaces of a normed extension of a complete field are closed. Induction
+on dimension proves this: if a new vector is outside a closed previous
+span, its distance to that span is positive, which bounds its coefficient
+in a convergent sequence and makes that coefficient Cauchy; then subtract
+and use the induction hypothesis. A3 supplies an orthonormal basis
+\(e_i\) of \(C/K_c'\).
+
+The substitution \(w'\mapsto w\) is an isometry on rational functions
+and satisfies
+\[
+ |\sigma(a)-a|\leq\theta|a|\qquad(a\in F(w')).
+\]
+For polynomials this was just proved; for quotients subtract the two
+fractions and use equality of their denominator norms. It extends to
+an isometric field isomorphism \(\sigma:K_c'\to K_c\) with the same
+inequality. For any coefficients \(a_i\in K_c'\), the change from
+\(\sum_i a_ie_i\) to \(\sum_i\sigma(a_i)e_i\) has norm at most
+\(\theta\max_i|a_i|\). The old sum has norm \(\max_i|a_i|\);
+therefore the new sum has that norm too. The \(e_i\) are orthonormal
+over \(K_c\). Every element of \(C\) is approximated by their
+\(K_c\)-span with relative error at most \(\theta\). Repeat this
+approximation on the error. The coefficients converge geometrically in
+\(K_c\), giving an exact expression. Finally, reduction of this basis
+identifies the residue degree with its finite size.
+\end{proof}
+% END PROOF: lem:pff-ts-dense-gauss-basis
+
+% BEGIN PROOF: lem:pff-ts-reduction-normalization
+\begin{proof}[Proof of Lemma~\ref{lem:pff-ts-reduction-normalization}]
+The finitely generated domain \(k_0[x]\) has transcendence degree exactly
+\(m\). The upper bound follows from its inclusion in \(R\); the lower
+bound follows from the finite extension \(\kappa[x]\subset\kappa[Z]\).
+Noether normalization therefore gives \(w_1,\ldots,w_m\in k_0[x]\)
+such that \(k_0[x]\) is finite over \(k_0[w]\). This form works over
+finite fields too. One direct proof repeatedly takes a nonzero polynomial
+relation among the current generators and replaces all but the last by
+\(x_i-x_M^{N_i}\), with sufficiently separated large positive integers
+\(N_i\). In the relation the highest power of \(x_M\) then has a
+nonzero scalar coefficient. After division by it the last generator is
+integral over the new shorter list. Repeating leaves an algebraically
+independent list, of length its transcendence degree. Integrality at
+each finite step gives the stated module finiteness.
+
+After adjoining \(\kappa\), both \(\kappa[x]\) and \(\kappa[Z]\)
+are finite over \(\kappa[w]\). Since the latter polynomial ring has
+dimension \(m\), the \(m\) elements \(w_l\) are algebraically
+independent over \(\kappa\). Indeed, an integral extension preserves
+dimension; a nonzero prime relation in a polynomial ring on \(m\)
+generators would lower the dimension. The third hypothesis now says that
+\(L=\operatorname{Frac}R\) is finite over \(k_0(w)\).
+
+We check integrality over \(k_0[w]\), which does not follow merely by
+ignoring the change of constant field. Let \(k_a\) be the algebraic
+closure of \(k_0\) inside \(\kappa\); it is algebraically closed.
+For \(r\in R\), the field \(k_a(w,r)\) is algebraic over \(k_a(w)\),
+and \(w\) is algebraically independent over \(\kappa\). The accepted
+linear-disjointness lemma with a free transcendence basis, applied over
+the algebraically closed field \(k_a\), shows that the minimal polynomial
+of \(r\) over \(k_a(w)\) stays irreducible over \(\kappa(w)\).
+Its hypotheses hold: the first field has no new algebraic constants over
+the algebraically closed base, and the second constant field extension is
+separable. Since \(r\in\kappa[Z]\), it is integral over \(\kappa[w]\).
+Normality of this polynomial ring puts the coefficients of that minimal
+polynomial in \(\kappa[w]\). Their intersection with \(k_a(w)\)
+is \(k_a[w]\). To verify the intersection, write a purported rational
+element with numerator and denominator in \(k_a[w]\); compare coefficients
+after multiplying its polynomial expression over \(\kappa\) by the
+denominator, or apply a \(k_a\)-linear projection \(\kappa\to k_a\)
+fixing \(1\). Thus \(r\) is integral over \(k_a[w]\), and hence over
+\(k_0[w]\), since the former ring is itself integral over the latter.
+
+By A1 the integral closure of \(k_0[w]\) in the finite field extension
+\(L\) is finite. The ring \(R\), which contains \(k_0[w]\), is a
+submodule of this finite module. Since \(k_0[w]\) is noetherian, it
+has a finite generating family belonging to \(R\). This is the required
+\(b_i\). All three conclusions, with the same \(w\), follow.
+\end{proof}
+% END PROOF: lem:pff-ts-reduction-normalization
+
+\section{Minimum-polynomial coefficients and constant-field descent}
+
+% BEGIN PROOF: lem:pff-ts-minpoly-bounded-algebra
+\begin{proof}[Proof of Lemma~\ref{lem:pff-ts-minpoly-bounded-algebra}]
+Put \(L_0=\operatorname{Frac}B\). The finite \(B\)-module \(A\)
+is a domain, and \(L=L_0A\) is a finite-dimensional domain over \(L_0\),
+therefore a field. Choose an \(L_0\)-basis \(e_1,\ldots,e_d\) from
+the given generating family \(b_i\), and write
+\(b_i=\sum_j c_{ji}e_j\), \(c_{ji}\in L_0\). Let
+\(C=\max_{i,j}|c_{ji}|\). Every element \(a\in A\) has an expression
+\(\sum_i f_i b_i\) with \(\|f_i\|\leq|a|\). Its unique
+\(L_0\)-coordinates \(a_j\) consequently satisfy
+\[
+ |a_j|\leq C|a|.
+\tag{7.1}
+\]
+
+These \(e_j\) remain independent over \(K_c\). Suppose
+\(\sum_j\alpha_j e_j=0\), and approximate \(\alpha_j\in K_c\)
+by \(a_{j,n}\in F(w)\). Choose a common nonzero polynomial denominator
+\(d_n\) for this finite list, and multiply it by a scalar in \(F\)
+so that \(|d_n|=1\). Then
+\(v_n=\sum_j d_na_{j,n}e_j\in A\) and \(|v_n|\to0\).
+Its coordinates are \(d_na_{j,n}\), so (7.1) implies
+\(|a_{j,n}|\leq C|v_n|\to0\). Hence all \(\alpha_j=0\).
+Thus \(L\) and \(K_c\) are linearly disjoint over \(L_0\), in their
+given embedding in \(H\). Minimal polynomials of elements of \(A\)
+over these two fields are identical.
+
+Write \(B^\circ=\{f\in B:\|f\|\leq1\}\) and
+\(A^\circ=\{a\in A:|a|\leq1\}\). The norm bound in the hypothesis
+gives \(A^\circ=\sum_i B^\circ b_i\). It is a ring containing one,
+so the determinant argument for multiplication by any \(y\in A^\circ\)
+gives a monic polynomial over \(B^\circ\) annihilating \(y\).
+This argument only uses a finite generating list: write the action on that
+list as a matrix and apply its characteristic polynomial, which annihilates
+the faithful module \(A^\circ\).
+
+The coefficients of the monic minimal polynomial over \(L_0\) are
+integral over \(B^\circ\), since it is a monic factor of the polynomial
+just obtained. For example, in a splitting field its roots are integral,
+so their elementary symmetric polynomials are integral. They lie in
+\(L_0\). Normality of the Tate algebra, proved in A2 over every complete
+coefficient field, puts them in \(B\). Their norms are at most one:
+each satisfies a monic equation with coefficients of norm at most one,
+and a root of norm greater than one would give a unique largest term.
+The identical minimal polynomial over \(K_c\) therefore has exactly
+the asserted coefficients.
+\end{proof}
+% END PROOF: lem:pff-ts-minpoly-bounded-algebra
+
+% BEGIN PROOF: lem:pff-ts-minpoly-descent
+\begin{proof}[Proof of Lemma~\ref{lem:pff-ts-minpoly-descent}]
+Let \(\Gamma\) be the group of isometric automorphisms of \(P\) fixing
+\(F\). The previously proved ordinary small-field isometry-extension
+theorem applies to every field obtained from \(F\) by adjoining one
+element: its cardinality is at most \(\max(|F|,\aleph_0)\), strictly
+smaller than \(|\widetilde P|\). We first spell out what its fixed
+elements imply; no fixed-field assertion is assumed.
+
+\emph{Fixed constants can be approximated by purely inseparable constants.}
+If \(a\in P\) is fixed by \(\Gamma\), then for every \(\epsilon>0\)
+there is \(t\in F^{\mathrm{perf}}\subset P\) with \(|a-t|<\epsilon\).
+To see this, first fix \(r>0\). If no element algebraic over \(F\)
+were within \(r\) of \(a\), choose \(0\ne\delta\in P\) with
+\(|\delta|<r\). Both \(a\) and \(a+\delta\) are transcendental
+over \(F\). For every polynomial over \(F\), factor it over \(P\).
+Each root is algebraic over \(F\) and has distance at least \(r\)
+from \(a\), so replacing \(a\) by \(a+\delta\) does not change any
+factor norm. Thus this translation defines an isometric \(F\)-embedding
+\(F(a)\to P\). Its extension to \(P\) contradicts invariance of
+\(a\). There is therefore an algebraic \(\alpha\) arbitrarily close
+to \(a\). Every conjugate \(\alpha'\) over \(F\) is the image of
+\(\alpha\) under an isometric embedding of \(F(\alpha)\): \(F\)
+is complete, so its algebraic absolute value is unique. Extend that
+embedding to \(\Gamma\). Since it fixes \(a\),
+\(|\alpha-\alpha'|\leq|\alpha-a|\).
+
+Here is the algebraic approximation needed for this last cluster of roots.
+Let a monic polynomial \(f\in F[T]\), of positive degree \(n\),
+have all its roots within radius \(r\) of \(\alpha\). Write
+\(n=p^s h\), with \(p\nmid h\), and \(q=p^s\). The Hasse derivative
+\(D^{n-q}f\) has degree \(q\) and nonzero leading coefficient
+\(\binom n q=h\) in characteristic \(p\). After normalization it
+is monic. All its roots are still within \(r\) of \(\alpha\).
+Indeed, after translating by \(\alpha\), the coefficient in degree
+\(i\) of \(f\) has norm at most \(r^{n-i}\). The derivative
+coefficients have the corresponding bounds \(r^{q-i}\), since integer
+coefficients have norm at most one and the leading binomial coefficient
+has norm one. At distance greater than \(r\), its leading term strictly
+dominates every other term, so it cannot vanish.
+
+Call this degree-\(q\) polynomial \(g\). Starting with any
+\(t\in F^{\mathrm{perf}}\), choose the unique \(q\)-th root
+\(c\in F^{\mathrm{perf}}\) of \((-1)^q g(t)\), and replace
+\(t\) by \(t+c\). If \(u=|\alpha-t|\geq r\), expansion of the
+product over the roots gives
+\[
+ |\alpha-(t+c)|^q\leq r u^{q-1}.
+\tag{8.1}
+\]
+In detail, put \(\beta=\alpha-t\) and
+\(\delta_i=\alpha-\alpha_i\), where \(\alpha_i\) are the roots
+of \(g\), with multiplicity. Then
+\(c^q=\prod_i(\beta-\delta_i)\), and the difference from
+\(\beta^q\) is bounded by \(ru^{q-1}\), by the ultrametric inequality
+and \(|\delta_i|\leq r\leq u\). Characteristic \(p\) turns this
+difference into \((\beta-c)^q\).
+For any \(r'>r\), as long as \(u>r'\), (8.1) decreases \(u^q\)
+by at least the fixed factor \(r/r'<1\). Starting at \(t=0\), a finite
+number of such steps therefore yields \(|\alpha-t|\leq r'\).
+Choosing \(\alpha\) close enough to \(a\) and \(r'<\epsilon\)
+proves the fixed-constant approximation assertion. It includes a zero
+cluster radius and \(q=1\).
+
+\emph{Algebraic elements in the completed perfection.}
+For any complete valued field \(K\), an element \(z\) algebraic over
+\(K\) and approximable arbitrarily closely by \(K^{\mathrm{perf}}\)
+is purely inseparable over \(K\). Choose \(r\) such that
+\(d=z^{p^r}\) is separable over \(K\). It has the same approximation
+property. Choose a purely inseparable \(b\) closer to \(d\) than
+the distance to every distinct conjugate of \(d\). The elementary
+Krasner argument gives \(d\in K(b)\): in a normal closure, any
+\(K(b)\)-automorphism carries \(d\) to a conjugate at distance at most
+\(|d-b|\), hence fixes it; separability then puts it in the fixed field.
+Absolute values are preserved because the finite base extension is complete.
+As \(K(b)/K\) is purely inseparable while \(d\) is separable,
+\(d\in K\). With a trivial norm, a sufficiently close algebraic
+approximation is already equal, giving the same conclusion.
+
+Every \(\gamma\in\Gamma\) acts coefficientwise on \(P(w)\),
+isometrically by the Gauss property, and hence on \(P_c\). It fixes
+\(K_c\). Let \(f\) be the monic minimal polynomial of \(y\) over
+\(K_c\), and \(g\) its monic minimal polynomial over \(P_c\).
+The orbit of \(g\) consists of finitely many monic irreducible factors
+of \(f\). By hypothesis and isometry, every such orbit factor has
+coefficients in \(P\langle w\rangle^\circ\). Let \(M\) be their
+product, with each orbit factor included once. It is fixed by \(\Gamma\),
+divides \(f\), and vanishes at \(y\).
+
+Each coefficient of \(M\) has a unique restricted-series expression
+over \(P\), and invariance fixes each of its coefficients in \(P\):
+the Gauss embedding of restricted series is injective. The fixed-constant
+approximation, applied to a finite truncation, consequently approximates
+each coefficient of \(M\) by elements of \(K_c^{\mathrm{perf}}\).
+These coefficients are algebraic over \(K_c\), since a monic factor
+of a polynomial over a field has algebraic coefficients. The preceding
+paragraph makes them purely inseparable over \(K_c\). There is one
+common \(q=p^r\) whose powers of all the finitely many coefficients
+belong to \(K_c\). Thus \(M^q\in K_c[T]\), and \(f\mid M^q\)
+because \(y\) is a root. Every irreducible factor of \(f\) over
+\(P_c\) is therefore in the orbit. Factoring \(f\) with its actual
+multiplicities shows that all its coefficients belong to
+\(P\langle w\rangle^\circ\).
+
+Finally,
+\[
+ P\langle w\rangle^\circ\cap K_c=F\langle w\rangle^\circ.
+\tag{8.2}
+\]
+Here is a direct proof. Take the accepted norm-one \(F\)-linear
+retraction \(\pi:P\to F\), and apply it coefficientwise to a
+restricted series \(h\) over \(P\); its image \(\pi h\) is
+restricted and has no larger norm. If \(h(w)=z\in K_c\), approximate
+\(z\) by \(U(w)/V(w)\), with \(U,V\in F[Z]\), \(V\ne0\).
+An error at most \(\epsilon\) means
+\(\|Vh-U\|\leq\epsilon\|V\|\). Coefficientwise linearity and the
+fact that \(V\) has coefficients in \(F\) imply
+\(\|V\pi h-U\|\leq\epsilon\|V\|\). Evaluating and dividing gives
+the same error for \((\pi h)(w)\). Letting \(\epsilon\) tend to zero
+gives \((\pi h)(w)=h(w)\), and injectivity makes their coefficients
+equal. This proves (8.2), with its norm bound. Apply it to every
+coefficient of \(f\), completing the descent.
+\end{proof}
+% END PROOF: lem:pff-ts-minpoly-descent
+
+\section{The exact finite-span bound}
+
+% BEGIN PROOF: lem:pff-ts-finite-reduction-span
+\begin{proof}[Proof of Lemma~\ref{lem:pff-ts-finite-reduction-span}]
+Put \(B=F\langle w\rangle\) and \(L_0=\operatorname{Frac}B\).
+Closedness of \(A\) makes it contain \(B\). The finite-dimensional
+\(K_c\)-span of the \(e_i\) contains \(A\); hence every \(a\in A\)
+is algebraic over \(K_c\). Its specified minimal polynomial is monic
+over \(B\), so \(a\) is integral over \(B\). In particular
+\(L=L_0A=\operatorname{Frac}A\) is an algebraic extension of \(L_0\).
+Here \(L_0A\) is already a field: the inverse of any nonzero algebraic
+element is a polynomial in that element with coefficients in \(L_0\).
+Every element of \(L\), after multiplication by a nonzero \(c\in B\),
+therefore belongs to \(A\).
+
+We prove that \(L\) and \(K_c\) are linearly disjoint over \(L_0\).
+It suffices to do so for a finite subextension \(E/L_0\) of \(L\).
+Let \(E_s\) be its maximal separable subextension, and choose a primitive
+element \(\alpha\) of \(E_s/L_0\). For some \(0\ne c\in B\),
+\(c\alpha\in A\). Its minimal polynomial over \(K_c\) has coefficients
+in \(B\subset L_0\). An irreducible polynomial over \(K_c\) remains
+irreducible when regarded over the smaller field \(L_0\); it is thus
+also the minimal polynomial over \(L_0\). The degree of \(\alpha\)
+is preserved, proving linear disjointness for \(E_s\).
+
+The extension \(K_c/L_0\) is separable by A2. This also supplies the
+needed purely inseparable part without assuming perfection. Explicitly,
+the \(p\)-basis \((u,w)\) of \(L_0\) is a \(p\)-basis of \(K_c\).
+Finite separable extensions preserve an absolute \(p\)-basis, so it is
+a \(p\)-basis both of \(E_s\) and of \(K_cE_s\). This elementary
+field fact follows by tensoring the basis expansion with a separable
+extension: separable and purely inseparable finite extensions are linearly
+disjoint, since a minimal separable polynomial has no repeated roots,
+whereas a purely inseparable element has only one conjugate. Iterating
+shows that the \(p^r\)-box monomials remain independent for every \(r\).
+Choose \(q=p^r\) with \(E^q\subset E_s\). The \(q\)-root monomial
+basis of \(E_s^{1/q}/E_s\) remains independent over \(K_cE_s\).
+Its subextension \(E\) is therefore linearly disjoint from \(K_cE_s\),
+and the already established separable disjointness proves the assertion
+for \(E\). This proves it for \(L\).
+
+The \(e_i\) are independent over \(L_0\), and every \(a\in A\)
+has its \(K_c\)-coordinates in \(L_0\). Otherwise the list \((e_i,a)\)
+would contain more independent vectors over \(L_0\) than over \(K_c\),
+contradicting the proved disjointness. Fix the particular \(y\in A\)
+to be represented. Clear a common denominator for the coordinates of
+\(y\) and of all the fixed \(b_i\), and normalize this denominator
+by a scalar in \(F\). We obtain \(0\ne r\in B\), \(|r|=1\), such
+that \(ry\) and all \(rb_i\) belong to \(\sum_j B e_j\).
+Define the \(B\)-submodule
+\[
+ N=\left\{(a_j)\in B^d:
+       r^{-1}\sum_j a_j e_j\in A\right\}\subset B^d.
+\]
+Its coordinate norm equals the norm of the represented element of \(A\),
+because the \(e_j\) are orthonormal and \(|r|=1\).
+It contains the vectors representing \(y\) and all \(b_i\).
+By A6 it has finitely many unit-norm generators; denote their represented
+elements of \(A\) by \(a_1,\ldots,a_v\).
+
+Apply the residual approximation hypothesis to these finitely many
+\(a_l\). There are \(c_{il}\in B\), \(\|c_{il}\|\leq1\), with
+\[
+ h_l=a_l-\sum_i c_{il}b_i,\qquad |h_l|<1.
+\]
+Every \(h_l\) still belongs to the represented module \(N\). If
+\(N=0\), then \(y=0\) and zero coefficients suffice. Otherwise put
+\(\theta=\max_l|h_l|<1\). For any represented \(z\in N\), A6
+writes \(z=\sum_l d_la_l\), \(\|d_l\|\leq|z|\). Consequently
+\[
+ z=\sum_i\left(\sum_l d_lc_{il}\right)b_i+h,
+ \qquad \left\|\sum_l d_lc_{il}\right\|\leq|z|,
+ \qquad h\in N,\quad |h|\leq\theta|z|.
+\tag{9.1}
+\]
+Starting at \(y\), apply (9.1) repeatedly to its error. The coefficient
+corrections have norms at most \(\theta^n|y|\), so their sums converge
+in \(B\) and have norms at most \(|y|\). The errors tend to zero.
+This gives the exact required expression with the original \(b_i\).
+The denominator and auxiliary generators were allowed to depend on \(y\);
+the final \(b_i\) did not change. If \(\theta=0\), the first correction
+is exact. If \(s=0\), the same argument forces \(y=0\); hence it also
+covers the empty generator family without silently adding a generator.
+\end{proof}
+% END PROOF: lem:pff-ts-finite-reduction-span
+
+\section{Application to the complete setting}
+
+% BEGIN PROOF: thm:pff-tate-span-of-flag-basis
+\begin{proof}[Proof of Theorem~\ref{thm:pff-tate-span-of-flag-basis}]
+Write \(F=T.K'\), \(C=\overline{F(\eta(K))}\), and
+\(A_0=\operatorname{Ring}(F\cup\eta(K))\), so that
+\(\mathcal A_T=\overline{A_0}\). The large-field record makes \(P\)
+complete. The field \(F\) is complete and closed by spherical
+completeness, is norm-surjective because it contains \(P_0\), and has
+the finite orthonormal \(p\)-basis \(T.u\).
+
+Choose the tuple \(y\) in \(T.\mathrm{ysep}\). The complete dense-model
+record of A4 is supplied by
+\[
+ k_*=T.\mathrm{an}.\mathrm{kst},\quad
+ (s_0,s_1)=(T.\mathrm{an}.s_0,T.\mathrm{an}.ss),\quad
+ (t,y)=(T.tb,y),\quad x=\eta,
+\]
+and \(\alpha\) is \(T.\mathrm{an}.al\), followed by inclusion in \(P\).
+Its finite-generation and \(p\)-basis clauses are precisely
+\(T.\mathrm{an}.fin\), \(T.\mathrm{an}.pbst\), and
+\(T.\mathrm{ysep}\). The entries \(\eta(t_i)\) lie in \(F\) by
+\(T.B_0\_le\); \(s_0\) occurs among \(t\) by \(T.s0\_mem\).
+The remaining coefficient, equality and uniform-error clauses are
+\(al\_le\), \(al\_s0\), and \(al\_lnk\), with \(\rho_0<1\).
+Thus all of A4's data are supplied by the original record. No additional
+dense-model assertion is a hypothesis.
+
+Let \(R\) be the accepted restricted Taylor homomorphism, obtained by
+substitution of \(T.\mathrm{lift}\). Its full producer gives
+\[
+ R:T.KK\longrightarrow P[[Z]],\qquad
+ \|R(a)\|_{\mathrm G}=|a|,\quad R(c)=c\ (c\in F),
+\]
+with a ring homomorphism on all of \(T.KK\), and restricted images for
+all \(a\in\mathcal A_T\). On \(\eta(h)\) its value is \(H(h)\).
+In particular \(R(x_a)=z_a\) for the original flag tuple.
+
+Put \(k_0=\widetilde F\) and \(\kappa=\widetilde P\). The first is
+\(F\)-finite, by reduction of its orthonormal \(p\)-basis; the second
+is algebraically closed, by lifting monic residue polynomials and reducing
+roots in \(P\). Let
+\[
+ \overline A=\{\widetilde{R(a)}: a\in\mathcal A_T, |a|\leq1\}
+       \subset\kappa[Z].
+\]
+Reduction gives polynomials because \(R(a)\) is restricted. Its kernel
+is exactly the elements of norm below one: a restricted integral series
+whose coefficients all have norm below one has supremum below one,
+as its maximum coefficient norm is attained. Thus \(\overline A\)
+identifies with a subalgebra of \(\widetilde C\) over \(k_0\).
+
+The accepted residue-relation theorem for the dense-model data implies
+\(\operatorname{trdeg}_{k_0}\operatorname{Frac}\overline A\leq m\).
+Indeed, lifts of any \(m+1\) residue elements have a polynomial relation
+whose coefficients are integral with at least one unit coefficient; its
+value has norm below one, giving a nonzero reduced relation. The same
+transcendence-degree bound holds for fractions of this domain.
+The given \(\operatorname{ReductionFinite}\), reduced coefficientwise,
+makes \(\kappa[Z]\) finite over \(\kappa[\bar z]\), with the
+reductions of its fixed \(q_i\) as generators.
+
+For every algebraically independent \(m\)-tuple
+\(v\in k_0[\bar z]^m\), lift its finitely many polynomial coefficients
+to integral coefficients in \(F\), obtaining \(V_l\in F[X]\).
+The tuple \(V(x)\) is integral, belongs to \(A_0\), and is Gauss
+over \(F\): normalize any polynomial over \(F\), then use the
+nonvanishing of its reduction at \(v\). A4 gives that \(\widetilde C\)
+is finite over \(k_0(v)\). Therefore
+\(\operatorname{Frac}\overline A/k_0(v)\) is finite. All hypotheses
+of A5 are now satisfied by \(\overline A\) and the original tuple
+\(\bar z\).
+
+Choose its conclusion \(\bar w_l\in k_0[\bar z]\) and generators
+\(\bar b_i\in\overline A\). Lift the polynomial expressions for
+\(\bar w_l\) to \(W_l\in F[X]\) with integral coefficients, and
+put \(w_l=W_l(x)\). Choose \(b_i\in\mathcal A_T\), \(|b_i|\leq1\),
+lifting \(\bar b_i\). These choices are made once. The tuple \(w\)
+is Gauss over \(F\), and \(v_l=R(w_l)\) is Gauss over \(P\): their
+reductions \(\bar w_l\) are algebraically independent over \(\kappa\),
+which proves the polynomial norm equality after normalization.
+For every \(a\in\mathcal A_T\), \(|a|\leq1\), the expression of
+\(\widetilde{R(a)}\) in the \(k_0[\bar w]\)-span of the \(\bar b_i\)
+lifts to
+\[
+ \left|a-\sum_i f_i(w)b_i\right|<1,
+ \qquad f_i\in F[Z],\quad \|f_i\|\leq1.
+\tag{10.1}
+\]
+No common contraction factor is asserted in (10.1).
+
+We next check the exact coefficient condition needed in A9. A5 also gives
+that \(\kappa[Z]\) is finite over \(\kappa[\bar w]\). For each
+coordinate \(Z_l\), choose a monic integral equation over this latter
+ring, of degree \(N_l>0\), and lift all its coefficients to integral
+polynomials in variables \(U\) over \(P\). After substituting \(U=v\),
+its residual
+\[
+ h_l=Z_l^{N_l}+\sum_{a<N_l}A_{la}(v)Z_l^a
+\]
+has Gauss norm strictly below one. There is one common bound
+\(\theta<1\) for these finitely many residuals.
+Formal monic division in each \(Z_l\), with \(U\) held as a separate
+tuple of variables, writes any monomial as a combination of
+\(Z^I\), \(0\leq I_l<N_l\), and multiples of these monic equations.
+All coefficients have norm at most one: every division step uses only
+integral coefficients. Applying this to a restricted series term by term
+is legitimate, since its original coefficient norms tend to zero; its
+quotient and remainder terms have no greater norms. Substitute \(U=v\).
+For any \(g\in P\langle Z\rangle\) this gives a combination of the
+finitely many \(Z^I\), with coefficients in \(P\langle v\rangle\)
+bounded by \(\|g\|\), and an error of norm at most
+\(\theta\|g\|\). Repeat on the error. The resulting coefficient
+series converge and yield an exact expression with the same bound.
+For \(m=0\), take the single monomial \(1\) and no division. Hence
+\(P\langle Z\rangle\) is a finite \(P\langle v\rangle\)-algebra
+with the precise bounded-generation property of A7.
+
+Let \(\mathcal H\) be the completion of the fraction field of
+\(P\langle Z\rangle\), with its multiplicative Gauss norm.
+The isometric map \(R:A_0\to P\langle Z\rangle\) extends first to
+\(F(\eta(K))=\operatorname{Frac}A_0\) and then to an isometric field
+embedding \(\widehat R:C\hookrightarrow\mathcal H\). Its restriction
+to \(\mathcal A_T\) is the original \(R\), by continuity. It fixes
+\(F\) and carries the completed field \(K_c=\overline{F(w)}\)
+onto \(\overline{F(v)}\). By A4 every element of \(C\), hence every
+\(R(a)\), is algebraic over that field. Apply A7 to the bounded finite
+algebra \(P\langle Z\rangle\): for \(|a|\leq1\), the minimal
+polynomial of \(R(a)\) over \(\overline{P(v)}\) has coefficients in
+\(P\langle v\rangle^\circ\). Apply A8 with the coefficient subfields
+\(F\subset P\) of \(\mathcal H\). Its size bounds hold because
+\(|F|\leq|T.KK|<|\widetilde P|\), and \(P\) is large. It gives
+coefficients in \(F\langle v\rangle^\circ\). Transport by
+\(\widehat R\) proves that the minimal polynomial of \(a\) over
+\(K_c\) has coefficients in \(F\langle w\rangle\).
+For arbitrary \(a\ne0\), divide by a scalar in \(F\) of norm
+\(|a|\), use the unit-norm assertion, and rescale the monic polynomial.
+This proves the coefficient membership for every \(a\in\mathcal A_T\);
+\(a=0\) has polynomial \(T\).
+
+Finally choose the orthonormal \(K_c\)-basis of \(C\) supplied by A4.
+Approximate its finitely many vectors within one by elements of
+\(\operatorname{Frac}A_0\). The approximated vectors remain an
+orthonormal basis: the error in every linear combination is strictly
+smaller than its maximal coefficient norm, and the basis change is
+invertible by the convergent geometric series for a matrix within one of
+the identity. Clear a common nonzero denominator \(d\in A_0\), and
+multiply all these vectors by \(\lambda d\), where \(\lambda\in F\)
+has norm \(|d|^{-1}\). The resulting basis \(e_i\) lies in \(A_0\)
+and remains orthonormal, since multiplication by \(\lambda d\) is
+a \(K_c\)-linear isometry of \(C\).
+
+We now apply A9 to the original closed ring \(\mathcal A_T\), with
+this basis \(e\), the fixed tuple \(w\), and the previously fixed
+\(b_i\). All its hypotheses have been proved: closedness and coefficient
+field containment are definitions; the finite orthonormal span and
+minimal-polynomial coefficients were just checked; and its residual
+approximation is exactly (10.1). Its conclusion is
+\(y=\sum_i f_i(w)b_i\), with restricted \(f_i\) over \(F\) and
+\(\|f_i\|\leq|y|\), for every \(y\in\mathcal A_T\). The fixed
+polynomials \(W_l\) have integral coefficients and give the original
+required relation \(w_l=W_l(x)\). These are all the fields and bounds
+of the target predicate, including its empty-index cases.
+\end{proof}
+% END PROOF: thm:pff-tate-span-of-flag-basis
+
+
+
+\section{Controls on the hypotheses and the estimates}
+
+\paragraph{Strict residual improvement is not uniform contraction.}
+The positive sequence
+\(r_n=\tfrac12+\tfrac1{n+2}\) decreases strictly, but tends to
+\(\tfrac12\), not zero. Thus a succession of errors each strictly
+smaller than its predecessor need not give a convergent expansion.
+The finite generating family and its common factor \(\theta<1\) in
+(9.1) are what justify the limit in the proof. This numerical sequence
+is a counterexample to that proposed shortcut, not to the theorem.
+
+\paragraph{Finite generation alone does not give A7.}
+Take a complete norm-surjective field \(F\) of odd prime characteristic,
+choose \(0<|t|<1\), and let \(Z\) be Gauss over \(F\).
+In the completed Gauss field the simple-root Hensel argument gives
+\(s^2=1-t/Z\), with \(|s-1|<1\). Put \(a=Zs\). Then
+\(a^2=Z(Z-t)\), so \(A=F\langle Z\rangle[a]\) is a finite
+module over the Tate algebra. However \(a\) does not belong to that
+Tate algebra: its order at the prime \(Z\) would have to satisfy
+\(2\operatorname{ord}_Z(a)=1\). The minimal polynomial over the
+completed Gauss field is \(T-a\); its constant coefficient is therefore
+not a Tate series. This model satisfies the other hypotheses of A7 and
+shows that its exact bounded-generation hypothesis cannot be replaced
+by ordinary module finiteness. Existence of the indicated coefficient
+fields is supplied by the earlier large-field construction.
+
+\paragraph{The residual approximation in A9 is necessary.}
+Let \(A=F\langle w\rangle\) in its completed Gauss field, take
+\(e_1=1\), and prescribe the single generator \(b_1=t\), where
+\(0<|t|<1\). The ring is closed, the span is orthonormal, and the
+minimal-polynomial coefficients of every element are in the Tate algebra.
+But \(1=f(w)t\) forces \(\|f\|=|t|^{-1}>1\). The residual
+approximation hypothesis fails for \(1\), exactly as it must.
+
+\paragraph{The finite residue-degree clause in A5 is necessary.}
+Let \(k_0=\mathbb F_p\), \(\kappa=\overline{\mathbb F_p}\),
+\(m=1\), \(R=\kappa[Z]\), and \(x_1=Z\). The first two
+hypotheses of A5 hold. The third fails, since
+\(\kappa(Z)/\mathbb F_p(Z)\) has infinite degree. There cannot be
+a finite spanning family for \(R\) over \(\mathbb F_p[w]\), for
+any polynomial \(w\in\mathbb F_p[Z]\): localizing such a family
+would bound all the finite constant-extension degrees
+\([\mathbb F_{p^r}(Z):\mathbb F_p(Z)]=r\).
+
+\paragraph{The number of Gauss variables cannot be dropped in A4.}
+Take a perfect spherical norm-surjective field \(F\) of characteristic
+\(p\), let \(E\) be the completed Gauss field \(F(Z)\), and use
+\(L=\mathbb F_p(Z)\), \(k_*=\mathbb F_p\), \(t\) empty,
+\(y=(Z)\), with the evident identical constant maps and \(\rho_0=0\).
+This is complete dense-model data with \(m=1\), and its compositum
+completion is \(E\). Replacing its Gauss tuple by \((0)\) would ask
+that the transcendental extension \(E/F\) be finite. Thus the Gauss
+hypothesis is a substantive condition.
+
+\paragraph{Exact finite arithmetic controls.}
+The accompanying program uses finite polynomials and Laurent polynomials
+over \(\mathbb F_2,\mathbb F_3,\mathbb F_5,\mathbb F_7\), without
+floating-point arithmetic. It checks the Hasse-derivative leading
+binomial identity, the clustered-root inequality (8.1), Frobenius
+regrouping with rational exponents in a perfect-valued parameter,
+and the rational Gauss-translation estimate through its cross-product.
+The strict-improvement counter-control uses exact rational numbers.
+These computations check finite instances of the displayed arguments;
+they do not certify the universal mathematical statements.
+
+
+
+\section{Ingredients of the Tate-span argument}
+We retain the assumptions on virtual coordinates, automorphisms,
+primarity, graded approximation, cardinality, coefficient bounds,
+surjectivity and compatibility. We use the Taylor restriction theorem. Its
+statement supplies the ring laws, norm equality, constant value on the
+coefficient field, inclusion of the closed generated ring in the ambient
+Taylor field, and restrictedness on that closed ring.
+
+The stability argument here extends the explicitly written polynomial-growth
+argument of the earlier Gauss-field component to the finite \(p\)-basis
+case, using the degree estimate of A1.
+
+The bounded finite-algebra proof in A7 uses its explicit coordinate estimate
+to establish linear disjointness. The final A9 proof makes the common
+denominator, the normed Tate submodule and the uniform contraction explicit.
+
+\paragraph{Previously proved interfaces.}
+The four finite \(p\)-basis and separable dense-model statements are the
+earlier component \emph{Separable dense models and residue relations},
+Proposition 1, Theorem 2 and Corollaries 3--4. The ordinary
+small-field isometry extension is Section 5 of \emph{Large ambient fields
+and small embeddings}; its conclusion has no requirement of global
+graded triviality. The norm-one retraction is the previously proved
+\texttt{ExistsNormOneRetraction} interface. The free-transcendence-basis
+linear-disjointness lemma used in A5 is Lemma I11 of the accepted
+\emph{Orthonormal families over the unit ball}. These inputs are recalled
+here and are not counted as new results of this article.
+
+\paragraph{Human mathematical sources.}
+Conrad's notes \cite[Theorem 5.5, Lemma 6.1 and Theorem 6.4, pp.~9--11]{p75-Conrad}
+give the finite-dimensional norm facts and uniqueness and existence of
+algebraic absolute-value extensions used in A3 and A8. The indicated
+statements and proof bodies were read in the author's public text.
+The norm-one extension context is classical nonarchimedean Hahn--Banach;
+the complete retraction proof used here was written and checked in the
+earlier component.
+
+The stability assertion belongs to the human stability theory, rather
+than being a new theorem claimed by this reconstruction. Kuhlmann's
+author preprint \cite[Theorem 1, p.~2]{p75-Kuhlmann} treats valued function
+fields without transcendence defect over a defectless base. Its historical
+discussion, pp.~2--3, identifies Grauert--Remmert, Gruson and the account
+in Bosch--G\"untzer--Remmert, Section 5.3.2. The theorem statement and
+that discussion were read; the complete general proof and those earlier
+original accounts were not read for this component. A3 supplies the
+special-case proof used here.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p75-Resolution} Anonymous author, \emph{Resolution}, source commit
+\texttt{32627f6d12354ea639356e1ab151e8c55f4b5273}; exact source paths above.
+\bibitem{p75-Conrad} Brian Conrad, \emph{Some basics concerning absolute values},
+Math 248A notes, Theorem 5.5, Lemma 6.1, Theorem 6.4, pp.~9--11.
+\url{https://math.stanford.edu/~conrad/154Page/handouts/ostrowski.pdf}.
+\bibitem{p75-Kuhlmann} Franz-Viktor Kuhlmann,
+\emph{Elimination of Ramification I: The Generalized Stability Theorem},
+author preprint dated 25 May 2008, Theorem 1 and historical discussion,
+pp.~2--3. \url{https://fvkuhlmann.de/elragst.pdf}.
+\end{thebibliography}\endgroup
+\endgroup

@@ -1,0 +1,147 @@
+\chapter{The unit coefficient over the ground}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section{The literal SCF unit-coefficient interface}
+
+\begin{theorem}[A monomial witness gives a norm-one scaled coefficient]
+\label{thm:scf-unit-scaled-coefficient}
+Let \(k,\Omega\) have the standing field, ultrametric norm and
+algebra structure of the original SCF formal-flow definitions,
+with \(k\) an \(\texttt{IsPerfectPrimeField}\).
+Let \(L\subset\Omega\), let \(A\) be a full literal
+\(\texttt{FormalFlow}\) on \(L\), let \(C\) be a literal
+valuation chart of \(L\), and let \(z\in\Omega\).
+Assume \(\texttt{ScaledCoeffsIntegral}(A,C,z)\).
+For \(f\in L\) and \(e>0\), suppose
+\[
+ C.\texttt{IsMonomial}(f),\qquad
+ C.\texttt{IsMonomial}\bigl(z^eA.\operatorname{coeff}_e(f)\bigr),
+ \qquad
+ |z^eA.\operatorname{coeff}_e(f)|=|f|.
+\]
+Then there are \(g\in L\) and \(d>0\) such that either
+\[
+ g\in C.R,\qquad |z^dA.\operatorname{coeff}_d(g)|=1,
+\]
+or, for a boundary coordinate \(x_i\),
+\[
+ g=x_i,\qquad
+ |z^dA.\operatorname{coeff}_d(g)/x_i|=1.
+\]
+Equivalently, \(\texttt{ExistsScaledCoeffUnit}(A,C,z)\) holds.
+\end{theorem}
+
+This is precisely
+\(\texttt{ExistsScaledCoeffUnitOfMonomialWitness}\) at
+\nolinkurl{LogResolution/StableChartRefinement/FormalFlow.lean},
+lines 121--123, with the output at lines 65--66.
+The chart monomial definition permits arbitrary integer
+boundary exponents and a coefficient \(\eta\in C.R\)
+of norm one. The scalar \(z\) need not belong to \(L\)
+or to the chart ring. No completeness, algebraic closure,
+fullness, smallness or nonzero condition on \(z\) is added.
+The word \emph{unit} in the output denotes norm one.
+
+
+\section{Formal coefficient argument on the literal SCF records}
+
+The principal-unit coefficient argument is already known from
+the independently reviewed SC unit-coefficient packet. This is
+an explicit derivation on the SCF records, before reading the
+SCF unit producer body; no independence from that accepted
+abstract argument is claimed.
+
+\begin{proof}[Proof of \(\texttt{thm:scf-unit-scaled-coefficient}\)]
+Suppose the required norm-one coefficient does not exist.
+Write \(R=C.R\), and let \(\mathcal O_\Omega\) and
+\(\mathfrak m_\Omega\) be the ambient valuation ring and
+its strictly subunit ideal. Scaled integrality and the
+failure of the conclusion imply
+\[
+ |z^nA.\operatorname{coeff}_n(g)|<1
+       \quad(g\in R,\ n>0),
+ \qquad
+ |z^nA.\operatorname{coeff}_n(x_i)/x_i|<1
+       \quad(i,\ n>0).
+ \tag{1}
+\]
+Indeed every element displayed in the integrality assumption
+belongs to the bounded ring \(R\), so has norm at most one;
+in the absence of equality its norm is strictly smaller.
+
+Define a formal homomorphism
+\[
+ T_z:L\longrightarrow\Omega[[T]],\qquad
+ T_z(g)=\sum_{n\ge0}z^nA.\operatorname{coeff}_n(g)T^n.
+ \tag{2}
+\]
+Coefficient inclusion \(L\to\Omega\) and formal substitution
+\(T\mapsto zT\) preserve multiplication. Thus (2) is a
+ring homomorphism, with constant term \(g\).
+This construction does not require \(z\in L\).
+For every nonzero \(g\), \(T_z(g)\) is a unit of
+\(\Omega[[T]]\), and \(T_z(g^{-1})=T_z(g)^{-1}\).
+
+The set
+\[
+ \mathcal U=
+ \left\{1+\sum_{n>0}b_nT^n:\ b_n\in\mathfrak m_\Omega\right\}
+ \tag{3}
+\]
+is a multiplicative group. Products have this property
+coefficientwise. For inverses, if \(b_0=c_0=1\), use the
+finite recursion
+\[
+ c_n=-\sum_{i=1}^n b_i c_{n-i}.
+ \tag{4}
+\]
+Induction gives \(c_n\in\mathfrak m_\Omega\) for \(n>0\).
+Every operation in a fixed degree is finite, so neither
+convergence of a power series at a point nor completeness
+of the valued field is used.
+
+Write the given nonzero monomial as
+\[
+ f=\eta\prod_i x_i^{m_i},\qquad
+ \eta\in R,\quad|\eta|=1,\quad m_i\in\mathbb Z.
+ \tag{5}
+\]
+The factor \(\eta\) and each \(x_i\) are nonzero.
+By (1),
+\[
+ T_z(\eta)/\eta\in\mathcal U,\qquad
+ T_z(x_i)/x_i\in\mathcal U.
+ \tag{6}
+\]
+For the first assertion divide each positive coefficient
+by the norm-one scalar \(\eta\); membership of \(\eta^{-1}\)
+in \(R\) is unnecessary. Formal multiplicativity, (3)--(6),
+and arbitrary integer powers give
+\[
+ \frac{T_z(f)}f
+   =\frac{T_z(\eta)}\eta
+      \prod_i\left(\frac{T_z(x_i)}{x_i}\right)^{m_i}
+   \in\mathcal U.
+ \tag{7}
+\]
+Its degree-\(e\) coefficient therefore has norm less
+than one. That coefficient is
+\(z^eA.\operatorname{coeff}_e(f)/f\), whereas the
+witness norm equality says its norm is one.
+This contradiction proves the conclusion.
+
+All premises of the literal target are retained.
+The second monomial premise on the scaled witness,
+as well as several unused formal-flow fields, is
+not needed by this stronger formal coefficient argument.
+The output is a norm-one coefficient in the stated
+alternative; no claim about invertibility in an
+arbitrary bounded subring is substituted for it.
+\end{proof}
+\endgroup

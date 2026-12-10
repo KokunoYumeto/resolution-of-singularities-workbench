@@ -1,0 +1,1382 @@
+\chapter[Finite Contraction and Family Extension]{Finite Contraction Towers and Extension of a Family}
+\label{ch:book4-contraction-towers}
+
+This chapter establishes the analytic contraction estimates and global
+tower-building machinery that complete the torus-descent leg of
+mixed-characteristic local log principalization. Taking as input the strict
+charts, polydisc divisibility and section theorems, Gauss-point germ
+comparisons, four window assertions~(W1--W4), and torus-quotient descent of
+Chapters~1--6 (together with the blowup composition formula of
+Lemma~\ref{lem:c3-compose-centers}), we construct the evaluated logarithmic
+Jacobian ideal between two strict normal crossings models, prove that
+successive closed-ball suprema contract geometrically along a window tower of
+explicitly bounded length, and assemble a single finite contraction tower that
+simultaneously principalizes a target ideal on a finite family of models while
+preserving mutual seeing on a shrunk sublevel and reverse seeing where the
+central model already saw the target.
+
+The chapter is organized in three sections. Section~1 develops the
+nonarchimedean Schwarz growth lemma for integral power series over Witt vectors
+with varying untilt equations (Lemma~\ref{lem:c3-jac-schwarz}) and a
+quantitative Newton lifting lemma (Lemma~\ref{lem:c3-jac-newton}), derives the
+evaluated logarithmic Jacobian matrix and its lower bound from polydisc
+sections (Lemma~\ref{lem:c3-jac-section}), constructs the intrinsic homogeneous
+invertible boundary monomial Jacobian ideal $J_{W/V}$
+(Theorem~\ref{thm:c3-jac-ideal}), and deduces the inverse-radius ball inclusion
+(Theorem~\ref{thm:c3-jac-ball}). Section~2 proves that norm-power equality near
+a boundary centre forces ideal-power equality and principality
+(Lemma~\ref{lem:c3-zoom-power}), and uses the Schwarz estimate to prove that a
+window tower of length $L \ge r_0 M + 1$ contracts the supremum to the value of
+the ideal and renders the pullback locally principal everywhere
+(Theorem~\ref{thm:c3-zoom}). Section~3 combines overlap transfer on common
+opens (Lemma~\ref{lem:c3-q-overlap}), comparison of successive global model
+ideals (Lemma~\ref{lem:c3-q-relative}), simultaneous starting windows on the
+radius torsor (Lemma~\ref{lem:c3-q-start}), and a single contraction step with
+sublevel comparison (Lemma~\ref{lem:c3-q-step}) to establish the finite-family
+extension theorem in both pointwise and interior forms, together with the
+leafless rank-zero variant (Theorem~\ref{thm:c3-q-family}) and global stable
+principalization at cube level zero (Corollary~\ref{cor:c3-q-global}). The
+Jacobian ideal, inverse-radius theorem, family-extension theorem, and global
+principalization feed directly into the model interpolation of Chapter~8 and
+the local chart towers of Chapter~9; in addition, the Schwarz growth estimate
+(Lemma~\ref{lem:c3-jac-schwarz}) is exported to Book~V, Chapters~6--7 for
+integer window towers over $\Spec \ZZ$.
+
+\begin{scopebox}[Alignment with 8 December Part~2c]
+This chapter discharges the second half of the mixed-characteristic torus
+descent mechanism (\texttt{MC-TORUS-DESCENT}), corresponding to the 8~December
+2026 exposition \textbf{Part~2c} (\texttt{res-mixed-characteristic-2026-12-08},
+\S7, \S12.1, \S12.3, and \S13.1):
+\begin{itemize}
+  \item Section~1 establishes the evaluated-Jacobian and inverse-radius
+        estimates corresponding to Part~2c, Lemmas~7.3--7.4,
+        Propositions~7.6--7.7, and Lemmas~13.1--13.3, and exports the Schwarz
+        growth bound (Lemma~\ref{lem:c3-jac-schwarz}) to Book~V, Chapters~6--7.
+  \item Section~2 implements the radius-contraction tower of Part~2c, \S12.1,
+        yielding finite-length principalization from an explicit lower bound on
+        the ideal norm.
+  \item Section~3 establishes the finite-family extension theorem and global
+        stable principalization corresponding to Part~2c, \S12 (especially
+        Lemma~12.4 and Theorems~12.9 and~12.11, together with \S12.3),
+        propagating monomial bounds along the central domain so that both
+        central comparisons survive torus contraction.
+\end{itemize}
+\end{scopebox}
+
+\begin{conventionsbox}[Active Conventions in This Chapter]
+We work under \textbf{Convention~\extref{conv:C2}{C2 (Module~0B)}} (strict log
+charts over faithful complete bases $\Lambda$, Witt-vector lifts into
+$R = W(O)$ for a good perfect complete rank-one valuation ring $O$, untilt
+valuations $|\cdot|_\xi$, and Teichm\"uller lifts $[a]$),
+\textbf{Convention~\extref{conv:V1}{V1 (Module~0B)}} (multiplicative real
+nonarchimedean norms on the norm sphere and logarithmic balls $B_U(P, r)$ and
+$\overline{B}_U(P, r)$), and \textbf{Convention~\extref{conv:M2}{M2
+(Module~0B)}} (Grothendieck schemes, coherent boundary-cosupported admissible
+ideals, and normalized blowups). Throughout Section~3, $\vdash_w$ and $\sim_w$
+denote the pointwise seeing and mutual-seeing relations of
+Theorem~\ref{thm:c3-germ-leaf}, and $\vdash^\circ_w$, $\sim^\circ_w$ their
+interior variants.
+\end{conventionsbox}
+
+\section{The evaluated Jacobian on two models}
+
+We work with the strict charts and the good perfect valuation ring of the
+mixed-characteristic comparison. Write $O$ for the tilt ring, $R = W(O)$ for
+its ring of $p$-typical Witt vectors, and $|\cdot|_\xi$ for evaluation modulo
+the distinguished equation $\xi$. For a tuple $y = (y_1, \dots, y_n)$ of
+elements of $O$, write $\rho(y) = \max_i |y_i|$, with the empty maximum equal
+to $0$. Whenever $\rho(y) < 1$, put
+\[
+  G(Y) = p - [c] H(Y), \qquad |c| < 1, \qquad
+  \xi_y = G([y]), \qquad |f|_y = |f([y])|_{\xi_y},
+\]
+where $H, f \in R[[Y_1, \dots, Y_n]]$ are integral power series over $R$ (note
+that $c = 0$ is permitted, yielding the characteristic-$p$ equation $G(Y) = p$
+and untilt $R/(p) = O$). Evaluation at $[y]$ is well defined in $R$ even before
+quotienting by $\xi_y$, and every $R$-algebra homomorphism
+$R[[Y_1, \dots, Y_n]] \to R$ taking the variables to $[y_1], \dots, [y_n]$ gives
+the same answer: indeed, for any $z \in O$ with $\rho(y) \le |z| < 1$ and
+$z \neq 0$, the degree-$\ge k$ tail lies in $(Y_1, \dots, Y_n)^k$ and hence
+maps into $([z]^k) \subset R$, while $R$ is complete and separated for the
+$([z])$-adic topology as in Lemma~\ref{lem:c3-disc-divide} (and when $y = 0$,
+every nonconstant term evaluates directly to $0$).
+
+\begin{lemma}[Growth of a series]\label{lem:c3-jac-schwarz}
+If $|f|_y \le s$ on the open ball $\rho(y) < r \le 1$, then on that open ball
+\[
+  |f|_y \le \max\bigl(|f|_0,\, s \rho(y)/r\bigr).
+\]
+If $|f|_0 = 0$, subtract a constant multiple of $G$ to make the constant term
+zero in $R$, and let $l$ be the maximum of the central norms $|\cdot|_{\xi_0}$
+of the resulting linear coefficients. Then $l r \le s$. For $r = 1$ one also
+has
+\[
+  |f|_y \le \max\bigl(l \rho(y),\, s \rho(y)^2\bigr).
+\]
+In particular, for a series of zero constant term with unit-disc supremum $s$,
+the infimum over $0 < r \le 1$ of the open radius-$r$ supremum divided by $r$
+equals $l$.
+\end{lemma}
+
+\begin{proof}
+Suppose first that $0 < s \le 1$, and pick $b, a \in O$ with $|b| = r$ and
+$|a| = s$. All radii in $(0, 1]$ are available in $O$ by realizing the
+one-variable Gauss norms over the residue field. By
+Lemma~\ref{lem:c3-disc-divide} applied to $f([b]Y)$ and $G([b]Y)$ (when
+$c \neq 0$), there exist integral series $g, h \in R[[Y_1, \dots, Y_n]]$ such
+that
+\[
+  f([b]Y) = [a] g(Y) + G([b]Y) h(Y).
+\]
+For $c = 0$ (where $G(Y) = p$) this factorization follows directly by reduction
+modulo $p$ and Gauss testing on smaller closed discs of radius $\rho < 1$,
+letting $\rho \uparrow 1$ to see that every coefficient of $f([b]Y) \bmod p$ is
+divisible by $a$ in $O$.
+
+Given $y$ with $\rho(y) < r$, write $y = b z$ with $\rho(z) = \rho(y)/r < 1$.
+Evaluating modulo $\xi_y = G([b][z])$ gives $f([y]) \equiv [a] g([z])
+\pmod{\xi_y}$, hence $|f|_y = s |g([z])|_{\xi_y}$. The nonconstant terms of
+$g([z])$ lie in $([z_1], \dots, [z_n]) R$, so they have norm at most $\rho(z)$
+in the varying untilt $R/(\xi_y)$. For the constant term $g(0) \in R$, we claim
+that its norm in $R/(\xi_y)$ is at most $\max(|g(0)|_{\xi_0}, |c|\rho(y))$.
+Indeed, $\xi_0 - \xi_y = [c](H([y]) - H(0))$ has norm at most $|c| \rho(y)$
+modulo $\xi_y$, so changing a representative by a multiple of $\xi_0$ costs no
+more than $|c| \rho(y)$. More explicitly, write $g(0)$ modulo $\xi_0$ as an
+integral multiple of a sharp of its central norm, namely
+$g(0) = [u] v + \xi_0 q$ with $u \in O$, $|u| = |g(0)|_{\xi_0}$, and
+$v, q \in R$ (taking $u = 0$ if $|g(0)|_{\xi_0} = 0$), and evaluate in
+$R/(\xi_y)$ to obtain
+$|g(0)|_{\xi_y} \le \max(|u|, |c| \rho(y)) = \max(|g(0)|_{\xi_0}, |c|\rho(y))$.
+Since $f(0) \equiv [a] g(0) \pmod{\xi_0}$ gives $s |g(0)|_{\xi_0} = |f|_0$ and
+$|c| \rho(y) \le \rho(y)/r = \rho(z)$, multiplying by $s$ proves the first
+estimate.
+
+For the remaining estimates, assume $|f|_0 = 0$ and pass to the zero-constant
+representative $f - \alpha G$ (where $f(0) = \alpha \xi_0$ in $R$, noting that
+subtracting $\alpha G$ does not change $|f|_y$ for any $y$). Evaluating
+$f([b]Y) = [a] g(Y) + G([b]Y) h(Y)$ at $Y = 0$ gives $[a] g(0) = -\xi_0 h(0)$.
+Since $|[a]|_{\xi_0} = s > 0$ is nonzero in the central valuation domain
+$R/(\xi_0)$, cancellation yields $g(0) = \xi_0 k$ for some $k \in R$, and then
+cancelling the nonzero element $\xi_0$ in the domain $R$ gives $h(0) = -[a] k$.
+Replace $g(Y)$ by $g(Y) - k G([b]Y)$ and $h(Y)$ by $h(Y) + [a] k$. The identity
+$f([b]Y) = [a] g(Y) + G([b]Y) h(Y)$ is unchanged, and now both constant terms
+$g(0)$ and $h(0)$ vanish. Comparing linear coefficients on both sides modulo
+$\xi_0 = G(0)$ yields $[b] f_i \equiv [a] g_i \pmod{\xi_0}$ for each variable
+index $i$ (where $f_i, g_i$ are the linear coefficients of $f, g$), whence
+$r |f_i|_{\xi_0} = s |g_i|_{\xi_0} \le s$. Taking the maximum over $i$ proves
+$l r \le s$.
+
+When $r = 1$ (so we may take $b = 1$), the same linear-coefficient congruence
+gives $|g_i|_{\xi_0} \le l/s$ for every $i$. Applying the constant-change
+estimate just proved to each $g_i \in R$ before multiplying by $[a]$ gives
+$|g_i|_{\xi_y} \le \max(l/s, |c| \rho(y))$, and multiplying by $s = |[a]|_{\xi_y}$
+shows that each linear coefficient $[a] g_i$ of $[a] g$ has norm at most
+$\max(l, s |c| \rho(y)) \le \max(l, s \rho(y))$ in the varying untilt
+$R/(\xi_y)$. The linear part of $[a] g([y])$ therefore has norm at most
+$\max(l \rho(y), s \rho(y)^2)$, while the terms of order at least two lie in
+$[a]([y_1], \dots, [y_n])^2 R$ and hence have norm at most $s \rho(y)^2$. This
+proves $|f|_y \le \max(l \rho(y), s \rho(y)^2)$.
+
+For $s = 0$, apply the $0 < s \le 1$ case with arbitrarily small positive
+bounds $\varepsilon \in (0, 1]$ and let $\varepsilon \downarrow 0$. For
+$s > 1$, note that $|f|_y \le 1$ automatically on $\rho(y) < 1$ since $f$ is
+integral, and apply the $s = 1$ case. Finally, for a series of zero constant
+term with unit-disc supremum $s$, let $s(r) = \sup_{\rho(y) < r} |f|_y$ for
+$0 < r \le 1$. The bound $l r \le s(r)$ gives $l \le s(r)/r$, while the
+$r = 1$ quadratic bound gives $s(r)/r \le \max(l, s r)$. Letting
+$r \downarrow 0$ yields $\inf_{0 < r \le 1} s(r)/r = l$.
+\end{proof}
+
+\begin{lemma}[A lift with a prescribed equation]\label{lem:c3-jac-newton}
+Let $E = (E_1, \dots, E_n)$ be an integral $n$-tuple of $n$-variable power
+series over $R$ with zero constant terms. Suppose that $G(E) = u G'$ for
+another distinguished equation $G'$ of the displayed kind and a unit $u$ in the
+series ring $R[[Z_1, \dots, Z_n]]$. Write $a = |\det E'(0)|_{\xi_0}$. If
+$\rho(y) < a^2$, there exists a tuple $z \in O^n$ such that
+\[
+  \rho(z) a \le \rho(y), \qquad
+  \bigl(G'([z])\bigr) = (\xi_y), \qquad
+  E([z]) \equiv [y] \pmod{\xi_y}.
+\]
+Among tuples $z \in O^n$ of radius $\rho(z) < a$ satisfying the last two
+conditions, $[z]$ modulo $\xi_y$ is unique.
+\end{lemma}
+
+\begin{proof}
+In this lemma the monic-root and untilt properties of $O$ suffice. If $a = 0$,
+the hypothesis $\rho(y) < a^2$ is vacuous, so assume $a > 0$ (and $a \le 1$ by
+integrality of $E$). In the quotient $U = R/(\xi_y)$, the norm of
+$\xi_0 = G(0)$ is $|\xi_0 - \xi_y|_{\xi_y} \le |c| \rho(y) < \rho(y) < a^2 \le a$.
+Writing $\det E'(0) = [u_0] v + \xi_0 q$ with $|u_0| = a$, $v \in R^\times$
+(since $R$ and $R/(\xi_0)$ share the same residue field $k_O$), and $q \in R$,
+the ultrametric inequality shows that $\det E'(0)$ still has norm $a$ modulo
+$\xi_y$, as in the proof of Lemma~\ref{lem:c3-jac-schwarz}.
+
+Write $L \in M_n(U)$ for the linear matrix of $E$ reduced modulo $\xi_y$, and
+$N$ for the sum of terms of degree at least two in $U[[Z_1, \dots, Z_n]]^n$.
+Equipping $\Frac(U)^n$ with the supremum norm, the adjugate formula
+$L^{-1} = (\det L)^{-1} \operatorname{adj}(L)$ gives $\|L^{-1}\| \le 1/a$ over
+$\Frac(U)$ since the entries of $L$ lie in $U$. Put $d = \rho(y)/a$; then
+$0 \le d < a \le 1$. On the closed ball $B_d = \{x \in U^n : \|x\| \le d\}$,
+every monomial of degree $m \ge 2$ has norm at most $d^m \le d^2$ and, by
+telescoping $x^\alpha - (x')^\alpha$ into a sum of $m$ differences with
+$(m - 1)$-fold factors of norm at most $d^{m-1} \le d$, has Lipschitz constant
+at most $d$. By convergence of the series on $B_d$ (as $d < 1$), $N$ has norm
+at most $d^2 \le \rho(y)$ and Lipschitz constant at most $d$ on $B_d$.
+Consequently, the map
+\[
+  x \longmapsto L^{-1}\bigl([y] - N(x)\bigr)
+\]
+carries $B_d$ into itself (since $\|[y] - N(x)\| \le \max(\rho(y), d^2) = \rho(y)$
+and $\|L^{-1}\| \le 1/a$) with Lipschitz constant at most $d/a < 1$.
+Completeness of $U$ yields a fixed point $x_* \in B_d$, also when $d = 0$
+(where $B_0 = \{0\}$ and $x_* = 0$).
+
+Choose sharp representatives $z_1, \dots, z_n \in O$ of the entries of $x_*$ in
+the untilt $U = R/(\xi_y)$ (available by sharp surjectivity from the monic-root
+property). Then $|z_i| = |[z_i]|_{\xi_y} = |x_{*, i}|_{\xi_y} \le d = \rho(y)/a$,
+giving $\rho(z) a \le \rho(y)$, and $E([z]) \equiv L x_* + N(x_*) = [y]
+\pmod{\xi_y}$. Substituting $Z = [z]$ into $G(E(Z)) = u(Z) G'(Z)$ and using
+$E([z]) \equiv [y] \pmod{\xi_y}$ gives
+\[
+  u([z]) G'([z]) = G(E([z])) \equiv G([y]) = \xi_y \equiv 0 \pmod{\xi_y}.
+\]
+Since $u \in R[[Z]]^\times$, $u([z]) \in R^\times$ is a unit, so $\xi_y$
+divides $G'([z])$ in $R$: write $G'([z]) = w \xi_y$ with $w \in R$. Reducing
+from $R = W(O)$ to the Witt ring $W(k_O)$ of the residue field carries both
+distinguished elements $G'([z])$ and $\xi_y$ to $p$ times a unit (in fact to
+$p$), whence the image of $w$ in $W(k_O)$ is a unit and therefore
+$w \in R^\times$. Thus $(G'([z])) = (\xi_y)$.
+
+For uniqueness, let $z, z' \in O^n$ satisfy $\rho(z), \rho(z') \le d' < a$ and
+$E([z]) \equiv [y] \equiv E([z']) \pmod{\xi_y}$. Their images $x, x' \in U^n$
+lie in $B_{d'}$ and satisfy $x - x' = L^{-1}(N(x') - N(x))$, so the Lipschitz
+bound on $B_{d'}$ yields $\|x - x'\| \le (d'/a) \|x - x'\|$. Since $d'/a < 1$,
+we obtain $x = x'$ in $U^n$, i.e., $[z] \equiv [z'] \pmod{\xi_y}$. This proves
+uniqueness of the evaluated tuple without any uniqueness assumption on its
+sharp representatives.
+\end{proof}
+
+Let $W \to V$ be a morphism over the original frame between homogeneous strict
+normal crossings opens of admissible models of one function field $K$, with the
+same pulled-back invertible boundary. The ground $\Lambda$ is faithful and the
+boundary contains the base parameters. We make no stability assumption on these
+model ideals. Take compatible affine charts at the two centres with strict
+chart rings $S, S'$, defining equations $F, F'$, and a log lift
+$\Phi \colon S \to S'$ of the lower map. Thus $\Phi(F) = v F'$ with
+$v \in (S')^\times$ a unit, and for every lower log coordinate $x_i$ its image
+factors as
+\[
+  \Phi(x_i) = u_i \prod_l (x'_l)^{a_{il}}
+\]
+with $u_i \in (S')^\times$ a unit and only upper log coordinates $x'_l$
+appearing in the product. The boundary monomials $M, M'$ agree up to a unit:
+$\Phi(M) = u_M M'$ with $u_M \in (S')^\times$.
+
+We recall why these choices can always be made. Shrink about both centres until
+the affine map and the factorizations of all lower log coordinates hold, using
+factoriality in the regular upper local ring. Strict log charts with exactly
+the chosen branch parameters come from the first truncation and lifting
+calculation of Lemma~\ref{lem:c3-disc-refine}. The count of coordinates on both
+sides, at any boundary centre, is
+\[
+  d = \dim \Lambda + \trdeg_{\Frac \Lambda} K + \log_p[\kappa : \kappa^p].
+\]
+Indeed, the finite-type dimension formula at a point over the closed base point
+of $\Lambda$ and the Frobenius length computation in
+Lemma~\ref{lem:c3-disc-refine} give this formula also for any already chosen
+strict chart. For the log lift $\Phi$, lift the unit factors $u_i$ of the
+monomials in the upper completion and lift the ordinary coordinate images
+arbitrarily. The coordinate lifting property modulo successive powers of
+$(p, M')$, with $M'$ the upper boundary monomial, produces $\Phi$ lifting the
+map of boundary completions. The exponents in $\Phi(M)$ coincide with those of
+$M'$ by comparison on the lower and upper rings. The multiplier $v$ in
+$\Phi(F) = v F'$ becomes a unit after shrinking: modulo a component parameter
+$x'_l$ passing through the centre, both $M'$ and $\Phi(M)$ vanish, so
+$\Phi(F) = v F'$ reduces to $p(1 - v) \equiv 0 \pmod{x'_l}$, and $p$ remains
+regular modulo $x'_l$ by the regular-sequence test in
+Lemma~\ref{lem:c3-disc-refine}, forcing $v \equiv 1 \pmod{x'_l}$. All these
+choices work equally well for two charts of the same open, or after shrinking
+around a common centre.
+
+\begin{lemma}[First derivatives and a relative section]
+\label{lem:c3-jac-section}
+Take a Witt lift $j'$ of a boundary point on $W$ and the upper relative
+expansion $J'$. Write $j = j' \Phi$, and set $d_i = x_i$ for a lower log entry
+and $d_i = 1$ otherwise. The equations
+\[
+  J'(\Phi x_i) = j(x_i) + j(d_i) E_i, \qquad E_i(0) = 0
+\]
+define integral power series $E_i$. Their linear determinant $\det E'(0)$
+equals $j'(\Delta)$ for a single element $\Delta \in S'$ defined by $\Phi$
+alone, and its norm $a = |j'(\Delta)|_{j'(F')}$ in the central untilt is at
+most $1$. If $W$ is open in the normalized blowup of an admissible ideal $I$ on
+$V$ whose norm $|I|$ is constant on the lower open radius-$r$ ball of the point
+($0 < r \le 1$), then $a \ge r^d$, and for every $0 < t \le 1$ the lower open
+radius-$rt$ ball lies in the upper open radius-$t$ ball. The upper open unit
+ball always lies in the lower one.
+\end{lemma}
+
+\begin{proof}
+For each ordinary (non-log) lower coordinate $x_i$, we have $d_i = 1$ and
+$J'(\Phi x_i)(0) = j'(\Phi x_i) = j(x_i)$, so $E_i = J'(\Phi x_i) - j(x_i)$ is
+an integral series with $E_i(0) = 0$. For each lower log coordinate $x_i$, the
+monomial factorization $\Phi(x_i) = u_i \prod_l (x'_l)^{a_{il}}$ yields
+\[
+  J'(\Phi x_i) = j(x_i) \cdot \frac{J'(u_i)}{j'(u_i)} \prod_l (1 + Y'_l)^{a_{il}}.
+\]
+Since $u_i \in (S')^\times$, the quotient $J'(u_i)/j'(u_i)$ is an integral
+series with constant term $1$, and dividing by the central value $j(x_i)$ before
+subtracting $1$ produces an integral series $E_i$ with $E_i(0) = 0$ using unit
+series and powers of $1 + Y'_l$. The linear coefficient matrix before applying
+$j'$ has entries
+\[
+  D_{il} =
+  \begin{cases}
+    a_{il} + d'_l \, \partial_l(u_i)/u_i & \text{for a lower log entry } i,\\
+    d'_l \, \partial_l(\Phi x_i) & \text{otherwise},
+  \end{cases}
+\]
+where $d'_l = x'_l$ for an upper log entry and $d'_l = 1$ otherwise (with
+$a_{il} = 0$ whenever $l$ is not an upper log entry). Here the derivations
+$\partial_l \colon S' \to S'$ are prescribed by the first-order coordinate
+increments on $S'$, obtained from coordinate lifting over the square-zero
+extension $S'[\varepsilon_1, \dots, \varepsilon_d]/(\varepsilon)^2$. Uniqueness
+of coordinate lifts modulo successive powers of $p$ identifies the specialized
+first-order map $J' \bmod (Y')^2$ with $j' \circ (\mathrm{id} + \sum_l d'_l \partial_l Y'_l)$,
+so $\Delta = \det D \in S'$ satisfies $\det E'(0) = j'(\Delta)$ for every Witt
+lift $j'$. Because $j'(\Delta) \in R = W(O)$, its norm $a$ in the central
+untilt satisfies $a \le 1$. Notice that the construction of $\Delta$ uses only
+the two strict rings, a log lift of equal coordinate length, and a Witt lift of
+the upper chart. In particular, different choices of $j'$ realizing the same
+boundary point give the same determinant in its untilt by continuity on the
+boundary completion $S'/(F')$.
+
+Substituting $Y \mapsto E(Y')$ into the lower expansion $J$ recovers the upper
+expansion $J'$ on $\Phi(S)$, because both homomorphisms $S \to R[[Y']]$ agree
+on all coordinates $x_i$ and are uniquely determined in each degree of $Y'$ and
+modulo each power of $p$. Since each $E_i$ is integral with zero constant term,
+evaluating at a tuple of radius $< t \le 1$ produces lower increments of radius
+$< t$. This proves that the upper open unit ball lies in the lower open unit
+ball, and the same inclusion holds for all smaller radii $0 < t \le 1$. In
+passing to geometric points we use the identification of a relative polydisc
+with the logarithmic ball: explicitly, divide coordinate differences in the
+second untilt by the nonzero central log factors $j'(d'_l)$ and take sharp
+representatives. Uniform nearness and coordinate lifting at every positive
+precision ensure that the expansion gives the specified evaluation on all chart
+elements, as in the proof of Theorem~\ref{thm:c3-disc-section}. The radius is
+the maximum of the normalized differences and is independent of choices by
+Lemma~\ref{lem:c3-mc-fine}. At radius $1$ this recovers the intrinsic open unit
+ball condition: uniform nearness yields the geometric reduction and every local
+monomial is a product of branch powers and a unit, while conversely the
+relative conditions for the branch parameters and the common ordinary reduction
+give all the strict chart inequalities, with uniform nearness on the chart by
+approximation or Lemma~\ref{lem:c3-mix-cutoff}.
+
+For the lower bound on $a$ and the inverse ball inclusion, apply
+Theorems~\ref{thm:c3-disc-chart} and~\ref{thm:c3-disc-section} on the
+normalized ratio chart through the centre, with every lower parameter rescaled
+by $[b]$, where $b \in O$ has $|b| = r$. The proofs of those theorems work for
+arbitrary rescalings. Every evaluation being tested on the rescaled open unit
+polydisc defines a point of the boundary tube (by localization at the kernel of
+the evaluation) lying in the lower open radius-$r$ ball, so the constant ideal
+norm hypothesis on $I$ applies across the entire polydisc. As in
+Corollary~\ref{cor:c3-disc-det}, the resulting section
+$\sigma \colon S' \to R[[Y]]/(G_b(Y))$ has integral increments
+$\Theta = (\Theta_1, \dots, \Theta_d)$ with zero constant terms and satisfies
+\[
+  E(\Theta) \equiv [b] Y \pmod{G_b(Y)}
+\]
+for the rescaled lower equation $G_b(Y) = J(F)([b] Y)$. For clarity, the
+section $\sigma$ and the Taylor substitution $J'(\Theta)$ first agree on every
+truncation modulo $(Y)^k$ (for fixed $k \ge 1$) and modulo $[\varpi]^N$ (for
+arbitrary $N \ge 1$, with $0 < |\varpi| < 1$ so that $p$ is nilpotent modulo
+$([\varpi]^N, G_b)$), by coordinate lifting. The quotient by $G_b$ modulo each
+variable power $(Y)^k$ is separated for these scalar powers $[\varpi]^N$, as in
+Lemma~\ref{lem:c3-disc-divide} (since $G_b(0) = \xi_0$ is nonzero in $R$ and
+$[\varpi]$ is a non-zero-divisor modulo $\xi_0$). Passing from all truncations
+modulo $(Y)^k$ to the full power series ring $R[[Y]]$ is valid because the
+constant term $G_b(0) = \xi_0$ is nonzero in the domain $R$: the coefficients
+of the putative multiplier of $G_b$ are uniquely determined and compatible by
+increasing degree. Cancellation of the log factors $j(d_i)$ in the congruence
+$j(d_i)(E_i(\Theta) - [b] Y_i) \equiv 0 \pmod{G_b}$ is valid in
+$R[[Y]]/(G_b)$ by Lemma~\ref{lem:c3-disc-divide} (as $R[[Y]]/(G_b)$ is a domain
+in which $|j(d_i)|_{\xi_0} > 0$). Comparing linear terms modulo $G_b(0) = \xi_0$
+(noting that the multiplier of $G_b$ has zero constant term since
+$E(\Theta(0)) = 0$) gives $E'(0) \Theta'(0) \equiv [b] I_d \pmod{\xi_0}$, and
+taking determinants yields $a = |\det E'(0)|_{\xi_0} \ge |[b]^d|_{\xi_0} = r^d$
+since $|\det \Theta'(0)|_{\xi_0} \le 1$.
+
+Finally, substituting parameters $y$ of norm $\rho(y) < t$ (for $0 < t \le 1$)
+into $\sigma$ gives upper increments $\Theta([y])$ of norm strictly below $t$,
+establishing the inclusion of the lower open radius-$rt$ ball in the upper open
+radius-$t$ ball. To check that this realization respects an arbitrary support
+ring of the second point $Q$, note that the chosen lower generator $f_0$ of the
+blowup ideal $I$ has constant positive norm throughout the lower radius-$r$
+disc by Theorem~\ref{thm:c3-disc-chart}, hence $Q(f_0) \neq 0$ and $f_0$ is
+invertible in the support ring of $Q$. The normalized $f_0$-chart lies inside
+the localization by $f_0$, and any further inverted elements cutting out the
+chart of $W$ are units at the common centre of the disc, hence also units in
+the support ring of $Q$. Thus the new chart evaluation realizes $Q$ itself with
+its original support ring.
+\end{proof}
+
+\begin{proofidea}
+To promote the local determinant $\Delta \in S'$ of
+Lemma~\ref{lem:c3-jac-section} to a canonical global ideal $J_{W/V}$ on $W$, we
+first show that changing the log lift $\Phi$ modifies the evaluated Jacobian
+matrix $D$ by a rank-one perturbation $z \, dF' = (v^{-1} z \, dF) D$, so the
+matrix determinant lemma scales $\det D$ by the unit ratio $\widetilde{v}/v$
+even when $D$ is singular. Writing $W$ as an open in a normalized blowup of an
+admissible ideal $I$ on $V$, constancy of $|I|$ on a small boundary-power ball
+of radius $b^{m+1}$ gives the uniform lower bound $|\Delta| \ge |h|^{(m+1)d}$.
+Approximating $\Delta$ in the upper affine ring modulo a higher power of $h$
+yields a regular function $f$ whose divisibility into $h^{(m+1)d}$ at every
+boundary centre is forced by a centred discrete-valuation test; factoriality
+makes $f$ a boundary monomial, and matching valuations along boundary divisors
+glues the local generators into $J_{W/V}$.
+\end{proofidea}
+
+\begin{theorem}[The Jacobian ideal]\label{thm:c3-jac-ideal}
+There is a homogeneous invertible boundary monomial ideal $J_{W/V}$ on $W$
+whose norm at each boundary point equals the norm of the linear determinant
+$|j'(\Delta)|_{j'(F')}$ for any compatible pair of strict charts and log
+lifts. This norm is positive, at most $1$, and continuous, and it is
+multiplicative for compositions.
+\end{theorem}
+
+\begin{proof}
+First fix compatible strict charts $S, S'$ with equations $F, F'$. For two log
+lifts $\Phi, \widetilde\Phi \colon S \to S'$ of the same map on boundary
+completions, their difference $\widetilde\Phi - \Phi$ is divisible by the
+non-zero-divisor $F'$ in $S'$, so setting
+\[
+  \partial(s) = \frac{\widetilde\Phi(s) - \Phi(s)}{F'} \pmod{F'}
+\]
+defines a map $\partial \colon S \to S'/(F')$. Subtracting the two product
+identities $\widetilde\Phi(ab) = \widetilde\Phi(a)\widetilde\Phi(b)$ and
+$\Phi(ab) = \Phi(a)\Phi(b)$, dividing by $F'$, and reducing modulo $F'$ shows
+that $\partial$ is a derivation for the common map $\Phi \bmod F'$. Work in
+the fraction field of the evaluated untilt $U = R/(j'(F'))$, and let $z$ be the
+column vector with entries $z_i = j'(\partial(x_i))/j(d_i)$, where the
+numerator is evaluated in $U$. Let $dF$ and $dF'$ denote the row vectors of
+evaluated relative derivatives $(dF)_i = j(d_i \partial_i F)$ and
+$(dF')_l = j'(d'_l \partial_l F')$, let $D$ and $\widetilde D$ be the evaluated
+matrices of Lemma~\ref{lem:c3-jac-section} for $\Phi$ and $\widetilde\Phi$, and
+write $\Phi(F) = v F'$ and $\widetilde\Phi(F) = \widetilde v F'$ with
+$v, \widetilde v \in (S')^\times$ (identifying $v, \widetilde v$ with their
+images in $U^\times$). The product and chain rules give the three identities
+\[
+  \widetilde D - D = z \, dF', \qquad
+  dF \, D = v \, dF', \qquad
+  \widetilde v - v = dF \, z.
+\]
+Indeed, applying $d'_l \partial_l$ to $\widetilde\Phi(x_i) - \Phi(x_i) = F' q_i$
+modulo $F'$ and dividing by $j(d_i)$ yields $\widetilde D - D = z \, dF'$;
+applying $d'_l \partial_l$ to $\Phi(F) = v F'$ modulo $F'$ yields
+$dF \, D = v \, dF'$; and applying the derivation $\partial$ to $F$ yields
+$\widetilde v - v = \partial(F) = dF \, z$. Here the chain rule and the
+evaluation of $\partial(F)$ rely on the fact that any derivation $S \to U$ into
+the integral evaluated ring is determined by its values on the chart
+coordinates: lifting to dual numbers $U[\varepsilon]/(\varepsilon)^2$ and
+reducing modulo ideals $([w])$ of arbitrarily small positive norm (where $p$ is
+nilpotent since $|p|_U < 1$) applies formal \'etaleness of $S$ over $\ZZ[x]$,
+and separatedness of $U$ gives exact equality before any division by $j(d_i)$.
+Since $v$ is a unit in $U$, the first two identities rewrite as
+$\widetilde D = (I + v^{-1} z \, dF) D$, and the matrix determinant lemma
+together with the third identity yields
+\[
+  \det \widetilde D
+  = \det\bigl(I + v^{-1} z \, dF\bigr) \det D
+  = \bigl(1 + v^{-1} dF \, z\bigr) \det D
+  = \frac{\widetilde v}{v} \det D.
+\]
+Since $v, \widetilde v \in (S')^\times$, the multiplier $\widetilde v / v$ has
+norm $1$, and the identity holds identically including when the matrices $D$
+and $\widetilde D$ are singular.
+
+For a composition of morphisms, substituting the series $E$ shows that products
+of the relative matrices compute the composite matrix, so determinants
+multiply. For a comparison between two charts of the same open, the determinant
+norm is $1$ by Lemma~\ref{lem:c3-jac-section} applied with the unit ideal
+$I = (1)$ and $r = 1$ (giving $1 \le a \le 1$). To compare two general pairs of
+compatible charts at a boundary point, choose one smaller lower affine chart
+inside the intersection of the two lower affines about the image of the centre,
+and one smaller upper affine chart inside both upper affines above it about the
+upper centre. For each original pair, comparing each lower chart to the common
+smaller lower chart and each upper chart to the common smaller upper chart
+yields two log lifts from the old lower ring to the common upper ring: one
+passing through the old upper ring, and one passing through the common lower
+ring. These two maps agree modulo the upper equation and hence differ only by a
+choice of log lift, already shown to preserve the determinant norm. Since the
+same-open comparison factors have norm $1$, the determinant norm is independent
+of all chart and lift choices and is multiplicative for compositions.
+
+Next, write $W$ as an open subscheme of the normalized blowup over $V$ of the
+pullback $I$ to $V$ of the global model ideal defining the ambient model of
+$W$; this is the normalized graph argument, since $W$ already maps to $V$ and
+makes that global ideal principal. Choose a lower affine on $V$ on which the
+boundary is generated by $h$, and pick an integer $m \ge 0$ with $h^m \in I$.
+At any boundary point $P$ of the upper chart over this lower affine, set
+$b = |h|_P \in (0, 1)$, so $|I|_P \ge b^m$. On the lower open ball of radius
+$b^{m+1}$ about $P$, Lemma~\ref{lem:c3-mc-fine} shows that every lower
+generator of $I$ varies in the target untilt by at most $b^{m+1}$ and that the
+first equation has norm at most $b \cdot b^{m+1} = b^{m+2}$ there. Under the
+change of equation, generators of $I$ whose old norms are at least $b^m$ retain
+their exact norms, while smaller generators remain strictly below the old
+maximum $|I|_P \ge b^m$. Consequently, the norm $|I|$ is constant on the lower
+open ball of radius $b^{m+1}$. Lemma~\ref{lem:c3-jac-section} with
+$r = b^{m+1}$ therefore yields
+\[
+  |j'(\Delta)|_{j'(F')} \ge b^{(m+1)d}.
+\]
+This bound holds for every boundary point of the upper chart lying over the
+chosen lower affine.
+
+Put $k = (m + 1) d$. Using the strict presentation of the upper affine ring as
+dense in $S'/(F')$ for the $h$-adic topology, approximate $\Delta$ modulo
+$(F', h^{k+1})$ by a regular function $f$ in the upper affine ring. Since
+$|h|_P^{k+1} < |h|_P^k \le |j'(\Delta)|_{j'(F')}$ at every boundary point $P$
+of this chart, the ultrametric inequality gives $|f|_P = |j'(\Delta)|_{j'(F')}
+\ge |h|_P^k > 0$ on all boundary points of this chart. We claim that $f$
+divides $h^k$ in the regular (hence normal) local ring $R_z$ of every boundary
+centre $z$ of this chart. (If a height-one prime through $z$ violated
+divisibility, its order on $f$ would exceed $k$ times its order on $h$; for a
+boundary prime this directly contradicts $|f| \ge |h|^k$ at its divisorial
+norm, while for a prime off the boundary one must still test at a boundary
+centre. The following argument handles both cases uniformly.)
+
+First, $f \neq 0$ in $R_z$ by testing at any boundary valuation centred at $z$.
+Suppose for contradiction that $x = h^k / f$ does not belong to $R_z$. Consider
+the ring $R_z[x^{-1}]$ obtained by adjoining $x^{-1} = f/h^k$. We claim that
+there is a prime (in fact maximal) ideal of $R_z[x^{-1}]$ lying over $\fm_{R_z}$
+in which $x^{-1}$ vanishes. Otherwise, $1$ lies in the ideal
+$(\fm_{R_z}, x^{-1})$ of $R_z[x^{-1}]$, so $1 = m_0 + \sum_{j=1}^N r_j x^{-j}$
+with $m_0 \in \fm_{R_z}$ and $r_j \in R_z$; collecting powers of $x^{-1}$ and
+dividing by the unit $1 - m_0 \in R_z^\times$ gives a monic integral equation
+for $x$ over $R_z$, contradicting normality of $R_z$. Localize $R_z[x^{-1}]$ at
+such a maximal ideal to obtain an excellent local domain of positive dimension
+(containing $h \neq 0$ in its maximal ideal), and take the order valuation of
+an irreducible component of the closed fibre of the normalized blowup of its
+maximal ideal. Its order on $h$ is positive and finite, and its order on
+$x^{-1}$ is positive. Rescaling yields a boundary tube test on the function
+field $K$ centred at $z$, which is realized by the untilt hypothesis and
+satisfies $|x^{-1}| < 1$, i.e., $|f| < |h|^k$, contradicting $|f| \ge |h|^k$.
+
+Thus $f$ divides $h^k$ in $R_z$. Shrink about each boundary point to the open
+locus where $f$ divides $h^k$. Because $R_z$ is a regular local ring (hence
+factorial) and $h$ is a product of powers of distinct boundary parameters, the
+divisor $f$ of $h^k$ is locally a unit times a boundary monomial, so $(f)$ is
+an invertible boundary monomial ideal on this open. On overlaps of two such
+opens, the two local invertible ideals coincide: their orders agree at the
+generic points of all boundary divisors (by the norm formula) and both are the
+unit ideal off the boundary, so they coincide globally on the overlap by
+normality of $W$. Gluing with the unit ideal off the boundary produces a global
+invertible boundary monomial ideal $J_{W/V}$ on $W$ with the prescribed norm
+(which is positive and at most $1$ everywhere on the boundary tube).
+Lemma~\ref{lem:c3-germ-homogeneous} ensures that $J_{W/V}$ is homogeneous.
+Continuity of $|J_{W/V}|$ follows locally from the ideal norm of a generator,
+or globally by extending $J_{W/V}$ from the open $W$ to its ambient model and
+expressing $|J_{W/V}|$ as a ratio of global admissible ideal norms via the
+blowup composition formula of Lemma~\ref{lem:c3-compose-centers}.
+\end{proof}
+
+\begin{proofidea}
+Given a lower displacement $y$ of radius strictly below $a^2$, the quantitative
+Newton lift (Lemma~\ref{lem:c3-jac-newton}) applied to the coordinate-change
+series $E$ inverts $E$ on the ball of radius $a^2$ with norm amplification at
+most $a^{-1}$, placing the lifted upper parameters inside the open unit ball
+(and inside the closed ball of radius $r/a$ whenever $\rho(y) \le r$).
+Because the denominator of the upper normalized generator chart divides a
+boundary power, it is nonzero at $Q$ and hence invertible in $Q$'s support
+ring, ensuring that the lifted evaluation realizes $Q$ itself.
+\end{proofidea}
+
+\begin{theorem}[The inverse radius]\label{thm:c3-jac-ball}
+Let $P$ be a boundary point on $W$ and put $a = |J_{W/V}|_P$. If a point $Q$
+belongs to the lower open ball of radius $a^2$ about $P$, then $Q$ lies in the
+upper open unit ball about $P$. If in addition $Q$ lies in the lower closed
+ball of radius $r$ about $P$, then $Q$ belongs to the upper closed ball of
+radius $r/a$ about $P$.
+\end{theorem}
+
+\begin{proof}
+Use compatible strict charts at the centres of $P$ on $W$ and $V$ together with
+the relative expansion $J'$ and integral zero-constant series $E$ of
+Lemma~\ref{lem:c3-jac-section}. Represent the lower displacement of $Q$ from
+$P$ by sharp parameters $y \in O^d$ with $\rho(y) < a^2$. Substituting $E$ into
+the lower equation $G = J(F)$ gives $G(E) = J'(\Phi F) = J'(v F') = J'(v) G'$,
+where $J'(v)$ is a unit in the series ring since $v \in (S')^\times$, and
+$|\det E'(0)|_{\xi_0} = |j'(\Delta)|_{j'(F')} = a$ by
+Theorem~\ref{thm:c3-jac-ideal}. Lemma~\ref{lem:c3-jac-newton} therefore yields
+upper parameters $z \in O^d$ of radius $\rho(z) \le \rho(y)/a < a \le 1$ with
+the prescribed untilt ideal $(G'([z])) = (\xi_y)$ and
+$E([z]) \equiv [y] \pmod{\xi_y}$.
+
+Evaluating the upper expansion $J'$ at $[z]$ modulo $\xi_y$ defines an upper
+point whose restriction to the lower chart has exactly the given lower values
+of $Q$, by the substitution identity $J'(\Phi s) = J(s) \circ E$. The support
+convention causes no loss here: writing $W$ as an open in the normalized blowup
+over $V$ as in Theorem~\ref{thm:c3-jac-ideal}, the upper normalized generator
+chart selected by this upper evaluation has a denominator $f_0$ dividing a
+boundary power on that chart. Its image under the upper evaluation is therefore
+nonzero (since the boundary norm is positive), hence also nonzero as evaluated
+by $Q$ on the lower chart. Consequently, $f_0$ is a unit in the support ring of
+$Q$, which therefore contains the normalized $f_0$-chart as well as the
+localization at any further denominators nonzero under the evaluation. Thus the
+upper evaluation realizes $Q$ itself. The upper radius bound
+$\rho(z) < a \le 1$ is strict, placing $Q$ in the upper open unit ball.
+Whenever $Q$ additionally lies in the lower closed ball of radius $r$, we have
+$\rho(y) \le r$ (by Lemma~\ref{lem:c3-mc-fine} when $r < 1$, and trivially from
+$\rho(y) < a^2 \le 1 \le r$ when $r \ge 1$), whence $\rho(z) \le \rho(y)/a \le r/a$,
+giving the stated closed-ball bound.
+\end{proof}
+
+\section{Contraction of the supremum on successive windows}
+
+We work under the realization and logarithmic ball hypotheses of the window
+theorem, using the monomial radius $T$ with $T^{r_0} = \pi$ ($r_0 > 0$). Write
+$B_U(P, r)$ and $\overline{B}_U(P, r)$ for the open and closed logarithmic
+balls of radius $r$ about $P$ on a strict normal crossings window $U$. All
+ideals carry their ordinary pullback norms. By
+Lemma~\ref{lem:c3-mc-representative}, the simultaneous norms of coherent ideals
+on any ball are unchanged if one restricts to actual tube points.
+
+\begin{lemma}[Equality of powers near a centre]\label{lem:c3-zoom-power}
+Let $R$ be the normal local ring at a boundary centre on a model, let $H$ be a
+nonzero ideal of $R$, and let $h \neq 0$ be a local boundary monomial. If
+$|H|^d = |h|$ for some integer $d \ge 1$ at every boundary point centred at
+$R$, then $H^d = (h)$ and $H$ is principal. In particular, if two such ideal
+norms agree up to positive powers and one of the ideals is principal and
+cosupported in the boundary, then the other ideal is principal as well.
+\end{lemma}
+
+\begin{proof}
+It suffices to have the norm equality on all discrete valuations of the
+function field $K$ dominating $R$: each such valuation has generic support
+and, after rescaling its positive finite boundary order, defines a boundary
+point centred at $R$, realized by the point hypothesis. Notice that the
+argument below requires only that $h \in R$ be nonzero (not that $h$ be a
+monomial).
+
+For any nonzero $a \in H^d$, suppose for contradiction that $a/h \notin R$. In
+the subring $R[h/a] \subset K$, the ideal generated by $\fm_R$ and $h/a$ is
+proper: otherwise, an expression for $1$ as a polynomial in $h/a$ with constant
+term in $\fm_R$ would yield (after dividing by the unit $1 - m$ and
+multiplying by a power of $a/h$) a monic integral equation for $a/h$ over $R$,
+contrary to normality of $R$. Localize $R[h/a]$ at a maximal ideal containing
+$(\fm_R, h/a)$ to obtain a local domain $R_1$, and take a discrete valuation of
+$K$ dominating $R_1$ (and hence dominating $R$). Such a valuation exists
+because $R_1$ is excellent and of positive dimension (the nonzero boundary
+generator lies in $\fm_R \subseteq \fm_{R_1}$): on the normalized blowup of
+$\fm_{R_1}$, the closed fibre is nonempty by properness and cut out by the
+nonzero Cartier ideal $\fm_{R_1} \cO$, so the local ring at a generic point of
+an irreducible component of this fibre is a discrete valuation ring dominating
+$R_1$. At this valuation we have $|h/a| < 1$, i.e., $|a| > |h| = |H^d|$,
+contradicting $a \in H^d$.
+
+Thus $H^d \subseteq (h)$, so $H^d = h L$ for an integral ideal $L \subseteq R$.
+Applying the same discrete-valuation construction directly to $R$ gives a
+valuation dominating $R$ at which $|L| = |H^d|/|h| = 1$. Since $R$ is
+Noetherian, any proper ideal contained in $\fm_R$ would have norm strictly less
+than $1$ at a valuation dominating $R$, forcing $L = R$ and hence $H^d = (h)$.
+Then $H \cdot (h^{-1} H^{d-1}) = R$, so $H$ is an invertible fractional ideal
+of the local ring $R$ and is therefore principal. For the last assertion, take
+$h$ to be the prescribed positive power of a generator of the principal
+boundary-cosupported ideal (which is nonzero since it divides a boundary
+power).
+\end{proof}
+
+\begin{proofidea}
+At a fixed boundary point $P$ on the terminal window $U_L$, the Schwarz bound
+(Lemma~\ref{lem:c3-jac-schwarz}) controls the closed radius-$\tau$ supremum
+$b_i(P)$ on $U_i$ by $\max\{\gamma, \tau s_i\}$, where $\gamma = |I|_P$ and
+$s_i$ is the open unit-ball supremum of $|I|$ on $U_i$. Because $J_i$ becomes
+principal (hence a boundary monomial) on $U_{i+1}$, its norm---and therefore
+$b_i$---is constant across the open unit ball $B_{U_{i+1}}(P, 1)$, forcing
+$s_{i+1} \le b_i(P)$. Iterating $L \ge r_0 M + 1$ times drives $\tau^L$ below
+$\tau^{r_0 M} = |\pi|_P^M \le \gamma$, collapsing $b_{L-1}(P)$ to $\gamma$ and
+rendering $I$ locally principal on $U_L$ via Lemma~\ref{lem:c3-zoom-power}.
+\end{proofidea}
+
+\begin{theorem}[Finite contraction on a tower]\label{thm:c3-zoom}
+Let $U_0, \dots, U_L$ be windows on one frame with common monomial radius $T$
+satisfying $T^{r_0} = \pi$ ($r_0 > 0$). Suppose that each step
+$U_{i+1} \to U_i$ is a homogeneous open of a normalized admissible blowup,
+possibly followed by a log blowup. For an admissible ideal $I$ on $U_0$,
+suppose that for each $0 \le i < L$ there is an admissible ideal $J_i$ on
+$U_i$, principal on $U_{i+1}$, such that at every boundary point $P$ of $U_i$,
+\[
+  |J_i|_P = b_i(P)^{D_i}, \qquad
+  b_i(P) = \sup_{Q \in \overline{B}_{U_i}(P, |T|_P)} |I|_Q, \qquad
+  D_i \ge 1.
+\]
+If $|I|_P \ge |\pi|_P^M$ on the boundary tube of $U_0$ and $L \ge r_0 M + 1$,
+then the pullback of $I$ to $U_L$ is principal at every point.
+\end{theorem}
+
+\begin{proof}
+If the boundary tube of $U_L$ is empty, then $U_L$ has no boundary points and
+$I$ is already the unit ideal everywhere on $U_L$. Otherwise, fix any boundary
+point $P$ centred on $U_L$. Because $U_L$ maps successively to every earlier
+window, $P$ has a boundary centre on every $U_i$ ($0 \le i \le L$). Note that
+$1 \ge |I|_P \ge |\pi|_P^M$ with $|\pi|_P \in (0, 1)$ implies $M \ge 0$ and
+hence $L \ge 1$. Set
+\[
+  \tau = |T|_P \in (0, 1), \qquad
+  \gamma = |I|_P, \qquad
+  s_i = \sup_{Q \in B_{U_i}(P, 1)} |I|_Q \qquad (0 \le i \le L).
+\]
+Applying the first-order estimate of Lemma~\ref{lem:c3-jac-schwarz} (with
+$r = 1$) to the coordinate expansions of local generators of $I$ at the centre
+of $P$ on $U_i$ yields
+\[
+  b_i(P) \le \max\{\gamma, \tau s_i\} \qquad (0 \le i < L),
+\]
+since on the closed $\tau$-ball $\overline{B}_{U_i}(P, \tau) \subset
+B_{U_i}(P, 1)$ the positive-degree terms of each generator contribute at most
+$\tau$ times the supremum $s_i$ on the open unit ball.
+
+On the open unit ball $B_{U_{i+1}}(P, 1)$ at the next level, the pullback of
+$J_i$ is principal and boundary-cosupported on the strict normal crossings
+window $U_{i+1}$, hence locally generated by a boundary monomial. Its norm is
+therefore constant on $B_{U_{i+1}}(P, 1)$, since every point of that open unit
+ball has the same centre and the same norms on all boundary monomials. By
+Lemma~\ref{lem:c3-mc-representative}, we may compute $s_{i+1}$ using actual
+tube representatives $Q \in B_{U_{i+1}}(P, 1)$. For every such $Q$, constancy
+of $|J_i|$ gives $b_i(Q)^{D_i} = |J_i|_Q = |J_i|_P = b_i(P)^{D_i}$, whence
+$b_i(Q) = b_i(P)$ as $D_i \ge 1$. The old centre of $Q$ on $U_i$ exists by
+projection, and $Q$ belongs to its own closed ball
+$\overline{B}_{U_i}(Q, |T|_Q)$, so $|I|_Q \le b_i(Q) = b_i(P)$. Taking the
+supremum over $Q \in B_{U_{i+1}}(P, 1)$ yields
+\[
+  s_{i+1} \le b_i(P) \qquad (0 \le i < L).
+\]
+Starting from $s_0 \le 1$ (since $I$ is an integral ideal) and noting that
+$P \in \overline{B}_{U_i}(P, \tau)$ gives $\gamma \le b_i(P)$, induction on
+$i$ yields
+\[
+  \gamma \le b_i(P) \le \max\{\gamma, \tau^{i+1}\} \qquad (0 \le i < L).
+\]
+Since $L \ge r_0 M + 1$ and $\tau \in (0, 1)$, we have
+$\tau^L < \tau^{r_0 M} = |\pi|_P^M \le \gamma$, and therefore
+$b_{L-1}(P) = \gamma$.
+
+At any fixed boundary centre of $U_L$, choose a local generator $h$ of the
+transform of $J_{L-1}$ (a local boundary monomial up to a unit). Its norm
+equals $|I|^{D_{L-1}}$ throughout the tube of that centre, so
+Lemma~\ref{lem:c3-zoom-power} implies that the pullback of $I$ is principal at
+that centre. Off the boundary, the admissible ideal $I$ is already the unit
+ideal.
+\end{proof}
+
+\section{One tower for a finite family}
+
+We now construct a single finite contraction tower extending a finite family of
+models, propagating a monomial bound along the central domain at each stage so
+that the argument rests directly on the four window theorems~(W1--W4), the
+contraction estimate of Theorem~\ref{thm:c3-zoom}, and the comparison of common
+opens.
+
+Work on a frame $X$ at any cube degree (including zero) over the admissible
+strict normal crossings base with positive exponent $N$ and its good perfect
+valuation; in the case with no other members of the family, we also allow a
+quasi-projective rank-zero frame $X$ with invertible boundary and no prescribed
+moves. Use the faithful complete ground $\Lambda$ with the specified Frobenius
+lift, and assume that the boundary $\pi$ contains all base parameters of
+$\Lambda$. We assume the point and characteristic-$p$ inputs of
+Theorem~\ref{thm:c3-window-join} (in the rank-zero case, take the large
+valuation of the realization theorem with these properties). We write
+$\vdash_w$ and $\sim_w$ for the pointwise seeing and mutual-seeing relations of
+Theorem~\ref{thm:c3-germ-leaf}. Stability on a frame refers to invariance under
+strict moves, while stability on a window also requires constancy under the
+open balls of the prescribed radius.
+
+\begin{lemma}[Changing the window on a common open]\label{lem:c3-q-overlap}
+Let $V_0, V_1$ be windows on the same frame with homogeneous common open $O$,
+the same radius ideal on $O$, and a common admissible target $H$ on $O$. For
+each $i = 0, 1$, let $J_i$ on $V_i$ represent the $D_i$-th power of the closed
+radius-ball supremum of the respective target, with $D_i > 0$. Suppose that a
+stable window ideal $A_0$ on $V_0$ has normalized blowup with principal
+transform of $J_0$ over $O$. Then there exists a stable window ideal $A_1^*$ on
+$V_1$ giving the same normalized blowup over $O$, with principal transform of
+$J_1$ over $O$, such that $|A_1^*| = |A_0|^e$ on the tube over $O$ for a single
+positive integer $e$.
+\end{lemma}
+
+\begin{proof}
+The open radius-ball tests of $V_0$ and $V_1$, and likewise their closed
+radius-ball tests, agree identically over $O$: indeed, at every boundary point
+centred in $O$, the radius $|T|$ is strictly less than $1$, so every ball of
+that radius preserves the centre (keeping it in $O$), and we may test using one
+common strict chart in $O$ at that centre. For the closed-ball supremum we may
+restrict to actual tube points by Lemma~\ref{lem:c3-mc-representative}, so the
+closed radius-ball suprema of the two targets coincide on the tube over $O$.
+The tube over $O$ is also closed under strict frame moves by equivariance of
+$V_0$ (since strict moves preserve geometric centres on an equivariant window,
+keeping them in $O$).
+
+Extend $A_0|_O$ to a homogeneous admissible ideal $\widetilde{A}_0$ on $V_1$ by
+taking the ideal of the schematic closure on $V_1$, as in
+Lemma~\ref{lem:c3-germ-homogeneous} (which remains cosupported in the closed
+boundary of $V_1$). Applying Theorem~\ref{thm:c3-mc-majorant} to
+$\widetilde{A}_0$ on $V_1$ yields an integer $e \ge 1$ and a stable window
+ideal $A_1^*$ on $V_1$ with $|A_1^*| \ge |\widetilde{A}_0|^e$ throughout the
+mixed boundary tube of $V_1$, and equality on every set closed under strict
+frame moves and open radius-ball steps on which those steps preserve
+$|\widetilde{A}_0|$. On the invariant tube over $O$, we have
+$|\widetilde{A}_0| = |A_0|$, which is preserved by both kinds of steps because
+$A_0$ is a stable window ideal on $V_0$. Hence $|A_1^*| = |A_0|^e$ on the tube
+over $O$.
+
+By Lemma~\ref{lem:c3-mc-integral} and realization, the integral closures of
+$A_1^*|_O$ and $A_0^e|_O$ coincide over $O$, so the normalized blowups of
+$A_1^*$ and $A_0$ over $O$ are identical. Because the closed radius-ball
+suprema coincide over $O$, we have $|J_1|^{D_0} = |J_0|^{D_1}$ on the tube over
+$O$, and hence also on the common normalized blowup over $O$. Since $J_0$ is
+principal and boundary-cosupported there, Lemma~\ref{lem:c3-zoom-power} applied
+at every boundary centre over $O$ shows that the transform of $J_1$ is
+principal at every boundary centre over $O$. Off the boundary, all of these
+ideals are the unit ideal.
+\end{proof}
+
+\begin{lemma}[Comparing the ideals of successive models]
+\label{lem:c3-q-relative}
+Let $V$ be a strict normal crossings open on a model $X_s$ and let $w$ be a
+sphere point centred on $V$. For an admissible ideal $A$ on $V$, a monomial
+bound at this centre exists if and only if $|A|$ is constant on the intrinsic
+open unit ball at a lift of $w$ on $V$. A normalized blowup of $A$ over $V$ can
+be placed in a model $X_t$ so that
+\[
+  t \cO_V = B A
+\]
+for an invertible boundary ideal $B$ on $V$. At a strict normal crossings
+centre over $V$ on this blowup, the model $t$ sees $s$ ($t \vdash_w s$). If $A$
+admitted the indicated monomial bound downstairs on $V$, then $s \sim_w t$.
+\end{lemma}
+
+\begin{proof}
+For the first assertion, apply the full open unit-ball calculation of
+Lemma~\ref{lem:c3-germ-faithful} to a strict chart of $V$ at the centre of $w$,
+with its own coordinates and all parameters unscaled (this calculation is
+purely local on a strict crossings chart). The supremum on the open unit ball
+of a finite maximum of generator norms is the maximum of the separate suprema.
+For each local generator of $A$, the boundary monomials appearing in its
+reduced expansion form a finite spanning list whose maximum norm at $w$ equals
+the generator's unit-ball supremum; taking the union of these lists across the
+generators of $A$, constancy of $|A|$ on the open unit ball gives a monomial
+bound for $A$ at the centre of $w$.
+
+Conversely, suppose $A$ admits a bounding list of boundary monomials at the
+centre of $w$ on $V$. Because all boundary monomial norms are fixed across the
+intrinsic open unit ball, this list immediately gives an upper bound
+$|A|_Q \le |A|_w$ at every point $Q$ of the open unit ball. To establish
+equality, choose a local generator $f$ of $A$ attaining the maximal norm
+$s = |A|_w > 0$ at $w$, express $f$ as a linear combination of the bounding
+monomials with regular coefficients at the centre, and divide by a sharp
+element $[a]$ of norm $|a| = s$ in the expansion at the lift of $w$. Each
+bounding monomial divided by $[a]$ is integral on the open unit ball and has
+constant residue in the residue field $k_O$, since its log factors change only
+by units of residue $1$; equivalently, this follows directly by factoring the
+common Teichm\"uller scalar $[a]$ from the lifted boundary monomials in the
+expansion ring before changing untilts. The regular coefficients also have
+constant residue across the open unit ball. The resulting sum therefore has
+constant residue throughout the open unit ball; since its residue is nonzero at
+the centre (where $|f|_w = |a|$), it remains nonzero throughout, forcing
+$|f|_Q = |a| = |A|_w$ and hence $|A|_Q = |A|_w$ on the entire open unit ball.
+
+For the second assertion, extend $A$ from $V$ to an admissible ideal on $X_s$
+by schematic closure and apply Lemma~\ref{lem:c3-compose-centers}. In the
+notation of the proof of Lemma~\ref{lem:c3-compose-centers} (writing
+$X_s = \Bl_P X$ with $P \cO_{X_s}$ relatively ample), take $t = P Q$, where $Q$
+is the pushforward of the twist of the extended ideal by $(P \cO_{X_s})^n$ for
+sufficiently large $n$. Then $t \cO_V = B A$ with $B = (P \cO_V)^{n+1}$, an
+invertible boundary ideal on $V$. Both $P$ and $Q$ are homogeneous by the
+induced torus linearizations.
+
+At any strict normal crossings centre over $V$ on $X_t$, the pullback of $s$ is
+already principal on $V$ and hence principal (generated by a boundary monomial)
+at the upper centre, giving $t \vdash_w s$. If $A$ had a monomial bound at the
+centre of $w$ on $V$, multiplying a bounding monomial list for $A$ by a local
+boundary-monomial generator of the invertible boundary ideal $B$ produces a
+monomial bound for $t \cO_V = B A$ at the centre on $V$, giving $s \vdash_w t$
+and hence $s \sim_w t$. Finally, if this upper open is placed on another model
+$X_{t'}$, then at every strict normal crossings centre in the open both $t$ and
+$t'$ are principal, so $t \sim_w t'$, and the seeing comparisons persist by
+transitivity (Theorem~\ref{thm:c3-germ-leaf}).
+\end{proof}
+
+\subsection{The initial domains}
+
+Write $K$ for the function field of $X$ and define the positive integer
+\[
+  r_0 = 4\Bigl(\dim \Lambda + \trdeg_{\Frac \Lambda} K + 1
+        + \log_p[\kappa : \kappa^p]\Bigr) + 1.
+\]
+Let $Y$ be the radius torsor of $(\pi, \cO)$ of index $r_0$ over $X$, with
+torsor coordinate $T$ (satisfying $T^{r_0} = \pi u$ locally for a unit $u$).
+Denote pullbacks of ideals to $Y$ and its models by an upward arrow
+$(\cdot)^\uparrow$.
+
+\begin{lemma}[A common radius and simultaneous starting domains]
+\label{lem:c3-q-start}
+The exponent $r_0$ satisfies the dimension requirement on every strict normal
+crossings domain of every model of $Y$, with the required homogeneity and
+equivariance. Each sphere point $w$ of $X$ admits a single choice of lift
+$\widehat w$ to the sphere of $Y$ usable throughout the tower.
+
+Let $C, L_1, \dots, L_n$ be homogeneous strict normal crossings opens of models
+of $X$ (equivariant opens of stable models in the case with moves), and for
+each $1 \le l \le n$ let $O_l$ be a homogeneous common open of $C$ and $L_l$.
+Then on $Y$ there exist windows $V_0, V_1, \dots, V_n$, obtained by single log
+blowups of the respective radius torsors over $C, L_1, \dots, L_n$, together
+with a homogeneous common open for $V_0$ and $V_l$ containing the centres of
+the chosen lifts $\widehat w$ of all prescribed points $w$ centred on $O_l$.
+Every chosen lift $\widehat w$ of a point $w$ centred on one of the given
+domains is centred on its corresponding window.
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:c3-q-torsor} constructs the radius torsor $Y$ over $X$. In the
+cube case, $Y$ is itself a frame over the original rank-zero base with the last
+coordinate $T$. Indeed, on the affine product with the $T$-line, adjoining the
+old cube ratios $\pi/v_i$ and the two ratios $T^{r_0}/h$ and $h/T^{r_0}$ (for a
+local base boundary generator $h$) and normalizing produces exactly the torsor
+charts, since $T$ is integral over the resulting ring and intermediate
+normalizations do not affect the final normalization. Equivalently, one takes
+the normalized blowup of the product of the old cube ideals $(v_i, \pi)$ and
+$(T^{r_0}, \pi)$, retaining the open chart on which all $\pi/v_i$ are regular
+and both last ratios $T^{r_0}/\pi$ and $\pi/T^{r_0}$ are invertible. This ideal
+is monomial for the enlarged boundary, and the two charts of the last factor
+are intersected; the description follows inductively from the definition of an
+exponent-one cube. Its condition on tube norms is the old cube condition
+together with $|T|^{r_0} = |\pi|$ (with all coordinates of positive norm), and
+its boundary is log regular by Lemma~\ref{lem:c3-q-torsor}. In the leafless
+rank-zero case, $Y$ carries its new rank-one torus scaling $T$ and no frame
+moves.
+
+Quasi-projective affine-covering sections on $Y$ are obtained by pullback from
+the original rank-zero base (or from $X$ in the leafless rank-zero case). Each
+cube chart map is affine (adjoining the displayed ratios followed by finite
+normalization), and the torsor projection $Y \to X$ is affine. Choose sections
+on the quasi-projective rank-zero base from a projective closure using
+homogeneous equations of a common degree vanishing on the excluded closed
+complement with no common zero on the base; trivialize the line bundle at the
+generic point and discard zero sections. The individual nonvanishing loci are
+affine and coincide with the loci where all ratios by the chosen section are
+regular, since the sections generate. Pulling back to $Y$ gives weight-zero
+invariant sections with the same affine-locus property.
+
+At every boundary point of any model of $Y$, the local ring $R$ lies over the
+closed point of $\Lambda$ because the boundary contains all base parameters of
+$\Lambda$. Since the ground $\Lambda$ is faithful and universally catenary and
+the function field of $Y$ is $K(T)$, the dimension formula for finite-type
+domains over $\Lambda$ (Stacks Project, Lemma~10.113.1, Tag~02IJ) gives
+\[
+  \dim R + \trdeg_\kappa \kappa(R)
+  = \dim \Lambda + \trdeg_{\Frac \Lambda} K + 1.
+\]
+In a finitely generated field extension, the logarithmic $p$-degree
+$\log_p[L : L^p]$ increases by the transcendence degree: this holds for a
+purely transcendental extension by the $p$-box basis, and a finite extension
+leaves the $p$-degree unchanged by comparing degrees over the subfields of
+$p$-th powers. Hence the effective coordinate count
+$\delta = \dim R + \log_p[\kappa(R) : \kappa(R)^p]$ satisfies
+$4 \delta + 1 = r_0$ everywhere on every model of $Y$, verifying the dimension
+requirement of Theorem~\ref{thm:c3-window-join}. The radius parameter $T$
+generates an invertible ideal whose $r_0$-th power equals the boundary $\pi$ by
+the defining unit ratio.
+
+For each sphere point $w$ of $X$, define its lift $\widehat w$ to be the Gauss
+extension of $w$ at the support residue field of $w$ with the new variable $T$
+given radius $|T|_{\widehat w} = \exp(-1/r_0)$ (so
+$|T|_{\widehat w}^{r_0} = \exp(-1) = |\pi|_w$). Its support is the generic
+point of the Laurent fibre over the support of $w$. By
+Lemma~\ref{lem:c3-q-torsor}, $\widehat w$ is a centred sphere point of $Y$. If
+$w$ is centred on any of the domains $C, L_1, \dots, L_n$ or $O_l$, the same
+calculation on a chart of that centre places the centre of $\widehat w$ on the
+radius torsor over that domain. Properness then lifts the centre of
+$\widehat w$ through every subsequent log blowup, and every untilt realizing
+$\widehat w$ has those same centres.
+
+The radius torsor over each domain $C, L_1, \dots, L_n$ coincides with the open
+over that domain in the normalized blowup of its model ideal pulled back to
+$Y$: on a ratio chart one adjoins the same ideal ratios and inverts the same
+unit $T^{r_0}/h$ (for a local boundary generator $h$), and then takes integral
+closure. In particular, the torsors over $C$ and $L_l$ agree identically over
+each common open $O_l$. A stable ideal on $X$ pulls back to a stable ideal for
+strict moves on $Y$, because restricting the old coordinates and base
+displacement of a strict move on $Y$ yields a strict move on $X$. Hence the
+torsor opens are equivariant by Lemma~\ref{lem:c3-germ-centres} and log
+regularity.
+
+Apply Theorem~\ref{thm:c3-star-resolution} to form regular log subdivisions
+(with strict normal crossings boundary) of each of the torsor opens over
+$C, L_1, \dots, L_n$. For each $1 \le l \le n$, over the common open $O_l$ the
+two subdivisions are log blowups of the same torsor domain. Their global model
+ideals on $Y$ see one another at every lifted point $\widehat w$ centred over
+$O_l$: indeed, the composition calculation of Lemma~\ref{lem:c3-q-relative}
+expresses each model ideal on the common torsor domain as an invertible
+boundary factor times a boundary monomial centre, so both model ideals admit
+monomial bounds on the common domain which pull up to both strict normal
+crossings resolutions (where they become boundary monomial ideals). Applying
+Theorem~\ref{thm:c3-germ-common} to these finitely many windows with the
+indicated lifts over $O_l$ produces regular log modifications
+$V_0, V_1, \dots, V_n$ with a homogeneous common open for each pair
+$(V_0, V_l)$ containing the centres of the prescribed lifts over $O_l$. By
+Theorem~\ref{thm:c3-star-compose}, the composite regular log modifications
+still arise from single log blowups of the individual torsors. Equivariance
+persists by Lemma~\ref{lem:c3-germ-centres} (and Theorem~\ref{thm:c3-germ-common}).
+If stable ambient models are desired at an intermediate stage,
+Theorem~\ref{thm:c3-germ-open} supplies them without altering the actual opens.
+All arguments on monomial bounds and common opens invoked here apply equally to
+$Y$, as they require only quasi-projectivity, the strict chart hypotheses, and
+(in the case with moves) the frame move axioms, all verified above.
+\end{proof}
+
+\subsection{The step on all the domains}
+
+Fix stable admissible ideals $I, a_0, b_0$ on $X$ and positive integers
+$d_a, d_b$, and set
+\[
+  \psi = d_a^{-1} \log |a_0| - d_b^{-1} \log |b_0|.
+\]
+Fix subsets $U_0, U_1, \dots, U_n$ of the norm sphere of $X$, always using the
+single chosen lift $\widehat w$ from Lemma~\ref{lem:c3-q-start} for each
+occurrence of $w$. A \emph{level at threshold $x$} consists of windows
+$V_0, V_1, \dots, V_n$ on $Y$ containing the centres of the lifts $\widehat w$
+for $w \in U_i$ ($0 \le i \le n$), together with homogeneous common opens $O_l$
+of $V_0$ and $V_l$ ($1 \le l \le n$) containing the centres of $\widehat w$ for
+all $w \in U_l$ satisfying $\psi(w) \le x$, such that on every member window
+$V_l$ ($1 \le l \le n$) both $a_0^\uparrow$ and $b_0^\uparrow$ are principal at
+every point. In the leafless rank-zero case, take only the central window
+$V_0$.
+
+\begin{lemma}[One step with comparison on the smaller sublevel]
+\label{lem:c3-q-step}
+From a level at threshold $x$, one obtains a level at any threshold $x' < x$.
+More precisely, on each window $V_i$ choose a stable ideal $J_i$ representing a
+positive integral power of the closed radius-ball supremum of $I^\uparrow$. The
+new windows are regular log blowups of homogeneous opens of the normalized
+blowups of stable window ideals $A_i$ on $V_i$, and the transforms of $J_i$ are
+principal on them; for $i = 0$ the whole normalized blowup of $A_0$ may be
+used. Moreover, at the lift $\widehat w$ of any $w \in U_0$ where $I^\uparrow$
+admits a monomial bound in $V_0$, the old and new central model ideals see one
+another, and a monomial bound for $I^\uparrow$ persists on the new central
+window.
+\end{lemma}
+
+\begin{proof}
+The target $I^\uparrow$ on $Y$ is admissible and invariant in norm under strict
+frame moves on $Y$ by restriction to $X$. Apply Theorem~\ref{thm:c3-mc-wone} in
+each window $V_i$ ($0 \le i \le n$) to choose a stable window ideal $J_i$ whose
+norm is a positive integral power of the closed radius-ball supremum of
+$I^\uparrow$. On the central window $V_0$, apply Theorem~\ref{thm:c3-mc-wfour}
+to $J_0$ to obtain a stable window ideal $A_0$ whose normalized blowup
+$(V_0)_{A_0}$ has strict normal crossings boundary and principal transform of
+$J_0$ everywhere, while preserving unit-ball constancy.
+
+For each member index $l \ge 1$, apply Lemma~\ref{lem:c3-q-overlap} on the
+common open $O_l \subseteq V_0, V_l$ to obtain a stable window ideal $A_l^*$ on
+$V_l$ whose normalized blowup agrees with $(V_0)_{A_0}$ over $O_l$, makes $J_l$
+principal over $O_l$, and satisfies $|A_l^*| = |A_0|^e$ on the tube over $O_l$
+for some integer $e \ge 1$. On $V_l$, both $a_0^\uparrow$ and $b_0^\uparrow$
+are principal everywhere and boundary-cosupported, hence invertible boundary
+monomial ideals. Apply Theorem~\ref{thm:c3-mc-wthree} on $V_l$ to the stable
+ideals $J_l, A_l^*$ with the invertible monomial ideals
+\[
+  (a_0^\uparrow)^{d_b}, \qquad (b_0^\uparrow)^{d_a}
+\]
+and the real thresholds $\exp(d_a d_b x') < \exp(d_a d_b x)$. At any chosen
+normalized lift $\widehat w$ ($w \in U_l$), the upper ratio inequality
+$|(a_0^\uparrow)^{d_b}|(\widehat w) \le \exp(d_a d_b x) |(b_0^\uparrow)^{d_a}|(\widehat w)$
+is equivalent to $\psi(w) \le x$. When this inequality holds, the centre of
+$\widehat w$ belongs to $O_l$, where strict normal crossings and principality
+of $J_l$ already hold on the normalized blowup of $A_l^*$; when it fails, the
+implication required by Theorem~\ref{thm:c3-mc-wthree} holds automatically. For
+the resulting stable window ideal $A_l$ on $V_l$, the open locus
+$W_l \subseteq (V_l)_{A_l}$ where the boundary has strict normal crossings and
+the transform of $J_l$ is principal therefore contains the centres of all
+chosen lifts $\widehat w$ ($w \in U_l$). Take $W_l$ as the open on the leaf
+blowup $(V_l)_{A_l}$ (and set $W_0 = (V_0)_{A_0}$). Each $W_i$ is homogeneous
+by torus invariance of the local strict crossings and principality tests, and
+equivariant by Lemma~\ref{lem:c3-germ-centres} applied on the old equivariant
+window $V_i$ (since strict frame moves preserve centres on $V_i$ and are
+included among the moves for window stability of $A_i$).
+
+Next, let $w \in U_l$ satisfy $\psi(w) \le x'$, so that the lower ratio
+inequality $|(a_0^\uparrow)^{d_b}|(\widehat w) \le \exp(d_a d_b x') |(b_0^\uparrow)^{d_a}|(\widehat w)$
+holds and the centre of $\widehat w$ on $V_l$ lies in $O_l$ (as $x' < x$).
+Identify the central blowup $W_0 = (V_0)_{A_0}$ over $O_l$ with
+$(V_l)_{A_l^*}$ over $O_l$. By the final assertion of
+Theorem~\ref{thm:c3-mc-wthree}, $|A_l|$ is constant on the intrinsic open unit
+ball of $\widehat w$ in $(V_l)_{A_l^*}|_{O_l} = W_0|_{O_l}$, and $|A_l^*|$ is
+constant on the intrinsic open unit ball of $\widehat w$ in $W_l$. Both open
+unit balls preserve the centre and therefore remain over $O_l$, and by
+Lemma~\ref{lem:c3-mc-representative} we may read ideal norms on actual tube
+representatives. Since $|A_l^*| = |A_0|^e$ over $O_l$, the second constancy
+gives constancy of $|A_0|$ on the open unit ball of $\widehat w$ in $W_l$.
+Moreover, on both open unit balls the invertible boundary factors $B_0, B_l$
+arising from the old model ideals on $O_l$ have constant norms, being principal
+boundary ideals on $O_l$. By the model composition formula
+$t_i \cO_{V_i} = B_i A_i$ of Lemma~\ref{lem:c3-q-relative}, the resulting
+\emph{global} model ideals of $W_0$ and $W_l$ on $Y$ have constant norms on
+each other's intrinsic open unit balls at $\widehat w$. The first part of
+Lemma~\ref{lem:c3-q-relative} therefore yields mutual seeing between these
+global model ideals at $\widehat w$. Applying Theorem~\ref{thm:c3-germ-common}
+to $W_0, W_1, \dots, W_n$ with the lifts $\{\widehat w : w \in U_l,\;
+\psi(w) \le x'\}$ produces regular log modifications retaining all indicated
+centres and forming the desired level at threshold $x'$: regular log
+modifications preserve the principality of $J_i$ (and of $a_0^\uparrow,
+b_0^\uparrow$ on member windows), the invertible unit equation of the radius
+$T^{r_0} = \pi$, and equivariance. Note that the global model ideals $t_i$ used
+in the mutual-seeing check need not themselves be stable; their opens $W_i$ are
+equivariant, and replacing the ambient models by stable ones via
+Theorem~\ref{thm:c3-germ-open} leaves the opens unchanged and preserves the
+seeing comparison as in Lemma~\ref{lem:c3-q-relative}.
+
+Finally, suppose $w \in U_0$ is a point at which $I^\uparrow$ admits a monomial
+bound at the centre of $\widehat w$ in $V_0$. By Lemma~\ref{lem:c3-q-relative},
+$|I^\uparrow|$ is constant on the intrinsic open unit ball
+$B_{V_0}(\widehat w, 1)$. For any boundary point $P \in B_{V_0}(\widehat w, 1)$,
+the closed radius-ball $\overline{B}_{V_0}(P, |T|_P)$ is contained in
+$B_{V_0}(\widehat w, 1)$ by the ultrametric inequality and the strict bound
+$|T|_P < 1$. Hence the supremum formula for $J_0$ (using tube representatives as
+above) forces $|J_0|$ to be constant on $B_{V_0}(\widehat w, 1)$. By
+Theorem~\ref{thm:c3-mc-wfour}, $|A_0|$ is also constant on
+$B_{V_0}(\widehat w, 1)$, so Lemma~\ref{lem:c3-q-relative} yields mutual seeing
+at $\widehat w$ between the old central model ideal and the model ideal of
+$W_0 = (V_0)_{A_0}$ before the final log modification. The final regular log
+modification $V'_0 \to W_0$ is the normalized blowup of a boundary monomial
+ideal (which trivially admits a monomial bound at every centre), so
+Lemma~\ref{lem:c3-q-relative} preserves mutual seeing with the preceding model,
+and transitivity gives mutual seeing between the old and new central model
+ideals at $\widehat w$. The monomial bound for $I^\uparrow$ pulls up to the new
+central window by Lemma~\ref{lem:c3-germ-test}.
+\end{proof}
+
+\begin{proofidea}
+Starting from downstairs domains $C, L_1, \dots, L_n$ prepared by
+Theorems~\ref{thm:c3-germ-leaf} and~\ref{thm:c3-germ-common} (so that $s_0$ is
+principal on $C$, $a_0, b_0$ are principal on each $L_l$, and $I$ is already
+principal on $C$ wherever $s_0 \vdash_w I$), we lift to simultaneous starting
+windows on the radius torsor $Y$ of index $r_0$ (Lemma~\ref{lem:c3-q-start}).
+Choosing $M \ge 0$ with $\pi^M \subseteq I$ and setting $L = r_0 M + 1$, we
+iterate Lemma~\ref{lem:c3-q-step} across $L$ evenly spaced thresholds
+$x_j = a - (a - a') j / L$, so Theorem~\ref{thm:c3-zoom} renders $I^\uparrow$
+principal everywhere on all final windows. At central points where
+$s_0 \vdash_w I$, mutual seeing propagates from the initial central window to
+the final one, allowing a last common-open refinement that couples the final
+central window simultaneously to the final member windows and to the initial
+central window. Descending by character blowup and contraction
+(Theorems~\ref{thm:c3-q-log}--\ref{thm:c3-q-model}) transports all
+principalities, mutual seeing on the sublevel $\psi \le a'$, and reverse seeing
+$s_0 \vdash_w t_0$ back down to stable models on $X$.
+\end{proofidea}
+
+\begin{theorem}[Extension of a finite family]\label{thm:c3-q-family}
+Let $s_0, s_1, \dots, s_n$ be stable models of $X$. Assume that $s_i$ sees both
+ideals $a_0, b_0$ of $\psi$ at all points of $U_i$ ($0 \le i \le n$) and that,
+for every $1 \le l \le n$,
+\[
+  w \in U_l, \quad \psi(w) \le a
+  \quad\Longrightarrow\quad
+  w \in U_0, \qquad s_l \sim_w s_0.
+\]
+Then for every $a' < a$ there exist stable models $t_0, t_1, \dots, t_n$ of $X$
+such that
+\begin{align*}
+  w \in U_0 &\ \Longrightarrow\
+    t_0 \vdash_w I, \quad t_0 \vdash_w s_0, \quad
+    \bigl(s_0 \vdash_w I \ \Longrightarrow\ s_0 \vdash_w t_0\bigr),\\
+  w \in U_l &\ \Longrightarrow\
+    t_l \vdash_w I, \qquad
+    \bigl(\psi(w) \le a' \ \Longrightarrow\ t_l \sim_w t_0\bigr)
+    \qquad (1 \le l \le n).
+\end{align*}
+The same assertion holds for the interior seeing relations $\vdash^\circ$ and
+$\sim^\circ$ on compact saturated sets $K_0, K_1, \dots, K_n$ under the
+corresponding interior hypotheses. Without members ($n = 0$), in rank zero, for
+arbitrary admissible $s_0, I$ the first conclusion holds on the entire good
+locus of $s_0$, with no stability condition; in particular, this yields the
+leafless family property for the norm sphere.
+\end{theorem}
+
+\begin{proof}
+First reduce to nonempty prescribed sets. Discard any member index $l \ge 1$
+with $U_l = \emptyset$, and supply it with the unit ideal $t_l = (1)$ at the
+end. If the central set $U_0$ is empty, then the compatibility hypothesis
+forces the sublevel $\{w \in U_l : \psi(w) \le a\}$---and hence also
+$\{w \in U_l : \psi(w) \le a'\}$---to be empty for every $l \ge 1$; we then
+apply the no-members case of the proof below separately to each nonempty member
+$(s_l, U_l)$ and choose the central unit ideal $t_0 = (1)$. (In the leafless
+rank-zero case, if the good locus of $s_0$ is empty, $t_0 = (1)$ suffices
+immediately.) Thus we may assume $U_0 \neq \emptyset$ and every remaining
+$U_l \neq \emptyset$, noting that the argument below applies uniformly when
+$n = 0$.
+
+Apply Theorem~\ref{thm:c3-germ-leaf} to each model $s_i$ with the two ideals
+$a_0, b_0$ of $\psi$, and for $s_0$ include $I$ as an additional separate
+ideal. On each member $l \ge 1$, restrict the resulting equivariant strict
+normal crossings open to the homogeneous open locus where $a_0$ and $b_0$ are
+simultaneously principal; by Theorem~\ref{thm:c3-germ-leaf}(2) and our
+hypothesis, this open still contains the centres of all $w \in U_l$. At every
+designated point $w \in U_l$ with $\psi(w) \le a$, the new models see one
+another by transitivity (Theorem~\ref{thm:c3-germ-leaf}). Applying
+Theorem~\ref{thm:c3-germ-common} produces a single central regular log
+refinement $C$ and corresponding member refinements $L_1, \dots, L_n$ with
+homogeneous common opens $O_l$ containing the centres of all $w \in U_l$ with
+$\psi(w) \le a$. The central domain $C$ is itself a regular log blowup of the
+log regular locus on $X_{s_0}$; it retains principality of $s_0$ everywhere,
+and principality of $I$ at the centre of every $w \in U_0$ where
+$s_0 \vdash_w I$. On each $L_l$, both $a_0$ and $b_0$ remain principal
+everywhere. In rank zero with no members, use the same construction with $U_0$
+equal to the good locus of $s_0$ and both auxiliary ideals equal to the unit
+ideal.
+
+Apply Lemma~\ref{lem:c3-q-start} to $C, L_1, \dots, L_n$ and $O_l$ to obtain
+starting windows on the radius torsor $Y$ forming a level at threshold $x = a$.
+By quasi-compactness of $X$ and admissibility of $I$, choose an integer
+$M \ge 0$ with $\pi^M \subseteq I$ on $X$. Then $|I^\uparrow| \ge |\pi|^M$ at
+every boundary point on every open in every model of $Y$, by pullback. Set
+$L = r_0 M + 1$ and perform $L$ successive steps of Lemma~\ref{lem:c3-q-step}
+at the strictly decreasing thresholds
+\[
+  x_j = a - (a - a') j / L \qquad (0 \le j \le L).
+\]
+By Theorem~\ref{thm:c3-zoom}, the pullback of $I^\uparrow$ is principal
+everywhere on every final window. Moreover, for each $w \in U_0$ with
+$s_0 \vdash_w I$, the ideal $I$ is principal at the centre of $w$ in $C$, so
+$I^\uparrow$ is principal and hence admits a monomial bound at the centre of
+$\widehat w$ in the initial central torsor window by pullback. By induction on
+the step index and transitivity, the last assertion of Lemma~\ref{lem:c3-q-step}
+implies that the initial and final central model ideals on $Y$ see one another
+at $\widehat w$ for every $w \in U_0$ with $s_0 \vdash_w I$ (note that this
+argument requires only the initial monomial bound, even if a different starting
+subdivision is used).
+
+Now include the initial central window as one additional member in a final
+application of Theorem~\ref{thm:c3-germ-common} to the final central window
+together with all final member windows. For the additional member, specify
+precisely the lifts $\{\widehat w : w \in U_0,\; s_0 \vdash_w I\}$ just
+treated; for the other final members, specify $\{\widehat w : w \in U_l,\;
+\psi(w) \le a'\}$, over which they already share common opens with the final
+central window. This produces a single regular log refinement of the final
+central window and regular log modifications of the final member windows and
+initial central window, realizing all required common opens simultaneously
+while preserving every principality on the final windows.
+
+Descend the refined final windows from $Y$ to $X$ via the character blowup and
+contraction of Theorems~\ref{thm:c3-q-log} and~\ref{thm:c3-q-ends}. The
+resulting quotients are log regular homogeneous opens of admissible models of
+$X$. In the case with moves, each descended open is equivariant by
+Theorem~\ref{thm:c3-q-equiv}, and hence lies as an open on a stable admissible
+model of $X$ by Theorem~\ref{thm:c3-germ-open}. Denote the resulting models by
+$t_0, t_1, \dots, t_n$. By Theorem~\ref{thm:c3-q-model}, on every descended
+open the transform of $I$ is principal everywhere, and on the central descended
+open the transform of $s_0$ is principal everywhere. By
+Theorem~\ref{thm:c3-q-ends}, each lifted centre $\widehat w$ contracts to the
+centre of $w$ downstairs, giving $t_0 \vdash_w I$ and $t_0 \vdash_w s_0$ on
+$U_0$, and $t_l \vdash_w I$ on $U_l$. Whenever $w \in U_l$ satisfies
+$\psi(w) \le a'$, the common open upstairs contains the centre of $\widehat w$,
+so its descended common open contains the centre of $w$ downstairs; both $t_l$
+and $t_0$ are principal there, proving $t_l \sim_w t_0$.
+
+For the reverse comparison $s_0 \vdash_w t_0$ at any $w \in U_0$ with
+$s_0 \vdash_w I$, use the identification of the extra common open upstairs with
+an invariant open of a regular log modification of the initial central window,
+which is itself a monomial modification of the radius torsor over $C$
+(by Lemma~\ref{lem:c3-q-start} and Theorem~\ref{thm:c3-star-compose}). The
+endpoint assertion of Theorem~\ref{thm:c3-q-ends} therefore places the
+descended common open inside a log blowup of $C$, containing the centre of $w$.
+Because this open lies inside the central descended open on $X_{t_0}$, the new
+model ideal $t_0$ is principal there (giving a monomial bound at the log
+regular centre of $w$). By Lemma~\ref{lem:c3-germ-test}, this monomial bound
+contracts through the log blowup to $C$ and then through the log blowup from
+$C$ to the good locus of $s_0$ (cf.\ Theorem~\ref{thm:c3-germ-leaf}(3)),
+proving $s_0 \vdash_w t_0$.
+
+For the interior version, let $K_0, K_1, \dots, K_n$ denote the given compact
+saturated sets, and pick real numbers $a' < b < c < a$. Define $U_0$ to be the
+open interior where $s_0$ sees both ideals of $\psi$, and for each $l \ge 1$
+define $U_l$ to be the corresponding open interior for $s_l$ intersected with
+\[
+  \bigl(U_0 \cap \{s_l \sim^\circ s_0\}\bigr) \cup \{\psi > c\}.
+\]
+These sets $U_i$ are open by definition of interior seeing and continuity of
+ideal norms, and the interior hypotheses ensure $K_i \subseteq U_i$ for all
+$i$ (since $c < a$). Apply the pointwise theorem to $U_0, \dots, U_n$ at the
+thresholds $b < c$. The pointwise conclusions then hold throughout the open
+sets $U_i$ (yielding $t_0 \vdash^\circ I$ and $t_0 \vdash^\circ s_0$ on $K_0$,
+and $t_l \vdash^\circ I$ on $K_l$), and the mutual-seeing conclusion holds on
+the open set $U_l \cap \{\psi < b\}$, which contains $K_l \cap \{\psi \le a'\}$
+since $a' < b$ (yielding $t_l \sim^\circ t_0$ there). For the central converse,
+on the open set $U_0 \cap \{s_0 \vdash^\circ I\}$ the pointwise implication
+gives $s_0 \vdash t_0$ everywhere, yielding $s_0 \vdash^\circ_w t_0$ whenever
+$w \in K_0$ satisfies $s_0 \vdash^\circ_w I$. In the leafless rank-zero case,
+the given test function serves only to place $K_0$ inside the interior good
+locus of $s_0$, and the exact same open-neighbourhood argument applies there.
+\end{proof}
+
+\begin{corollary}[Global stable principalization]\label{cor:c3-q-global}
+At cube level zero, let $X_s$ be a stable strict normal crossings model and let
+$J$ be a stable admissible ideal. Then there exists a stable strict normal
+crossings model $X_{s'}$ dominating $X_s$ on which $J$ is principal locally
+everywhere.
+\end{corollary}
+
+\begin{proof}
+If the norm sphere of $X$ is empty, then $X$ and $X_s$ have no boundary points
+(otherwise, a discrete valuation of $K$ dominating the local ring at a boundary
+point, constructed as in Lemma~\ref{lem:c3-zoom-power} and rescaled to give
+boundary order $1$, would yield a sphere point). Off the boundary all models
+are unchanged and $J$ is the unit ideal, so the unit model suffices.
+
+Suppose now that the norm sphere is nonempty. Apply
+Theorem~\ref{thm:c3-q-family} with $U_0$ equal to the entire sphere, both
+auxiliary ideals equal to $(1)$, no members ($n = 0$), and target ideal
+$I = s J$. The resulting stable model $X_{t_0}$ satisfies $t_0 \vdash_w s J$ at
+every sphere point $w$. Apply Theorem~\ref{thm:c3-germ-leaf} once more to $t_0$
+with the single target ideal $s J$ to obtain a stable model $X_{s'}$ whose
+strict normal crossings open $L \subseteq X_{s'}$ contains the centres of all
+sphere points with principal transform of $s J$. Every boundary point of
+$X_{s'}$ is such a centre: taking a discrete valuation of the function field
+$K$ dominating its normal local ring as in Lemma~\ref{lem:c3-zoom-power} and
+rescaling its positive finite boundary order to $1$ produces a sphere point
+centred there. Off the boundary the models are unchanged (hence regular) and
+both $s$ and $J$ are the unit ideal. Thus $X_{s'}$ is a global stable strict
+normal crossings model on which $(s J) \cO_{X_{s'}}$ is principal locally
+everywhere. In every local domain of $X_{s'}$, a product of two nonzero
+ideals that is principal forces both factors to be invertible and hence
+principal. Thus both $s$ and $J$ are principal locally everywhere on $X_{s'}$,
+and principality of $s$ yields the dominating morphism $X_{s'} \to X_s$ by
+normality of $X_{s'}$ and the universal property of the blowup. Notice that
+this one-domain argument uses only the first and fourth window assertions
+(Theorems~\ref{thm:c3-mc-wone} and~\ref{thm:c3-mc-wfour}).
+\end{proof}
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter discharges the second half of the mixed-characteristic torus
+descent and contraction tower mechanism (\texttt{MC-TORUS-DESCENT}),
+reconstructed from the anonymous 6~December 2026 Lean~4 library
+\texttt{Resolution} and aligned with the 8~December 2026 exposition
+\textbf{Part~2c} (\texttt{res-mixed-characteristic-2026-12-08}):
+\begin{itemize}
+  \item \textbf{Section~1 (Evaluated Jacobian and inverse radius):} corresponds
+        to Part~2c, Lemmas~7.3--7.4, Propositions~7.6--7.7, and
+        Lemmas~13.1--13.3 (Lemmas~\ref{lem:c3-jac-schwarz}--\ref{lem:c3-jac-section}
+        and Theorems~\ref{thm:c3-jac-ideal}--\ref{thm:c3-jac-ball}).
+        Lemma~\ref{lem:c3-jac-schwarz} is exported across volumes to Book~V,
+        Chapters~6--7 (integer window towers and first-order Witt lifts over
+        $\Spec \ZZ$).
+  \item \textbf{Section~2 (Window supremum contraction):} corresponds to
+        Part~2c, \S12.1 (Lemma~\ref{lem:c3-zoom-power} and
+        Theorem~\ref{thm:c3-zoom}).
+  \item \textbf{Section~3 (One tower for a finite family):} corresponds to
+        Part~2c, \S12 (especially Lemma~12.4, \S12.3, and Theorems~12.9
+        and~12.11; Lemmas~\ref{lem:c3-q-overlap}--\ref{lem:c3-q-step},
+        Theorem~\ref{thm:c3-q-family}, and Corollary~\ref{cor:c3-q-global}),
+        feeding directly into model interpolation (Chapter~8) and local chart
+        towers (Chapter~9).
+\end{itemize}
+\end{provenancebox}

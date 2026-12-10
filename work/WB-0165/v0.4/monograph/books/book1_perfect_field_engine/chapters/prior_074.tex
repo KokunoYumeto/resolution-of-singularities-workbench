@@ -1,0 +1,602 @@
+\chapter{Finite reduction over the polynomial hull}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname Frac\endcsname{\operatorname{Frac}}
+\expandafter\def\csname trdeg\endcsname{\operatorname{trdeg}}
+\expandafter\def\csname Der\endcsname{\operatorname{Der}}
+\expandafter\def\csname eps\endcsname{\varepsilon}
+\expandafter\def\csname pre\endcsname{\preccurlyeq}
+\expandafter\def\csname sn\endcsname#1{\left\lVert #1\right\rVert}
+\expandafter\def\csname res\endcsname#1{\overline{#1}}
+\expandafter\def\csname kk\endcsname{\kappa}
+\expandafter\def\csname Span\endcsname{\operatorname{span}}
+\section{The complete setting and the target}
+
+Let $k$ be a perfect field of prime characteristic $p$, and let $T$ be any
+full \texttt{SettingWithHull} from the anonymous author's Resolution
+\cite{p74-Resolution}. The complete source records accompany this article in
+proof-free files. We retain all their hypotheses. Write
+\[
+ \begin{gathered}
+ \eta:K\hookrightarrow P,\qquad N=T.K',\quad L=T.KK,\quad P_0=T.P_0,\\
+ R_0=\langle N,\eta(K)\rangle_{\rm ring},\qquad M_0=N\eta(K).
+ \end{gathered}
+\]
+Here $P$ is large: it is algebraically closed, spherically complete and
+norm-surjective onto $\mathbb R_{\geq0}$, has trivial norm on $k^\times$,
+and has the specified uncountable independent residue family. In particular
+its residue field is infinite. We denote the residue field of a valued
+field $F$ by $\kk_F$.
+
+The supplied hull $H:K\to P[[W_1,\ldots,W_m]]$ is a unital $k$-algebra
+map with restricted values, constant coefficient $\eta(h)$, and all the
+original strict-coefficient, base, coordinate, translation and invariance
+clauses. The Taylor map $\tau:L\to P[[X_1,\ldots,X_d]]$, $d=n+n'$,
+has constant coefficient $x$ on $x$, prescribed images of the orthonormal
+$p$-basis of $L$, and all coefficients bounded by $|x|$. If $u$ is the
+orthonormal $p$-basis of $N$, the base series are $s_i=\tau(u_i)-u_i$.
+The complete formal action clause of $T$, including its integral
+zero-constant tuples and its polydisc automorphism, is retained.
+
+The accepted restriction producer \cite{p74-Restriction} states that
+$R(x)=\tau(x)(T.\mathrm{lift})$ is an isometric ring homomorphism, has
+constant coefficient $x$, is constant on $N$, is restricted on
+$\overline{R_0}$, and satisfies $R(\eta(h))=H(h)$. It also places
+$\overline{R_0}$ in $L$.
+
+Let $h=(h_1,\ldots,h_M)$ and $A\in\operatorname{Mat}_M(P)$ be any
+original orthonormal flag. Explicitly, $A$ is lower triangular with entries
+in $N$, its diagonal entries are nonzero and belong to $P_0$, and
+\[
+ x_a=\sum_l A_{al}\eta(h_l),\qquad |x_a|\leq1,
+ \qquad |c_a|\leq\left|\sum_b c_bx_b\right|
+ \quad(c_b\in N).
+\]
+Set $r_a=\sum_l A_{al}H(h_l)=R(x_a)$. These series are integral and
+restricted. The condition $T.\mathrm{IsLarge}(h)$ consists of both:
+\begin{enumerate}
+\item every $W_l$ lies in the $P$-linear span of the $H(h_a)$;
+\item there are $m$ integral series $v_l$ in their $N$-linear span such
+that $|G_I|\leq\sn{G(v)}$ for every polynomial $G$ over $P$ and every
+coefficient $G_I$.
+\end{enumerate}
+We assume the original condition $T.\mathrm{OrthonormalOverUnitBall}$:
+for every integral $N$-orthonormal family $y_b\in\overline{R_0}$,
+every large isometric extension $i:P\hookrightarrow Q$, and every bounded
+series $c_b\in Q[[Z_1,\ldots,Z_j]]$,
+\begin{equation}\label{eq:orth}
+ \sn{c_a}\leq
+ \left\lVert\sum_b c_b(i_*s)\,i_*\tau(y_b)\right\rVert.
+\end{equation}
+This is an original quantified hypothesis of the target. Its full producer
+has also been independently accepted \cite{p74-Orthonormal}.
+
+\begin{definition}[Frame reduction algebra]\label{def:pff-f-frame}
+For an isometric extension $i:P\hookrightarrow Q$, write $H_Q=i_*H$,
+$B=i(A)$, $r_a^Q=i_*r_a$, and
+\[
+ V_Q=\Span_Q H_Q(K),\qquad D_Q=\kk_Q[W_1,\ldots,W_m],\qquad
+ C_Q=\kk_Q[\res{r_1^Q},\ldots,\res{r_M^Q}]\subseteq D_Q.
+\]
+The bar is the polynomial reduction of an integral restricted series.
+All elements of $V_Q$ are restricted; $V_Q$ is a $Q$-algebra since $H_Q$
+is multiplicative, and it contains $Q[W]$ by the coordinate-span condition.
+\end{definition}
+
+Besides the restriction theorem, we use the accepted ordinary isometry
+extension and large-extension construction \cite{p74-Ambient}. They provide
+a large $Q$ with $|P|<|\kk_Q|$, and extend any isometric embedding of a
+subfield $F\subseteq Q$ to an automorphism if
+$|F|<|\kk_Q|$ and $\aleph_0<|\kk_Q|$. There is no global
+graded-triviality conclusion in that extension theorem.
+
+Our remaining accepted input is the full \texttt{FiniteOfUnipotentAction}
+theorem \cite{p74-Unipotent}: if a domain $D$ over a field $\kk$ is generated
+by $a_1,\ldots,a_N$, a subgroup $\Gamma$ of its $\kk$-automorphisms
+satisfies
+$\gamma(a_s)-a_s\in\Span_\kk\{a_j:j<s\}$ and $D^\Gamma=\kk$,
+and a $\Gamma$-stable $\kk$-subalgebra $C$ makes every element of $D$
+algebraic, then $D$ is a finite $C$-module. This input allows arbitrary
+stable $C$, arbitrary $\Gamma$ and $N=0$. All its hypotheses for the
+actual frame objects will be proved below.
+
+\section{Generic points and invariance of the actual flag}
+
+\begin{lemma}[F1: closed-unit generic evaluation]\label{lem:pff-f-generic}
+Let $i:P\hookrightarrow Q$ be isometric between complete valued fields
+with infinite $\kk_P$. If $z\in(Q^\circ)^m$ has residue algebraically
+independent over $\kk_P$, then every restricted series $f$ over $P$
+satisfies $|(i_*f)(z)|=\sn f$. Such a residue tuple exists for every
+finite $m$ if $|\kk_P|<|\kk_Q|$. Once one exists, all such tuples form
+a Zariski-dense subset of affine $m$-space over $\kk_Q$. Restricted
+evaluation on the closed unit polydisc converges, preserves sums and
+products, and commutes with polynomial reduction on integral series.
+\end{lemma}
+\begin{proof}
+The coefficient tails of a restricted series tend uniformly to zero.
+At an integral point the evaluated tails are bounded by the same numbers,
+so completeness gives convergence. Finite polynomial truncations and their
+norm bounds prove the sum and product identities. An integral restricted
+series has only finitely many coefficients of norm one, and its reduction
+is a polynomial. A sufficiently small tail has norm below one, proving
+compatibility with evaluation and reduction. A nonzero restricted series
+attains its coefficient norm. After division by a maximal coefficient of
+$f$, its reduction is a nonzero polynomial over $\kk_P$. At the proposed
+residue point this polynomial does not vanish. Its value has norm one,
+and rescaling proves the norm equality. The zero series is immediate.
+
+Adjoin algebraically independent residue elements one at a time. A field
+generated over the infinite field $\kk_P$ by finitely many elements has
+cardinality $|\kk_P|$, as does the set of its elements algebraic in a
+given extension. The strict cardinal inequality therefore supplies the
+next transcendental element at each of the finitely many stages.
+
+If $t$ is one independent tuple, then $t+a$ is independent over $\kk_P$
+for every $a\in\kk_P^m$. A polynomial over $\kk_Q$ vanishing on all
+these tuples becomes, after translating by $t$, a polynomial vanishing
+on the full grid $\kk_P^m$. Repeated use of the one-variable root bound
+shows that it is zero, since $\kk_P$ is infinite. This proves density.
+All assertions for $m=0$ reduce to the corresponding assertion about a
+constant and the single empty tuple.
+\end{proof}
+
+\begin{lemma}[F2: full flag invariance]\label{lem:pff-f-flag-invariant}
+The full predicate \texttt{FlagInvariantUnderIso k p} holds. Thus this
+lemma also applies to an arbitrary full base record
+$T:\mathrm{UltrametricSetting}$ with large $P$ and its original property
+\eqref{eq:orth}, without a hull assumption. For every orthonormal flag,
+every allowed $i:P\hookrightarrow Q$, and every isometric $k$-automorphism
+$g$ fixing $i(\eta(K))$, all entries of
+\[
+ i(A)g(i(A))^{-1}\quad\hbox{and}\quad g(i(A))i(A)^{-1}
+\]
+have norm at most one.
+\end{lemma}
+\begin{proof}
+The lower-triangular matrix $A$ is invertible over $N$; write $A^{-1}=E$.
+Use the canonical bounded Taylor map $\tau_N$ for the orthonormal
+$p$-basis $u$ of $N$. Its construction and formal uniqueness are proved
+for arbitrary such fields in \cite[Lemma I3(a)]{p74-Orthonormal}.
+Formal uniqueness also gives
+$\tau|_N=\tau_N(s)$: these maps have the same constants and the same
+images of the absolute $p$-basis. This uses no hull assumption.
+
+Put $S(c)=c(i_*s)$, $X_b=i_*\tau(x_b)$ and
+$E_l'=i_*\tau(\eta(h_l))$. Let $C_{al}=i_*\tau_N(A_{al})$ and
+$D_{lb}=i_*\tau_N(E_{lb})$, which are bounded series in $j$ variables.
+The identities $x=A\eta(h)$ and $\eta(h)=Ex$ give
+\[
+ X_a=\sum_l S(C_{al})E_l',\qquad
+ E_l'=\sum_b S(D_{lb})X_b.
+\]
+The full action record of $T$ supplies integral zero-constant tuples
+$\Theta$ and $\Sigma$, the latter a polydisc automorphism, such that
+the operator $\mathcal H(F)=(g_*F)(\Theta)$ fixes every $E_l'$ and
+\[
+ \mathcal H(S(c))=S\bigl((g_*c)(\Sigma)\bigr).
+\]
+These are exactly the two source action identities, with formal
+associativity of zero-constant substitution. Set
+\[
+ n_b(Z)=\sum_l (g_*C_{al})(\Sigma(Z))D_{lb}(Z).
+\]
+Every $n_b$ is bounded: the finite factors are bounded and integral
+zero-constant substitution is norm-nonincreasing. The preceding identities
+give $\mathcal H(X_a)=\sum_bS(n_b)X_b$.
+On the other hand $\sn{\mathcal H(X_a)}\leq1$ because
+$|x_a|\leq1$, the Taylor coefficients on $x_a$ are bounded by one,
+$g$ is isometric, and $\Theta$ is integral with zero constants.
+The $x_b$ lie in $R_0$, are integral and orthonormal over $N$.
+Property \eqref{eq:orth} therefore gives $\sn{n_b}\leq1$ for every $b$.
+Their constant coefficients are
+\[
+ (n_b)_0=\sum_lg(i(A_{al}))i(E_{lb}),
+\]
+since $\Sigma(0)=0$. This proves the entrywise bound for
+$g(i(A))i(A)^{-1}$. Apply the same conclusion to $g^{-1}$ and then apply
+the isometry $g$ to its entries to obtain the bound for
+$i(A)g(i(A))^{-1}$. The case $M=0$ has no indexed inequalities.
+\end{proof}
+
+\begin{lemma}[F3: generic-point isometry fixing $N$]\label{lem:pff-f-fixing}
+In the full hull setting, let $Q$ be a large isometric extension with
+$|P|<|\kk_Q|$. At every integral $z$ with residue independent over
+$\kk_P$, there is an isometric $k$-automorphism $\sigma$ of $Q$ such that
+\[
+ \sigma(i(c))=i(c)\quad(c\in N),\qquad
+ \sigma(i(\eta(h)))=H_Q(h)(z)\quad(h\in K).
+\]
+\end{lemma}
+\begin{proof}
+On $R_0$ define $\phi(x)=(i_*R(x))(z)$. The restriction theorem makes
+$R(x)$ restricted for $x\in R_0$, multiplicative and additive, with
+$R(c)=c$ for $c\in N$. Lemma~\ref{lem:pff-f-generic} shows
+$|\phi(x)|=\sn{R(x)}=|x|$. Thus $\phi$ is an injective unital ring map
+fixing $N$ through $i$. It extends uniquely by fractions to an isometric
+embedding of $M_0=\Frac(R_0)$ into $Q$. The latter equality follows
+because the fraction field of the generated ring is precisely the field
+generated by $N$ and $\eta(K)$.
+
+Identify $M_0$ with $i(M_0)\subseteq Q$. Its cardinality is at most
+$|P|<|\kk_Q|$. Since $P$ is infinite, also
+$\aleph_0<|\kk_Q|$. The accepted ordinary extension theorem
+\cite[\S5]{p74-Ambient} supplies an isometric automorphism $\sigma$ of $Q$
+extending this embedding. It fixes $i(N)$ and hence $k$, since
+$k\subseteq P_0\subseteq N$. Finally $R(\eta(h))=H(h)$ gives the
+displayed identity. Only restricted values on $R_0$ were evaluated at
+the closed-unit point; no such evaluation on all of $L$ was required.
+\end{proof}
+
+\begin{lemma}[F4: compatible hull automorphisms]\label{lem:pff-f-compatible}
+For the same $Q$ and $z$, there are a $k$-automorphism $g$ of $Q$ and
+integral matrices $U,U'$ such that, simultaneously,
+\begin{gather*}
+ |g(a)-a|<|a|\quad(a\ne0),\qquad
+ g(i(\eta(h)))=H_Q(h)(z)\quad(h\in K),\\
+ \left\lVert\sum_bg(c_b)H_Q(h_b)\right\rVert
+ =\left\lVert\sum_bc_bH_Q(h_b)\right\rVert
+ \quad\hbox{for all finite families},\\
+ g(B)=UB,\qquad g^{-1}(B)=U'B.
+\end{gather*}
+\end{lemma}
+\begin{proof}
+The original hull translation clause, applied to this integral $z$,
+gives $g$ with the first three stated properties. In particular $g$ is
+isometric: the strict inequality on nonzero elements and the ultrametric
+inequality imply $|g(a)|=|a|$.
+Take $\sigma$ from Lemma~\ref{lem:pff-f-fixing}. Then
+$\alpha=g^{-1}\circ\sigma$ is an isometric $k$-automorphism fixing
+$i(\eta(K))$. Since every entry of $A$ belongs to $N$, we have
+$\alpha(B)=g^{-1}(B)$. Lemma~\ref{lem:pff-f-flag-invariant} gives
+integral matrices
+$g^{-1}(B)B^{-1}$ and $B(g^{-1}(B))^{-1}$.
+Applying $g$ to the second gives the integral matrix $g(B)B^{-1}$.
+Set $U=g(B)B^{-1}$ and $U'=g^{-1}(B)B^{-1}$. Their defining identities
+give the two required matrix equations. Global graded-triviality here
+comes from the original hull record, not from the ordinary extension
+theorem used to construct $\sigma$.
+\end{proof}
+
+\section{The polynomial residue action}
+
+\begin{definition}[Norm-preserving coefficient action]\label{def:pff-f-action}
+Let $e:K\to Q[[W]]$ be a unital ring map with restricted values, and
+let $V=\Span_Q e(K)$ contain the coordinates $W_l$. Call an automorphism
+$g$ of $Q$ compatible with $e$ if it is globally graded-trivial,
+$|g(a)-a|<|a|$ for $a\ne0$, and preserves the norms of all finite
+coefficient combinations:
+\[
+ \left\lVert\sum_b g(c_b)e(h_b)\right\rVert
+ =\left\lVert\sum_b c_be(h_b)\right\rVert.
+\]
+This is exactly the source predicate used for the residue action. In the
+application $e=H_Q$, Lemma~\ref{lem:pff-f-compatible} provides it.
+\end{definition}
+
+\begin{lemma}[F5: induced polynomial automorphism]\label{lem:pff-f-reduction-action}
+For a compatible $g$, coefficient action defines a semilinear isometric
+ring automorphism $\Phi_g$ of $V$, and a $\kk_Q$-algebra automorphism
+$\gamma_g$ of $\kk_Q[W]$, satisfying
+\[
+ \Phi_g\left(\sum_bc_be(h_b)\right)=\sum_bg(c_b)e(h_b),\qquad
+ \gamma_g(\res f)=\res{\Phi_g(f)}\quad(f\in V,\ \sn f\leq1).
+\]
+Its inverse is $\gamma_{g^{-1}}$. If $z$ is integral and
+$g(e(h)(0))=e(h)(z)$ for every $h$, then any polynomial $q$ fixed by
+$\gamma_g$ satisfies $q(\res z)=q(0)$.
+\end{lemma}
+\begin{proof}
+If two finite representations of the same element differ, their
+difference has norm zero. The assumed norm identity makes the coefficient
+transforms of that difference have norm zero too. Thus $\Phi_g$ is
+well-defined and isometric. Applying the same identity to coefficients
+$g^{-1}(c_b)$ proves the corresponding properties for $g^{-1}$.
+These two transformations are inverse. They are additive and semilinear.
+Multiplicativity follows by expanding two finite sums and using
+$e(h)e(h')=e(hh')$; they send $1$ to $1$ and constants $c$ to $g(c)$.
+
+All elements of $V$ are restricted. Polynomial reduction maps its unit
+ball onto $\kk_Q[W]$, since $Q[W]\subseteq V$ and every residue
+coefficient has an integral lift. Its kernel is exactly
+$\{f\in V:\sn f<1\}$: a nonzero restricted series attains its norm.
+The isometric automorphism preserves this kernel and unit ball, so descends
+to a ring automorphism. Graded-triviality makes the induced map on
+$\kk_Q$ the identity, proving the algebra assertion and the inverse
+description.
+
+For $f=\sum_bc_be(h_b)$ the point hypothesis gives
+\[
+ \Phi_g(f)(z)=\sum_bg(c_b)e(h_b)(z)=g(f(0)).
+\]
+If $q$ is fixed, lift it to an integral polynomial $f\in Q[W]\subseteq V$.
+Reducing this identity, using the evaluation compatibility of
+Lemma~\ref{lem:pff-f-generic} and the trivial residue action of $g$,
+gives $q(\res z)=q(0)$.
+\end{proof}
+
+\begin{lemma}[F6: normalized flags and triangular action]\label{lem:pff-f-normalized}
+Over a spherically complete, norm-surjective field $Q$, any finite tuple
+of restricted series $e_s$ has an orthogonal flag $F_s$ with
+$F_s-e_s$ in the span of earlier entries, equal spans at every initial
+segment, and
+\[
+ \left\lVert\sum_s c_sF_s\right\rVert
+ =\max_s |c_s|\sn{F_s}.
+\]
+For $F_s\ne0$ choose $|\lambda_s|\sn{F_s}=1$; for $F_s=0$ put
+$\lambda_s=0$. Set $v_s=\lambda_sF_s$. Integral vectors in any initial
+span reduce to the span of the corresponding $\res{v_s}$. If the
+coordinates lie in the full span, the $\res{v_s}$ generate $\kk_Q[W]$
+as an algebra. If $e_s=e(h_s)$ as above, every compatible $g$ satisfies
+\[
+ \gamma_g(\res{v_s})-\res{v_s}
+ \in\Span_{\kk_Q}\{\res{v_j}:j<s\}.
+\]
+\end{lemma}
+\begin{proof}
+Construct the flag successively. Suppose the earlier nonzero $F_j$ are
+orthogonal. Their span $E$ is isometric to a finite product of copies of
+$Q$ with weighted maximum norm, and is spherically complete: a nested
+family of its balls gives one nested family in each coordinate of $Q$.
+For the next $e_s$, let $\delta=\inf_{w\in E}\sn{e_s-w}$.
+Choose decreasing radii $r_n>\delta$ tending to $\delta$, and
+$w_n\in E$ with $\sn{e_s-w_n}<r_n$. The balls
+$\{w\in E:\sn{w-w_n}\leq r_n\}$ are nested by the ultrametric
+inequality. Their common point $w_0$ satisfies
+$\sn{e_s-w_0}=\delta$. Put $F_s=e_s-w_0$.
+
+For any $w\in E$ and $c\ne0$, minimality gives
+$\sn{w+cF_s}\geq |c|\delta$. If $\sn w>|c|\delta$, strict
+ultrametric equality gives $\sn{w+cF_s}=\sn w$; otherwise the preceding
+lower bound and the upper bound give equality with $|c|\delta$.
+This proves the maximum formula, also for $c=0$ and $F_s=0$.
+The construction preserves all initial spans and proves the finite
+induction. Every $F_s$ remains restricted.
+
+After normalization, the nonzero $v_s$ are orthonormal. An integral
+vector in any initial span has a representation using these nonzero
+$v_s$ with all coefficient norms at most one. Reduction gives the span
+assertion. Applying it to the integral coordinates $W_l$ places each
+residue coordinate in the span of the $\res{v_s}$, proving algebra
+generation. The zero family causes no problem.
+
+For the last assertion write $F_s=e(h_s)+w$ with $w$ in the earlier
+span. The semilinear action fixes $e(h_s)$ and preserves every earlier
+span. If $F_s\ne0$, put $\mu=g(\lambda_s)/\lambda_s$; then
+$|\mu|=1$ and $\res\mu=1$ by graded-triviality. The difference
+\[
+ \Phi_g(v_s)-\mu v_s
+ =g(\lambda_s)\bigl(\Phi_g(w)-w\bigr)
+\]
+lies in the earlier span and is integral, because its two left-hand
+terms have norm one. The span assertion gives the required residue
+relation. If $F_s=0$, then $v_s=0$ and the relation is immediate.
+\end{proof}
+
+\begin{lemma}[F7: a triangular group with constant invariants]\label{lem:pff-f-group}
+For the full setting and a large extension with $|P|<|\kk_Q|$, choose
+a normalized flag $v_s$ for $e_s=H_Q(h_s)$. There is a subgroup
+$\Gamma\subseteq\operatorname{Aut}_{\kk_Q}(D_Q)$ such that
+\[
+ \gamma(\res{v_s})-\res{v_s}
+ \in\Span_{\kk_Q}\{\res{v_j}:j<s\},\qquad
+ \gamma(C_Q)\subseteq C_Q,
+ \qquad D_Q^\Gamma=\kk_Q.
+\]
+\end{lemma}
+\begin{proof}
+For every residue tuple $w$ independent over $\kk_P$, choose an integral
+lift $z$ and the compatible $g,U,U'$ of
+Lemma~\ref{lem:pff-f-compatible}. Let $\Gamma$ be the subgroup generated
+by the induced automorphisms $\gamma_g$.
+Lemma~\ref{lem:pff-f-normalized} proves the triangular relation for
+each generator and its inverse, since $g^{-1}$ is also compatible.
+Each such map preserves all earlier spans. Composing two maps with the
+triangular relation preserves it: expand
+$\phi\psi(v)-v=\phi(\psi(v)-v)+(\phi(v)-v)$.
+It therefore holds for the whole generated group.
+
+For a reduced frame generator,
+\[
+ \Phi_g(r_a^Q)=\sum_l g(B_{al})H_Q(h_l)
+             =\sum_bU_{ab}r_b^Q.
+\]
+The matrix $U$ is integral, so reduction lies in $C_Q$. The same argument
+with $U'$ handles the inverse. Thus the group preserves $C_Q$.
+
+If $q\in D_Q$ is fixed by the group, it is fixed by the chosen map
+for every independent residue tuple $w$. Lemma~\ref{lem:pff-f-reduction-action}
+gives $q(w)=q(0)$ for all such $w$. These tuples exist because
+$|\kk_P|\leq|P|<|\kk_Q|$, and are Zariski dense by
+Lemma~\ref{lem:pff-f-generic}. Hence the polynomial $q-q(0)$ is zero.
+Conversely the group consists of $\kk_Q$-algebra automorphisms, so fixes
+every scalar. This proves the invariant assertion, including $m=0$.
+\end{proof}
+
+\section{Algebraicity, descent, and integral polynomial lifts}
+
+\begin{lemma}[F8: algebraicity over the reduced frame]\label{lem:pff-f-algebraic}
+For every isometric extension $P\hookrightarrow Q$, every element of
+$D_Q$ is algebraic over the actual subalgebra $C_Q$.
+\end{lemma}
+\begin{proof}
+Choose the $m$ integral Gauss series $v_l$ in the second clause of
+$T.\mathrm{IsLarge}(h)$. Each is a finite $N$-linear combination of
+the $H(h_a)$, hence has the form $v_l=R(Y_l)$ with $Y_l\in R_0$.
+Since $A$ is invertible over $N$, write
+$Y_l=\sum_b e_{lb}x_b$ with $e_{lb}\in N$. Isometry of $R$ and
+orthonormality of the $x_b$ give
+$|e_{lb}|\leq|Y_l|=\sn{v_l}\leq1$. Therefore
+\[
+ v_l=\sum_be_{lb}r_b
+\]
+is an integral linear combination of the frame series. Each $v_l$ is
+restricted, so its reduction belongs to the reduced frame algebra.
+
+The Gauss inequality implies that the $\res{v_l}$ are algebraically
+independent over $\kk_P$. Indeed, a nonzero polynomial relation can be
+lifted with integral coefficients and one coefficient of norm one; its
+restricted value would have norm below one, contradicting that coefficient
+inequality. This independence persists over $\kk_Q$: the injective map
+$\kk_P[T]\to\kk_P[W]$ stays injective after tensoring with the field
+$\kk_Q$. Thus $C_Q$ contains $m$ algebraically independent elements
+of $\kk_Q[W]$.
+
+The fraction field $\kk_Q(W)$ has transcendence degree $m$. It is
+algebraic over the field generated by these $m$ independent elements.
+Every element of $D_Q$ therefore satisfies a nonzero polynomial over
+that field. Clearing its finitely many denominators gives a nonzero
+polynomial with coefficients in the polynomial algebra generated by the
+$\res{i_*v_l}$, which is contained in $C_Q$. This is precisely
+algebraicity over $C_Q$; no integrality has yet been inferred.
+\end{proof}
+
+\begin{lemma}[F9: descent of polynomial module finiteness]\label{lem:pff-f-descent}
+Let $\kk\hookrightarrow\Lambda$ be any field extension and let
+$f_1,\ldots,f_M\in\kk[W_1,\ldots,W_m]$. If $\Lambda[W]$ is a finite
+module over $\Lambda[f]$, then $\kk[W]$ is a finite module over $\kk[f]$.
+\end{lemma}
+\begin{proof}
+Finiteness implies that each $W_l$ is integral over $\Lambda[f]$.
+For completeness, choose finite module generators and write multiplication
+by $W_l$ as a matrix on them. The adjugate identity for that matrix
+shows that its monic characteristic polynomial annihilates all generators,
+and hence $1$ and the entire module. Thus we have a relation
+\[
+ W_l^d+\sum_{a<d}q_a(f)W_l^a=0,
+ \qquad q_a\in\Lambda[Z_1,\ldots,Z_M].
+\]
+Choose a $\kk$-linear retraction $\rho:\Lambda\to\kk$ with
+$\rho(1)=1$, by extending $1$ to a vector-space basis. Apply $\rho$
+coefficientwise to this polynomial identity in $W$. Every $f_i$ has
+coefficients in $\kk$, so the result is
+\[
+ W_l^d+\sum_{a<d}(\rho_*q_a)(f)W_l^a=0.
+\]
+It is a monic relation over $\kk[f]$. All coordinates are thus integral
+over $\kk[f]$. If their monic degrees are $d_l$, repeated reduction
+of powers shows that the finitely many monomials
+$\prod_lW_l^{a_l}$, $0\leq a_l<d_l$, span $\kk[W]$ as a module over
+$\kk[f]$. For $m=0$ the empty monomial $1$ suffices. No finiteness of
+the coefficient-field extension was assumed.
+\end{proof}
+
+\begin{lemma}[F10: residue finiteness and strict polynomial approximation]\label{lem:pff-f-lifting}
+Let $P$ be complete and $r_1,\ldots,r_M$ integral restricted series in
+$m$ variables. The ring $\kk_P[W]$ is a finite module over
+$\kk_P[\res r]$ if and only if there are finitely many integral
+polynomials $b_i\in P[W]$ such that every integral polynomial $G\in P[W]$
+admits integral polynomials $c_i\in P[Z_1,\ldots,Z_M]$ with
+\[
+ \left\lVert G-\sum_i c_i(r)b_i\right\rVert<1.
+\]
+The $b_i$ are uniform in $G$, and all coefficients lie in $P$.
+\end{lemma}
+\begin{proof}
+Suppose the module is finite, and choose polynomial generators
+$\beta_i\in\kk_P[W]$. Lift their finitely many coefficients to $P^\circ$,
+giving integral polynomials $b_i$. For a given integral $G$, its residue
+has an expression
+$\res G=\sum_i q_i(\res r)\beta_i$ with $q_i\in\kk_P[Z]$, by the
+definition of the generated coefficient algebra. Lift these finitely
+many coefficients to obtain integral polynomials $c_i$. The error is
+an integral restricted series with zero polynomial reduction. A nonzero
+restricted series attains its norm, so zero reduction forces that norm
+to be strictly less than one. The zero error also has this property.
+This proves the stated uniform approximation.
+
+Conversely, lift any polynomial over $\kk_P$ to an integral polynomial
+$G$ over $P$ and apply the assumed approximation. Reducing the strict
+error gives $\res G=\sum_i\res{c_i}(\res r)\res{b_i}$. Thus the
+fixed finite family $\res{b_i}$ generates the entire residue polynomial
+ring as a module over $\kk_P[\res r]$. Every operation involved only
+finitely many lifted coefficients; no coefficient series was substituted
+for the requested polynomials $b_i$ or $c_i$.
+\end{proof}
+
+\section{The complete producer}
+
+\begin{theorem}[FiniteOverHullOfLarge]\label{thm:pff-finite-over-hull}
+For every perfect field $k$ of prime characteristic $p$, the full source
+predicate \texttt{FiniteOverHullOfLarge k p} holds. In the exact setting
+of Section~1, for every permitted orthonormal flag satisfying both
+$\mathrm{IsLarge}$ clauses, there exist a natural number $s$ and integral
+polynomials $b_1,\ldots,b_s\in P[W]$ such that every integral polynomial
+$G\in P[W]$ admits integral polynomials $c_i\in P[Z_1,\ldots,Z_M]$ with
+\begin{equation}\label{eq:target}
+ \left\lVert G(W)-\sum_{i=1}^{s}c_i(r_1,\ldots,r_M)b_i(W)\right\rVert<1.
+\end{equation}
+The finite family $b_i$ is independent of $G$. No additional producer
+hypothesis is imposed. All natural dimensions, including zero, are retained.
+\end{theorem}
+\begin{proof}
+Choose a large isometric extension $Q$ with $|P|<|\kk_Q|$, using the
+accepted construction \cite{p74-Ambient}. The condition needed there is
+that $P$ be trivially valued on $k$, which is a clause of $T.\mathrm{big}$.
+The coordinate-span clause and Lemma~\ref{lem:pff-f-normalized} give
+a finite tuple $\res{v_s}$ generating the domain $D_Q=\kk_Q[W]$.
+Lemma~\ref{lem:pff-f-group} supplies a subgroup $\Gamma$ acting
+triangularly on these generators, preserving $C_Q$, and with
+$D_Q^\Gamma=\kk_Q$. Lemma~\ref{lem:pff-f-algebraic} proves that every
+element of $D_Q$ is algebraic over $C_Q$.
+
+Every hypothesis of the accepted full unipotent-action theorem
+\cite{p74-Unipotent} has now been checked for the field $\kk_Q$, the domain
+$D_Q$, the subgroup $\Gamma$, the finite generating tuple
+$\res{v_s}$ and the actual subalgebra $C_Q$. It follows that $D_Q$ is
+a finite $C_Q$-module.
+
+Reduction of restricted series commutes with the isometric coefficient
+embedding. Hence $\res{r_a^Q}$ is the image of $\res{r_a}$ under
+$\kk_P[W]\to\kk_Q[W]$. Lemma~\ref{lem:pff-f-descent} gives finiteness
+of $\kk_P[W]$ over $\kk_P[\res r]$ in the original residue field.
+Finally Lemma~\ref{lem:pff-f-lifting} supplies the uniform integral
+polynomials $b_i$ and, for every integral $G$, the integral coefficient
+polynomials $c_i$ over the original $P$, with \eqref{eq:target}.
+This is exactly $T.\mathrm{ReductionFinite}(h,A)$.
+\end{proof}
+
+\paragraph{Use in the frame argument.}
+We obtain the residue automorphism by passing to the quotient of
+the finite-combination algebra. The subgroup generated by the
+compatible automorphisms gives the invariance required in
+Theorem~\ref{thm:pff-orthonormal-frame-extension}.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p74-Resolution} Anonymous author, \emph{Resolution}, source commit
+\texttt{32627f6d12354ea639356e1ab151e8c55f4b5273},
+\texttt{Desingularization/LogResolution/PurelyInseparableApproximation}
+and \texttt{OrthonormalFrames}. Exact files and locators are recorded in
+the companion source register.
+
+\bibitem{p74-Restriction} Anonymous author's Resolution, reconstructed in
+\emph{Isometric Taylor Restriction and Prescribed Orthonormal Flag Bases},
+RES-HUMAN-1, CP38 frame-input packet, full restriction producer;
+independent acceptance 9 December 2026, 03:33:24 UTC. Reconstruction:
+GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+
+\bibitem{p74-Ambient} Anonymous author's Resolution, reconstructed in
+\emph{Large ambient fields and embeddings of small valued extensions},
+RES-HUMAN-1, \S\S2 and 5, source SHA256
+\texttt{208fee0c904ae7fddb42ef1364bb37562ed6ff887b93d558b535f055a58ee3ec};
+exact-source acceptance 8 December 2026, 17:23:30 UTC. Reconstruction:
+GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+
+\bibitem{p74-Orthonormal} Anonymous author's Resolution, reconstructed in
+\emph{Orthonormality over all bounded coefficient series in the anonymous
+author's Resolution}, RES-HUMAN-1, full producer and Lemma I3(a);
+independent acceptance 9 December 2026, 04:39:36 UTC. Canonical source
+SHA256 \texttt{be47e6acd42623b15548fbe17798276a6f3566d74e9c1aa56e47a9ffbaac5879}.
+Reconstruction: GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+
+\bibitem{p74-Unipotent} Anonymous author's Resolution, reconstructed in
+\emph{Two exact PFF subsidiary inputs: finite triangular actions and
+norm-one retractions}, RES-HUMAN-1, CP38, full theorem
+\texttt{FiniteOfUnipotentAction}; independent acceptance 9 December 2026,
+03:55:58 UTC. The accepted proof file has SHA256
+\texttt{ad21e464ea68acc0e93c3fd1eccba05ca65507e9bac7940a2348c203c085f3cc}.
+Reconstruction: GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+\end{thebibliography}\endgroup
+\endgroup

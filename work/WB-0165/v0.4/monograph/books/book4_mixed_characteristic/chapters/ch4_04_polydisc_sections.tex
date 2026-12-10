@@ -1,0 +1,970 @@
+\chapter[Polydisc Sections and Centred Embeddings]{Polydisc Sections, Centred Embeddings, and Transfer at SNC Centres}
+\label{ch:book4-polydisc-sections}
+
+\begin{scopebox}[Alignment with 8 December Part~2c]
+This chapter discharges the mixed-characteristic transfer engine (\conccode{MC-POLYDISC-SECTIONS}, corresponding to Part~2c, \monofile{res-mixed-characteristic-2026-12-08}, \S6, Theorem~B and Lemmas~6.12 and~6.15, and to \S6.3.2 of the overview, transfer theorems~(T1)--(T4)), together with the assembly of all inputs to the Window Proposition.
+
+Specifically, we prove:
+\begin{enumerate}
+\item divisibility and completeness on the open polydisc over a quotient $B = W[[Y_1,\dots,Y_n]]/(p-[\varpi]H)$, integral sections with prescribed centre, the lower bound on the logarithmic Jacobian, and constancy of the blowup centre on a normalized chart (Section~\ref{sec:book4-ch4-sections});
+\item equation-switching uniqueness on strict double charts via Hensel correction on the opposite untilt, uniqueness of centred field embeddings on completions, and recovery of complete local domains (Section~\ref{sec:book4-ch4-uniqueness});
+\item bidirectional Teichm\"uller approximation and transfer of the specialization order and topology on the boundary of normalized blowups, discharging~(T4) (Section~\ref{sec:book4-ch4-order});
+\item transfer of strict normal crossings~(T1), matching positive-orthant log coordinates and their norms~(T2), and intrinsic open log unit balls~(T3) at corresponding snc centres (Section~\ref{sec:book4-ch4-snc});
+\item the joining of the characteristic-$p$ $F$-finite toolkit from Books~I--II, the tilt frame and move dictionary from Chapters~2--3, and~(T1)--(T4) to establish all four assertions of the Window Proposition unconditionally (Section~\ref{sec:book4-ch4-window-inputs}).
+\end{enumerate}
+\end{scopebox}
+
+\noindent\textbf{Editorial roadmap.}
+Taking as input the toric adic charts of Chapter~1, the chart comparison and tilt-frame atlas of Chapter~2, and the conditional window dictionary and counting lemma of Chapter~3, this chapter proves all four birational transfer theorems~(T1)--(T4) across a mixed/tilted double chart.
+The central engine is a rigid-analytic polydisc section construction over $W(O)[[Y_1,\dots,Y_n]]/(p - [\varpi]H)$ (Sections~\ref{sec:book4-ch4-sections}--\ref{sec:book4-ch4-uniqueness}): constancy of the norm of a blowup ideal on a sufficiently large open polydisc forces a ring-theoretic section upstairs, which yields a strict lower bound $|j'(\Delta)|^2 > r$ on the log Jacobian determinant $\Delta$.
+That bound drives a contraction-mapping Hensel correction across untilts, forcing uniqueness of extensions on the opposite side of the double chart and hence uniqueness of centred embeddings on maximal-ideal completions.
+Sections~\ref{sec:book4-ch4-order} and~\ref{sec:book4-ch4-snc} combine this uniqueness with bidirectional Teichm\"uller approximation to establish~(T4), (T1), (T2), and~(T3).
+Finally, Section~\ref{sec:book4-ch4-window-inputs} joins~(T1)--(T4) with the characteristic-$p$ stabilization inputs from Books~I and~II to discharge the Window Proposition exported to Chapters~5--10.
+
+\begin{conventionsbox}[Active Conventions in This Chapter]
+\begin{itemize}
+\item \textbf{Convention~\extref{conv:V1}{V1 (Module~0B)}:} All rank-one valuations and norms on $O$, its untilts $U_\zeta = W(O)/(\zeta)$, and series quotients $B$ are written multiplicatively.
+\item \textbf{Convention~\extref{conv:C2}{C2 (Module~0B)}:} Strict log charts $S$ over a complete regular local Frobenius-lift base $\Lambda$ (with residue field $\kappa$ of finite $p$-rank) have defining relation $F = p - Mg$ (with $g = 0$ on the tilt side) and boundary monomial $M = \prod_{i \in L} x_i^{\alpha_i}$ ($\alpha_i > 0$ on log indices $i \in L$).
+We write every element of $W = W(O)$ uniquely in its $p$-adic \emph{Teichm\"uller expansion} $w = \sum_{m \ge 0} [c_m] p^m$ ($c_m \in O$), calling the coefficients $c_m$ the \emph{Teichm\"uller digits} of $w$ (distinguished from the raw Witt coordinates $w_m = c_m^{p^m}$).
+\item \textbf{Unit log coordinates on generizations:} Throughout this chapter, a Witt lift $j\colon S \to W(O)$ requires $0 < |j(M)| < 1$ and maps every log coordinate $x_i$ ($i \in L$) to a \emph{nonzero} Teichm\"uller element times a unit in $W$ (allowing $|j(x_i)| = 1$ when $x_i$ becomes a unit at a boundary generization, while keeping $0 < |j(M)| < 1$).
+\end{itemize}
+\end{conventionsbox}
+
+\section{A section in the quotient of a series ring}
+\label{sec:book4-ch4-sections}
+
+We work with a perfect complete rank-one valuation ring $O$ of characteristic~$p$ as in the chart comparison of Chapter~2: its residue field $k_O$ is infinite, all values in $(0,1]$ occur as norms of elements of $O$, and every monic polynomial over $O$ splits (so $\Frac(O)$ is algebraically closed).
+Write $W = W(O)$ for its ring of $p$-typical Witt vectors, and use the untilt valuations $|\cdot|_{U_\xi}$ on $U_\xi = W/(\xi)$ (for distinguished elements $\xi$ of degree~$1$, including the characteristic-$p$ untilt $\xi = p$) together with surjectivity of the multiplicative sharp map $O \to U_\xi$, $b \mapsto [b] \bmod \xi$.
+The variable in the calculation below is the point $y$ of the open polydisc; the untilt $U_y$ itself is allowed to vary with~$y$.
+
+\begin{lemma}[Divisibility tested on the open polydisc]
+\label{lem:c3-disc-divide}
+For $0 < |\varpi| = r < 1$ with $\varpi \in O$, put
+\[
+  A = W[[Y_1,\ldots,Y_n]], \qquad G = p - [\varpi]H, \qquad
+  B = A/(G), \qquad H \in A.
+\]
+At $Y_i = [y_i]$ with $|y_i| < 1$ ($1 \le i \le n$), evaluate in $U_y = W/(G([y]))$.
+The supremum of these norms defines a multiplicative norm on $B$, written $\|\cdot\|$.
+For every nonzero $d \in O$ one has
+\[
+  \|a\| \le |d| \quad\Longleftrightarrow\quad a \in [d]B.
+\]
+The ring $B$ is complete in this norm.
+Moreover, if $|a(0)| = |d|$ and $\|a\| \le |d|$, then $a$ is $[d]$ times a unit of $B$.
+\end{lemma}
+
+\begin{proof}
+For any $t \in O$ with $0 < |t| < 1$, the Witt ring $W$ is complete and separated for the $[t]$-adic topology.
+Indeed, writing an element of $W$ in its unique Teichm\"uller expansion $\sum_{m \ge 0} [c_m] p^m$ ($c_m \in O$), multiplying by $[t]^k = [t^k]$ yields $\sum_{m \ge 0} [t^k c_m] p^m$, so a difference is divisible by $[t]^k$ precisely when each of its Teichm\"uller digits $c_m$ is divisible by $t^k$.
+A $[t]$-adic Cauchy sequence in $W$ therefore has limits on each Teichm\"uller digit in the complete ring $O$, and the same simultaneous divisibility bounds hold for the difference from the limit, by continuity of each finite list of Witt operations (together with continuity of $p^{-m}$-th roots in $O$ and closedness of $t^k O$).
+This proves $[t]$-adic completeness and separation of $W$, and hence of $A = W[[Y_1,\ldots,Y_n]]$ by taking power-series coefficients.
+The evaluation homomorphism $A \to W$ at $Y_i = [y_i]$ ($|y_i| < 1$) follows by choosing $t \in O$ with $\max_i |y_i| \le |t| < 1$ (and $0 < |t|$), since the homogeneous piece of degree~$k$ then lands in $[t]^k W$.
+Every $W$-algebra homomorphism $A \to W$ with these prescribed coordinate values agrees with this evaluation, because the tail of degree~$\ge k$ belongs to $(Y)^k$, maps into $[t]^k W$, and $W$ is $[t]$-adically separated.
+For each such $y$, write $H([y]) = [h_0] + p H_1$; then $G([y]) = [-\varpi h_0] + p(1 - [\varpi] H_1)$ has first digit of norm $|\varpi h_0| \le r < 1$ and $p$-coefficient in $1 + [\varpi] W \subseteq W^\times$.
+Thus each specialized equation $G([y])$ is distinguished of degree~$1$ (recovering the characteristic-$p$ untilt $U_y = O$ if $h_0 = 0$) and satisfies $|p|_{U_y} \le r$.
+
+Modulo $[\varpi]$, multiplication by $G = p - [\varpi]H$ is multiplication by $p$, which is injective on $A/[\varpi]A$ because multiplying by $p$ shifts each Teichm\"uller digit of every power-series coefficient up by one index.
+Since multiplication by $[\varpi]$ is injective on $A$, induction on $k \ge 0$ gives
+\[
+  G a \in [\varpi]^k A \quad\Longrightarrow\quad a \in [\varpi]^k A.
+\]
+It follows that $(G)$ is $[\varpi]$-adically closed in $A$ (if $x = G a_k + [\varpi]^k b_k$ for all $k$, then $G(a_{k+1} - a_k) \in [\varpi]^k A$, so $(a_k)$ is $[\varpi]$-adically Cauchy with limit $a \in A$ satisfying $x = Ga$), that multiplication by $[\varpi]$ on $B = A/(G)$ is injective (if $[\varpi]a = Gc$ then $c \in [\varpi]A$, and cancelling $[\varpi]$ in $A$ gives $a \in GA$), and that $B$ is $[\varpi]$-adically complete and separated.
+For completeness of $B$, lift a compatible sequence of classes modulo $[\varpi]^k B$ to representatives in $A$, adjusting successive representatives by multiples of $G$ so that successive differences lie in successive powers of $[\varpi] A$, and pass to the limit in $A$.
+The exact same reasoning applies after truncating modulo $(Y)^m$ for any $m \ge 1$.
+
+Now we establish the divisibility equivalence.
+First assume $r \le |d| < 1$.
+For a representative $f \in A$ of $a \in B$, write $f_0 \in O[[Y]]$ for its coefficientwise $0$-th Witt component (i.e.\ $f \bmod p$).
+In $U_y$, the value $f([y])$ differs from $[f_0(y)]$ by an element of $pW$, hence by norm at most $|p|_{U_y} \le r$.
+Suppose some coefficient of $f_0$ has norm strictly greater than $|d|$.
+Take a common radius $c \in (0,1)$ (realized as $c = |s|$ for some $s \in O$) close enough to~$1$ so that the weighted norm $|\alpha_{\nu_0}| c^{|\nu_0|}$ of that term is still strictly above $|d|$.
+At radius~$c$, since all coefficients lie in $O$ and $c^{|\nu|} \to 0$ as $|\nu| \to \infty$, the maximum weighted norm $M_c = \max_\nu |\alpha_\nu| c^{|\nu|} > |d|$ is attained among finitely many terms.
+Scale the variables to $Y_i = s U_i$, divide $f_0(s U)$ by one maximal coefficient $\beta \in O$ ($|\beta| = M_c$), and reduce modulo the maximal ideal of $O$.
+The resulting polynomial in $k_O[U_1,\ldots,U_n]$ is nonzero; because the residue field $k_O$ is infinite, we can choose residues avoiding its zeros and lift them to $u_i \in O$.
+Setting $y_i = s u_i$ gives $|y_i| \le c < 1$ and $|f_0(y)| = M_c > |d| \ge r$, so by the ultrametric inequality $|a(y)|_{U_y} = |[f_0(y)]|_{U_y} = M_c > |d|$ (and when $n = 0$ the constant $f_0$ already satisfies $|a(0)| = |f_0| > |d|$).
+Consequently, a bound $\|a\| \le |d|$ forces coefficientwise divisibility of $f_0$ by $d$ in $O[[Y]]$.
+Hence $f \in ([d], p)A$.
+Since $G = p - [\varpi]H$ gives $p = [\varpi]H$ in $B$ and $|\varpi| = r \le |d|$ gives $[\varpi] \in [d]W$, we have $p \in [d]B$ and therefore $a \in [d]B$.
+The converse ($a \in [d]B \Rightarrow \|a\| \le |d|$) is immediate from evaluation, as $|[d]|_{U_y} = |d|$ and every element of $B$ has norm at most~$1$.
+For $0 < |d| < r$, write $d = \varpi^k d'$ with $k \ge 1$ and $r \le |d'| \le 1$; dividing repeatedly by $[\varpi]$ (which scales every evaluation norm, and hence $\|\cdot\|$, by $r$, and is injective on $B$) reduces $\|a\| \le |d|$ to the interval $[r,1]$ already treated.
+The case $|d| = 1$ is immediate since $[d] \in W^\times$.
+From $\|a\| = 0 \Rightarrow a \in \bigcap_{k \ge 0} [\varpi]^k B = 0$, $[\varpi]$-adic separation proves definiteness of $\|\cdot\|$, and the divisibility test identifies the norm topology with the $[\varpi]$-adic topology on $B$, proving completeness for $\|\cdot\|$.
+
+To prove multiplicativity, we show that for any finite set of nonzero elements $a_1,\ldots,a_m \in B$ and any strict lower bounds $0 < \lambda_j < \|a_j\|$, all bounds can be exceeded simultaneously at a single point $y$.
+For each $j$, first remove a power of $[\varpi]$ (using the divisibility test) to write $a_j = [\varpi]^{e_j} b_j$ with $r < \|b_j\| \le 1$, and set $\mu_j = \max(\lambda_j / r^{e_j}, r) \in [r, \|b_j\|)$.
+Then the $0$-th Witt component of a representative of each $b_j$ has a coefficient of norm strictly above $\mu_j$.
+The argument above now works for a single radius $c = |s| \in (0,1)$ sufficiently close to~$1$ for all $j$ simultaneously, and for the product of the finitely many nonzero residue polynomials in $k_O[U_1,\ldots,U_n]$ (which is nonzero because $k_O$ is a field).
+Choosing $u \in O^n$ avoiding the zeros of this product gives $|b_j(su)|_{U_{su}} > \mu_j$ and hence $|a_j(su)|_{U_{su}} > \lambda_j$ for every $j$.
+Submultiplicativity $\|ab\| \le \|a\|\,\|b\|$ is clear pointwise, and the simultaneous-attainment property yields $\|ab\| \ge \|a\|\,\|b\|$ by taking limits as the lower bounds approach $\|a\|$ and $\|b\|$.
+
+Finally, if $|a(0)| = |d|$ and $\|a\| \le |d|$ ($d \neq 0$), the divisibility test writes $a = [d] b$ with $b \in B$.
+Evaluating at $y = 0$ gives $|d|\,|b(0)|_{U_0} = |a(0)|_{U_0} = |d|$, so $|b(0)|_{U_0} = 1$.
+For any representative $f \in A$ of $b$, its constant coefficient $c_0 \in W$ has norm~$1$ in $U_0$; since $|p|_{U_0} \le r < 1$, its $0$-th Teichm\"uller digit lies in $O^\times$, as is seen in the common residue field $k_O$.
+Hence $c_0 \in W^\times$ (by $p$-adic completeness of $W$), so $f$ is a unit in $A = W[[Y]]$, and $b$ is a unit in $B$.
+\end{proof}
+
+Consider strict charts with rings $S, S'$, each with $n$ coordinates $x_1,\ldots,x_n$ and $x'_1,\ldots,x'_n$, and defining equations $F = p - Mg$, $F' = p - M'g'$, where $M = x^\alpha$ and $M' = (x')^{\alpha'}$ have positive exponents on the respective log indices and zero exponents on the non-log indices.
+Write $d_i = x_i$ on the logarithmic indices and $d_i = 1$ on the remaining indices, and write $d'_l$ similarly on $S'$.
+A \emph{log lift} $\Phi\colon S \to S'$ takes $F$ and $M$ to unit multiples of $F'$ and $M'$, respectively, and takes each log coordinate of $S$ to a monomial in the log coordinates of $S'$ times a unit of $S'$.
+A Witt lift $j'\colon S' \to W$ of the second chart induces $j = j'\Phi\colon S \to W$.
+In particular, $0 < r = |j(M)| = |j'(M')| < 1$, with each log coordinate value equal to a nonzero Teichm\"uller element times a unit of $W$.
+
+Write $J\colon S \to W[[Z_1,\ldots,Z_n]]$ for the formal expansion at $j$ satisfying $J(x_i) = j(x_i) + j(d_i) Z_i$ and reducing to $j$ at $Z = 0$.
+For clarity, such expansions exist and are unique: modulo $p^a$ and at each finite truncation modulo $(Z)^m$, the variable ideal $(Z)/(Z)^m$ is nilpotent, so $j \bmod p^a$ lifts uniquely with the prescribed coordinate images by formal \'etaleness of $S/p^a$ over the coordinate polynomial ring $(\ZZ/p^a)[x_1,\ldots,x_n]$ (the $p$-basis lifting argument of the chart comparison in Chapters~2--3); passing to the inverse limits in $m$ and then in $a$ produces $J$.
+Fix $\gamma \in \NN^n$ and a subset of indices $I \subseteq \{1,\ldots,n\}$, and put
+\[
+  R = |j(x^\gamma)|_{j(F)}, \qquad
+  |\rho_i| = \begin{cases} R & i \in I, \\ 1 & i \notin I. \end{cases}
+\]
+Assume all $\rho_i \in O$ are nonzero.
+Set $J_\rho(f) = J(f)([\rho_i] Y_i) \in A = W[[Y_1,\ldots,Y_n]]$.
+Write $j(M) = [\varpi] u$ with $\varpi \in O$ ($|\varpi| = r$) and $u \in W^\times$.
+Then $J_\rho(M) = j(M) \prod_{i \in L} (1 + [\rho_i] Y_i)^{\alpha_i}$ is $j(M)$ times a unit in $A$, so $G = J_\rho(F) = p - [\varpi] H$ for some $H \in A$.
+Form the quotient $B = A/(G)$ of Lemma~\ref{lem:c3-disc-divide}, and write $k\colon S \to B$ for the composite of $J_\rho$ with $A \to B$.
+
+The \emph{open polydisc about $j$} (for the radii $|\rho_i|$) consists of near lifts $j_1$ (uniformly close to $j$ in the new untilt) whose coordinate differences $j_1(x_i) - j(x_i)$ in the new untilt have norms strictly below $|\rho_i|\,|j(d_i)|$.
+Every evaluation $j_y = \mathrm{ev}_{[y]} \circ J_\rho$ ($|y_i| < 1$) belongs to this open polydisc: the Witt factors for the log entries change by units $1 + [\rho_i y_i] \in W^\times$, the coordinate differences $j(d_i)[\rho_i y_i]$ satisfy the strict norm bounds, and all differences $j_y(f) - j(f)$ are bounded by $\max_i |y_i| < 1$.
+Conversely, for any near lift $j_1$ in this open polydisc with untilt $U_1 = W/(j_1(F))$, divide each coordinate difference $j_1(x_i) - j(x_i)$ in $U_1$ by the nonzero element $j(d_i)[\rho_i]$ (giving a quotient of norm~$< 1$ in $U_1$) and choose sharp preimages $y_i \in O$ of the quotients (so $|y_i| < 1$).
+The evaluation $j_y = \mathrm{ev}_{[y]} \circ J_\rho$ then agrees with $j_1$ in $U_1$: both maps $S \to U_1$ are uniformly close (both are uniformly close to $j$ in $U_1$) and agree on the coordinates $x_1,\ldots,x_n$.
+In each quotient of $U_1$ at positive valuation precision $\epsilon \in (0,1)$, the differences between the two maps generate a nilpotent ideal and $p$ is nilpotent (as $|p|_{U_1} \le r < 1$), so the same formal \'etaleness proves equality modulo $\epsilon$, and separation gives equality in $U_1$.
+In particular $G([y]) = j_y(F) \in (j_1(F))W$.
+Both distinguished elements $G([y])$ and $j_1(F)$ reduce modulo $[\fm_O]W$ to $p$ in the domain $W(k_O)$, so the quotient $G([y])/j_1(F) \in W$ has residue~$1 \in k_O^\times$ and is therefore a unit of $W$; thus both distinguished equations generate the same ideal and $U_y = U_1$.
+
+\begin{proofidea}
+To construct a ring homomorphism $\sigma\colon S' \to B$ splitting $\Phi$ over the open polydisc, we represent each $v \in S'$ modulo $(F', (M')^N)$ as a quotient $\Phi(a)/\Phi(a_1)$ where $a, a_1 \in S$ satisfy $\|k(a)\|, \|k(a_1)\| \le b^m$ and $|k(a_1)(0)| = b^m$.
+Lemma~\ref{lem:c3-disc-divide} makes $k(a_1)$ equal to $[d]$ times a unit ($|d| = b^m$) and makes $k(a)$ divisible by $[d]$, so $q_N(v) = k(a)/k(a_1)$ lies in $B$ itself.
+Condition~(2) turns cross-differences of approximations into a Cauchy bound $r^{\min(N,N')}$, completeness of $B$ produces the limit $\sigma(v)$, and multiplicativity of $\|\cdot\|$ on $\sigma(M')$ locks the norms of every log coordinate $\sigma(x'_l)$ to $|j'(x'_l)|$.
+\end{proofidea}
+
+\begin{theorem}[The section with prescribed centre]
+\label{thm:c3-disc-section}
+Let $\mathcal T$ be a finite subset of $S$ containing $f_0$.
+Suppose $\Phi(f_0)$ generates the images of $\mathcal T$ modulo $F'$, and suppose the maximum norm of $\mathcal T$ is constant on the open polydisc about $j$, with value $b > 0$.
+Assume the following two properties:
+\begin{enumerate}
+\item For every $v \in S'$ and every $N \ge 1$, there exist $m \ge 0$, $a, a_1 \in S$, and $u, y \in S'$, with $u$ a unit modulo $F'$, such that modulo $F'$
+\[
+  \Phi(a_1) = \Phi(f_0)^m u, \qquad
+  \Phi(a) = \Phi(a_1)\big(v - (M')^N y\big),
+\]
+and the norms of $a$ and $a_1$ on the open polydisc are bounded by $b^m$.
+\item For all $m, N \ge 0$, if $\Phi(e) \in \big(F',\, \Phi(f_0)^m (M')^N\big)$ for $e \in S$, then at every point of the open polydisc the norm of $e$ is at most $|f_0|^m r^N$.
+\end{enumerate}
+Then there exists a ring homomorphism $\sigma\colon S' \to B$ satisfying $\sigma\Phi = k$, $\sigma(F') = 0$, and specialization at $Y = 0$ equal to $j'$ modulo $j'(F')$.
+Moreover, for every log coordinate $x'_l$ of $S'$,
+\[
+  \|\sigma(x'_l) - j'(x'_l)\| \le |j'(x'_l)|.
+\]
+\end{theorem}
+
+\begin{proof}
+At the centre $Y = 0$ (where the untilt is $U_0 = W/(j(F)) = W/(j'(F'))$), $\Phi(f_0)$ generates $\Phi(\mathcal T)$ modulo $F'$, so $|j(f)|_{U_0} \le |j(f_0)|_{U_0}$ for every $f \in \mathcal T$; hence the norm of $f_0$ at the centre is $b$.
+For an approximation $(m, a, a_1, u, y)$ as in Condition~(1), since $u$ is a unit modulo $F'$, its image in $U_0$ is a unit of norm~$1$, so $k(a_1)$ has norm $b^m$ at the centre.
+Choose $d \in O$ with $|d| = b^m \in (0,1]$.
+Since $\|k(a_1)\| \le |d|$ and $|k(a_1)(0)| = |d|$, Lemma~\ref{lem:c3-disc-divide} makes $k(a_1)$ equal to $[d]$ times a unit of $B$, and since $\|k(a)\| \le |d|$, it makes $k(a)$ divisible by $[d]$ in $B$.
+Thus the quotient $q_N(v) = k(a)/k(a_1)$ belongs to $B$ (and is unique because multiplication by $[d]$ is injective on $B$).
+
+Two choices $(m, a, a_1, u, y)$ and $(\widetilde m, \widetilde a, \widetilde a_1, \widetilde u, \widetilde y)$ of orders $N, N'$ have cross-difference $e = a \widetilde a_1 - \widetilde a a_1 \in S$, whose image modulo $F'$ satisfies
+\[
+  \Phi(a \widetilde a_1 - \widetilde a a_1)
+  \equiv \Phi(a_1)\Phi(\widetilde a_1)\big((M')^{N'} \widetilde y - (M')^N y\big)
+  \in \Phi(f_0)^{m + \widetilde m} (M')^{\min(N, N')} S'/(F').
+\]
+Condition~(2) bounds the norm of $e$ at every point of the polydisc by $|f_0|^{m + \widetilde m} r^{\min(N,N')} \le b^{m + \widetilde m} r^{\min(N,N')}$.
+Because $k(a_1)$ and $k(\widetilde a_1)$ are Teichm\"uller elements of norms $b^m$ and $b^{\widetilde m}$ times units of $B$, their pointwise norms throughout the polydisc are constantly equal to their central norms $b^m$ and $b^{\widetilde m}$.
+Cancelling these two denominators yields
+\[
+  \|q_N(v) - \widetilde q_{N'}(v)\| \le r^{\min(N, N')}.
+\]
+Since $r < 1$ and $B$ is complete for $\|\cdot\|$ by Lemma~\ref{lem:c3-disc-divide}, the sequence $q_N(v)$ converges to a limit $\sigma(v) \in B$ independent of all choices.
+
+To verify that $\sigma$ is a ring homomorphism, given order-$N$ approximations $(m,a,a_1,u,y)$ for $v$ and $(\widetilde m,\widetilde a,\widetilde a_1,\widetilde u,\widetilde y)$ for $\widetilde v$, take the numerator $a\widetilde a_1 + \widetilde a a_1$ for the sum $v + \widetilde v$ and the numerator $a\widetilde a$ for the product $v\widetilde v$, each with common denominator $a_1\widetilde a_1$ and exponent $m + \widetilde m$.
+By the ultrametric inequality and submultiplicativity, both numerators and the denominator have norm at most $b^{m+\widetilde m}$ on the polydisc, so these are permitted order-$N$ approximations whose quotients are $q_N(v) + q_N(\widetilde v)$ and $q_N(v) q_N(\widetilde v)$, respectively.
+Passing to the limit gives additivity and multiplicativity of $\sigma$.
+The elements $1$, $\Phi(e)$ ($e \in S$), and $F'$ admit constant approximations of every order (with $m = 0$, $a_1 = 1$, $u = 1$, $y = 0$, and $a = 1, e, 0$, respectively), yielding $\sigma(1) = 1$, $\sigma(\Phi(e)) = k(e)$, and $\sigma(F') = 0$.
+At $Y = 0$, evaluating $\Phi(a) \equiv \Phi(a_1)(v - (M')^N y) \pmod{F'}$ at $j'$ in $U_0$ and cancelling the nonzero element $j'(\Phi(a_1))$ shows that $q_N(v)(0)$ differs from $j'(v) \bmod j'(F')$ by at most $r^N$; passing to $N \to \infty$ gives the claimed specialization at zero.
+
+Finally, since $\Phi(M)$ is a unit times $M'$, $\sigma(M')$ is $k(M)$ times a unit of $B$, and hence $\|\sigma(M')\| = \|k(M)\| = r$.
+By multiplicativity of $\|\cdot\|$ on $B$ (Lemma~\ref{lem:c3-disc-divide}),
+\[
+  \prod_{l \in L'} \|\sigma(x'_l)\|^{\alpha'_l}
+  = r
+  = \prod_{l \in L'} |j'(x'_l)|^{\alpha'_l},
+\]
+where the product runs over the log indices $l \in L'$ of $S'$ (each having exponent $\alpha'_l > 0$).
+Every factor on the left dominates the corresponding positive factor on the right because $\|\sigma(x'_l)\| \ge |\sigma(x'_l)(0)| = |j'(x'_l)| > 0$.
+Therefore $\|\sigma(x'_l)\| = |j'(x'_l)|$ for every log index $l$.
+Since $j'(x'_l)$ has constant norm $|j'(x'_l)|$ in $B$, the ultrametric inequality gives $\|\sigma(x'_l) - j'(x'_l)\| \le \max(\|\sigma(x'_l)\|, \|j'(x'_l)\|) = |j'(x'_l)|$.
+\end{proof}
+
+\begin{corollary}[The lower bound for the log Jacobian]
+\label{cor:c3-disc-det}
+Under the hypotheses of Theorem~\ref{thm:c3-disc-section}, let $J'\colon S' \to W[[Z'_1,\ldots,Z'_n]]$ be the expansion on $S'$ at $j'$, and define series $E_i \in W[[Z'_1,\ldots,Z'_n]]$ by
+\[
+  J'(\Phi x_i) = j(x_i) + j(d_i) E_i, \qquad E_i(0) = 0.
+\]
+These series exist by the log factorization of $\Phi x_i$ on log indices.
+If the determinant of their linear coefficient matrix is $j'(\Delta)$, then
+\[
+  R^{|I|} \le |j'(\Delta)|_{j'(F')}.
+\]
+In particular, if $\alpha = r_0 \gamma$ and $2|I| + 1 \le r_0$, then $r < |j'(\Delta)|_{j'(F')}^2$.
+\end{corollary}
+
+\begin{proof}
+For each $l \in \{1,\ldots,n\}$, we have $\|\sigma(x'_l) - j'(x'_l)\| \le |j'(d'_l)|$: on log indices this is the final bound of Theorem~\ref{thm:c3-disc-section}, while on non-log indices $d'_l = 1$ and both elements lie in $B$.
+Since $j'(d'_l)$ is either~$1$ or a nonzero Teichm\"uller element times a unit of $W$, Lemma~\ref{lem:c3-disc-divide} yields a unique quotient $q_l = (\sigma(x'_l) - j'(x'_l))/j'(d'_l) \in B$.
+Evaluating at $Y = 0$ gives $j'(d'_l) q_l(0) = 0$ in the untilt domain $U_0 = W/(j'(F')) = W/(G(0))$, and since $j'(d'_l) \neq 0$ in $U_0$, we have $q_l(0) = 0$ in $U_0$.
+Lift $q_l$ to an element of $A = W[[Y]]$; its constant term lies in $(G(0))W$, so subtracting a $W$-multiple of $G$ gives a lift $\Theta_l \in A$ of $q_l$ with zero constant term $\Theta_l(0) = 0$.
+
+Substituting $Z'_l = \Theta_l \in (Y)A$ into $J'$ defines a homomorphism $J'(\Theta)\colon S' \to A \to B$.
+We claim that modulo $(Y)^2$ in $B/(Y)^2$, the maps $\sigma$ and $J'(\Theta)$ coincide.
+Indeed, they agree at $Y = 0$ (both equal $j' \bmod G(0)$) and on every coordinate $x'_l$ (by construction of $\Theta_l$).
+Reducing further modulo $[\varpi]^a$ for any $a \ge 1$, in $B/([\varpi]^a B + (Y)^2 B)$ the element $p = [\varpi]H$ satisfies $p^a = 0$ and the ideal $(Y)$ has square zero, so formal \'etaleness of $S'/p^a$ over $(\ZZ/p^a)[x'_1,\ldots,x'_n]$ forces equality modulo $[\varpi]^a$.
+Since $B/(Y)^2$ is $[\varpi]$-adically separated (by the proof of Lemma~\ref{lem:c3-disc-divide}), $\sigma \equiv J'(\Theta) \pmod{(Y)^2}$ in $B/(Y)^2$.
+
+Write $D$ and $P$ in $M_n(W)$ for the linear coefficient matrices of $E = (E_1,\ldots,E_n)$ and $\Theta = (\Theta_1,\ldots,\Theta_n)$, respectively.
+Comparing $\sigma(\Phi x_i) = k(x_i) \equiv j(x_i) + j(d_i)[\rho_i] Y_i$ with $J'(\Theta)(\Phi x_i) \equiv j(x_i) + j(d_i)(DPY)_i$ in $B/(Y)^2$ shows that for every $i$, the linear form $j(d_i)\big((DPY)_i - [\rho_i] Y_i\big)$ lies in $(G, (Y)^2)A$.
+Any linear form $L(Y) = \sum_m \ell_m Y_m$ in $(G, (Y)^2)A$ satisfies $L(Y) = Q(Y) G(Y) + R(Y)$ with $R \in (Y)^2$; evaluating at $Y = 0$ gives $Q(0) G(0) = 0$ in the domain $W$, forcing $Q(0) = 0$ (as $G(0) \neq 0$) and hence $\ell_m \in G(0) W$ for every $m$.
+Cancelling the nonzero element $j(d_i)$ in the untilt domain $W/(G(0))$ gives
+\[
+  DP = \operatorname{diag}([\rho_1],\ldots,[\rho_n]) \qquad \text{in } M_n\big(W/(G(0))\big).
+\]
+Taking determinants yields $(\det D)(\det P) = \prod_{i=1}^n [\rho_i]$ in $W/(G(0))$.
+Since $P$ has entries in $W$, $|\det P|_{j'(F')} \le 1$, and taking norms proves $R^{|I|} \le |j'(\Delta)|_{j'(F')}$.
+When $\alpha = r_0 \gamma$ and $2|I| + 1 \le r_0$, we have $0 < r = R^{r_0} < 1$, hence $0 < R < 1$ and $r = R^{r_0} \le R^{2|I|+1} < R^{2|I|} \le |j'(\Delta)|_{j'(F')}^2$.
+Finally, if a required radius $R$ were zero and $I \neq \varnothing$, the first bound $0 \le |j'(\Delta)|_{j'(F')}$ is automatic; if $I = \varnothing$, all radii are~$1$ and the empty product is~$1$, giving $1 \le |j'(\Delta)|_{j'(F')}$ and $r < 1 \le |j'(\Delta)|_{j'(F')}^2$.
+\end{proof}
+
+\subsection{Why the hypotheses hold on a normalized chart}
+\label{subsec:book4-ch4-normalized-chart}
+
+\begin{proofidea}
+When the maximum norm of a finite ideal generating set $T \subset A_0$ is constant with value $b > 0$ on the open polydisc, a centrally maximal generator $f_0 \in T$ maps in $B$ to $[d]$ times a unit ($|d| = b$).
+By normality of $A_0$, the normalized $f_0$-chart $A_1$ lies inside $A_0[1/f_0]$; monic integral equations over $A_0[T/f_0]$ bound every numerator in $B$, so Lemma~\ref{lem:c3-disc-divide} lifts $k$ directly to $A_1 \to B$, freezing the centre $\fq \subset A_1$ across the entire polydisc and extending to $(A_1)_\fq \to B$ and to the boundary completion $S'/(F') \to B$.
+On any principal open $A_1[1/h]$, clearing powers of $f_0$ and $h$ verifies both algebraic hypotheses of Theorem~\ref{thm:c3-disc-section} non-circularly.
+\end{proofidea}
+
+\begin{theorem}[Constancy and the centre]
+\label{thm:c3-disc-chart}
+Let $A_0$ be a normal affine domain with boundary generated by $\pi$ and with chart completion $S/(F)$ along this boundary, the boundary ideal corresponding to $(M)$.
+Let $T \subset A_0$ be a finite subset such that $(T)$ contains a power of $\pi$.
+Suppose the maximum norm of $T$ is constant on the indicated open polydisc about $j$.
+Then the centre on the normalized blowup of $(T)$ is constant on this open polydisc.
+
+More precisely, suppose the starting centre lies in the normalized $f_0$-chart ($f_0 \in T$) and in a normal affine open of that chart with completion $S'/(F')$ and compatible log lift $\Phi$ as above.
+On a principal open, representatives of $T$ in $S$ satisfy the hypotheses of Theorem~\ref{thm:c3-disc-section}.
+On any such normal affine open, the section $\sigma\colon S' \to B$ exists and is unique among homomorphisms with the indicated restriction $\sigma\Phi = k$ and equation $\sigma(F') = 0$, and every point on the polydisc lifts to this chart.
+\end{theorem}
+
+\begin{proof}
+Choose any $f_0 \in T$ whose norm at the starting point is the maximum $b$; since $(T)$ contains a power of $\pi$ and $|\pi| = r > 0$, we have $b > 0$.
+Write $A_1$ for the integral closure of $A_0[T/f_0]$ in $\Frac(A_0)$.
+The starting evaluation extends uniquely to $A_1$: indeed, $A_1 \subset A_0[1/f_0]$ by normality of $A_0$, $f_0$ has positive norm~$b$ at the starting point (so the evaluation extends to $A_0[1/f_0] \to \Frac(U_0)$ even if it has a nontrivial kernel on $A_0$), all ratios $f/f_0$ ($f \in T$) have norm at most~$1$ there, and the valuation ring $U_0$ is integrally closed.
+Equivalently, the starting centre lies in the normalized $f_0$-chart $\Spec A_1$.
+The same argument in reverse shows that any normalized generator chart containing the centre has its generator maximal at that point (since $\pi^e \in (T) \subseteq f_0 A_1$ prevents $f_0$ from vanishing, and $f/f_0 \in A_1$ forces $|f| \le |f_0|$).
+
+Abusing notation slightly, write $k$ also for the composite $A_0 \to S/(F) \xrightarrow{k} B$.
+Each $k(f)$ ($f \in T$) has norm $\|k(f)\| \le b$ on the polydisc, while $|k(f_0)(0)| = b$.
+Choose $d \in O$ with $|d| = b$.
+By Lemma~\ref{lem:c3-disc-divide}, $k(f_0) = [d] u_0$ for a unit $u_0 \in B^\times$; in particular $|k(f_0)(y)|_{U_y} = b$ at every point $y$ of the polydisc.
+The induced map $A_0[1/f_0] \to B[1/[d]]$ carries $A_1$ into $B$: for any $z = a/f_0^m \in A_1$ ($a \in A_0$), integrality of $z$ over $A_0[T/f_0]$ and the monic integral equation for $z$ give $|a(y)/f_0(y)^m|_{U_y} \le 1$, hence $|k(a)(y)|_{U_y} \le b^m = |d|^m$ at every evaluation $y$; applying Lemma~\ref{lem:c3-disc-divide} gives $k(a) \in [d]^m B = k(f_0)^m B$, so $k(z) \in B$.
+Denote this extension by $k_1\colon A_1 \to B$.
+All evaluations $y$ ($|y_i| < 1$) have identical residues on $A_1$ in the common residue field $k_O$, because each $Y_i$ evaluates to $[y_i]$ with $|y_i| < 1$, so the residue of any power series in $W[[Y]]$ is the residue of its constant term.
+Hence the prime ideal $\fq = \{z \in A_1 : |k_1(z)(y)|_{U_y} < 1\}$ is independent of $y$.
+Since every point of the original open polydisc occurs modulo its own equation as one such evaluation, the centre on the normalized blowup of $(T)$ is constant on the polydisc.
+
+At the common centre $\fq \subset A_1$, any element $h \in A_1 \setminus \fq$ has $|k_1(h)(0)| = 1$ and $\|k_1(h)\| \le 1$, hence maps to a unit of $B$ by Lemma~\ref{lem:c3-disc-divide}.
+Therefore $k_1$ extends uniquely to $(A_1)_\fq \to B$.
+For any normal affine open $\Spec C \subseteq \Spec A_1$ containing $\fq$, we have $A_1 \subseteq C \subseteq (A_1)_\fq$, so $k_1$ restricts to $C \to B$.
+Because the image of the boundary generator $\pi$ generates $[\varpi]B$ (as $k(M) = [\varpi] \cdot (\text{unit})$) and $B$ is $[\varpi]$-adically complete and separated, $C \to B$ extends uniquely to the boundary completion $S'/(F') \to B$, yielding the desired section $\sigma\colon S' \to B$ directly.
+This also proves uniqueness: for any homomorphism $\sigma'\colon S' \to B$ with $\sigma'\Phi = k$ and $\sigma'(F') = 0$, the restriction $\sigma'|_C$ agrees with $k$ on $A_0$; in $A_1 \subset A_0[1/f_0]$ the denominators $f_0^m$ map to $[d]^m u_0^m$, which are nonzerodivisors in $B$, forcing $\sigma'|_{A_1} = k_1$; on $C \subseteq (A_1)_\fq$, clearing each denominator by an element of $A_1 \setminus \fq$ (which maps to a unit in $B$) forces $\sigma'|_C = k_1|_C$; finally, because $\Phi(M)$ generates $(M')$ (so $\sigma'(M') \in [\varpi]B$) and $B$ is $[\varpi]$-adically separated, continuity forces $\sigma' = \sigma$ on the completion $S'/(F')$.
+For an affine open not itself a principal open, a finite principal cover suffices: choose one containing $\fq$ and use the inclusion of its ring into $(A_1)_\fq$, while for uniqueness on the original affine open, clear the denominators in $A_1$ there before completing.
+
+We also verify the two algebraic inputs of Theorem~\ref{thm:c3-disc-section}.
+Shrink to an affine principal open $A_1[1/h]$ ($h \in A_1 \setminus \fq$) about $\fq$ when writing fractions.
+Given $v \in S'$ and $N \ge 1$, a representative of $v$ modulo $(F', (M')^N)$ belongs to the affine ring $A_1[1/h]$ before completion and can therefore be written $z/h^l$ for some $z \in A_1$ and $l \ge 0$.
+Since $A_1 \subset A_0[1/f_0]$, choose a common $m \ge 0$ so that $a = f_0^m z$ and $a_1 = f_0^m h^l$ lie in $A_0$ (and lift $a, a_1$ to $S$); here $h^l$ is a unit in $A_1[1/h]$ and hence lifts to a unit $u$ modulo $F'$.
+They satisfy $\Phi(a_1) \equiv \Phi(f_0)^m u$ and $\Phi(a) \equiv \Phi(a_1)(v - (M')^N y) \pmod{F'}$, and on the polydisc $\|k(a)\| \le b^m$ and $\|k(a_1)\| \le b^m$ since $k_1(z), k_1(h) \in B$.
+(If shrinking to a principal open was needed, $h$ need not be invertible on the entire original affine open; in that case cover it by finitely many such principal opens and work on each separately with its completed log chart, while on the unshrunk open the direct construction above already yields $\sigma$ without asserting a single unit denominator.)
+In the principal case, the bounds on $a$ and $a_1$ hold even at all starting chart lifts, with $b$ replaced by the maximum norm of $T$ there, once $m$ is chosen sufficiently large: if $z$ satisfies a monic integral equation over $A_0[T/f_0]$ of degree $d_0$, choose $m$ large enough that for every $1 \le i \le d_0$, the $i$-th coefficient multiplied by $f_0^{mi}$ belongs to $(T)^{mi}$ (using $f_0 \in T$).
+Multiplying the equation by $f_0^{m d_0}$ yields a monic equation for $a$ in $A_0$ whose $i$-th coefficient lies in $(T)^{mi}$, giving the exact bound $|a| \le (\max_{f \in T} |f|)^m$ everywhere, even at points where $f_0$ vanishes; the same argument applies to $h^l$.
+
+For Condition~(2) of Theorem~\ref{thm:c3-disc-section}, simply evaluate the directly constructed section $\sigma$ at each point $y$ of the polydisc: it kills $F'$, extends the given point (as $\sigma\Phi = k$), and takes $M'$ to a unit multiple of $k(M)$, of norm~$r$.
+Evaluating the ideal membership $\Phi(e) \in (F', \Phi(f_0)^m (M')^N)$ therefore gives $|k(e)(y)|_{U_y} \le |k(f_0)(y)|_{U_y}^m r^N$, with no circularity because Condition~(2) was not used in the direct construction of $\sigma$.
+Finally, if Witt lifts of each polydisc point to the upstairs chart are desired, lift the resulting evaluation $\sigma_y\colon S' \to U_y$ into $W$ by choosing sharp preimages in $O$ of the coordinate images and applying the prescribed-coordinate lifting argument; all log coordinates are nonzero because $|\sigma_y(M')|_{U_y} = r > 0$.
+\end{proof}
+
+\section{Changing the equation and retaining uniqueness}
+\label{sec:book4-ch4-uniqueness}
+
+Retain the notation for strict charts $S, S'$ and a log lift $\Phi\colon S \to S'$.
+On $S$, consider two defining equations $F_s = p - M g_s$ and $F_o = p - M g_o$, indexed by $s$ and $o$, where one cofactor ($g_s$ or $g_o$) is zero; the same index has zero cofactor on $S'$ (so $F'_s = p - M' g'_s$, $F'_o = p - M' g'_o$).
+The coordinates, boundary monomials $M, M'$, and homomorphism $\Phi\colon S \to S'$ are common to both choices, and for each $i \in \{s, o\}$, $\Phi(F_i)$ is a unit multiple of $F'_i$.
+The side $s$ is the one for which the upstairs chart comes from a normalized blowup; either $s$ or $o$ may be the side in characteristic~$p$.
+
+\begin{lemma}[The determinant at the boundary]
+\label{lem:c3-disc-support}
+On side~$s$, suppose the polydisc hypotheses of Corollary~\ref{cor:c3-disc-det} hold at each lift, with $\alpha = r_0 \gamma$, $k = |I|$, and $2k + 1 \le r_0$.
+Then the log Jacobian determinant can be chosen as a single element $\Delta \in S'$ before imposing either equation.
+For any Witt lift $j'\colon S' \to W$, writing $r = |j'(M')|$, one has
+\[
+  |j'(\Delta)|^2 > r
+\]
+in both untilts $W/(j'(F'_s))$ and $W/(j'(F'_o))$, and the two norms agree.
+
+Suppose in addition we are at a centre on $M' = 0$ in a regular local ring of $S'/(F'_s)$ with the nonunit log coordinates part of a regular system of parameters.
+Assume the bounded-seminorm lifting input of the mixed comparison on this chart, namely that every bounded real multiplicative seminorm centred there and positive on $M'$ is represented by an integral evaluation in an untilt of $O$.
+Then locally $\Delta$ modulo $F'_s$ is a unit times a monomial in the log coordinates.
+\end{lemma}
+
+\begin{proof}
+Consider the universal expansion $J'_{\mathrm{univ}}\colon S' \to S'[[U_1,\ldots,U_n]]$ at the identity, sending $x'_l \mapsto x'_l + d'_l U_l$ and reducing to $\mathrm{id}_{S'}$ at $U = 0$; its existence and uniqueness follow by the same successive truncations modulo $(U)^m$ and modulo powers of $p$.
+For each log index $i$ of $S$, write $\Phi(x_i) = u_i \prod_{l \in L'} (x'_l)^{a_{il}}$ with $u_i \in (S')^\times$; then
+\[
+  J'_{\mathrm{univ}}(\Phi x_i)
+  = \Phi(x_i) \cdot \frac{J'_{\mathrm{univ}}(u_i)}{u_i} \prod_{l \in L'} (1 + U_l)^{a_{il}},
+\]
+and subtracting~$1$ from the factor multiplying $\Phi(x_i)$ gives a series $E^{\mathrm{univ}}_i \in (U)S'[[U]]$ satisfying $J'_{\mathrm{univ}}(\Phi x_i) = \Phi(x_i) + \Phi(d_i) E^{\mathrm{univ}}_i$.
+For each non-log index $i$, put $E^{\mathrm{univ}}_i = J'_{\mathrm{univ}}(\Phi x_i) - \Phi(x_i) \in (U)S'[[U]]$.
+Define $\Delta \in S'$ as the determinant of the $n \times n$ matrix of linear coefficients of $E^{\mathrm{univ}}_1,\ldots,E^{\mathrm{univ}}_n$.
+For any Witt lift $j'\colon S' \to W$, specializing $J'_{\mathrm{univ}}$ along $j'$ commutes with expansion by uniqueness of $J'$.
+Because each $j(d_i) = j'(\Phi d_i)$ is nonzero in the domain $W$, the specialized series $j'(E^{\mathrm{univ}}_i)$ coincide with the normalized series $E_i$ of Corollary~\ref{cor:c3-disc-det}, so the linear determinant there is precisely $j'(\Delta)$.
+
+On side~$s$, Corollary~\ref{cor:c3-disc-det} gives the lower bound $|j'(\Delta)|_{j'(F'_s)} \ge r^{k/r_0} > \sqrt{r} > r$ (since $2k + 1 \le r_0$ and $0 < r < 1$; this includes $k = 0$, where $r^0 = 1 > \sqrt{r} > r$).
+In both untilts $W/(j'(F'_s))$ and $W/(j'(F'_o))$, the image of $p$ has norm at most $r$ (being~$0$ on the characteristic-$p$ side and $|j'(M') j'(g')| \le r$ on the mixed side).
+Writing $j'(\Delta) = [c_0] + p w \in W$, the strict inequality $|j'(\Delta)|_{j'(F'_s)} > r \ge |p|$ forces $|c_0| = |j'(\Delta)|_{j'(F'_s)} > r$, and hence $|j'(\Delta)|_{j'(F'_o)} = |c_0| = |j'(\Delta)|_{j'(F'_s)} > \sqrt{r}$ as well.
+
+For the final claim, let $R_{\mathrm{loc}}$ be the indicated regular local ring of $S'/(F'_s)$ at the centre on $M' = 0$.
+Suppose there were a prime ideal $\fp \subset R_{\mathrm{loc}}$ containing $\Delta$ and avoiding $M'$.
+Pass to the Noetherian local domain quotient $Q = R_{\mathrm{loc}}/\fp$.
+Since $M'$ is nonzero and a nonunit in $Q$, we have $\dim Q \ge 1$.
+By the Stacks Project, Tag~\texttt{00PH} (with the trivial field extension $\Frac Q$), there exists a discrete valuation ring of $\Frac Q$ dominating $Q$, yielding a real rank-one valuation centred on $Q$.
+Its pullback to $S'/(F'_s)$ is a bounded real multiplicative seminorm centred at our prime that kills $\Delta$ and is positive and strictly less than~$1$ on $M'$.
+By the bounded-seminorm lifting input, it is represented by an integral evaluation $\eta\colon S'/(F'_s) \to U$ into an untilt $U$ of $O$, which lifts to a Witt lift $j'\colon S' \to W$ by sharp surjectivity on coordinates and the prescribed-coordinate lifting argument (with $(j'(F'_s)) = \ker(W \to U)$ because both are distinguished of degree~$1$).
+Then $|j'(\Delta)|_U = |\eta(\Delta)|_U = 0$, contradicting $|j'(\Delta)|_U^2 > r > 0$.
+Therefore no prime of $R_{\mathrm{loc}}$ contains $\Delta$ while avoiding $M'$, so a power of $M'$ lies in $(\Delta) R_{\mathrm{loc}}$.
+In any integral domain, a divisor of a unit times a product of prime elements is a unit times a subproduct, by induction and successive cancellation.
+Because $R_{\mathrm{loc}}$ is regular and the nonunit log coordinates are part of a regular system of parameters, each of them generates a prime ideal and is therefore a prime element of $R_{\mathrm{loc}}$; thus $\Delta \bmod F'_s$ is a unit of $R_{\mathrm{loc}}$ times a monomial in the log coordinates.
+Clearing the finitely many denominators of this local unit and its inverse on a neighbourhood gives the identity there, and by the first part, both untilt norms of $\Delta$ agree with the norm of this monomial throughout the neighbourhood.
+\end{proof}
+
+The only birational input needed for uniqueness on side~$o$ is the following \emph{approximation condition} on side~$s$: for every $v \in S'$ and every $K \ge 1$, there exist $u, w, y \in S'$, $a, a_1 \in S$, and integers $N, D \ge 0$ such that modulo $F'_s$,
+\[
+  \begin{split}
+    uw &= \Phi(M)^D, \\
+    \Phi(a_1) &= \Phi(M)^N u, \\
+    \Phi(a) &= \Phi(a_1)\big(v - (M')^K y\big).
+  \end{split}
+\]
+Here neither $u$ nor $\Phi(a_1)$ need be a unit.
+On a principal open $A_1[1/h]$ of a normalized $f_0$-chart as in Theorem~\ref{thm:c3-disc-chart}, this condition holds automatically: use $A_1 \subset A_0[1/f_0]$, represent $v$ modulo $(F'_s, (M')^K)$ as $z/h^l$ ($z \in A_1$, $l \ge 0$), and clear a common power $f_0^m$ to put $a = f_0^m z$ and $a_1 = f_0^m h^l$ in $A_0$.
+Because $\pi^e \in (T)$ in $A_0$ and $(T)A_1 = f_0 A_1$, we have $\pi^e \in f_0 A_1$, so $u = f_0^m h^l$ divides $\pi^{em}$ in $A_1[1/h]$.
+Taking $N = 0$, $D = em$, and $w$ to be the quotient (absorbing the unit between $\pi$ and $\Phi(M)$ if necessary), and lifting all elements to the respective strict rings $S, S'$, yields the three congruences modulo $F'_s$.
+
+\begin{lemma}[Correcting the image of a log lift]
+\label{lem:c3-disc-correct}
+Let $U$ be a complete untilt valuation ring of $O$, and let $j'\colon S' \to W$ be a Witt lift.
+Suppose the normalized Jacobian of $\Phi$ at $j'$ has determinant of norm $d > 0$ in $U$.
+Let $\eta\colon S \to U$ be uniformly close to the image of $j'\Phi$ in $U$, meaning that $\sup_{f \in S} |\eta(f) - j'(\Phi f)|_U < 1$.
+Suppose the normalized coordinate differences
+\[
+  c_i = \frac{\eta(x_i) - j'(\Phi x_i)}{j'(\Phi d_i)}
+  \qquad \text{in } \Frac(U) \qquad (1 \le i \le n)
+\]
+have maximum norm at most $r < d^2$.
+Then there exists a ring homomorphism $\eta'\colon S' \to U$ extending $\eta$ (i.e.\ $\eta'\Phi = \eta$) that differs from $j'$ in $U$ by normalized increments of norm at most $r/d$ and satisfies $|\eta'(v) - j'(v)|_U \le r/d$ for all $v \in S'$.
+Among all extensions of $\eta$ to $S'$ uniformly close to $j'$ in $U$ with normalized increments of norm strictly below $d$, this extension $\eta'$ is unique.
+\end{lemma}
+
+\begin{proof}
+Note first that $d \le 1$ (the linear matrix $L$ of the normalized expansion $E$ has entries in $U$) and each $j'(\Phi d_i)$ is nonzero in $U$ (being~$1$ or a product of nonzero Teichm\"uller elements times Witt units), so $c = (c_1,\ldots,c_n)$ is well-defined and lies in $U^n$ with $\|c\| \le r < d^2 \le 1$.
+In the normalized expansion $E$ of $\Phi$ read in $U[[t_1,\ldots,t_n]]^n$, write $E(t) = Lt + H(t)$, where $H$ has coefficients in $U$ and order at least~$2$.
+Equip $U^n$ and $\Frac(U)^n$ with the maximum norm $\|\cdot\|$.
+On any closed ball $B(0, b) = \{t \in U^n : \|t\| \le b\}$ of radius $b \in [0, 1)$, telescoping each monomial of degree $k \ge 2$ gives $\|t^\nu - (t')^\nu\| \le b^{k-1}\|t - t'\| \le b\|t - t'\|$, and hence by the ultrametric inequality
+\[
+  \|H(t) - H(t')\| \le b \|t - t'\| \qquad \text{and} \qquad \|H(t)\| \le b^2
+\]
+for all $t, t' \in B(0, b)$.
+Since $\operatorname{adj}(L) \in M_n(U)$, the inverse $L^{-1} = (\det L)^{-1} \operatorname{adj}(L)$ satisfies $\|L^{-1} v\| \le d^{-1}\|v\|$.
+Set $b = r/d$; then $b < d \le 1$, $b^2 = r(r/d^2) \le r$, and for every $t, t' \in B(0, b)$ the map $T(t) = L^{-1}(c - H(t))$ satisfies
+\[
+  \|T(t)\| \le d^{-1} \max(\|c\|, \|H(t)\|) \le r/d = b
+\]
+and
+\[
+  \|T(t) - T(t')\| = \|L^{-1}(H(t') - H(t))\| \le \frac{b}{d}\|t - t'\|,
+\]
+with contraction constant $b/d = r/d^2 < 1$.
+By completeness of $U$, successive iterates of $T$ converge to a fixed point $t^* \in B(0, b)$, solving $E(t^*) = c$.
+Moreover, if $t_1, t_2 \in U^n$ are any two solutions of $E(t) = c$ with $\|t_1\|, \|t_2\| < d$, setting $b' = \max(\|t_1\|, \|t_2\|) < d \le 1$ gives $\|t_1 - t_2\| = \|L^{-1}(H(t_2) - H(t_1))\| \le (b'/d)\|t_1 - t_2\|$, forcing $t_1 = t_2$.
+
+Evaluating the upstairs expansion $J'\colon S' \to W[[Z']] \to U[[Z']]$ at $Z' = t^*$ converges (since $\|t^*\| \le b < 1$) and defines a homomorphism $\eta'\colon S' \to U$ with normalized increments $t^*_l$ of norm at most $r/d$ and with $|\eta'(v) - j'(v)|_U \le \|t^*\| \le r/d$ for every $v \in S'$.
+On coordinates of $S$, $\eta'(\Phi x_i) = j'(\Phi x_i) + j'(\Phi d_i) E_i(t^*) = \eta(x_i)$, and $\eta'\Phi$ is uniformly close to $\eta$ (since both are uniformly close to $j'\Phi$).
+Modulo each positive valuation precision $\epsilon \in (0, 1)$, the differences between $\eta'\Phi$ and $\eta$ lie in a nilpotent ideal and $p$ is nilpotent in $U/\{|u| \le \epsilon\}$ (as $|p|_U < 1$).
+Formal \'etaleness of $S/p^a$ with coordinates fixed forces equality modulo $\epsilon$, and separation gives $\eta'\Phi = \eta$ in $U$.
+Conversely, any extension $\widetilde\eta'\colon S' \to U$ of $\eta$ that is uniformly close to $j'$ with normalized increments $\widetilde t_l$ of norm strictly below~$d$ agrees with evaluation of $J'$ at $\widetilde t$ on coordinates and is uniformly close to it, hence equals $v \mapsto J'(v)(\widetilde t)$ by the same formal-\'etaleness argument on $S'$.
+Restricting to $\Phi x_i$ yields $E(\widetilde t) = c$, so $\widetilde t = t^*$ by uniqueness of the solution and hence $\widetilde\eta' = \eta'$.
+\end{proof}
+
+\begin{proofidea}
+On side~$s$, uniqueness of extensions in any untilt is immediate from the birational approximation condition by cancelling the common nonzero element $\Phi(a_1)$.
+To transfer uniqueness to side~$o$, lift two extensions $\eta_1, \eta_2\colon S' \to U$ killing $F'_o$ to Witt lifts $j_1, j_2\colon S' \to W$, and temporarily switch to the opposite untilt $U_* = W/(j_1(F'_s))$.
+Because $|p| \le r$ in both $U$ and $U_*$, agreement of $j_1\Phi$ and $j_2\Phi$ in $U$ gives an $O(r)$-bound in $U_*$ (ordinarily and relatively on log coordinates), while the Jacobian norm $d = |j_2(\Delta)| > \sqrt{r}$ is unchanged.
+Applying Lemma~\ref{lem:c3-disc-correct} at $j_2$ in $U_*$ produces a corrected lift killing $F'_s$, which side-$s$ uniqueness identifies with $j_1$, bounding all upstairs differences in $U_*$ by $r/d < d$.
+Since $r \le r/d$, the first-component estimate carries that $r/d$-bound back to $U$, where the uniqueness clause of Lemma~\ref{lem:c3-disc-correct} at $j_2$ with zero lower error forces $\eta_1 = \eta_2$.
+\end{proofidea}
+
+\begin{theorem}[Two extensions on the other side]
+\label{thm:c3-disc-unique}
+Assume the approximation condition on side~$s$ and the strict determinant bound of Lemma~\ref{lem:c3-disc-support} at all Witt lifts.
+Let $U$ be an untilt of $O$.
+Suppose $\eta_1, \eta_2\colon S' \to U$ kill $F'_o$, are nonzero on all log coordinates of $S'$, take $M'$ to elements of norm strictly below~$1$, and agree on $\Phi(S)$.
+Then $\eta_1 = \eta_2$.
+\end{theorem}
+
+\begin{proof}
+First record direct uniqueness on side~$s$ in any single untilt $U_*$: suppose $\psi_1, \psi_2\colon S' \to U_*$ satisfy the same hypotheses with $F'_s$ in place of $F'_o$.
+Since $\Phi(M)$ is a unit times $M'$ and $\psi_1, \psi_2$ agree on $\Phi(S)$, they share a common boundary norm $r_* = |\psi_1(M')|_{U_*} = |\psi_2(M')|_{U_*} \in (0, 1)$ (positive because every log coordinate has nonzero image in the domain $U_*$).
+For any $v \in S'$ and $K \ge 1$, the first two congruences of the approximation condition on side~$s$ give $\psi_1(\Phi a_1) = \psi_2(\Phi a_1) \neq 0$.
+Cancelling this common nonzero factor in the third congruence shows $|\psi_1(v) - \psi_2(v)|_{U_*} \le r_*^K$; letting $K \to \infty$ gives $\psi_1 = \psi_2$.
+
+Returning to $\eta_1, \eta_2$ on side~$o$, lift them to Witt lifts $j_1, j_2\colon S' \to W$ by sharp surjectivity on coordinates and the prescribed-coordinate lifting argument.
+Both distinguished elements $j_1(F'_o)$ and $j_2(F'_o)$ generate $\ker(W \to U)$.
+Put $r = |\eta_i(M')|_U \in (0, 1)$, independent of $i \in \{1, 2\}$ by the log-lift identity $\Phi(M) = (\text{unit}) \cdot M'$, and set
+\[
+  U_* = W/(j_1(F'_s)), \qquad d = |j_2(\Delta)|_U > \sqrt{r},
+\]
+where the strict inequality holds by Lemma~\ref{lem:c3-disc-support} applied to $j_2$.
+Notice that $j_1, j_2$ are equally Witt lifts for the equation $F'_s$, since the notion of Witt lift depends only on the log coordinates and $M'$.
+In both $U$ and $U_*$, we have $|p| \le |j_1(M')| = r$; since $d > \sqrt{r} > r$, the first-component estimate implies that $j_2(\Delta)$ still has norm~$d$ in $U_*$.
+
+In $U_*$, the maps $j_1\Phi$ and $j_2\Phi$ have all differences bounded by~$r$: indeed, they agree in $U$, so for every $f \in S$ the difference $j_1(\Phi f) - j_2(\Phi f) = [a_0] + pw$ satisfies $|a_0| = |pw|_U \le |p|_U \le r$, and therefore $|j_1(\Phi f) - j_2(\Phi f)|_{U_*} \le \max(|a_0|, |p|_{U_*}) \le r$.
+For log coordinates $x_i$ of $S$, the same bound holds \emph{relatively}: $j_1(\Phi x_i)$ and $j_2(\Phi x_i)$ are Witt lifts of a log monomial times a unit and have the same nonzero value in $U$, so they share a common nonzero Teichm\"uller factor $[b_i]$ in $W$, say $j_1(\Phi x_i) = [b_i] u_{1,i}$ and $j_2(\Phi x_i) = [b_i] u_{2,i}$ with $u_{1,i}, u_{2,i} \in W^\times$.
+Cancelling $[b_i]$ in $U$ gives $u_{1,i} = u_{2,i}$ in $U$, hence $|u_{1,i} - u_{2,i}|_{U_*} \le r$ by the first-component estimate, and therefore $|(j_1(\Phi x_i) - j_2(\Phi x_i))/j_2(\Phi x_i)|_{U_*} = |u_{1,i} - u_{2,i}|_{U_*} \le r$.
+
+Apply Lemma~\ref{lem:c3-disc-correct} in $U_*$ at $j_2$ with prescribed lower map $j_1\Phi \bmod j_1(F'_s)$.
+The resulting corrected extension $\eta'_*\colon S' \to U_*$ kills $F'_s$ because $\Phi(F_s)$ is a unit multiple of $F'_s$ and $\eta'_*(\Phi F_s) = j_1(\Phi F_s) \equiv 0 \pmod{j_1(F'_s)}$.
+Its log norms agree with those of $j_2$ (as $r/d < 1$), so it is nonzero on all log coordinates and takes $M'$ to an element of norm~$r < 1$.
+By the direct uniqueness on side~$s$ proved in the first paragraph, $\eta'_*$ equals $j_1 \bmod j_1(F'_s)$ in $U_*$.
+Consequently, in $U_*$, all differences $|j_1(v) - j_2(v)|_{U_*}$ ($v \in S'$) and all relative log differences $|(j_1(x'_l) - j_2(x'_l))/j_2(x'_l)|_{U_*}$ are bounded by $r/d$.
+In particular, $|j_1(x'_l)|_{U_*} = |j_2(x'_l)|_{U_*}$ for every log coordinate $x'_l$, so $j_1(x'_l)$ and $j_2(x'_l)$ share a common nonzero Teichm\"uller factor in $W$ times Witt units whose difference in $U_*$ has norm at most $r/d$.
+Because $r \le r/d < d$ and $|p|_U, |p|_{U_*} \le r$, the same first-component argument carries both the ordinary bound $r/d$ and the relative log bound $r/d$ back from $U_*$ to $U$.
+Applying the uniqueness clause of Lemma~\ref{lem:c3-disc-correct} in $U$ at $j_2$ with zero lower error ($c = 0$) now identifies $\eta_1$ with $\eta_2$.
+Neither characteristic was singled out in the correction argument.
+\end{proof}
+
+\subsection{Passing to completions}
+\label{subsec:book4-ch4-completions}
+
+\begin{theorem}[Uniqueness of centred field embeddings]
+\label{thm:c3-disc-embeddings}
+Let $D$ be the Noetherian local ring of $S'/(F'_o)$ at a prime over $M'$, let $A'$ be its local completion, assumed to be a domain, and let $A \to A'$ be a homomorphism from a domain $A$.
+Suppose the log coordinates of $S'$ are nonzero in $D$.
+Let $R$ be a lower affine ring whose completion along its boundary is $S/(F_o)$, and suppose that the image of $R$ in $A'$ through $\Phi$ is contained in the image of $A$ (in particular, this holds if a compatible homomorphism from an affine blowup chart containing $R$ factors into that image).
+
+Under the hypotheses of Theorem~\ref{thm:c3-disc-unique}, any two field embeddings $\iota_1, \iota_2\colon \Frac(A') \hookrightarrow \Frac(U)$ into the fraction field of an untilt $U$ of $O$ coincide if they agree on $A$, carry $A'$ into $U$, and send the maximal ideal of $A'$ into the maximal ideal of $U$.
+\end{theorem}
+
+\begin{proof}
+Restrict $\iota_1, \iota_2$ to homomorphisms $\eta_1, \eta_2\colon S' \to U$ via $S' \to S'/(F'_o) \to D \to A' \to U$.
+By faithful flatness of the completion $D \to A'$ and injectivity of the field embeddings $\iota_1, \iota_2$, the log coordinates remain nonzero under $\eta_1$ and $\eta_2$.
+Since the prime of $D$ contains $M'$, the centredness hypothesis implies $|\eta_1(M')|_U < 1$ and $|\eta_2(M')|_U < 1$, and clearly $\eta_i(F'_o) = 0$.
+We check that $\eta_1$ and $\eta_2$ agree on $\Phi(S)$: because $S/(F_o)$ is the $M$-adic completion of $R$, every class in $S/(F_o)$ can be approximated modulo $M^a$ by an element of $R$ for arbitrary $a \ge 1$.
+Since $\iota_1$ and $\iota_2$ agree on $A$, they agree on the image of $R$ in $A'$; applying $\Phi$ (which takes $M$ to a unit multiple of $M'$) bounds the difference $|\eta_1(\Phi x) - \eta_2(\Phi x)|_U$ by $\max(|\eta_1(M')|_U, |\eta_2(M')|_U)^a$ for all $a \ge 1$.
+Letting $a \to \infty$ gives $\eta_1 = \eta_2$ on $\Phi(S)$, and Theorem~\ref{thm:c3-disc-unique} then yields $\eta_1 = \eta_2$ on $S'$.
+By localization, $\iota_1$ and $\iota_2$ agree on $D$.
+
+For the final passage from $D$ to $A'$, let $b_1,\ldots,b_l$ generate the maximal ideal of $D$; their images generate the maximal ideal of $A'$.
+By centredness, $c = \max_{1 \le j \le l} \max(|\iota_1(b_j)|_U, |\iota_2(b_j)|_U) < 1$ (taking $c = 0$ if $l = 0$).
+Given any $z \in A'$ and any $a \ge 1$, approximate $z$ by an element $d_a \in D$ modulo $(b_1,\ldots,b_l)^a A'$ (one constructs $d_a$ successively by lifting the residue of each coefficient of each monomial in $b_1,\ldots,b_l$, since $D$ and $A'$ share the same residue field).
+Then $|\iota_1(z) - \iota_2(z)|_U = |\iota_1(z - d_a) - \iota_2(z - d_a)|_U \le c^a$.
+Letting $a \to \infty$ gives $\iota_1 = \iota_2$ on $A'$ and hence on $\Frac(A')$.
+\end{proof}
+
+\begin{proofidea}
+Finiteness of the closed fibre $A'/\fm A'$ over $A/\fm$ and completeness of $A$ turn $A'$ into a finite $A$-module by complete Nakayama iteration.
+Comparing Krull dimensions modulo the nonzero nonunit $a \in \fm$ shows $\dim A = \dim A'$, which forces $A \to A'$ to be injective (any nonzero kernel would drop the dimension).
+Integrality guarantees that \emph{every} extension of the chosen centred embedding $\Frac(A) \hookrightarrow \Omega$ to $\Frac(A')$ lands automatically in $\Omega^\circ$ and is centred on $A'$; by separability the number of such extensions equals $[\Frac(A') : \Frac(A)]$, so uniqueness forces degree~$1$ and normality of $A$ concludes $A = A'$.
+\end{proofidea}
+
+\begin{theorem}[Recovering the complete local ring]
+\label{thm:c3-disc-completion}
+Let $A \to A'$ be a local homomorphism of complete Noetherian local domains with maximal ideals $\fm, \fm'$, and assume $A$ is normal.
+Assume the residue field extension $A'/\fm'$ over $A/\fm$ is finite and $(\fm')^k \subseteq \fm A'$ for some $k \ge 1$.
+Suppose $a \in \fm$ has nonzero image in $A'$ and $\dim A/(a) = \dim A'/(a)$.
+Fix an embedding of $\Frac(A)$ into an algebraically closed valued field whose valuation is centred on $A$.
+Suppose any finite extension of fraction fields obtained from $A \to A'$ is separable, and at most one extension of the fixed embedding to $\Frac(A')$ is centred on $A'$.
+Then $A \to A'$ is an isomorphism.
+\end{theorem}
+
+\begin{proof}
+Because $(\fm')^k \subseteq \fm A'$ and $[A'/\fm' : A/\fm] < \infty$, filtering $A'/\fm A'$ by powers of $\fm'$ exhibits the closed fibre $A'/\fm A'$ as an Artin local ring of finite dimension over $A/\fm$.
+Lift a finite $(A/\fm)$-basis of $A'/\fm A'$ to elements $e_1,\ldots,e_s \in A'$.
+We claim that $e_1,\ldots,e_s$ generate $A'$ as an $A$-module: given $x_0 \in A'$, subtract an $A$-linear combination of the $e_j$ to leave an error $x_1 \in \fm A'$.
+Inductively, given $x_i \in \fm^i A'$, write $x_i$ as an $A'$-linear combination of a finite generating set of $\fm^i$ and apply the first step to each coefficient, correcting the $A$-coefficients of $e_j$ by elements of $\fm^i$ to leave $x_{i+1} \in \fm^{i+1} A'$.
+By $\fm$-adic completeness of $A$ and $\fm'$-adic separation of $A'$ (Krull intersection), the resulting $A$-linear combination converges to $x_0$, proving that $A'$ is a finite $A$-module.
+
+In any Noetherian local domain $R$, quotienting by a nonzero nonunit $a$ lowers Krull dimension by exactly~$1$: $\dim R/(a) \le \dim R - 1$ by prepending $(0)$ to any prime chain containing $(a)$, while $\dim R/(a) \ge \dim R - 1$ by lifting a system of parameters of $R/(a)$ and applying Krull's height theorem.
+Applying this to $a \in \fm$ in $A$ and its nonzero nonunit image in $A'$ gives $\dim A = \dim A/(a) + 1 = \dim A'/(a) + 1 = \dim A'$.
+Since $A/\ker(A \to A') \hookrightarrow A'$ is a finite (hence integral) injection, Lying Over, Going Up, and Incomparability give $\dim A' = \dim\big(A/\ker(A \to A')\big)$.
+A nonzero kernel would strictly lower dimension, so $A \to A'$ is injective.
+
+Thus $\Frac(A')/\Frac(A)$ is a finite field extension, hence separable by hypothesis.
+Every extension of the fixed embedding $\Frac(A) \hookrightarrow \Omega$ to $\Frac(A')$ is automatically centred on $A'$: all elements of $A'$ are integral over $A$ and therefore land in the valuation ring $V = \Omega^\circ$, and the contraction of $\fm_V$ to $A'$ is a prime ideal containing $\fm A'$, hence containing $\fm'$ by the power condition $(\fm')^k \subseteq \fm A'$.
+Because $\Omega$ is algebraically closed and $\Frac(A')/\Frac(A)$ is finite separable, the number of extensions equals $[\Frac(A') : \Frac(A)]$.
+Uniqueness therefore forces $[\Frac(A') : \Frac(A)] = 1$, i.e.\ $\Frac(A') = \Frac(A)$.
+Since $A'$ is integral over $A$ and $A$ is normal, $A' = A$.
+\end{proof}
+
+When separability is needed in characteristic~$p$, it can be tested using a finite absolute $p$-basis of the larger field $L$.
+If the differentials of elements of the smaller field $K$ span the differentials of that $p$-basis over $L$, then the relative differential module $\Omega^1_{L/K}$ vanishes: indeed, the $p$-box expressions generate $\Omega^1_{L/\FF_p}$, and a nonsingular Jacobian matrix of elements of $K$ with respect to the $p$-basis gives the spanning condition.
+To see why $\Omega^1_{L/K} = 0$ implies separability for a finite extension $L/K$, choose a $p$-basis of $L$ over $K L^p$.
+Each element of that $p$-basis admits a $K L^p$-linear (hence $K$-linear) partial derivation $L \to L$ sending it to~$1$ and the remaining basis elements to~$0$, obtained by differentiating the unique $p$-box expressions over $K L^p$.
+Vanishing of $\Omega^1_{L/K}$ forces this $p$-basis to be empty, so $L = K L^p$, and iteration yields $L = K L^{p^a}$ for every $a \ge 1$.
+Taking a finite generating set of $L$ over $K$ and choosing $a$ large enough to clear all inseparable exponents in their minimal polynomials makes $K L^{p^a}$ separable over $K$, proving that $L/K$ is separable.
+In characteristic~$0$, every algebraic field extension is already separable.
+
+\section{The order on the two boundaries}
+\label{sec:book4-ch4-order}
+
+Consider a double chart of the Teichm\"uller comparison, with strict ring $S$, coordinates $x_1,\ldots,x_n$, boundary monomial $M = x^\alpha$, and defining equation $F = p - Mg$.
+Let $A, A^\flat$ be normal excellent affine domains with nonzero boundary generators $\pi, \pi^\flat$, whose completions along $(\pi), (\pi^\flat)$ are $S/(F)$ and $S/(p)$ respectively, carrying $\pi$ and $\pi^\flat$ to $M$.
+We work with integral evaluations on the punctured boundary tubes ($0 < |M| < 1$) and assume the bounded-seminorm lifting hypothesis of the comparison on both sides.
+We now make explicit how to pass between tests by one function and tests by a finite list of functions.
+
+Every tilt evaluation $z\colon S \to O$ with $0 < r = |z(M)| < 1$ has a unique Witt lift $j_z\colon S \to W(O)$ reducing to $z$ modulo~$p$ and taking $x_i$ to $[z(x_i)]$, obtained by lifting successively modulo powers of $p$ via the coordinate lifting property.
+A mixed point $\eta\colon S/(F) \to U$ is read in its untilt $U$.
+We say that a tilt evaluation $z$ \emph{represents $\eta$ exactly} if $j_z$ gives the values of $\eta$ in $U$, including the common equation ideal $(j_z(F)) = \ker(W \to U)$.
+Exact representatives exist for every mixed point: choose sharp preimages $b_i \in O$ of $\eta(x_i) \in U$, lift the reduction $\bar\eta\colon S/p \to U/pU$ with prescribed coordinate values $b_i$ to $z\colon S/p \to O$, and form $j_z$ (which then agrees with $\eta$ in $U$ by formal \'etaleness, making $j_z(F)$ a distinguished generator of $\ker(W \to U)$).
+Every corresponding pair on the double chart agrees up to error at most $r$ on all functions and with relative error at most $r$ on all log entries, by the ordinary and relative first-component tests of the chart comparison.
+
+\begin{lemma}[Approximation in both directions]
+\label{lem:c3-disc-approx}
+For every $h \in S$ and $m \ge 1$, there exist $s \ge 0$ and $c \in S$ such that for every tilt evaluation $z$ (with $r = |z(M)|$),
+\[
+  \max\big(|j_z(h)|_{j_z(F)},\, r^m\big)^{p^s}
+  = \max\big(|z(c)|,\, r^{m p^s}\big).
+\]
+Conversely, given $c \in S$ and $m \ge 1$, there exists a monic polynomial in one variable over $S$ of positive degree which splits at every mixed lift.
+In the corresponding untilt, its roots approximate the values $[z(c)]$ for exact representatives $z$ of the mixed point to error at most $r^m$: every root approximates $[z(c)]$ for some exact representative $z$, and for every exact representative $z$, $[z(c)]$ is approximated by some root.
+\end{lemma}
+
+\begin{proof}
+Let $D = (S/p)^{\mathrm{perf}}$ be the perfection of $S/p$, and let $\iota\colon S \to W(D)$ be the universal lift sending each coordinate $x_i$ to the Teichm\"uller lift $[\bar x_i]$ and reducing to $S \to S/p \to D$ modulo~$p$; $\iota$ exists by the same coordinate lifting argument modulo $p^a$.
+Put $H_0 = \iota(h)$ and define inductively in $W(D)$
+\[
+  H_i = [a_i] + p B_i, \qquad H_{i+1} = [a_i] + [M]\iota(g) B_i,
+\]
+where $a_i \in D$ is the $0$-th Witt component of $H_i$ and $[M]$ is the Teichm\"uller lift of the image of $M$ in $D$.
+Since $\iota(M) = [M]$, we have $H_i - H_{i+1} = (p - [M]\iota(g)) B_i = \iota(F) B_i$.
+Specialize to $W(O)$ via the unique extension $\widetilde z\colon D \to O$ of $z$ (note $W(\widetilde z) \circ \iota = j_z$ by uniqueness of $j_z$).
+All specialized elements $W(\widetilde z)(H_i)$ have the same image in the untilt $U_z = W(O)/(j_z(F))$, of norm $b = |j_z(h)|_{j_z(F)}$.
+For $w = \sum_{k \ge 0} [c_k] p^k \in W(O)$, define $v_*(w) = \sup_{k \ge 0} |c_k|$.
+A bound $v_*(w) \le t$ ($0 < t \le 1$) is equivalent to divisibility by $[d]$ with $|d| = t$, which proves the ultrametric inequality, submultiplicativity, and the bound $|w|_{U_z} \le v_*(w)$.
+Writing $v_*(H_i)$ and $v_*(B_i)$ for the $v_*$-norms of their specializations, we have $v_*(B_i) \le v_*(H_i)$ because dividing the tail $H_i - [a_i]$ by $p$ merely shifts its Teichm\"uller digits.
+Since $|p|_{U_z} \le r$, evaluating $H_i = [a_i] + p B_i$ in $U_z$ and applying $v_*$ to $H_{i+1} = [a_i] + [M]\iota(g) B_i$ give
+\[
+  |\widetilde z(a_i)| \le \max\big(b,\, r v_*(H_i)\big), \qquad
+  v_*(H_{i+1}) \le \max\big(b,\, r v_*(H_i)\big).
+\]
+Starting from $v_*(H_0) \le 1 = \max(b, r^0)$, induction yields $v_*(H_i) \le \max(b, r^i)$ for every $i \ge 0$.
+At $i = m - 1$, the discarded $p$-tail $p W(\widetilde z)(B_{m-1})$ has norm in $U_z$ at most $r v_*(H_{m-1}) \le \max(rb, r^m)$, which is strictly below $b$ whenever $b > r^m$ (and at most $r^m$ whenever $b \le r^m$).
+Thus $\max(|\widetilde z(a_{m-1})|, r^m) = \max(b, r^m)$.
+Choose $s \ge 0$ so that $a_{m-1}^{p^s}$ lies in the image of $S/p \to D$, and lift that class to $c \in S$; raising the equality to the $p^s$-th power gives the first assertion.
+
+For the reverse construction, choose $q = p^s$ with $s + 1 \ge m$, and expand $c$ in the $q$-box basis of $S/p$:
+\[
+  c \equiv \sum_{J < q} c_J^q x^J \pmod p, \qquad c_J \in S.
+\]
+Form the finite free $S$-algebra $E = S[Z_1,\ldots,Z_n]/(Z_1^q - x_1,\ldots,Z_n^q - x_n)$ (of rank $q^n \ge 1$), and let $P \in S[T]$ be the characteristic polynomial of multiplication by
+\[
+  L = \Bigl(\sum_{J < q} c_J Z^J\Bigr)^q
+\]
+on $E$.
+After specialization to any mixed lift $\eta\colon S/(F) \to U$, the polynomial $P$ splits over $U$ and its roots are precisely the values of $L$ at all tuples $(\theta_1,\ldots,\theta_n) \in U^n$ satisfying $\theta_i^q = \eta(x_i)$, counted with multiplicities: indeed, each $Z_i^q - \eta(x_i)$ splits in the algebraically closed fraction field $\Frac(U)$, its roots lie in the integrally closed valuation ring $U$, and on each local factor of $\bigotimes_i \Frac(U)[Z_i]/(Z_i^q - \eta(x_i))$ multiplication by $L$ differs from the scalar $L(\theta)$ by a nilpotent endomorphism.
+
+For any such root tuple $\theta$, choose sharp preimages $\beta_i \in O$ with $[\beta_i] \bmod \xi = \theta_i$.
+Lifting $\eta$ modulo~$p$ with prescribed coordinate values $\beta_i^q$ produces a tilt evaluation $z\colon S/p \to O$ with $z(x_i) = \beta_i^q$, whose canonical Witt lift $j_z$ takes $x_i \mapsto [\beta_i^q]$ and induces the original mixed point $\eta$ (with $(j_z(F)) = (\xi)$); thus $z$ is an exact representative of $\eta$.
+Using $j_z$ on coefficients, the value $\sum_J \eta(c_J) \theta^J$ differs in $U$ from $[\sum_J z(c_J) \beta^J]$ by an element of $pW$, hence by norm at most $|p|_U \le r$.
+Whenever two elements $u, v \in U$ satisfy $|u - v|_U \le r^a$ with $a \ge 1$, the binomial expansion of $u^p - v^p$ gives $|u^p - v^p|_U \le \max(|p|_U r^a, r^{pa}) \le \max(r^{a+1}, r^{pa}) = r^{a+1}$.
+Iterating $s$ times shows that $L(\theta) = (\sum_J \eta(c_J)\theta^J)^q$ differs from $[\sum_J z(c_J)\beta^J]^q = [\sum_J z(c_J)^q z(x)^J] = [z(c)]$ in $U$ by at most $r^{s+1} \le r^m$.
+Conversely, for any prescribed exact representative $z$ of $\eta$, perfection of $O$ supplies $\beta_i = z(x_i)^{1/q} \in O$; setting $\theta_i = [\beta_i] \bmod \xi \in U$ gives a root tuple $\theta_i^q = \eta(x_i)$ whose corresponding root $L(\theta)$ approximates $[z(c)]$ to error at most $r^m$.
+\end{proof}
+
+\begin{lemma}[Strict inequalities on the normalized blowup]
+\label{lem:c3-disc-rees}
+Let $J$ be a nonzero ideal of a normal excellent affine domain $A$, containing $\pi^e$ for a boundary generator $\pi$.
+For a punctured tube point $w$ ($0 < |\pi|_w < 1$), write $b = |J|_w$.
+Then the strict tests
+\[
+  h \in \cl{J^d}, \qquad |h|_w < b^d, \qquad d \ge 0,
+\]
+determine the centre of $w$ on the normalized blowup $\NBl_J(\Spec A)$.
+A second centre specializes from a first centre if and only if every strict test true at the first point is true at the second.
+Moreover, if $h \in A$ satisfies $|h|_w \le |J|_w^d$ at all punctured tube points $w$, then $h \in \cl{J^d}$, provided every boundary divisorial valuation of $\NBl_J(\Spec A)$ can be read at such a point.
+\end{lemma}
+
+\begin{proof}
+On the normalized affine chart for $f \in J$ with $|f|_w = b > 0$, the chart ring $R_f$ is the integral closure of $A[J/f]$ in $\Frac(A)$.
+Every fraction $h/f^d$ with $h \in \cl{J^d}$ belongs to $R_f$, as is seen by dividing a monic integral equation for $h$ over $J^d$ by $f^{dm}$.
+Conversely, any element $z \in R_f$ belongs to $A[1/f]$ (by normality of $A$), so $z = h_0/f^{d_0}$ for some $h_0 \in A$ and $d_0 \ge 0$; increasing $d \ge d_0$ until the $i$-th coefficient of a monic equation for $z$ over $A[J/f]$, multiplied by $f^{di}$, lies in $J^{di}$ for every $i$, puts $h = f^{d-d_0} h_0$ into $\cl{J^d}$ with $z = h/f^d$.
+Because $|f|_w = b$, an element $h/f^d \in R_f$ lies in the centre prime $\fp_w \subset R_f$ precisely when $|h|_w < b^d$; thus the strict tests determine the centre.
+
+For the specialization criterion, suppose every strict test true at $w_1$ is true at $w_2$.
+Choose a generator $f \in J$ attaining the maximum $|J|_{w_2}$ at $w_2$.
+Then $f \in J \subseteq \cl{J^1}$ fails the strict test at $w_2$, so by contraposition it fails the strict test at $w_1$ and therefore attains $|J|_{w_1}$ at $w_1$ as well.
+Hence both centres lie in the common chart $\Spec R_f$, where the hypothesis yields $\fp_{w_1} \subseteq \fp_{w_2}$, i.e.\ the second centre specializes from the first.
+Conversely, if the second centre specializes from the first, both lie in a chart $\Spec R_f$ maximal at the second point (hence also at the first) with $\fp_{w_1} \subseteq \fp_{w_2}$, and any strict test true at $w_1$ and false at $w_2$ would give $h/f^d \in \fp_{w_1} \setminus \fp_{w_2}$, a contradiction.
+
+For the integral-closure assertion, let $Y = \NBl_J(\Spec A)$ (which is normal, Noetherian, and proper over $\Spec A$ by excellence of $A$).
+At every height-one prime $\fp$ of $Y$ lying over the boundary $(\pi)$, the assumed norm bound at a realizing punctured tube point gives $\ord_\fp(h) \ge d\,\ord_\fp(J)$.
+Off the boundary, $\pi^e \in J$ implies $\ord_\fp(J) = 0 \le \ord_\fp(h)$ automatically.
+By normality on each affine chart $\Spec R_f$ (where $J R_f = f R_f$ is principal and $R_f$ is the intersection of its height-one localizations), we obtain $h \in J^d \cO_Y$ globally on $Y$.
+Every valuation ring $V$ of $\Frac(A)$ containing $A$ is centred on $Y$ by properness, hence satisfies $h \in J^d V$.
+The valuative criterion now yields $h \in \cl{J^d}$: directly, if $h \neq 0$ were not integral over $J^d$, then the ideal $(J^d/h)$ of $A[J^d/h]$ would be proper (clearing denominators in a putative expression for~$1$ produces a monic equation for $h$ over $J^d$), and a valuation ring $V$ dominating a localization of $A[J^d/h]$ at a maximal ideal containing $(J^d/h)$ would satisfy $J^d V \subseteq h \fm_V$, contradicting $h \in J^d V$.
+\end{proof}
+
+\begin{proofidea}
+By Theorem~\ref{thm:c3-disc-chart}, constancy of the matched ideal norms on the open polydiscs makes every strict blowup test constant throughout each polydisc; since $r_0 \ge 2|I|+1$, the closed correspondence radius $r$ lies strictly inside the open polydisc, so strict tests depend only on the point and not on the choice of exact representative.
+Lemma~\ref{lem:c3-disc-approx} and Lemma~\ref{lem:c3-disc-rees} then translate every mixed strict test into a single tilt strict test (raising to a $p^s$-th power) and every tilt strict test into the conjunction of finitely many mixed strict tests (using the elementary symmetric coefficients of the split polynomial).
+Thus specialization is preserved and reflected between corresponding centres, yielding a unique order isomorphism---and hence homeomorphism---on the Noetherian boundaries.
+\end{proofidea}
+
+\begin{theorem}[Transfer of boundary centres]
+\label{thm:c3-disc-order}
+Take matched ideals $J, J^\flat$ on the double chart, cosupported on the boundary, so that their norms agree at every corresponding pair of points.
+Suppose their norms are constant on the respective open polydiscs with normalized radii $r^{1/r_0}$ on $I$ and~$1$ elsewhere, where $2|I| + 1 \le r_0$.
+Assume the chart and bounded-seminorm lifting inputs on both sides.
+Then there is a unique order isomorphism between the boundary points of the normalized blowups $\NBl_J(\Spec A)$ and $\NBl_{J^\flat}(\Spec A^\flat)$ sending each mixed centre to the corresponding tilt centre.
+This order isomorphism is a homeomorphism.
+\end{theorem}
+
+\begin{proof}
+Write $b$ for the common ideal norm at a corresponding pair.
+By Theorem~\ref{thm:c3-disc-chart} on each side (taking the equation $p = 0$ on the tilt side), every strict test of Lemma~\ref{lem:c3-disc-rees} is constant on each of the indicated open polydiscs.
+Every pair of corresponding representatives is indistinguishable for these tests from one chosen by exact representation: for a fixed tilt point $z$, any corresponding mixed point and the canonical lift $j_z$ are within closed normalized radius $r$ by the ordinary and relative first-component comparisons; similarly, any two tilt representatives $z_1, z_2$ of a single mixed point $\eta$ satisfy $|[z_1(f)] - [z_2(f)]|_U \le r$ (hence $|z_1(f) - z_2(f)| \le r$ as $|p|_U \le r$) and relative log difference at most $r$, so they lie within closed normalized radius~$r$ on the tilt side.
+This closed radius $r$ is strictly below all specified polydisc radii: on indices outside $I$ the radius is $1 > r$, and if $I \neq \varnothing$ then $r_0 \ge 2|I| + 1 \ge 3 > 1$, so $r < r^{1/r_0}$.
+
+Fix $d \ge 0$, and choose $m \ge 1$ so large that $r^m < b^d$ uniformly at all punctured tube points (possible because a fixed power of the boundary generator lies in each ideal).
+Given $h \in \cl{J^d}$, lift its image in $S/(F)$ to $\widetilde h \in S$ and apply the first part of Lemma~\ref{lem:c3-disc-approx} to obtain $s \ge 0$ and $c \in S$.
+Approximate $c \bmod p \in S/(p) = \widehat{A^\flat}_{(\pi^\flat)}$ by an element $c_0 \in A^\flat$ modulo $(\pi^\flat)^{m p^s}$.
+At every tilt point $z$, evaluating at the canonical mixed partner $j_z$ and using matching gives
+\[
+  \max\big(|z(c_0)|,\, r^{m p^s}\big)
+  = \max\big(|j_z(\widetilde h)|_{j_z(F)},\, r^m\big)^{p^s}
+  \le b^{d p^s}.
+\]
+By the bounded-seminorm lifting input on the tilt side and Lemma~\ref{lem:c3-disc-rees}, this yields $c_0 \in \cl{(J^\flat)^{d p^s}}$.
+Moreover, because $r^m < b^d$ and strict tests are invariant on passing between corresponding representatives, the strict test $|h| < b^d$ at a mixed point is equivalent to the strict test $|c_0| < b^{d p^s}$ at any corresponding tilt partner.
+
+In the reverse direction, start with $c \in \cl{(J^\flat)^d}$, lift its image in $S/(p)$ to $\widetilde c \in S$, and take the monic split polynomial $P(T) = T^D + \sum_{i=1}^D a_i T^{D-i} \in S[T]$ supplied by the second part of Lemma~\ref{lem:c3-disc-approx} for $(\widetilde c, m)$.
+At any mixed point $\eta$ (with ideal norm~$b$), every root $\lambda$ of $\eta(P)$ approximates $[z(\widetilde c)]$ to error at most $r^m < b^d$ for some exact tilt representative $z$ of $\eta$, and conversely every such $[z(\widetilde c)]$ is approximated by some root.
+Hence every root has norm at most $b^d$, and by constancy of the tilt strict test across all exact representatives of $\eta$, all roots have norm strictly below $b^d$ precisely when the tilt strict test $|c| < b^d$ holds at any corresponding tilt partner.
+Counting the leading coefficient as $a_0 = 1$, the elementary symmetric formulas give $|a_i| \le b^{di}$ for all $1 \le i \le D$, and all inequalities $|a_i| < b^{di}$ ($1 \le i \le D$) are strict simultaneously if and only if all roots have norm strictly below $b^d$ (if a root had norm $b^d$ while every $|a_i| < b^{di}$, then $\lambda^D$ would be the unique term of greatest norm in $P(\lambda) = 0$, impossible).
+For each $1 \le i \le D$, approximate $a_i$ in $A$ modulo $\pi^{mi}$ (whose norm $r^{mi}$ is strictly below $b^{di}$) to obtain $\widetilde a_i \in A$.
+By Lemma~\ref{lem:c3-disc-rees} on the mixed side, $\widetilde a_i \in \cl{J^{di}}$ for every $1 \le i \le D$, and the tilt strict test $|c| < b^d$ is equivalent to the conjunction of the finitely many mixed strict tests $|\widetilde a_i| < b^{di}$ ($1 \le i \le D$).
+
+It follows from Lemma~\ref{lem:c3-disc-rees} that specialization is preserved and reflected between any two corresponding pairs.
+Every boundary point on either normalized blowup is the centre of some punctured tube point (take a discrete valuation dominating its local ring via the Stacks Project, Tag~\texttt{00PH}, and apply the bounded-seminorm lifting input), and corresponding partners exist in both directions.
+Thus sending each mixed centre to the corresponding tilt centre defines a unique bijective order isomorphism on the boundary points.
+Because each normalized blowup is Noetherian, every closed subset of its boundary is a finite union of point closures, so this order isomorphism preserves and reflects closed subsets in both directions and is therefore a homeomorphism.
+Finally, on a compatible atlas of double charts, these identifications glue: on the base, centres are read modulo the boundary via the common residue maps; over an overlap, the normalized blowups restrict by localization, and taking a corresponding pair on the overlap gives the same two centres on both charts by uniqueness.
+\end{proof}
+
+\section{The transfer at a normal-crossings centre}
+\label{sec:book4-ch4-snc}
+
+We now apply the polydisc comparison to the double charts of \S6.3.2 of the overview (where Theorem~\ref{thm:c3-disc-order} discharges~(T4)); the proof below also follows Part~2c (\monofile{res-mixed-characteristic-2026-12-08}), \S6, particularly its Lemmas~6.12 and~6.15.
+Write $s$ for the side on which the boundary centre is known to have strict normal crossings, and $o$ for the opposite side.
+The mixed base is the complete regular local Frobenius-lift ring $\Lambda$ with residue field $\kappa$ of finite $p$-rank (and regular parameters $p, t_1,\ldots,t_e$), and the tilt base is $\kappa$.
+We work with faithful affine models whose principal boundary contains the maximal ideal of the base, and we use the frame lifting theorem (\S6.3.1 of the overview) for our chosen large valuation ring $O$, together with the valuation, algebraic-closure, and sharp-surjectivity properties of its untilts.
+
+\begin{lemma}[Testing complete rings]
+\label{lem:c3-disc-realize}
+Let $D$ be a Noetherian ring that is complete for an ideal $I \ni p$, with $D/I$ essentially of finite type over $\kappa$.
+Then every bounded real multiplicative nonarchimedean seminorm on $D$ strictly below~$1$ on $I$ is realized by a ring homomorphism $D \to U$ into an untilt valuation ring $U$ of $O$.
+In particular, every Noetherian local domain arising below with such a completion and a nonzero nonunit boundary element admits a centred test positive on the boundary; on the complete local domain itself, the test may be taken injective.
+\end{lemma}
+
+\begin{proof}
+Use the finite absolute $p$-basis of $\Lambda/p$ formed by lifts of a $p$-basis of $\kappa$ together with the regular parameters $t_1,\ldots,t_e$: indeed, modulo~$p$ one has the power-series description $\Lambda/p \cong \kappa[[t_1,\ldots,t_e]]$, or one obtains the $p$-basis directly by comparing homogeneous terms of each degree in the associated graded polynomial ring $\operatorname{gr}(\Lambda/p)$, expanding exponents modulo~$p$ and coefficients in the residue $p$-box, and passing to the limit by completeness.
+Prescribe arbitrary lifts in $D$ of the images of the residue $p$-basis in $D/I$, and send each $t_i$ to~$0$ in $D$.
+Since $p \in I$, the ideal $I/I^n$ is nilpotent and $p^n = 0$ in $D/I^n$; applying the coordinate lifting property successively to $D/I^n$ and passing to the inverse limit lifts $\Lambda \to \kappa \to D/I$ to a homomorphism $\Lambda \to D$ killing $t_1,\ldots,t_e$.
+
+Choose finitely many elements of $D$ lifting a set of algebra generators (before localization) in a presentation of $D/I$ over $\kappa$, and adjoin them together with a finite generating set $g_1,\ldots,g_r$ of $I$ to the image of $\Lambda$ to form a subring $D_0 \subseteq D$.
+On $D_0$, realization of the seminorm follows directly from the frame lifting theorem: present $D_0$ as a quotient of a polynomial ring $P$ over $\Lambda$, pull back the seminorm to $P$, and consider the rank-zero frame on $\Spec P$ with unit boundary.
+Every local ring of $P$ is regular (since $\Lambda$ is regular by its dimension and generators); the support is the localization at the kernel of the seminorm (with value on fractions given by the quotient), and the centre is the localization at the prime of elements of value strictly below~$1$.
+This defines a tube point, with the required strict bounds $|p| < 1$ (since $p \in I$) and $|t_i| = 0 < 1$.
+The lifted map $P \to U$ into an untilt valuation ring $U$ is integral by boundedness, preserves the seminorm, and kills $\ker(P \to D_0)$ by norm equality, hence descends to $\phi_0\colon D_0 \to U$ realizing the seminorm on $D_0$.
+Invert the multiplicative set $T = D_0 \cap D^\times$; every $u \in T$ satisfies $|u| = 1$ (as $|u| \le 1$ and $|u^{-1}| \le 1$), so $\phi_0(u) \in U^\times$, extending $\phi_0$ to $\phi_1\colon D_1 = T^{-1} D_0 \to U$ preserving the seminorm.
+Because $D$ is $I$-adically complete, $I$ lies in the Jacobson radical of $D$, so every element of $D_0$ invertible modulo $I$ already belongs to $T$; hence $D_1$ surjects onto $D/I$ and contains $g_1,\ldots,g_r$.
+By successive approximation with monomials in $g_1,\ldots,g_r$, every $x \in D$ can be written $x = x_n + r_n$ with $x_n \in D_1$ and $r_n \in I^n$, giving $|r_n| \le c^n$ where $c = \max_j |g_j| < 1$.
+By completeness of $U$, $\phi(x) = \lim_{n \to \infty} \phi_1(x_n)$ defines the required homomorphism $D \to U$ realizing the seminorm on all of $D$.
+
+For a positive-dimensional Noetherian local domain $R$ with a nonzero nonunit boundary element, choose a dominating discrete valuation ring of $\Frac(R)$ via the Stacks Project, Tag~\texttt{00PH}.
+If $R$ is already complete, apply the first assertion to $D = R$ with $I = \fm_R$: since the discrete valuation is positive on every nonzero element of $R$, the realizing map $R \to U$ is injective, centred, and positive on the boundary.
+If $R$ is uncompleted with completion $D = \widehat R$ satisfying the hypotheses, its valuation seminorm extends by continuity to $D$ via the same error bound $c^n$ on maximal-ideal powers (even if the extended seminorm acquires a kernel on $D$); realizing the extended seminorm on $D$ leaves the restriction to $R$ unchanged, giving a centred test positive on the boundary.
+\end{proof}
+
+\begin{lemma}[Two equations on a single chart]
+\label{lem:c3-disc-refine}
+Let $A_i$ ($i \in \{s, o\}$) be the two old affine rings with strict chart ring $S$ and equations $F_i$.
+At the selected snc centre $R_s$ of the normalized blowup on side~$s$, take a principal open $H_s$ in a normalized generator chart.
+After shrinking $H_s$, there exist a strict chart ring $S'$ with the same number of coordinates as $S$, defining equations $F'_i$, and a common log lift $\Phi\colon S \to S'$ as in Theorem~\ref{thm:c3-disc-embeddings}.
+With $D_i = S'/(F'_i)$, we have
+\[
+  D_s = \widehat{H_s}_{(M')}, \qquad H_s/(M') = D_s/(M') = D_o/(M').
+\]
+The log coordinates of $S'$ are precisely the chosen branch parameters at $R_s$.
+At the prime $z$ of this common boundary determined by $R_s$, the local rings $(D_s)_z$ and $(D_o)_z$ are both regular with these log coordinates part of a regular system of parameters.
+Moreover, any finite list of elements of $S'$ outside the prime corresponding to $z$ can be inverted compatibly.
+\end{lemma}
+
+\begin{proof}
+Choose a generator $f_s$ maximal at $R_s$.
+In its normalized chart, $f_s$ divides a power of the boundary, and the old log coordinates also divide the boundary.
+In the regular local ring $R_s$ (which is factorial), factor $f_s$ and the old log coordinates into powers of the branch parameters $y_1,\ldots,y_k$ and units.
+Retain these factorizations together with a full regular system of parameters $y_1,\ldots,y_k, w_1,\ldots,w_c$ on a principal open $H_s$ about $R_s$.
+Write $M'$ for the monomial in $y_1,\ldots,y_k$ with their multiplicities in the boundary generator, so that $H_s/(M')$ is of finite type over $\kappa$.
+Apply the first truncation and lifting lemmas of the toric chart construction (Chapter~1) with monoid the positive orthant in $y_1,\ldots,y_k$.
+This produces a strict ring $S'$, the completion $D_s = S'/(F'_s) = \widehat{H_s}_{(M')}$, and $F'_s = p - M' g'_s$ (taking $g'_s = 0$ if $s$ is the tilt side).
+The relative Frobenius isomorphism over the coordinate polynomial ring gives precisely the absolute $p$-basis condition on the chosen coordinates of $S'/p$.
+
+We verify that $S'$ has the same number of coordinates $n$ as $S$.
+By construction, the new coordinate count is $\dim R_s + \operatorname{prk} \kappa(R_s)$, where $\operatorname{prk} L = \log_p [L : L^p]$.
+Let $R_{\mathrm{old}}$ be the local ring of $A_s$ under $R_s$.
+Both $R_s$ and $R_{\mathrm{old}}$ lie over the closed point of the universally catenary base $B_s$ ($\Lambda$ or $\kappa$) and share the same function field $K_s$, so the dimension formula for finite-type domains gives
+\[
+  \dim R + \trdeg_\kappa \kappa(R)
+  = \dim B_s + \trdeg_{\Frac(B_s)} K_s
+\]
+for both $R = R_s$ and $R = R_{\mathrm{old}}$.
+For any finitely generated extension $L/\kappa$, taking a transcendence basis $E/\kappa$ and cancelling $[L : E] = [L^p : E^p]$ under Frobenius yields $\operatorname{prk} L = \trdeg_\kappa L + \operatorname{prk} \kappa$; hence $\dim R_s + \operatorname{prk} \kappa(R_s) = \dim R_{\mathrm{old}} + \operatorname{prk} \kappa(R_{\mathrm{old}})$.
+Compare this with the local ring $Q$ of $S/p$ at the prime over $(p, M)$ corresponding to $R_{\mathrm{old}}$: $Q$ and $R_{\mathrm{old}}$ have the same residue field and the same dimension, because $M$ is a nonzerodivisor on $S/p$ (which is the completion of the Noetherian domain on the tilt side, hence flat over it) and $\pi_s$ is a nonzerodivisor on $R_{\mathrm{old}}$, while $Q/MQ \cong R_{\mathrm{old}}/(\pi_s)$.
+Since Frobenius on $Q$ is finite free of rank $p^n$, $Q$ is regular by Kunz's criterion (Stacks Project, Tag~\texttt{0EC0}).
+In a regular local ring $Q$ of dimension $d$ with residue field $k_0$ and an absolute $p$-basis of length~$n$, reducing the free Frobenius module $F_* Q \cong Q^{p^n}$ modulo the parameter ideal $\fm_Q$ gives $F_*(Q/\fm_Q^{[p]}) \cong k_0^{p^n}$.
+Because the $p^d$ monomials in the parameter $p$-box filter $Q/\fm_Q^{[p]}$ with each graded factor isomorphic to $k_0$, restricting scalars along Frobenius yields
+\[
+  p^n = p^d [k_0 : k_0^p],
+\]
+so $n = d + \operatorname{prk} k_0 = \dim R_s + \operatorname{prk} \kappa(R_s)$, verifying the coordinate count.
+
+Next, lift the completion map $S/(F_s) \to D_s = S'/(F'_s)$ to a log lift $\Phi\colon S \to S'$.
+Prescribe the images of the old log coordinates as the monomials in $y_1,\ldots,y_k$ multiplied by lifts in $S'$ of their unit factors in $D_s$ (automatically units in $S'$ by $(p, M')$-adic completeness), and choose arbitrary lifts in $S'$ of the remaining coordinate images.
+Apply the coordinate lifting property modulo successive powers of $(p, M')$ to construct $\Phi\colon S \to S'$; the same lifting modulo powers of $(p, M')$ in $D_s = S'/(F'_s)$, together with closedness of $(F'_s)$ in $S'$, ensures that $\Phi$ induces the given map $S/(F_s) \to D_s$.
+Then $\Phi(M) = u M'$ with $u \in (S')^\times$, and $\Phi(F_s) = v F'_s$ for some $v \in S'$.
+Expanding $p - u M' \Phi(g_s) = v(p - M' g'_s)$ modulo any branch parameter $y$ through $z$ (so $y \mid M'$) yields $p(1 - v) \equiv 0 \pmod{y}$.
+In the localization $S'_{\fp_z}$ at the prime $\fp_z \subset S'$ corresponding to $z$, the sequence $(p, y)$ is regular: $p$ is a nonzerodivisor on $S'$, and in the regular local ring $(S'/p)_{\fp_z}$ the nonunit log coordinates are linearly independent modulo $\fp_z^2$ (tested by the $p$-basis partial derivations), so $y$ is a regular parameter modulo~$p$.
+Permuting the regular sequence $(p, y)$ in the Noetherian local ring $S'_{\fp_z}$ makes $p$ regular modulo~$y$, forcing $v \equiv 1 \pmod y$ and hence $v \notin \fp_z$.
+To invert $v$---or any finite list of elements of $S' \setminus \fp_z$---compatibly, choose a lift $h \in H_s$ of the product of their residues in the common boundary ring $H_s/(M') = S'/(p, M')$, replace $H_s$ by $(H_s)_h$, and replace $S'$ by the $(p, M')$-adic completion of $S'_{\widetilde h}$ for a lift $\widetilde h \in S'$ of the image of $h$ in $D_s$.
+All listed elements become units by $(p, M')$-adic reduction, and $p$-torsion-freeness, the $p$-basis, and the truncations persist under localization and completion.
+
+On the opposite side~$o$, set $F'_o = p$ if $o$ is the tilt side, or $F'_o = p - M' u \Phi(g_o)$ if $F_o = p - M g_o$ is mixed.
+This gives $\Phi(F_o) = F'_o$ and $(F'_o, M') = (p, M')$, hence $D_o/(M') = S'/(p, M') = D_s/(M') = H_s/(M')$.
+At $\fp_z$, the regular parameters $y_1,\ldots,y_k, w_1,\ldots,w_c$ of $(S'/p)_{\fp_z}$ lift together with $p$ to a regular system of parameters of $S'_{\fp_z}$ (by $p$-regularity and the dimension drop $\dim(S'/p)_{\fp_z} = \dim S'_{\fp_z} - 1$).
+In the cotangent space $\fp_z/\fp_z^2$ with basis $(p, y_1,\ldots,y_k, w_1,\ldots,w_c)$, either equation $F'_i = p - M' g'_i$ has $p$-coefficient~$1$ because $M'$ lies in $(y_1,\ldots,y_k)$ (so even if $M'$ has degree~$1$, the transition matrix from $(p, y, w)$ to $(F'_i, y, w)$ is unitriangular).
+Hence both quotients $(D_s)_z$ and $(D_o)_z$ are regular local rings with the branch coordinates $y_1,\ldots,y_k$ part of a regular system of parameters.
+\end{proof}
+
+\begin{lemma}[The map into the other chart]
+\label{lem:c3-disc-map}
+With the matched ideals and polydiscs of Theorem~\ref{thm:c3-disc-order}, let $R_o$ be the centre on side~$o$ corresponding to $R_s$.
+After a further compatible shrinking of the new formal chart $S'$, there exists a normalized generator chart $H_o$ through $R_o$ equipped with a homomorphism $H_o \to D_o$ extending $\psi\colon A_o \to D_o$ induced by $\Phi$.
+The induced map of affine boundaries $H_o/(\pi_o) \to D_o/(M')$ is of finite type and injective on points; it takes $z$ to the specified centre $R_o$ on side~$o$, and on the local boundaries it induces an order isomorphism $\Spec (D_o)_z/(M') \xrightarrow{\sim} \Spec R_o/(\pi_o)$.
+\end{lemma}
+
+\begin{proof}
+Put $B = (D_o)_z$ (a regular local ring, hence normal), and write $m$ for the branch monomial associated to $f_s$ on the new chart (so $f_s = (\text{unit}) \cdot m$ on $H_s$).
+We claim that for every real rank-one valuation $|\cdot|$ of $\Frac B$ centred on $B$,
+\[
+  \max_{f \in T_o} |\psi(f)| = |m|,
+\]
+where $T_o$ is the old generating list of the ideal on side~$o$.
+Indeed, $D_o = S'/(F'_o)$ is Noetherian, complete along $I = (M')$ (which contains $p = M' g'_o$), and has $D_o/(M') = H_s/(M')$ of finite type over $\kappa$.
+Restricting $|\cdot|$ to $D_o$ gives a bounded seminorm strictly below~$1$ on $(M')$ and positive on $M'$.
+By Lemma~\ref{lem:c3-disc-realize}, this seminorm is realized by an evaluation $\eta_o\colon D_o \to U_o$ into an untilt $U_o$ of $O$; lift it to a Witt lift $j'\colon S' \to W$ with prescribed sharp coordinates, and read the same Witt homomorphism $j'$ in the opposite untilt $U_s = W/(j'(F'_s))$ to obtain $\eta_s\colon D_s \to U_s$.
+Because $|p| \le r = |j'(M')|$ in both untilts, the two lower evaluations $\eta_o \Phi$ and $\eta_s \Phi$ correspond on the old double chart (ordinary differences are bounded by~$r$ by $p$-tails, and on each old log coordinate $\Phi(x_i) = (\text{unit}) \cdot (\text{branch monomial})$ dividing by the common Teichm\"uller factor gives relative error at most $r$).
+By matching of the ideals, $\max_{f \in T_o} |\psi(f)| = |J_o|_{\eta_o \Phi} = |J_s|_{\eta_s \Phi} = |\eta_s(f_s)|_{U_s} = |j'(m)|_{U_s}$; since $j'(m)$ is a pure Teichm\"uller element, $|j'(m)|_{U_s} = |j'(m)|_{U_o} = |m|$, proving the claim.
+
+Consequently, $\psi(f)/m \in B$ for every $f \in T_o$.
+Indeed, for any nonzero $x \in \Frac B \setminus B$, the ideal $(\fm_B, x^{-1})$ of $B[x^{-1}]$ is proper: otherwise a relation $1 = b_0 + \sum_{j=1}^k b_j x^{-j}$ ($b_0 \in \fm_B$, $b_j \in B$) gives a monic polynomial equation for $x$ over $B$ after multiplying by $(1 - b_0)^{-1} x^k$, contradicting normality of $B$.
+A discrete valuation ring dominating the localization of $B[x^{-1}]$ at a maximal ideal containing $(\fm_B, x^{-1})$ (Stacks Project, Tag~\texttt{00PH}) is then centred on $B$ and has $|x| > 1$, a contradiction.
+Now fix one discrete valuation of $\Frac B$ centred on $B$ (again by Tag~\texttt{00PH}, as $M' \in \fm_B \setminus \{0\}$) and pick $f_o \in T_o$ attaining the maximum $|m|$ there.
+Then $\psi(f_o)/m \in B$ has valuation~$1$ and is therefore a unit of $B$, so $\psi(f)/\psi(f_o) \in B$ for every $f \in T_o$ and $\psi(f_o) \neq 0$ in $B$.
+Because the normalized $f_o$-chart $H_o$ lies inside $A_o[1/f_o]$ (by normality of $A_o$), the map $\psi\colon A_o \to B \hookrightarrow \Frac B$ extends uniquely to $A_o[1/f_o] \to \Frac B$ and restricts to $H_o \to \Frac B$; integrality over $A_o[T_o/f_o]$ and normality of $B$ place the image of $H_o$ inside $B$.
+Notice that this construction does not require injectivity of $\psi$.
+Because $A_o$ is excellent and Noetherian, the normalization $H_o$ is finite over $A_o[T_o/f_o]$ and hence finitely presented over $A_o$.
+Clearing the finitely many denominators and relations of $H_o \to B = (D_o)_z$ away from $z$ and performing the compatible inversion of Lemma~\ref{lem:c3-disc-refine} yields the asserted map $H_o \to D_o$ extending $\psi$ (note that compatible shrinking leaves the completion $\widehat{(D_o)_z}$ and all local boundary properties unchanged).
+
+Modulo the boundary, both $A_s$ and $A_o$ surject onto $S/(p, M)$.
+Since $H_s$ is of finite type over $A_s$, $D_o/(M') = H_s/(M')$ is of finite type over the image of $A_o$, and hence also of finite type over the image of $H_o$.
+Now let $\fq$ be any prime ideal of $D_o$ containing $(M')$.
+The local ring $(D_o)_\fq$ is regular (by the same regular-parameter argument as in Lemma~\ref{lem:c3-disc-refine}, omitting the branch coordinates that are units at $\fq$) of dimension at least~$1$ (as $M' \in \fq \setminus \{0\}$).
+Take a discrete valuation of $\Frac((D_o)_\fq)$ centred at $(D_o)_\fq$, realize its restriction to $D_o$ by $\eta_o\colon D_o \to U_o$ via Lemma~\ref{lem:c3-disc-realize}, lift to a Witt lift $j'\colon S' \to W$, and read $j'$ in the opposite untilt $U_s = W/(j'(F'_s))$ to obtain $\eta_s\colon D_s \to U_s$.
+Their common residue map on $S'/(p, M') = D_o/(M') = H_s/(M')$ reads the exact same boundary prime $\fq$ on $D_o/(M')$ and on $H_s/(M')$.
+Because $\eta_o|_{H_o}$ and $\eta_s|_{H_s}$ extend the corresponding lower evaluations on $A_o$ and $A_s$, and centres on the normalized blowups are unique, the contraction of $\fq$ to $H_o$ is precisely the partner under Theorem~\ref{thm:c3-disc-order} of the point $\fq$ on $H_s/(M')$.
+This proves injectivity of $\Spec D_o/(M') \to \Spec H_o/(\pi_o)$, shows that $z$ maps to $R_o$, and gives the local boundary order isomorphism $\Spec (D_o)_z/(M') \xrightarrow{\sim} \Spec R_o/(\pi_o)$, since every boundary generization of $R_s$ lies in the open chart $\Spec H_s$.
+\end{proof}
+
+\begin{proofidea}
+To prove~(T1), we show that $R_o \to B = (D_o)_z$ induces an isomorphism on maximal-ideal completions $\widehat{R_o} \xrightarrow{\sim} \widehat{B}$ via Theorem~\ref{thm:c3-disc-completion}: Lemma~\ref{lem:c3-disc-map} supplies the singleton finite-type closed fibre and the dimension equality modulo $\pi_o$; Lemma~\ref{lem:c3-disc-realize} constructs an injective centred embedding of $\Frac(\widehat{R_o})$ into an algebraically closed untilt field; Theorem~\ref{thm:c3-disc-embeddings} forces uniqueness of centred extensions; and when side~$o$ has characteristic~$p$, approximating $\Phi(x_i) \bmod p$ modulo $\psi(\pi_o)^{ph}$ preserves derivatives and makes the Jacobian determinant nonzero in $\widehat{B}$, proving separability.
+Regularity and the branch factorization of $\pi_o$ then descend from $\widehat{B}$ to $R_o$ by excellence and faithful flatness.
+For~(T2), lifting any $s$-point at a generization to $S'$ and applying Hensel correction (Lemma~\ref{lem:c3-disc-correct}) in the untilt of its $o$-partner changes log norms by relative error at most $r/d < 1$, forcing exact equality of branch-parameter norms.
+\end{proofidea}
+
+\begin{theorem}[Transfer of strict crossings and their norms]
+\label{thm:c3-disc-snc}
+For corresponding boundary centres under the hypotheses of Theorem~\ref{thm:c3-disc-order}, strict normal crossings on either side imply strict normal crossings on the other.
+At such centres, there exist matching positive-orthant log coordinates whose norms agree for every corresponding pair centred at boundary generizations of the given centres.
+\end{theorem}
+
+\begin{proof}
+We first prove that the local homomorphism $R_o \to B = (D_o)_z$ of Lemma~\ref{lem:c3-disc-map} induces an isomorphism on maximal-ideal completions $A = \widehat{R_o} \to \widehat{B} = A'$, by verifying all hypotheses of Theorem~\ref{thm:c3-disc-completion}.
+By Lemma~\ref{lem:c3-disc-map}, the fibre of $\Spec D_o/(M') \to \Spec H_o/(\pi_o)$ over the point of $R_o$ is of finite type over $\kappa(R_o)$ and consists of the single point $z$; hence this fibre $B/\fm_{R_o} B$ is an Artin local ring with finite residue field extension over $\kappa(R_o)$.
+Thus $\fm_{R_o} B$ contains a power of $\fm_B$, and the same residue-finiteness and power-containment assertions hold on completions $A \to A'$.
+The old boundary generator $\pi_o \in \fm_{R_o}$ is a nonzero nonunit mapping to a unit times $M'$ in $B$; the dimensions $\dim R_o/(\pi_o)$ and $\dim B/(M')$ agree by the local boundary order isomorphism of Lemma~\ref{lem:c3-disc-map}, and completion preserves them, giving $\dim A/(\pi_o) = \dim A'/(\pi_o)$.
+Because $R_o$ is normal and excellent, $A = \widehat{R_o}$ is a normal complete Noetherian local domain; because $B$ is regular, $A' = \widehat{B}$ is a regular complete Noetherian local domain.
+Since $\kappa(R_o)$ is finitely generated over $\kappa$ and $p \in (\pi_o) \subseteq \fm_A$, Lemma~\ref{lem:c3-disc-realize} produces an injective centred homomorphism $A \hookrightarrow U$ into an untilt valuation ring $U$ of $O$, giving a centred embedding of $\Frac(A)$ into the algebraically closed field $\Frac(U)$.
+The polydisc sections for $H_s$ and the strict determinant bound of Lemma~\ref{lem:c3-disc-support} hold by Theorem~\ref{thm:c3-disc-chart} and Corollary~\ref{cor:c3-disc-det}, and since $H_s$ is a principal open in a normalized generator chart, the approximation condition before Lemma~\ref{lem:c3-disc-correct} holds on side~$s$.
+Because $A_o \to H_o \to R_o \to A$ factors the map from $A_o$ into $A'$, agreement on $A$ implies agreement on $A_o$, so Theorem~\ref{thm:c3-disc-embeddings} guarantees at most one centred extension of $\Frac(A) \hookrightarrow \Frac(U)$ to $\Frac(A')$.
+
+Once the first part of Theorem~\ref{thm:c3-disc-completion} establishes the finite injection $A \hookrightarrow A'$, it remains to verify separability of the finite extension $\Frac(A')/\Frac(A)$.
+If side~$o$ is mixed, faithfulness of the base action gives $p \neq 0$ in $A_o$, hence in $A \hookrightarrow A'$, so both fraction fields have characteristic~$0$ and separability is automatic.
+Otherwise $o$ is the tilt side, so $D_o = S'/p$.
+The new coordinates $x'_1,\ldots,x'_n$ form an absolute $p$-basis of $D_o$, and this $p$-basis persists after localization to $B$, completion to $A'$ (because the ideal $\fm_B^{[p]}$ generated by $p$-th powers of maximal-ideal generators defines the same topology as $\fm_B$, allowing completion of the finite free Frobenius decomposition), and passage to $\Frac(A')$ (clearing denominators by $p$-th powers).
+Write $\varphi_i = \Phi(x_i) \bmod p \in D_o$ and $L = (\partial\varphi_i/\partial x'_j) \in M_n(D_o)$.
+Comparing linear terms of the universal expansion modulo~$p$ gives $\Phi(d_i)(D^{\mathrm{univ}})_{ij} = (\partial\varphi_i/\partial x'_j) d'_j$ in $D_o$, and taking determinants yields
+\[
+  \det(L) \prod_{j=1}^n d'_j = \Delta \prod_{i=1}^n \Phi(d_i) \qquad \text{in } D_o.
+\]
+Evaluating at a centred test positive on $M'$ (Lemma~\ref{lem:c3-disc-realize}) gives a positive norm on the right-hand side by Lemma~\ref{lem:c3-disc-support}, so $\det(L) \neq 0$ in $B$.
+By boundary approximation on the old chart $S/(p) = \widehat{A_o}_{(\pi_o)}$, for each $h \ge 1$ each $\varphi_i$ is congruent modulo $\psi(\pi_o)^{ph} D_o$ to the image $\psi(a_{i,h})$ of some $a_{i,h} \in A_o$.
+Because $p = 0$ in $D_o$ and the exponent $ph$ is divisible by~$p$, differentiating preserves this congruence: $\partial \psi(a_{i,h}) / \partial x'_j \equiv \partial\varphi_i / \partial x'_j \pmod{\psi(\pi_o)^{ph} D_o}$.
+Since $\psi(\pi_o) \in \fm_B$, Krull's intersection theorem in $B$ implies that for $h$ sufficiently large, the Jacobian matrix $(\partial \psi(a_{i,h})/\partial x'_j)$ has nonzero determinant in $B \hookrightarrow \Frac(A')$.
+Hence the differentials of elements of $\Frac(A)$ span the absolute differentials of $\Frac(A')$, proving separability by the criterion following Theorem~\ref{thm:c3-disc-completion}.
+Theorem~\ref{thm:c3-disc-completion} therefore yields the isomorphism $A = \widehat{R_o} \xrightarrow{\sim} \widehat{B} = A'$.
+
+In particular, $R_o$ is regular (as its completion $A' = \widehat{B}$ is regular), hence factorial.
+Factor $\pi_o$ into irreducible elements in $R_o$.
+For each prime factor $q$ of $\pi_o$ in $R_o$, the quotient $R_o/(q)$ is reduced and excellent, so $(q)A'$ is a radical ideal in $A'$.
+In $A' = \widehat{B}$, the only prime factors of $\pi_o = (\text{unit}) \cdot M'$ are the distinct branch coordinates $y_1,\ldots,y_k$, whose contractions $(y_l) \cap R_o$ are pairwise distinct height-one primes of $R_o$ (exhausting all minimal primes of $(\pi_o)$ in $R_o$) by the local boundary order isomorphism of Lemma~\ref{lem:c3-disc-map}.
+If $y_m$ divides a prime factor $q_l$ of $\pi_o$ in $A'$, then faithful flatness of $B \to A'$ gives $q_l \in (y_m)A' \cap B = (y_m)B$, so $q_l \in (y_m) \cap R_o$, forcing $m = l$.
+Together with radicality of $(q_l)A'$, this implies that after matching indices, every prime factor $q_l$ of $\pi_o$ in $R_o$ equals a unit of $A'$ times the single branch coordinate $y_l$ (with exponent~$1$), and every $y_l$ occurs.
+By faithful flatness of $B \to A'$, the ideal equality $(q_l)B = (y_l)B$---and hence the association $q_l = u_l y_l$ with $u_l \in B^\times$---already holds in $B$.
+Linear independence in the cotangent space and the multiplicities of $\pi_o$ therefore descend from $B$ to $R_o$.
+Because either side may serve as~$s$, this proves~(T1).
+Moreover, the isomorphism $\widehat{R_o} \xrightarrow{\sim} \widehat{B}$ implies equality of residue fields $R_o/\fm_{R_o} \xrightarrow{\sim} B/\fm_B$ and $\fm_{R_o} B = \fm_B$ (again by faithful flatness).
+
+For~(T2), use the branch parameters $q_1,\ldots,q_k$ of $R_o$ just constructed and the branch parameters $y_1,\ldots,y_k$ of $R_s$.
+At any boundary generization of the corresponding centres, the same affine charts $H_s, H_o$ and formal chart $S'$ are available (and every unit of $B = (D_o)_z$ remains a unit at any generization $\fq \subseteq z$).
+Given a corresponding pair $(P_s, P_o)$ centred at such generizations, lift $P_s$ (which evaluates $H_s$ and hence $D_s = \widehat{H_s}_{(M')}$) to a Witt lift $j'\colon S' \to W$, and read this same Witt lift in the untilt $U_o$ of the prescribed $o$-point $P_o$.
+By correspondence on the old double chart and the $p$-tail bound $|p| \le r = |M'|$ in both untilts, the restriction $j'\Phi \bmod \ker(W \to U_o)$ and the prescribed lower map $\eta_o^{\mathrm{low}}\colon S/(F_o) \to U_o$ of $P_o$ have all ordinary differences bounded by~$r$ and all normalized coordinate differences bounded by~$r$ (after dividing out the common Teichm\"uller factor on each old log coordinate).
+In $U_o$, the determinant $j'(\Delta)$ has norm $d = |j'(\Delta)|_{U_o} = |j'(\Delta)|_{U_s} > \sqrt{r}$ by Lemma~\ref{lem:c3-disc-support} and the first-component comparison.
+Lemma~\ref{lem:c3-disc-correct} therefore produces a corrected extension $\widetilde\eta_o\colon S' \to U_o$ of $\eta_o^{\mathrm{low}}$ differing from $j'$ by normalized increments and ordinary differences of norm at most $r/d < 1$.
+It kills $F'_o$ because it kills $\Phi(F_o) = F'_o$, hence factors through $D_o$ and restricts to $H_o \to U_o$.
+Since $H_o \subset A_o[1/f_o]$ and $\widetilde\eta_o(f_o) = \eta_o^{\mathrm{low}}(f_o) \neq 0$, this restriction coincides with the prescribed evaluation $P_o$ on $H_o$.
+Because $|\widetilde\eta_o(v) - j'(v)|_{U_o} \le r/d < 1$ for all $v \in S'$, its centre $\fq \subseteq z$ on the common boundary is unchanged, so $\widetilde\eta_o$ extends to $B = (D_o)_z$ and sends each $u_l \in B^\times$ to a unit in $U_o$.
+Finally, $|\widetilde\eta_o(y_l) - j'(y_l)|_{U_o} \le (r/d)|j'(y_l)|_{U_o} < |j'(y_l)|_{U_o}$ yields $|P_o(q_l)|_{U_o} = |\widetilde\eta_o(u_l y_l)|_{U_o} = |j'(y_l)|_{U_o} = |P_s(y_l)|_{U_s}$ for every $l = 1,\ldots,k$, including those branch coordinates that become units at the generization.
+This proves~(T2).
+\end{proof}
+
+\begin{proofidea}
+An intrinsic open log unit ball at an snc centre $R_i$ is characterized by two conditions: agreement after reduction modulo some $I_c = \{a \in O : |a| \le c\}$ ($c \in [\max(r^{(1)}, r^{(2)}), 1)$), and a common Teichm\"uller leading term on each branch parameter.
+Because $R_i \to B_i = (D_i)_z$ induces a residue isomorphism and $\fm_{R_i} B_i = \fm_{B_i}$, this test transfers identically from $R_i$ to $B_i$ and to $S'$.
+Passing from the $s$-lift $j'_m$ to the corrected $o$-lift $\widetilde\eta_{o,m}$ of Theorem~\ref{thm:c3-disc-snc} perturbs all ordinary and normalized values by at most $r^{(m)}/d^{(m)} < 1$; enlarging $c$ below~$1$ to absorb these bounds preserves both the $O/I_c$-reduction and every leading term, establishing~(T3) by transitivity.
+\end{proofidea}
+
+\begin{theorem}[The open unit ball]
+\label{thm:c3-disc-unit}
+Under the same hypotheses and at an snc centre, a second corresponding pair on the same double chart lies in the intrinsic open log unit ball of the first pair on one normalized blowup if and only if it does on the other.
+For a coherent atlas of double charts, the sets of values on those open log unit balls of any further matched pair of ideals coincide.
+\end{theorem}
+
+\begin{proof}
+For $0 < c < 1$, set $I_c = \{a \in O : |a| \le c\}$.
+In any untilt $U = W/(\xi)$ with $|p|_U \le c$, reduction by $0$-th Witt component defines a ring homomorphism $\rho_c\colon U \to O/I_c$: indeed, the $0$-th component of the distinguished equation $\xi$ has norm $|p|_U \le c$, and $\ker(\rho_c) = \{x \in U : |x|_U \le c\}$.
+For a pair of nonzero values $x \in U_1$, $y \in U_2$ in possibly different untilts of $O$, say that $x$ and $y$ have a \emph{common leading term} ($x \sim y$) if there exists $b \in O \setminus \{0\}$ such that $|x - [b]|_{U_1} < |b|$ and $|y - [b]|_{U_2} < |b|$.
+This relation is multiplicative and transitive: if $b_1, b_2 \in O \setminus \{0\}$ both witness the middle value $y \in U_2$, then $|b_1| = |y|_{U_2} = |b_2|$ and dividing $|[b_1] - [b_2]|_{U_2} < |b_1|$ by $[b_1]$ yields $|1 - [b_2/b_1]|_{U_2} < 1$; since $|p|_{U_2} < 1$, this says $b_2/b_1 \in O^\times$ has residue~$1$ in $k_O$, a relation independent of the untilt that implies $|[b_1] - [b_2]|_{U_3} < |b_1|$ in every untilt $U_3$.
+The same calculation shows that one can cancel paired factors with a common leading term, and that for units ($|x|_{U_1} = |y|_{U_2} = 1$) having a common leading term is equivalent to equality of residues in $k_O$.
+
+By Theorem~\ref{thm:c3-disc-order}, the centres of two corresponding pairs on one normalized blowup coincide if and only if they coincide on the other.
+Assume this and write $R_s, R_o$ for the common snc centres.
+On either side ($R = R_s$ or $R_o$), the intrinsic open log unit-ball test asks for equality of the two evaluations on $R$ after reduction modulo $I_c$ for some $c < 1$ at least both boundary norms, together with a common leading term on every element of the boundary monoid of $R$.
+This is precisely uniform nearness and the relative test in the chart comparison (on the tilt side, the leading-term test is just strict relative inequality $|x - y| < |x|$).
+Since the boundary monoid is generated by the branch parameters and units of $R$ (and equality of residues on units is already implied by the ordinary $O/I_c$-test), it suffices to test the branch parameters.
+
+We pass this test from $R_i$ to $B_i = (D_i)_z$ and to $S'$ ($i \in \{s, o\}$).
+On each side, $R_i \to B_i$ induces an isomorphism on residue fields and satisfies $\fm_{R_i} B_i = \fm_{B_i}$ (on side~$s$ from $D_s = \widehat{H_s}_{(M')}$, and on side~$o$ from Theorem~\ref{thm:c3-disc-snc}).
+Thus if the ordinary test holds on $R_i$ for some $c_0 < 1$, enlarge $c_0$ to a number $c < 1$ at least the norms at both points of a finite generating set of $\fm_{B_i}$.
+Because every element of $B_i$ agrees modulo $\fm_{B_i}$ with an element of $R_i$, the ordinary test holds on $B_i$ modulo $I_c$; conversely, restriction from $B_i$ to $R_i$ is immediate.
+The log coordinates $y_l$ of $S'$ differ from the branch parameters of $R_i$ only by units of $B_i$, whose common leading terms follow from the ordinary test on $B_i$.
+Moreover, the ordinary test on $B_i = (S'/(F'_i))_z$ is equivalent to the ordinary test on $S'$, since passing to a quotient and inverting elements of norm~$1$ at both points preserves congruence modulo $I_c$.
+
+Now take, for each of the two pairs $m \in \{1, 2\}$, the Witt lift $j'_m\colon S' \to W$ on side~$s$ and the corrected lift $\widetilde\eta_{o,m}\colon S' \to U_o^{(m)}$ on side~$o$ from the proof of~(T2) in Theorem~\ref{thm:c3-disc-snc}.
+Before correction, $j'_m$ read in $U_s^{(m)}$ and $j'_m$ read in $U_o^{(m)}$ have identical $0$-th Witt components, and on every log coordinate $y_l$ they have a common leading term by the Teichm\"uller factorization and the residue of the unit factor.
+Correction changes all ordinary values and all normalized log values by at most $r^{(m)}/d^{(m)} < 1$.
+Enlarging $c$ separately for $m = 1, 2$ to absorb both bounds $r^{(m)}/d^{(m)}$ while remaining strictly below~$1$, the reductions modulo $I_c$ and all log leading terms are unchanged by correction.
+Transitivity in either direction therefore proves the equivalence of open log unit-ball membership on the two blowups.
+
+For the final assertion, restrict to a common double chart in the coherent atlas containing the base projections of the starting pair (and inside the given open domains).
+All points in either open log unit ball on the blowups share the same blowup centre, hence project to the same old base centre and therefore occur on this affine double chart.
+By prescribed-coordinate lifting and exact representation, every point in one open log unit ball admits a corresponding partner on this double chart; by the first part of the theorem, that partner belongs to the other open log unit ball, and the further matched pair of ideals takes the same norm at both points.
+Interchanging the two sides gives equality of the two value sets.
+(In using a coherent atlas, the chart basis and independence of the correspondence on overlaps are part of the atlas hypotheses.)
+This proves~(T3).
+\end{proof}
+
+\section{The inputs to the window proposition}
+\label{sec:book4-ch4-window-inputs}
+
+We now assemble the characteristic-$p$ toolkit from Books~I and~II, the tilt frame and move comparisons of Chapters~2 and~3, and the four transfer theorems~(T1)--(T4) proved in Sections~\ref{sec:book4-ch4-order}--\ref{sec:book4-ch4-snc} to discharge the Window Proposition unconditionally.
+
+\begin{proofidea}
+Every premise of the conditional Window Proposition (Theorem~\ref{thm:c3-mc-window}) is now discharged by three independent blocks:
+(i)~the $F$-finite characteristic-$p$ toolkit (Corollary~9.2 and Corollary~2.8 of Part~2b), whose two omitted pillars are supplied by Books~I and~II;
+(ii)~the tilt frame, move dictionary, overlap compatibility, and positive-level local expansion data of Chapter~2; and
+(iii)~the transfer theorems~(T1)--(T4) of Theorems~\ref{thm:c3-disc-order}, \ref{thm:c3-disc-snc}, and~\ref{thm:c3-disc-unit}, fed by the direction count $2(2\delta) + 1 = 4\delta + 1 \le r_0$ of Lemma~\ref{lem:c3-mc-count}.
+\end{proofidea}
+
+\begin{theorem}[Windows over a base and torus windows]
+\label{thm:c3-window-join}
+Let the ground carry the stipulated Frobenius lift with residue field $\kappa$ of finite $p$-rank, and take the perfect complete valuation ring $O$ with the monic-root, bounded-seminorm realization over $\kappa$, valued-untilt, and large residue field properties.
+In each case below, assume that the field action of the ground is faithful, the residue characteristic is $p$, the invertible boundary contains the base parameters, and the boundary tube is covered by untilt points:
+\begin{enumerate}
+\item Take a frame over a quasi-projective rank-zero base with invertible boundary containing the parameters, equipped with the strict moves either fixing the base, or at level $N \ge 1$ with strict normal crossings on that base.
+\item Alternatively, take an invertible-boundary frame of any rank, equipped with the empty move relation.
+\end{enumerate}
+Then on every window satisfying the homogeneous chart and quasi-projective section conditions, strict normal crossings, equivariance in case~(1), monomial radius $T^{r_0} = \pi$, and $4\delta + 1 \le r_0$ at every boundary point, all four assertions of Theorem~\ref{thm:c3-mc-window} hold.
+The initial ideal of the supremum assertion need only be admissible and invariant in norm under the indicated strict moves.
+\end{theorem}
+
+\begin{proof}
+The characteristic-$p$ input is precisely the toolkit for all frames over an $F$-finite field in \emph{Resolution of singularities over $F$-finite fields} (Part~2b), Corollary~9.2 (pp.~56--57), together with Corollary~2.8 there.
+Its two omitted premises are the polynomial family assertion (Theorem~\texttt{PFF}, \extref{thm:c3-pff}{Book~I}) and the translation chart assertion (all-ground stabilization, \extref{cor:c3-all-ground-stabilization}{Book~II}, and translation of stabilization, \extref{thm:c3-translation-of-stabilization}{Book~II}).
+The finite $p$-basis of $\kappa$ provides $F$-finiteness.
+In that corollary, clause~(p1) supplies the pointwise ratio implication and clause~(p2) supplies the pointwise order reduction for each order, with a finite bound on the entire good tube, so that bound applies to the unit model of the regular tilted space.
+Clauses~(p3) and~(p6) provide the stable hull and Gauss evaluation used in Theorem~\ref{thm:c3-mc-majorant}.
+Clauses~(p4) and~(p5) supply the step and stable crossings refinement, together with transitivity and the centre and control rules of Lemma~\ref{lem:c3-mc-controlled}.
+That corollary imposes no admissibility condition on the localized frame, and places no restriction on effective dimension or torus rank.
+
+For a connected nonempty boundary at positive level or with the empty move relation, Theorem~\ref{thm:c3-atlas-frame} supplies the tilt frame in Theorem~\ref{thm:c3-mc-dict}.
+Its two comparisons of translation steps and its fibre assertion at equal residue are Theorems~\ref{thm:c3-mix-steps} and~\ref{thm:c3-mix-fibre}; in particular, the strict move relation used in the ascent coincides with the one used for the initial invariance test.
+The two Taylor families agree on overlaps by Lemma~\ref{lem:c3-atlas-commute}.
+The common thickening and parameter lifts are those used in Theorem~\ref{thm:c3-mc-transfer}, and the frame lifting theorem (\S6.3.1 of the overview) applies equally to the enlargement, since its base parameters remain in the boundary.
+The restricted-direction count of Lemma~\ref{lem:c3-mc-count} (giving at most $2\delta$ restricted directions, with $2(2\delta) + 1 = 4\delta + 1 \le r_0$) applies simultaneously to both matched pairs and to their product.
+Consequently, Theorem~\ref{thm:c3-disc-order} supplies~(T4), Theorem~\ref{thm:c3-disc-snc} supplies~(T1) and~(T2), and Theorem~\ref{thm:c3-disc-unit} supplies~(T3), with no change to the direction count when the two matching powers differ.
+The additional local expansion data at positive level are supplied by Theorem~\ref{thm:c3-mix-expansion}.
+
+Applying Theorem~\ref{thm:c3-mc-window} (including its connected-component argument) now discharges all four window assertions.
+For the fixed-base variant of case~(1), Lemma~\ref{lem:c3-mc-fixed} applies to the frame of case~(1) viewed as an instance of case~(2).
+All ball tests may use the original support convention by Lemma~\ref{lem:c3-mc-representative}, and the initial norm-invariance hypothesis in the first assertion is precisely that of Theorem~\ref{thm:c3-mc-wone} (which is automatic in case~(2)).
+\end{proof}
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter discharges the mixed-characteristic transfer mechanism \conccode{MC-POLYDISC-SECTIONS} (corresponding to \S6.3.2, pp.~52--53, and \S6.6 of the overview, and to Part~2c, \monofile{res-mixed-characteristic-2026-12-08}, \S6, Theorem~B and Lemmas~6.12 and~6.15), together with the window-input assembly (Theorem~\ref{thm:c3-window-join}) completing \conccode{MC-WINDOW-DICTIONARY} (\S6.3.3, pp.~53--54).
+The characteristic-$p$ toolkit premises are discharged by Book~I (\extref{thm:c3-pff}{Book~I}) and Book~II (\extref{cor:c3-all-ground-stabilization}{Book~II}, \extref{thm:c3-translation-of-stabilization}{Book~II}).
+Classical commutative-algebra and rigid-analytic ingredients follow the Stacks Project (Tags~\texttt{00PH}, \texttt{0EC0}) and Bosch's maximum-modulus / residue-polynomial reduction on Tate polydiscs.
+All underlying formal constructions belong to the anonymous author of the 6~December 2026 Lean~4 library \texttt{Resolution}.
+\end{provenancebox}

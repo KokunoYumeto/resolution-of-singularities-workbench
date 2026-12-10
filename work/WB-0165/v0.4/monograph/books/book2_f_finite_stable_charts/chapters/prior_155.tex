@@ -1,0 +1,155 @@
+\chapter{The torus calculation at a Gauss point}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section*{Neutral context: weighted Gauss fields forced by torus families}
+Let \(k\) be perfect and let \(\Omega\) be a complete algebraically closed ultrametric normed \(k\)-field with trivial norm on \(k\). Intermediate fields and actual SC charts have their original meanings. A weighted Gauss variable \(t\ne0\) over \(K\) means
+\[
+ \left|\sum_i c_i t^i\right|=\max_i |c_i|\,|t|^i
+ \quad\text{for every polynomial with coefficients in }K.
+\]
+For a tuple, replace the exponent by a finite multi-index. This includes radius one. Every radius in this packet is positive.
+
+An actual \nolinkurl{IsometricFamily} of \(L\) with parameter tuple \(a\) is an isometric \(k\)-automorphism \(g\) of \(\Omega\), fixes every entry of \(a\), and preserves \(L(a)^h\) as a set. Its literal torus clause at coordinate \(i\) over \(K_0\) says that for some \(l\) in the parameter index set,
+\[
+ g|_{K_0}=\mathrm{id},\qquad
+ g(T_i)=T_i(1+a_l),\qquad
+ g(T_h)=T_h\quad(h\ne i).
+\]
+This is \nolinkurl{StableCharts/IsometricFamilies.lean:35--36}. The full target \nolinkurl{TorusInvariantGaussAndLocalMonomialization} is \nolinkurl{GaussExtensionCriteria.lean:60--64}: \(K_0/k\) is finitely generated, \(T\) is algebraically independent over \(K_0\), \(a\) is unit Gauss over \(K_0(T)\), and such an actual torus family exists for every coordinate. No simultaneous commutation or chosen common torus parameter is required. The target concludes that \(T\) is weighted Gauss over \(K_0\), and that local monomialization of \(K_0\) implies the full original local monomialization of \(K_0(T)\).
+
+Full local monomialization means: for every bounded affine model and every finite nonzero field subset, there is an actual chart with monomial denominators over that model, adapting all specified elements. Adapted means monomial, belongs to the chart ring when its norm is at most one, and is divisible by the full boundary product when its norm is less than one. The residue field of a chart ring need not equal the full valuation residue field. All original boundary rank, full residue-transcendence degree, residual separability and parameter-count clauses must be checked.
+
+The checked lattice input is \nolinkurl{lem:scf-positive-lattice-basis}, used already in \nolinkurl{sc/chart_ring_bridges/CONTEXT.tex} and accepted at its exact elementary lattice scope: positive rationally independent weights on \(\mathbb Z^r\), and finitely many vectors of strictly positive weight, admit a unimodular basis of positive weights in which every listed vector has every coordinate strictly positive. No SCF analytic closure is imported. The checked SC \nolinkurl{thm:sc-single-model-directed} supplies the strong single-affine-model criterion. Original actual-chart definitions and their elementary local norm-one inversion properties are available.
+
+Before this packet's derivation, only the torus, Gauss, chart and local-monomialization definitions, the accepted input statements, and headers of \nolinkurl{TorusInvariantMonomialization.lean} and \nolinkurl{TorusLocalMonomialization.lean} were read. Their producer bodies and any weighted-Gauss local-monomialization draft remain unexposed. The inherited unit-Gauss product theorem was inspected at statement scope and is not silently extended to arbitrary radii.
+
+
+\section*{Statements}
+\begin{lemma}[Positive lattice bases with a kernel]\label{lem:sc-positive-lattice-with-kernel}
+Let \(\lambda:\mathbb Z^m\to\mathbb R\) be a group homomorphism of rank \(r\), and let \(S\) be a finite set with \(\lambda(v)>0\) for every \(v\in S\). There is a unimodular basis
+\[
+ b_1,\ldots,b_r,c_1,\ldots,c_{m-r}
+\]
+with positive rationally independent \(\lambda(b_i)\), with \(\lambda(c_h)=0\), and in which every \(v\in S\) has strictly positive coefficients along all the \(b_i\). The kernel coefficients are unrestricted. Empty rank and empty lists are included.
+\end{lemma}
+
+\begin{lemma}[One isometric torus forces the exact polynomial Gauss norm]\label{lem:sc-torus-forces-gauss-variable}
+Let \(F\subset L\subset\Omega\), let \(0\ne t\in L\), and let \(b\) be unit Gauss over \(L\). Suppose an isometric automorphism fixes \(F\) and sends \(t\) to \(t(1+b)\). Then \(t\) is a weighted Gauss variable over \(F\) with radius \(|t|\). No density of the value group or group-law identity is assumed.
+\end{lemma}
+
+\begin{theorem}[Full local monomialization after a weighted Gauss variable]\label{thm:sc-local-monomialization-weighted-gauss}
+Let \(K/k\) be finitely generated, and let \(t\) be a weighted Gauss variable over \(K\) of any positive radius. If \(K\) has the full original local monomialization property, then \(K(t)\) has it. The conclusion is for every bounded affine model and every finite subset of \(K(t)^\times\), with all original actual-chart clauses. The valuation on \(K\) is allowed to be trivial.
+\end{theorem}
+
+\begin{theorem}[The complete torus-invariant Gauss and monomialization producer]\label{thm:sc-torus-invariant-gauss-monomialization}
+Under all exact target assumptions in the context,
+\[
+ T\text{ is weighted Gauss over }K_0
+ \quad\text{with radii }(|T_i|)_i,
+\]
+and full local monomialization of \(K_0\) implies full local monomialization of \(K_0(T)\). This supplies every clause of \nolinkurl{TorusInvariantGaussAndLocalMonomialization} at the original perfect-base complete-ambient scope. The tuple \(T\) may be empty, and the parameter tuple need not have positive length unless a torus clause demands an index.
+\end{theorem}
+
+
+\section*{Complete derivation before the torus and weighted-Gauss producers}
+\begin{proof}[Proof of Lemma~\ref{lem:sc-positive-lattice-with-kernel}]
+The kernel \(M=\ker\lambda\) is saturated in \(\mathbb Z^m\): if a nonzero integer multiple of a vector has weight zero, that vector has weight zero. The finitely generated quotient \(\mathbb Z^m/M\) is consequently torsion free, hence free of rank \(r\). Choose a basis of it and lifts to \(\mathbb Z^m\), and choose a basis of \(M\). Together these form a unimodular basis. The induced weight on the quotient is injective, so its basis weights are nonzero and rationally independent. Change the signs of individual quotient basis vectors to make their weights positive. Apply the checked positive-lattice-basis lemma to the images of the finitely many vectors in \(S\). Lift its new quotient basis using the chosen splitting, and retain the basis of \(M\). The resulting full basis has the asserted properties. If \(r=0\), the positive set \(S\) is necessarily empty and any kernel basis works; if \(m=0\), all assertions have their empty interpretation.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-torus-forces-gauss-variable}]
+Let \(P(Y)=\sum_{i=0}^d c_iY^i\in F[Y]\) be nonzero, with \(c_d\ne0\). Isometry and the fixed-coefficient condition give
+\[
+ |P(t)|=|g(P(t))|=|P(t(1+b))|.
+\]
+The expression on the right is a polynomial in the unit Gauss variable \(b\) with coefficients in \(L\). Its coefficient at degree \(d\) is exactly \(c_dt^d\). The Gauss identity therefore gives
+\[
+ |c_dt^d|\le |P(t)|.
+\]
+Put \(P_1=P-c_dY^d\). Ultrametricity gives \(|P_1(t)|\le|P(t)|\). Apply induction on the degree to \(P_1\), with the same automorphism and the same Gauss parameter. It gives \(|c_it^i|\le|P(t)|\) for every remaining coefficient. The constant case starts the induction, and the zero polynomial is immediate. Thus the maximum of the term norms is at most \(|P(t)|\); the reverse inequality is the ultrametric triangle inequality. This proves the exact weighted Gauss identity. No iterate of the automorphism or independence of several torus parameters was used.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-local-monomialization-weighted-gauss}]
+Fix a bounded affine model \(A_0\) of \(K\). Such a model exists for a finitely generated valued field with trivial base norm: if the valuation is nontrivial, choose a nonzero small element and multiply a finite field-generating set by sufficiently high powers of it; include that element among the algebra generators. If the valuation is trivial, any finite affine field-generating model is bounded. We shall construct adapted charts over one fixed bounded affine model of \(K(t)\), then use the checked strong single-model criterion.
+
+Replace \(t\) by a fixed weighted Gauss generator \(u\) of norm at most one. If the valuation on \(K\) is nontrivial, some nonzero \(\delta\in A_0\) has norm less than one; otherwise every nonzero element of \(A_0\), hence every quotient in \(K\), would have norm one. Take \(u=\delta^n t\) for sufficiently large \(n\). If the valuation on \(K\) is trivial, take \(u=t\) when \(|t|\le1\), and \(u=t^{-1}\) otherwise. Multiplication by an element of \(K^\times\), and inversion of a Gauss variable, preserve the Gauss identity with the corresponding new positive radius; for inversion, multiply a polynomial in \(t^{-1}\) by a sufficiently high power of \(t\). In all cases \(K(u)=K(t)\), and
+\[
+ A_*=A_0[u]
+\]
+is one fixed bounded affine model of this field.
+
+Let \(\Psi\subset K(u)^\times\) be finite. Express every member as \(P(u)/Q(u)\) with nonzero polynomials over \(K\). Clearing one common nonzero denominator in \(A_0\) for the finitely many coefficients allows all these polynomials to have coefficients in \(A_0\). Apply full local monomialization on \(K\) to obtain a chart \(C\), with monomial denominators over \(A_0\), on which every nonzero displayed coefficient is monomial. Write \(R=R_C\), with boundary \(x_1,\ldots,x_r\), remaining parameters \(y_1,\ldots,y_c\), and residue coordinates \(W_1,\ldots,W_s\). Every coefficient can be written as
+\[
+ c_i=e_i x^{\alpha_i},\qquad e_i\in R^\times,
+ \quad |e_i|=1,\quad\alpha_i\in\mathbb Z^r.
+\]
+All coefficients lie in \(A_0\subset R\) and are bounded. The chart's boundary values form a rational basis for the full valuation rank of \(K\).
+
+Consider the weight homomorphism on \(\mathbb Z^{r+1}\)
+\[
+ \lambda(\alpha,n)=-\log|x^\alpha u^n|.
+\]
+Its kernel has rank \(e\in\{0,1\}\), because the old boundary weights are rationally independent. Each polynomial term has exponent vector \(v_i=(\alpha_i,i)\). For each polynomial choose a term of maximal norm, with vector \(v_P\). The Gauss identity says that its norm is exactly \(|P(u)|\); in particular the value does not vanish. Make a finite list of the following vectors whenever their weight is strictly positive: the old coordinate vectors, the vector of \(u\), the vectors \(v_P\), the differences \(v_i-v_P\), and, for every prescribed quotient, \(v_P-v_Q\). Apply Lemma~\ref{lem:sc-positive-lattice-with-kernel}. Write its positive basis as \(b_1,\ldots,b_{r'}\), where \(r'=r+1-e\), and, when \(e=1\), its kernel basis as \(c_0\). Set
+\[
+ z_h=x^{b_{h,x}}u^{b_{h,u}},\qquad
+ \zeta=x^{c_{0,x}}u^{c_{0,u}}\quad(e=1).
+\]
+The \(z_h\) have norms strictly between zero and one and rationally independent weights. The element \(\zeta\), when present, has norm one. Choose the sign of \(c_0\) so that its last coordinate \(q\) is positive. This coordinate is nonzero, since a kernel vector supported only on the old boundary would be zero.
+
+If \(e=1\), the residue of \(\zeta=x^\alpha u^q\) is transcendental over the full valuation residue field \(\kappa_w(K)\). Indeed any polynomial in \(\zeta\) with bounded coefficients from \(K\), at least one of norm one, becomes a polynomial in \(u\) in distinct degrees \(qi\). The weighted Gauss identity makes its norm exactly one. This proves the residue transcendence assertion, including coefficients lifted from arbitrary residues in the valuation ring of \(K\).
+
+Define
+\[
+ R^*=(R[z_1,\ldots,z_{r'},\zeta])_w
+\]
+when \(e=1\), omitting \(\zeta\) when \(e=0\). Its inverse is already available when \(\zeta\) is present, since it has norm one. The unimodular basis expresses every old boundary coordinate as a Laurent monomial in \(z,\zeta\). Each old boundary vector has positive weight and was listed, so all its exponents along \(z\) are strictly positive. The same holds for \(u\) if \(|u|<1\); if \(|u|=1\), its vector is in the kernel and it is a power of the unit \(\zeta\). Therefore \(R,u\subset R^*\), and its fraction field is exactly \(K(u)\). Conversely all its generators are in that field. If \(R=B_w\) with \(B\) a bounded finite affine model, then
+\[
+ R^*=(B[z,\zeta])_w.
+\]
+This supplies the required bounded finite affine model.
+
+We verify every chart clause. The maximal ideal of \(R^*\) is generated by \((z,y)\). For a polynomial in \(z,\zeta\) over \(R\), every term involving a positive power of some \(z_h\) is small. The constant-in-\(z\) part is a polynomial in \(\zeta\). In the kernel case its reduction vanishes exactly when all its coefficients lie in the old maximal ideal, by the residue transcendence proved above. In the no-kernel case the same assertion concerns just its constant coefficient. Each such old coefficient is in \((x,y)R\), and each \(x_i\) lies in \((z)R^*\). This gives membership in \((z,y)R^*\). Conversely each of these generators is small. Dividing by a norm-one denominator preserves the ideal. The same calculation identifies the chart residue field as
+\[
+ \kappa(R^*)=
+ \begin{cases}
+ \kappa(R),&e=0,\\
+ \kappa(R)(\overline\zeta),&e=1.
+ \end{cases}
+\]
+Thus the new residue tuple is \(W\) or \((W,\zeta)\), with all its algebraic independence and separable-algebraicity clauses. These are assertions about the chart residue field, not a false identification with the full valuation residue field.
+
+For clarity, the full valuation invariants also have the claimed sizes. The Gauss formula on rational functions gives
+\[
+ \Gamma_{K(u)}=\Gamma_K\,|u|^{\mathbb Z}.
+\]
+Its rational rank is \(r'=r+1-e\). If \(e=0\), different powers of \(u\) cannot have equal term norm after multiplication by elements of \(K^\times\). A norm-one rational function therefore has equal leading numerator and denominator degrees and residue in \(\kappa_w(K)\). Hence the full residue field is unchanged. If \(e=1\), every norm-one monomial \(a u^n\) satisfies
+\[
+ (a u^n)^q=(a^q x^{-n\alpha})\zeta^n,
+ \qquad |a^q x^{-n\alpha}|=1.
+\]
+Its residue is algebraic over \(\kappa_w(K)(\overline\zeta)\). Normalize each polynomial in a rational function by one term of maximal norm. Its norm-one terms have residues of this type, and its smaller terms vanish on reduction. The normalized polynomial has nonzero residue by the Gauss formula. The same is true of the denominator. It follows that every full residue is algebraic over \(\kappa_w(K)(\overline\zeta)\). Since \(\overline\zeta\) is transcendental, the full residue-transcendence degree is exactly \(s+1\). Thus in both cases it is \(s+e\). Finally
+\[
+ r'+c+(s+e)=r+c+s+1=\operatorname{trdeg}_k K(u).
+\]
+The variable \(u\) is transcendental by its Gauss identity, so the last equality holds. These parameter counts, the verified maximal ideal, independent positive boundary values, residue conditions and affine-model statement give an actual SC chart \(C^*\) with ring \(R^*\), boundary \(z\), remaining parameters \(y\), and the stated residue tuple.
+
+Every displayed polynomial is a \(C^*\)-monomial. Divide its terms by the monomial corresponding to \(v_P\), ignoring only the coefficient unit of norm one. A strictly smaller term has difference vector of positive weight, whose \(z\)-coordinates are all positive by construction. A term of equal norm has difference in the kernel, hence has zero \(z\)-coordinates and is a power of \(\zeta\) times an old unit. The quotient polynomial thus lies in \(R^*\), and the Gauss identity gives it norm one. It is a unit. Consequently each \(P(u)/Q(u)\) is a unit times the boundary monomial with exponent vector given by \(v_P-v_Q\). If the quotient has norm less than one, that vector was listed, so all its new boundary exponents are positive. It belongs to the chart and is divisible by the full new boundary product. If its norm is one, its vector has zero weight and hence zero positive-basis coordinates, making it a unit. This proves all adaptedness clauses for \(\Psi\).
+
+We also verify the denominator predicate over the fixed model \(A_*\). Let \(\mathcal D\) be the localization of \(A_*\) at those of its elements that are \(C^*\)-monomials. It is closed under inversion of any of its elements that is itself a \(C^*\)-monomial: if \(a/b\) is such an element and \(b\) is already an allowed denominator, then \(a\) is also a monomial and can be inverted. Every old chart monomial remains a new chart monomial, since the old units remain norm-one units and the old boundary coordinates are Laurent monomials in \(z\) times powers of \(\zeta\). The old denominator property therefore gives \(R\subset\mathcal D\). Also \(u\in A_*\) is a new monomial. Thus \(\mathcal D\) contains all Laurent monomials in the old \(x\) and \(u\), and in particular all \(z_h\) and \(\zeta\). Every norm-one denominator in \(R[z,\zeta]\) is a new chart unit and belongs to \(\mathcal D\), so its inverse belongs to \(\mathcal D\). We obtain \(R^*\subset\mathcal D\). Since \(A_*\subset R^*\), this is exactly the required monomial-denominator property over \(A_*\).
+
+For every finite \(\Psi\), we have therefore constructed an actual adapted chart with monomial denominators over the same \(A_*\). The checked strong single-model criterion gives full local monomialization for every bounded affine model of \(K(u)=K(t)\). The case of trivial valuation on \(K\) was included throughout: when \(|u|=1\), the construction has no boundary and the additional residue variable; when \(|u|<1\), it has the one new boundary. Empty coefficient lists and empty prescribed sets cause no exception.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-torus-invariant-gauss-monomialization}]
+For each coordinate \(i\), its actual torus family fixes the field \(K_0(T_h:h\ne i)\) and sends \(T_i\) to \(T_i(1+a_l)\) for its specified parameter index \(l\). Each \(a_l\) is unit Gauss over \(K_0(T)\), by restriction of the unit Gauss tuple. The variable \(T_i\) is nonzero by algebraic independence. Lemma~\ref{lem:sc-torus-forces-gauss-variable} therefore proves the one-coordinate Gauss identity over the field of all the other variables. Apply these identities successively to a multivariable polynomial over \(K_0\). Taking a maximum over one exponent and then the others is the same finite maximum over all exponent tuples. Thus the full tuple \(T\) is weighted Gauss with radii \((|T_i|)_i\).
+
+A jointly weighted Gauss tuple has the successive Gauss property over \(K_0(T_1,\ldots,T_{i-1})\). To check it, clear one common polynomial denominator in the earlier variables from a polynomial in \(T_i\); apply the joint Gauss identity to its numerator and the restricted identity to each coefficient polynomial and to the common denominator. Division by the denominator's nonzero norm gives precisely the one-variable weighted identity over that intermediate field.
+
+Each intermediate field is finitely generated. Starting from the given full local monomialization of \(K_0\), apply Theorem~\ref{thm:sc-local-monomialization-weighted-gauss} successively. It yields full local monomialization of \(K_0(T)\). If the tuple is empty, both the Gauss identity and the local-monomialization implication reduce to the original field. If there are no parameters, a nonempty variable tuple cannot satisfy a torus clause because that clause includes an index in the parameter tuple; the empty-variable case still applies. All hypotheses and both conclusions of the literal producer are now supplied, without a group-law, density, extra value-group or simultaneous-action assumption.
+\end{proof}
+\endgroup

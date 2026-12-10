@@ -1,0 +1,1876 @@
+\chapter[Labelled Boundaries, Smooth Equivariance, and Radicial Descent]{Labelled Boundaries, Smooth Group Equivariance, and Radicial Descent}
+
+This chapter opens Part~V.2 of Book~V and discharges the functorial
+simple-normal-crossing principalization and global tower assembly
+(\conccode{OV-I05}) omitted from~\S11 of \monofile{overview.pdf}.
+Taking as input the normalized bi-Rees algebra, Frobenius-truncated jet
+atlases, tube covers, Fitting and arc-norm resolving ideals, and
+Veronese/conductor passage to ordinary blowups established in
+Part~V.1 (Chapters~1--4), we extend smooth-functorial local
+principalization over a perfect field~$k$ of characteristic~$p>0$ to
+regular varieties equipped with a coherent ideal supported in a
+labelled simple-normal-crossing boundary. The central new mechanism is
+a homogeneous four-term rational-function-field extension that turns
+each boundary equation~$l_D$ into a square up to a degree-two Laurent
+unit ($Z_D^2 = l_D W_D$), thereby staying smooth even in
+characteristic~$2$; after separating the exceptional branches, an
+iterative trace-ideal blowup reduces the odd ideal of each grading
+weight to a single odd parameter and allows each weight to be removed
+without ever dividing by~$2$. Passing back to an invariant ordinary
+blowup with full closed-fibre support (\S\ref{sec:c3-colour-principalization})
+feeds directly into a simultaneous generic-point descent and
+globalization machine (\S\ref{sec:c3-rule-global}) that builds
+smooth-functorial towers of ordinary blowups of length at most~$\dim V$
+for both reduced varieties and labelled inputs over~$k$, as well as
+conditionally over~$\Spec\ZZ$ (supplying the global assembly target for
+Chapters~6--8).
+
+Two flagship geometric corollaries follow directly from the resulting
+smooth-functorial towers. First, comparing the action and projection
+morphisms of any smooth separated algebraic group scheme~$G$ over~$k$
+yields a canonical, unique lift of the $G$-action to every stage of the
+resolution or labelled-principalization tower, with $G$-invariant
+centres and colours (Corollary~\ref{cor:c3-rule-equivariant}). In
+dimension~$3$ this resolves the smooth affine group case of
+\texttt{sabrebooth}'s 2016 MathOverflow question (no.~248065); we
+compare this with Brion's cohomogeneity-two theorem and detail his
+threefold $\alpha_p$-obstruction $y^p = x^{p+1}$ explaining why
+smoothness of~$G$ cannot be dropped. Second, applying the
+perfect-field resolution tower over the perfect closure
+$P = K^{\mathrm{perf}}$ of an arbitrary field~$K$ of characteristic~$p>0$
+and descending the finitely many blowup centres yields a projective
+birational resolution after a finite purely inseparable extension~$K'/K$
+and reduction $Z = (X_{K'})_{\mathrm{red}}$
+(Corollary~\ref{cor:c3-radicial}), supplying the geometric step in
+Grothendieck's monodromy argument (SGA~7, Expos\'e~I, \S9.5) together
+with the exact explanation of why the reduction is unavoidable when~$X$
+is not geometrically reduced.
+
+\begin{conventionsbox}[Active Conventions in This Chapter]
+This chapter executes the passage from Part~V.1 to Part~V.2:
+\begin{itemize}
+\item Section~\ref{sec:c3-colour-principalization} works over a perfect
+  field~$k$ of characteristic~$p>0$ using normalized blowups
+  $\NBl$ and chains of normal affine charts in the function field~$K$
+  and its rational extension~$K(X)$ (Convention~\extref{conv:M1}{M1}),
+  passing at Theorem~\ref{thm:c3-colour-local} via the Veronese
+  ordinary-blowup realization and conductor multiplication to a single
+  ordinary blowup $\Bl$ on the localized scheme stage.
+\item Section~\ref{sec:c3-rule-global} operates under
+  Convention~\extref{conv:M2}{M2} (reduced separated schemes of finite
+  type over~$k$ or over~$\Spec\ZZ$, coherent ideal sheaves, and
+  ordinary blowups $\Bl$, commuting strictly with all smooth
+  morphisms).
+\item In Corollary~\ref{cor:c3-radicial}, \emph{projective morphism}
+  follows the EGA/Stacks Project convention allowing a closed
+  immersion into the projective bundle of a coherent sheaf over a
+  quasi-compact, separated base.
+\end{itemize}
+\end{conventionsbox}
+
+\section{Functorial principalization with a labelled boundary}
+\label{sec:c3-colour-principalization}
+
+Fix a perfect field \(k\) of characteristic \(p>0\) and a nonnegative
+integer \(s\). The input is a variety (a separated scheme of finite
+type over~\(k\), not assumed irreducible) with \(s\) labelled closed
+nowhere dense subsets and a coherent ideal \(I\) supported in their
+union. By the support of an ideal we mean the zero set of the ideal.
+The variety is regular, and at every point the labels present are given
+by distinct members of a regular system of parameters. Empty labels are
+allowed. In particular different labels have no common irreducible
+component (at the generic point of a common component, the local ring
+would have dimension~$1$ and could not carry two distinct members of a
+regular system of parameters). Write \(\Delta\) for their union, also
+viewed as the reduced effective Cartier divisor. A morphism of inputs
+is smooth over \(k\) in the sense of a smooth map of \(k\)-varieties,
+with the ideal and each label pulled back.
+
+On a stage of a tower, to be \emph{resolved} at a point means that the
+local ring is regular, the colours through the point are given by
+distinct parameters, and the extended ideal \(I\) is generated by a
+non-zero-divisor with zero set contained in the union of these colours
+locally. A \emph{colour} here is a closed set together with its label.
+In local terms a parameter gives that set if its vanishing at
+generizations of the point tests membership. Because a single parameter
+in a regular local ring generates a prime (hence radical) ideal, this
+is equivalent to equality of the reduced ideals in the local ring,
+hence to equality near the point by coherence. Only finitely many
+colours are nonempty on each stage.
+
+\begin{lemma}[The unresolved image]
+\label{lem:c3-colour-open}
+The resolved locus is open and commutes with smooth pullback. For a
+proper stage commuting with smooth pullback the image of the unresolved
+locus is closed and its reduced ideal also commutes with smooth
+pullback.
+\end{lemma}
+\begin{proof}
+At a resolved point, spread out the parameter equations and the
+equality of the reduced ideals of the colours passing through the
+point, drop the finitely many colours missing the point on a smaller
+open, and spread out the non-zero-divisor generator of \(I\) and the
+support containment. The latter amounts to one power containment of
+finitely generated ideals: if \(f_1,\dots,f_m\) are the local parameter
+equations of the colours through the point and \(g\) generates \(I\),
+then \(V(g)\subseteq\bigcup_{i=1}^m V(f_i)\) is equivalent to
+\((f_1\cdots f_m)^N\in(g)\) for some \(N\ge 1\), which spreads out to a
+neighbourhood and remains valid at nearby points after dropping any
+\(f_j\) that becomes a unit. Shrink to the regular locus, which is open
+and smooth over the perfect field~\(k\). Independence of the parameter
+equations is open there, since it is independence of their
+differentials along the common zero set, with the same test for each
+subset of the finitely many equations. Indeed for a smooth
+\(k\)-variety the map from the cotangent space \(\fm_x/\fm_x^2\) of a
+local ring into the fibre \(\Omega_{X/k}\otimes_{\cO_X}\kappa(x)\) of
+absolute differentials is injective: this follows from the conormal
+exact sequence
+\(\fm_x/\fm_x^2\to\Omega_{X/k}\otimes\kappa(x)\to\Omega_{\kappa(x)/k}\to 0\)
+and the dimension count
+\(\dim\cO_{X,x}+\trdeg_k\kappa(x)=\dim_x X\), since the finitely
+generated residue field \(\kappa(x)\) over the perfect field~\(k\) is
+separably generated. Applying this test to all subsets, dropping
+colours absent at each nearby point, proves openness of the resolved
+locus.
+
+For a smooth local map, regularity is equivalent on both sides by
+Lemma~\ref{lem:c3-chain-regular}. Reduced ideals pull back to reduced
+ideals as in Lemma~\ref{lem:c3-canonical-image}. The minimal number of
+generators of each ideal is unchanged by flat local extension, by
+tensoring the ideal with the residue field and applying Nakayama's
+lemma. The condition that a principal generator is a non-zero-divisor
+ascends and descends by faithful flatness (since multiplication by the
+generator is injective on the source if and only if it is injective
+after faithfully flat base change). Independence of the colour
+equations in the cotangent space is equivalent on both sides, by the
+local \'etale presentation of a smooth morphism over a polynomial
+algebra (or equivalently by the short exactness of the cotangent
+sequence for a flat local map of regular local rings with regular
+closed fibre). Support containment \((f_1\cdots f_m)^N\in I\) is
+preserved and reflected by faithful flatness. This proves the first
+assertion. The last assertion follows by properness and the same fibre
+argument as in Lemma~\ref{lem:c3-canonical-image}.
+\end{proof}
+
+Use any smooth-compatible rule of length \(j\) with ordinary blowups
+over the initial unresolved locus, a proper reduced last stage \(X\),
+and dense isomorphic inverse image of the complement of \(\Delta\).
+Initially the colours are the \(s\) given ones. At step \(i\) they pass
+to strict transforms, the closures of their inverse images off the
+centre. New colours with fresh indices cover exactly the inverse image
+of the centre. In particular, because every centre lies over the
+initial unresolved locus (which lies inside \(\Delta\)), the union of
+all colours remains the inverse image of \(\Delta\). We require that
+the first centre, if \(j>0\), have support equal to the whole initial
+unresolved locus. We shall preserve these conditions in extending a
+rule. Write \(P\) for the reduced ideal of the current unresolved image
+in the original variety. Its support lies in the initial unresolved
+locus, since on the complement the rule changes neither the variety nor
+its colours.
+
+\begin{lemma}[The auxiliary ideals]
+\label{lem:c3-colour-ideals}
+Near a generic point \(w\) of this unresolved image take a smooth
+affine neighbourhood \(W=\Spec A\), with \(A\) a domain and \(P\) the
+prime of \(w\). There are nonzero ideals
+\(\mathfrak{a},\mathfrak{b},\mathfrak{d}_D\) in \(A\), indexed in the
+last case by a finite list of distinct labels including all the
+nonempty colours of \(X\), and an even integer \(d\ge 0\), with these
+properties:
+\begin{enumerate}
+\item All ideals have equal pullbacks along any two smooth input maps
+  from an affine input. The normalization \(N\) of \(X\) is the
+  normalized blowup \(\NBl_{\mathfrak{a}}W\) of \(\mathfrak{a}\). On
+  \(N\) one has
+  \[
+    \mathfrak{d}_D\cO_N = (\mathfrak{a}\cO_N)^d \cI_D,
+  \]
+  where \(\cI_D\) is the reduced ideal of the inverse image of colour
+  \(D\).
+\item \(\mathfrak{a}\) divides \(\mathfrak{b}\) as an ideal factor
+  (that is, \(\mathfrak{b}=\mathfrak{a}\mathfrak{b}'\) for some ideal
+  \(\mathfrak{b}'\subseteq A\)). For some nonnegative integers \(n,e\)
+  we have
+  \[
+    \mathfrak{a}^n P^e \subseteq \cl{\mathfrak{b}}, \qquad
+    \mathfrak{b} \subseteq \cl{\mathfrak{a}^n P}.
+  \]
+  On the normalized blowup \(\NBl_{\mathfrak{b}}W\) of \(\mathfrak{b}\)
+  the ideals \(\mathfrak{a},P,I,\mathfrak{d}_D\) are invertible. Away
+  from \(P\) this model agrees with \(N\), is smooth, and, writing
+  \(a\) for a local generator of \(\mathfrak{a}\), the ideals
+  \(\mathfrak{d}_D\) are generated by \(a^d l_D\) where the nonunit
+  \(l_D\)'s are distinct members of a regular system of parameters.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+An affine open \(W=\Spec A\) as stated exists since the regular input
+has disjoint irreducible components and we may remove any other
+components of the unresolved image. Apply Lemma~\ref{lem:c3-tower-old}
+to the given rule. Its proof uses only dense isomorphism and
+compatibility for the maps being considered, so it supplies
+\(\mathfrak{a}\subseteq A\) (with \(\mathfrak{a}=A\) when \(j=0\))
+and the required pair property for smooth input maps. Write
+\(f\colon N\to W\) and \(L=\mathfrak{a}\cO_N\). Since \(W\) is normal
+and \(f\) is proper birational, \(f_*\cO_N=\cO_W\). Take
+\(\mathfrak{d}_D = f_*(L^d\cI_D)\subseteq A\) for a common large even
+integer \(d\ge 0\). Relative global generation for the \(f\)-ample
+invertible sheaf \(L\), as in Lemma~\ref{lem:c3-canonical-compose}
+(and trivially for \(d=0\) when \(j=0\)), proves the first formula
+\(\mathfrak{d}_D\cO_N = L^d\cI_D\). These ideals \(\mathfrak{d}_D\)
+are generically unit (hence nonzero in \(A\)) since all colours lie
+over the nowhere dense original boundary \(\Delta\) (for an empty
+colour \(D\) one has \(\cI_D=\cO_N\) and \(\mathfrak{d}_D=f_*(L^d)\)
+is still nonzero). The same normalization and each pulled-back reduced
+colour are obtained under either smooth change from an affine input, so
+flat base change for \(f_*\) gives the pair property for every
+\(\mathfrak{d}_D\).
+
+Here is a useful way to principalize the extra ideals without adding
+support away from \(P\). On \(N\), for each
+\(J \in \{I\cO_N\}\cup\{\cI_D\}\), put
+\[
+  J^* = \mathcal{H}om_{\cO_N}(J,\cO_N), \qquad
+  T_J = \operatorname{image}\bigl(J\otimes_{\cO_N} J^*\longrightarrow\cO_N\bigr).
+\]
+Since \(N\) is integral and each \(J\) is nonzero, one can view \(J^*\)
+as a fractional ideal by evaluation at the generic point, so
+\(T_J = J J^*\). These trace ideals commute with flat base change,
+since \(J\) is finitely presented. They are unit off \(P\), where
+\(X=N\) is already resolved so every \(J\) is locally principal and
+nonzero. Set
+\[
+  T = P\cO_N \prod_J T_J,
+\]
+so by quasi-compactness of \(N\) we have
+\(P^e\cO_N\subseteq T\subseteq P\cO_N\) for some \(e\ge 1\). For
+sufficiently large \(n\) take \(\mathfrak{b} = f_*(L^n T)\subseteq A\).
+It has the same pair property by flat base change, contains
+\(\mathfrak{a}^n P^e\) (because
+\(\mathfrak{a}^n P^e\cO_N \subseteq L^n T\)), and has \(\mathfrak{a}\)
+as an ideal factor: choosing generators of \(\mathfrak{a}\) gives a
+surjection \(\cO_N^{\oplus m}\twoheadrightarrow L\) whose kernel
+twisted by \(L^{n-1}T\) has vanishing first cohomology for large \(n\)
+by Serre vanishing (as in Lemma~\ref{lem:c3-canonical-compose}, or
+trivially when \(j=0\) and \(\mathfrak{a}=A\)), yielding
+\(\mathfrak{b}=\mathfrak{a}\,f_*(L^{n-1}T)\). Moreover, the normalized
+blowup of \(\mathfrak{b}\) on \(W\) is the normalized blowup of \(T\)
+on \(N\) by Lemma~\ref{lem:c3-canonical-compose}.
+
+All factors of \(T\) are invertible on \(\NBl_T N\), including the
+individual ideals \(J\): locally on a domain, if a finite product of
+ideals is nonzero principal, dividing by a generator and reducing
+modulo the maximal ideal selects a single product of generators that
+already generates the product, and cancelling the complementary factor
+makes each ideal principal; applying this first to the product
+\(T = P\cO_N\prod_J T_J\) and then, after clearing fractional
+denominators of \(J^*\) into \(\cO_N\), to \(J\cdot(c J^*) = c T_J\)
+shows that \(P\), \(I\), and every \(\cI_D\) (hence every
+\(\mathfrak{d}_D\)) are invertible on \(\NBl_{\mathfrak{b}}W\). Also
+\(\mathfrak{b}\cO_N = L^n T \subseteq L^n P\cO_N\). This gives the
+other integral containment \(\mathfrak{b}\subseteq\cl{\mathfrak{a}^n P}\).
+Indeed on the normalized graph principalizing \(P\) over \(N\), every
+element of \(\mathfrak{b}\) is divisible by \(\mathfrak{a}^n P\). For
+an elementary test on the base, if a nonzero \(z\in\mathfrak{b}\) were
+not integral over \(B = \mathfrak{a}^n P\), the ideal generated by
+\(B/z\) in \(A[B/z]\) would be proper by the monic equation argument of
+Lemma~\ref{lem:c3-chain-criterion}. A valuation ring of the common
+function field dominating a local ring at a prime over that ideal lifts
+to the normalized graph by properness, contradicting divisibility there
+since \(B/z\) lies in the maximal ideal of that valuation ring. The
+description away from \(P\) follows from resolvedness of \(X\) off
+\(P\) (where \(T=\cO_N\), so \(\NBl_{\mathfrak{b}}W\) agrees with
+\(N=X\)) and the first formula \(\mathfrak{d}_D\cO_N=L^d\cI_D\). All
+constructions persist on shrinking and after the \'etale changes used
+to prepare jets.
+\end{proof}
+
+\subsection{A homogeneous chain in a rational function field}
+
+Write \(K=\Frac A\) and introduce one independent variable \(X_D\) per
+selected colour \(D\). In \(K(X)\) take the finite \(A\)-module
+\[
+  \mathcal{E} = \mathfrak{b} P \prod_D
+  \left(\mathfrak{a}^{2d}
+       + \mathfrak{a}^{2d} X_D
+       + \mathfrak{a}^d \mathfrak{d}_D X_D^3
+       + \mathfrak{d}_D^2 X_D^4\right).
+\]
+Products of submodules always mean \(A\)-linear spans of products. We
+use the normalized bigraded algebra with pieces
+\[
+  Q_{ij} = \cl{\mathcal{E}^{i+j} P^j}\,u^i v^j \subset K(X)[u,v],
+\]
+where the integral-closure monic equation uses the powers of the
+indicated module. The further grading is by the separate degrees in the
+variables \(X_D\).
+
+\begin{lemma}[The polynomial charts]
+\label{lem:c3-colour-polynomial}
+This algebra \(Q\) has the jet setup with homogeneous basis and full
+tube cover after a smooth affine neighbourhood of the marked point. On
+its double charts \(t=u/v\) generates \(P\), and away from \(t=0\)
+these charts are smooth over the parameter line.
+\end{lemma}
+\begin{proof}
+The ratios of members of \(\mathcal{E}\) generate \(K(X)\) over \(A\)
+(indeed over \(K\), and ratios of constant-factor multiples already
+generate \(K\)): one obtains each \(X_D\) by replacing a constant
+factor by the corresponding linear factor. Moreover each element of
+\(K(X)\) is a fraction of two members of the same power of
+\(\mathcal{E}\), by clearing coefficients into \(A[X]\) and multiplying
+every monomial in a numerator and denominator by the same sufficiently
+high power of a fixed nonzero constant product \(c_0\) of the factors
+(noting that \(c_0 X_D\in\mathcal{E}\) for every \(D\)). The ordinary
+bi-Rees algebra \(A[\mathcal{E}u,\mathcal{E}Pv]\) thus has fraction
+field \(K(X)(u,v)\). Its normalization is finite over
+\(A[\mathcal{E}u,\mathcal{E}Pv]\) and is contained in \(K[X,u,v]\),
+since that polynomial ring is normal. Homogeneous projection of
+integral equations, as in Lemma~\ref{lem:c3-chain-birees}, identifies
+this normalization with \(Q\) and gives all three gradings, including
+the separate \(X_D\)-variable weights. Each piece \(Q_{ij}\) for fixed
+\(i,j\) is finite over \(A\), since the finite normalization has
+finitely many homogeneous generators as a module over the ordinary
+bi-Rees algebra and each ordinary piece is finite over~\(A\).
+
+These identifications commute with smooth changes to an integral affine
+base. Indeed the ordinary algebra base changes by flatness inside the
+new polynomial algebra over the new function field. Normality ascends
+along smooth maps, and finite birational normalization pulls back to
+normalization by generic density. For a reduced smooth base with
+several components, apply the same argument on its disjoint regular
+components. The parameter and Laurent calculation of
+Lemma~\ref{lem:c3-tower-pair} applies to \(\mathcal{E}\) and
+\(\mathcal{E}P\). Use pure product generators \(c\in\mathcal{E}\) and
+\(c'\in\mathcal{E}P\), with the second list equal to the first times
+generators of \(P\). Each degree-zero chart is the normalization of the
+ratio ring for the module \(\mathcal{E}^2 P\) in \(K(X)\), and the full
+double chart \(Q[1/(cu\cdot c'v)]\) is Laurent in the two inverted
+monomials \(cu,c'v\) over it. In particular, writing \(c=e_1\) and
+\(c'=e_2 p_0\) with \(p_0\in P\), both \(e_2/e_1\) and \(e_1/e_2\) lie
+in the degree-zero chart, so \(c'/c=(e_2/e_1)p_0\) generates \(P\) and
+hence \(P=(t)\) on the double chart. These charts cover all double
+opens by the same homogeneous equation argument.
+
+These degree-zero charts map to \(\NBl_{\mathfrak{b}}W\) by varying
+the \(\mathfrak{b}\)-factor, and each also principalizes \(P\) and
+\(\mathfrak{a}\). For \(\mathfrak{a}\) use its factor in
+\(\mathfrak{b}\), choosing product generators of
+\(\mathfrak{b}=\mathfrak{a}\mathfrak{b}'\). Locally on
+\(\NBl_{\mathfrak{b}}W\) cancel the common scalar \(a^{2d}\) in each
+four-term list. Off \(P\) the remaining list for one variable \(X=X_D\)
+is
+\[
+  1,\quad X,\quad l X^3,\quad l^2 X^4,
+\]
+where \(l=l_D\) is as in Lemma~\ref{lem:c3-colour-ideals}. For the
+chart at the first entry the ratio ring is polynomial in \(X\). For the
+second entry, put \(z=1/X\) and \(w=l X^2\); the ratios give
+\(z,w,zw^2\) with the relation \(z^2 w = l\). For the third and fourth
+entries interchange the order of the list by replacing \(X\) with
+\(\tilde{X} = 1/(lX)\) and dividing by the last entry \(l^2 X^4\),
+which transforms \((1,X,lX^3,l^2 X^4)\) into
+\((l^2\tilde{X}^4,l\tilde{X}^3,\tilde{X},1)\). When the two copies of a
+factor in \(\mathcal{E}^2 P\) choose different entries, the resulting
+chart is just the intersection obtained by inverting their ratio. All
+descriptions are over the chosen base chart: after any local
+trivialization, a chosen coefficient is a multiple of the corresponding
+ideal generator, and varying that coefficient makes the multiplier
+invertible on its ratio chart.
+
+Each relation \(z^2 w = l_D\) gives a smooth chart over \(k\) together
+with the other variables. At a point where \(l_D\) is a unit, the
+equation solves for \(w = l_D/z^2\) (with \(z\) invertible). For the
+nonunit \(l_D\)'s the differentials of those parameters are linearly
+independent on the smooth base, and \(\partial(z^2 w - l_D)/\partial l_D = -1\),
+giving the Jacobian criterion even in characteristic two. The indicated
+presentations embed in \(K(X)\): the individual relation ring is free
+over its base with monomial basis \(\{z^a : a\ge 0\}\cup\{w^j, zw^j : j\ge 1\}\)
+obtained by reducing \(z^2 w\) to \(l_D\), and the products of these
+bases remain independent upon passing to the fraction field, where
+\(z=X^{-1}\) is invertible and \(w=l_D/z^2=l_D X^2\) (so the basis
+monomials map bijectively, up to nonzero scalar powers of \(l_D\), onto
+all integer powers \(X^n\), \(n\in\ZZ\)). Thus normalization adds
+nothing there. This proves smoothness off \(P\); moreover, since
+\(c'/c\) is a unit off \(P\), \(t=u/v=(c'/c)(cu)/(c'v)\) is one of two
+Laurent coordinates there. The common relative dimension over \(k[t]\) is
+\(\dim A + r + 1\), where \(r\) is the number of selected colours.
+
+Now repeat the proofs of Lemma~\ref{lem:c3-tower-jets} and
+Theorem~\ref{thm:c3-tower-setup}. The extra \(X_D\)-weights split each
+finite piece into a finite direct sum, and we choose the bases of the
+truncated pieces separately in those summands. The coefficients used in
+lifting and shrinking have weight zero. Multiplication adds these
+weights, the unit has weight zero, and the step preserves them. Nothing
+in the groupoid and quotient construction requires the ambient fraction
+field to be algebraic over \(K\). The finite presentation and cotangent
+bounds follow on precisely the finite set of charts just computed. In
+the rank bound, all first pure pieces \(Q_{i,0}\) (\(i\ge 1\)) are
+nonzero at the marked point by the nonzero constant products. We may
+again restrict to the component through \(w\) after the \'etale change.
+This gives the claimed setup.
+\end{proof}
+
+\begin{theorem}[A homogeneous three-stage chain]
+\label{thm:c3-colour-homogeneous}
+For every setup with the ideal properties of
+Lemma~\ref{lem:c3-colour-ideals} and the homogeneous jet and tube data
+of Lemma~\ref{lem:c3-colour-polynomial}, there is a chain in \(K(X)\)
+of the following form. The first list spans \(\mathcal{E}^2 P\) over
+\(A\). On the normalizations of its ratio charts the second lists are
+contained in the extended \(P\) and contain a power of \(P\) in their
+spans. On the normalized second charts the third lists likewise span
+ideals containing a power of \(P\). All entries are nonzero homogeneous
+fractions. The lists agree in span at each overlap, and also for the
+two smooth changes at a marked pair, in the respective generated rings
+after localization in the base. On each first chart \(\mathfrak{a}\)
+has a single nonzero generator. On each final chart the variety is
+regular, \(P,\mathfrak{a}\) are invertible, and the support of \(P\)
+has simple normal crossings.
+\end{theorem}
+\begin{proof}
+Choose the first products in the preceding proof, with all factors
+homogeneous. These are normalized graph charts for the finite module
+\(\mathcal{E}^2 P\) in the rational function field: precisely, the
+ordinary diagonal graded algebra has pieces \((\mathcal{E}^2 P)^i\)
+with a formal degree marker, and the affine chart at a generator is the
+ring of its ratios, with fraction field \(K(X)\) by the same
+common-denominator argument. Its normalization is the required first
+chart. This model is separated and of finite type over \(A\). Every
+choice of first denominator from pure products as in the preceding
+proof makes \(\mathfrak{a}\) principal, since \(\mathfrak{b}\) has
+\(\mathfrak{a}\) as an ideal factor.
+
+Apply the Fitting construction of Lemma~\ref{lem:c3-jet-second} on the
+two-variable Laurent torsor \(\cT\). Its ideal
+\((t)\operatorname{Fitt}_D\Omega_{\cT/k[t]}\) is homogeneous also for
+the \(X_D\)-weights, since the parameter \(t=u/v\) has weight zero.
+Take finite homogeneous second lists. Next use the jet cover of the
+full tube assertion, together with its smooth maps and the boundary
+equal to \((t)\). In the proof of Theorem~\ref{thm:c3-jet-third} the
+localization at a parameter prime uses only the common pure opens,
+their normality, regularity of \(t\), relative dimension, and the tube
+cover. These hold here, so the proof of Lemma~\ref{lem:c3-jet-localize}
+applies verbatim to the polynomial algebra, with its single relative
+dimension \(D=\dim A+r+1\). Apply Corollary~\ref{cor:c3-jet-crossings}
+on each Fitting chart. The resulting normalized blowup has simple
+normal crossings for the parameter over \(t=0\). These crossings
+persist on restriction and on replacing an ideal by its integral
+closure because the normalized model is the same. They descend through
+the Laurent torsor at its unit section by Lemma~\ref{lem:c3-jet-square}.
+This gives the asserted regularity and simple normal crossings together
+with the same bounds for the last ideal as in
+Theorem~\ref{thm:c3-jet-third}.
+
+To see homogeneity of this third ideal under the additional
+\(X_D\)-weights, scale the \(X_D\)'s by arbitrary units in the arc
+ring. Their action on the row of homogeneous jet coordinates is a
+diagonal matrix \(B\) whose entries are the products of these units to
+the chosen weights. This preserves multiplication, unit, and step, so
+it gives a groupoid arrow at the same coefficient section. It lies in
+the separable part: indeed over the Laurent polynomial ring of these
+units over \(D_0\), the two endpoint maps are the smooth dominant
+inclusion of \(D_0\), so the separable points criterion applies before
+specialization. The parameter \(t\) is fixed. Apply part~(2) of
+Lemma~\ref{lem:c3-jet-orbit}, with the scaled row as the first one. The
+same Vandermonde interpolation argument on arcs as in
+Theorem~\ref{thm:c3-jet-third} (together with
+Lemma~\ref{lem:c3-chain-criterion}) yields membership of all
+homogeneous parts. Each chart used in that argument is graded, since
+its denominator is homogeneous and normalization preserves the grading
+by Laurent scaling and integral closure in the extended Laurent ring.
+Choose finite homogeneous generators for the last lists.
+
+For a smooth pair use Lemma~\ref{lem:c3-jet-common}. Its common
+truncated pieces, now of the polynomial algebra, exist by flat base
+change and by the equality of all the coefficient ideals from the
+setup. Its other input is the equality of the base ideal \(P\) from
+Lemma~\ref{lem:c3-colour-open}. The groupoid consists of all jet basis
+changes, so the matrix in that proof is an allowed arrow. On a reduced
+affine source one may restrict to the regular component through the
+marked point; the maps on rational function fields are then forced by
+their values on the polynomial ring (fixing each \(X_D\)). On a
+disconnected source the same description holds component by component.
+The separated diagonal and denominator argument of
+Theorem~\ref{thm:c3-jet-chain} therefore gives the span comparisons in
+the indicated generated rings. For this application take the generic
+points of the graph charts in \(K(X)\) and its extensions, rather than
+the generic points of the base; every chart contains them because each
+denominator is nonzero in the corresponding field.
+\end{proof}
+
+\subsection{Laurent charts and their degree-zero models}
+
+Keep the notation of Lemma~\ref{lem:c3-colour-ideals}. Write
+\(Z_D = X_D^{-1}\) and use the multidegree in \(Z\), so that \(Z_D\)
+has degree equal to the \(D\)-th standard basis vector. Write \(O\) for
+a normal affine chart ring in \(K\) with fraction field \(K\). Our
+auxiliary rings will be graded finite-type normal domains
+\[
+  O = R_0 \subset R \subset K[Z_D^{\pm 1} : D\in F], \qquad
+  W_D = \tau_D Z_D^2 \in R^\times, \quad
+  \tau_D \in K^\times, \quad Z_D \in R,
+\]
+for a finite set \(F\) of remaining colours. Thus their fraction fields
+are \(K(Z_D : D\in F)\). On intersecting charts the choices of \(W_D\)
+may differ by degree-zero units.
+
+\begin{lemma}[Descent of a homogeneous centre]
+\label{lem:c3-laurent-square}
+Put \(s(g) = g^2 W^{-\deg g}\) for a nonzero homogeneous element
+\(g\in R\). For a nonzero homogeneous ideal \(H\subset R\) set
+\[
+  J(H) = \bigl(s(g) : 0\ne g\in H,\ g\text{ homogeneous}\bigr)\subset O.
+\]
+This ideal is independent of the choices of the units \(W_D\) of degree
+twice each basis vector. Its formation commutes with localization
+downstairs and smooth base change in the original affine base. If \(H\)
+contains a power of \(P\), so does \(J(H)\). One can choose finite
+nonzero generators \(s(g_i)\) of \(J(H)\). The normalized charts at
+these generators have as their full inverse images the normalized
+charts at the \(g_i\) upstairs. In each pair so obtained the
+degree-zero ring is the downstairs ring. The same holds for principal
+opens at \(s(g)\) and \(g\).
+\end{lemma}
+\begin{proof}
+Because \(\deg(g^2)=2\deg g=\deg(W^{\deg g})\) and each \(W_D\) is a
+unit in \(R\), the square formula gives \(s(g)\in R_0=O\). The ring
+\(R\) is integral and finite over \(O[W_D^{\pm 1} : D\in F]\), since
+every homogeneous \(g\in R\) satisfies \(g^2 = s(g)W^{\deg g}\) and
+\(R\) is of finite type over \(O\). In fact \(R\) is the integral
+closure of \(O[W_D^{\pm 1} : D\in F]\) in \(K(Z)\). Consequently
+\(\Spec R\) surjects onto \(\Spec O\). The ratio of two choices of a
+degree-\(2e_D\) unit is a degree-zero unit, leaving \(J(H)\) unchanged.
+Since \(s(g)\) and \(g^2\) differ by a unit of \(R\), localization at
+\(g\) is precisely localization at \(s(g)\), with degree-zero part
+\(O[1/s(g)]\).
+
+For a flat base change \(O\to O'\) in degree zero, the homogeneous
+pieces tensor separately: \(H'_\lambda = H_\lambda\otimes_O O'\). A
+square of a sum \(\sum_k c_k g_k\) of elements \(g_k\in H_\lambda\) of
+one weight \(\lambda\) with new scalar coefficients \(c_k\in O'\) lies,
+after rescaling by \(W^{-\lambda}\), in the extended ideal \(J(H)O'\):
+expanding the square yields
+\[
+  s\Bigl(\sum_k c_k g_k\Bigr)
+  = \sum_k c_k^2 s(g_k)
+  + \sum_{k<\ell} c_k c_\ell \bigl(s(g_k+g_\ell) - s(g_k) - s(g_\ell)\bigr)
+  \in J(H)O',
+\]
+since the cross terms use \(2 g_k g_\ell = (g_k+g_\ell)^2 - g_k^2 - g_\ell^2\)
+with \(g_k+g_\ell\in H_\lambda\). This works also in characteristic
+two (with no division by~\(2\)). In a smooth base change with integral
+base, the tensor rings embed in the new rational function fields by
+flatness and normality persists (and on a disconnected smooth base one
+argues on each regular component). If \(P^N R\subseteq H\), then
+\(a^2 = s(a)\in J(H)\) for every \(a\in P^N\), so finite generation of
+\(P^N\) in the Noetherian ring \(O\) shows that a power of \(P\) lies
+in \(J(H)\).
+
+Since \(O\) is Noetherian and \(J(H)\neq 0\), choose finite nonzero
+generators \(s(g_i)\) of \(J(H)\) with \(g_i\in H\) homogeneous. Fix
+\(g=g_i\) and put \(O' = \cl{O[J(H)/s(g)]}\), with normalization in
+\(K\). For another nonzero homogeneous \(h\in H\),
+\[
+  (h/g)^2 = \frac{s(h)}{s(g)} W^{\deg h - \deg g}.
+\]
+Hence \(O[J(H)/s(g)][W_D^{\pm 1}] \subseteq R[H/g]\) is an integral
+extension inside \(K(Z)\), so the two rings have the same integral
+closure in \(K(Z)\). The latter normalization is also that of
+\(O'[W_D^{\pm 1}]\). It is graded by scaling variables and using
+normality after Laurent extension, is contained in \(K[Z^{\pm 1}]\),
+and its degree-zero intersection with \(K\) is \(O'\) by normality of
+the Laurent ring \(O'[W_D^{\pm 1}]\). This proves the chart assertion.
+The selected opens \(\Spec\cl{R[H/g_i]}\) cover the upstairs normalized
+blowup \(\NBl_H(\Spec R)\) because, for every homogeneous \(h\in H\),
+expressing \(s(h)\) as an \(O\)-linear combination of the \(s(g_i)\)
+and multiplying by \(W^{\deg h}\) shows that \(h^2\) belongs to
+\((g_i^2)_i\) with coefficients in \(R\). On one such chart
+\(\Spec\cl{R[H/g_i]}\), the overlap with \(\Spec\cl{R[H/g_j]}\) is
+obtained by inverting \(g_j/g_i\), which by the square identity is
+equivalent to inverting \(s(g_j)/s(g_i)\). This proves the assertion
+about full inverse images by gluing. All normalizations used here are
+finite by finite type over a field.
+\end{proof}
+
+\begin{lemma}[The two middle monomials]
+\label{lem:c3-laurent-middle}
+There is a chain of normalized blowups in \(K\) beginning with
+\(\mathfrak{a}P\), with subsequent centres containing a power of \(P\),
+whose final charts \(O\) cover \(\NBl_{\mathfrak{b}}W\). They may be
+chosen with generators \(a,\delta_D\) of the extended
+\(\mathfrak{a},\mathfrak{d}_D\) from the original ideals. Put
+\(l_D = \delta_D/a^d\). Above each take
+\[
+  R = \cl{O[Z_D, W_D^{\pm 1} : D]}, \qquad W_D = Z_D^2 / l_D,
+\]
+in \(K(Z)\). These are open charts of the normalized ratio model of
+\(\mathcal{E}^2 P\), with the overlap above an intersection of base
+charts obtained by that very restriction. Off \(P\) the rings before
+normalization are already smooth, and have basis
+\(\prod_D Z_D^{\epsilon_D}\), \(\epsilon_D\in\{0,1\}\), over the
+Laurent algebra in the \(W_D\).
+\end{lemma}
+\begin{proof}
+Use all nonzero products of fixed nonzero generators of
+\(\mathfrak{a}\) and \(P\) in the first list (blowing up
+\(\mathfrak{a}P\)). Each factor \(\mathfrak{a},P\) is then generated on
+each chart by the selected entry of its list. On that model next use
+\(B = \mathfrak{b}(\mathfrak{a}\cO)^{-n}\). This is a genuine ideal
+by integral dependence of \(\mathfrak{b}\) on the now principal ideal
+\(\mathfrak{a}^n P\) and normality. The reverse integral dependence
+gives \(P^e\cO\subseteq\cl{B}\), so \(B\) contains a power of \(P\).
+Its normalized blowup is \(\NBl_{\mathfrak{b}}W\): indeed each model
+principalizes the ideals required to map to the other (including
+\(\mathfrak{a},P\) on \(\NBl_{\mathfrak{b}}W\) by
+Lemma~\ref{lem:c3-colour-ideals}(2)), and the two maps are mutual
+inverses by agreement generically and separatedness. One may refine any
+normal affine chart by a finite cover by principal opens by using the
+unit ideal with the nonzero defining elements as list, since the
+normalized ratio charts are precisely those localizations. In this way
+arrange generators from the original lists for all invertible factors,
+including \(P\), \(\mathfrak{a}\), each \(\mathfrak{d}_D\), and a
+product generator \(b = a_0 b'_0\) of \(\mathfrak{b}=\mathfrak{a}\mathfrak{b}'\).
+The map to \(N\) and the pushed colour formula
+\(\mathfrak{d}_D\cO_N=(\mathfrak{a}\cO_N)^d\cI_D\) give \(l_D\in O\)
+(nonzero since \(\mathfrak{d}_D\neq 0\)).
+
+Over this base chart \(O\), the four entries for each variable \(X_D\)
+after cancelling \(a^{2d}\) are
+\(1, X_D, l_D X_D^3, l_D^2 X_D^4\). Use both middle entries
+\(X_D\) and \(l_D X_D^3\) as denominators, one from each copy of
+\(\mathcal{E}\) in \(\mathcal{E}^2 P\), simultaneously in all
+variables. Their ratio and its reciprocal give \(W_D^{\pm 1}\) (since
+\(W_D = X_D/(l_D X_D^3) = Z_D^2/l_D\)), and the first entry divided by
+the second gives \(Z_D = 1/X_D\). Conversely all ratios belong to the
+displayed ring \(O[Z_D, W_D^{\pm 1}]\) (for instance,
+\(l_D^2 X_D^4 / (l_D X_D^3) = W_D^{-1} Z_D\) and
+\(1/(l_D X_D^3) = W_D Z_D\)), as in Lemma~\ref{lem:c3-colour-polynomial}.
+To justify doing this on the normalized ratio model of
+\(\mathcal{E}^2 P\), note that this model maps to
+\(\NBl_{\mathfrak{b}P}W = \NBl_{\mathfrak{b}}W\) by varying the
+\(\mathfrak{b}P\)-factor in pure product charts. On the chosen base
+open \(O\) its graph before normalization is described by exactly these
+local lists, since the coefficients after division by the local
+generators are regular and generate \((1)\) for each term.
+Equivalently, use the product denominator from the original modules
+corresponding to the chosen generators (with \(b = a_0 b'_0\) for
+\(\mathfrak{b}=\mathfrak{a}\mathfrak{b}'\) and \(p_0\) for \(P\)), and
+adjoin the base chart \(O\); this is an open restriction of the
+original product chart. To see it by principal opens, start with the
+chosen base chart \(\cl{A[\mathfrak{b}P/(a_0 b'_0 p_0)]}\) (where
+\(\mathfrak{a}\), \(\mathfrak{b}\), and \(P\) are already globally
+generated by \(a_0\), \(b\), and \(p_0\)), and invert the ratios
+requiring the selected Step-1 \(\mathfrak{a},P\) generators to generate
+there. The ratio chart of \(B\) then just requires its selected
+denominator to generate (inverting the corresponding \(\mathfrak{b}\)-ratio),
+again a principal open. These conditions and any further principal
+localizations combine to a single principal localization by clearing
+denominators. All ratios for the middle entries are unchanged up to
+units on overlaps. The common middle-entry condition thus defines a
+single open above the base, giving the asserted intersection rule.
+
+Before normalization the presentation is given by \(Z_D^2 = l_D W_D\)
+over the Laurent algebra \(O[W_D^{\pm 1} : D]\). The stated basis
+\(\prod_D Z_D^{\epsilon_D}\) (\(\epsilon_D\in\{0,1\}\)) follows from
+these monic equations and independence in \(K[Z^{\pm 1}]\) by the
+parity of exponents (since \(\prod_D W_D^{k_D} Z_D^{\epsilon_D} =
+(\prod_D l_D^{-k_D})\prod_D Z_D^{2k_D+\epsilon_D}\)). Smoothness off
+\(P\) follows from the independent nonunit \(l_D\)'s (with
+\(\partial(Z_D^2 - l_D W_D)/\partial l_D = -W_D\in R^\times\)) and
+elimination of the other \(W_D\)'s where \(l_D\) is a unit, as in
+Lemma~\ref{lem:c3-colour-polynomial}. The argument of
+Lemma~\ref{lem:c3-laurent-square} gives degree zero precisely \(O\)
+also over \(P\).
+\end{proof}
+
+\begin{proofidea}
+To descend the homogeneous three-stage resolving chain of
+Theorem~\ref{thm:c3-colour-homogeneous} from \(K(X)\) back to a
+normalized blowup chain in the original function field~\(K\), we
+restrict the first model to the middle-monomial Laurent charts of
+Lemma~\ref{lem:c3-laurent-middle} (on which every \(W_D = Z_D^2/l_D\)
+is a unit of degree~\(2e_D\)) and apply the squaring descent
+\(H\mapsto J(H)\) of Lemma~\ref{lem:c3-laurent-square} at the second
+and third stages. Because the upstairs blowup charts remain homogeneous
+principal localizations of the third charts of the given chain, they
+inherit regularity and simple normal crossings for \(\sqrt{PR}\) over
+\(P\); refining once by homogeneous principal opens makes
+\(\sqrt{PR}=(\pi)\) globally principal on each graded chart, with its
+degree-zero square \(s(\pi)\in O\) detecting \(P\) downstairs and
+separating the complement of \(P\) where the parity basis holds.
+\end{proofidea}
+
+\begin{theorem}[The graded charts of a canonical chain]
+\label{thm:c3-laurent}
+Take any base data of Lemma~\ref{lem:c3-colour-ideals} and any
+homogeneous chain as in Theorem~\ref{thm:c3-colour-homogeneous}. For
+the last regularity and crossing requirement it suffices to assume
+simple normal crossings and regularity above \(P\). There is a finite
+normalized chain in \(K\) as in Lemma~\ref{lem:c3-laurent-middle},
+extended by centres containing powers of \(P\), with graded rings \(R\)
+as above on its final charts \(O\). Each \(R\) is obtained from a
+single third chart of the given chain by inverting a single nonzero
+homogeneous element. It contains all the \(W_D^{\pm 1}\) and \(Z_D\).
+It is regular with
+\[
+  \sqrt{PR} = (\pi), \qquad \pi = c Z^m, \qquad
+  s(\pi) = c^2 \prod_D \tau_D^{-m_D} \in O.
+\]
+The last element \(s(\pi)\) tests the support of \(P\) downstairs. At
+homogeneous primes \(\pi\) is a unit times a product of distinct
+members of a homogeneous regular system of parameters. Every
+homogeneous \(f\in R\) of weight \(\lambda\) has in \(R[1/\pi]\) a
+factorization
+\[
+  f = \Bigl(\prod_D Z_D^{\epsilon_D}\Bigr) v b, \qquad
+  \epsilon_D \equiv \lambda_D \pmod 2, \quad 0\le \epsilon_D\le 1,
+\]
+where \(v\) is a homogeneous unit and \(b\) has degree zero.
+
+Write \(D_D = \sqrt{Z_D R[1/\pi]}\cap R\). Off \(P\) its contraction
+tests exactly the inverse image of the corresponding old colour on
+\(X\). Unlisted colours have empty inverse image. On the degree-zero
+model, \(I\) and \(P\) are invertible and the support of \(I\) is
+contained in that of \(P\) together with the listed colours. The
+centres agree on overlaps and after the two smooth changes at a marked
+pair near the marked point. For the last charts in either comparison,
+the generated ring is one homogeneous principal localization from
+either side, its degree-zero part is the ring generated by the two
+downstairs charts, and the extended ideals \((\pi)\) and \(D_D\)
+respectively agree.
+\end{theorem}
+\begin{proof}
+Start with Lemma~\ref{lem:c3-laurent-middle}. If the first list of the
+given homogeneous chain differs from the pure products, on each chosen
+product chart use the ratios of its entries to the product denominator.
+These homogeneous elements generate \((1)\). Invert them separately by
+Lemma~\ref{lem:c3-laurent-square}, making the corresponding principal
+refinements downstairs. Each resulting ring is a homogeneous principal
+localization of a given first chart: in that given chart invert the
+ratio of the product denominator to its chosen entry, then impose the
+earlier principal restrictions. In a graded principal localization a
+homogeneous element has a homogeneous numerator, so successive
+restrictions combine into one after multiplication by a sufficient
+power of the previous denominator.
+
+The given second ideals agree on overlaps and therefore define a
+homogeneous ideal on this open. Apply Lemma~\ref{lem:c3-laurent-square}.
+For each of its charts refine again by requiring one of the original
+second generators to generate: these are the homogeneous ratios to the
+new denominator, which generate \((1)\). In reverse, the new
+denominator lies in the extended second ideal, so its ratio to the
+original denominator is present after the parent localization. This
+realizes each new chart as a homogeneous principal localization of one
+original second chart. Repeat for the third ideal. In particular,
+adjoining the two directions of each \(W_D\) after the last
+localization and taking integral closure changes nothing. This proves
+the precise link to the given chain, including membership of each
+\(W_D^{-1}\) before that last integral closure.
+
+All centre comparisons have the following ring-theoretic meaning. Two
+normalized ratio charts for the same ideal intersect by inverting the
+ratio of their chosen denominators. If their parents differ, first
+invert the ratios for the parent intersection. In each case the
+localization is the ring generated by the two chart rings; this follows
+also by taking the closed diagonal of the separated model on the
+product of the affine opens and restricting to the common generic
+point. Induction gives a single principal localization in each
+direction. The same argument for the graded charts uses homogeneous
+ratios. Their intersections are full inverse images of the downstairs
+intersections by the middle-entry rule and
+Lemma~\ref{lem:c3-laurent-square}, so degree zero there is exactly the
+generated downstairs ring.
+
+For a marked pair, the first coefficient ideals, including \(P\), agree
+by hypothesis and Lemma~\ref{lem:c3-colour-open}. In the new function
+field the maps on the polynomial variables extend the prescribed maps
+uniquely and fix the variables \(X_D\). Hence the original span
+comparisons apply. For each of the finitely many pairs of lists and
+finitely many generators, clear the base denominators witnessing mutual
+containment and invert their product outside the marked prime. On that
+open the preceding argument applies to the two pulled-back covers of
+the same models, since normalization commutes with these smooth changes
+as in Lemma~\ref{lem:c3-colour-polynomial}, and the square construction
+of Lemma~\ref{lem:c3-laurent-square} commutes with the changes as well.
+In particular the comparison includes the actual centre spans over the
+generated rings, even before integral closure of the centres. A
+principal refinement always uses the unit ideal and introduces no new
+condition.
+
+The final charts \(R\) are regular with simple normal crossings over
+\(P\) by the link just proved. Off \(P\) all the later blowups are
+isomorphisms and we have the smooth middle charts of
+Lemma~\ref{lem:c3-laurent-middle} and their restrictions. Thus \(R\) is
+regular everywhere and \(\sqrt{PR}\) is invertible. Moreover
+\(\sqrt{PR}\) and each of its minimal primes are homogeneous: indeed
+the largest homogeneous ideal \(\fP^*\) contained in a prime \(\fP\) is
+prime, as is seen by passing to \(R/\fP^*\) and multiplying leading
+nonzero homogeneous degrees in a total group order on the free abelian
+grading group \(\ZZ^F\); applying minimality to each minimal prime over
+a homogeneous ideal shows it equals its largest homogeneous subideal.
+At a homogeneous prime \(Q\), each branch of \(\sqrt{PR}\) present has
+a local parameter equation chosen among its homogeneous generators by
+Nakayama's lemma. Complete these to parameters of \(R_Q\) with
+homogeneous elements of \(Q\) by extending the cotangent basis. The
+product of the branch equations is a homogeneous element generating
+\(\sqrt{PR}\) after localization at \(Q\). This holds on a homogeneous
+principal neighbourhood by clearing the finitely many homogeneous
+generating relations, selecting a homogeneous component outside \(Q\)
+in each denominator (taking the corresponding homogeneous part of the
+relation). Such neighbourhoods cover all primes of \(R\) by passing to
+their largest homogeneous subideals. Make finite refinements downstairs
+using \(s(g)\) as before. The product now gives the stated homogeneous
+monomial \(\pi = c Z^m\) on each chart, with
+\(s(\pi) = \pi^2 W^{-m} = c^2\prod_D \tau_D^{-m_D}\in O\). That
+\(s(\pi)\) tests the support of \(P\) downstairs follows from
+\((\pi)=\sqrt{PR}\), \(s(\pi)=\pi^2 W^{-m}\) with \(W^{-m}\in R^\times\),
+and surjectivity of \(\Spec R\to\Spec O\). For the parity
+factorization, take \(v = W^{(\lambda-\epsilon)/2}\in R^\times\); on
+the complement of \(P\), the parity basis of
+Lemma~\ref{lem:c3-laurent-middle} gives the degree-zero quotient \(b\)
+there. This is a global assertion on that open since the rational
+quotient is fixed, and the open is precisely the localization
+\(R[1/\pi]\).
+
+The equation \(Z_D^2 = l_D W_D\) off \(P\) and surjectivity of
+\(\Spec R[1/\pi]\to\Spec O[1/s(\pi)]\) give the old-colour test for
+\(D_D\cap O\) by the pushed colour formula of
+Lemma~\ref{lem:c3-colour-ideals}. The divisor ideal
+\(D_D = \sqrt{Z_D R[1/\pi]}\cap R\) consists precisely of elements some
+positive power of which is divisible by \(Z_D\) after inverting
+\(\pi\). Radicals commute with smooth change and localization, and
+contraction from the open \(D(\pi)\) commutes with flat change by
+taking the kernel of restriction to the quotient
+\(R[1/\pi]/\sqrt{Z_D R[1/\pi]}\). This proves both overlap and
+smooth-pair comparisons for \((\pi)\) and \(D_D\). All degree-zero
+charts map to \(X\) through \(N\), so the reduced inverse image of each
+colour is independent of the chosen map by dense agreement and
+separatedness. The remaining claims follow from invertibility of
+\(I,P\) on \(\NBl_{\mathfrak{b}}W\) and resolvedness of \(X\) off \(P\).
+
+Finally take one chart at level zero, and at each step enumerate the
+children by all pairs consisting of a parent and a position in its
+nonempty list of nonzero generators, using the list \((1)\) on
+unchanged charts. The initial ideal \(\mathfrak{a}P\) is contained in
+\(P\) and in \(\mathfrak{a}\), and equals \(\mathfrak{a}\) off \(P\).
+All later powers of \(P\) may be replaced by a single common power by
+finiteness. This gives the claimed chain with the first containment an
+actual inclusion.
+\end{proof}
+
+\subsection{Separating the branches and removing the weights}
+
+All graded rings below are of finite type over the perfect ground
+field~\(k\). We can test regularity and the independent-parameter
+condition for a finite list of homogeneous ideals at homogeneous primes
+alone. Indeed the failure locus is closed, by openness as in
+Lemma~\ref{lem:c3-colour-open} applied to the ideals themselves, and
+its reduced ideal is homogeneous. To see this, pull back by the action
+of the split torus of the grading and by the projection. Both morphisms
+are smooth and differ by an automorphism over the torus that fixes
+every homogeneous ideal. The pulled-back failure loci agree, so their
+reduced ideals agree by smooth pullback, and comparing Laurent
+coefficients gives homogeneity. A nonempty failure locus therefore has
+a homogeneous generic point. Conversely, whenever the parameter
+condition holds at a homogeneous prime we can always take homogeneous
+equations and complete them to homogeneous parameters as in
+Theorem~\ref{thm:c3-laurent}.
+
+\begin{lemma}[Labelling the exceptional branches]
+\label{lem:c3-parity-label}
+The chain of Theorem~\ref{thm:c3-laurent} can be extended so that above
+its last charts the reduced support of \(P\) is a union of finitely
+many labelled divisors, given where present by distinct homogeneous
+parameters at each homogeneous prime. These labels agree as ideals in
+both kinds of chart comparison. The old \(\pi\) still detects this
+union, and the coordinate ideals \(D_D\) are still the respective
+closures from off \(P\).
+\end{lemma}
+\begin{proof}
+Work first on the graded charts. Start with the unlabelled reduced
+divisor \(V(\pi)\) and a common bound \(h\) across the finite cover for
+the number of its branches meeting at any point, for example the
+maximum dimension of the charts. For \(b = h, h-1, \dots, 2\) blow up
+the reduced locus where at least \(b\) unlabelled branches meet. Give
+the new exceptional divisor one fresh label, retain the old labels by
+strict transform, and keep the strict transforms of the unlabelled
+branches unlabelled. An empty locus uses the unit ideal.
+
+Inductively, at step \(b\) at most \(b\) unlabelled branches meet at
+any point. Distinct \(b\)-fold intersections are disjoint, and at a
+point of one of them the centre ideal is \((y_1,\dots,y_b)\) for their
+independent parameters (together with independent parameters for the
+already-labelled branches). The blowup chart at \(y_i\) replaces the
+other \(y_j\) in this list by \(y_j/y_i\), with \(y_i\) becoming the
+new exceptional equation; the old \(i\)-th branch is absent on this
+chart. These computations give regularity and the asserted crossings:
+at a point of the base one may take the parameters as part of \'etale
+coordinates, by the cotangent argument in
+Lemma~\ref{lem:c3-colour-open}, and apply the polynomial chart
+calculation. Thus at most \(b-1\) unlabelled branches remain through
+any point. At the end (after \(b=2\)), the remaining unlabelled
+branches are pairwise disjoint; give their disjoint union one final
+label. All centre ideals are homogeneous and commute with the two
+smooth changes: the number of branches is preserved pointwise under
+smooth pullback, since each branch through the image pulls back to a
+single regular branch at the chosen point and the parameters stay
+independent (so the fixed bound \(h\) remains valid under smooth
+pullback). Reduced structures therefore commute as well. Strict
+transforms commute with flat change by saturation with respect to the
+exceptional equation. This also proves the claims for the \(D_D\)'s,
+which are closures from the unaffected open \(D(\pi)\).
+
+Apply Lemma~\ref{lem:c3-laurent-square} at every step to descend the
+blowups downstairs. No normalization changes an upstairs blowup, since
+it is already regular. The downward centres contain powers of \(P\) and
+compare in the generated rings exactly as in Theorem~\ref{thm:c3-laurent}.
+The old \(\pi\) is allowed multiplicities now, while still cutting out
+the exact same union \(V(\pi)\); off its support the parity description
+and the rings are unchanged up to restriction.
+\end{proof}
+
+At any stage let \(F\) be the remaining set of variables. In addition
+to the exceptional labels, whose union is \(V(\pi)\), we may already
+have processed some old colours, given by homogeneous ideals. We assume
+their equations together with the exceptional ones are distinct
+parameters where present. On the complement of \(P\) the chart is the
+middle chart of Lemma~\ref{lem:c3-laurent-middle} with just the
+variables in \(F\), restricted on the base. A processed old colour
+there is the reduced zero set of its \(l_D\). Thus the remaining
+\(D_D\)'s (\(D\in F\)) have no component in the exceptional or
+processed labels, and no two share a component: indeed they are
+closures from the complement \(D(\pi)\), where they are the reduced
+equations \(Z_D=0\) of the square-root charts, and those equations
+together with the processed nonunit \(l_D\)'s are independent
+parameters there by the calculation of Lemma~\ref{lem:c3-laurent-middle}.
+
+\begin{lemma}[Odd parameters and their trace ideal]
+\label{lem:c3-parity-odd}
+Fix \(D\in F\). Let \(H\subset R\) be the ideal generated by
+homogeneous elements of odd \(D\)-degree. The trace ideal
+\[
+  T = H H^{-1}, \qquad H^{-1} = \{u\in K(Z) : u H\subseteq R\},
+\]
+is homogeneous and is unit off \(P\). Its blowup is regular with the
+indicated parameter labels retained by strict transform and a new
+exceptional label. At every homogeneous prime in a resulting chart
+containing the new odd ideal, that ideal is generated locally by one
+odd parameter. The assertion also holds for the identity chart when
+\(T=R\).
+\end{lemma}
+\begin{proof}
+By the parity formula, \(H R[1/\pi] = (Z_D) R[1/\pi]\) off \(\pi\), so
+in particular \(H \subseteq D_D\) globally on \(R\). Since
+\(Z_D\in H\), every multiplier \(u\in H^{-1}\) lies in
+\(K[Z^{\pm 1}]\) (as \(u Z_D\in R\subset K[Z^{\pm 1}]\)), and taking
+homogeneous components preserves the multiplier property, so \(H^{-1}\)
+and \(T\) are homogeneous. The trace ideal \(T\) is the evaluation
+image of \(H\otimes_R\operatorname{Hom}_R(H,R)\to R\), hence commutes
+with flat base change whenever the odd ideal extends. In particular
+this applies to smooth change in degree zero and to homogeneous
+localization: for the latter, \(R[1/g]=R[1/s(g)]\) is a localization at
+the degree-zero square \(s(g)\), so the odd ideal itself commutes with
+both operations by the grading.
+
+Let \(Q\subset R\) be a homogeneous prime containing \(H\). Choose a
+system of homogeneous parameters of \(R_Q\) respecting all the
+indicated labels. Locally at \(Q\), \(H\) is generated by precisely the
+odd members of this system. To check this, pass first to the
+localization \(S^{-1}R\) at homogeneous elements outside \(Q\), all of
+which necessarily have even \(D\)-degree (since every odd homogeneous
+element lies in \(H\subseteq Q\)). There \(S^{-1}Q\) is generated by
+the chosen parameters: this follows by clearing denominators for
+homogeneous generators of \(Q\) and selecting a homogeneous denominator
+outside \(Q\), taking the matching homogeneous part of each relation.
+Any homogeneous odd element \(f\in H\) belongs to \(S^{-1}Q\). In a
+parameter expansion of \(f\) over \(S^{-1}R\), taking the homogeneous
+component of degree \(\deg f\) shows that the coefficient of every even
+parameter has odd \(D\)-degree and hence belongs to \(S^{-1}H\). Thus
+after ordinary localization at \(Q\), \(H R_Q\) is generated by the odd
+parameters modulo \(Q R_Q\cdot H R_Q\), which yields generation by the
+odd parameters by Nakayama's lemma.
+
+In particular, if \(D_D\subseteq Q\), then \(H R_Q\) is generated by
+precisely one odd parameter and equals \(D_D R_Q\). Indeed, each
+minimal prime \(\fP\) of \(D_D\) contained in \(Q\) has height one by
+the principal equation \((Z_D)\) off \(\pi\) and contraction from
+\(R[1/\pi]\), and we have \(H\subseteq D_D\subseteq\fP\subseteq Q\).
+At least one odd parameter is needed because \(0\neq Z_D\in H\), while
+a prime \(\fP R_Q\) of height one cannot contain two independent
+parameters of \(R_Q\). The resulting single odd parameter ideal is
+prime of height one and therefore equals every minimal prime \(\fP R_Q\)
+of \(D_D\) through \(Q\); since \(D_D\) is radical,
+\(H R_Q = D_D R_Q\). It is distinct from every present (exceptional or
+processed-old) label because \(D_D\) has no component in any of them.
+In this argument one may start with the same homogeneous parameter
+system for all remaining \(D\in F\) whose divisors occur at \(Q\); the
+resulting odd parameters are pairwise distinct, and each is even for
+the other such indices by uniqueness of the odd slot in that system.
+
+When \(H R_Q\) is principal or unit, the trace ideal \(T R_Q\) is unit
+(in particular \(V(T)\) is disjoint from \(V(D_D)\)). Otherwise \(H R_Q\)
+is generated by \(k\ge 2\) odd parameters \(y_1,\dots,y_k\), and
+\(T R_Q\) is generated by the same list of \(k\) odd parameters: indeed
+any fractional multiplier \(u\in H^{-1} R_Q\) sends the independent
+parameters \(y_1,y_2\) into \(R_Q\), so reducing
+\(y_2(u y_1) = y_1(u y_2)\) modulo \(y_1\) gives \(y_1 \mid u y_1\) and
+hence \(u\in R_Q\). All these ideal equalities hold after shrinking by
+a homogeneous denominator outside \(Q\), using finite generation as
+above. At a homogeneous prime outside \(V(H)\) one may simply invert
+the square of an odd homogeneous element outside the prime (making
+\(H=T=(1)\)). The resulting homogeneous principal neighbourhoods cover
+\(\Spec R\) by passing to the largest homogeneous subprime of any
+prime.
+
+It follows that the blowup of \(T\) is locally a coordinate blowup
+respecting the indicated labels, with centre supported over \(P\) (since
+\(H=(Z_D)\) off \(P\)), and the description of regularity and strict
+transforms of labels follows as in Lemma~\ref{lem:c3-parity-label}. On
+a standard chart at one of the odd parameters \(y_i\), the new ratios
+\(y_j/y_i\) of the other odd parameters to \(y_i\) have even
+\(D\)-degree. Every odd element of the new chart ring is therefore a
+polynomial in these even ratios with coefficients in \(H\) on the local
+neighbourhood, hence is generated by the chosen parameter \(y_i\), the
+equation of the new exceptional divisor. These charts cover the blowup
+in the neighbourhood under consideration. An arbitrary homogeneous
+denominator chart intersects them by homogeneous principal
+localization, so the conclusion holds there too: explicitly, over a
+homogeneous prime \(Q'\) containing the new odd ideal, the standard
+opens containing \(Q'\) are tested by the homogeneous ratios \(y_i/g\)
+of the chosen parameters to the chart denominator \(g\) (at least one
+is outside \(Q'\), hence invertible at \(Q'\)). In the region of the
+identity blowup the assertion is the parameter calculation already
+proved.
+\end{proof}
+
+\begin{lemma}[Removing one variable]
+\label{lem:c3-parity-one}
+After this trace blowup pass to the subring \(B\subset R\) of
+\(D\)-degree zero. Contract all the labelled ideals and \(D_D\) to
+\(B\), making the last contraction \(D_D\cap B\) the processed label
+for \(D\). The result satisfies the same conditions with \(F\) replaced
+by \(F\setminus\{D\}\) and \(\pi\) replaced by
+\(\pi^2 W_D^{-\deg_D\pi}\), where \(\pi\) may first be multiplied by
+the exceptional equation. The degree-zero model for all weights is
+unchanged by this passage.
+\end{lemma}
+\begin{proof}
+Write \(R\) for a chart after the trace blowup. Its even subalgebra in
+the \(D\)-slot is \(E = B[W_D^{\pm 1}]\), a Laurent polynomial algebra
+over \(B\). The extension \(E\hookrightarrow R\) is integral and finite
+by homogeneous generators and their squares. The invariant ring
+\(B = R\cap K(Z_{D'}: D'\in F\setminus\{D\})\) is normal as the
+intersection of a normal domain with a subfield, and of finite type
+over \(k\): taking the even generators of \(R\) together with products
+of pairs of odd generators generates \(E\), and specializing \(W_D=1\)
+surjects \(E\) onto \(B\).
+
+Let \(q\subset B\) be a homogeneous prime (for the remaining weights
+\(F\setminus\{D\}\)). Choose a homogeneous prime \(Q\subset R\) lying
+over \(qE\), by taking the largest homogeneous subprime of a prime
+given by lying over for \(E\hookrightarrow R\). After localizing \(R\)
+at homogeneous elements outside \(Q\), all relevant local equations and
+generating relations hold. This may be achieved by localizing in \(B\)
+outside \(q\), since for any homogeneous denominator \(g\in R\setminus Q\)
+the element \(g^2 W_D^{-\deg_D g}\) lies in \(B\setminus q\) and
+satisfies \(R[1/g]=R[1/(g^2 W_D^{-\deg_D g})]\). If there is a
+homogeneous odd element outside \(Q\), make it a unit by such a
+localization and shift its \(D\)-degree to one by a power of \(W_D\).
+The ring \(R\) is then Laurent over \(B\) in this odd unit, and
+\(Q = qR\). Each homogeneous parameter equation for a label can be
+shifted to \(D\)-degree zero by a power of the unit. Regularity and
+parameter independence descend along the Laurent extension, and the new
+label \(D_D\cap B\) is absent at \(q\) since \(H\subseteq D_D\)
+contains this unit.
+
+Otherwise \(H\subseteq Q\); let \(y\) be the unique odd parameter from
+Lemma~\ref{lem:c3-parity-odd}, shifted to \(D\)-degree one by a power
+of \(W_D\). All other members \(u_i\) of a homogeneous regular system
+of parameters of \(R_Q\) respecting the labels have even \(D\)-degree.
+On the chosen homogeneous localization of \(B\) outside \(q\) we have
+\[
+  R = E \oplus yE, \qquad
+  Q = (y, u_i)_i, \qquad
+  qE = (y^2, u_i)_i.
+\]
+The direct-sum decomposition follows from generation of the odd ideal
+\(H\) by \(y\) and projection to odd \(D\)-degree (since \(y\) is a
+non-zero-divisor of odd degree, \(r_{\mathrm{odd}} = y(a_{\mathrm{even}}+a_{\mathrm{odd}})\)
+has odd part \(y a_{\mathrm{even}}\in yE\)). The formula for
+\(qE = Q\cap E\) follows by projecting
+\(f = (a_0+ya_1)y + \sum_i(b_{i,0}+yb_{i,1})u_i\) to even \(D\)-degree.
+Moreover \(Q\) is the unique prime of \(R\) over \(qE\) (any prime over
+\(qE\) contains \(y^2\) and the \(u_i\), hence contains \(Q\), and
+equals \(Q\) by incomparability), so \(R_Q = R\otimes_E E_{qE}\) is
+integral and free (hence flat) over \(E_{qE}\), giving
+\(\dim E_{qE} = \dim R_Q\) by incomparability and going down. Thus
+\(y^2, u_i\) form a regular system of parameters in \(E_{qE}\). Each
+present label is one of the old parameters \(\{y,u_i\}\), with the new
+old-colour label \(D_D\) given by \((y)\) when \(D_D\subseteq Q\) (and
+distinct from all present labels, which must then be among the \(u_i\);
+if \(D_D\not\subseteq Q\) then \(D_D\cap B\not\subseteq q\) is absent
+at \(q\)). The uniqueness of its equation here follows from the same
+height-one argument as in Lemma~\ref{lem:c3-parity-odd}, since the
+trace blowup has not changed the complement of \(P\). The even
+contraction of \((y)\) is \((y^2)\) and that of \((u_i)\) is \((u_i)\)
+in \(E\). Shift these equations to \(D\)-degree zero by powers of
+\(W_D\): they contract to the corresponding parameter equations in
+\(B_q\) (and for every homogeneous ideal \(I\subset R\),
+\((I\cap B)_q = I R_Q\cap B_q\) by the same square-denominator
+argument). Indeed a Laurent extension \(E_{qE}=B_q[W_D^{\pm 1}]_{qE}\)
+localized at an extended prime has the same dimension as \(B_q\) and
+tensors the cotangent space with the residue field extension. This
+proves regularity and parameter independence also in this case. No
+division by two has occurred.
+
+For any homogeneous ideal \(I\subset R\), its closed set \(V(I)\) maps
+onto \(V(I\cap B)\): indeed the contraction \(I\cap E\) is extended
+from \(I\cap B\) in \(E=B[W_D^{\pm 1}]\), and one uses lying over for
+\(E\hookrightarrow R\) followed by the Laurent projection. Hence the
+contracted exceptional labels cover precisely the new equation
+\(\pi^2 W_D^{-\deg_D\pi} = 0\) by the square formula. On the
+complement \(D(\pi)\), setting the \(D\)-degree to zero in the parity
+basis simply removes \(Z_D\) and \(W_D\), leaving the middle chart for
+\(F\setminus\{D\}\). The contraction of the reduced coordinate ideal
+\(D_D\) off \(P\) is the reduced ideal of \(l_D\), by
+\(Z_D^2 = l_D W_D\). The strict closure from this complement commutes
+with contraction, since the open is obtained by inverting the displayed
+new equation in \(B\). This proves the remaining assertions, including
+avoidance of common components with the other old colours.
+\end{proof}
+
+\begin{proofidea}
+Starting from the regular graded charts of Theorem~\ref{thm:c3-laurent},
+we first split the unlabelled snc divisor \(\sqrt{PR}\) into smooth,
+functorially indexed exceptional branches by blowing up \(b\)-fold
+intersections from highest multiplicity down to~\(2\)
+(Lemma~\ref{lem:c3-parity-label}). We then eliminate the grading
+variables \(Z_D\) one at a time: blowing up the odd-degree trace ideal
+\(T=HH^{-1}\) (Lemma~\ref{lem:c3-parity-odd}) resolves any codimension
+\(\ge 2\) loci where multiple odd parameters meet (which would
+otherwise create quotient singularities downstairs), ensuring that
+passing to \(D\)-degree zero (Lemma~\ref{lem:c3-parity-one}) preserves
+regularity and parameter independence in all characteristics, including
+characteristic~\(2\). Once every variable is removed, the degree-zero
+model itself is regular with all old and exceptional colours forming
+independent parameters.
+\end{proofidea}
+
+\begin{theorem}[A labelled chain in the original function field]
+\label{thm:c3-parity-chain}
+For each generic point of the unresolved image there is a smooth affine
+neighbourhood with a normalized chain in \(K\) starting at
+\(\mathfrak{a}P\), with all later centres containing a power of \(P\),
+satisfying the span comparisons of Theorem~\ref{thm:c3-laurent}. The
+final model is regular, principalizes \(P\) and \(I\), and has
+independent parameter equations for the following finite list: the old
+colours are the strict closures of their inverse images off \(P\), and
+the new colours cover exactly the inverse image of \(P\). These ideals
+also agree on both sorts of overlap. The support of \(I\) lies in the
+union of the list.
+\end{theorem}
+\begin{proof}
+Use the setup and chain of Theorem~\ref{thm:c3-colour-homogeneous},
+then Theorem~\ref{thm:c3-laurent} and Lemma~\ref{lem:c3-parity-label}.
+Choose any order of the finite list \(F\) of variables (fixed once on
+the neighbourhood before any smooth-pair comparison). For each
+\(D\in F\) in turn, apply Lemma~\ref{lem:c3-parity-odd}, implementing
+the trace blowup in \(K\) by the degree-zero squares of
+Lemma~\ref{lem:c3-laurent-square}, and then apply
+Lemma~\ref{lem:c3-parity-one}. The exceptional equation on a trace
+chart is its chosen denominator, and saturation by that denominator
+gives exactly the strict transforms (which preserve the property of
+being the closure from off \(P\), since a locally principal parameter
+ideal in a regular ring is unmixed of height one). The entire
+construction commutes with both chart-overlap and smooth-pair
+comparisons. In detail: homogeneous localization is localization at a
+square downstairs; odd pieces extend under flat changes of degree zero;
+the evaluation image \(T\) commutes by finite presentation; strict
+transforms commute by the kernel description; and contraction to a
+weight-zero part commutes by projection to that degree. Thus the new
+chart overlaps remain full inverse images of the base overlaps and all
+equalities hold in the generated rings. Each step is the identity off
+\(P\) on the degree-zero model.
+
+At the end no variables remain (\(F=\varnothing\)), so every prime is
+homogeneous and the graded ring equals its degree-zero chart \(O\).
+Each processed old ideal is exactly the reduced closure from the
+complement of \(P\). In particular its minimal primes avoid \(P\), and
+off \(P\) it detects the original reduced colour on the new chart.
+Unlisted colours have empty inverse image. Invertibility of \(I\) and
+\(P\) persists, and the stated support condition follows off \(P\) from
+resolvedness of \(X\) and over \(P\) from the exceptional labels. Use
+the old label numbers and a separate finite list of new numbers,
+recording finite generating lists in each chart for the corresponding
+ideals. This and the enumeration in Theorem~\ref{thm:c3-laurent} give
+the required normalized chain, including the case of no variables.
+\end{proof}
+
+\subsection{An invariant ordinary blowup with exceptional labels}
+
+\begin{proofidea}
+To turn the multi-step normalized blowup chain of
+Theorem~\ref{thm:c3-parity-chain} into a single smooth-invariant
+ordinary blowup of the localized last stage~\(X\), we compose the
+normalized steps inductively on the normalization \(\nu\colon N\to X\)
+using Lemma~\ref{lem:c3-canonical-compose} to obtain a single invariant
+ideal on~\(N\), replace a high power by its integral closure via the
+Veronese ordinary-blowup lemma, and multiply by \(E^s\) (one power of
+the closed-fibre ideal \(E=P\cO_X\) beyond the conductor exponent
+\(s-1\)) before pushing down along~\(\nu\). The extra factor of~\(E\)
+forces the centre \(J=\nu_*(E^s D)\subseteq E\) to have support equal
+to the \emph{entire} closed fibre \(V(E)\), ensuring that strict
+transforms off the centre coincide exactly with the closures from off
+\(P\) constructed in Theorem~\ref{thm:c3-parity-chain}.
+\end{proofidea}
+
+\begin{theorem}[Local principalization with labels]
+\label{thm:c3-colour-local}
+For any finite rule as above and generic point \(w\) of its unresolved
+image, after a pointed smooth change there is an ordinary blowup of the
+local last stage whose centre has support equal to the entire closed
+fibre. There are finitely many closed exceptional labels with union the
+inverse image of that fibre. Together with the strict transforms of the
+old labels they resolve the pulled-back ideal at every point. The
+centre ideal is invariant under any two pointed smooth changes from the
+same generically unresolved input. The exceptional sets coincide on the
+common blowup after these changes, hence have identical inverse images
+on every scheme over the new local stage on which the two centre ideals
+are effective Cartier.
+\end{theorem}
+\begin{proof}
+Take the smooth affine neighbourhood and normalized chain in
+Theorem~\ref{thm:c3-parity-chain}, and localize at its marked point
+\(w\). Write \(X\) for the localized last stage of the old rule,
+\(\nu\colon N\to X\) for its normalization, and \(E = P\cO_X\). The
+first normalized blowup of the new chain, along \(\mathfrak{a}P\) in
+the base, is the normalized blowup of \(E\cO_N\) on \(N\): indeed both
+models are normal and principalize both \(\mathfrak{a}\) and \(P\), so
+they dominate one another by the universal property and normality, as
+in Theorem~\ref{thm:c3-canonical-first}. The ring comparisons for the
+remaining lists give identical pulled-back ideals on common normalized
+models at every step by the argument of
+Lemma~\ref{lem:c3-canonical-charts}, applied by induction on the finite
+list of steps. The same argument for the final colour ideals identifies
+their closed sets.
+
+Compose the remaining normalized blowups successively by
+Lemma~\ref{lem:c3-canonical-compose}, beginning with \(E\cO_N\) on
+\(N\). At each stage take one sufficiently large exponent before any
+further change of the base. The resulting ideal \(K_N\) on \(N\) is
+unit off the closed fibre \(V(E\cO_N)\), since all the factors are. Its
+two extensions to the common normalization under any smooth pair agree
+by the kernel description and flat base change in
+Lemma~\ref{lem:c3-canonical-compose}. Its normalized blowup
+\(Z = \NBl_{K_N} N\) is the final regular model, on which \(E\) and
+\(I\) are invertible.
+
+Take an integer \(s'\ge 1\) large enough that
+\(E^{s'-1}\nu_*\cO_N \subseteq \cO_X\), using
+Lemma~\ref{lem:c3-canonical-finite}, which applies because \(X\) is
+regular (hence normal) off the closed fibre. Choose \(d>0\) so that the
+ordinary blowup of \(D = \cl{K_N^d}\) on \(N\) equals \(Z\) by
+\extref{lem:c3-ordinary-veronese}{the Veronese Ordinary-Blowup Lemma}.
+Then
+\[
+  J = \nu_*(E^{s'} D) \subseteq E
+\]
+has support precisely the entire closed fibre \(V(E)\). Its ordinary
+blowup \(\Bl_J X\) is \(Z\), by the last two paragraphs of the proof of
+Theorem~\ref{thm:c3-canonical-first}; the extra factor of \(E\) in the
+inclusion \(E^{s'}\nu_*\cO_N = E\cdot(E^{s'-1}\nu_*\cO_N)\subseteq E\)
+ensures full closed-fibre support while preserving the hypothesis of
+Lemma~\ref{lem:c3-canonical-finite}. Smooth change and localization
+yield equal extensions of \(J\) by the same argument as in
+Theorem~\ref{thm:c3-canonical-first}. All model identifications are
+forced over the dense isomorphic open, so the identification of
+exceptional labels already established is the one on the ordinary
+blowup. Because \(\supp(J) = V(E)\), the strict transforms of the old
+labels from the old stage are exactly the closures from off \(P\) used
+in Theorem~\ref{thm:c3-parity-chain}. Finally, for an arbitrary testing
+scheme over the new local stage on which the two (coincident) centre
+ideals are effective Cartier, the two lifts factor through the same
+base-changed blowup by uniqueness in the universal property of blowing
+up; pulling back the coincident exceptional closed sets therefore gives
+the asserted equality even on that testing scheme.
+\end{proof}
+
+\section{Choosing local blowups and forming the global rule}
+\label{sec:c3-rule-global}
+
+We give the globalization argument simultaneously for the labelled
+principalization problem and for ordinary resolution, following the
+organization of~\S10.2 of \monofile{overview.pdf}. In the unlabelled
+case take reduced separated schemes of finite type over the fixed
+perfect field~\(k\), or over \(\Spec\ZZ\), use regularity as the
+resolved condition, and omit all labels. Morphisms are smooth over the
+base. Write \(X(V)\to V\) for the last map in a finite rule, \(S(V)\)
+for the image of its unresolved locus, and
+\[
+  Z_{V,\xi} = X(V)\times_V \Spec\cO_{V,\xi}
+\]
+for a generic point \(\xi\) of \(S(V)\). Properness of \(X(V)\to V\)
+makes \(S(V)\) closed, and \(S(V)\) pulls back under smooth maps: for
+regularity over either base (\(k\) or \(\ZZ\)) use excellence and
+Lemma~\ref{lem:c3-chain-flat} at each local map, whose closed fibre is
+regular by smoothness; for labels use Lemma~\ref{lem:c3-colour-open}.
+In the unlabelled case the local input requires support contained in
+the closed fibre and a regular blowup with smooth-pair-invariant
+centre. In the labelled case use the full conclusion of
+Theorem~\ref{thm:c3-colour-local}.
+
+\begin{lemma}[Simultaneous choice at generic points]
+\label{lem:c3-rule-choice}
+Suppose the local input exists after a pointed smooth change at every
+generic point of \(S(V)\) for every input \(V\). One can choose such
+centres directly on all \(Z_{V,\xi}\) compatibly with all smooth maps
+between marked inputs. This includes the exceptional labels if
+prescribed.
+\end{lemma}
+\begin{proof}
+A smooth map \(Y\to V\) sends generic points of the inverse image
+\(S(Y)\) of \(S(V)\) to generic points of \(S(V)\) by flat going down.
+Moreover a marked point \(y\in Y\) provided by the local input above a
+marked point \(\xi\in S(V)\) is itself generic in the unresolved image
+\(S(Y)\) upstairs: otherwise a strict generization \(y'\) of \(y\)
+would still lie in \(S(Y)\), and localizing \(Z_{Y,y}\) at \(y'\) would
+retain an unresolved point over \(y'\) with unchanged local ring,
+ideals, and labels, whereas the proposed local blowup (whose centre is
+supported in the closed fibre over \(y\)) is the identity over \(y'\),
+contradicting its resolving property.
+
+For a smooth marked map \((Y,y)\to(V,\xi)\), write \(A=\cO_{V,\xi}\)
+and \(B=\cO_{Y,y}\). The local map \(A\to B\) is faithfully flat and
+satisfies \(\fm_A B = \fm_B\): indeed the closed fibre
+\(B/\fm_A B = \cO_{Y_\xi, y}\) is a localization of a smooth
+\(\kappa(\xi)\)-scheme at a generic point (because the entire fibre
+\(Y_\xi\) lies in \(S(Y)\), so genericity of \(y\) in \(S(Y)\) forces
+\(y\) to be minimal in \(Y_\xi\)), hence is a field. It follows that
+the local resolving property pulls back and is detected by this change:
+for ideals and regularity this uses flat base change of ordinary
+blowups, descent of ideal equality by faithful flatness, and the same
+local smooth tests as above (since every fibre of \(A\to B\) is
+essentially smooth over a field, hence regular). The same tests apply
+to the labels; strict closure commutes with flat base change because
+restriction to the complement of a finitely generated ideal and its
+kernel commute with flat change via a finite principal cover; and
+reduced ideals stay reduced under these essentially smooth maps and
+descend by faithful flatness.
+
+Say that two marked inputs \((V_1,\xi_1)\) and \((V_2,\xi_2)\) are
+related if some third marked input \((W,w)\) maps smoothly to both
+respecting the marks. This is an equivalence relation. Reflexivity and
+symmetry are immediate. To verify transitivity (composing two such
+diagrams joined at a common target \((V_2,\xi_2)\)), take the fibre
+product \(W_1\times_{V_2} W_2\) over the common input and select a
+generic point of the product of the two marked fibres over its mark;
+more precisely, take a minimal prime of
+\(\kappa(w_1)\otimes_{\kappa(\xi_2)}\kappa(w_2)\). This ring is nonzero
+and reduced, being a localization of a smooth algebra over the field
+\(\kappa(\xi_2)\). Its minimal primes give generic points of the
+unresolved image on the fibre product: any generization in that image
+must project to the two given generic points \(w_1,w_2\), and is
+therefore a generization inside the displayed fibre. The fibre product
+is an admissible input by smoothness, with identical boundary and ideal
+data on its two descriptions (both pulling back the data from \(V_2\)).
+This also proves the common-refinement assertion for two diagrams with
+the same marked target.
+
+Choose for each equivalence class one marked representative
+\((V_0,\xi_0)\) carrying the local datum. One can take representatives
+inside a set of isomorphism classes, using finite affine presentations
+with gluing data (so no proper-class choice is required). For any
+marked input \((V,\xi)\) in the class, choose a common smooth source
+\((Y,y)\) mapping smoothly to both \((V_0,\xi_0)\) and \((V,\xi)\), and
+pull the selected centre from \(Z_{V_0,\xi_0}\) to \(Z_{Y,y}\). The two
+pullbacks from \(Z_{Y,y}\) to its fibre square over \(Z_{V,\xi}\) agree
+after localization at every generic point of the fibre product
+described above, by invariance at the selected representative
+\((V_0,\xi_0)\).
+
+We check why agreement at those generic points suffices for descent.
+Use \(A=\cO_{V,\xi}\) and \(B=\cO_{Y,y}\) as above for the map from
+the common source to the target, and put \(C = B\otimes_A B\). For
+either projection \(B\to C\) and any \(B\)-module \(M\) killed by a
+power of \(\fm_B\), the natural map
+\[
+  M\otimes_B C \longrightarrow \prod_{\eta} (M\otimes_B C)_\eta
+\]
+is injective, where \(\eta\) runs over the minimal primes of
+\(C/\fm_A C = \kappa(y)\otimes_{\kappa(\xi)}\kappa(y)\), viewed as
+primes of \(C\). Indeed, filter \(M\) by powers of \(\fm_B\) and use
+flatness of \(B\to C\) together with exactness of localization and
+finite products (there are only finitely many such minimal primes
+\(\eta\) because \(C/\fm_A C\) is essentially of finite type over
+\(\kappa(\xi)\), hence Noetherian). Each graded piece is a vector space
+over \(\kappa(y)\), and since \(\fm_B C = \fm_A C\), the assertion for
+it follows from the injection of the reduced Noetherian ring
+\(\kappa(y)\otimes_{\kappa(\xi)}\kappa(y)\) into the finite product of
+its generic localizations. Apply this calculation on the pullback of
+each affine open of \(Z_{V,\xi}\) to the quotient \(M\) by one
+pulled-back centre ideal; the power condition \(\fm_B^N M = 0\) holds
+by support in the closed fibre and Noetherianity. Agreement at every
+\(\eta\) forces the other extended ideal to map to zero in
+\(\prod_\eta(M\otimes_B C)_\eta\), hence to be contained in the first;
+interchanging the two projections proves equality. Thus
+Lemma~\ref{lem:c3-chain-descent} yields a unique descended ideal on
+each affine open of \(Z_{V,\xi}\), gluing by uniqueness to a coherent
+centre ideal on \(Z_{V,\xi}\). The identical argument on the descended
+blowup applies to the reduced ideals of the exceptional sets, which
+also satisfy the power condition. The descended ideals are reduced by
+faithful flatness, and support, coverage, finiteness of nonempty
+labels, and the resolving condition are all detected after the base
+change \(A\to B\).
+
+Two choices of common source \((Y_1,y_1)\) and \((Y_2,y_2)\) yield the
+same descended datum on \(Z_{V,\xi}\): compare them on the common
+smooth refinement \(Y_1\times_V Y_2\) at a minimal prime of
+\(\kappa(y_1)\otimes_{\kappa(\xi)}\kappa(y_2)\), apply invariance at
+the selected representative \((V_0,\xi_0)\) to the two resulting maps
+into \((V_0,\xi_0)\), and descend equality to \(Z_{V,\xi}\) by faithful
+flatness. For a smooth marked arrow \((V',\xi')\to(V,\xi)\), a common
+source over its domain \((V',\xi')\) also supplies one over its
+codomain \((V,\xi)\) by composition. This proves the asserted
+compatibility with all smooth marked morphisms.
+\end{proof}
+
+\begin{lemma}[The global centre and its exceptional colours]
+\label{lem:c3-rule-global}
+A compatible choice as above extends the rule by one ordinary blowup,
+compatibly with all smooth maps. The new unresolved image is contained
+in the old one and misses every generic point of the latter.
+\end{lemma}
+\begin{proof}
+On \(X(V)\), take the intersection over the finitely many generic
+points \(\xi\) of \(S(V)\) of the kernels of the maps from \(\cO_{X(V)}\)
+to the direct images of the local quotients \(\cO_{Z_{V,\xi}}/J_\xi\)
+by the chosen centres. These kernels are coherent ideals: over an
+affine open \(U=\Spec A_0\subseteq V\) containing \(\xi\) (with prime
+\(\fp\)), the operation on an affine chart \(\Spec R\) of
+\(X(V)\times_V U\) is contraction from localization at \(\fp\) in the
+base, and contraction commutes with localization in the chart by the
+kernel formula. On an affine open \(U\) missing \(\xi\), the pushforward
+of \(\cO_{Z_{V,\xi}}/J_\xi\) vanishes because \(J_\xi\) is supported in
+the closed fibre over \(\xi\) and \(U\) contains no specialization of
+\(\xi\) (on a principal restriction \(D(a)\subseteq U_0\) missing
+\(\xi\), we have \(a\in\fp\), so some power \(a^N\) lies in the
+contracted ideal); hence the kernel is the unit ideal there. There are
+finitely many factors and the empty intersection is the unit ideal.
+Each factor has support over \(\cl{\{\xi\}}\), so localization at
+\(\xi\) drops all other factors \(\xi'\neq\xi\) and recovers precisely
+the chosen centre \(J_\xi\).
+
+Here is the smooth comparison. Restrict to affine bases with a smooth
+ring map \(A_0\to B_0\). For a fixed generic point \(\xi\) of \(S(V)\)
+with prime \(\fp\subset A_0\), the kernel commutes with flat change, as
+does a finite intersection. For the quotient module
+\(M = R_\fp/J_\xi(R_\fp)\) on the localized chart, killed by a power of
+\(\fp A_{0,\fp}\), there is an injection
+\[
+  M\otimes_{A_0} B_0 \longrightarrow
+  \prod_{\fq} M\otimes_{A_0} B_{0,\fq},
+\]
+where \(\fq\) runs over the minimal (generic) primes of the smooth
+fibre \(B_0\otimes_{A_0}\kappa(\fp)\) over \(\fp\). This follows by the
+same \(\fp\)-adic filtration proof as in Lemma~\ref{lem:c3-rule-choice},
+using the reduced smooth fibre algebra (and holds trivially when the
+fibre is empty, since then \(\fp B_0 = B_0\) forces
+\(M\otimes_{A_0} B_0 = 0\)). The primes \(\fq\) in the product are
+precisely the generic points upstairs in \(S(\Spec B_0)\) lying over
+\(\xi\), by flat going down and the fibre description. Consequently
+the base-changed kernel is the intersection of the corresponding
+upstairs kernels, and intersecting over all \(\xi\) proves equality of
+the global centre ideals even with their nonreduced scheme structures.
+
+Blow up this global centre ideal. The construction is proper and
+commutes with smooth base change. The centre lies over \(S(V)\), so the
+blowup is the identity off this closed set. The prescribed dense
+isomorphic open remains dense, and the new stage is reduced: indeed on
+an ordinary blowup chart at \(g\in\mathcal{J}(R)\), the chart ring
+\((\bigoplus_{n\ge 0}\mathcal{J}^n T^n)_{(gT)}\) embeds injectively in
+the reduced localization \(R[1/g]\) (even if \(g\) is a zero-divisor in
+\(R\)), and localizing the chart at \(g\) gives that same ring
+\(R[1/g]\), so the open where \(g\) is invertible is dense in the
+chart.
+
+In the labelled case, pass the old colours to their strict transforms.
+On the new stage, for each local exceptional label \(m\) take the
+closure of its union over the finitely many generic points \(\xi\) of
+\(S(V)\), placing local label \(m\) in new slot \(m+1\). These closures
+commute with smooth base change by the same filtration and kernel
+argument applied to their reduced ideals, and restrict to the desired
+sets over each generic point \(\xi\). There may also be exceptional
+components over smaller closed sets of \(S(V)\). Give slot zero to the
+union of the irreducible components of the inverse image of the centre
+whose generic points do not map to generic points of \(S(V)\). This
+prescription is smooth-compatible: under a smooth map \(V'\to V\), the
+generic point \(\eta'\) of an irreducible component of the exceptional
+locus upstairs maps to the generic point \(\eta\) of an irreducible
+component downstairs by flat going down. If \(\eta\) lies over a
+generic point \(\xi\) of \(S(V)\), then \(\eta'\) is minimal in the
+fibre over \(\eta\), and the projection of that fibre to the smooth
+base fibre \(V'_\xi\) is base change along the field extension
+\(\kappa(\xi)\hookrightarrow\kappa(\eta)\), hence flat, and sends
+generic points to generic points; therefore \(\eta'\) lies over a
+generic point of \(V'_\xi\), which is a generic point of \(S(V')\).
+Conversely, a generic point of \(S(V')\) maps to a generic point of
+\(S(V)\) by flat going down. Each old exceptional component pulls back
+to a union of components by the same generic-point argument, proving
+smooth compatibility of slot zero. The new slots cover the whole
+exceptional set by the generic-point test and are closed with only
+finitely many nonempty. Number new slot \(m\ge 0\) at step \(i\ge 0\)
+by \(s + \langle i, m\rangle\) using a fixed pairing bijection
+\(\langle\cdot,\cdot\rangle\colon\NN\times\NN\xrightarrow{\sim}\NN\).
+These numbers are fresh (disjoint from the initial \(s\) labels and
+from earlier steps), and the union of all colours is again the inverse
+image of the original boundary~\(\Delta\).
+
+Finally, localization at any old generic point \(\xi\) of \(S(V)\)
+gives the chosen resolving blowup \(\Bl_{J_\xi} Z_{V,\xi}\), with its
+prescribed exceptional labels and with slot zero empty (since no
+component whose generic point maps to a non-generic point of \(S(V)\)
+can contain a point over \(\xi\)). All local rings at points retained
+by this localization are unchanged, as are their generizations. Thus no
+such generic point \(\xi\) belongs to the new unresolved image. Off
+\(S(V)\) no new failure is possible since the blowup and the old labels
+there are unchanged.
+\end{proof}
+
+\begin{proofidea}
+Starting from the identity tower, we inductively apply
+Lemmas~\ref{lem:c3-rule-choice} and~\ref{lem:c3-rule-global}, fed at
+each step by the smooth-invariant local centres of
+Theorems~\ref{thm:c3-jet-chain} and~\ref{thm:c3-canonical-chain} (in
+the unlabelled case) or Theorem~\ref{thm:c3-colour-local} (in the
+labelled case). Because the initial unresolved image misses every
+generic point of the input and each step eliminates every generic point
+of the preceding unresolved image, the dimension of the unresolved
+image drops strictly at every step, forcing complete resolution by
+index \(\dim V\).
+\end{proofidea}
+
+\begin{theorem}[Functorial resolution and labelled principalization]
+\label{thm:c3-rule-tower}
+Over a perfect field \(k\) of positive characteristic there are
+smooth-compatible towers of ordinary blowups for resolution of reduced
+varieties and for principalization of the labelled inputs. All stages
+are reduced and proper over the input, with dense isomorphic inverse
+image of the regular locus in the first case and of the boundary
+complement in the second. Centres are nowhere dense, supported over the
+original singular locus or the original unresolved locus respectively.
+At every index at least the dimension of the input, the stage is
+resolved and the centre is the unit ideal. All stage squares for smooth
+maps are Cartesian with unique comparison maps over the base, commuting
+with the transitions and pulling back the centres and, where present,
+every colour. For reduced separated schemes of finite type over
+\(\Spec\ZZ\), the ordinary resolution assertion follows under the
+hypothesis of invariant resolving local centres for every finite rule.
+\end{theorem}
+\begin{proof}
+Begin with the identity, the initial colours if any, and a tail of
+identity blowups. For each integer \(j\ge 0\), apply
+Lemmas~\ref{lem:c3-rule-choice} and~\ref{lem:c3-rule-global} to the
+rule obtained through level \(j\) (initially \(j=0\)), retaining the
+earlier levels and temporarily appending an identity tail. For ordinary
+resolution over the perfect field \(k\) the local input is supplied by
+Theorems~\ref{thm:c3-jet-chain} and~\ref{thm:c3-canonical-chain}. For
+the labelled case it is supplied by Theorem~\ref{thm:c3-colour-local}.
+At step zero each marked local centre on \(\Spec\cO_{V,\xi}\) has
+support containing the closed point \(\xi\), since otherwise the
+unresolved point \(\xi\) itself would be unaltered; the first global
+centre therefore covers the entire original unresolved locus by
+closedness. This verifies the first-step condition of the finite rules
+used in the induction. For nonadmissible labelled inputs, where no
+property is prescribed, the assignment can be totalized by the identity
+tower and empty colours.
+
+The consistent finite prefixes assemble into the required infinite
+sequence. The initial unresolved image \(S_0(V)\) is closed and misses
+every generic point of the input \(V\) (every generic point of a
+reduced scheme has local ring a field, and in the labelled case the
+boundary \(\Delta\) is nowhere dense). Each succeeding unresolved image
+\(S_{j+1}(V)\) is contained in \(S_j(V)\) and omits every generic point
+of \(S_j(V)\). Thus the dimension of a nonempty unresolved image
+strictly decreases at each step by extending chains of irreducible
+closed subsets. At index \(\dim V\) the unresolved image is therefore
+empty, including for a zero-dimensional input (where \(S_0(V)=\varnothing\)).
+For an empty input use the unit ideal throughout. Once the unresolved
+image is empty, every subsequent centre is the unit ideal. The union of
+the labelled sets at every stage was verified in
+Lemma~\ref{lem:c3-rule-global}. The Cartesian comparison arrows for
+smooth morphisms commute with transitions by construction. Any other
+arrow over the prescribed base map agrees on the dense isomorphic open,
+which suffices for uniqueness by reducedness of the source and
+separatedness of the target. The ordinary resolution argument over
+\(\Spec\ZZ\) uses exactly the same two lemmas under its stated local
+hypothesis.
+\end{proof}
+
+\subsection{Smooth group actions}
+
+The smooth groupoid argument occurs in
+\href{https://arxiv.org/pdf/0904.1592v2}{Temkin (2011), Theorem~5.1.1,
+pp.~31--32} for desingularization over \(\QQ\), where the source,
+target, and composition maps lift through a resolution of the atlas by
+smooth functoriality; see also
+\href{https://arxiv.org/pdf/0912.2570v3}{Temkin (2017), Theorem~1.1.13(iii),
+p.~4} for boundaries. Here we apply that argument to the
+positive-characteristic tower of Theorem~\ref{thm:c3-rule-tower} with
+fixed indices. Because the unit section \(e\times\mathrm{id}_X\) need
+not be smooth when \(\dim G>0\), the group-action axioms and uniqueness
+are instead verified on the dense invariant open \(U\) and extended by
+reducedness and separatedness.
+
+\begin{proofidea}
+Both the projection \(s\colon G\times X\to X\) and the action
+\(a\colon G\times X\to X\) are smooth (the latter via the shear
+automorphism \((g,x)\mapsto(g,gx)\)). Smooth functoriality of the tower
+identifies the \(i\)-th stage over \(G\times X\) with \(G\times X_i\)
+via \(s\) and produces a unique lift \(a_i\colon G\times X_i\to X_i\)
+via \(a\) pulling back every centre and colour. Since the unit section
+is not smooth, the unit and associativity identities are verified on
+the dense \(G\)-invariant isomorphic open \(U_i\cong U\) and extended
+to all of \(X_i\) and \(G\times G\times X_i\) by reducedness and
+separatedness.
+\end{proofidea}
+
+\begin{corollary}[Equivariance under smooth groups]
+\label{cor:c3-rule-equivariant}
+Let \(k\) be a perfect field of positive characteristic and let \(G\)
+be a smooth separated group scheme of finite type over \(k\) acting on
+a reduced separated \(k\)-scheme \(X\) of finite type. The ordinary
+tower of Theorem~\ref{thm:c3-rule-tower} carries a unique lift of the
+action at every stage, compatible with all transitions. Each centre is
+invariant as a closed subscheme. In particular \(X\) has a proper
+equivariant resolution isomorphic over its regular locus.
+
+For an admissible labelled input of the same theorem, suppose the two
+inverse images of each initial colour under action and projection
+coincide, and likewise for the two extended ideal sheaves. Its
+principalization tower then also carries compatible unique lifts, with
+invariant centre ideals and invariant colours at every stage.
+\end{corollary}
+\begin{proof}
+Write \(a, s\colon G\times_k X\rightrightarrows X\) for the action and
+second projection. Both are smooth, since \(s\) is a base change of the
+smooth structure morphism \(G\to\Spec k\) and the shear map
+\((g,x)\mapsto(g,gx)\) is an isomorphism of \(G\times_k X\) with
+inverse \((g,x)\mapsto(g,g^{-1}x)\) carrying \(s\) to \(a\). The
+product \(G\times_k X\) is reduced by smoothness over \(X\), and is
+separated of finite type over \(k\). In the labelled case the common
+pullback input on \(G\times_k X\) is admissible: indeed the individual
+parameters of its boundary remain distinct members of a regular system
+of parameters by smoothness (Lemma~\ref{lem:c3-colour-open}), and the
+support condition for \(I\) pulls back.
+
+Write \(X_i\) for the \(i\)-th stage of the tower of
+Theorem~\ref{thm:c3-rule-tower}. The Cartesian square for \(s\)
+identifies the \(i\)-th stage over \(G\times_k X\) with
+\(G\times_k X_i\). The smooth comparison morphism for \(a\) now gives
+\(a_i\colon G\times_k X_i\to X_i\) lifting \(a\), compatible with all
+transitions. The centre ideal pulled back by \(a_i\) and the centre
+ideal pulled back by the projection \(G\times_k X_i\to X_i\) are both
+equal to the \(i\)-th centre ideal on \(G\times_k X_i\), proving
+\(G\)-invariance of every centre as a closed subscheme. The same
+comparison gives equality of the inverse images of every colour under
+\(a_i\) and the projection.
+
+Let \(U\subseteq X\) be the regular locus in the ordinary case and the
+boundary complement \(X\setminus\Delta\) in the labelled case. Then
+\(U\) is \(G\)-invariant: in the ordinary case regularity pulls back
+and descends along both smooth maps \(a\) and \(s\) at every point
+(Lemma~\ref{lem:c3-chain-regular}); in the labelled case this follows
+from the colour equalities \(a^{-1}(D)=s^{-1}(D)\). On the dense
+inverse image \(U_i\) of \(U\) in \(X_i\), every lift is the given
+action under the isomorphism \(U_i\xrightarrow{\sim} U\). Its unit and
+associativity laws therefore hold on the corresponding dense opens
+\(U_i\subseteq X_i\) and
+\(G\times_k G\times_k U_i\subseteq G\times_k G\times_k X_i\). They
+extend everywhere by reducedness of these sources (\(X_i\) is reduced
+and \(G\times_k G\times_k X_i\) is smooth over \(X_i\), hence reduced)
+and separatedness of \(X_i\). The same reasoning on \(G\times_k X_i\)
+gives uniqueness of the lift \(a_i\). Density of the open subsets in
+the products follows from openness of the smooth projections
+\(G\times_k X_i\to X_i\) and \(G\times_k G\times_k X_i\to X_i\). The
+ordinary equivariant resolution conclusion follows at \(i=\dim X\) for
+\(X\) nonempty; the empty case is immediate.
+\end{proof}
+
+\paragraph{Dimension three and the smoothness hypothesis.}
+Corollary~\ref{cor:c3-rule-equivariant} answers the smooth affine group
+case of
+\href{https://mathoverflow.net/questions/248065}{sabrebooth's 2016
+question on MathOverflow, no.~248065}, for threefolds over
+algebraically closed fields of positive characteristic. It includes all
+reduced affine algebraic groups over such fields by
+\href{https://stacks.math.columbia.edu/tag/047P}{the Stacks Project,
+Lemma~39.8.4}, which applies the smoothness criterion to the free
+cotangent sheaf of a reduced locally algebraic group scheme over a
+perfect field. It does not assert that the blowup centres are regular.
+
+For comparison,
+\href{https://www-fourier.univ-grenoble-alpes.fr/~mbrion/env.pdf}{Michel
+Brion (2026), \emph{Equivariantly normal varieties},
+Proposition~2.5.4(iii), pp.~23--24}, treats cohomogeneity two (where
+the maximum codimension of a nonempty closed invariant subscheme is
+two). For a smooth acting group he normalizes and repeatedly blows up
+the reduced singular locus and normalizes again. At the generic points
+of the original singular components one is in dimension at most two.
+Once these fibres are regular, any remaining singular image would be a
+nonempty closed invariant set missing all those generic points,
+contradicting the codimension bound. For general (possibly nonsmooth)
+group schemes his conclusion uses \(G\)-regularity in the sense of his
+Definitions~2.1.1 and~2.5.1, pp.~9 and~22.
+
+If the question includes nonsmooth group schemes and still asks for a
+regular source, Brion's Example~2.1.10 (p.~12) and the obstruction on
+p.~22 already give a negative answer. Here are the details in dimension
+three. In \(\AAff^4_k\) with coordinates \(x,y,z,w\) take the threefold
+\(y^p = x^{p+1}\). This is geometrically integral since \(x^{p+1}\) is
+not a \(p\)-th power in the rational function field \(\cl{k}(x,z,w)\),
+and it is singular along \(x=y=0\). Let \(\alpha_p\) act by translating
+\(y\) (\(y\mapsto y+\varepsilon\) with \(\varepsilon^p=0\)) while
+fixing \(x,z,w\). On any regular (or even normal) integral proper
+birational model \(Y\to X\), the rational function \(t = y/x\) is
+regular on \(Y\) since \(t^p = x\) and \(Y\) is normal. An equivariant
+lift of the \(\alpha_p\)-action to \(Y\) would induce the
+\(k\)-derivation \(D\) given by the linear term in the infinitesimal
+group coordinate \(\varepsilon\), satisfying \(Dx=0\) and \(Dy=1\).
+Differentiating the identity \(y = xt\) in \(\cO_Y\) gives
+\(1 = x Dt\), which is impossible at any point of \(Y\) lying above
+\(x=y=0\). Such points exist by properness and dominance of \(Y\to X\).
+
+\subsection{Descending a smooth model from the perfect closure}
+
+Grothendieck uses a geometric step in his argument on monodromy
+(SGA~7, Expos\'e~I, \S9.5, Montpellier manuscript cote~34, p.~47,
+scan~49). The resolution needed there is over the perfect closure,
+whereas the cohomological argument is to take place after a
+\emph{finite} extension of the original field.
+Theorem~\ref{thm:c3-rule-tower} supplies the resolution in positive
+characteristic. The passage to a finite field extension carries a
+qualification concerning nilpotents.
+
+\begin{proofidea}
+First enlarge the base field \(K\) to a finite purely inseparable
+extension \(E\subset P=K^{\mathrm{perf}}\) at which
+\(Z_E = (X_E)_{\mathrm{red}}\) is geometrically reduced, so that
+passing to \(P\) introduces no further nilpotents. Apply
+Theorem~\ref{thm:c3-rule-tower} to \((Z_E)_P\) over the perfect field
+\(P\) to obtain a finite tower of ordinary blowups ending in a smooth
+\(P\)-scheme. Since each blowup centre is finitely generated on a
+finite affine cover, adjoining its finitely many coefficients from
+\(P\) at each of the finitely many steps descends the entire blowup
+tower to a finite purely inseparable extension \(K'/K\), and fpqc
+descent from \(P\) to \(K'\) transfers smoothness and isomorphism over
+the smooth locus back down to \(K'\).
+\end{proofidea}
+
+\begin{corollary}[A resolution after finite radicial extension]
+\label{cor:c3-radicial}
+Let \(K\) be any field of characteristic \(p>0\) and let \(X\) be a
+separated scheme of finite type over \(K\). There is a finite purely
+inseparable extension \(K'/K\) such that
+\(Z = (X_{K'})_{\mathrm{red}}\) is geometrically reduced over \(K'\)
+and admits a projective surjective birational morphism
+\[
+  Y \longrightarrow Z
+\]
+with \(Y\) smooth over \(K'\). It is a finite composite of blowups and
+is an isomorphism over the smooth locus of \(Z/K'\). If \(X\) is
+geometrically reduced over \(K\), the target is \(X_{K'}\) itself.
+\end{corollary}
+\begin{proof}
+Put \(P = K^{\mathrm{perf}}\). We take all finite purely inseparable
+extensions inside \(P\). By the Stacks Project,
+\href{https://stacks.math.columbia.edu/tag/04KT}{Lemma~33.6.11}, at
+some finite purely inseparable stage \(E\subset P\) the reduction
+\((X_E)_{\mathrm{red}}\) is geometrically reduced over \(E\). At every
+later field extension \(L/E\), its base change
+\(((X_E)_{\mathrm{red}})_L\) is exactly \((X_L)_{\mathrm{red}}\),
+since the defining nilpotent ideal sheaf stays nilpotent and the
+quotient stays reduced. (If \(X\) is already geometrically reduced over
+\(K\), one may take \(E=K\) and \((X_{K'})_{\mathrm{red}}=X_{K'}\).)
+
+Over \(P\), take the ordinary resolution tower of
+Theorem~\ref{thm:c3-rule-tower} on \((X_P)_{\mathrm{red}}\), stopping
+at \(r = \dim(X_P)_{\mathrm{red}}\) (taking the identity for the
+empty scheme). Over this perfect field \(P\), regularity is equivalent
+to smoothness by the purely inseparable test and the smoothness
+criterion in the Stacks Project,
+\href{https://stacks.math.columbia.edu/tag/038S}{Section~33.12,
+Lemmas~33.12.2 and~33.12.6}.
+
+Each centre ideal in the finite tower descends after increasing the
+finite stage inside \(P\). Indeed, on a finite affine cover of the
+descended model reached so far, express finitely many generators of the
+centre ideal on each extended affine open in terms of the coordinate
+ring and finitely many coefficients in \(P\). Adjoin all those
+coefficients to the current finite field extension. On intersections
+the resulting ideals agree because they agree after the faithfully flat
+base change to \(P\); thus they glue to a coherent ideal sheaf.
+Formation of the ordinary blowup commutes with this flat field
+extension by the Stacks Project,
+\href{https://stacks.math.columbia.edu/tag/0805}{Lemma~31.33.3}, or
+directly by flat base change of every power of the ideal. This gives
+the descended model for the next step. Only finitely many steps occur,
+so the final ground field \(K'\) is finite and purely inseparable over
+\(K\).
+
+Each blowup is projective, and the base \(Z\) is quasi-compact and
+separated. Projectivity of the composite \(Y\to Z\) follows from
+\href{https://stacks.math.columbia.edu/tag/02NS}{Lemma~31.33.13} and
+\href{https://stacks.math.columbia.edu/tag/0C4P}{Lemma~29.44.14} (here
+projective allows a closed embedding into the projective bundle of a
+coherent sheaf). Smoothness of \(Y/K'\) and the isomorphism above the
+smooth locus of \(Z/K'\) descend from \(P\) to \(K'\) by
+\href{https://stacks.math.columbia.edu/tag/02VL}{Lemma~35.23.29} and
+\href{https://stacks.math.columbia.edu/tag/02L4}{Lemma~35.23.19}:
+indeed smoothness at a point can be tested after field extension by
+\href{https://stacks.math.columbia.edu/tag/02V4}{Lemma~29.35.15}, so
+the smooth locus of \(Z/K'\) pulls back to the smooth (equivalently,
+regular) locus of \(Z_P/P\) used upstairs. This smooth open and its
+inverse image in \(Y\) are dense since both are dense after the
+surjective base change \(\Spec P\to\Spec K'\). This proves
+birationality, and properness gives surjectivity.
+\end{proof}
+
+\paragraph{Why the reduction occurs.}
+If \(a\in K\setminus K^p\), consider
+\(X = \Spec K[T]/(T^p - a)\). After any field extension \(L/K\), the
+polynomial \(T^p - a\) either remains irreducible (giving a purely
+inseparable field point, which is not smooth over \(L\)) or becomes a
+\(p\)-th power \((T - b)^p\) (giving a nonreduced point, again not
+smooth over \(L\)). Neither scheme has a dense smooth open, so no
+birational smooth model over \(X_L\) exists. In the second case,
+however, the reduction \((X_L)_{\mathrm{red}} = \Spec L\) is a smooth
+point. This supplies the geometric input in the reduced setting; no
+monodromy or cohomological descent theorem is asserted here.
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter discharges \conccode{OV-I05} (functorial simple-normal-crossing
+principalization with a labelled boundary and global tower assembly,
+omitted from \monofile{overview.pdf}~\S11) together with its two direct
+corollaries on smooth group equivariance and finite radicial descent.
+\begin{itemize}
+\item \emph{Lean~4 concordance (\monofile{Resolution}):}
+  The principalization and boundary-colour machinery of
+  Theorems~\ref{thm:c3-laurent}, \ref{thm:c3-parity-chain},
+  \ref{thm:c3-colour-local}, and~\ref{thm:c3-rule-tower} corresponds to
+  the formal declarations
+  \conccode{ExistsFunctorialPrincipalizationWithNormalCrossings},
+  \conccode{functorial\_principalization}, and
+  \conccode{chartsFromFractionField\_colorIdeal}.
+\item \emph{Applications and historical sources:}
+  Corollary~\ref{cor:c3-rule-equivariant} applies the smooth
+  functoriality of Theorem~\ref{thm:c3-rule-tower} to smooth group
+  actions (following Temkin's smooth-groupoid method in characteristic
+  zero, contrasted with Brion's 2026 cohomogeneity-two result and
+  \(\alpha_p\)-obstruction in relation to MathOverflow~248065).
+  Corollary~\ref{cor:c3-radicial} applies
+  Theorem~\ref{thm:c3-rule-tower} over \(K^{\mathrm{perf}}\) to supply
+  the geometric descent step in Grothendieck's SGA~7, Expos\'e~I,
+  \S9.5 (Montpellier manuscript cote~34, p.~47, scan~49).
+\end{itemize}
+\end{provenancebox}

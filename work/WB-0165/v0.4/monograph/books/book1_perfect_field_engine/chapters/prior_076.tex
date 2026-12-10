@@ -1,0 +1,593 @@
+\chapter{Extending a prescribed family to a flag frame}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname Frac\endcsname{\operatorname{Frac}}
+\expandafter\def\csname trdeg\endcsname{\operatorname{trdeg}}
+\expandafter\def\csname Der\endcsname{\operatorname{Der}}
+\expandafter\def\csname eps\endcsname{\varepsilon}
+\expandafter\def\csname pre\endcsname{\preccurlyeq}
+\section{The complete independent-family extension target}
+
+This section specifies the complete input and output records used in the
+theorem. Formal source: the anonymous author of Resolution,
+commit \texttt{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+Transcription: GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+
+Let $k$ be a field of prime characteristic $p$. Retain the entire original
+\texttt{SettingWithHull} record $T$ over $k$, including every field,
+embedding, Taylor map, ground approximation, hull and cardinality clause.
+The companion \texttt{INPUT\_RECORDS\_STATEMENTS\_ONLY.md} reproduces these
+records and the full target frame record literally. The companion Lean
+files supply the remaining literal definitions. No source producer theorem
+or producer proof is assumed by this packet.
+
+Write $\eta:K\hookrightarrow P$, $N=T.K'$, $P_0=T.P_0$, and
+\[
+ \mathcal A=\overline{\langle N,\eta(K)\rangle_{\mathrm{ring}}}\subseteq P,
+ \qquad \kappa=T.\mathrm{an}.\mathrm{kst}\subseteq K.
+\]
+The finite tuple $t=(t_1,\ldots,t_l)=T.\mathrm{tb}$, the tuple
+$T.\mathrm{an}.\mathrm{ss}$, and all their original properties are retained.
+In particular the record supplies an absolute $p$-basis $(t,y)$ of $K$ for
+some $m$-tuple $y$, and an absolute $p$-basis $(s^0,s')$ of $\kappa$, with
+every entry of $s^0$ occurring among the $t_i$. The original finite-generation
+and inclusion clauses are part of the complete record, not replaced by
+these consequences.
+
+An orthonormal flag $(h,A)$ of length $M$ means exactly the original
+\texttt{IsOrthonormalFlagBasis}: $A$ is lower triangular with entries in
+$N$, its nonzero diagonal entries belong to $P_0$, and, with
+$x_a=\sum_bA_{ab}\eta(h_b)$,
+\[
+ |x_a|\leq1,
+ \qquad |c_a|\leq\left|\sum_b c_bx_b\right|
+ \quad\text{for every }c\in N^M\text{ and every }a.
+\]
+
+The original condition $T.\mathrm{IsLarge}(h)$ has both clauses: each
+hull coordinate lies in the $P$-linear span of the $H(h_a)$, and there
+is an integral $m$-tuple in their $N$-linear span on which every polynomial
+over $P$ satisfies the complete coefficient Gauss inequalities.
+
+For an integral tuple $x$, the exact predicate
+$T.\mathrm{HasTateSpan}(m,x)$ says there exist polynomials
+$W_1,\ldots,W_m\in N[Z_1,\ldots,Z_M]$ with integral coefficients,
+an integer $s\geq0$, and $b_1,\ldots,b_s\in\mathcal A$ of norm at most
+one, such that $w=(W_l(x))_l$ is Gauss over $N$ and
+\[
+ \begin{gathered}
+ \forall z\in\mathcal A\quad \exists c_1,\ldots,c_s:\quad z=\sum_i c_ib_i,\\
+ c_i=\sum_{\alpha\in\mathbf N^m}q_{i,\alpha}w^\alpha,
+ \quad q_{i,\alpha}\in N,\quad |q_{i,\alpha}|\leq|z|,\\
+ q_{i,\alpha}\longrightarrow0\text{ cofinally}.
+ \end{gathered}
+\]
+The sums are the original evaluations of restricted series. Gauss over
+$N$ means $|w_l|\leq1$ and
+$|G_\alpha|\leq|G(w)|$ for every polynomial $G$ with coefficients in
+$N$ and every coefficient. These are exact restatements of the companion
+definitions, including the zero-dimensional cases.
+
+\subsection{The entire frame that must be produced}
+
+An \texttt{OrthonormalFlagFrame} for $T$ contains all the following data
+and assertions, with exactly the literal record in the companion file.
+
+\begin{enumerate}
+\item A length $M$, tuple $h\in K^M$, lower triangular matrix
+$A\in\operatorname{Mat}_M(N)$ with nonzero diagonal in $P_0$, and
+an integral $N$-orthonormal tuple $x$ satisfying
+$x_a=\sum_b A_{ab}\eta(h_b)$. The first entry of $h$ is $1$, and
+$A_{00}=1$.
+\item For every $z\in\mathcal A$, there is a restricted series
+$c\in N\langle Z_1,\ldots,Z_M\rangle$ whose every coefficient has
+norm at most $|z|$ and whose evaluation at $x$ is $z$.
+\item A single integer $D\geq0$ such that every integral polynomial
+$G\in N[Z]$ with $|G(x)|<1$ has a finite expression modulo strictly
+small coefficients
+\[
+ G-\sum_i H_iR_i,
+ \qquad \text{every coefficient of this difference has norm }<1,
+\]
+where $H_i,R_i\in N[Z]$ have integral coefficients,
+$\deg R_i\leq D$, and $|R_i(x)|<1$. The number of terms may depend
+on $G$; the degree bound does not.
+\item A finite tuple $h^1\in K^{M_1}$ and a matrix
+$a\in\operatorname{Mat}_{M_1\times M}(N)$ with
+$\eta(h^1_r)=\sum_b a_{rb}\eta(h_b)$. Every $t_i$ occurs among
+the $h^1_r$, and each entry of $T.\mathrm{an}.\mathrm{ss}$ occurs
+among $h$ or $h^1$.
+\item A subring
+\[
+ A_{\mathrm{alg}}=
+ \langle\kappa,h_1,\ldots,h_M,h^1_1,\ldots,h^1_{M_1}\rangle
+ \subseteq K
+\]
+such that every $g\in K$ is $c/d$ for $c,d\in A_{\mathrm{alg}}$
+with $d\ne0$.
+\item A finite tuple $v\in A_{\mathrm{alg}}^{m_y}$ for which
+$(t,v)$ is an absolute $p$-basis of the ring $A_{\mathrm{alg}}$.
+Explicitly, every $g\in A_{\mathrm{alg}}$ has a unique coefficient
+function $r$ on the digit multi-indices $I\in\{0,\ldots,p-1\}^{l+m_y}$
+such that every $r_I\in A_{\mathrm{alg}}$ and
+\[
+ g=\sum_I(t,v)^I r_I^p.
+\]
+\item Finitely many polynomials $f_1,\ldots,f_{n_f}$ over
+$\kappa$ in the combined variables for $h,h^1$, whose generated ideal
+is exactly the kernel of evaluation at $(h,h^1)$.
+\item The original record's additional field \texttt{gen} is
+\texttt{True}; it is retained literally, without assigning it extra content.
+\end{enumerate}
+
+Every norm bound and coefficient field in this list is part of the target.
+In particular, the analytic representation bound is $|z|$, the polynomial
+relation error is strictly below one coefficientwise, and the ring
+$p$-basis assertion is existence and uniqueness inside the same finitely
+generated ring, not only in its fraction field.
+
+\subsection{Exact full target}
+
+\begin{theorem}[Complete FrameExtendsIndependent]\label{thm:pff-frame-extends}
+For every field $k$ of prime characteristic $p$, the original predicate
+\texttt{FrameExtendsIndependent k p} holds. More explicitly, for every
+full setting $T$ described above, assume its original antecedent:
+for every finite subset $S\subseteq K$, there exist an orthonormal flag
+$(h,A)$ such that $T.\mathrm{HasTateSpan}(m,x)$ and
+$T.\mathrm{IsLarge}(h)$ hold, and every $\eta(g)$ for $g\in S$
+belongs to the $N$-linear span of the $\eta(h_a)$.
+
+Then, for every integer $r\geq0$ and every $N$-linearly independent
+family $(\eta(h^0_0),\ldots,\eta(h^0_r))$ with $h^0_0=1$, there
+is a complete \texttt{OrthonormalFlagFrame} $F$ for $T$, with all
+the fields and clauses above, whose length satisfies $r+1\leq F.M$
+and whose first $r+1$ entries are exactly the prescribed $h^0_s$,
+in their prescribed order.
+\end{theorem}
+
+The displayed antecedent is in the source definition itself. The target
+adds no separate unresolved analytic, algebraic, presentation or frame
+producer hypothesis. A theorem conditional on such additional producers
+would not discharge this target. The original source definition is at
+\texttt{PurelyInseparableApproximation/OrthonormalFlagBasis.lean:92--97};
+the complete frame record is at
+\texttt{PurelyInseparableApproximation/GroundFieldApproximation.lean:205--239}.
+The companion literal files govern exact notation and all retained clauses.
+
+\section{Five complete intermediate proofs}
+\begin{lemma}[E1: a finite ring model with the prescribed field p-basis]\label{lem:pff-e-ring}
+Let $\kappa\subseteq K$ be fields of prime characteristic $p$, with
+$K$ finitely generated as a field over $\kappa$. Suppose that $\kappa$
+has a finite absolute $p$-basis $s=(s_1,\ldots,s_e)$ and that $K$ has
+a finite absolute $p$-basis $\tau=(\tau_1,\ldots,\tau_d)$.
+For every finite subset $S\subseteq K$, there is a finite tuple
+$g=(g_1,\ldots,g_q)$ containing every element of $S$ and every
+$\tau_j$ among its entries, such that the ring $R=\kappa[g]$ has
+fraction field $K$ and $\tau$ is an absolute $p$-basis of $R$.
+Explicitly, each $a\in R$ has a unique family $(r_I)_{I\in\{0,\ldots,p-1\}^d}$
+of elements of $R$ with $a=\sum_I\tau^I r_I^p$.
+No separability hypothesis on $K/\kappa$ is imposed. Empty $p$-bases
+and empty prescribed finite sets are included.
+\end{lemma}
+\begin{proof}
+Choose a finite set $V$ of field generators of $K/\kappa$, and put
+$G_0=S\cup V\cup\{\tau_1,\ldots,\tau_d\}$ and
+$R_0=\kappa[G_0]$. Its fraction field is $K$. Write
+$\mathcal I=\{0,\ldots,p-1\}^d$. For every $a\in K$ let
+$(a_I)_{I\in\mathcal I}$ be its unique $\tau$-expansion coefficients:
+\[
+ a=\sum_{I\in\mathcal I}\tau^I a_I^p.
+\]
+Consider the finite set
+\[
+ Q=G_0\cup\{s^J:J\in\{0,\ldots,p-1\}^e\}.
+\]
+For every $a\in Q$ and $I\in\mathcal I$, express
+$a_I=u_{aI}/v_{aI}$ with $u_{aI},v_{aI}\in R_0$ and
+$v_{aI}\ne0$. Let
+\[
+ R=R_0[v_{aI}^{-1}:a\in Q,\ I\in\mathcal I].
+\]
+This is generated over $\kappa$ by a finite tuple containing $G_0$;
+its fraction field is still $K$, and every chosen expansion coefficient
+of every element of $Q$ belongs to $R$.
+
+Define the subset
+\[
+ B=\left\{\sum_I\tau^I b_I^p:b_I\in R\right\}\subseteq R.
+\]
+It is a subring and is closed under multiplication by $p$th powers of
+elements of $R$. Addition uses $(b+c)^p=b^p+c^p$, and negation uses
+$(-b)^p=-b^p$. It contains $1$. For multiplication, write each digit sum
+$I+J=L+pE$ coordinatewise, with $0\leq L_i<p$. Then
+\[
+ (\tau^I b^p)(\tau^J c^p)=\tau^L(\tau^Ebc)^p,
+\]
+and collecting the finitely many equal $L$ gives another element of $B$.
+All coefficients remain in $R$ because every $\tau_i$ lies there.
+Multiplication by $r^p$ simply multiplies each $b_I$ by $r$.
+
+By construction $Q\subseteq B$. For $a\in\kappa$, its expansion in
+the $p$-basis $s$ writes it as a sum of the elements $s^J\in B$
+times $p$th powers of elements of $\kappa\subseteq R$. Therefore
+$\kappa\subseteq B$. Together with $G_0\subseteq B$, this gives
+$R_0\subseteq B$.
+
+For each denominator $v=v_{aI}$, the element $v$ belongs to $R_0$
+and hence to $B$, whereas $v^{-1}$ belongs to $R$ by its definition.
+The identity
+\[
+ v^{-1}=v^{p-1}(v^{-1})^p
+\]
+and the two closure properties of $B$ show that $v^{-1}\in B$.
+Thus every generator of $R$ lies in $B$, so $R=B$. Every element
+of $R$ consequently has a $\tau$-expansion with coefficients in $R$.
+Uniqueness follows from uniqueness in the field $K$. Taking the finite
+generator tuple $g$ of $R$ gives every claimed condition, including the
+specified occurrences of $S$ and $\tau$. Empty digit tuples have one
+index, and the same finite constructions apply. No separability was used.
+\end{proof}
+
+\begin{lemma}[E2: anchored orthonormal flags inside a prescribed finite set]\label{lem:pff-e-flag}
+Let $P$ be a nonarchimedean normed field, $N\subseteq P$ a spherically
+complete subfield, and $P_0\subseteq N$ a subfield whose norms attain
+every nonnegative real number. Let $\eta:K\hookrightarrow P$ be a field
+embedding. Fix $r\geq0$ and $h^0=(h^0_0,\ldots,h^0_r)$ such that
+$h^0_0=1$ and the $\eta(h^0_s)$ are $N$-linearly independent.
+For every finite set $G\subseteq K$ containing the $h^0_s$, there are
+$M\geq r+1$, a tuple $h\in G^M$ beginning with the prescribed ordered
+tuple $h^0$, and a lower triangular matrix $A\in\operatorname{Mat}_M(N)$
+with nonzero diagonal entries in $P_0$ and $A_{00}=1$, such that
+\[
+ x_a=\sum_bA_{ab}\eta(h_b),\quad |x_a|\leq1,
+ \quad \left|\sum_a c_ax_a\right|=\max_a|c_a|\quad(c\in N^M),
+\]
+and the $N$-span of the $\eta(h_a)$ contains $\eta(G)$.
+In particular every chosen $h_a$ stays in any subring that contains $G$.
+\end{lemma}
+\begin{proof}
+Starting with the prescribed independent ordered family $h^0$, inspect
+the finitely many elements of $G$ and append an element precisely when
+its image is outside the current $N$-linear span. The resulting tuple
+$h=(h_0,\ldots,h_{M-1})$ has independent images, begins with $h^0$,
+consists entirely of elements of $G$, and spans $\eta(G)$. Put
+$z_a=\eta(h_a)$. In particular $z_0=1$.
+
+We give the required orthogonalization with its exact normalization.
+Set $x_0=z_0=1$. Suppose $x_0,\ldots,x_{a-1}$ are already
+orthonormal and span the first $a$ vectors $z$. Their span $E$ is
+isometric to $N^a$ with its maximum norm and is spherically complete.
+Indeed a closed ball in this maximum norm is a product of closed balls
+in the coordinates; any nested family gives a nested family in each
+coordinate, and spherical completeness of $N$ gives a point in every
+coordinate intersection.
+
+The distance from $z_a$ to $E$ is attained. To verify this directly, let
+$\delta=\inf_{v\in E}|z_a-v|$ and choose positive radii
+$r_n\downarrow\delta$ with $r_n>\delta$, and $v_n\in E$ with
+$|z_a-v_n|<r_n$. The balls
+$\{v\in E:|v-v_n|\leq r_n\}$ are nested: the distance between
+two centers is at most the larger of their distances from $z_a$.
+Their intersection contains $v_*$. Then $|z_a-v_*|\leq r_n$ for
+every $n$, hence $|z_a-v_*|=\delta$. Since $z_a\notin E$, this
+minimum is positive.
+
+Let $u=z_a-v_*$. For $w\in E$ and $c\in N$,
+\[
+ |w+cu|=\max(|w|,|c|\delta).
+\]
+If the two quantities on the right differ, this is the strong triangle
+equality. If they are equal and $c\ne0$, minimality gives
+$|u+c^{-1}w|\geq\delta$, while the ultrametric inequality gives the
+reverse bound. The case $c=0$ is immediate. Choose $\lambda_a\in P_0$
+with $|\lambda_a|=\delta^{-1}$ and put $x_a=\lambda_a u$.
+The enlarged tuple is orthonormal. Because $v_*$ is an $N$-linear
+combination of the earlier $x_b$, the expression for $x_a$ in the
+$z_b$ is lower triangular with diagonal $\lambda_a\in P_0^\times$.
+The first row has remained $x_0=z_0$ throughout, so $A_{00}=1$.
+This constructs every required matrix entry and proves the full maximum
+norm equality. The tuple $h$ itself is never altered after its selection,
+so all its entries remain in $G$ and the prescribed initial order remains
+unchanged.
+\end{proof}
+
+\begin{lemma}[E3: exact bounded analytic generation from a finite Tate span]\label{lem:pff-e-aff}
+Let $P$ be a complete nonarchimedean field, let $N\subseteq P$ be a
+closed subfield, and let $\mathcal A\subseteq P$ be a closed subring
+containing $N$. Let $x=(x_1,\ldots,x_M)\in\mathcal A^M$ be integral
+and $N$-orthonormal, and put $V=\operatorname{span}_N\{x_a\}$.
+Suppose that an integral tuple $w=(w_1,\ldots,w_m)$ belongs to $V^m$,
+and that $b_1,\ldots,b_s\in\mathcal A$ have norm at most one.
+Assume that for every $z\in\mathcal A$ there exist restricted series
+$c_i\in N\langle W_1,\ldots,W_m\rangle$ with every coefficient of
+norm at most $|z|$, such that
+\[
+ z=\sum_i c_i(w)b_i.
+\]
+If there exist $b'_1,\ldots,b'_s\in V$ with
+$|b_i-b'_i|<1$ for every $i$, then every $z\in\mathcal A$ is
+$f(x)$ for a restricted series $f\in N\langle Z_1,\ldots,Z_M\rangle$
+all of whose coefficients have norm at most $|z|$.
+All finite dimensions, including zero, are allowed. The same coefficient
+bound is part of the conclusion; no unspecified multiplicative constant
+or smaller radius is substituted for it.
+\end{lemma}
+\begin{proof}
+We use the supremum coefficient norm on restricted series over $N$.
+This normed algebra is complete because $N$ is closed in the complete
+field $P$: a norm-Cauchy family has coefficientwise limits in $N$,
+the limits are uniform, and approximation by one restricted family
+gives the cofinite tail condition for the limit. Finite polynomials
+are dense. Polynomial multiplication and evaluation at an integral
+tuple have norm at most one, so extend continuously. Substitution of
+integral polynomials into restricted series also has norm at most one:
+prove the bound on finite polynomials and pass to their uniform limit.
+The limit is again a restricted series by completeness.
+
+An element $v\in V$ has a unique expression
+$v=\sum_a q_ax_a$, $q_a\in N$, and orthonormality gives
+$\max_a|q_a|=|v|$. Since $|b_i|\leq1$ and $|b_i-b'_i|<1$,
+we have $|b'_i|\leq1$. Therefore each $w_l$ and $b'_i$ is the
+evaluation at $x$ of a linear polynomial $W_l(Z)$ or $Q_i(Z)$
+over $N$ with integral coefficients.
+
+Set $\delta=\max_i|b_i-b'_i|$, with maximum zero if the index set
+is empty. It is a single number less than one. Given $z\in\mathcal A$,
+choose the coefficient series $c_i$ in the hypothesis and define
+\[
+ F_z(Z)=\sum_i c_i(W_1(Z),\ldots,W_m(Z))Q_i(Z).
+\]
+This is restricted and has coefficient norm at most $|z|$. Its evaluation
+belongs to $\mathcal A$, because every polynomial approximation uses
+only $N$ and the $x_a$, and $\mathcal A$ is closed. Moreover
+\[
+ \left|z-F_z(x)\right|
+ =\left|\sum_i c_i(w)(b_i-b'_i)\right|
+ \leq\delta|z|.
+\]
+This estimate uses the original bound $|z|$ on all the coefficients;
+no loss of constant occurs.
+
+Starting with $z_0=z$, choose $F_n=F_{z_n}$ and set
+$z_{n+1}=z_n-F_n(x)\in\mathcal A$. Then
+$|z_n|\leq\delta^n|z|$ and $\|F_n\|\leq\delta^n|z|$.
+If $\delta=0$, the first step is already exact. Otherwise the series
+$f=\sum_{n\geq0}F_n$ converges in the complete restricted-series
+algebra. In both cases its coefficient norm is at most $|z|$, and
+continuity of evaluation together with the telescoping identity gives
+\[
+ f(x)=\lim_{n\to\infty}(z-z_{n+1})=z.
+\]
+Empty tuples and families use the same zero maxima and sums. If a
+degenerate hypothesis forces every $z\in\mathcal A$ to vanish, the
+displayed argument simply gives its zero series; it does not require
+inserting a positive-dimensional assumption.
+\end{proof}
+
+\begin{lemma}[E5: finite polynomial kernel]\label{lem:pff-e-kernel}
+For every field $F$, every commutative ring $R$, every finite variable
+set $J$ and every unital ring map $\phi:F[Z_j:j\in J]\to R$, there
+are finitely many polynomials $f_1,\ldots,f_q$ with
+\[
+ \phi(G)=0\quad\Longleftrightarrow\quad
+ G\in(f_1,\ldots,f_q)
+ \qquad(G\in F[Z_j:j\in J]).
+\]
+The codomain need not be a field or Noetherian ring, and the empty
+variable set and zero ideal are allowed.
+\end{lemma}
+\begin{proof}
+We recall the complete finite-generation argument for the polynomial
+ring. A field is Noetherian. If a ring $B$ is Noetherian, every submodule
+of a finite free $B$-module is finitely generated: use induction on the
+rank, projecting a submodule to the last coordinate, choosing generators
+of the resulting ideal and lifts of them, and adjoining generators of
+the kernel in the preceding coordinates.
+
+Let $J$ be an ideal of $B[T]$. The set consisting of zero and the
+leading coefficients of its nonzero elements is an ideal of $B$.
+For addition, multiply two polynomials by appropriate powers of $T$
+to align their leading degrees; if their leading terms cancel, their
+coefficient sum is zero. Scalar multiplication has the same property.
+Choose generators of this coefficient ideal and polynomials
+$f_1,\ldots,f_q\in J$ realizing them as leading coefficients.
+If this ideal is zero, then $J=0$ and there is nothing to prove.
+Otherwise put $D=\max_i\deg f_i$.
+
+For any $f\in J$ of degree at least $D$, express its leading
+coefficient as a $B$-linear combination of those of the $f_i$ and
+subtract the corresponding combination of $T^{\deg f-\deg f_i}f_i$.
+The degree strictly decreases. After finitely many steps the remainder
+lies in $J\cap B[T]_{<D}$. This intersection is a submodule of a
+finite free $B$-module, hence has finitely many $B$-module generators.
+These generators together with the $f_i$ generate $J$ as an ideal.
+Thus $B[T]$ is Noetherian, and induction gives that the polynomial ring
+in any finite number of variables over $F$ is Noetherian.
+
+Apply this result to the ideal $\ker\phi$. Choose a finite generating
+family $f_1,\ldots,f_q$ of that ideal. Membership in the kernel is
+exactly the assertion $\phi(G)=0$, giving the equivalence in the
+statement. The argument imposes no condition on the codomain. Empty
+variable sets, the zero ideal and the unit ideal are included.
+\end{proof}
+
+\begin{lemma}[E4: a uniform degree bound for small polynomial values]\label{lem:pff-e-relations}
+Let $P$ be a nonarchimedean normed field, $N\subseteq P$ any subfield,
+and $x\in P^M$ any finite tuple, without an integrality or completeness
+assumption on $x$ or $P$. There is $D\geq0$ such that every polynomial
+$G\in N[Z_1,\ldots,Z_M]$ with integral coefficients and $|G(x)|<1$
+has a finite family $H_i,R_i\in N[Z]$ with integral coefficients,
+$\deg R_i\leq D$, $|R_i(x)|<1$, and every coefficient of
+$G-\sum_iH_iR_i$ of norm strictly less than one.
+The degree bound is independent of $G$. No assertion that the reductions
+of all such small-value polynomials themselves form an ideal is included
+among the hypotheses.
+\end{lemma}
+\begin{proof}
+Let $N^\circ=\{a\in N:|a|\leq1\}$ and
+$N^{\circ\circ}=\{a\in N:|a|<1\}$. The latter is a maximal
+ideal of the former: a nonzero residue class has a representative of
+norm one, whose inverse again belongs to $N^\circ$. Write
+$\overline N=N^\circ/N^{\circ\circ}$.
+
+Consider the subset $\mathcal B$ of $\overline N[Z]$ consisting
+of reductions of polynomials $R\in N^\circ[Z]$ with $|R(x)|<1$.
+The tuple $x$ need not be integral, so we do not presume that this
+subset is an ideal. Its generated ideal is finitely generated, by the
+Noetherian argument in Lemma~\ref{lem:pff-e-kernel}. It is in fact
+generated by a finite subfamily of $\mathcal B$: express a finite
+ideal generating family as finite polynomial combinations of elements
+of $\mathcal B$, then collect the finitely many elements that occur.
+Choose lifts $R_1,\ldots,R_q\in N^\circ[Z]$ of this subfamily
+with $|R_i(x)|<1$, and put $D=\max_i\deg R_i$, or $D=0$ if
+the family is empty.
+
+For a polynomial $G$ as in the statement, its reduction belongs to
+$\mathcal B$, so
+\[
+ \overline G=\sum_i\overline H_i\,\overline R_i
+ \quad\text{for some }\overline H_i\in\overline N[Z].
+\]
+Lift each of the finitely many coefficients of the $\overline H_i$
+to $N^\circ$. The resulting $H_i\in N^\circ[Z]$ satisfy that
+every coefficient of $G-\sum_iH_iR_i$ reduces to zero, which says
+exactly that its norm is strictly below one. The fixed $R_i$ give the
+uniform degree bound. This proof uses neither completeness nor an
+integrality bound for $x$, and it also covers the zero generated ideal.
+\end{proof}
+
+\section{Assembly of the full frame}
+\begin{proof}[Proof of Theorem~\ref{thm:pff-frame-extends}]
+Fix the full setting $T$ and its original antecedent, and fix the ordered
+independent family $h^0$ beginning with $1$. Write
+$R_0=\langle N,\eta(K)\rangle_{\mathrm{ring}}$ and
+$\mathcal A=\overline{R_0}$ as in the statement. This ring $R_0$
+is exactly the $N$-linear span of $\eta(K)$: finite such linear
+combinations form a subring, since $\eta(a)\eta(b)=\eta(ab)$,
+and contain both sets of generators. Conversely every such linear
+combination lies in the generated ring. In particular every element
+of $R_0$ uses a finite set of elements of $K$.
+
+Spherical completeness in the original record makes $P$ and $N$
+complete. One way to see the implication is to pass from a Cauchy
+sequence to a subsequence contained in nested closed balls with radii
+tending to zero; a common point is its limit. A complete subspace of
+a metric space is closed, so $N$ is closed in $P$. The set
+$\mathcal A$ is a closed subring containing $N$.
+
+Apply the original antecedent to the empty finite set. It gives an
+orthonormal flag $(h^{\rm old},A^{\rm old})$ with its complete Tate
+span and largeness properties. Unpack the Tate span. We obtain integral
+Gauss variables $w_1,\ldots,w_m\in R_0$, finitely many
+$b_i\in\mathcal A$ with $|b_i|\leq1$, and, for every
+$z\in\mathcal A$, the exact bounded decomposition
+\[
+ z=\sum_i c_i(w)b_i,
+ \qquad c_i\in N\langle W_1,\ldots,W_m\rangle,
+ \qquad\|c_i\|\leq|z|.
+\]
+The assertion $w_l\in R_0$ follows directly because it is a polynomial
+over $N$ in the old flag values, themselves in $R_0$.
+Choose $b'_i\in R_0$ with $|b_i-b'_i|<1$, using the definition
+of the closure. The number of these approximations is finite. Choose
+finite sets of elements of $K$ whose $N$-linear images span each
+$w_l$ and each $b'_i$.
+
+Choose the tuple $y$ supplied by $T.\mathrm{ysep}$, so that
+$\tau=(t,y)$ is an absolute $p$-basis of $K$. The field
+$\kappa=T.\mathrm{an}.\mathrm{kst}$ has the finite absolute
+$p$-basis supplied by $T.\mathrm{an}.\mathrm{pbst}$, and $K$
+is finitely generated over $\kappa$ by $T.\mathrm{an}.\mathrm{fin}$.
+Let $S$ contain the prescribed $h^0_s$, all finite supporting elements
+just chosen, and all entries of $T.\mathrm{an}.\mathrm{ss}$.
+Lemma~\ref{lem:pff-e-ring} gives a finite tuple $g$ containing $S$
+and every entry of $\tau$, for which
+\[
+ R=\kappa[g]\subseteq K,\qquad\operatorname{Frac}(R)=K,
+ \qquad (t,y)\text{ is an absolute }p\text{-basis of }R.
+\]
+This step does not require $K/\kappa$ to be separable.
+
+Apply Lemma~\ref{lem:pff-e-flag} to the finite set of entries of $g$
+and the prescribed ordered family $h^0$. Its hypotheses on $N$ and
+$P_0$ are clauses of the original record. We obtain $h$, $M$, $A$
+and $x$ with every required flag property, $A_{00}=1$, and the exact
+prescribed initial entries. Every $h_a$ belongs to the set of entries
+of $g$, hence lies in $R$. Since $A$ is lower triangular with nonzero
+diagonal, it is invertible over $N$; consequently the $N$-spans of
+the $\eta(h_a)$ and the $x_a$ are equal. Denote this common space
+by $V$. It contains the images of every entry of $g$, and therefore
+contains every $w_l$ and every $b'_i$.
+
+The hypotheses of Lemma~\ref{lem:pff-e-aff} are now all satisfied.
+The closed ring is $\mathcal A$, the tuple $x$ is integral and
+orthonormal, the variables $w_l$ are integral and lie in $V$, and
+the approximants $b'_i$ have the required strict errors. That lemma
+gives the exact frame clause \texttt{aff}: every $z\in\mathcal A$
+is the evaluation at $x$ of a restricted series over $N$ with every
+coefficient bounded by $|z|$.
+
+Lemma~\ref{lem:pff-e-relations} applied to $N\subseteq P$ and $x$
+provides a single finite degree bound and all the polynomial data in
+the clause \texttt{rel}. Set $h^1=g$. For every entry $g_i$ choose
+its $N$-linear expression in the $\eta(h_a)$; these coefficient
+rows form the required matrix $a$. Every $t_i$ occurs among $h^1$
+because it is part of $\tau$, and every entry of
+$T.\mathrm{an}.\mathrm{ss}$ occurs there because it was in $S$.
+
+Take
+\[
+ A_{\rm alg}=\langle\kappa,h,h^1\rangle=\kappa[g]=R.
+\]
+The equality holds because $h^1=g$ and every entry of $h$ is already
+an entry of $g$. Its fraction-field clause follows from the construction
+of $R$. Take the same tuple $y$ for the frame's additional $p$-basis
+tuple; its entries belong to $R$. Lemma~\ref{lem:pff-e-ring} gives
+existence and uniqueness of the required coefficients inside $R$.
+Equivalently, if coefficients are written as elements of $K$ with an
+explicit membership condition in $R$, the assertion is unchanged:
+inclusion of the subring is injective, so existence and uniqueness
+transport in both directions. This is precisely the source clause
+\texttt{ypb}.
+
+Finally apply Lemma~\ref{lem:pff-e-kernel} to the polynomial evaluation
+map over $\kappa$ at the combined finite tuple $(h,h^1)$. It gives
+the finite family $f$ and the exact equivalence in \texttt{f\_ker}.
+The field \texttt{gen} is filled by its assertion \texttt{True}.
+The first index exists since $M\geq r+1$, its $h$-entry is $1$,
+and $A_{00}=1$ as already proved. Thus \texttt{one} and \texttt{A00}
+hold with the prescribed anchor. All other frame fields are the data
+and identities constructed above. The initial $r+1$ entries remain
+exactly $h^0$ in their original order, giving the source conclusion
+with its specified index inclusion. No additional producer hypothesis
+has entered the construction.
+\end{proof}
+
+\section{Scope of the extension argument}
+
+The proofs use elementary finite $p$-basis expansions, spherical
+completeness, completeness of restricted coefficient series and the
+Noetherian polynomial argument supplied in full above. No unresolved
+analytic or presentation interface is assumed. The entire source record,
+including its unused stronger clauses, remains in the theorem's scope.
+
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p76-Resolution} Anonymous author, \emph{Resolution}, commit
+\texttt{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+Complete source definitions:
+\texttt{LogResolution/PurelyInseparableApproximation/GroundFieldApproximation.lean},
+\texttt{OrthonormalFlagBasis.lean} and \texttt{TateSpanFiniteness.lean}.
+The full producer is
+\texttt{LogResolution/OrthonormalFrames/FrameExtendsIndependent.lean}.
+\bibitem{p76-PBasis} Anonymous author, same source,
+\texttt{LogResolution/FFiniteResolution/GroundChange/PBasisPowSpan.lean},
+\texttt{existsRingPBasisGenerators} and its power-span ring lemmas.
+\bibitem{p76-UnitBall} Anonymous author, same source,
+\texttt{LogResolution/OrthonormalFrames/UnitBallPBasis.lean},
+finite polynomial kernels, the uniform small-value relation bound,
+anchored flag normalization and transfer of ring $p$-basis expansions.
+\end{thebibliography}\endgroup
+\endgroup

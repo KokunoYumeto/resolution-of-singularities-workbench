@@ -1,0 +1,1637 @@
+\chapter[Integer Window Ideals]{Integer Window Ideals}
+
+This chapter launches the arithmetic (over $\Spec \ZZ$) leg of Book~V,
+Part~V.2, discharging the integer window ideal mechanism (\texttt{OV-I06},
+omitted from \texttt{overview.pdf}~\S11; cf.\ \texttt{overview.pdf}~\S10.4).
+As input it takes a functorial logarithmic resolution tower rule $\cT$ over
+$\FF_p$ with $s$ initial labels---supplied for every $s \in \NN$ by the
+coloured-boundary principalization theorem of Chapter~5---together with the
+mixed-characteristic ball-cutoff, bidirectional approximation, boundary-centre
+transfer, strict-normal-crossings transfer, and Schwarz growth estimates
+established in Book~IV. Working directly over the localized discrete valuation
+ring $R = \ZZ_{(p)}$ without over-base or torus moves, we show that the
+sequence of blowup centres supplied by $\cT$ on characteristic-$p$ tilts
+assembles into a unique, globally integrally closed, ball-stable \emph{window
+ideal} $K$ on $X$, whose normalized blowup carries intrinsic closed
+\emph{window colours} making it a coloured simple normal crossings scheme over
+$R$ on which the input ideal becomes locally principal.
+
+The chapter is organized in four sections. Section~1 establishes the exact
+correspondence between mixed Witt-vector lifts and tilted evaluations on
+strict coloured charts, constructs local smooth-map tilt spans
+(Lemma~\ref{lem:c3-arith-graph}) and open strict chart covers
+(Lemma~\ref{lem:c3-arith-cover}), proves that smooth maps of window data
+preserve open and closed mixed $|t|$-balls (Lemma~\ref{lem:c3-arith-balls}),
+and deduces ball-constancy of all tilted tower centres and labels
+(Lemma~\ref{lem:c3-arith-centres}). Section~2 transfers powers of ball-constant
+ideal norms in both directions (Lemma~\ref{lem:c3-arith-power}), constructs
+admissible constants (Theorem~\ref{thm:c3-arith-constants}), descends tilted
+ideals to arbitrary strict charts (Lemma~\ref{lem:c3-arith-link}), and glues
+the unique ball-stable window ideal (Theorem~\ref{thm:c3-arith-window}).
+Section~3 compares the boundary of the normalized blowup $W \to X$ with the
+tilted terminal stage $Y_m$ (Lemma~\ref{lem:c3-arith-order}), establishes
+coloured simple normal crossings regularity and local principality
+(Theorem~\ref{thm:c3-arith-regular}), and proves full compatibility with
+smooth morphisms of window data (Theorem~\ref{thm:c3-arith-change}). Finally,
+Section~4 constructs closed-ball supremum ideals (Lemma~\ref{lem:c3-arith-sup})
+and iterates the window construction to obtain smooth-functorial integer
+window towers (Theorem~\ref{thm:c3-arith-tower}) that principalize any ideal
+containing $\pi^M$ in length $L > r_0 M$ via the mixed-characteristic Schwarz
+contraction (Theorem~\ref{thm:c3-arith-length}). These towers and their
+pullback properties feed directly into the first-order Witt lifts of Chapter~7
+and the $54$-step logarithmic descent over $\Spec \ZZ$ of Chapter~8.
+
+\begin{conventionsbox}[Active Conventions in This Chapter]
+Throughout this chapter we work under
+\textbf{Convention~\extref{conv:M2}{M2 (Module~0B)}} (Grothendieck schemes of
+finite type over the localized base $R = \ZZ_{(p)}$ and their coherent ideal
+sheaves), \textbf{Convention~\extref{conv:V1}{V1 (Module~0B)}} (multiplicative
+real-valued rank-one nonarchimedean absolute values $|\cdot|$), and
+\textbf{Convention~\extref{conv:C2}{C2 (Module~0B)}} (strict log charts,
+perfectoid untilts $U = W(O)/(\xi)$, and Teichm\"uller lifts $[a]$), with two
+arithmetic adaptations specific to $\Spec \ZZ_{(p)}$:
+\begin{enumerate}
+  \item Every strict log chart ring $S$ is of finite type over the uncompleted
+        DVR $R = \ZZ_{(p)}$ and formally \'etale in its coordinates
+        $x_1, \dots, x_a$ over $\ZZ$; passing to $(p, M)$-adic completions
+        $\widehat{S}$ occurs only locally when invoking the approximation and
+        snc-transfer results of Book~IV.
+  \item In the defining relation $F = p - M g$, the factor $g \in S$ is
+        arbitrary (not necessarily a unit); consequently $|p| \le |M| < 1$ on
+        mixed lifts, and the untilt $U = W(O)/(j(F))$ is permitted to have
+        characteristic~$p$.
+\end{enumerate}
+\end{conventionsbox}
+
+\section{Changing a chart of an integer window}
+
+The windows treated in this chapter are those of the functorial resolution
+problem over $\Spec \ZZ$ (cf.\ \texttt{overview}~\S10.4). We rely solely on
+the comparison of double charts, without the over-base or torus moves of
+Book~IV. Our first task is to set up the mixed and tilted test points and show
+that smooth changes of strict charts preserve balls and compare tilted towers.
+
+\begin{definition}[Window data and strict charts with colours]
+Let $p$ be a prime and put $R = \ZZ_{(p)}$. \emph{Window data} on a scheme $X$
+over $R$ consist of:
+\begin{itemize}
+  \item a separated, flat scheme $X$ of finite type over $R$, all of whose
+        local rings are regular of dimension at most $n$;
+  \item a nowhere dense closed boundary with ideal
+        $\pi = T_m^{r_0} \supseteq (p)$, where $T_m \subseteq \cO_X$ is an
+        invertible ideal and $r_0 \ge 2n + 1$, written as the union of $s$
+        labelled closed subsets such that at every point of $X$ the labels
+        passing through that point are cut out by distinct members of a
+        regular system of parameters.
+\end{itemize}
+Empty labels, empty boundary, and disconnected schemes are all permitted.
+
+A \emph{strict chart with colours} on $X$ consists of an $R$-algebra $S$ of
+finite type, which is essentially of finite type and formally \'etale in
+coordinates $x_1, \dots, x_a$ over $\ZZ$, together with an \'etale morphism
+$\Spec A \to X$ and data
+\[
+  A = S/(F), \qquad B = S/p, \qquad
+  F = p - M g, \qquad M = x^\alpha = t^{r_0}, \qquad t = x^\gamma,
+\]
+satisfying the following conditions:
+\begin{enumerate}
+  \item The \emph{logarithmic slots} are precisely those indices $i$ with
+        $\gamma_i > 0$. We set $d_i = x_i$ for logarithmic slots $i$ and
+        $d_i = 1$ for all other slots.
+  \item Both quotients $A$ and $B$ are integral domains.
+  \item Under $\Spec A \to X$, the ideals $\pi$ and $T_m$ pull back to $(M)$
+        and $(t)$, respectively, and for each $l$ the $l$-th label pulls back
+        to the union of the coordinate divisors $V(x_i)$ indexed by an
+        assigned list $L_l$ of logarithmic slots.
+\end{enumerate}
+The \emph{tilt} of the chart is any variety identified with $\Spec B$ equipped
+with the same lists $L_l$; its structure over the prime field $\FF_p$ is
+forced. Note that the coordinate map $R[x_1, \dots, x_a] \to S$ is \'etale,
+since $S$ is finitely presented over the Noetherian ring
+$R[x_1, \dots, x_a]$ and formal \'etaleness is unchanged by localization from
+$\ZZ$ to $R = \ZZ_{(p)}$.
+\end{definition}
+
+As test rings we take all perfect complete rank-one valuation rings $O$ of
+characteristic~$p$ satisfying the two test-ring hypotheses of the window-ideal
+framework:
+\begin{enumerate}
+  \item every monic polynomial of positive degree over $O$ has a root in $O$
+        (in particular, both the fraction field $\Frac(O)$ and the residue
+        field $k_O$ of $O$ are algebraically closed, so $k_O$ is infinite);
+  \item every bounded real multiplicative ultrametric seminorm on a polynomial
+        ring in finitely many variables over $\FF_p$ is realized by a
+        homomorphism into $O$ (in particular, realizing one-variable Gauss
+        norms on $\FF_p[T]$ shows that every real number $c \in (0, 1]$ occurs
+        as $|h|$ for some $h \in O$).
+\end{enumerate}
+We use the untilt valuation, sharp surjectivity, and bounded-seminorm lifting
+results for $W(O)$ (cf.\ \texttt{overview}~\S6.3.1 and Book~IV). A
+\emph{tilted point} on a strict chart is a ring homomorphism $b \colon B \to O$
+with $0 < r = |b(M)| < 1$. A \emph{mixed lift} is a ring homomorphism
+$j \colon S \to W(O)$ taking each logarithmic coordinate $x_i$ to a
+Teichm\"uller lift times a unit of $W(O)$ and satisfying $0 < |j(M)_0| < 1$,
+where the subscript~$0$ denotes the first Witt component. Its equation
+$\xi = j(F)$ is distinguished of degree~$1$, as in the discussion preceding
+the boundary cutoff lemma (\extref{lem:c3-mix-cutoff}{Book~IV}): indeed, since
+$j(M)$ is a Teichm\"uller lift of norm $r < 1$ times a unit, the image of
+$j(M) j(g)$ in the residue Witt ring $W(k_O)$ vanishes for arbitrary $g \in S$,
+so $j(F) = p - j(M) j(g)$ reduces to $p$ in $W(k_O)$ and therefore has the
+form $[c] + p u$ with $|c| < 1$ and $u \in W(O)^\times$. We evaluate $j$ in
+the untilt $U = W(O)/(\xi)$ and denote the induced homomorphism by
+$P \colon A \to U$.
+
+For \emph{correspondence} between a mixed evaluation $P \colon A \to U$
+(arising from a mixed lift $j$) and a tilted point $b \colon B \to O$ with
+$r = |b(M)| \in (0, 1)$, we require
+\begin{equation}
+  |P(\bar h) - [b(\bar h)]| \le r \quad (h \in S), \qquad
+  |P(x_i) - [b(x_i)]| \le r |b(x_i)| \quad (i\ \text{log}).
+  \tag{C}
+\end{equation}
+Here bars on the two sides denote the respective reductions of $h \in S$ to
+$A = S/(F)$ and $B = S/p$. The first condition in~(C) states precisely that
+$j(h) - [b(\bar h)]$ lies in the ideal $([b(M)], \xi)$ of $W(O)$ before
+quotienting by $\xi$. Thus~(C) agrees with the prescribed ideal-membership
+correspondence, including when $U$ has characteristic~$p$.
+
+\begin{lemma}[The two sets of tests]\label{lem:c3-arith-tests}
+On either side, every integral evaluation with boundary value strictly between
+$0$ and~$1$ has a partner satisfying~\textup{(C)}, using an untilt on the
+mixed side. Partners have the same logarithmic norms and induce the same map
+from
+\[
+  A/(M) = B/(M) = S/(p, M)
+\]
+into $O/b(M)O$ under first-component reduction. The norms on these tests
+determine integral closures of ideals supported on the boundary. Every point
+on the boundary of a normalized blowup along such an ideal is the centre of a
+test.
+\end{lemma}
+\begin{proof}
+For a given mixed lift $j \colon S \to W(O)$, take its first-component
+reduction $b = j_0 \colon B \to O$. In the untilt $U = W(O)/(j(F))$, the
+relation $p = j(M) j(g)$ gives $|p|_U \le |P(M)| = |b(M)| = r$, so the
+$p$-tail $j(h) - [b(\bar h)] \in p W(O)$ has norm at most $|P(M)| = r$ for
+every $h \in S$. At a logarithmic index $i$, write $j(x_i) = [c_i] u_i$ with
+$u_i \in W(O)^\times$, so $b(x_i) = c_i (u_i)_0$ and $|c_i| = |b(x_i)|$;
+dividing $j(x_i) - [b(x_i)] = [c_i](u_i - [(u_i)_0])$ by its Teichm\"uller
+factor $[c_i]$ yields the relative bound $|P(x_i) - [b(x_i)]|_U \le r |b(x_i)|$.
+
+Conversely, given a tilted point $b \colon B \to O$ with $0 < |b(M)| < 1$,
+lift $b$ successively modulo powers of $p$ to $W(O)/p^k W(O)$, prescribing
+each coordinate $x_i \mapsto [b(x_i)]$. Formal \'etaleness of $S$ over
+$\ZZ[x_1, \dots, x_a]$ provides the unique lifts modulo $p^k$, and $p$-adic
+completeness of $W(O)$ gives the limit $j \colon S \to W(O)$, which is a mixed
+lift partnering $b$ by the forward step. For any pair satisfying~(C), the
+strict relative inequality $|P(x_i) - [b(x_i)]| \le r |b(x_i)| < |b(x_i)|$
+implies equality of the logarithmic norms $|P(x_i)| = |b(x_i)|$, whence
+$|P(M)| = r$ and $|p|_U \le r$. Reducing modulo elements of norm at most $r$
+identifies $U/([b(M)]) = W(O)/(\xi, [b(M)])$ with $O/b(M)O$ via taking first
+components: indeed, $p \in (\xi, [b(M)])$ so the $p$-tail vanishes, and
+writing $\xi = [\xi_0] + p u$ with $u \in W(O)^\times$ gives
+$|\xi_0| = |p|_U \le r = |b(M)|$, so the first component $\xi_0$ belongs to
+$b(M)O$. Under this identification, the ordinary bound in~(C) asserts exactly
+that $P$ and $b$ induce the same homomorphism $A/(M) = B/(M) \to O/b(M)O$.
+
+Given instead an arbitrary integral evaluation $P \colon A \to W(O)/(\xi)$
+into an untilt $U = W(O)/(\xi)$ (with $\xi$ distinguished of degree~$1$)
+satisfying $0 < |P(M)| < 1$, choose sharp preimages $c_i \in O$ of the
+coordinate images $P(x_i)$ ($1 \le i \le a$). We lift $P$ to a homomorphism
+$j \colon S \to W(O)$ taking $x_i \mapsto [c_i]$ and reducing to $P$ modulo
+$\xi$. To justify this, write $\xi = [c] + p u$ with $|c| < 1$ and
+$u \in W(O)^\times$. When $c = 0$, we have $(\xi) = (p)$ and we use $p$-adic
+lifting as above. When $c \neq 0$, the ring $W(O)$ is complete and separated
+for the ideal of definition $H = (p, [c])$, as follows by passing to finite
+Witt truncations $W(O)/p^m W(O)$ and using $c$-adic completeness of $O$ in
+each Witt coordinate. The quotient $U = W(O)/(\xi)$ is separated for the
+induced topology, which is the valuation topology of the untilt (since
+$|p|_U = |[c]|_U = |c| \in (0, 1)$), so $(\xi)$ is $H$-adically closed. Since
+$\xi \in H$, the kernel of $W(O)/H^k \to W(O)/((\xi) + H^k)$ is nilpotent at
+every step $k \ge 1$. Applying formal \'etaleness of $S$ over
+$\ZZ[x_1, \dots, x_a]$ modulo successive powers $H^k$ lifts the given map
+modulo $(\xi) + H^k$ uniquely at each step, and taking the $H$-adic limit
+gives $j \colon S \to W(O)$ reducing to $P$ modulo $\xi$ with
+$j(x_i) = [c_i]$. Then $j(F) \in (\xi)$, and since $|j(M)_0| = |P(M)| \in (0,1)$,
+the element $j(F)$ is distinguished and generates $(\xi)$: indeed, writing
+$j(F) = w \xi$ and reducing to the residue Witt ring $W(k_O)$ gives $p$ for
+$j(F)$ and $p$ times a unit for $\xi$, forcing $w \in W(O)^\times$. This
+realizes $P$ by a mixed chart lift.
+
+For the integral-closure tests we may use a single sufficiently large test
+ring $O$ as in the lifting theorem of \texttt{overview}~\S6.3.1; such rings
+satisfy both test-ring conditions. On the tilt, present the finitely generated
+$\FF_p$-algebra by finitely many generators over $\FF_p$ and apply the
+seminorm realization condition, which automatically kills all presentation
+relations because $|\cdot|$ on $O$ has trivial kernel. On the mixed side, a
+bounded real multiplicative ultrametric seminorm with $0 < |M| < 1$ satisfies
+$|p| \le |M| < 1$. Present the finite-type $R$-algebra as a quotient of a
+polynomial ring over $R$ and extend the pulled-back seminorm on this
+polynomial ring to the polynomial ring over $\ZZ_p$ by $p$-adic continuity in
+the coefficients (which works equally when $|p| = 0$). Applying the lifting
+theorem to this polynomial ring over $\ZZ_p$ with unit boundary and rank zero,
+as in the complete-ring realization lemma (\extref{lem:c3-disc-realize}{Book~IV}),
+and then restricting back to $R$ and killing the relations (which have norm
+zero), yields a realizing evaluation into an untilt $W(O)/(\xi)$. This proves
+realization not only on $A$ itself, but also on every affine chart above $A$
+on which the boundary element $M$ is nonzero. Since $M$ is nonzero on $A$
+(by flatness over $R$ and $p = Mg$) and on $B$ (by flatness over
+$\FF_p[x_1, \dots, x_a]$), the Rees strict-inequality lemma
+(\extref{lem:c3-disc-rees}{Book~IV}) yields the integral-closure assertion on
+both sides. For a prescribed boundary point on the normalized blowup along an
+ideal supported on the boundary, take a discrete valuation dominating its
+local domain (as in \extref{lem:c3-disc-realize}{Book~IV}); its generic point
+lies off the boundary, and properness and separatedness of the normalized
+blowup identify the centre of the realized evaluation with the given point.
+The same norm test on the tilt applies to any smooth affine change of $\Spec B$,
+applied component by component.
+\end{proof}
+
+\begin{definition}[Ball stability and tilted ideals]
+An ideal $J \subseteq \cO_X$ on window data $X$ is \emph{ball stable} if it is
+integrally closed, supported on the boundary $V(\pi)$, and in every strict
+chart its norm agrees on any two mixed lifts $j, j' \colon S \to W(O)$ having
+the same residue map and satisfying
+\[
+  \max_i
+  \frac{|j'(x_i) - j(x_i)|_{j'(F)}}{|j(d_i)|_{j'(F)}} < |P(t)|.
+\]
+Here the \emph{same residue condition} means equality of the first-component
+maps $j_0, j'_0 \colon S/p \to O$ after reduction modulo $\fm_O$ to the residue
+field $k_O$ of $O$. On the tilt $\Spec B$, we use the analogous coordinate
+ball test for $b, b' \colon B \to O$ with the same residue map and radius
+$|b(t)|$:
+\[
+  \max_i \frac{|b'(x_i) - b(x_i)|}{|b(d_i)|} < |b(t)|.
+\]
+For an integer $D \ge 1$, a \emph{tilted ideal} for $(J, D)$ on a strict chart
+is an integrally closed ideal $J_b \subseteq B$, supported on the union
+$V(M)$ of the tilted labels, such that $|J_b|_b = |J|_P^D$ for all pairs~(C)
+on the chart.
+\end{definition}
+
+\begin{lemma}[A comparison over a smooth map]\label{lem:c3-arith-graph}
+Suppose near a boundary point there is a smooth morphism from a mixed chart
+with index~$1$ to a mixed chart with index~$2$ pulling back $\pi$, $T_m$, and
+all labelled sets, with the same exponent $r_0$. On the tilt there is locally
+a diagram
+\[
+  \Spec B_1 \ \xleftarrow{\,u\,}\ Z\ \xrightarrow{\,v\,}\ \Spec B_2
+\]
+with $u$ \'etale and $v$ smooth. Over $M_1 = 0$ this diagram reproduces the
+original morphism under the canonical identifications
+$A_k/(M_k) = B_k/(M_k)$, with $u$ an isomorphism there. The labelled sets
+have equal pullbacks under $u$ and $v$. Each pair~\textup{(C)} on the first
+chart centred in this neighbourhood lifts on the tilt to $Z$ and induces a
+pair~\textup{(C)} on the second chart whose mixed component is the original
+mixed projection. The same correspondence holds for every tilted evaluation of
+$Z$ over that punctured tube.
+\end{lemma}
+\begin{proof}
+We may shrink around the chosen boundary points $z_1, z_2$, identifying open
+neighbourhoods on the two sides of each chart by lifting principal
+denominators from $A_k$ to $S_k$ through the common boundary rings
+$A_k/(M_k) = B_k/(M_k)$. The coordinate divisors passing through $z_k$ are
+cut out by distinct regular parameters on each side. Indeed, on
+$B_k = S_k/p$ this follows from \'etaleness over $\FF_p[x]$, and in $S_k$ one
+adjoins $p$ to those parameters. In $A_k = S_k/(F_k)$ one replaces $p$ by
+$F_k = p - M_k g_k$ in that regular parameter system: at a boundary point we
+must have $n \ge 1$ (as the boundary is nowhere dense), hence
+$r_0 \ge 2n + 1 \ge 3$, so $M_k = t_k^{r_0}$ lies in the square of the
+maximal ideal of $(S_k)_{z_k}$. Every nonunit logarithmic coordinate at $z_k$
+belongs to exactly one label and each label present at $z_k$ has exactly one
+such coordinate, by the normal crossings hypothesis on $X$ and \'etale
+pullback. Because $A_k/(M_k) = B_k/(M_k)$, the exact same holds on the tilt
+at every boundary point. In particular, the tilted labelled sets form an
+admissible simple normal crossings boundary on $\Spec B_k$ whose union is
+$V(M_k)$, and together with any ideal supported on $V(M_k)$ they give an
+admissible normal crossings input.
+
+Under the smooth mixed morphism, each nonunit target logarithmic coordinate
+pulls back to its uniquely matched source logarithmic coordinate times a unit.
+Indeed, smooth pullback of a regular parameter divisor is regular where
+present, and its reduced ideal is uniquely determined by its support (the
+matched label). The exponents in $T_m$ match by unique factorization in the
+regular local ring, since $T_m$ pulls back. Target logarithmic coordinates that
+are units at $z_2$ remain units at $z_1$. Lift the unit factors and all other
+target coordinate images from $A_1$ to $S_1$ and reduce them modulo $p$ to
+$B_1$, preserving the matched source coordinate factors exactly. Call the
+resulting tuple $y = (y_1, \dots, y_{a_2})$ in $B_1$; it defines a morphism
+$\Spec B_1 \to \AAff^{a_2}_{\FF_p}$ which we claim is smooth near $z_1$. On
+local cotangent spaces relative to the residue field $\kappa(z_1)$, comparing
+modulo the boundary loses no linear terms because the monomials $M_k$ lie in
+the square of the maximal ideal. More explicitly, we verify that the
+differentials $dy_j$ ($1 \le j \le a_2$) are linearly independent in
+$\Omega^1_{B_1/\FF_p} \otimes_{B_1} \kappa(z_1)$: on the mixed target
+$\Spec A_2$, the module of K\"ahler differentials
+$\Omega^1_{A_2/R} \otimes \kappa(z_2)$ has the coordinate basis
+$dx_1^{(2)}, \dots, dx_{a_2}^{(2)}$, because
+$d(M_2 g_2) = g_2 dM_2 + M_2 dg_2$ vanishes in the fibre at $z_2$. By
+smoothness of $\Spec A_1 \to \Spec A_2$ (which admits an \'etale local
+presentation over a polynomial algebra over $A_2$), these differentials remain
+linearly independent upon pullback to $\Omega^1_{A_1/R} \otimes \kappa(z_1)$.
+On the mixed source $\Spec A_1$, the same coordinate basis
+$dx_1^{(1)}, \dots, dx_{a_1}^{(1)}$ computes
+$\Omega^1_{A_1/R} \otimes \kappa(z_1)$ modulo the maximal ideal, and passing
+through $S_1$ to the common boundary and then to the tilt $B_1 = S_1/p$
+preserves this basis and carries the pullback differentials to $dy_j$. Since
+$\Spec B_1$ is smooth over $\FF_p$, the Jacobian criterion proves that $y$ is
+smooth near $z_1$.
+
+Form the fibre product of $y \colon \Spec B_1 \to \AAff^{a_2}_{\FF_p}$ with
+the \'etale coordinate morphism $\Spec B_2 \to \AAff^{a_2}_{\FF_p}$. Over the
+full boundary subscheme $V(M_1)$, the original map
+$A_1/(M_1) \leftarrow A_2/(M_2)$ yields a section of the \'etale first
+projection $u$. Remove the complementary part over $V(M_1)$: since $u$ is
+separated and \'etale, the image of a section over $V(M_1)$ is both open and
+closed in the preimage of $V(M_1)$, so its complement in that preimage is
+closed in the fibre product. Shrinking further around the section image of
+$z_1$ into the smooth locus of $v$ (and where unit coordinates remain units)
+yields the desired scheme $Z$ with $u$ \'etale, $v$ smooth, and $u$ an
+isomorphism over $V(M_1)$. The prescribed coordinate expressions identify
+$v^*(V(x_j^{(2)}))$ with $u^*(V(x_{\sigma(j)}^{(1)}))$ for each nonunit log
+coordinate and with $\varnothing$ for each unit log coordinate, giving
+equality of pulled-back labels and identifying $v^\#(M_2)$ with $u^\#(M_1)$ up
+to a unit.
+
+Any tilted evaluation $b_1 \colon B_1 \to O$ centred in this neighbourhood
+(with $0 < |b_1(M_1)| < 1$) lifts uniquely to $Z$ through the boundary section
+by Hensel's lemma for the complete valuation ring $O$ (equivalently, by
+formal \'etaleness of $u$ and $b_1(M_1)$-adic completeness of $O$). Every
+tilted evaluation $\tilde{b} \colon \Spec O \to Z$ over the punctured tube
+(including this unique lift) induces the given boundary section modulo
+$b_1(M_1) O$, because $u$ is an isomorphism over $V(M_1)$.
+
+Now apply Lemma~\ref{lem:c3-arith-tests} to the projected mixed evaluation
+$P_2 \colon A_2 \to U$ in the same untilt $U$. Because $M_2$ pulls back to a
+unit times $M_1$, we have $|P_2(M_2)| = |P_1(M_1)| = r = |b_2(M_2)| \in (0,1)$,
+where $b_2 = v \circ \tilde{b}$. The agreement modulo $b_1(M_1) O$ just proved
+gives the ordinary bound of~(C) for $(P_2, b_2)$ on all functions of $S_2$ with
+the same radius $r$. For a matched nonunit logarithmic coordinate $x_j^{(2)}$,
+its mixed image $P_2(x_j^{(2)})$ is the source mixed value
+$P_1(x_{\sigma(j)}^{(1)})$ times the mixed value of the specified unit factor
+$u_j$, while its tilted image $b_2(x_j^{(2)})$ is $b_1(x_{\sigma(j)}^{(1)})$
+times the tilted value of the lift $\bar{u}_j$ of that unit. The two unit
+values agree modulo norm $r$ by the ordinary test in~(C) on the first chart,
+and the two source log values satisfy the relative bound of~(C) on the first
+chart. Multiplying these estimates gives the relative bound
+$|P_2(x_j^{(2)}) - [b_2(x_j^{(2)})]| \le r |b_2(x_j^{(2)})|$ of~(C) on the
+second chart. At a logarithmic coordinate that is a unit at $z_2$, the
+ordinary bound already implies the relative bound. Thus $(P_2, b_2)$ satisfies
+(C) for the projected mixed evaluation $P_2$, independently of the choice of
+mixed lift representing $P_2$.
+\end{proof}
+
+\subsection{Open covers and comparison of balls}
+
+\begin{lemma}[Open strict charts]\label{lem:c3-arith-cover}
+Every boundary point of $X$ admits a strict chart with colours which is an
+open neighbourhood of that point.
+\end{lemma}
+\begin{proof}
+At a boundary point $z \in X$, set $h = \dim \cO_{X,z}$ and choose $h$ regular
+parameters of $\cO_{X,z}$ including the local equations of the labels passing
+through $z$. In the regular local ring $\cO_{X,z}$, a generator of the
+invertible ideal $T_m$ is a unit times a monomial $t$ in those label equations
+with every indicated exponent positive, by unique factorization and the
+support condition $V(T_m) = V(\pi)$. Since $p \in \pi = T_m^{r_0}$, we have
+$p = M g$ locally in $\cO_{X,z}$ with $M = t^{r_0}$. Because $\kappa(z)$ is a
+finitely generated field extension of the perfect field $\FF_p$, it admits a
+separating transcendence basis over $\FF_p$; adjoin lifts of such a basis to
+the $h$ regular parameters to obtain
+$a = h + \trdeg_{\FF_p} \kappa(z)$ elements $x_1, \dots, x_a \in \cO_{X,z}$.
+Spread these functions, the relation $p = Mg$, and the local generators of
+$T_m$ and $\pi$ over an affine open neighbourhood $\Spec C \subseteq X$ of
+$z$, shrinking so that precisely the labels passing through $z$ meet $\Spec C$
+and are cut out there by their assigned coordinates. Over $R[x_1, \dots, x_a]$,
+the relative K\"ahler differentials $\Omega^1_{C / R[x]} \otimes_C \kappa(z)$
+vanish in the residue fibre at $z$: indeed, the $h$ regular parameter classes
+span the conormal space $\fm_z / (\fm_z^2 + (p)) = \fm_z/\fm_z^2$ (as
+$p \in \fm_z^2$), and the remaining $a - h$ functions span the residue
+differentials $\Omega^1_{\kappa(z)/\FF_p}$.
+
+Present the affine ring $C$ over $R[x]$ by adjoining finitely many extra
+variables $y_1, \dots, y_m$ modulo an ideal of relations. From the vanishing
+of $\Omega^1_{C/R[x]} \otimes_C \kappa(z)$, choose $m$ relations whose
+Jacobian matrix with respect to $y_1, \dots, y_m$ is invertible at $z$.
+Keeping only these $m$ equations and inverting their Jacobian determinant
+yields an $R$-algebra $S$ which is \'etale over $R[x_1, \dots, x_a]$ (hence of
+finite type over $R$ and formally \'etale over $\ZZ[x_1, \dots, x_a]$)
+mapping surjectively onto the corresponding principal open ring of $C$. Lift
+$g$ to $S$ and impose $F = p - Mg$. At the prime $\fq_z \subset S$ lying over
+$z$, the \'etale extension $R[x] \to S$ gives a regular local ring
+$S_{\fq_z}$ of dimension
+\[
+  1 + a - \trdeg_{\FF_p} \kappa(z) = h + 1,
+\]
+with $p$ a regular parameter. Since $M$ belongs to $\fm_{\fq_z}^2$, the
+element $F = p - Mg$ is also a regular parameter, so the quotient
+$(S/(F))_{\fq_z}$ is a regular local domain of dimension $h$. The surjection
+$(S/(F))_{\fq_z} \twoheadrightarrow \cO_{X,z}$ is therefore an isomorphism,
+since its prime kernel has height zero in a domain. By finite generation of
+the kernel in the Noetherian ring $S/(F)$, inverting a single element of
+$S \setminus \fq_z$ makes $S/(F) \to C$ an isomorphism on an affine open
+neighbourhood of $z$. Because both local rings $(S/(F))_{\fq_z}$ and
+$(S/p)_{\fq_z}$ are regular (hence domains) and the rings are Noetherian,
+inverting one further lift in $S \setminus \fq_z$ ensures that both quotients
+$A = S/(F)$ and $B = S/p$ are integral domains. This produces the required
+open strict chart with colours, including the finite-type condition over $R$.
+\end{proof}
+
+A \emph{map of window data} $X' \to X$ is a smooth morphism over $R$
+preserving the exponent $r_0$ and pulling back $\pi$, $T_m$, and all labelled
+closed sets. It is not required to preserve the upper dimension bound $n$.
+
+\begin{proofidea}[Idea of the proof of Lemma~\ref{lem:c3-arith-balls}]
+For any radius $c \in [r, 1)$, the boundary cutoff criterion of Book~IV
+translates the untilt-metric closed $c$-ball into pure first-component
+congruences modulo $hO$ ($|h| = c$) together with relative error at most $c$
+on logarithmic coordinates; because $S$ is of finite type over $R$, equality
+of residue maps automatically supplies the uniform nearness hypothesis needed
+to invoke that cutoff. This immediately turns both the closed and open
+$|t|$-ball conditions into equivalence relations independent of the chart lift
+up to error $r < |t|$. Under a smooth chart morphism, forward projection of
+balls follows from the monomial pullback of logarithmic coordinates, while
+surjectivity onto the target $c$-ball follows by lifting the source
+first-component map modulo $[h]$ inductively modulo powers of $[h]$ via formal
+smoothness and taking the $[h]$-adic limit in the target untilt.
+\end{proofidea}
+
+\begin{lemma}[Images of mixed balls]\label{lem:c3-arith-balls}
+In the mixed situation of Lemma~\ref{lem:c3-arith-graph}, project a given
+evaluation to the second chart and choose a mixed lift representative there.
+Its open and closed balls of radius $|t|$, with the stated residue condition,
+are precisely the images of the respective balls on the first chart, viewed as
+sets of evaluations. Both the open relation and the closed relation are
+equivalence relations. Consequently, ball stability is preserved under
+pullback by maps of window data.
+\end{lemma}
+\begin{proof}
+Put $q = |t|$ and $r = q^{r_0}$, so that $0 < r < q < 1$. We first show that
+for any real radius $c$ with $r \le c < 1$, two mixed lifts
+$j, j' \colon S \to W(O)$ with the same residue map satisfy the closed ball
+test $\max_i |j'(x_i) - j(x_i)|_{j'(F)} / |j(d_i)|_{j'(F)} \le c$ if and only
+if their first components satisfy $|(j'(s) - j(s))_0| \le c$ for all $s \in S$
+and $|(j'(x_i) - j(x_i))_0| \le c |j(x_i)_0|$ for all logarithmic slots $i$.
+In the forward direction, the strict relative inequalities ($c < 1$) on the
+logarithmic slots first force equality of logarithmic norms in the second
+untilt $U_{j'(F)}$, whence $|p|_{j'(F)} \le r$. Choosing $h \in O$ with
+$|h| = c$ (by realizing the one-variable Gauss norm of radius $c$ on
+$\FF_p[T]$), we apply the proof of the boundary cutoff lemma
+(\extref{lem:c3-mix-cutoff}{Book~IV}), dividing by a common Teichm\"uller
+factor on each logarithmic slot. For the passage from coordinate agreement to
+all functions in $S$, the common residue condition suffices here without an
+extra nearness hypothesis: $S$ is finitely generated as an $R$-algebra, $j$
+and $j'$ agree on $R$, and residue agreement on the finitely many generators
+produces a common strict bound $\delta < 1$ on their differences in
+$U_{j'(F)}$ (hence on all differences in $S$), putting all differences into a
+single nilpotent ideal of $U_{j'(F)}/([h])$. The reverse implication is
+likewise the first-component test of the boundary cutoff lemma
+(\extref{lem:c3-mix-cutoff}{Book~IV}). Since $|(j'(x_i) - j(x_i))_0| \le c |j(x_i)_0|$
+with $c < 1$ preserves $|j(x_i)_0|$ (hence $q = |t|$ and $r = |M|$), the
+closed $c$-relation is an equivalence relation for every $c \in [r, q]$. The
+strict test at radius $q$ is the directed union of these closed tests over
+$r \le c < q$, so both the closed and the open relations are equivalence
+relations. For a fixed mixed evaluation $P \colon A \to U$, any two lifts
+representing $P$ have difference zero in $U$, hence agree modulo $r$ in
+ordinary and relative first-component norms; thus changing the lift costs at
+most $r$ and leaves every closed $c$-ball ($c \ge r$) unchanged.
+
+For the forward projection of closed $c$-balls ($r \le c \le q$), use the
+mixed coordinate expressions from the proof of Lemma~\ref{lem:c3-arith-graph}.
+Reduction to $O/\{b \in O : |b| \le c\} = O/hO$ (with $|h| = c$) commutes with
+the ring homomorphism $A_2 \to A_1$ because $|p| \le r \le c$ identifies
+$U/([h])$ with $O/hO$. Each nonunit target logarithmic coordinate pulls back
+to its matched source logarithmic coordinate times a unit; dividing in the
+untilt by a common Teichm\"uller factor of the log norm shows that the first
+component of the target coordinate equals the product of the first components
+of the unit and the matched source coordinate up to relative error at most
+$r \le c$. Therefore the relative bounds of radius $c$ are preserved under
+projection as well.
+
+Conversely, let $P'_2 \colon A_2 \to U'$ be a target evaluation in the closed
+$c$-ball of $P_2$, valued in its own untilt $U'$. Choose $h \in O$ with
+$|h| = c$. Because $|p|_{U'} \le r \le c$, the original first-component map of
+the source modulo $h$ defines a homomorphism $A_1 \to O/hO \cong U'/([h])$
+compatible with the reduction of $P'_2$ modulo $[h]$. By formal smoothness of
+$A_2 \to A_1$, lift this map over $P'_2 \colon A_2 \to U'$ successively modulo
+powers $[h]^k$ ($k \ge 1$) and take the limit in the $[h]$-adically complete
+valuation ring $U'$, obtaining an evaluation $P'_1 \colon A_1 \to U'$
+projecting to $P'_2$. Because $c < 1$, this lift preserves the residue map
+(hence the centre), and the unit factors in the matched log expressions
+satisfy the ordinary bound $c$. Dividing the matched target log values by
+these unit factors yields the relative bound $c$ on the source; here we may
+compute with initial mixed values represented by their Teichm\"uller first
+components, since replacing them changes normalized coordinates by at most
+$r \le c$. The lifted evaluation $P'_1$ has boundary norm $r \in (0, 1)$, so
+Lemma~\ref{lem:c3-arith-tests} supplies a mixed chart lift representative for
+it. Thus projection is surjective onto the target closed $c$-ball for every
+$r \le c \le q$, and taking the union over $r \le c < q$ yields the same
+assertion for the open $q$-balls. All neighbourhood shrinkings around the
+centres used in this argument are permitted because the residue maps are kept
+fixed.
+
+Finally, to show that ball stability is preserved by a map of window data
+$f \colon X' \to X$, let $J$ be ball stable on $X$, take an arbitrary strict
+chart $\Spec A_1 \to X'$, and consider two mixed lifts in the same open
+$|t|$-ball (hence with the same centre $z_1$). By Lemma~\ref{lem:c3-arith-cover},
+choose an open strict chart $\Spec A_2 \subseteq X$ around the image of $z_1$.
+The composite morphism on the preimage of $\Spec A_2$ in $\Spec A_1$ is smooth
+and pulls back $\pi$, $T_m$, and all labels. By the projection statement just
+proved, the two projected evaluations lie in the same open $|t|$-ball on
+$\Spec A_2$. Norms of extended ideals are unchanged under projection because a
+generating list at the target centre still generates after pullback, so
+$|f^* J|$ agrees on the two lifts. Support inclusion in the boundary persists
+under pullback, and integral closure commutes with smooth pullback by
+Lemma~\ref{lem:c3-chain-closure}. This proves that $f^* J$ is ball stable.
+\end{proof}
+
+Let $\cT$ be any functorial logarithmic resolution tower rule over $\FF_p$
+with $s$ initial labels (such as the rule constructed in Chapter~5). For each
+admissible normal crossings input, $\cT$ produces a sequence of ordinary
+blowups with proper reduced stages $Y_i$ ($i \in \NN$), isomorphisms off the
+labelled boundary with dense inverse image, and centres $C_i$ supported over
+that boundary. The closed labels $B_{i,l}$ ($l \in \NN$) are finite in number
+once empty labels are omitted. At and beyond the dimension of the input, the
+centre ideal is the unit ideal, the labels and the transformed input ideal
+have strict normal crossings (including regularity of $Y_i$ and local
+principality of the transformed ideal), and the labels cover precisely the
+inverse image of the boundary. Smooth morphisms of admissible inputs pull back
+every stage $Y_i$, every centre $C_i$, and every label $B_{i,l}$. We use the
+same symbol $C_i$ for the centre ideal. Every tilted evaluation
+$b \colon B \to O$ with $0 < |b(M)| < 1$ lifts uniquely to each stage $Y_i$,
+by properness and the isomorphism off the boundary (as the generic point of
+$\Spec O$ maps off $V(M)$). Its centre norm $|C_i|_b$, defined as the supremum
+of norms over lifts, is therefore simply the ideal norm of $C_i$ at that
+unique lift.
+
+\begin{lemma}[All the centres on a tilted ball]\label{lem:c3-arith-centres}
+A tilted ideal $J_b$ for a ball stable ideal $J$ has constant norm on the open
+tilted balls of radius $|t|$. Moreover, for any integrally closed ideal $H$ on
+the tilt $\Spec B$ supported on the labelled boundary whose norm is constant
+on these open $|t|$-balls, every centre norm $|C_i|$ is constant on these
+balls, and the sets of labels passing through the lifted closed points on
+$Y_i$ also agree there.
+\end{lemma}
+\begin{proof}
+For the first assertion, take two tilted evaluations $b, b' \colon B \to O$ in
+the same open $|t|$-ball and let $j, j' \colon S \to W(O)$ be their canonical
+Witt lifts from Lemma~\ref{lem:c3-arith-tests} (with $j_0 = b$, $j'_0 = b'$).
+Pick $c \in [r, |b(t)|)$ bounding the normalized coordinate differences of $b$
+and $b'$, and choose $h \in O$ with $|h| = c$. Because $B$ is finitely
+generated over $\FF_p$ and \'etale over $\FF_p[x_1, \dots, x_a]$, equality of
+residue maps puts all differences $b'(s) - b(s) \bmod hO$ into a nilpotent
+ideal of $O/hO$, so formal \'etaleness implies $b'(s) \equiv b(s) \pmod{hO}$
+for all $s \in B$. By the first-component test in Lemma~\ref{lem:c3-arith-balls}
+(as $r \le c < |b(t)|$), $j$ and $j'$ lie in the same open $|t|$-ball. Ball
+stability of $J$ therefore yields $|J_b|_b = |J|_P^D = |J|_{P'}^D = |J_b|_{b'}$.
+
+For the remaining assertions, let $H \subseteq B$ be an integrally closed
+ideal supported on $V(M)$ with norm constant on open $|t|$-balls. Start with
+$\Spec B[U_1, \dots, U_a]$ and form the fibre product with a second copy of
+$\Spec B$ along its \'etale coordinate morphism $\Spec B \to \AAff^a_{\FF_p}$
+and the morphism $\Spec B[U_1, \dots, U_a] \to \AAff^a_{\FF_p}$ given by the
+tuple
+\[
+  y_i = x_i + t d_i U_i \qquad (1 \le i \le a).
+\]
+Write $u, v$ for the two projections from this fibre product to $\Spec B$
+(where $u$ factors through $\Spec B[U_1, \dots, U_a]$). Over the divisor
+$t = 0$, we have $y_i = x_i$, giving a diagonal section of the separated
+\'etale map to $\Spec B[U_1, \dots, U_a]$; keep this diagonal section over
+$t = 0$ and remove its closed complement over $t = 0$. Invert $1 + t U_i$ for
+all logarithmic slots $i$. Both projections $u$ and $v$ are smooth in a
+neighbourhood of the diagonal section over $t = 0$. Indeed, $u$ is an \'etale
+extension of the polynomial projection $\Spec B[U] \to \Spec B$. For $v$, the
+coordinate Jacobian matrix $(\partial y_i / \partial x_j)$ at $t = 0$ differs
+from the identity matrix by the rank-one matrix with column $(d_i U_i)_i$ and
+row $dt = (\partial t / \partial x_j)_j$. By the matrix determinant lemma and
+the polynomial identity $d_i (\partial t / \partial x_i) = \gamma_i t$ for
+logarithmic slots $i$ (and $0$ otherwise), its determinant at $t = 0$ is
+\[
+  1 + \sum_{i\ \text{log}} \gamma_i t U_i = 1.
+\]
+Restrict to the open subscheme $W$ where $v$ is smooth (which still contains
+the entire diagonal section over $t = 0$). Since $v^\#(x_i) = u^\#(x_i)(1 + u^\#(t) U_i)$
+with $1 + u^\#(t) U_i$ a unit for every logarithmic slot $i$, the two
+pulled-back labelled boundaries agree on $W$.
+
+We claim that $u^* H = v^* H$ on $W$. Take an affine open cover of $W$ and
+consider any tilted evaluation $\tilde{b}$ on one such affine open over the
+punctured tube $0 < |u^* M| < 1$. Its two projections $b_1 = u \circ \tilde{b}$
+and $b_2 = v \circ \tilde{b}$ have the same residue map (since the closed
+point maps into the diagonal section over $t = 0$) and satisfy the closed
+ball bound $|b_2(x_i) - b_1(x_i)| \le |b_1(t)| |b_1(d_i)|$. We show that
+constancy of $|H|$ extends from the open $|t|$-ball to this closed $|t|$-ball.
+Fix $b_1$ and plug $x_i + b_1(t) b_1(d_i) U_i$ into the coordinate lifting
+problem over the restricted power series ring (Tate algebra)
+$O\langle U_1, \dots, U_a \rangle$, reducing to $b_1$ modulo $b_1(t)$. Formal
+\'etaleness of $B$ over $\FF_p[x_1, \dots, x_a]$ and $b_1(t)$-adic
+completeness of $O\langle U \rangle$ yield a unique homomorphism
+$B \to O\langle U \rangle$ solving this lifting problem. Specialized at any
+integral tuple $u \in O^a$, this map gives the unique homomorphism $B \to O$
+with the given residue map and coordinate values $b_1(x_i) + b_1(t) b_1(d_i) u_i$:
+uniqueness follows from the fact that the diagonal of the separated \'etale
+coordinate map $\Spec B \to \AAff^a_{\FF_p}$ is open, while the source
+$\Spec O$ of the evaluation is local (so any open subset containing the closed
+point is all of $\Spec O$). For each generator of $H$, its image in
+$O\langle U \rangle$ takes values of norm at most $|H|_{b_1}$ at every tuple
+with $\max_i |U_i| < 1$. The same bound holds on the closed unit polydisc
+$\max_i |U_i| \le 1$ by taking Gauss maxima on radii $\rho < 1$ tending to~$1$:
+indeed, normalizing a maximal-modulus sum at radius $\rho$ and reducing modulo
+$\fm_O$ yields a nonzero polynomial over the infinite residue field $k_O$,
+which does not vanish identically on $k_O^a$ and therefore witnesses the Gauss
+maximum at a point with $\max_i |U_i| \le \rho < 1$. Thus
+$|H|_{b_2} \le |H|_{b_1}$. Reversing the roles of $b_1$ and $b_2$---permitted
+because $|b_2(x_i)| = |b_1(x_i)|$ for all logarithmic slots and hence
+$|b_2(t)| = |b_1(t)|$---gives $|H|_{b_1} = |H|_{b_2}$. Since both $u^* H$ and
+$v^* H$ are integrally closed by smooth pullback
+(Lemma~\ref{lem:c3-chain-closure}), the tilt norm test on smooth affine
+changes (Lemma~\ref{lem:c3-arith-tests}) gives $u^* H = v^* H$ on $W$.
+
+Now any two tilted points $b_1, b_2 \colon B \to O$ in the same open
+$|t|$-ball define a single evaluation $\Spec O \to W_0$ of the fibre product
+by setting $U_i = (b_2(x_i) - b_1(x_i))/(b_1(t) b_1(d_i)) \in O$. By residue
+equality and $|b_1(t)| < 1$, its closed point lies on the diagonal section
+over $t = 0$, so the evaluation lands in the smooth open $W$. Since the two
+admissible input structures $(u^*(\text{labels}), u^* H)$ and
+$(v^*(\text{labels}), v^* H)$ agree on $W$, smooth functoriality of $\cT$
+pulls both towers back to the very same tower on $W$. The unique lift of this
+evaluation to stage $i$ on $W$ projects under $u$ and $v$ to the unique lifts
+of $b_1$ and $b_2$ to $Y_i$. Pullback of the centre ideals $C_i$ and of each
+individual labelled closed set $B_{i,l}$ therefore yields $|C_i|_{b_1} = |C_i|_{b_2}$
+and identical label membership at the lifted closed points.
+\end{proof}
+
+\section{The ideal of the integer window}
+
+\begin{definition}[Admissible constants and window ideals]
+For integers $D, D' > 0$, $m, s' \in \NN$, and nonnegative integral weights
+$A = (A_0, \dots, A_{m-1}) \in \NN^m$, put $\Theta = (D, m, A, D', s')$. Given
+a ball stable ideal $J$ on $X$ and a tilted ideal $J_b$ for $(J, D)$ on a
+strict chart, apply the functorial tower rule $\cT$ to the tilt $\Spec B$
+equipped with its tilted labels and $J_b$, and set
+\[
+  N(b) = \prod_{0 \le i < m} |C_i|_b^{A_i}
+\]
+for every tilted point $b \colon B \to O$. Here the product runs over the
+individual centres $C_i$ (including any unit centre), with the empty product
+understood as~$1$.
+
+The tuple $\Theta$ is \emph{admissible} for $(X, J, \cT)$ if around every
+boundary point of $X$ there exists an open strict chart with tilt $\Spec B$
+and a tilted ideal $J_b$ for $(J, D)$ satisfying the following three
+requirements:
+\begin{enumerate}
+  \item The tilted data form an admissible normal crossings input for $\cT$,
+        and on $Y_m$ the labels $B_{m,l}$ and the pulled-back ideal
+        $J_b \cO_{Y_m}$ have strict normal crossings (including regularity of
+        $Y_m$ and local principality of $J_b \cO_{Y_m}$). The union of the
+        labels is the full inverse image of $V(M)$, and all labels with index
+        $l \ge s'$ are empty.
+  \item The stage $Y_m$ is the normalized blowup of $\Spec B$ along an ideal
+        $K_b \subseteq B$ supported on $V(M)$ satisfying
+        $|K_b|_b = N(b)^e$ for all tilted tests $b$, for some positive
+        integer $e$ depending on the chart.
+  \item There exists an integrally closed mixed ideal $K_C \subseteq A$
+        supported on $V(M)$ satisfying $|K_C|_P = N(b)^{D'}$ for all
+        pairs~\textup{(C)} on the chart.
+\end{enumerate}
+
+A \emph{window ideal} for $(X, J, \cT, \Theta)$ is a globally integrally
+closed ideal $K \subseteq \cO_X$, supported on the boundary $V(\pi)$, such
+that $|K|_P = N(b)^{D'}$ for every strict chart with colours (not necessarily
+open), every identified tilt, every tilted ideal $J_b$ for $(J, D)$, and every
+pair~\textup{(C)} on that chart.
+\end{definition}
+
+\begin{lemma}[Transfer of powers of ideal norms]\label{lem:c3-arith-power}
+On a strict chart, let an ideal on either the mixed side or the tilt side be
+supported on the boundary and have norm constant on the open $|t|$-balls. Then
+on the other side there exists an integrally closed ideal supported on the
+boundary whose norm equals, for all pairs~\textup{(C)}, a fixed positive
+integral power of the given norm. This exponent can be replaced by any
+positive multiple.
+\end{lemma}
+\begin{proof}
+We invoke the two approximations of the bidirectional approximation lemma
+(\extref{lem:c3-disc-approx}{Book~IV}) after passing to the $(p, M)$-adic
+completion $\widehat{S}$ of $S$. Let us verify the passage to its setting.
+Because $S$ is Noetherian and flat over $R = \ZZ_{(p)}$, its $(p, M)$-adic
+completion $\widehat{S}$ is Noetherian, $p$-adically complete, and
+$p$-torsion-free. Since $(p, M) = (F, M)$ in $S$, the quotients
+$\widehat{S}/(F)$ and $\widehat{S}/(p)$ are the $M$-adic completions
+$\widehat{A}_M$ and $\widehat{B}_M$. The coordinates $x_1, \dots, x_a$ form a
+$p$-basis of $\widehat{S}/p$: relative Frobenius for the \'etale coordinate
+map $\FF_p[x] \to B$ gives the finite free $p$-box decomposition
+$B = \bigoplus_{0 \le I < p} B^p x^I$, and completing along $M$ (whose
+topology coincides with the $M^p$-adic topology) preserves this direct sum
+decomposition. All tilted and mixed tests extend uniquely by continuity to
+$\widehat{B}_M$ and $\widehat{S}$, using $r = |b(M)| < 1$ on the tilt and the
+$(p, [b(M)])$-adic topology of $W(O)$ (with $|p| \le r$) on the Witt side;
+conversely, restricting continuous tests recovers the original tests. Finally,
+any finite approximation modulo a power of $M$ in $\widehat{A}_M$ or
+$\widehat{B}_M$ can always be represented by an element of the original affine
+ring $A$ or $B$.
+
+Choose $h \ge 1$ so that $M^{h-1}$ lies in the initial ideal, and fix a finite
+generating set for that ideal. Its norm $c$ at any test satisfies
+$c \ge r^{h-1} > r^h$.
+
+For the direction from mixed to tilt, apply the first approximation of
+(\extref{lem:c3-disc-approx}{Book~IV}) at cutoff $m = h$ to lifts in $S$ of
+each generator of the mixed ideal. For each generator, this identifies its
+norm at the canonical lift $j_b$ truncated below at $r^h$, raised to a
+$p$-power $p^{s_\nu}$, with the norm of a tilt function truncated below at
+$r^{h p^{s_\nu}}$. Choose a single common $p$-power $q$ by raising the
+resulting tilt functions to suitable $p$-powers, approximate them in $B$
+modulo $M^{hq}$, and form the ideal generated by these functions together with
+$M^{hq}$. Taking maxima over the generators gives norm $c^q$ at the canonical
+lift $j_b$ of any tilted point $b$. For any mixed lift $j$ paired with $b$
+via~(C), the ordinary and relative first-component bounds of~(C) place $j$
+within normalized distance at most $r < |t|$ of $j_b$ with the same residue
+map, so the open-ball constancy hypothesis gives $|I|_P = |I|_{j_b}$ and hence
+norm $c^q$ for the pair $(P, b)$.
+
+For the reverse direction from tilt to mixed, apply the second approximation
+of (\extref{lem:c3-disc-approx}{Book~IV}) at precision $m = h$ to lifts of
+each generator of the tilt ideal, obtaining finitely many monic polynomials
+over $\widehat{S}$ that split at every mixed lift $j$ in $U = W(O)/(j(F))$.
+For a fixed pair~(C) $(P, b)$, every exact tilted representative $z$ of $P$
+differs from $b$ by at most $r < |t|$ in ordinary and relative logarithmic
+coordinates with the same residue map, so by open-ball constancy all exact
+tilted representatives give the same ideal norm $c = |H|_b > r^h$. Every root
+of every split polynomial approximates $[z(g_\nu)]$ for some exact
+representative $z$ and generator $g_\nu$ to error at most $r^h < c$, so no
+root has norm exceeding $c$; conversely, picking one exact representative $z$
+and a generator attaining norm $c$ there produces a root of norm $c$. Hence
+the maximum norm over all roots of all these polynomials equals $c$. For any
+monic polynomial $T^d + a_1 T^{d-1} + \dots + a_d$ over an algebraically
+closed valued field, the largest root norm equals
+$\max_{1 \le i \le d} |a_i|^{1/i}$: the inequality $\ge$ follows from expressing
+the $a_i$ as elementary symmetric functions of the roots, and the inequality
+$\le$ follows from applying the ultrametric inequality to the polynomial
+equation satisfied by a root of maximum norm. Choose a positive integer $q$
+divisible by all positive indices $i$ appearing across all these polynomials.
+Approximate each coefficient $a_i$ in $A$ modulo $M^{hi}$, and take the ideal
+in $A$ generated by all resulting $a_i^{q/i}$ together with $M^{hq}$. Because
+$r^{hi} < c^i$, the approximation modulo $M^{hi}$ does not alter the maximum
+norm, which equals $c^q$ as required. Note that this step relies on algebraic
+closedness of $\Frac(U)$ and sharp surjectivity for every allowed test ring
+$O$, just as in (\extref{lem:c3-disc-approx}{Book~IV}).
+
+On either side, replacing the constructed ideal by its integral closure leaves
+every norm unchanged (by applying the ultrametric inequality to a monic
+equation of integral dependence). Finally, raising the ideal to any positive
+integral power and taking integral closure replaces the exponent $q$ by any
+positive multiple.
+\end{proof}
+
+\begin{theorem}[Admissible constants exist]\label{thm:c3-arith-constants}
+For every ball stable ideal $J$ on window data $X$ and every functorial
+logarithmic resolution tower rule $\cT$ over $\FF_p$ with $s$ initial labels,
+there exist admissible constants $\Theta$.
+\end{theorem}
+\begin{proof}
+Cover the boundary $V(\pi)$ by finitely many open strict charts using
+Lemma~\ref{lem:c3-arith-cover} and quasi-compactness of $X$. If the boundary
+is empty, put $D = D' = 1$ and $m = s' = 0$, which are vacuously admissible.
+Otherwise, apply Lemma~\ref{lem:c3-arith-power} in the forward direction (from
+mixed to tilt) on each chart of the finite cover and take a common positive
+multiple $D$ of the resulting exponents. This supplies an integrally closed
+tilted ideal $J_b$ for $(J, D)$ on each tilt. By the first paragraph of the
+proof of Lemma~\ref{lem:c3-arith-graph}, each tilt equipped with its labels
+and $J_b$ is an admissible normal crossings input for $\cT$. Choose $m$ at
+least the maximum of the dimensions of the finitely many tilts, and choose
+$s'$ strictly larger than every index of a nonempty label appearing on stage
+$Y_m$ across the finitely many charts (or $s' = 0$ if none occur). By the
+axioms for $\cT$, this verifies requirement~(1) of admissibility.
+
+On each chart of the finite cover, consider on the $m$-th stage $Y_m$ a
+product of the transformed centre ideals $C_i \cO_{Y_m}$ ($0 \le i < m$) with
+nonnegative integer exponents $A_i$. Each $C_i \cO_{Y_m}$ is an invertible
+ideal sheaf on $Y_m$: on its own blowup $Y_{i+1} = \Bl_{C_i}(Y_i)$ it is the
+tautological invertible ideal sheaf $\cO_{Y_{i+1}}(1)$, and every stage $Y_k$
+is integral because $Y_k$ is reduced and contains the irreducible dense open
+$\Spec B \setminus V(M)$ (as $B$ is a domain). We choose common weights $A_i$
+across the finitely many charts so that the resulting invertible ideal sheaf
+$L = \prod_{i < m} (C_i \cO_{Y_m})^{A_i}$ is relatively very ample over
+$\Spec B$. Proceed inductively in $i$: start on $Y_0 = \Spec B$ with the unit
+ideal $L_0 = \cO_{Y_0}$, which is relatively very ample over $\Spec B$. Given
+an invertible ideal sheaf $L_i \subseteq \cO_{Y_i}$ that is relatively very
+ample over $\Spec B$, choose an integer $h \ge 1$ large enough that
+$C_i L_i^{h-1}$ is generated by finitely many global sections on $Y_i$
+simultaneously on every chart of the finite cover, by finiteness and Serre
+generation (Stacks Project, Tag~01Q3). Using these global generators, the
+blowup $Y_{i+1} = \Bl_{C_i}(Y_i) \cong \Bl_{C_i L_i^{h-1}}(Y_i)$ embeds as a
+closed subscheme of $Y_i \times_{\Spec B} \PP^d_B$, because its Rees algebra
+is a quotient of the polynomial algebra in those generators and twisting by an
+invertible ideal does not change the blowup. Under this embedding, the
+pullback of $\cO_{\PP^d}(1)$ is the transformed ideal
+$(C_i L_i^{h-1}) \cO_{Y_{i+1}}$. Tensoring with the pullback of $L_i$ yields
+the transform $L_{i+1} = (C_i \cO_{Y_{i+1}}) (L_i \cO_{Y_{i+1}})^h$, which is
+relatively very ample over $\Spec B$ via the Segre embedding. Induction up to
+$i = m$ yields common positive weights $A_0, \dots, A_{m-1}$ across all charts
+(including the empty list when $m = 0$).
+
+Writing $f \colon Y_m \to \Spec B$, set $K_b = f_* L \subseteq f_* \cO_{Y_m} = \cO_{\Spec B}$
+(using proper birationality of $f$ and normality of $B$). Then $K_b$ is an
+ideal of $B$ equal to the unit ideal off $V(M)$, and because $L$ is globally
+generated by sections in $K_b$ (being relatively very ample over the affine
+base $\Spec B$), its pullback satisfies $K_b \cO_{Y_m} = L$. Start with a
+finite tuple of sections of $K_b$ defining a closed immersion
+$Y_m \hookrightarrow \PP^r_B$ and enlarge it to a finite generating set of
+$K_b$ without losing the closed-immersion property: indeed, the rational
+projection back to the original coordinates is defined everywhere along the
+image of $Y_m$ (as the original sections already generate $L$), so the
+enlarged morphism is an immersion, and it is proper because $Y_m \to \Spec B$
+is proper, hence a closed immersion. Its image coincides with the ordinary
+blowup $\Bl_{K_b}(\Spec B)$, since both are the reduced closures inside
+projective space of the same graph over the dense open complement
+$\Spec B \setminus V(M)$. Since $Y_m$ is regular (hence normal), $Y_m$ is also
+the normalized blowup of $K_b$. Taking $e = 1$, unique lifting of tilted
+evaluations to $Y_m$ gives $|K_b|_b = |K_b \cO_{Y_m}|_{\tilde{b}} = |L|_{\tilde{b}} = N(b)^1$
+for every tilted test $b$. This verifies requirement~(2).
+
+By Lemma~\ref{lem:c3-arith-centres}, each $|C_i|_b$---and hence
+$|K_b|_b = N(b)$---is constant on the open tilted $|t|$-balls. Applying
+Lemma~\ref{lem:c3-arith-power} in the reverse direction (from tilt to mixed)
+to $K_b$ on each chart of the finite cover and taking a common positive
+multiple $D'$ of the resulting exponents yields integrally closed mixed ideals
+$K_C$ supported on $V(M)$ with $|K_C|_P = N(b)^{D'}$ for all pairs~(C),
+verifying requirement~(3).
+\end{proof}
+
+\begin{lemma}[Using arbitrary charts]\label{lem:c3-arith-link}
+Assume that $J$ is ball stable and that $\Theta$ is admissible. Then a
+tilted ideal $J_b$ for $(J, D)$ exists uniquely on every strict chart (not
+necessarily open). Moreover, for any smooth-map diagram
+$\Spec B_1 \xleftarrow{u} Z \xrightarrow{v} \Spec B_2$ as in
+Lemma~\ref{lem:c3-arith-graph} where the mixed ideals pull back and the target
+chart carries a tilted ideal $J_{b,2}$, we have $v^* J_{b,2} = u^* J_{b,1}$
+locally on $Z$. On any pair of corresponding evaluations linked by the
+diagram, every centre norm $|C_i|$ and every label membership test at the
+lifted closed point agree at every stage~$i$.
+\end{lemma}
+\begin{proof}
+Uniqueness of $J_b$ on any strict chart follows immediately from the tilt norm
+test of Lemma~\ref{lem:c3-arith-tests}, because every tilted test admits a
+mixed partner and the norm formula $|J_b|_b = |J|_P^D$ pins down all norms.
+
+For existence on an arbitrary strict chart $\Spec A_1 \to X$, consider any
+boundary point $z_1 \in V(M_1) \subset \Spec A_1$. Its image in $X$ lies in an
+open witnessing chart $\Spec A_2 \subseteq X$ supplied by admissibility, with
+tilted ideal $J_{b,2}$ on $\Spec B_2$. Restricting $\Spec A_1$ to the preimage
+of $\Spec A_2$ gives an \'etale (hence smooth) map pulling back the window
+data and $J$. Apply Lemma~\ref{lem:c3-arith-graph} locally near $z_1$ to
+obtain an affine \'etale neighbourhood $u_\alpha \colon Z_\alpha \to \Spec B_1$
+(an isomorphism over $V(M_1)$ near $z_1$) with a smooth morphism
+$v_\alpha \colon Z_\alpha \to \Spec B_2$, and set
+$H_\alpha = v_\alpha^* J_{b,2}$ on $Z_\alpha$. By smooth pullback
+(Lemma~\ref{lem:c3-chain-closure}), $H_\alpha$ is integrally closed. At every
+tilted evaluation $\tilde{b}$ of $Z_\alpha$ over the punctured tube,
+Lemma~\ref{lem:c3-arith-graph} implies that $|H_\alpha|_{\tilde{b}} = |J|_{P_1}^D$
+for any mixed partner $P_1$ of $u_\alpha \circ \tilde{b}$ on the first chart.
+On the fibre product $Z_\alpha \times_{\Spec B_1} Z_\beta$ of any two such
+neighbourhoods, evaluate at any tilted test over the tube and select a single
+mixed partner on the first chart for its projection to $\Spec B_1$: the norms
+of the two pullbacks of $H_\alpha$ and $H_\beta$ both equal $|J|_{P_1}^D$.
+Because the projections from $Z_\alpha \times_{\Spec B_1} Z_\beta$ are \'etale
+over $\Spec B_1$, both pulled-back ideals are integrally closed and hence
+equal by the tilt norm test of Lemma~\ref{lem:c3-arith-tests} applied
+componentwise. Over $\Spec B_1 \setminus V(M_1)$, adjoin the open affine
+$\Spec B_1[1/M_1]$ carrying the unit ideal. These data form compatible descent
+data for ideals on an \'etale cover of $\Spec B_1$. Passing to a finite
+subcover by quasi-compactness, faithfully flat descent yields a unique ideal
+$J_{b,1} \subseteq B_1$ pulling back to $H_\alpha$ on each $Z_\alpha$ and to
+$(1)$ off $V(M_1)$. The descended ideal $J_{b,1}$ is integrally closed by
+faithful flatness applied to any integral dependence relation (equivalently,
+by Lemma~\ref{lem:c3-chain-closure} and faithful flatness). Every tilted test
+on $\Spec B_1$ lifts through the boundary section to some $Z_\alpha$ as in
+Lemma~\ref{lem:c3-arith-graph}, yielding $|J_{b,1}|_{b_1} = |J|_{P_1}^D$ for
+all pairs~(C).
+
+The exact same norm comparison on an affine open cover of $Z$ proves the local
+equality $v^* J_{b,2} = u^* J_{b,1}$ for any smooth-map diagram of
+Lemma~\ref{lem:c3-arith-graph} in which both tilted ideals exist. Since all
+labelled boundary sets also have equal pullbacks on $Z$, both admissible
+inputs pull back to the same input on $Z$, and smooth functoriality of $\cT$
+pulls both towers back to the exact same tower on $Z$. Unique lifting of
+evaluations from $Z$ to every stage (by properness) then yields the required
+equality of every centre norm and every label membership test at the lifted
+closed points.
+\end{proof}
+
+\begin{proofidea}[Idea of the proof of Theorem~\ref{thm:c3-arith-window}]
+Admissibility already supplies integrally closed candidate ideals $K_C$ on an
+open strict cover of the boundary, with norms matching $N(b)^{D'}$. On every
+affine overlap of two such charts, the smooth-map tilt graph
+(Lemma~\ref{lem:c3-arith-graph}) and arbitrary-chart tower linkage
+(Lemma~\ref{lem:c3-arith-link}) show that the two tilt towers give the same
+product $N(b)$, so the mixed norm test identifies the two candidates on the
+overlap and glues them (with the unit ideal off the boundary) into a unique
+global ideal $K$. Ball stability of $K$ then descends directly from the
+tilted-ball constancy of every centre norm proved in
+Lemma~\ref{lem:c3-arith-centres}.
+\end{proofidea}
+
+\begin{theorem}[Existence, uniqueness, and ball stability]
+\label{thm:c3-arith-window}
+For every ball stable ideal $J$ on window data $X$ and every admissible tuple
+of constants $\Theta$, there exists a unique window ideal $K$. Every window
+ideal for these data is ball stable.
+\end{theorem}
+\begin{proof}
+Take the mixed ideals $K_C$ supplied on the witnessing open charts of
+admissibility. On any overlap of two such open charts, let $P$ be a mixed test
+on the first chart centred in the overlap, and let $b$ be its first-component
+tilt. Projecting $P$ to the second chart through the overlap and lifting $b$
+to the tilt graph of Lemma~\ref{lem:c3-arith-graph} gives a pair~(C) on the
+second chart; by Lemma~\ref{lem:c3-arith-link}, the values of $N$ on the two
+charts agree. Consequently the norms of the two mixed ideals $K_C$ agree at
+$P$. Since this holds on every affine open subscheme of the overlap, the mixed
+norm test of Lemma~\ref{lem:c3-arith-tests} shows that the two ideals coincide
+on the overlap. Glue these ideals across the open cover of the boundary and
+with the unit ideal $\cO_X$ on $X \setminus V(\pi)$ to obtain a coherent ideal
+$K \subseteq \cO_X$ supported on $V(\pi)$. Because integral dependence can be
+checked on affine opens via localization, $K$ is globally integrally closed.
+Starting from any pair~(C) on an arbitrary strict chart $\Spec A_1 \to X$ and
+projecting to one of the witnessing open charts containing the image of its
+centre, the same graph and linkage comparison
+(Lemmas~\ref{lem:c3-arith-graph} and~\ref{lem:c3-arith-link}) establishes the
+full window norm identity $|K|_P = N(b)^{D'}$ on every strict chart.
+Uniqueness of $K$ follows directly from the mixed norm test
+(Lemma~\ref{lem:c3-arith-tests}) on the open cover (and equality with $\cO_X$
+off the boundary).
+
+For ball stability, take two mixed lifts $j, j'$ in the same open $|t|$-ball
+on an arbitrary strict chart. Their first components $b = j_0$ and $b' = j'_0$
+lie in the same open $|t|$-ball on the tilt by the first-component test of
+Lemma~\ref{lem:c3-arith-balls}. Using the unique tilted ideal $J_b$ from
+Lemma~\ref{lem:c3-arith-link} and applying Lemma~\ref{lem:c3-arith-centres},
+we find $N(b) = N(b')$, and therefore
+$|K|_P = N(b)^{D'} = N(b')^{D'} = |K|_{P'}$.
+\end{proof}
+
+\section{The labelled normalized blowup}
+
+\begin{definition}[Window colours]
+Let $\nu \colon W \to X$ be a normalized blowup of the window ideal $K$. For
+each $l \in \NN$, the \emph{$l$-th window colour} on $W$ is the subset of
+points $w \in W$ satisfying the following existence test: there exist a strict
+chart with colours on $X$, a tilted ideal $J_b$ for $(J, D)$ on its tilt, an
+allowed test ring $O$, and a pair~\textup{(C)} $(P, b)$ valued in $O$ such
+that $P$ lifts to $W$ with closed point (centre) $w$, and $b$ lifts to the
+stage $Y_m$ with closed point in the tilted label $B_{m,l}$. This definition
+applies to every index $l \in \NN$, prior to truncating at $s'$.
+\end{definition}
+
+\begin{lemma}[Comparing the two boundaries]\label{lem:c3-arith-order}
+On each open chart witnessing admissibility, there is an order isomorphism and
+homeomorphism
+\[
+  \{M = 0\}\text{ on } W \ \longrightarrow\ \{M = 0\}\text{ on } Y_m
+\]
+carrying the centres of \emph{every} pair~\textup{(C)} (over every allowed
+test ring $O$) to one another. At corresponding boundary points, the mixed
+model $W$ has strict normal crossings, and local branch equations can be
+chosen on both models so that they have the exact same norms on all
+corresponding tests centred at generizations of these points.
+\end{lemma}
+\begin{proof}
+Work on a witnessing open chart $\Spec A \subseteq X$ (with tilt $\Spec B$)
+and consider the two ideals
+\[
+  K^e \subseteq A, \qquad K_b^{D'} \subseteq B.
+\]
+Their norms agree at every pair~(C) by the two norm formulas for $N$:
+$|K^e|_P = N(b)^{D' e} = |K_b^{D'}|_b$. Taking positive integral powers does
+not alter the normalized blowups (by the Veronese description), so
+$\NBl_{K^e}(\Spec A) = W|_{\Spec A}$ and $\NBl_{K_b^{D'}}(\Spec B) = Y_m$.
+The norm of $K^e$ is constant on the open $|t|$-balls by
+Theorem~\ref{thm:c3-arith-window}, and the norm of $K_b^{D'}$ is constant on
+the open tilted $|t|$-balls by Lemma~\ref{lem:c3-arith-centres}. These open
+$|t|$-balls contain all open polydiscs of normalized radius $r^{1/r_0} = |t|$
+in every coordinate: indeed, a coordinate expansion in the logarithmic slots
+incorporates the factors $d_i$, its evaluations have the same residue map on
+the entire chart, and the required error bound in the relevant untilt follows
+by reducing first components as in Lemma~\ref{lem:c3-arith-balls}.
+
+We next verify the coordinate-count inequality $2a + 1 \le r_0$ needed to
+invoke the boundary-centre transfer theorem (\extref{thm:c3-disc-order}{Book~IV}),
+where $a$ is the total number of coordinates including the residue directions.
+If the boundary $V(M)$ on the chart is empty, the lemma is vacuous; otherwise,
+pick a closed point $z_0$ of the nonempty finite-type $\FF_p$-scheme
+$V(M) = \Spec A/(M)$. By the Nullstellensatz, $\kappa(z_0)$ is finite over
+$\FF_p$. Since $S$ is \'etale over $R[x_1, \dots, x_a]$ and $p$ vanishes at
+$z_0$, the local ring $S_{z_0}$ has dimension $a + 1$, and quotienting by the
+regular parameter $F = p - Mg$ yields $\dim \cO_{X, z_0} = \dim A_{z_0} = a$.
+By the dimension bound on $X$, we get $a \le n$, and hence
+$2a + 1 \le 2n + 1 \le r_0$. The chart completions and $p$-box basis are as in
+Lemma~\ref{lem:c3-arith-power}; both $A$ and $B$ are normal excellent affine
+domains, and the bounded-seminorm realizations required in
+(\extref{thm:c3-disc-order}{Book~IV}) were established in
+Lemma~\ref{lem:c3-arith-tests}. Applying the boundary-centre transfer theorem
+(\extref{thm:c3-disc-order}{Book~IV}) therefore yields the order isomorphism
+and homeomorphism on $\{M = 0\}$, carrying mixed centres to tilted centres for
+a sufficiently large test ring $O_{\mathrm{big}}$.
+
+We now show that this same identification carries the centres of every
+pair~(C) to one another for \emph{every} allowed test ring $O$. In the proof
+of (\extref{thm:c3-disc-order}{Book~IV}) via strict Rees inequalities, the
+comparing powers, split polynomials, and approximating functions in $A$ and
+$B$ are constructed inside the common chart ring independently of $O$, and
+membership of the resulting elements in the normalized graded pieces
+$\overline{(K^e)^d}$ and $\overline{(K_b^{D'})^d}$ has already been certified
+algebraically using $O_{\mathrm{big}}$. For any other allowed test ring $O$
+and any pair~(C) $(P, b)$ over $O$, the same strict inequalities are
+equivalent by the two approximation formulas of
+(\extref{lem:c3-disc-approx}{Book~IV}) together with constancy of the lifted
+centre on the open polydisc of radius $r^{1/r_0}$ on each side. To verify the
+latter constancy for representatives within distance $r < r^{1/r_0}$ over $O$,
+we connect any two such mixed lifts by the coordinate expansion: fix the
+initial Witt lift $j$, express the coordinate differences $j'(x_i) - j(x_i)$
+in the untilt $U' = W(O)/(j'(F))$, divide by the nonzero images of $j(d_i)$,
+and choose sharp preimages $y_i \in O$ ($|y_i| \le r < r^{1/r_0}$) of these
+quotients. Evaluating the coordinate expansion at $Y_i = [y_i]$ converges in
+$W(O)$ (as $|y_i| < 1$), and the resulting map agrees with $j'$ in $U'$ by
+\'etaleness of $S$ over $R[x]$ (open diagonal over the local ring $U'$) and
+equality of residue maps. The new equation generates the same distinguished
+ideal $(j'(F))$ by reduction to the residue Witt ring $W(k_O)$, exactly as in
+Lemma~\ref{lem:c3-arith-tests}. On the tilt side we use the ordinary
+coordinate expansion. Thus the polydisc centre-constancy theorem
+(\extref{thm:c3-disc-chart}{Book~IV}) applies over $O$. Equivalently, all
+strict Rees tests satisfied at a mixed centre $w$ determine all strict Rees
+tests at its tilted partner via the finite coefficient lists of the reverse
+approximation, which are independent of $O$. Comparing $(P, b)$ with a pair
+over $O_{\mathrm{big}}$ centred at $w$ and invoking the Rees strict-inequality
+lemma (\extref{lem:c3-disc-rees}{Book~IV}) pins down the centre of $b$ on
+$Y_m$ as the image of $w$ under the fixed homeomorphism.
+
+For the strict normal crossings and matched branch equations assertions, we
+invoke the snc-transfer theorem (\extref{thm:c3-disc-snc}{Book~IV}), using the
+known strict normal crossings on the tilt $Y_m$. Because here the mixed base
+is the uncompleted ring $R = \ZZ_{(p)}$ rather than $\ZZ_p$, we verify the
+base-ring assumptions at each step of that transfer:
+\begin{itemize}
+  \item In the common-chart refinement lemma
+        (\extref{lem:c3-disc-refine}{Book~IV}), only the regular tilt chart
+        $H_s$ of $Y_m$ requires refinement, and $H_s$ is of finite type over
+        $\FF_p$. One obtains its new coordinates directly by adjoining to the
+        branch parameters the remaining regular parameters and lifts of a
+        separating transcendence basis of the residue field, yielding an
+        \'etale map to affine space after shrinking; lifting an \'etale
+        presentation to characteristic zero by lifting the defining equations
+        together with their invertible Jacobian and completing along $(p, M')$
+        produces the strict ring $S'$. The coordinate count $a$ is unchanged
+        by birationality and the dimension formula over $\FF_p$. On the mixed
+        side, the refined ring is $D_o = S'/(p - M' u \Phi(g))$ in the
+        notation of (\extref{lem:c3-disc-refine}{Book~IV}), which is regular
+        at the boundary prime with the branch coordinates forming part of a
+        regular system of parameters by the same cotangent calculation.
+  \item In the chart-comparison map lemma
+        (\extref{lem:c3-disc-map}{Book~IV}), the mixed affine chart $A$ to
+        which $D_o$ is compared need only be excellent and normal with
+        finite-type boundary over $\FF_p$; excellence ensures that its
+        normalized ratio ring $H_o$ is finite over the ordinary ratio ring.
+  \item In the snc-transfer theorem (\extref{thm:c3-disc-snc}{Book~IV}), the
+        complete base $\ZZ_p$ enters solely to realize bounded seminorms on
+        the completed local rings; those completed rings carry canonical
+        continuous maps from $\ZZ_p$ because $p$ lies in their ideals of
+        definition. Furthermore, the finite injection of completed domains
+        there automatically has separable fraction-field extension because the
+        smaller ring is mixed of characteristic zero (by flatness over $R$ and
+        generic density of the complement of the boundary).
+\end{itemize}
+In particular, completeness of $R = \ZZ_{(p)}$ is never required. This
+verifies strict normal crossings on $W$ and the existence of matched branch
+equations on $W$ and $Y_m$. Finally, once these local branch equations are
+constructed, the correction proof of their norm agreement in
+(\extref{thm:c3-disc-snc}{Book~IV}) uses only the correspondence~(C), the
+determinant bound, and the untilt properties, and therefore holds verbatim for
+every allowed test ring $O$.
+\end{proof}
+
+\begin{proofidea}[Idea of the proof of Theorem~\ref{thm:c3-arith-regular}]
+Properness, flatness over $R = \ZZ_{(p)}$, and the isomorphism off $V(\pi)$
+follow from excellence of $X$ and generic density of $X \setminus V(\pi)$. On
+each witnessing open chart, Lemma~\ref{lem:c3-arith-order} gives a
+homeomorphism and order isomorphism between the boundaries of $W$ and $Y_m$
+that equates the $l$-th window colour with the preimage of $B_{m,l}$,
+transporting closedness, coverage, truncation at $s'$, and the distinct
+regular-parameter condition directly from $Y_m$ to $W$. Local principality of
+$J \cO_W$ is deduced by comparing $|J^D|$ against the matched mixed branch
+monomial $h$ of $J_b \cO_{Y_m}$: a centred discrete valuation test forces
+$J^D \cO_{W,w} = (h)$, making $J \cO_{W,w}$ invertible and hence principal.
+\end{proofidea}
+
+\begin{theorem}[The coloured regularity assertion]
+\label{thm:c3-arith-regular}
+For any ball stable input $(X, J)$ with admissible constants $\Theta$ and any
+window ideal $K$, a proper normalized blowup $\nu \colon W \to X$ of $K$
+exists. Every such normalized blowup $W$ is a coloured simple normal crossings
+scheme over $R$ with boundary $\pi \cO_W$ and the first $s'$ window colours.
+The transformed ideals $J \cO_W$ and $T_m \cO_W$ are locally principal
+generated by non-zero-divisors, and every local ring of $W$ has dimension at
+most $n$.
+\end{theorem}
+\begin{proof}
+Because $X$ is of finite type over $R = \ZZ_{(p)}$, it is excellent, so the
+normalization of the ordinary blowup $\Bl_K(X)$ is finite over $\Bl_K(X)$. The
+ordinary blowup is projective and is an isomorphism off $V(K) \subseteq V(\pi)$.
+These properties are canonical and imply that the normalized blowup
+$\nu \colon W \to X$ exists, is proper, and is an isomorphism off $V(\pi)$
+(since $X$ is already regular, hence normal, off $V(\pi)$). Every component of
+$W$ has dense complement of the boundary and dominates $\Spec R$, as is
+visible also on the affine ratio charts. Hence $p$ remains a non-zero-divisor
+on $W$, proving flatness over the discrete valuation ring $R$. Separatedness
+and finite type over $R$ hold by composition. The pulled-back boundary
+$V(\pi \cO_W)$ remains nowhere dense, its ideal $\pi \cO_W$ still contains
+$(p)$, and $T_m \cO_W$ remains invertible with non-zero-divisor generators.
+
+On any open chart $U = \Spec A \subseteq X$ witnessing admissibility, we claim
+that the $l$-th window colour restricted to $\nu^{-1}(U)$ is precisely the
+inverse image $\phi^{-1}(B_{m,l})$ under the homeomorphism
+$\phi \colon \{M = 0\}_W \xrightarrow{\sim} \{M = 0\}_{Y_m}$ of
+Lemma~\ref{lem:c3-arith-order}. For the inclusion $\subseteq$, take any
+witness $(U_1, J_{b,1}, P_1, b_1)$ placing a point $w \in \nu^{-1}(U)$ in the
+$l$-th window colour. Since $\nu(w) \in U$, the mixed evaluation $P_1$
+factors through the preimage of $U$ in $U_1$. Comparing this open of $U_1$
+with $U$ via Lemmas~\ref{lem:c3-arith-graph} and~\ref{lem:c3-arith-link}
+produces a pair~(C) $(P, b)$ on $U$ such that $P$ is the projection of $P_1$
+(hence lifts to the same point $w \in W$ by uniqueness of lifts) and $b$ lifts
+into $B_{m,l}$ on $Y_m$. Lemma~\ref{lem:c3-arith-order} then gives
+$\phi(w) \in B_{m,l}$. Conversely, for any boundary point $w \in \nu^{-1}(U)$
+with $\phi(w) \in B_{m,l}$, Lemma~\ref{lem:c3-arith-tests} supplies a mixed
+test $P$ on $U$ centred at $w$ together with a tilted partner $b$; by
+Lemma~\ref{lem:c3-arith-order}, $b$ lifts to $\phi(w) \in B_{m,l}$, witnessing
+that $w$ lies in the $l$-th window colour. No point outside $V(\pi \cO_W)$ can
+belong to any window colour (as tests require $0 < |P(\pi)| < 1$). Because
+$\phi$ is a homeomorphism and $B_{m,l}$ is closed on $Y_m$, empty for
+$l \ge s'$, and satisfies $\bigcup_{l < s'} B_{m,l} = \{M = 0\}_{Y_m}$, it
+follows that all window colours on $W$ are closed, those of index $l \ge s'$
+are empty, and the first $s'$ window colours cover precisely $V(\pi \cO_W)$.
+
+At any boundary point $w \in \nu^{-1}(U)$ with image $y = \phi(w) \in Y_m$,
+the tilted labels passing through $y$ correspond bijectively to the local
+branches of $\{M = 0\}_{Y_m}$ at $y$, because each label present is cut out by
+a distinct regular parameter and their union is $\{M = 0\}_{Y_m}$. Since
+$\phi$ is an order isomorphism, it identifies the boundary generizations of
+$w$ belonging to each mixed branch with those of $y$ belonging to the
+corresponding tilted branch. By Lemma~\ref{lem:c3-arith-order}, $W$ is regular
+at $w$ and its boundary branches are distinct members of a regular system of
+parameters of $\cO_{W,w}$. This proves the labelled regular-parameter
+condition on $W$, including the generization test. Off the boundary,
+regularity already holds.
+
+Next we prove local principality of $J \cO_W$. At a boundary point $w$ with
+tilted partner $y = \phi(w)$, admissibility condition~(1) and unique
+factorization in the regular local ring $\cO_{Y_m, y}$ imply that
+$J_b \cO_{Y_m, y}$ is generated by a unit times $\prod_i y_i^{b_i}$ in the
+tilted branch parameters $y_i$ of Lemma~\ref{lem:c3-arith-order}. Let $z_i$ be
+the matched mixed branch equations in $\cO_{W,w}$ and put
+$h = \prod_i z_i^{b_i}$. At every mixed test $P$ centred at $w$ (taking a
+tilted partner $b$ centred at $y$), Lemma~\ref{lem:c3-arith-order} yields
+\[
+  |J^D|_P = |J|_P^D = |J_b|_b = \prod_i |y_i|_b^{b_i} = \prod_i |z_i|_P^{b_i} = |h|_P.
+\]
+We deduce that $J^D \cO_{W,w} = (h)$. Indeed, if $a \in J^D \cO_{W,w}$ were
+such that $x = a/h \notin \cO_{W,w}$, then by the normality argument of the
+chart-comparison map lemma (\extref{lem:c3-disc-map}{Book~IV}), the ideal
+$(\fm_{W,w}, x^{-1})$ of $\cO_{W,w}[x^{-1}]$ would be proper, so a discrete
+valuation dominating a localization at a maximal ideal containing it would be
+centred at $w$ and satisfy $|x| > 1$, i.e., $|a| > |h|$. Restricting this
+valuation to a small affine chart of $W$ around $w$ and realizing it via
+Lemma~\ref{lem:c3-arith-tests} would contradict $|J^D|_P = |h|_P$. Thus
+$J^D \cO_{W,w} \subseteq (h)$. If the quotient ideal $h^{-1} J^D \cO_{W,w}$
+were a proper ideal of $\cO_{W,w}$, then on a centred test $P$ (existing by
+Lemma~\ref{lem:c3-arith-tests}) all of its finitely many generators would have
+norm strictly less than~$1$, giving $|J^D|_P < |h|_P$, again a contradiction.
+Hence $J^D \cO_{W,w} = (h)$ with $h \neq 0$. An ideal $I_0$ in a local domain
+whose $D$-th power is nonzero principal $(h)$ is invertible---since
+$I_0 \cdot (h^{-1} I_0^{D-1}) = \cO_{W,w}$---and therefore principal generated
+by a non-zero-divisor. Away from the boundary, $J \cO_W = \cO_W$ is the unit
+ideal.
+
+Finally, at any boundary point $w \in \nu^{-1}(U)$, the dimension formula for
+finite-type integral schemes over the universally catenary DVR $R = \ZZ_{(p)}$
+gives
+\[
+  \dim \cO_{W,w} + \trdeg_{\FF_p} \kappa(w)
+  = 1 + \trdeg_{\QQ} \Frac(A) = a.
+\]
+Here the second equality follows by applying the exact same dimension formula
+at the finite-residue closed point $z_0 \in V(M) \subset \Spec A$ used in the
+proof of Lemma~\ref{lem:c3-arith-order}, where we already verified $a \le n$.
+Thus $\dim \cO_{W,w} \le a \le n$. Off the boundary, the bound follows
+directly from the hypothesis on $X$. This completes the proof.
+\end{proof}
+
+\begin{theorem}[Smooth change and the window properties]
+\label{thm:c3-arith-change}
+Under any map of window data $f \colon X' \to X$, ball stability pulls back.
+For any ball stable ideal $J$ on $X$, every admissible tuple $\Theta$ for
+$(X, J, \cT)$ remains admissible for $(X', f^* J, \cT)$. Any window ideal $K$
+on $X$ pulls back to a window ideal $f^* K$ on $X'$, and any cartesian base
+change $W \times_X X' \to X'$ of its normalized blowup $W \to X$ is a
+normalized blowup of $f^* K$ upstairs. For every index $l \in \NN$, the
+$l$-th window colour on $W \times_X X'$ is the exact inverse image of the
+$l$-th window colour on $W$. Thus every functorial logarithmic resolution
+tower rule $\cT$ over $\FF_p$ has all the window ideal properties.
+\end{theorem}
+\begin{proof}
+Pullback of ball stability was established in Lemma~\ref{lem:c3-arith-balls}.
+To verify admissibility of $\Theta$ upstairs, take any boundary point $z_1$ of
+$X'$, choose an open witnessing chart $U = \Spec A_2 \subseteq X$ containing
+$f(z_1)$ (with tilted ideals $J_{b,2}$ and $K_{b,2}$, exponent $e$, and mixed
+ideal $K_{C,2}$), and choose by Lemma~\ref{lem:c3-arith-cover} an open strict
+chart $U' = \Spec A_1 \subseteq f^{-1}(U)$ around $z_1$. Applying
+Lemma~\ref{lem:c3-arith-graph} locally at each boundary point of $U'$ and
+adjoining $\Spec B_1[1/M_1]$ gives an \'etale cover of $\Spec B_1$ by local
+graphs $u_\alpha \colon Z_\alpha \to \Spec B_1$ equipped with smooth maps
+$v_\alpha \colon Z_\alpha \to \Spec B_2$. Descend $v_\alpha^* J_{b,2}$ along
+this \'etale cover exactly as in the proof of Lemma~\ref{lem:c3-arith-link}
+(note that that descent requires only equality of the mixed ideals upon
+projection, not prior admissibility upstairs). This produces an integrally
+closed tilted ideal $J_{b,1}$ for $(f^* J, D)$ on $\Spec B_1$ such that
+$u_\alpha^* J_{b,1} = v_\alpha^* J_{b,2}$ on every $Z_\alpha$.
+
+On each $Z_\alpha$, the two admissible inputs agree, so smooth functoriality
+of $\cT$ pulls both towers back to the same tower on $Z_\alpha$. Consequently,
+all assertions of admissibility condition~(1) on $Y_m^{(1)}$, including
+vanishing of labels numbered $l \ge s'$ and exact coverage of $V(M_1)$,
+ascend along the smooth maps $v_\alpha$ and descend along the \'etale cover
+$\{u_\alpha\}$ over $V(M_1)$. For the labelled normal crossings regularity
+condition, we argue on the labelled ideals individually: reduced structures of
+divisors pull back under smooth maps, principality of an ideal descends along
+flat local maps by invariance of the minimal number of generators, and linear
+independence of regular parameters both ascends along smooth maps and descends
+along \'etale maps via the injection of cotangent spaces after residue field
+extension for smooth morphisms. Off the boundary, the statement holds directly
+on the isomorphism locus $\Spec B_1 \setminus V(M_1)$.
+
+For admissibility condition~(2), first replace $K_{b,2}$ on $\Spec B_2$ by its
+integral closure $\overline{K_{b,2}}$, leaving its normalized blowup $Y_m^{(2)}$
+and all its norms unchanged. On the fixed chart $\Spec B_1$, descend
+$v_\alpha^* \overline{K_{b,2}}$ along the same \'etale cover $\{Z_\alpha\}$
+(together with the unit ideal on $\Spec B_1[1/M_1]$): on every tilted test of
+$Z_\alpha$ over the punctured tube, the norm of $v_\alpha^* \overline{K_{b,2}}$
+equals $N_2^e = N_1^e$ (for the single fixed exponent $e$ of $U$) by smooth
+compatibility of the tower centres, so the two pullbacks agree on double
+overlaps by the tilt norm test and smooth pullback of integral closure
+(Lemma~\ref{lem:c3-chain-closure}). Let $K_{b,1} \subseteq B_1$ be the
+descended ideal; it satisfies $|K_{b,1}|_{b_1} = N_1(b_1)^e$. To see that
+$Y_m^{(1)}$ is the normalized blowup of $K_{b,1}$, check after pulling back to
+the \'etale cover $\{Z_\alpha, \Spec B_1[1/M_1]\}$: normalized blowup commutes
+with smooth base change by Lemma~\ref{lem:c3-chain-blowup}, so on each
+$Z_\alpha$ we obtain canonical isomorphisms
+\[
+  \NBl_{K_{b,1}}(\Spec B_1) \times_{\Spec B_1} Z_\alpha
+  \cong \NBl_{v_\alpha^* \overline{K_{b,2}}}(Z_\alpha)
+  \cong Y_m^{(2)} \times_{\Spec B_2} Z_\alpha
+  \cong Y_m^{(1)} \times_{\Spec B_1} Z_\alpha,
+\]
+and off $V(M_1)$ both agree with $\Spec B_1 \setminus V(M_1)$. These
+isomorphisms agree on all overlaps by separatedness and agreement on the dense
+open complement of the boundary, hence descend to an isomorphism
+$Y_m^{(1)} \cong \NBl_{K_{b,1}}(\Spec B_1)$. Finally, taking
+$K_{C,1} = f^* K_{C,2}$ on $U'$ gives an integrally closed ideal
+(Lemma~\ref{lem:c3-chain-closure}) satisfying condition~(3) by the graph
+comparison. Thus $\Theta$ is admissible upstairs without altering any
+constants.
+
+Next, let $K$ be a window ideal on $X$. Its pullback $f^* K$ is globally
+integrally closed (Lemma~\ref{lem:c3-chain-closure}) and supported on
+$V(\pi \cO_{X'})$. Given any strict chart upstairs and any pair~(C) on it,
+compare locally to a witnessing open chart downstream via
+Lemmas~\ref{lem:c3-arith-graph} and~\ref{lem:c3-arith-link}; equality of
+centre norms yields $|f^* K|_{P_1} = |K|_{P_2} = N_2(b_2)^{D'} = N_1(b_1)^{D'}$,
+proving that $f^* K$ is a window ideal on $X'$. The cartesian base change
+$W' = W \times_X X' \to X'$ is a normalized blowup of $f^* K$ by
+Lemma~\ref{lem:c3-chain-blowup}. For any boundary point $w' \in W'$ mapping to
+$w \in W$, choose a witnessing open chart upstairs over a witnessing open
+chart downstream, take a mixed test $P_1$ centred at $w'$
+(Lemma~\ref{lem:c3-arith-tests}), project it to $P_2$ (which lifts uniquely to
+$w$), and link a tilted partner $b_1$ of $P_1$ via the graph to a tilted
+partner $b_2$ of $P_2$. By Lemma~\ref{lem:c3-arith-link}, the label membership
+tests at the lifted closed points on stage $m$ are equivalent for every index
+$l \in \NN$. By the description of window colours proved in
+Theorem~\ref{thm:c3-arith-regular}, these tests compute exact membership in
+the $l$-th window colour at $w'$ and $w$, respectively. Off the boundary, all
+window colours are empty on both sides. Combining this with
+Theorems~\ref{thm:c3-arith-constants}, \ref{thm:c3-arith-window},
+and~\ref{thm:c3-arith-regular} establishes all window ideal properties for
+$\cT$.
+\end{proof}
+
+\section{Pullback of an integer window tower}
+
+\begin{definition}[Supremum ideals and integer window towers]
+Let $I \subseteq \cO_X$ be an arbitrary coherent ideal on window data $X$. On
+a given strict chart and for a mixed lift $j$ (inducing evaluation $P$), write
+$b_I(P)$ for the supremum of $|I|_{P'}$ over all mixed lifts $j'$ lying in the
+closed $|t|$-ball around $j$ with the same residue map (by
+Lemma~\ref{lem:c3-arith-balls}, this closed ball and hence $b_I(P)$ depend
+only on the evaluation $P$). A \emph{supremum ideal} of degree $d > 0$ for
+$I$ is a globally integrally closed ideal $J \subseteq \cO_X$, supported on
+the boundary $V(\pi)$, such that $|J|_P = b_I(P)^d$ in every strict chart for
+every mixed test $P$.
+\end{definition}
+
+\begin{lemma}[The closed supremum]\label{lem:c3-arith-sup}
+For a prescribed degree $d > 0$, there is at most one supremum ideal for $I$.
+Whenever a supremum ideal exists, it is ball stable and pulls back to a
+supremum ideal of the same degree under every map of window data. If
+$\pi^M \subseteq I$ for some integer $M \ge 0$, then a supremum ideal exists
+for some degree $d > 0$.
+\end{lemma}
+\begin{proof}
+Uniqueness follows immediately from the mixed norm test
+(Lemma~\ref{lem:c3-arith-tests}) on an open strict cover of the boundary (and
+equality with the unit ideal off the boundary). By Lemma~\ref{lem:c3-arith-balls},
+the closed $|t|$-relation is an equivalence relation---so $b_I(P)$ is constant
+on every closed (hence open) $|t|$-ball---and under any map of window data the
+projected closed $|t|$-ball of an evaluation upstairs equals the closed
+$|t|$-ball of its projection downstairs. Combined with smooth pullback of
+integral closure (Lemma~\ref{lem:c3-chain-closure}), this proves ball
+stability and smooth pullback of supremum ideals, with no support hypothesis
+on $I$.
+
+For existence when $\pi^M \subseteq I$, we perform the local construction on
+an open strict chart (noting that if the boundary is empty then $I = \cO_X$
+and $d = 1$, $J = \cO_X$ works vacuously). Because $I$ itself need not have
+constant norm on a single ball, we cannot transfer $I$ directly via
+Lemma~\ref{lem:c3-arith-power} and instead record the explicit calculation.
+Fix an open strict chart $\Spec A \subseteq X$ (with tilt $\Spec B$) and put
+$r = |\pi|_P = |M|_P$ and $q = r^{1/r_0} = |t|_P$. First, the closed mixed
+$q$-ball around $P$ is evaluated precisely by the canonical Witt lifts
+$j_{b'}$ of all tilted points $b'$ in the closed tilted $q$-ball around
+$b = j_0$. Indeed, for every mixed evaluation $P'$ in the closed $q$-ball,
+choosing sharp preimages of its coordinates as in Lemma~\ref{lem:c3-arith-tests}
+gives a mixed lift $j'$ sending each $x_i$ to $[b'(x_i)]$ with $b' = j'_0$,
+which is therefore the canonical lift $j_{b'}$; the first-component test of
+Lemma~\ref{lem:c3-arith-balls} (since $r < q$) establishes membership in the
+closed $q$-balls in both directions.
+
+Now apply the forward approximation calculation of Lemma~\ref{lem:c3-arith-power}
+(via \extref{lem:c3-disc-approx}{Book~IV}) to a finite generating set of $I$
+with cutoff $r^{M+1}$ at these canonical lifts $j_{b'}$. This yields a single
+$p$-power $e$ and finitely many tilt functions $c \in B$ such that at every
+canonical lift $j_{b'}$, the maximum of $|b'(c)|$ together with the cutoff
+$r^{(M+1)e}$ computes $\max(|I|_{j_{b'}}, r^{M+1})^e$. Because
+$\pi^M \subseteq I$, we have $|I|_{j_{b'}} \ge r^M > r^{M+1}$, so the cutoff
+does not alter the maximum and we obtain
+$|I|_{j_{b'}}^e = \max(\max_c |b'(c)|, r^{(M+1)e})$.
+
+On the tilt ring $B$, expand each function $c$ under the coordinate shift
+$x_i \mapsto x_i + d_i Z_i$ into $B[[Z_1, \dots, Z_a]]$ by formal \'etaleness
+of $B$ over $\FF_p[x_1, \dots, x_a]$, writing $c_\lambda \in B$ for the
+coefficient of $Z^\lambda$. Evaluating at $Z_i = b(t) U_i$ with $|U_i| \le 1$
+(i.e., $|Z_i| \le q$) converges in $O\langle U \rangle$ and parametrizes the
+entire closed tilted $q$-ball of $b$, by \'etale uniqueness at the prescribed
+residue map as in Lemma~\ref{lem:c3-arith-centres}. By Gauss testing over the
+infinite residue field $k_O$ (as in Lemma~\ref{lem:c3-arith-centres}), the
+supremum of $|b'(c)|$ over $|Z_i| \le q$ equals
+$\max_\lambda |b(c_\lambda)| q^{|\lambda|} = \max_\lambda |b(t^{|\lambda|} c_\lambda)|$.
+For every multi-index with $|\lambda| \ge r_0 (M + 1) e$, we have
+$|b(t^{|\lambda|} c_\lambda)| \le q^{r_0 (M + 1) e} = r^{(M+1)e}$, which is
+already dominated by the cutoff term $|b((x^\alpha)^{(M+1)e})| = r^{(M+1)e}$.
+Consequently, only the finitely many elements
+\[
+  t^{|\lambda|} c_\lambda \quad (|\lambda| < r_0 (M + 1) e), \qquad
+  (x^\alpha)^{(M+1)e}
+\]
+are needed: the ideal $H \subseteq B$ they generate is supported on $V(M)$ and
+satisfies $|H|_b = b_I(P)^e$. Moreover, $|H|_b$ is constant on every closed
+(hence open) tilted $|t|$-ball, since replacing $b$ by a point in its closed
+$|t|$-ball leaves the closed $|t|$-ball unchanged.
+
+Applying the reverse direction of Lemma~\ref{lem:c3-arith-power} to $H$ yields
+a further positive power represented by an integrally closed mixed ideal on
+this chart. Choosing a finite open strict cover of the boundary
+(Lemma~\ref{lem:c3-arith-cover}), taking a common positive multiple $d$ of the
+resulting degrees across the charts, and replacing each local ideal by the
+integral closure of its corresponding power produces ideals whose norms agree
+on all overlaps by the ball-projection identity of
+Lemma~\ref{lem:c3-arith-balls}. Gluing these ideals via the mixed norm test
+(Lemma~\ref{lem:c3-arith-tests}), together with the unit ideal off the
+boundary, yields a global integrally closed ideal $J \subseteq \cO_X$
+supported on $V(\pi)$. Projecting from any arbitrary strict chart to a member
+of the open cover (via Lemma~\ref{lem:c3-arith-balls}) proves the identity
+$|J|_P = b_I(P)^d$ on every strict chart.
+\end{proof}
+
+Fix, for each number of labels $s \in \NN$, a functorial logarithmic
+resolution tower rule $\cT_s$ over $\FF_p$ having all the window ideal
+properties (as established in Theorem~\ref{thm:c3-arith-change}). An
+\emph{integer window tower of length $L$} for a coherent ideal
+$I \subseteq \cO_X$ starts at $X_0 = X$. At each step $0 \le j < L$, it
+consists of:
+\begin{itemize}
+  \item a positive integer degree $d_j > 0$ and a supremum ideal $J_j$ of
+        degree $d_j$ for the pullback $I \cO_{X_j}$ on the current window
+        $X_j$;
+  \item admissible constants $\Theta_j$ for $(X_j, J_j, \cT_{s_j})$ (where
+        $s_j$ is the number of labels on $X_j$), a window ideal $K_j$ for
+        these data, and a normalized blowup $X_{j+1} \to X_j$ of $K_j$.
+\end{itemize}
+The next window $X_{j+1}$ carries the same exponent $r_0$ and dimension bound
+$n$, the pulled-back ideals $\pi \cO_{X_{j+1}}$ and $T_m \cO_{X_{j+1}}$, the
+composite structure morphism to $\Spec R$, and the $s'_j$ specified window
+colours (setting $s_{j+1} = s'_j$). No requirement is imposed on slots outside
+$0 \le j < L$.
+
+\begin{proofidea}[Idea of the proof of Theorem~\ref{thm:c3-arith-tower}]
+Proceed by induction on the level $j$. Given a map of window data
+$f_j \colon X'_j \to X_j$, Lemma~\ref{lem:c3-arith-sup} identifies the
+pullback $f_j^* J_j$ as the unique ball-stable supremum ideal upstairs of the
+same degree $d_j$, and Theorem~\ref{thm:c3-arith-change} guarantees that
+$\Theta_j$ remains admissible, that $f_j^* K_j$ is the unique window ideal
+upstairs, and that the cartesian base change $X_{j+1} \times_{X_j} X'_j$ is
+the normalized blowup of $f_j^* K_j$ with exact pullback of all window
+colours, thereby advancing the induction.
+\end{proofidea}
+
+\begin{theorem}[Change of the whole tower]\label{thm:c3-arith-tower}
+Let $f \colon X' \to X$ be any map of window data, and let an integer window
+tower of length $L$ for a coherent ideal $I \subseteq \cO_X$ be given over
+$X$. Then an integer window tower over $X'$ exists for the extended ideal
+$f^* I$ with the exact same length $L$, degrees $d_j$, and constants
+$\Theta_j$. Every such tower over $X'$ admits morphisms
+$f_j \colon X'_j \to X_j$ ($0 \le j \le L$), starting with $f_0 = f$, forming
+cartesian squares for all steps $0 \le j < L$, pulling back both $J_j$ and
+$K_j$ at every step $j < L$, and pulling back every window colour (for all
+indices $l \in \NN$).
+\end{theorem}
+\begin{proof}
+We proceed by induction on the level $j$, starting at $j = 0$ where
+$f_0 = f \colon X' \to X$ is a map of window data by hypothesis (this already
+covers $L = 0$). Assume inductively for $j < L$ that $f_j \colon X'_j \to X_j$
+is a map of window data and that the earlier squares commute, so that the
+ideal on $X'_j$ whose supremum is required is $f_j^*(I \cO_{X_j})$. By
+Lemma~\ref{lem:c3-arith-sup}, the extended ideal $f_j^* J_j$ is a supremum
+ideal of degree $d_j$ for $f_j^*(I \cO_{X_j})$, is ball stable, and by
+uniqueness must coincide with the supremum ideal in any given tower over $X'$
+with degree $d_j$. Applying the window properties
+(Theorem~\ref{thm:c3-arith-change}) to $J_j$ and $f_j$ shows that the same
+constants $\Theta_j$ remain admissible upstairs and that $f_j^* K_j$ is the
+unique window ideal for $(X'_j, f_j^* J_j, \Theta_j)$.
+
+For existence of the next stage, define $X'_{j+1} = X_{j+1} \times_{X_j} X'_j$.
+By Theorem~\ref{thm:c3-arith-change}, $X'_{j+1} \to X'_j$ is a normalized
+blowup of $f_j^* K_j$, and by Theorem~\ref{thm:c3-arith-regular} it carries
+all the next window-data properties with the local dimension bound $n'$ of the
+\emph{upstairs} starting window $X'$ (which remains constant throughout the
+upstairs tower). The projection $f_{j+1} \colon X'_{j+1} \to X_{j+1}$ is
+smooth by base change, and preserves $\pi$, $T_m$, the exponent $r_0$, and
+every window colour (for all $l \in \NN$) by Theorem~\ref{thm:c3-arith-change},
+so $f_{j+1}$ is again a map of window data. For any given tower over $X'$ with
+the same degrees and constants, its normalized blowup at step $j$ is uniquely
+isomorphic over $X'_j$ to this fibre product $X_{j+1} \times_{X_j} X'_j$;
+composing this isomorphism with $f_{j+1}$ yields the same cartesian square and
+exact colour pullbacks. This completes the induction. The finite sequence of
+length $L$ may be prolonged in unused slots ($j \ge L$) by identity steps and
+unit ideals. Note that the argument imposes no lower norm bound on $I$.
+\end{proof}
+
+\begin{proofidea}[Idea of the proof of Theorem~\ref{thm:c3-arith-length}]
+Fix a mixed test at the top stage $X_L$ with boundary norm $q^{r_0}$ and ideal
+value $\eta = |I| \ge q^{r_0 M}$, and compare two suprema of $|I|$ at each
+level $j$: the supremum $s_j$ over the open logarithmic unit ball, and the
+supremum $b_j$ over the closed $q$-ball. Passing from level $j$ to $j+1$, the
+monomiality of $J_j \cO_{X_{j+1}}$ forces its norm to stay constant across the
+open unit ball at level $j+1$, yielding $s_{j+1} \le b_j$ without needing
+smoothness of the blowup; within level $j$, the mixed-characteristic Schwarz
+growth lemma of Book~IV contracts the open unit ball to the closed $q$-ball,
+yielding $b_j \le \max(\eta, q s_j)$. Iterating $L > r_0 M$ times forces
+$b_{L-1} = \eta$, so the locally principal ideal $J_{L-1} \cO_{X_L}$ matches
+the norm of $(I \cO_{X_L})^{d_{L-1}}$ on every centred test, making
+$I \cO_{X_L}$ locally principal.
+\end{proofidea}
+
+\begin{theorem}[Length and principalization]\label{thm:c3-arith-length}
+If $\pi^M \subseteq I$ for some integer $M \ge 0$, then integer window towers
+for $I$ exist of every length $L \in \NN$. Whenever $L > r_0 M$, the
+transformed ideal $I \cO_{X_L}$ on every such tower is locally principal
+generated by non-zero-divisors. Each step $X_{j+1} \to X_j$ is proper and is
+an isomorphism off the boundary.
+\end{theorem}
+\begin{proof}
+The inclusion $\pi^M \subseteq I$ persists under pullback to every stage
+$X_j$. Applying Lemma~\ref{lem:c3-arith-sup} together with the window
+properties (Theorems~\ref{thm:c3-arith-constants}, \ref{thm:c3-arith-window},
+and~\ref{thm:c3-arith-regular}) at each step constructs a tower of arbitrary
+length $L$, with every step proper and an isomorphism off the boundary. We now
+establish the contraction inequality for our specific ball definitions, using
+the Schwarz growth lemma (\extref{lem:c3-jac-schwarz}{Book~IV}).
+
+Suppose $L > r_0 M$ (in particular $L \ge 1$) and fix any mixed test $P_L$ at
+the last level $X_L$ centred at a boundary point $w_L \in V(\pi \cO_{X_L})$.
+Using Lemma~\ref{lem:c3-arith-cover}, choose open strict charts
+$\Spec A_j \subseteq X_j$ around the successive image centres $w_j \in X_j$
+($0 \le j \le L$), and choose mixed Witt lift representatives $j_{*, j}$
+(Lemma~\ref{lem:c3-arith-tests}) of the projected evaluations $P_j$ in the
+same untilt $U$. Set $q = |t_L|_{P_L} = |t_j|_{P_j} \in (0, 1)$ and
+$\eta = |I \cO_{X_L}|_{P_L} = |I \cO_{X_j}|_{P_j}$. For each $0 \le j \le L$,
+let $s_j$ denote the supremum of $|I \cO_{X_j}|$ over the open logarithmic unit
+ball around $j_{*, j}$ on $\Spec A_j$ with the same residue map (i.e., lifts
+$j'$ with the same residue map and
+$\max_i |j'(x_i) - j_{*,j}(x_i)|_{j'(F_j)} / |j_{*,j}(d_i)|_{j'(F_j)} < 1$),
+and for $0 \le j < L$ write $b_j = b_{I \cO_{X_j}}(P_j)$ for its supremum over
+the closed $q$-ball. We claim that for every $0 \le j < L$,
+\[
+  s_{j+1} \le b_j \le \max(\eta, q s_j).
+\]
+
+For the first inequality, note that on the chart $\Spec A_{j+1}$ the
+transformed supremum ideal $J_j \cO_{X_{j+1}}$ is generated near $w_{j+1}$ by
+a boundary monomial times a unit, by coloured regularity
+(Theorem~\ref{thm:c3-arith-regular}) and the support condition
+$V(J_j) \subseteq V(\pi)$. Its norm is therefore constant throughout the open
+logarithmic unit ball around $j_{*, j+1}$ (since all logarithmic norms and the
+residue map---hence all unit norms---are fixed there). Take any evaluation
+$P'_{j+1}$ in this open unit ball and project it to an evaluation $P'_j$ on
+$\Spec A_j$ (which lands in $\Spec A_j$ because the centre $w_{j+1}$ maps to
+$w_j$). At $P'_j$ we have $|I \cO_{X_j}|_{P'_j}^{d_j} \le |J_j|_{P'_j}$,
+because the closed $q$-ball around $P'_j$ contains $P'_j$ itself. Comparing
+with the initial test at step $j$, where $|J_j|_{P_j} = b_j^{d_j}$, gives
+\[
+  |I \cO_{X_{j+1}}|_{P'_{j+1}}^{d_j}
+  = |I \cO_{X_j}|_{P'_j}^{d_j}
+  \le |J_j|_{P'_j}
+  = |J_j \cO_{X_{j+1}}|_{P'_{j+1}}
+  = |J_j \cO_{X_{j+1}}|_{P_{j+1}}
+  = |J_j|_{P_j}
+  = b_j^{d_j}.
+\]
+Taking $d_j$-th roots and the supremum over $P'_{j+1}$ proves
+$s_{j+1} \le b_j$, without requiring the modification $X_{j+1} \to X_j$ to be
+smooth.
+
+For the second inequality, consider the coordinate expansion at the chosen
+Witt lift $j_* = j_{*, j}$, which sends each coordinate $x_i$ to
+$j_*(x_i) + j_*(d_i) Y_i \in W(O)[[Y_1, \dots, Y_a]]$. Factoring the
+Teichm\"uller part of the boundary monomial $M_j$ sends the defining equation
+$F_j = p - M_j g_j$ to $G(Y) = p - [c] H(Y)$ with $|c| = r = q^{r_0} < 1$.
+Evaluating at sharp tuples $Y_i = [y_i]$ with $\max_i |y_i| < 1$ yields mixed
+lifts inside the open logarithmic unit ball around $j_*$, and restricting to
+$\max_i |y_i| \le q$ realizes every evaluation in the closed $q$-ball around
+$P_j$. Indeed, for surjectivity onto the closed $q$-ball, take sharp preimages
+$y_i \in O$ ($|y_i| \le q < 1$) of the normalized coordinate differences
+$(j'(x_i) - j_*(x_i))/j_*(d_i)$ in the untilt $U' = W(O)/(j'(F_j))$ and apply
+the \'etale uniqueness argument of Lemma~\ref{lem:c3-arith-order}. Applying
+the Schwarz growth lemma (\extref{lem:c3-jac-schwarz}{Book~IV}) with radius
+bound $1$ to the coordinate-expansion series of each local generator of
+$I \cO_{X_j}$, using the bound $s_j$ on the open unit ball and $\eta$ at
+$Y = 0$, yields $|f|_y \le \max(\eta, q s_j)$ for all $\max_i |y_i| \le q$,
+and hence $b_j \le \max(\eta, q s_j)$.
+
+Since $s_0 \le 1$, induction on $j$ yields $b_j \le \max(\eta, q^{j+1})$ for
+every $0 \le j < L$. At $j = L - 1$, the hypothesis $\pi^M \subseteq I$ gives
+$\eta \ge q^{r_0 M} > q^L$ (since $L > r_0 M$ and $0 < q < 1$), so
+\[
+  \eta \le b_{L-1} \le \max(\eta, q^L) = \eta,
+\]
+forcing $b_{L-1} = \eta$. Consequently, at every boundary point $w_L \in X_L$,
+a local generator $h$ of the locally principal ideal $J_{L-1} \cO_{X_L}$
+(Theorem~\ref{thm:c3-arith-regular}) satisfies
+\[
+  |(I \cO_{X_L})^{d_{L-1}}|_{P_L} = \eta^{d_{L-1}} = b_{L-1}^{d_{L-1}} = |J_{L-1} \cO_{X_L}|_{P_L} = |h|_{P_L}
+\]
+for every mixed test $P_L$ centred at $w_L$. The centred-valuation and
+division-by-$h$ argument in the proof of Theorem~\ref{thm:c3-arith-regular}
+therefore shows that $(I \cO_{X_L})^{d_{L-1}} \cO_{X_L, w_L} = (h)$, whence
+$I \cO_{X_L, w_L}$ is invertible and thus principal generated by a
+non-zero-divisor. Away from the boundary, $\pi^M \subseteq I$ implies that
+$I \cO_{X_L} = \cO_{X_L}$ is the unit ideal.
+\end{proof}
+
+\begin{provenancebox}[Formal Provenance and Lean Concordance]
+This chapter discharges the integer window ideal and mixed-characteristic
+principalizing tower mechanism (\texttt{OV-I06}, omitted from
+\texttt{overview.pdf}~\S11; cf.\ \texttt{overview.pdf}~\S10.4) used in the
+proof of Theorem~I over $\Spec \ZZ$. In the anonymous 6~December 2026 Lean~4
+formalization \texttt{Resolution}, the main results correspond to the
+following declarations under
+\conccode{ExistenceOfResolution/FunctorialResolution}:
+\begin{itemize}
+  \item \conccode{windowIdealExists} in
+        \conccode{LogResolutionTower/WindowExistenceAndGluing.lean}: existence
+        and gluing of the global window ideal
+        (Theorems~\ref{thm:c3-arith-constants} and~\ref{thm:c3-arith-window});
+  \item \conccode{windowIdealUnique} in
+        \conccode{LogResolutionTower/BallsTubesAndWindowUniqueness.lean}:
+        ball comparisons and uniqueness of the window ideal
+        (Lemmas~\ref{lem:c3-arith-balls}, \ref{lem:c3-arith-link}, and
+        Theorem~\ref{thm:c3-arith-window});
+  \item \conccode{window_blowup_log_regular} in
+        \conccode{TiltTubes/WindowBlowupLogRegularity.lean}: boundary order
+        comparison and coloured simple normal crossings regularity of the
+        normalized blowup (Lemma~\ref{lem:c3-arith-order} and
+        Theorem~\ref{thm:c3-arith-regular}), feeding the smooth tower pullback
+        and Schwarz-length principalization
+        (Theorems~\ref{thm:c3-arith-change}, \ref{thm:c3-arith-tower},
+        and~\ref{thm:c3-arith-length}).
+\end{itemize}
+\end{provenancebox}
