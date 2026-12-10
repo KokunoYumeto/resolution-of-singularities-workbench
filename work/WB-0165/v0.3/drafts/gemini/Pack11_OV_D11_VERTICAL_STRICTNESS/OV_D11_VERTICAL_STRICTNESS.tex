@@ -1,0 +1,674 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{tikz-cd}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\DeclareRobustCommand{\code}[1]{\texorpdfstring{\ifmmode\text{\normalfont\ttfamily\small\nolinkurl{#1}}\else{\normalfont\ttfamily\small\nolinkurl{#1}}\fi}{#1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fq}{\mathfrak{q}}
+\newcommand{\fs}{\mathfrak{s}}
+\newcommand{\fJ}{\mathfrak{J}}
+\newcommand{\fc}{\mathfrak{c}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\htp}{\operatorname{ht}}
+\newcommand{\Min}{\operatorname{Min}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\spanR}{\operatorname{span}}
+\newcommand{\idealNorm}{\operatorname{idealNorm}}
+\newcommand{\idealNormAt}{\operatorname{idealNormAt}}
+\newcommand{\normBlowup}{\operatorname{normalizedBlowup}}
+\newcommand{\normTube}{\operatorname{normalizedTube}}
+\newcommand{\clIdeal}{\operatorname{closureIdeal}}
+\newcommand{\bdIdeal}{\operatorname{boundaryIdeal}}
+\newcommand{\goodLocus}{\operatorname{goodLocus}}
+\newcommand{\levelModel}{\operatorname{levelModel}}
+\newcommand{\extIdeal}{\operatorname{extendedIdeal}}
+\newcommand{\pullback}{\operatorname{pullback}}
+\newcommand{\extFrom}{\operatorname{extendFrom}}
+
+\title{{\Large\bfseries Vertical Resolution, Weighted Dilatations,\\and Strictness of Toric Refinement in Residue Characteristic~$p$}\\[0.5em]
+\large Lean-Exact Proof Pack \texttt{OV-D11} (\texttt{OV8-VERTICAL}) for \texttt{RES\_HUMAN\_1\_C3}}
+
+\author{Drafted by Gemini 4 Neon (Google, extra high effort)\\
+from the anonymous 6 December 2026 Lean 4 formalization\\
+\small (hosted via links posted by Bhargav Bhatt and J\'anos Koll\'ar; no human has checked this paper)}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a complete, Lean-exact human-readable reconstruction of Section~8, item \texttt{OV-D11} (\texttt{OV8-VERTICAL}), of the anonymous 6 December 2026 Lean~4 formalization of resolution of singularities and semistable reduction in residue characteristic $p$.
+This module proves \code{strictnessOfToricRefinement_of_formDescentProperties}, establishing \code{ExistsNearbyBoundingIdealForAllFrames g.vE}: for any localized equivariant frame $A$ over an algebraically closed rank-one valuation base $(E, v_E)$ of residue characteristic $p$ and any stable ideals $Z, \Psi$ on $A$, there exists a stable ideal $Z'$ agreeing with $Z$ at every normalized-tube point $z$ where $Z$ bounds $\Psi$ and bounding $\Psi$ on an open normalized-tube neighborhood of $z$.
+The proof proceeds in four integrated layers: (1)~a frame-localization reduction (\code{StrictResolution}) from \code{ExistsNearbyBoundingIdealForAllFrames} to finding a single stable ideal near all good centers (\code{HasStableIdealNearGoodCenters}); (2)~simultaneous descent to a Noetherian discrete valuation level $L$ whose vertical strata are finite by Krull's Principal Ideal Theorem, together with a multiplicative ideal-norm formula on level-model blowup towers; (3)~the core \code{VerticalResolutionLemma}, which pinpoints the exact entry of equal-characteristic positive-characteristic resolution (\code{FieldExtensionProperty kk}) on the normalized residual stratum $\overline{\{\xi\}}$ over $kk$ and lifts its snc principalization of the invertible-obstruction product ideal $\Delta(\cQ)$ back to $Y$ via a 10-stage weighted vertical dilatation $J = J_0 \cdot \bigl(\sum_k H_{x_k} J_0^{L_c - 4e\ell_k} + I_\xi J_0^{L_c - 2e} + J_0^{L_c}\bigr)$ powered by Artin--Rees, Nakayama, and sheared polytope monoids; and (4)~finite downward-closed strata induction combining \code{SeparationExists}, \code{VerticalResolutionLemma}, \code{DilatationAfterSeparation} (via finite-face monomial closure), and open tube neighborhoods cut out by $\idealNorm(\fs, u)^d - \idealNorm(\fs', u) > 0$.
+An exhaustive audit confirms $0$ occurrences of \code{sorry}, \code{axiom}, or \code{admit} across all $713$ Lean files in scope ($564$ across the five Part~B parent directories plus $149$ in the equal-char criterion and dominating-model directories).
+\end{abstract}
+
+\noindent\textbf{Provenance, Attribution, and License.}
+The mathematical architecture and Lean~4 formalization reconstructed here are the work of the anonymous author of the 6 December 2026 repository posted at \url{https://www.math.ias.edu/~bhatt/resolutions/index.html} (Bhargav Bhatt and J\'anos Koll\'ar are the posters of the link, not the authors of the formalization).
+This proof pack was drafted by \emph{Gemini 4 Neon (Google) at extra high effort} directly from the unpacked Lean source tree under \code{Resolution/Desingularization/SemistableReduction/}.
+\textbf{No human has checked this paper.}
+All original exposition, diagrams, and concordance tables in this document are dedicated to the public domain under \textbf{CC0 1.0 Universal}.
+
+\tableofcontents
+
+\section{Overview, Architectural Position, and Main Theorems}\label{sec:overview}
+
+\subsection{Position in the Section 8 Assembly}\label{subsec:position}
+
+In the residue-characteristic-$p$ semistable reduction assembly (\code{AmbientFieldEmbedding.lean:42-55} and \code{EtaleLocallyStandardReduction.lean:480-493}), the relative resolution induction \code{fieldLevel_of_localCubeRefinement_of_boundingIdeal} (\code{RelativeResolutionInduction.lean:23-36}) requires the strictness theorem
+\code{StrictnessOfToricRefinement} (\code{RelativeResolutionInduction.lean:8-10}):
+for every prime $p$, algebraically closed field $kk$ of characteristic $p$, and rank-one base $g$ of type \code{RankOneBase kk}, assuming \code{FieldExtensionProperty kk}, \code{NormalizationIsFG g.vE} (from \texttt{OV-D14}), and \code{ExistsSemistableMonomialRefinement g} (from \texttt{OV-D13}, unused in the proof once \code{FormDescentProperties} is fixed), the strictness property \code{ExistsNearbyBoundingIdealForAllFrames g.vE} holds.
+This strictness theorem is consumed both by Branch~2a of \texttt{OV-D12} (Step~10a, \code{SeeingModelOfLogCoordinates.lean:49-92}) and by the relative dimension-lowering induction of \texttt{OV-D10}.
+
+\begin{remark}[Vertical Strata Track vs.\ Sibling Horizontal-Point Dilatation Track]\label{rem:tracks}
+{\normalfont\footnotesize[\code{FormDescent/Dilatations/ToricRefinementStrictnessOfFormDescent.lean:526-533}; \code{FormDescent/Dilatations/LocalizationChartPropertiesCharP.lean:451-491}]}\ 
+The master file \code{ToricRefinementStrictnessOfFormDescent.lean} exports \emph{two} theorems:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \code{strictnessOfToricRefinement_of_formDescentProperties} (lines~526--528), the subject of this pack (\texttt{OV-D11}), which resolves \emph{vertical} strata $\xi$ in the closed fiber ($\varpi_L \in \fm_\xi$) via \code{VerticalResolutionLemmaCharP} (\code{VerticalResolutionOfFiniteNormalization.lean:489}) and finite downward-closed strata induction.
+\item \code{existsBoundingIdealNearClass_of_formDescentProperties} (lines~530--533), covered in \texttt{OV-D12} (Section~6), which handles \emph{horizontal} Gauss points $\xi \neq \top$ off the boundary ($\varpi_L \in \xi^\times$) via \code{LocalizationChartPropertiesCharP.lean:451-491} and the simpler horizontal dilatation $J = J_0(J_0^e I_\xi + J_0^{3e})$.
+The six helper files \code{TaylorExpansionNonMembership.lean}, \code{FunctionFieldResidueMap.lean}, \code{MinimalGeneratorsOverPerfectField.lean}, \code{JacobianReduction.lean}, \code{ResidueFieldAtLevel.lean}, and \code{MinimalGeneratorsAtLevel.lean} belong specifically to that sibling horizontal track (where $\fm_\xi$ is cut out by a regular sequence $y_s$ with Jacobian minors, rather than by a vertical monomial monoid with residual obstruction $\Delta(\cQ)$).
+\end{enumerate}
+\end{remark}
+
+\subsection{Master Theorem and Architecture}\label{subsec:master}
+
+\begin{theorem}[Master Summary of \texttt{OV-D11}]\label{thm:master-d11}
+{\normalfont\footnotesize[\code{FormDescent/Dilatations/ToricRefinementStrictnessOfFormDescent.lean:526-528}; \code{FormDescent/Dilatations/VerticalResolutionCharP.lean:25-33}; \code{FormDescent/Dilatations/ToricRefinementStrictness.lean:26-28}; \code{FormDescent/Dilatations/VerticalResolutionOfFiniteNormalization.lean:452-490}]}\ 
+Assuming \code{FormDescentProperties}, the four companion theorems
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \code{BasicModelPropertiesInCharP} (\code{AlgebraicPropertiesAtAllLevels.lean:272-276}, Section~\ref{sec:strict-reduction}),
+\item \code{LevelModelPropertiesInCharP} (\code{AlgebraicPropertiesAtLevels.lean:306}, Section~\ref{sec:level-good-locus}),
+\item \code{StrataInductionPropertiesInCharP} (\code{StrataInductionCharP.lean:293}, Sections~\ref{sec:level-good-locus} and~\ref{sec:strata-induction}),
+\item \code{VerticalResolutionLemmaCharP} (\code{VerticalResolutionOfFiniteNormalization.lean:489}, Section~\ref{sec:vertical-resolution}),
+\end{enumerate}
+all hold with $0$ \code{sorry}s, and assemble via \code{strictnessOfToricRefinement_of_verticalResolutionLemmaCharP} to prove
+\[
+\text{\code{strictnessOfToricRefinement_of_formDescentProperties}} \;:\; \text{\code{StrictnessOfToricRefinement}}.
+\]
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!75, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, text width=3.9cm, fill=blue!4},
+  gbox/.style={draw=green!50!black, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, text width=4.2cm, fill=green!5},
+  obox/.style={draw=orange!65!black, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, text width=4.1cm, fill=orange!6},
+  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=black!75}
+]
+% Row 1: Inputs
+\node[gbox, text width=5.6cm] (in1) at (-3.1, 0) {\textbf{Form Descent \& Finite Normalization}\\{\ttfamily\scriptsize FormDescentProperties} + {\ttfamily\scriptsize NormalizationIsFG}\\$\longrightarrow$ {\ttfamily\scriptsize BaseHypotheses} (39 fields)};
+\node[gbox, text width=5.2cm] (in2) at (3.2, 0) {\textbf{Char-$p$ Residue Field Input}\\{\ttfamily\scriptsize FieldExtensionProperty kk}\\{\ttfamily\scriptsize (= LocalRefinementUpToDim kk n)}};
+
+% Row 2: Four Companions
+\node[box] (c1) at (-4.6, -2.35) {\textbf{(1) BasicModelProps}\\{\ttfamily\scriptsize StrictResolution}\\Reduce to {\ttfamily\scriptsize HasStableIdeal}\\{\ttfamily\scriptsize NearGoodCenters}};
+\node[box] (c2) at (0, -2.35) {\textbf{(2)+(3) Level \& Strata}\\{\ttfamily\scriptsize ExistsLevelGoodLocus}\\Finite strata (Krull PIT)\\{\ttfamily\scriptsize Separation} + {\ttfamily\scriptsize Gluing}};
+\node[obox] (c4) at (4.6, -2.35) {\textbf{(4) VerticalResLemma}\\14-field {\ttfamily\scriptsize ResidueRedProps}\\Char-$p$ ideal $a$ on $F'.X$\\10-stage weighted $J$};
+
+% Row 3: Strata Induction + Open Tube
+\node[obox, text width=5.4cm] (ind) at (2.2, -4.75) {\textbf{Finite Downward-Closed Strata Induction}\\{\ttfamily\scriptsize ExtendLogSmoothBelowStratum}:\\{\ttfamily\scriptsize Separation} $\to$ {\ttfamily\scriptsize VerticalResLemma} $\to$ {\ttfamily\scriptsize DilatationAfterSep}\\$\longrightarrow$ {\ttfamily\scriptsize GoodLocusModel} log-smooth below all strata};
+\node[box, text width=4.4cm] (star) at (-4.0, -4.75) {\textbf{Open Tube Neighborhood}\\{\ttfamily\scriptsize StarsOfLevelModelStrata}\\$U = \{\idealNorm(\fs)^d - \idealNorm(\fs') > 0\}$\\$\to$ {\ttfamily\scriptsize HasStableIdealNearGoodCenters}};
+
+% Row 4: Output
+\node[gbox, text width=9.4cm] (out) at (0, -7.1) {\textbf{Strictness of Toric Refinement} ({\ttfamily\scriptsize strictnessOfToricRefinement\_of\_formDescentProperties})\\{\ttfamily\scriptsize ExistsNearbyBoundingIdealForAllFrames g.vE} $\longrightarrow$ {\ttfamily\scriptsize fieldLevel\_of\_localCubeRefinement\_of\_boundingIdeal}};
+
+\draw[arr] (in1.south west) -- (c1.north);
+\draw[arr] (in1.south) -- (c2.north);
+\draw[arr] (in1.south east) -- (c4.north west);
+\draw[arr] (in2.south) -- (c4.north);
+\draw[arr] (c2.south) -- (ind.north west);
+\draw[arr] (c4.south) -- (ind.north east);
+\draw[arr] (ind.west) -- (star.east);
+\draw[arr] (c1.west) -- ++(-0.55, 0) |- (out.west);
+\draw[arr] (star.south) -- (out.north west);
+\end{tikzpicture}
+\caption{End-to-end architecture of \texttt{OV-D11} (\texttt{OV8-VERTICAL}) proving \code{StrictnessOfToricRefinement}.}\label{fig:d11-arch}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{Directory Subtree} & \textbf{Primary Role in \texttt{OV-D11}} & \textbf{Files (0 \code{sorry})} \\
+\midrule
+\code{FormDescent/Dilatations/} & Strictness wiring, strata induction, vertical resolution, level-model stability & 102 files (0 hits) \\
+\code{ResidueCharP/Dilatations/} & Vertical dilatation context, carrier level forms, finite strata, face localization & 255 files (0 hits) \\
+\code{LevelModels/StableIdeals/} & Companion 1 reduction (\code{StableIdealDescent}, \code{StableIdealDescentOfLocalization}) & 42 files (0 hits) \\
+\code{LevelModels/LocalUniformization/LocalizedFrames/} & Frame definitions, \code{BoundsIdealAt}, \code{EquivalentAt}, \code{ExistsNearbyBoundingIdeal} & 143 files (0 hits) \\
+\code{FormDescent/Toroidalization/} & Target \code{StrictnessOfToricRefinement} and relative induction consumer & 22 files (0 hits) \\
+\code{SemistableReductionCriteria/} \& \code{LocalDominatingModels/} & \code{FieldExtensionProperty kk} and \code{LocalRefinementUpToDim} & 149 files (0 hits) \\
+\bottomrule
+\end{tabular}
+\caption{Zero-\code{sorry} verification sweep across all 713 Lean files in \texttt{OV-D11} scope.}\label{tab:d11-audit}
+\end{table}
+
+\section{Reduction of Strictness to Good-Locus Stars}\label{sec:strict-reduction}
+
+We first prove Companion~1: reducing the target property \code{ExistsNearbyBoundingIdealForAllFrames g.vE} to the existence of a single stable ideal near good centers on every localized frame.
+
+\begin{definition}[Nearby Bounding Ideals and Good-Center Stars]\label{def:strict-defs}
+{\normalfont\footnotesize[\code{LevelModels/StableIdeals/StrictSemistableHypotheses.lean:6-12}; \code{LocalizedFrames/PatchingAndBoundingIdeals.lean:17-101}]}\ 
+Let $A$ be a localized frame over $(E, v_E)$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \code{HasStableIdealNearGoodCenters A} asserts the existence of an $A$-stable ideal $s$ such that for every $z \in A.F.\normTube$ whose center $R \in A.\mathrm{variety}$ satisfies \code{HasLogCoordinates A.F.pi R}, we have \code{A.EquivalentAt s A.unitIdeal z} and \code{HasNormalizedTubeNeighborhood A.F (A.BoundsIdealAt s A.unitIdeal) z}.
+\item \code{ExistsNearbyBoundingIdealForAllFrames g.vE} asserts that for every localized frame $A$ and any two $A$-stable ideals $Z, \Psi$, there exists an $A$-stable ideal $Z'$ such that for every $z \in A.F.\normTube$ satisfying \code{A.BoundsIdealAt Z Psi z}, both \code{A.EquivalentAt Z' Z z} and \code{HasNormalizedTubeNeighborhood A.F (A.BoundsIdealAt Z' Psi) z} hold.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Strictness Reduction]\label{thm:strict-reduction}
+{\normalfont\footnotesize[\code{ResidueCharP/Dilatations/StrictResolution.lean:24-29}; \code{LevelModels/StableIdeals/StableIdealDescent.lean:12-162}; \code{LevelModels/StableIdeals/StableIdealDescentOfLocalization.lean:9-74}]}\ 
+Under \code{BasicModelPropertiesWithCalculus g}, if \code{HasStableIdealNearGoodCenters A} holds for every localized frame $A$ over $(E, v_E)$, then \code{ExistsNearbyBoundingIdealForAllFrames g.vE} holds.
+\end{theorem}
+
+\begin{proof}
+The reduction \code{reduction_of_basicModelPropertiesWithCalculus} composes five modular lemmas:
+
+\medskip
+\noindent\textbf{Step 1 (Full Normalized Blowup as a Localized Frame, \code{StableIdealDescent.lean:12-17}).}
+For any $A$-stable ideal $J$, $X' := \normBlowup(A.\mathrm{variety}, J)$ is a separated torus-invariant variety containing $\top$ and open in itself; \code{ExistsLocalization} produces $(F', c', pp)$ with $F'.X = X'$ and \code{IsLocalization A.F F' A.c c' J}, giving a localized frame $B := \mathrm{withFrame}\, A\, F'\, c'\, pp$.
+
+\medskip
+\noindent\textbf{Step 2 (Descending Stable Ideals and Pointwise Equivalence, \code{StableIdealDescentOfLocalization.lean:9-74}).}
+For any $c'$-stable ideal $I'$ on $F'.X$, \code{LocalizationProperties.lf7} yields an $A$-stable ideal $I$ and an exponent $d \in \NN$ such that on $F'.\mathrm{tube}(F'.X)$:
+\begin{align*}
+\idealNorm_A(I, w) &\;=\; \idealNorm_A(J, w)^d \cdot \idealNorm_{F'}(I', w), \\
+\mathrm{IsCenterOnModel}_{F'}(I', w, R) &\iff \mathrm{IsCenterOnModel}_A(I, w, R).
+\end{align*}
+Suppose \code{PointwiseEquivalent F' I' 1 w} holds.
+Since $F'.\pi$ matches $A.\bdIdeal$ on $F'.X$ (\code{lf4}), log coordinates at the center of $w$ on $F'.X$ transfer to \code{HasLogCoordinatesAtCenter A.F J w}, giving \code{A.BoundsIdealAt J J w}, hence \code{ModelBoundsIdealAt F' 1 (pullback J) w}; transitivity with \code{ModelBoundsIdealAt F' I' 1 w} gives \code{A.BoundsIdealAt I J w}.
+For the converse \code{A.BoundsIdealAt J I w}, log-Taylor calculus (\code{C.see.gauss}) provides a Gauss point $\eta \in F'.\normTube$ characterizing \code{ModelBoundsIdealAt F' 1 (-) w} by equality of ideal norms at $\eta$ and $w$. Because $\pullback(J)$ and $I'$ have equal norms at $\eta$ and $w$, the multiplicative identity above forces $\idealNorm_{F'}(\pullback(I), \eta) = \idealNorm_{F'}(\pullback(I), w)$, whence \code{A.BoundsIdealAt J I w}. Thus \code{A.EquivalentAt I J w}.
+
+\medskip
+\noindent\textbf{Step 3 (Norm-Topology Pullback, \code{StableIdealDescent.lean:77-117}).}
+Blowing up preserves the tube ($\mathrm{tube}(\normBlowup(X, J)) = \mathrm{tube}(X)$), so $F'.\normTube = A.F.\normTube$. For every admissible coherent ideal sheaf $J'$ on $F'.X$, the function $\idealNorm_{F'.X}(J', -)$ is continuous on $A.F.\normTube$ (\code{TubeTopology.cont}), so the identity map from the norm topology of $A.F$ to the norm topology of $F'$ is continuous; thus every $F'$-open tube neighborhood lifts to an $A.F$-open tube neighborhood.
+
+\medskip
+\noindent\textbf{Step 4 (Product of Stable Ideals and Principality Lifting, \code{StableIdealDescent.lean:25-62}).}
+For stable ideals $I_1, \Psi$, their product $I_1 \cdot \Psi$ is stable, and $\normBlowup(X, I_1 \cdot \Psi) = \normBlowup(\normBlowup(X, I_1), \pullback(\Psi))$. Consequently, if $R$ is the center of $z$ on $\normBlowup(X, I_1)$ and $\pullback(\Psi)_R$ is principal, then the second blowup is an isomorphism at $R$, so $R \in \normBlowup(X, I_1 \cdot \Psi)$; conversely, any local ring dominating a point of $\normBlowup(X, I_1 \cdot \Psi)$ makes $\pullback(\Psi)$ principal.
+
+\medskip
+\noindent\textbf{Step 5 (Assembly, \code{StableIdealDescent.lean:119-162}).}
+Given $A, Z, \Psi$, invoke \code{ExistsMonomialBlowupOnGoodLocus} to obtain an $A$-stable ideal $I_1$ such that at every $z \in A.F.\normTube$: (a)~\code{A.BoundsIdealAt Z 1 z} implies \code{A.EquivalentAt I_1 Z z}, and (b)~\code{A.BoundsIdealAt Z Psi z} implies $\pullback(\Psi)$ is principal at the center $R_1$ of $z$ on $\normBlowup(X, I_1)$.
+Localize $A$ along $J := I_1 \cdot \Psi$ (Step~1) to obtain the frame $B$, apply \code{HasStableIdealNearGoodCenters B} to get a $B$-stable ideal $s$, and descend $s$ via Step~2 to an $A$-stable ideal $Z'$.
+Now let $z \in A.F.\normTube$ satisfy \code{A.BoundsIdealAt Z Psi z}. Then \code{A.BoundsIdealAt Z 1 z}, so $I_1 \sim Z$ at $z$ and the unique center $R_1$ of $z$ on $\normBlowup(X, I_1)$ has log coordinates and principalizes $\pullback(\Psi)$. By Step~4, $R_1 \in \normBlowup(X, I_1 \cdot \Psi) = F'.X$ is the center of $z$ on $F'.X$ with \code{HasLogCoordinates F'.pi R_1}.
+Therefore $s$ satisfies \code{PointwiseEquivalent F' s 1 z} and bounds $1$ on an $F'$-open neighborhood $N$ of $z$ (lifted to an $A.F$-open neighborhood by Step~3).
+At every $w' \in N$, the center $R$ of $w'$ on $\normBlowup(F'.X, s) = \normBlowup(X, Z')$ has log coordinates for $A.\bdIdeal$ and dominates a point of $\normBlowup(X, I_1 \cdot \Psi)$, hence principalizes $\pullback(\Psi)$; thus \code{A.BoundsIdealAt Z' Psi w'} holds across $N$.
+At $z$ itself, transitivity of pointwise equivalence gives $Z' \sim I_1 \cdot \Psi \sim I_1 \sim Z$.
+\end{proof}
+
+\section{Level Good Locus, Finiteness of Vertical Strata, and Level-Model Towers}\label{sec:level-good-locus}
+
+To prove \code{HasStableIdealNearGoodCenters A}, we descend from the non-Noetherian rank-one valuation ring $\cO_E$ to a Noetherian discrete valuation subfield form $L$ of type \code{FunctionFieldForm g A.K} with uniformizer $\varpi_L$.
+
+\subsection{Existence of the Level Good Locus and Finiteness of Strata}\label{subsec:level-good-locus}
+
+For a coherent ideal sheaf $\varphi_s$ on $X_0 := L.\mathrm{formSpace}(A.\mathrm{variety})$, define its \emph{good locus} by $\goodLocus(A, L, \varphi_s) := \{S \in X_0 \mid 1 \in \varphi_s(S)\}$.
+A point $\xi \in \goodLocus(A, L, \varphi_s)$ is a \emph{vertical stratum} (\code{IsStratum A L phi_s xi}, \code{LevelGoodLocus.lean:15}) if $\varpi_L \in \fm_\xi$ (closed fiber) and its maximal ideal is generated by nonunit monomials:
+\[
+\fm_\xi \;=\; \spanR_\xi\bigl(\fm_\xi \cap \mathrm{monomialsAtPoint}(L, \xi)\bigr)
+\qquad (\text{\code{MaximalIdealMonomial L xi}}).
+\]
+
+\begin{theorem}[Level Good Locus and Finiteness of Vertical Strata]\label{thm:level-good-locus}
+{\normalfont\footnotesize[\code{FormDescent/Dilatations/LevelModelStability/StrictlyStableGoodIdeals.lean:14-52}; \code{FormDescent/Dilatations/LevelModelStability/LevelGoodLocus.lean:35-49}; \code{ResidueCharP/Dilatations/CarrierLevelForms/FiniteNonunitMonomialIdeals.lean:6-120}; \code{CarrierLevelForms/LevelGoodLocusExistence.lean:15-64}]}\ 
+For every localized frame $A$, there exist an admissible discrete function-field form $L$ and a coherent, strictly stable ideal sheaf $\varphi_s$ on $X_0 = L.\mathrm{formSpace}(A.\mathrm{variety})$ satisfying \code{LevelGoodLocusData A L phi_s}:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item $\varphi_s$ defines a level model on $X_0$ (coherent, contains a power of $\varpi_L$, strictly stable);
+\item $1 \in \varphi_s(L.\mathrm{restrictSubalgebra}\, R) \iff \text{\code{HasLogCoordinates A.F.pi R}}$, every horizontal point lies in $\goodLocus(A, L, \varphi_s)$, and every point of $\goodLocus(A, L, \varphi_s)$ is a level log-chart point;
+\item all presentation carriers of $A.c.M$ descend to level forms over $L$ (\code{CarriersHaveLevelForms A L});
+\item the set $\{\xi \mid \text{\code{IsStratum A L phi_s xi}}\}$ of vertical strata is \emph{finite}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First, \code{GoodAndSemistableLociOpen} gives a stable ideal $\varphi_0$ on $A.\mathrm{variety}$ cutting out \code{HasLogCoordinates A.F.pi}. Taking its integral closure $\varphi := \overline{\varphi_0}$ (\code{StrictlyStableGoodIdeals.lean:44-51}) yields a \emph{strictly} $A.c$-stable ideal with $1 \in \varphi(R) \iff 1 \in \varphi_0(R)$ (by the valuative criterion for integral closure~\cite{SwansonHuneke2006}: if $1 \notin \varphi_0(R)$, a valuation ring dominating $R$ places $\varphi_0(R)$ inside its maximal ideal).
+
+Second, since discrete function-field forms form a directed system (\code{fieldFormsDirected}), we intersect four \code{EventuallyLarge} conditions (\code{LevelGoodLocus.lean:39-48}) to choose one large form $L$:
+(a)~admissibility of $L$ (\code{DiscreteLevelOfFormModel.lean:23-50}, descending graded spreads and chart forms);
+(b)~\code{CarriersHaveLevelForms A L} (\code{LevelPresentations.lean:70-100}, descending all \'etale carriers and algebraic local presentations);
+(c)~descent of $\varphi$ to a coherent ideal form $\varphi_s$ on $X_0$ (using cosupport in the ground constant ideal, \code{FrameGoodLocus.lean:97-106});
+(d)~log-charting of $\goodLocus(A, L, \varphi_s)$ (\code{LevelGoodLocusOfGoodCharts.lean:26-38}, obtained by covering the open separated subvariety $\mathrm{frameGoodLocus}(A)$ by finitely many \'etale log charts via quasi-compactness, \code{FiniteLogChartCover.lean:46-66}, and adjoining their finitely many polytope coefficients and coordinates to $L$, \code{EtaleLogChartLevelForm.lean:6-61}).
+
+Third, to prove finiteness of vertical strata (\code{FiniteNonunitMonomialIdeals.lean:36-119}), cover $X_0$ by finitely many affine charts $A'$. Because $L$ has a discrete valuation ring base, each $A'$ is \emph{Noetherian}. Fix one chart $A'$ with $\pi := \varpi_L \in A' \setminus \{0\}$.
+Let $\mathrm{PP} := \Min(\pi A')$; since $A'$ is Noetherian, $\mathrm{PP}$ is finite. Consequently the set
+\[
+T \;:=\; \bigcup_{I \subseteq \mathrm{PP}} \Min\Bigl(\bigvee_{\fq \in I} \fq\Bigr)
+\]
+is also finite. Suppose $\xi = A'_{\fp} \in \Spec(A')$ satisfies \code{MaximalIdealMonomial L xi}.
+Take any generator $m = a/b \in \fm_\xi \cap \mathrm{monomialsAtPoint}(L, \xi)$ ($a \in \fp$, $b \notin \fp$).
+Because $m$ is a monomial, $r \cdot m = \pi^n$ for some $r = c/d \in \xi$ ($d \notin \fp$) and $n \ge 1$, giving $\pi^n b d = c a$ in $A'$.
+For any minimal prime $\fq \in \Min(a A')$ with $\fq \le \fp$, we have $b, d \notin \fq$, so primality forces $\pi \in \fq$.
+By Krull's Principal Ideal Theorem~\cite[Tag~00KV]{StacksProject}, $\htp(\fq) \le 1$; since $0 \neq \pi \in \fq$ and $A'$ is a domain, $\fq$ cannot strictly contain any nonzero prime containing $\pi$, hence $\fq \in \mathrm{PP}$ (\code{mem_minimalPrimes_span_singleton_of_mem}).
+Therefore every monomial generator $m = a/b$ lies in $\fq A'_{\fp}$ for some $\fq \in \mathrm{PP}$ with $\fq \le \fp$.
+Setting $J := \bigvee \{\fq \in \mathrm{PP} \mid \fq \le \fp\}$, any prime $\fp'$ with $J \le \fp' \le \fp$ satisfies
+\[
+\fm_\xi \;=\; \spanR_\xi(\fm_\xi \cap \mathrm{monomials}) \;\subseteq\; \fp' A'_{\fp},
+\]
+forcing $\fp = \fp'$. Thus $\fp \in \Min(J) \subseteq T$, so every stratum on $\Spec(A')$ lies in the finite image of $T$.
+\end{proof}
+
+\subsection{Level-Model Blowup Towers and the Multiplicative Ideal-Norm Identity}\label{subsec:level-towers}
+
+For an ideal sheaf $\fs$ on $X_0$ defining a level model (\code{DefinesLevelModel A L s}), we write $\levelModel(A, L, \fs)$ for $\normBlowup(X_0, \fs)$ and $\extIdeal(L, \fs)$ for its base-changed ideal sheaf on $A.\mathrm{variety}$.
+
+\begin{proposition}[Level-Model Blowup Tower and Multiplicative Ideal-Norm Identity]\label{prop:level-tower}
+{\normalfont\footnotesize[\code{FormDescent/Dilatations/LevelModelStability/NormalizedBlowupLevelModels.lean:33-143}; \code{LevelModelStrictStability.lean:100-149}; \code{CarrierLevelForms/IdealNorm.lean:14-122}; \code{LevelModelStability/LevelModelCenter.lean:15-40}]}\ 
+Let $X_1 := \levelModel(A, L, \fs)$, let $V' \subseteq X_1$ be an open subspace, and let $\fJ$ be a coherent, strictly stable ideal sheaf on $V'$ containing $\varpi_L^b$. Set $\widetilde{\fJ} := \extFrom\, V'\, \fJ$ on $X_1$. Then there exist $\fs'$ defining a level model on $X_0$ and $d \in \NN$ such that:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item $\levelModel(A, L, \fs') = \normBlowup(X_1, \widetilde{\fJ})$, and globally on $X_1$, $\pullback_{X_0}(\fs')_S = \pullback_{X_0}(\fs)_S^d \cdot \widetilde{\fJ}_S$;
+\item $\extIdeal(L, \fs')$ is $A$-stable (\code{ExtendedIdealStability.lean:27});
+\item for every $z \in A.F.\normTube$ with unique vertical center $S \in V'$ on $X_1$,
+\begin{multline*}
+A.\idealNorm\bigl(\extIdeal(L, \fs'),\, z\bigr) \\
+=\; A.\idealNorm\bigl(\extIdeal(L, \fs),\, z\bigr)^d \cdot \idealNormAt(L, \fJ, S, z).
+\end{multline*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By \code{BlowupAtEveryLevel}, there exists an exponent $d \in \NN$ such that
+\[
+\fs' \;:=\; \extFrom\, X_1\bigl(\pullback_{X_0}(\fs)^d \cdot \widetilde{\fJ}\bigr)
+\]
+satisfies~(1). Coherence of $\fs'$ follows from \code{ExtendByClosureProperties}, $\varpi_L^{ad + b} \in \fs'$, and strict stability follows from \code{FormValuationHypotheses.lean:145-156} (presentations preserve normalized blowup charts and integral closures) combined with \code{isStrictlyStable_mul_add_pow} (\code{LevelModelStrictStability.lean:100}).
+For (3), let $R \in A.\mathrm{variety}$ be the center of $z$ and $S_0 := L.\mathrm{restrictSubalgebra}\, R \le S$. By finite generation on charts (\code{IdealNorm.lean:115-121}), $\fs(S_0)$, $\fs'(S_0)$, and $\fJ(S)$ attain finite valuation maxima $a, a', t \in \RR$ under $f \mapsto z.v(L.\mathrm{incl}\, f)$.
+By \code{isAttainedMax_span}, \code{isAttainedMax_span_pow}, and \code{isAttainedMax_mul} (\code{IdealNorm.lean:24-74}), the stalk $\pullback_{X_0}(\fs')_S = \pullback_{X_0}(\fs)_S^d \cdot \fJ_S$ attains both $a'$ and $a^d \cdot t$ as its maximum, so uniqueness of attained maxima gives $a' = a^d \cdot t$.
+\end{proof}
+
+\section{The Vertical Resolution Lemma and Weighted Dilatations}\label{sec:vertical-resolution}
+
+This section presents the mathematical core of \texttt{OV-D11}: \code{VerticalResolutionLemma} and its 10-stage weighted vertical dilatation proof.
+
+\subsection{Vertical Setting, Residual Restriction, and Equal-Char Input}\label{subsec:vert-setting}
+
+Let $(A, L, \fs, G, Y, \xi, \varphi)$ satisfy \code{VerticalSetting} (\code{VerticalDilatation.lean:71-88}): $Y \subseteq \levelModel(A, L, \fs)$ is an open subspace covered by graded charts containing the vertical stratum $\xi \in G$ (\code{MaximalIdealMonomial L xi}); $\clIdeal(\xi)$ is strictly stable on $Y$; $\varphi$ is coherent, locally principal, strictly stable, contains $\varpi_L^n$, has $1 \in \varphi(\xi)$, forces every $R \in Y$ with $R \le \xi$ and $1 \in \varphi(R)$ to satisfy $R \in G$ and \code{IsCut L xi R} (every nonunit monomial of $R$ lies in $\fm_\xi$), and satisfies \code{RadiusNotUnitOnBoundary} (no carrier presentation radius is a unit where $1 \notin \varphi(R)$).
+Let $\sigma$ be a \code{PrincipalStableEnlargement} of $\varphi$ on $Y$ (coherent, locally principal, strictly stable, $\varphi \subseteq \sigma$, and $1 \notin \sigma(R) \implies \text{\code{IsLogChartPoint L Y R}}$).
+
+\begin{definition}[Residual Space, Monomial-Multiple Ideals, and Obstruction Ideal]\label{def:vert-objects}
+{\normalfont\footnotesize[\code{ResidueCharP/Dilatations/VerticalDilatation.lean:20-49, 114-130, 163-170}]}\ 
+Let $\rho \colon \xi \twoheadrightarrow K'$ be a residue map over $kk$ (\code{IsResidueMap L xi rho}, constructed by \code{ResidueMap.lean:28} with $\ker \rho = \fm_\xi$).
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item (\emph{Normalized residue space}) For $R \in Y$ with $R \le \xi$, a local $kk$-subalgebra $R' \le K'$ \emph{lies over $R$} if $R'$ dominates $kk[\rho(R)]$. Define $\mathrm{normalizedResidueSpace}(Y, \rho)$ to be the set of all localizations $R' \in \Spec(\operatorname{norm}(kk[\rho(R)]))$ lying over some $R \in Y$, $R \le \xi$.
+\item (\emph{Pushforward and pullback ideals}) Set
+\begin{align*}
+\mathrm{residueIdeal}(Y, \rho, J)(R') &\;:=\; \spanR_{R'}\Bigl(\bigcup_{\text{liesOver } R} \rho(J(R) \cap \xi)\Bigr), \\
+\mathrm{preimageIdeal}(Y, \rho, J')(R) &\;:=\; \bigl\{f \in R \;\big|\; f \in \xi \implies \forall R' \text{ lying over } R,\; \rho(f) \in J'(R')\bigr\}.
+\end{align*}
+\item (\emph{Monomial-multiple ideals $H_x$}) For $x \in \mathrm{monomialsAtPoint}(L, \xi)$, define $H_x$ (\code{monomialMultipleIdeal L xi x}) by
+\[
+H_x(S) \;:=\; \bigl\{f \in S \;\big|\; \forall \nu,\; \text{vertHt1}(L, \xi, \nu) \land S \le \nu \implies f \in x\nu\bigr\},
+\]
+where $\text{vertHt1}(L, \xi, \nu)$ means $\nu$ is a DVR localizing $\xi$ in the closed fiber. Geometrically, $H_x$ cuts out the vertical Weil divisor $\operatorname{div}_{\mathrm{vert}}(x)$ restricted from $\xi$.
+\item (\emph{Residual invertible-obstruction ideal $\Delta(\cQ)$}) For each $x \in \mathrm{monomialsAtPoint}(L, \xi)$, set
+\begin{align*}
+\Delta_x(R') &\;:=\; \bigl\{\rho(h/x) \;\big|\; R' \text{ lies over } R,\; h \in H_x(R),\; h/x \in \xi\bigr\}, \\
+\Delta_{\mathrm{inv}, x}(R') &\;:=\; \Delta_x(R') \cdot \Delta_x(R')^{-1},
+\end{align*}
+and for a finite list $\cQ$, define $\Delta(\cQ) := \mathrm{deltaProdIdeal}(Y, \rho, \cQ) := \prod_{x \in \cQ} \Delta_{\mathrm{inv}, x}$. Note that $\Delta_{\mathrm{inv}, x}(R') = R'$ if and only if the fractional ideal $\Delta_x(R')$ is locally principal.
+\item (\emph{Vertical dilatation ideal}) An ideal sheaf $J$ on $Y$ satisfies \code{IsVerticalDilatationIdeal A L Y xi phi sigma J} if: (\code{idl})~$J$ is coherent on $Y$; (\code{sst})~$J$ is strictly stable on $Y$; (\code{pow})~$J$ contains a uniform power of $\varpi_L$; (\code{one})~$1 \in \varphi(R) \implies 1 \in J(R)$; (\code{lg})~every $R' \in \normBlowup(Y, J)$ with $R' \le \xi$ is a log-chart point of $\normBlowup(Y, J)$; and (\code{mono})~at every log-chart point $R \in Y$ with $\sigma(R) \subseteq \varphi(R)$, $J$ is monomial at $R$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Vertical Restriction and Exact Entry of Equal-Char Resolution]\label{thm:vert-restriction}
+{\normalfont\footnotesize[\code{ResidueCharP/Dilatations/VerticalDilatation.lean:188-198}; \code{ResidueCharP/Dilatations/InducedFamilies.lean:65-84}; \code{CarrierLevelForms/StableSncMonomialIdeal.lean:30-76}; \code{LevelModels/SemistableReductionCriteria/LevelSemistableReduction.lean:14}; \code{FormDescent/Dilatations/VerticalResolutionOfFiniteNormalization.lean:452-490}]}\ 
+Given \code{VerticalSetting}, \code{CarriersHaveLevelForms A L}, \code{PrincipalStableEnlargement}, \code{NormalizationIsFG g.vE}, \code{BaseHypotheses g}, and a finite list $\cQ$ of monomials at $\xi$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item The normalized residue space $F'.X := \mathrm{normalizedResidueSpace}(Y, \rho)$ with principal boundary $F'.\pi := \mathrm{residueIdeal}(Y, \rho, \varphi)$ carries an induced torus presentation $\mathrm{tor}'$ and commuting presentation families $M'$ (with unit-radius log-submersiveness), forming an equal-characteristic localized frame $T := \langle K', A.j, F', c', pp \rangle$ over $kk$ (\code{verticalRestriction_of_frame_family_comm_unit}).
+\item $\Delta(\cQ)$ is $c'$-stable on $F'.X$ (\code{DeltaIdealStability.lean:43}), $\bar{\sigma} := \mathrm{residueIdeal}(Y, \rho, \sigma)$ is $c'$-stable and locally principal, and wherever $1 \notin \bar{\sigma}(R')$, $R'$ is log-regular and $\Delta(\cQ)$ is monomial at $R'$ (\code{VerticalResolutionHypotheses.lean:123}).
+\item (\emph{Sole use of \code{FieldExtensionProperty kk}}) Invoking \code{hA T.effectiveDim T le_rfl} (which gives \code{T.ExistsIdealSeeingOnRegion} in characteristic $p$, proved by \code{fieldExtensionPropertyPosChar}) inside \code{existsStableIdealSncMonomial kk} (\code{StableSncMonomialIdeal.lean:65}) yields a $c'$-stable ideal sheaf $a$ on $F'.X$ such that:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item every $T' \in \normBlowup(F'.X, a)$ is regular with normal crossings with respect to $\pullback(F'.\pi)$ and principalizes $\pullback(\Delta(\cQ))$;
+\item at every $R' \in F'.X$ with $\bar{\sigma}(R') \subseteq F'.\pi(R')$, the integral closure $\overline{a}(R')$ is a monomial ideal.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Part~(1) is assembled from fields~(1)--(6) of \code{ResidueReductionProperties g} (\code{VerticalResolution.lean:8-26}):
+\code{ResidueChartSpec.lean:29-95} proves uniqueness of the underlying point $R$ in \code{LiesOverLevelPoint};
+\code{MonomialResidue.lean:9} and \code{FrameOfTorusCondition.lean:14} prove that the residue image of a log chart is an \'etale log chart over $kk$, yielding $F'$ and $\mathrm{tor}'$;
+\code{InducedFamilies.lean:41, 229} and \code{ResidueChartCommutation.lean:47} induce the commuting families $M'$; and
+\code{UnitRadiusLogSubmersion.lean:102} + \code{UnitMinorIntegralPoint.lean:7} verify unit-radius log-submersiveness by reducing a non-vanishing Jacobian minor at an integral lift above $\xi$ (using \code{radius_not_isUnit_on_boundary}).
+Part~(2) follows from \code{IdealOfMonomialOfRankOne.lean:45} ($H_x$ coherent, strictly stable, monomial at log-chart points, contained in $I_\xi$ for nonunit $x$), \code{DeltaIdealStability.lean:43} (cosupport of $\Delta(\cQ)$ in $F'.\pi$ via \code{HIdealPrincipality.lean:49}), and \code{VerticalResolutionHypotheses.lean:123}.
+Part~(3) applies \code{hA T.effectiveDim T le_rfl} at \code{VerticalDilatation.lean:197} inside \code{exists_isStable_modelBoundsTaylorNorm_of_monomial} (\code{StableSncMonomialIdeal.lean:30-65}). Notably, none of the 14 fields of \code{ResidueReductionProperties g} uses \code{FieldExtensionProperty kk}; it enters solely here to resolve the lower-dimensional residual variety $F'.X$ over $kk$.
+\end{proof}
+
+\subsection{The Weighted Vertical Dilatation Formula and 10-Stage Proof}\label{subsec:10stages}
+
+Given the residual ideal $a$ from Theorem~\ref{thm:vert-restriction}(3) and integers $s, d, e \in \NN$, \code{GoodIdeal.lean:28-38} defines the lifted base ideal and the weighted vertical dilatation ideal on $Y$:
+\begin{align}
+J_0 &\;:=\; \mathrm{dilatationBaseIdeal}(Y, \rho, F'.\pi, a, s, d) \;:=\; \mathrm{preimageIdeal}\!\left(Y, \rho,\, \overline{(F'.\pi)^s \cdot (\overline{a})^d}\right), \label{eq:J0}\\
+J_2 &\;:=\; \sum_{k=1}^l H_{x_k} J_0^{L_c - 4e\ell_k} \;+\; I_\xi J_0^{L_c - 2e} \;+\; J_0^{L_c}, \qquad L_c \;:=\; 4 e \max_{1 \le k \le l} \ell_k, \label{eq:J2}\\
+J &\;:=\; J_0 \cdot J_2, \label{eq:J}
+\end{align}
+where $I_\xi := \clIdeal(\xi)$, and $xs = [(x_1, \ell_1), \dots, (x_l, \ell_l)]$ lists finite monoid generators $x_k \in \fm_\xi \cap \mathrm{monomialsAtPoint}(L, \xi)$ with positive integer grading levels $\ell_k \ge 1$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=black!75, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, text width=3.95cm, fill=blue!4},
+  fin/.style={draw=green!50!black, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, text width=4.4cm, fill=green!5},
+  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=black!75}
+]
+% Row 1: Stages 1-3
+\node[st] (t1) at (-4.6, 0) {\textbf{Stage 1}: Monoid Data\\Gordan lattice $\ZZ \times \ZZ^r$\\Gen.\ $x_k$, $\ell_k$, $\cQ$};
+\node[st] (t2) at (0, 0) {\textbf{Stage 2}: Off-Boundary\\$1 \in \varphi(R) \Rightarrow 1 \in J_0(R)$\\$\Rightarrow 1 \in J(R)$};
+\node[st] (t3) at (4.6, 0) {\textbf{Stage 3}: Finite Gen.\ $H_f$\\Global finite generators\\for all $H_x$ ($x \in \cQ$)};
+
+% Row 2: Stages 4-6
+\node[st] (t4) at (4.6, -2.25) {\textbf{Stage 4}: Local Data $B_0$\\$J R' = (j^{L_c+1})$, $j \in \xi^\times$\\$A' \le B_1 \le R'$, $T = \rho(B_1)$};
+\node[st] (t5) at (0, -2.25) {\textbf{Stage 5}: Artin--Rees Lift\\$T \in \mathrm{Bl}^\nu(F'.X, a)$ snc\\$j / \prod e_i^{\mu_i} \in B_1^\times$ ($\mu_i \ge 1$)};
+\node[st] (t6) at (-4.6, -2.25) {\textbf{Stage 6}: Principal $H_x$\\$\Delta_x(T)$ principal $\Rightarrow h(x)$\\Nakayama: $H_x/h(x) \subseteq B_1$};
+
+% Row 3: Stages 7-9
+\node[st] (t7) at (-4.6, -4.55) {\textbf{Stage 7}: Bounded $\nu_{ki}$\\$|\nu_{ki}| \le M$ uniform ($H_f$ fin.)\\$\hat{m}(q) = \tilde{m}(q)\prod e_i^{-3e\ell_0\mu_i}$, $B^\sharp$};
+\node[st] (t8) at (0, -4.55) {\textbf{Stage 8}: Ideal Span\\Artin--Rees + Nakayama:\\$B^\sharp \cap \fm_\xi = \spanR\{\hat{m}(q_k)\}$};
+\node[st] (t9) at (4.6, -4.55) {\textbf{Stage 9}: Toroidal $B^\sharp$\\Sheared monoid $\cM^\sharp$\\Form.\ unram.\ $\Rightarrow$ chart $A^\sharp$};
+
+% Row 4: Stage 10 + 6 fields
+\node[fin, text width=8.6cm] (t10) at (0, -6.8) {\textbf{Stage 10}: Pass $B^\sharp \to R'$ ({\ttfamily\scriptsize PolytopeCut} + {\ttfamily\scriptsize SaturationNormalEtale}) $\Rightarrow$ $R'$ is a log-chart point\\+ {\ttfamily\scriptsize goodIdeal\_dilatationIdeal} + {\ttfamily\scriptsize DilatationIdealMonomiality} $\Longrightarrow$ {\ttfamily\scriptsize IsVerticalDilatationIdeal}};
+
+\draw[arr] (t1) -- (t2);
+\draw[arr] (t2) -- (t3);
+\draw[arr] (t3) -- (t4);
+\draw[arr] (t4) -- (t5);
+\draw[arr] (t5) -- (t6);
+\draw[arr] (t6) -- (t7);
+\draw[arr] (t7) -- (t8);
+\draw[arr] (t8) -- (t9);
+\draw[arr] (t9.south) -- (t10.north east);
+\end{tikzpicture}
+\caption{The 10-stage weighted vertical dilatation proof (\code{DilatationContext.lean:234-257}).}\label{fig:vertical-10stages}
+\end{figure}
+
+\begin{theorem}[Vertical Resolution Lemma via 10-Stage Weighted Dilatation]\label{thm:vertical-resolution}
+{\normalfont\footnotesize[\code{ResidueCharP/Dilatations/GoodIdeal.lean:40-101}; \code{CarrierLevelForms/DilatationContext.lean:234-257}; \code{LevelModelStability/VerticalDilatation.lean:117-130}; \code{CarrierLevelForms/DilatationIdealMonomiality.lean:9-66}]}\ 
+For suitable integers $s, d, e_0 \in \NN$ and every $e \ge e_0$, the ideal $J = J_0 \cdot J_2$ of~\eqref{eq:J0}--\eqref{eq:J} satisfies all six fields of \code{IsVerticalDilatationIdeal A L Y xi phi sigma J}.
+Consequently, \code{VerticalResolutionLemma g} holds.
+\end{theorem}
+
+\begin{proof}
+We trace the 10-stage proof of \code{ExistsLogGoodDilatation} (\code{DilatationContext.lean:234-257}) and then verify all six fields:
+
+\medskip
+\noindent\textbf{Stage 1 (Monomial Lattice and Monoid Data, \code{MonoidDataOfLogChartMonomials.lean:36}, \code{AdmissibleMonomialData.lean:26}).}
+Since $\xi \in G$ lies on a level log chart and lifts to a normal point over the algebraically closed field $E$, $\varpi_L$ is primitive in $\mathrm{monomialsAtPoint}(L, \xi)/\xi^\times$ (\code{not_pow_eq_unit_mul_uniformizerForm}). By Gordan's Lemma~\cite{Gordan1873,Fulton1993} (\code{polytopeMonoidFG}), the sharp saturated monoid of monomials modulo $\xi^\times$ embeds into $\ZZ \times \ZZ^r$ with first coordinate $\varpi_L$ and lattice basis $g_0 \colon \mathrm{Fin}\, r \to L.\mathrm{FormField}^\times$.
+This produces finite monoid generators $q_k \in \ZZ \times \ZZ^r$ ($1 \le k \le l$) with monomials $x_k \in \fm_\xi$, a positive additive grading $\ell_0 \colon \ZZ \times \ZZ^r \to \ZZ$ with $\ell_k := \ell_0(q_k) \ge 1$, lattice identities $(0, e_i) = (n_i, 0) + \sum_k c_{ik} q_k$, and dominating monomials $q_k^{\mathrm{dom}}$ whose positive coordinates dominate both positive and negative parts of the matrix $(c_{ik})$, setting $\cQ := [x_1,\dots,x_l, x_1^{\mathrm{dom}},\dots,x_l^{\mathrm{dom}}]$.
+
+\medskip
+\noindent\textbf{Stage 2 (Off-Boundary Unit Property, \code{CenterIdealOffBoundary.lean:46-85}).}
+If $1 \in \varphi(R)$, then every $R''$ lying over $R$ satisfies $1 \in F'.\pi(R'')$; cosupport of $a$ in $F'.\pi$ forces $1 \in \overline{a}(R'')$, hence $1 \in \overline{(F'.\pi)^s (\overline{a})^d}(R'')$, so $1 \in J_0(R)$ and $1 = 1 \cdot 1^{L_c} \in J(R)$.
+
+\medskip
+\noindent\textbf{Stage 3 (Finite Global Generators, \code{MonomialIdealGenerators.lean:18}).}
+Using the finite affine chart cover of $Y$ and coherence of each $H_x$ ($x \in \cQ$), choose one finite set $H_f \subset L.\mathrm{FormField}$ such that $H_x(R) = \spanR_R(H_f \cap H_x(R))$ for every $x \in \cQ$ and $R \in Y$.
+
+\medskip
+\noindent\textbf{Stage 4 (Blowup Chart Identification Below $\xi$, \code{DilatationReduction.lean:16-235}, \code{DilatedAlgebra.lean:23-116}).}
+Take any $R' \in \normBlowup(Y, J)$ with $R' \le \xi$, dominating $R \in Y$.
+Because $J R' = (J_0 R')(J_2 R')$ is principal in the local ring $R'$, both factors are principal: $J_0 R' = (j)$ ($j \in J_0(R)$) and $J_2 R' = (j_2)$ ($j_2 \in J_2(R)$).
+Since $1 \in \varphi(\xi) \subseteq J_0(\xi)$ and $R \le \xi$, $j$ must be a unit in $\xi$.
+Every term in $J_2(R)$ except $J_0^{L_c}(R)$ lies in $I_\xi(R) \subseteq \fm_\xi$ (as $H_{x_k}(R) \subseteq I_\xi(R)$ for nonunit $x_k$). Writing $j_2 = a j^{L_c} + z$ ($z \in \fm_\xi$) and $j^{L_c} = r j_2$ gives $(1 - r a) j^{L_c} = r z \in \fm_\xi$; since $j^{L_c} \in \xi^\times$, $1 - r a \in \fm_\xi \cap R' \subseteq \fm_{R'}$, forcing $r \in (R')^\times$ and $J_2 R' = (j^{L_c})$!
+Thus $J R' = (j^{L_c + 1})$, and the dilated algebra
+\[
+B_0 \;:=\; R\bigl[J_0(R)/j,\; I_\xi(R)/j^{2e},\; \{H_{x_k}(R)/j^{4e\ell_k}\}_{k=1}^l\bigr]
+\]
+equals $R[J(R)/j^{L_c + 1}]$ with $R' \in \Spec(\operatorname{norm}(B_0))$.
+Set $O' := R[J_0(R)/j]$, $C_1 := O'[I_\xi(R)/j^{2e}]$, $A' := \mathrm{centerOn}(R', O')$, $B_1 := \mathrm{centerOn}(R', C_1)$, and $T := kk[\rho(B_1)]$.
+
+\medskip
+\noindent\textbf{Stage 5 (Artin--Rees Margin and Lifted SNC Coordinates, \code{ArtinReesDilatation.lean:38}, \code{BlowupPointLocalSubalgebra.lean:22-136}, \code{BlowupPointOnResidueChart.lean:30-334}, \code{MonomialResidueCoordinates.lean:72-214}).}
+On the Noetherian charts of $Y$, the Artin--Rees Lemma~\cite[Tag~00IN]{StacksProject} produces a uniform constant $c$ such that $J_0^{n+c}(R) \cap \fm_\xi \subseteq J_0^n(R) I_\xi(R)$.
+Whenever $2e \ge c + M + 1$, \code{nonunits_centerOn_eq_span_idealQuotient_of_artinRees} proves three properties of $B_1$:
+(i)~$B_1 \cap \fm_\xi = \spanR_{B_1}(I_\xi(R)/j^{2e})$;
+(ii)~$T = kk[\rho(B_1)] = kk[\rho(A')]$; and
+(iii)~every $f \in A' \cap \fm_\xi$ satisfies $f / j^{M+1} \in B_1 \cap \fm_\xi$.
+Choosing $s$ larger than the conductor exponent of the normalization of $\rho(O)$ ensures $T \in \normBlowup(F'.X, a)$ and $\rho(j) \in \pullback(F'.\pi)(T)$ is a monomial.
+Since $T$ is regular with normal crossings (Theorem~\ref{thm:vert-restriction}(3)), \code{existsCoordinatesOfMonomialResidue} extracts snc coordinates $(\bar{e}_i, \bar{y}_j, \bar{W}_m)$ at $T$ with $\rho(j) = \bar{u} \prod_i \bar{e}_i^{\mu_i}$ and \emph{strictly positive} exponents $\mu_i \ge 1$.
+Lifting $(\bar{e}_i, \bar{y}_j, \bar{W}_m)$ to $(e_i, y_j, W_m)$ in $A'$ and applying (iii) to $j - u \prod e_i^{\mu_i} \in A' \cap \fm_\xi$ yields $j(1 - j^M p) = u \prod e_i^{\mu_i}$, hence
+\[
+j \,\Big/\, \prod_i e_i^{\mu_i} \;\in\; B_1^\times.
+\]
+
+\medskip
+\noindent\textbf{Stage 6 (Principal Generators of $H_x$ in $B_1$, \code{DilatationGenerators.lean:58}, \code{CenterDilatedAlgebra.lean:14-150}).}
+Because $\pullback(\Delta(\cQ))(T)$ is principal (Theorem~\ref{thm:vert-restriction}(3)), each $\Delta_x(T)$ is principal and generated by $\rho(h(x)/x)$ for some $h(x) \in H_f \cap H_x(R)$ with $h(x)/x \in \xi^\times$.
+Where $1 \in J_0(R)$ we have $1 \in \varphi(R)$, hence $R \in G$ and \code{IsCut L xi R}, which makes $H_x(R)$ principal generated by a $\xi^\times$-multiple of $x$ (\code{HIdealPrincipality.lean:49-127}).
+Artin--Rees for $H_x$ (\code{DilatationCoherence.lean:39}) yields uniform $c$ with $f \in J_0^{n+c} H_x(R),\, f/x \in \fm_\xi \implies f \in J_0^n I_\xi H_x(R)$.
+Applying Nakayama's Lemma~\cite[Tag~00DV]{StacksProject} to $\spanR_{B_1}(H_x(R))$ gives $H / h(x) \in B_1$ for all $H \in H_x(R)$.
+Moreover, whenever $\rho(H / h(x)) = \bar{u} \prod_i \bar{e}_i^{\nu_i}$ with $\nu_i \le M$, lifting $\bar{u}$ and using $\mu_i \ge 1$ ($\nu_i \le \mu_i M$) proves $H / (h(x) \prod_i e_i^{\nu_i}) \in B_1^\times$ (\code{hIdealGeneratorUnitMultiple}).
+
+\medskip
+\noindent\textbf{Stage 7 (Bounded Exponents $\nu_{ki}$ and the Sharp Center Algebra $B^\sharp$, \code{BoundedMonomialResidues.lean:165}, \code{DilatationOverPerfectField.lean:53}).}
+Define modified lattice generators $\tilde{g}_i := \varpi_L^{n_i} \prod_k h(x_k)^{c_{ik}}$ and monomials $\tilde{m}(q) := \mathrm{laurentMonomial}(\varpi_L, \tilde{g}, q)$.
+Splitting positive and negative exponents in $h(x_k) / \tilde{m}(q_k)$ produces $h_k^+, h_k^- \in H_{x_k^{\mathrm{dom}}}(R)$ with $h(x_k) h_k^- = \tilde{m}(q_k) h_k^+$.
+By Artin--Rees for products of $H$-ideals, $\rho(h_k^\pm / h(x_k^{\mathrm{dom}})) = \bar{u}^\pm \prod_i \bar{e}_i^{\nu_{ki}^\pm}$.
+Because $h(x)$ ranges over the \emph{finite} set $H_f$, there are only finitely many such quotients; \code{BoundedDivisibilityOrder kk} on the normal variety $\normBlowup(F'.X, a)$ bounds all $\nu_{ki}^\pm$ uniformly by a single constant $M$ independent of $R'$ and $e$.
+Stage~6 then yields $\nu_{ki} := \nu_{ki}^+ - \nu_{ki}^-$ with $|\nu_{ki}| \le M$ and $h(x_k) / (\tilde{m}(q_k) \prod_i e_i^{\nu_{ki}}) \in B_1^\times$.
+Define the \emph{normalized dilated monomials} and \emph{sharp center algebra}:
+\[
+\hat{m}(q) \;:=\; \tilde{m}(q) \cdot \prod_{i=1}^{C.r} e_i^{-3 e \ell_0(q) \mu_i},
+\qquad
+B^\sharp \;:=\; \mathrm{centerOn}\bigl(R',\, B_1[\hat{m}(q_1),\dots,\hat{m}(q_l)]\bigr).
+\]
+For $e \ge M$, splitting $4 e \ell_k = 3 e \ell_k + e \ell_k$ shows $\hat{m}(q_k) \in R' \cap \fm_\xi$ (as $e \ell_k \mu_i - \nu_{ki} \ge 0$), and $B^\sharp / (B^\sharp \cap \fm_\xi) \cong T$.
+
+\medskip
+\noindent\textbf{Stage 8 (Generation of $B^\sharp \cap \fm_\xi$, \code{BlowupIdealByMonomials.lean:35-68}).}
+Wherever $1 \in J_0(R)$ (hence $R \in G$), log-chart contraction gives $I_\xi(R) \subseteq \sum_k H_{x_k}(R)$.
+By Noetherian Artin--Rees (\code{artinReesNonUnitIdeal_of_coherent}), there exists $c$ with $j^c I_\xi(R) \subseteq \sum_k H_{x_k}(R) + I_\xi(R)^2$.
+For $e \ge c + M'$, $h(x_k) / j^{2e+c} \in B^\sharp \cdot \hat{m}(q_k)$, while $I_\xi(R)^2 / j^{2e+c} = j^{2e-c}(I_\xi(R)/j^{2e})^2 \subseteq \fm_{B^\sharp} \cdot (I_\xi(R)/j^{2e})$.
+By Nakayama's Lemma~\cite[Tag~00DV]{StacksProject}, $I_\xi(R)/j^{2e} \subseteq \spanR_{B^\sharp}\{\hat{m}(q_k)\}$, whence
+\[
+B^\sharp \cap \fm_\xi \;=\; \spanR_{B^\sharp}\{\hat{m}(q_1), \dots, \hat{m}(q_l)\}.
+\]
+
+\medskip
+\noindent\textbf{Stage 9 (Toroidal Chart at $B^\sharp$, \code{CarryingPolytope.lean:101}, \code{SharpCenterAlgebra.lean:124-192}, \code{RankTrdegInequality.lean:145}, \code{ToroidalPointConditions.lean:14-133}).}
+Define the \emph{sheared sharp monoid} in $\ZZ \times \ZZ^{D.r + C.r}$:
+\[
+\cM^\sharp \;:=\; \bigl\{(n, (a, w)) \;\big|\; D.\mathrm{monomial}(n, a) \in \xi \;\land\; \forall i,\; w_i + 3e\ell_0(n, a)\mu_i \ge 0\bigr\}.
+\]
+Normality of $\xi$ makes $\cM^\sharp$ saturated, so \code{SaturationIsPolytopeMonoid} realizes $\cM^\sharp$ as the polytope monoid \code{polytopeMonoid L t}.
+Set toric coordinates $\varepsilon = (\tilde{g}, e)$, regular and residual coordinates $z = (y, W)$, and let $P \le B^\sharp$ be the log-chart algebra \code{logChartAlgebra L t eps z}.
+Stage~8 combined with $\fm_T = \spanR_T\{\bar{e}_i, \bar{y}_j\}$ yields $\fm_{B^\sharp} = \spanR_{B^\sharp}(\{\hat{m}(q_k), e_i, y_j\}) \subseteq P B^\sharp$; lifting separating polynomials from $C.\mathrm{sep}$ over $kk$ to $\cO_L[W]$ shows $P \hookrightarrow B^\sharp$ is formally unramified with separable residue field; the transcendence bound $D.r + C.r + C.c + C.d \le \trdeg_{L.E}(L.\mathrm{FormField})$ (\code{RankTrdegInequality.lean:145}) forces \code{LogMonomialsLinearIndependent}; and normality of $P$ together with \code{etaleOfFormallyUnramifiedInjective} (cf.\ Stacks~\cite[Tags~00U0, 00UB, 00UE]{StacksProject}) yields an \'etale log chart $A^\sharp$ containing $B^\sharp$.
+
+\medskip
+\noindent\textbf{Stage 10 (Passing from $B^\sharp$ to $R'$ on $\normBlowup(Y, J)$, \code{ToroidalBlowupPointOfStableBoundary.lean:22-112}, \code{PolytopeCut.lean:41}, \code{SaturationNormalEtale.lean:110}).}
+Every remaining dilated generator $h(x_k)/j^{4e\ell_k} \in R'$ equals a unit in $(B^\sharp)^\times$ times a Laurent monomial term $q'_k$ in $\varepsilon$.
+Since $\varpi_L \in \fm_{R'}$ and $R'$ is normal, \code{polytopeCutDichotomy} and \code{saturationNormalEtale_of_specLocalization} adjoin the finite set $\{q'_k\}$ and saturate to produce a refined \'etale log chart $A_1$ with $A^\sharp \le A_1 \le R'$ containing every $q'_k$.
+Then $B_0 \le \mathrm{centerOn}(R', A_1)$ and $\mathrm{centerOn}(R', A_1)$ is normal, so $\operatorname{norm}(B_0) \le \mathrm{centerOn}(R', A_1) \le R'$, forcing $R' = \mathrm{centerOn}(R', A_1) \in \Spec(A_1)$. Intersecting $\Spec(A_1)$ with a chart of $\normBlowup(Y, J)$ around $R'$ and localizing (\code{logChartAway_of_specLocalization}) proves $R'$ is a log-chart point of $\normBlowup(Y, J)$.
+
+\medskip
+\noindent\textbf{Verification of All Six Fields (\code{GoodIdeal.lean:85-101}, \code{DilatationIdealMonomiality.lean:9-66}).}
+Fields (\code{idl}), (\code{sst}), and (\code{pow}) follow from \code{goodIdeal_dilatationIdeal_of_goodIdeal} (combining $J_0$, $I_\xi$, and $H_{x_k}$ via \code{IsGoodIdealClosedUnderOps}); (\code{one}) and (\code{lg}) are Stages~2 and~10; and (\code{mono}) holds at any log-chart point $R \in Y$ with $\sigma(R) \subseteq \varphi(R)$ because every $R'$ lying over $R$ satisfies $\bar{\sigma}(R') \subseteq F'.\pi(R')$, making $\overline{a}(R')$ and hence $\overline{(F'.\pi)^s (\overline{a})^d}(R')$ monomial (Theorem~\ref{thm:vert-restriction}(3)), which pulls back along $\rho$ to monomiality of $J_0$ at $R$ via \code{LogChartMonomialContraction}, while $I_\xi$ and $H_{x_k}$ are already monomial at $R$.
+\end{proof}
+
+\section{Strata Induction: Separation, Gluing, and Open Tube Neighborhoods}\label{sec:strata-induction}
+
+We now close the induction loop over the finite set of vertical strata (Theorem~\ref{thm:level-good-locus}) and deduce \code{HasStableIdealNearGoodCenters A}.
+
+\subsection{Separation of Previously Resolved Strata}\label{subsec:separation}
+
+\begin{proposition}[Separation of Log-Chart Points]\label{prop:separation}
+{\normalfont\footnotesize[\code{ResidueCharP/Dilatations/Separation.lean:10-26}; \code{LevelModelStability/MonomialClosureAtLogSmoothPoint.lean:96-122}; \code{LevelModelStability/MinimalStratumCut.lean:57-85}; \code{LevelModelStability/GoodLocusOfUnitRadius.lean:48-103}; \code{LevelModelStability/SeparationOfLogChartPoints.lean:52-227}]}\ 
+Let $D$ be a finite downward-closed set of vertical strata for $(A, L, \varphi_s)$, let $\xi \notin D$ be a minimal unresolved stratum (every stratum $\xi'' < \xi$ lies in $D$), and let $\fs$ be a \code{GoodLocusModel} which is \code{LogSmoothBelow A L s D}.
+Then there exist $\fs_2$, an open graded-chart cover $\levelModel(A, L, \fs_2) = A_+ \cup A_-$, and a principal enlargement $\sigma$ satisfying \code{SeparationData}:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item $\fs_2$ is a \code{GoodLocusModel}, $A_-$ is open and everywhere log-charted, and $A_+$ contains no point $R \le \xi'$ for any $\xi' \in D$;
+\item $(A_+, \xi, \pullback(\varphi_s))$ satisfies \code{VerticalSetting}, and $\sigma$ is a \code{PrincipalStableEnlargement} of $\pullback(\varphi_s)$ on $A_+$;
+\item on the overlap $A_+ \cap A_-$, $\sigma(R) \subseteq \pullback(\varphi_s)(R)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Set $X_1 := \levelModel(A, L, \fs)$ and form the finite product $\fc := \prod_{\xi' \in D} \clIdeal(\xi')$ on $X_1$ (\code{ClosureIdealProduct.lean:143}).
+At any point $S \in X_1$: if $S \le \xi'$ for some $\xi' \in D$, then $S$ is a log-chart point of $X_1$ (by \code{LogSmoothBelow}), so \code{monomialClosureAtLogSmoothPoint_of_normalizedBlowup} shows every $\clIdeal(\xi'')$ is monomial at $S$ (by log-chart monomial contraction from $\fm_{\xi''}$), whence $\fc$ is monomial at $S$; if $S \not\le \xi'$ for all $\xi' \in D$, then $1 \in \fc_S$.
+Thus $\fc$ is monomial everywhere on $X_1$, hence strictly stable (\code{LevelModelStrictStability}).
+Similarly $\pullback(\varphi_s)$ is locally principal on $X_1$ and contains $\varpi_L^n$, hence monomial everywhere.
+Define the separating ideal $\fJ := \fc + \pullback(\varphi_s)$, and apply Proposition~\ref{prop:level-tower} to obtain $\fs_2$ with $X_2 := \levelModel(A, L, \fs_2) = \normBlowup(X_1, \fJ)$ (still a \code{GoodLocusModel}).
+Define
+\begin{align*}
+A_+ &\;:=\; \{S \in X_2 \mid \pullback(\varphi_s)_S \subseteq \pullback(\fc)_S\}, \\
+A_- &\;:=\; \{S \in X_2 \mid \pullback(\fc)_S \subseteq \pullback(\varphi_s)_S\},
+\qquad
+\sigma \;:=\; \pullback_{X_1}(\fJ).
+\end{align*}
+By \code{InvariantCoverOfTorusPresentation.lean:46-48} (pulling back the torus grading to $L$ and applying \code{IdealSheafProperties.le_open}), both $A_+$ and $A_-$ are open subspaces covered by graded charts.
+On $X_2$, $\sigma_R = \pullback(\fc)_R + \pullback(\varphi_s)_R$ is locally principal, so at each local ring $R \in X_2$ its generator comes from either $\pullback(\fc)_R$ (giving $R \in A_+$) or $\pullback(\varphi_s)_R$ (giving $R \in A_-$), whence $X_2 = A_+ \cup A_-$.
+On $A_+ \cap A_-$, $\sigma_R = \pullback(\fc)_R + \pullback(\varphi_s)_R \subseteq \pullback(\varphi_s)_R$.
+If $\xi' \in D$ and $R \in A_+$ satisfied $R \le \xi'$, then $1 \in \varphi_s(\xi')$ would give $1 \in \spanR_{\xi'}(\pullback(\varphi_s)_R) \subseteq \spanR_{\xi'}(\pullback(\fc)_R) \subseteq \fm_{\xi'}$, contradiction; meanwhile $\xi \notin D$ and downward-closure of $D$ give $1 \in \fc_\xi$, so $\xi \in A_+$.
+On $A_-$, any $R$ outside $\goodLocus$ has $1 \notin \pullback(\varphi_s)_R$, forcing $1 \notin \fc_{R_1}$ at its dominated point $R_1 \in X_1$; hence $R_1 \le \xi'$ for some $\xi' \in D$, so $R_1$ is a log-chart point and \code{NormalizedBlowupLogSmooth} (\code{LocallyGoodNormalizedBlowup.lean:17-127}) preserves log-smoothness at $R$ under the monomial blowup $\fJ$.
+Finally, on $A_+$, minimality of $\xi$ rules out any stratum strictly between $R \in G$ ($R \le \xi$) and $\xi$, so localizing $R$ at its nonunit-monomial face prime (\code{PrimeStratum.lean:12-74}) forces $R_P = \xi$, proving \code{IsCut L xi R} (\code{MinimalStratumCut.lean:57-85}); and \code{GoodLocusOfUnitRadius.lean:48-103} proves \code{RadiusNotUnitOnBoundary} (a unit presentation radius forces log-submersiveness at the base point, putting it in $\goodLocus$).
+\end{proof}
+
+\subsection{Dilatation After Separation and Finite-Face Monomial Closure}\label{subsec:gluing}
+
+\begin{proposition}[Dilatation After Separation]\label{prop:gluing}
+{\normalfont\footnotesize[\code{FormDescent/Dilatations/LevelModelStability/DilatationAfterSeparation.lean:101-193}; \code{CarrierLevelForms/FacePrimeLocalization.lean:29-333}; \code{ResidueCharP/Dilatations/Separation.lean:33-37}]}\ 
+Given \code{SeparationData A L phi_s D xi s_2 A_+ A_- sigma} and $J$ satisfying \code{IsVerticalDilatationIdeal A L A_+ xi (pullback phi_s) sigma J} (from Theorem~\ref{thm:vertical-resolution}), there exists $\fs'$ such that \code{GoodLocusModel A L phi_s s'} and \code{LogSmoothBelow A L s' (insert xi D)} hold.
+Combining Propositions~\ref{prop:separation}, \ref{prop:gluing}, and Theorem~\ref{thm:vertical-resolution} proves \code{ExtendLogSmoothBelowStratum g}.
+\end{proposition}
+
+\begin{proof}
+Extend $J$ by closure from the open subspace $A_+ \subseteq X_2 = \levelModel(A, L, \fs_2)$ to the ideal $\widetilde{J} := \extFrom\, A_+\, J$ on $X_2$, and apply Proposition~\ref{prop:level-tower} to obtain $\fs'$ with $X' := \levelModel(A, L, \fs') = \normBlowup(X_2, \widetilde{J})$.
+On $\goodLocus$, $1 \in \varphi_s$ implies $1 \in J$ on all specializations in $A_+$ (by \code{J.one}), hence $1 \in \widetilde{J}$ and $1 \in \fs'$; principality of $\pullback(\varphi_s)$ pulls back from $X_2$ to $X'$, so $\fs'$ is a \code{GoodLocusModel}.
+
+Now take any $\xi' \in \mathrm{insert}\,\xi\, D$ and $S \in X'$ with $S \le \xi'$, dominating $R \in X_2 = A_+ \cup A_-$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Case 1 ($R \in A_+$):} Since $A_+$ avoids all closures of strata in $D$, we must have $\xi' = \xi$. By open restriction of normalized blowups, $S \in \normBlowup(A_+, J)$ with $S \le \xi$, so \code{J.lg} directly yields that $S$ is a log-chart point of $X'$.
+\item \emph{Case 2 ($R \in A_-$):} Because $A_-$ is open, every generalization $S_1 \in X_2$ of $R$ lies in $A_-$, and every further generalization $S_2 \in A_+$ of $S_1$ lies in the overlap $A_+ \cap A_-$, where $\sigma(S_2) \subseteq \pullback(\varphi_s)(S_2)$. If $1 \in \sigma(S_2)$, then $1 \in J(S_2)$ by \code{J.one}; if $1 \notin \sigma(S_2)$, then $S_2$ is a log-chart point of $A_+$ and $J$ is monomial at $S_2$ by \code{J.mono}.
+Now apply \code{closeUpMonomialAtLogChartPoints_of_logChartMonomialsUnitTimesTerm} (\code{FacePrimeLocalization.lean:284-332}): in a log chart $A'$ around $S_1$, the polytope monoid $M^\times$ has only \emph{finitely many} faces (cut out by subsets of vertices, lines~29--142), and the monomial ideal $S_1 \cap J(S_2)$ depends solely on the unit face $F(S_2)$ (via face-prime localization $(S_1)_{P_{F(S_2)}}$, lines~231--281).
+Consequently $\widetilde{J}_{S_1} = \bigcap_{S_2 \in A_+,\, S_1 \le S_2} (S_1 \cap J(S_2))$ collapses to a \emph{finite intersection} of monomial ideals, which is again monomial!
+Applying \code{NormalizedBlowupLogSmooth} to $(X_2, \widetilde{J}, R, S)$ proves $S$ is a log-chart point of $X'$.
+\end{itemize}
+\end{proof}
+
+\subsection{Downward-Closed Strata Induction, Open Tube Neighborhoods, and Final Assembly}\label{subsec:open-tube}
+
+\begin{theorem}[Open Tube Neighborhoods via Strata Stars and Final Assembly]\label{thm:stars-and-assembly}
+{\normalfont\footnotesize[\code{ResidueCharP/Dilatations/LevelGoodLocus.lean:47-83}; \code{FormDescent/Dilatations/GoodLocusModelStars.lean:18-26}; \code{FormDescent/Dilatations/StarsOfLevelModelStrata.lean:15-67}; \code{FormDescent/Dilatations/VerticalResolutionCharP.lean:25-33}; \code{FormDescent/Dilatations/ToricRefinementStrictnessOfFormDescent.lean:526-528}]}\ 
+For every localized frame $A$ over $(E, v_E)$, \code{HasStableIdealNearGoodCenters A} holds.
+Combining this with Theorem~\ref{thm:strict-reduction} proves \code{strictnessOfToricRefinement_of_formDescentProperties : StrictnessOfToricRefinement}.
+\end{theorem}
+
+\begin{proof}
+First, apply Theorem~\ref{thm:level-good-locus} to obtain $(L, \varphi_s)$ with finitely many vertical strata.
+By induction on $|D|$ (\code{exists_gModel_logSmoothBelow_of_downClosed_strata}, \code{LevelGoodLocus.lean:47-83}):
+the base $D = \emptyset$ is witnessed by $\fs = \varphi_s$ (\code{GoodLocusModelOfEveryLevel.lean:13-16}); for $D \neq \emptyset$, picking a maximal element $\xi \in D$ makes $D \setminus \{\xi\}$ downward-closed with $\xi$ minimal above $D \setminus \{\xi\}$, so Proposition~\ref{prop:gluing} extends log-smoothness from $D \setminus \{\xi\}$ to $D$.
+Setting $D := \{\xi \mid \text{\code{IsStratum A L phi_s xi}}\}$ yields a \code{GoodLocusModel} $\fs$ that is \code{LogSmoothBelow} \emph{all} vertical strata!
+
+Second, set $s := \extIdeal(L, \fs)$ (an $A$-stable ideal by Proposition~\ref{prop:level-tower}). We verify \code{HasStableIdealNearGoodCenters A} via \code{starOfGoodLocusModel_of_levelModel_of_stratum} (\code{StarsOfLevelModelStrata.lean:15-67}).
+Let $z \in A.F.\normTube$ have a good center $R_0 \in A.\mathrm{variety}$ (\code{HasLogCoordinates A.F.pi R_0}).
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \emph{Pointwise equivalence $s \sim 1$ at $z$:} Since $R_0|_L \in \goodLocus$ and $1 \in \fs(R_0|_L)$, \code{GoodPointLiftsToGModel} (\code{GoodPointLifts.lean:59-71}) shows $R_0$ lifts unchanged to the center of $z$ on $\normBlowup(A.\mathrm{variety}, s)$ with \code{HasLogCoordinates A.boundaryIdeal R_0}, giving \code{A.EquivalentAt s A.unitIdeal z}.
+\item \emph{Dominating stratum $\xi$ and test blowup $\fs'$:} The unique vertical level center $S$ of $z$ in $\levelModel(A, L, \fs)$ coincides with $R_0|_L \in \goodLocus$. By \code{ExistsStratumAbove} (\code{StratumAbove.lean:12-16}), there exists a vertical stratum $\xi$ with $S \le \xi$.
+Since $\clIdeal(\xi)$ is coherent, contains $\varpi_L$, and is strictly stable (\code{ClosureIdealStability.lean:30-62}), Proposition~\ref{prop:level-tower} applied to $(\fs, \levelModel(A, L, \fs), \clIdeal(\xi))$ produces $\fs'$ and $d \in \NN$ with $s' := \extIdeal(L, \fs')$ $A$-stable and
+\begin{multline*}
+\idealNorm(A.\mathrm{variety}, s', u) \\
+=\; \idealNorm(A.\mathrm{variety}, s, u)^d \cdot \idealNormAt\bigl(L, \clIdeal(\xi), S_u, u\bigr)
+\end{multline*}
+for every $u \in A.F.\normTube$ with level center $S_u$.
+\item \emph{Open normalized-tube neighborhood $U$:} By continuity of ideal norms on $A.F.\mathrm{normTopology}$, the function $f(u) := \idealNorm(A.\mathrm{variety}, s, u)^d - \idealNorm(A.\mathrm{variety}, s', u)$ is continuous on $A.F.\normTube$, cutting out an open set $U$ with $U \cap A.F.\normTube = f^{-1}((0, \infty)) \cap A.F.\normTube$.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item At $z$: since $S \le \xi$, $\clIdeal(\xi)_S \subseteq \fm_S$, so \code{NormLtOneIff} (\code{GoodPointLifts.lean:26-57}) gives $\idealNormAt(L, \clIdeal(\xi), S, z) < 1$. By \code{NormPosOfStable} (\code{StableIdealNorm.lean:32-74}), $\idealNorm(s, z)^d > 0$, hence $f(z) > 0$ and $z \in U$.
+\item At any $z' \in U \cap A.F.\normTube$ with level center $S'$: the inequalities $f(z') > 0$ and $\idealNorm(s, z')^d > 0$ force $\idealNormAt(L, \clIdeal(\xi), S', z') < 1$. By \code{NormLtOneIff}, $\clIdeal(\xi)_{S'} \subseteq \fm_{S'}$, forcing $S' \le \xi$ (otherwise $1 \in \clIdeal(\xi)_{S'}$, impossible).
+Because $\fs$ is \code{LogSmoothBelow} all strata, $S'$ is a log-chart point of $\levelModel(A, L, \fs)$. The center $R'$ of $z'$ on $\normBlowup(A.\mathrm{variety}, s)$ has $R'|_L$ dominating $S'$; by \code{GoodOverLogChartPoints} (\code{AdjoinedChart.lean:55-69}, \code{AdjoinedChartEtale.lean:93-107}, \code{GoodOverLogChartPoints.lean:13-129}), adjoining the full $g.v_E$-polytope monoid produces an integrally closed \'etale log chart containing $R'$, so \code{HasLogCoordinates A.boundaryIdeal R'} holds, and \code{StableIdealBoundsUnitAtGoodCenter} concludes \code{A.BoundsIdealAt s A.unitIdeal z'}.
+\end{itemize}
+\end{enumerate}
+Applying Theorem~\ref{thm:strict-reduction} completes \code{strictnessOfToricRefinement_of_formDescentProperties}.
+\end{proof}
+
+\section{Lean Cross-Reference Index}\label{sec:index}
+
+A complete machine-verified declaration-level concordance is provided in the companion file \code{STEPS.tsv} (rows \code{D11-001} through \code{D11-159}), with every relative path, line number, declaration name, and \LaTeX\ label checked directly against the Lean source tree and this document. Table~\ref{tab:d11-sections} summarizes the section-to-directory mapping.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{7.2cm}}
+\toprule
+\textbf{Section} & \textbf{Primary Lean Directories} & \textbf{Main Declarations} \\
+\midrule
+Sec.~\ref{sec:overview} & \code{FormDescent/Dilatations/}, \code{FormDescent/Toroidalization/} & \code{StrictnessOfToricRefinement}, \code{strictnessOfToricRefinement_of_formDescentProperties}, \code{strictnessOfToricRefinement_of_verticalResolutionLemmaCharP} \\
+Sec.~\ref{sec:strict-reduction} & \code{ResidueCharP/Dilatations/}, \code{LevelModels/StableIdeals/} & \code{reduction_of_basicModelPropertiesWithCalculus}, \code{stableIdealDescendsFromModel_of_localizationProperties}, \code{strictSemistableOfStableGoodIdeal_of_mulStableIdealProperties} \\
+Sec.~\ref{sec:level-good-locus} & \code{LevelModelStability/}, \code{CarrierLevelForms/} & \code{existsLevelGoodLocus_of_goodAndSemistableLociOpen}, \code{finite_setOf_nonunits_eq_span_monomials}, \code{normalizedBlowupIsLevelModelEverywhere_of_blowup} \\
+Sec.~\ref{sec:vertical-resolution} & \code{ResidueCharP/Dilatations/}, \code{CarrierLevelForms/}, \code{LevelModelStability/} & \code{verticalResolutionLemma_of_restriction_of_dilatation}, \code{verticalDilatation_of_monomial}, \code{existsLogGoodDilatation_of_blowupPointIsToroidal}, \code{existsStableIdealSncMonomial} \\
+Sec.~\ref{sec:strata-induction} & \code{LevelModelStability/}, \code{CarrierLevelForms/}, \code{FormDescent/Dilatations/} & \code{separationExists_of_normalizedBlowupLogSmooth}, \code{dilatationAfterSeparation_of_normalizedBlowupLogSmooth}, \code{closeUpMonomialAtLogChartPoints_of_logChartMonomialsUnitTimesTerm}, \code{starOfGoodLocusModel_of_levelModel_of_stratum} \\
+\bottomrule
+\end{tabular}
+\caption{Section-by-section mapping to Lean directories and primary theorems in \texttt{OV-D11}.}\label{tab:d11-sections}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Fulton1993}
+W.~Fulton,
+\emph{Introduction to Toric Varieties},
+Annals of Mathematics Studies, vol.~131, Princeton University Press, Princeton, NJ, 1993.
+
+\bibitem{Gordan1873}
+P.~Gordan,
+\emph{Ueber die Aufl\"osung linearer Gleichungen mit reellen Coefficienten},
+Math.\ Ann.\ \textbf{6} (1873), 23--28.
+
+\bibitem{KKMS1973}
+G.~Kempf, F.~Knudsen, D.~Mumford, and B.~Saint-Donat,
+\emph{Toroidal Embeddings~I},
+Lecture Notes in Mathematics, vol.~339, Springer-Verlag, Berlin--New York, 1973.
+
+\bibitem{StacksProject}
+The Stacks Project Authors,
+\emph{The Stacks Project},
+\url{https://stacks.math.columbia.edu},
+specifically Tags \href{https://stacks.math.columbia.edu/tag/00DV}{00DV} (Nakayama's Lemma),
+\href{https://stacks.math.columbia.edu/tag/00IN}{00IN} (Artin--Rees Lemma),
+\href{https://stacks.math.columbia.edu/tag/00IP}{00IP} (Krull's Intersection Theorem),
+\href{https://stacks.math.columbia.edu/tag/00KV}{00KV} (Krull's Principal Ideal Theorem),
+\href{https://stacks.math.columbia.edu/tag/00U0}{00U0},
+\href{https://stacks.math.columbia.edu/tag/00UB}{00UB}, and
+\href{https://stacks.math.columbia.edu/tag/00UE}{00UE} (\'etale and standard \'etale algebras).
+
+\bibitem{SwansonHuneke2006}
+I.~Swanson and C.~Huneke,
+\emph{Integral Closure of Ideals, Rings, and Modules},
+London Mathematical Society Lecture Note Series, vol.~336, Cambridge University Press, Cambridge, 2006.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,858 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{tikz-cd}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\DeclareRobustCommand{\code}[1]{\texorpdfstring{\ifmmode\text{\normalfont\ttfamily\small\nolinkurl{#1}}\else{\normalfont\ttfamily\small\nolinkurl{#1}}\fi}{#1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\corank}{\operatorname{corank}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\gaussNorm}{\operatorname{gaussNorm}}
+\newcommand{\idealNorm}{\operatorname{idealNorm}}
+\newcommand{\rescaleBy}{\operatorname{rescaleBy}}
+\newcommand{\normBlowup}{\operatorname{normalizedBlowup}}
+\newcommand{\levelSet}{\operatorname{levelSet}}
+\newcommand{\normTube}{\operatorname{normalizedTube}}
+\newcommand{\clIdeal}{\operatorname{closureIdeal}}
+\newcommand{\bdIdeal}{\operatorname{boundaryIdeal}}
+
+\title{{\Large\bfseries Local Toroidalization, Universal Ambient Hahn Fields,\\and Gauss-Valuation Charts in Residue Characteristic~$p$}\\[0.5em]
+\large Lean-Exact Proof Pack \texttt{OV-D12} (\texttt{OV8-TOROIDAL-GAUSS}) for \texttt{RES\_HUMAN\_1\_C3}}
+
+\author{Drafted by Gemini 4 Neon (Google, extra high effort)\\
+from the anonymous 6 December 2026 Lean 4 formalization\\
+\small (hosted via links posted by Bhargav Bhatt and J\'anos Koll\'ar; no human has checked this paper)}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a complete, Lean-exact human-readable reconstruction of Section~8, item \texttt{OV-D12} (\texttt{OV8-TOROIDAL-GAUSS}), of the anonymous 6 December 2026 Lean~4 formalization of resolution of singularities and semistable reduction in residue characteristic $p$.
+This module constructs the universal spherically complete algebraically closed ambient Hahn fields $\Omega$ over any rank-one algebraically closed valued ground field $(E, v_E)$ of residue characteristic $p$ --- using ordinary Mal'cev--Neumann Hahn series $\Omega = \kappa((t^{\RR}))$ in equal characteristic $(p,p)$ and Witt--Hahn / Teichm\"uller series $\Omega = W(\kappa)((t^{\RR}))/(t^e - p)$ with $e = -\log v_E(p) > 0$ in mixed characteristic $(0,p)$ --- and verifies all five ambient-field axioms together with isometric embeddability of finite-transcendence-degree valued function fields.
+Via these universal ambient fields and a bidirectional valuation-base conversion layer, the ambient corank-inductive chart stabilization theorem, monomial local uniformization, and toric chart refinement are converted into intrinsic valuation-base theorems over $\cO_E$.
+These intrinsic engines then drive two parallel bridges into the relative resolution induction \code{fieldLevel_of_localToroidalization}: (1)~\emph{Local Cube Refinement} (\code{localCubeRefinement_of_toricResolution}) via compact cell decomposition, simultaneous coordinate translation, theta-cube extensions, and cube-square resolution; and (2)~\emph{Bounding Ideals Near Level Classes} (\code{existsBoundingIdealNearClass_of_formDescentProperties}), splitting at the unique Gauss point $\eta$ of a level class between a 10-step ascent--stabilization--descent cycle in the valuative case ($\eta.R = \top$) and a 4-step double-localization horizontal-dilatation argument in the positive-codimension support case ($\eta.R \neq \top$).
+An exhaustive regex scan confirms $0$ occurrences of \code{sorry}, \code{axiom}, or \code{admit} across all $1{,}502$ Lean files audited in scope ($863$ in Part~A and $639$ in Part~B).
+\end{abstract}
+
+\noindent\textbf{Provenance, Attribution, and License.}
+The mathematical architecture and Lean~4 formalization reconstructed here are the work of the anonymous author of the 6 December 2026 repository posted at \url{https://www.math.ias.edu/~bhatt/resolutions/index.html} (Bhargav Bhatt and J\'anos Koll\'ar are the posters of the link, not the authors of the formalization).
+This proof pack was drafted by \emph{Gemini 4 Neon (Google) at extra high effort} directly from the unpacked Lean source tree under \code{Resolution/Desingularization/SemistableReduction/}.
+\textbf{No human has checked this paper.}
+All original exposition, diagrams, and concordance tables in this document are dedicated to the public domain under \textbf{CC0 1.0 Universal}.
+
+\tableofcontents
+
+\section{Overview, Architectural Position, and Main Theorems}\label{sec:overview}
+
+\subsection{Context in the Section 8 Backward Sweep}\label{subsec:context}
+
+In the residue-characteristic-$p$ semistable reduction assembly (\code{AmbientFieldEmbedding.lean:42-55} and \code{EtaleLocallyStandardReduction.lean:480-493}), the final reduction from local uniformization with monomial denominators to global semistable reduction is routed through the relative extension induction
+\code{fieldLevel_of_localToroidalization} (\code{FormDescent/Toroidalization/LocalToroidalization.lean:30-32}).
+That theorem consumes six bundled inputs:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \code{ToroidalizationOfResolution} (this pack, Part~A: \code{resolutionImpliesGroundChartTheorem_of_formDescent});
+\item \code{CubeSystemConditionOfLocalToroidalization} (this pack, Part~B, Branch~1: \code{localCubeRefinement_of_toricResolution});
+\item \code{LogChartsOfLocalToroidalization} (this pack, Part~B, Branch~2: \code{existsBoundingIdealNearClass_of_formDescentProperties} applied to \code{chartsAtGaussValuationOfPremises_of_toricResolution});
+\item \code{StrictnessOfToricRefinement} (deferred to \texttt{OV-D11});
+\item \code{InductionInputsOfToricRefinement} and \code{RelativeResolutionByInduction} (deferred to \texttt{OV-D10}).
+\end{enumerate}
+Upstream, this pack consumes two results already reconstructed in earlier packs:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \code{NormalizationIsFG g.vE} (from \texttt{OV-D14}, \code{RES_HUMAN_1_C3_in_006}), guaranteeing that integral closures of finite-type algebras over the rank-one valuation ring $\cO_E = g.v_E.\mathrm{integer}$ are module-finite;
+\item \code{SemistableRefinementOfMonomialization} (from \texttt{OV-D13}, \code{RES_HUMAN_1_C3_in_007}), supplying stable SNC refinements of monomialized models on cube systems;
+\end{itemize}
+together with \code{FormDescentProperties} (audited in \texttt{OV-D10}/\texttt{OV-D14}), the external mixed/residue-characteristic resolution input \code{LocalUniformizationMonomialDenominatorsResidueChar}, and the combinatorial toroidal refinement input \code{KnudsenMumfordWaterman}~\cite{KKMS1973}.
+
+\subsection{Why the Valuation-Base Conversion Layer Is Central}\label{subsec:why-conversion}
+
+A crucial architectural feature of \texttt{OV-D12} is the separation between \emph{ambient field-chart theorems} and \emph{intrinsic valuation-base theorems}.
+The corank-inductive chart stabilization theorem (\code{ChartTheorem g.Eb Omega}, \code{AmbientField.lean:69-71}) and the ground-field toric refinement theorem operate \emph{only} inside a fixed universal spherically complete ambient field $\Omega$ on embedded intermediate fields $K_0(T) \subseteq \Omega$, using ambient \code{ValuationChart (normValuation Omega)} rings and isometric automorphisms of $\Omega$.
+In contrast, downstream semistable reduction works \emph{intrinsically over the valuation base $(g.E_b, g.v_E)$} on abstract function fields $K/g.E_b$, seminorm points $\eta$ of type \code{SeminormPoint g.vE K}, framed semistable rings $C$ of type \code{FramedSemistableRing eta} over $\cO_E$, formal power-series deformations \code{PowerSeriesHom}, and arbitrary abstract Gauss extensions $(K', i, v, \eta')$.
+The heart of \texttt{OV-D12} Part~A is therefore the construction of universal ambient Hahn fields $\Omega$ in both characteristics $(0,p)$ and $(p,p)$ paired with a bidirectional conversion layer translating all three ambient theorems (monomial local uniformization, toric chart refinement, and Gauss-extension chart stabilization) into intrinsic valuation-base theorems over $\cO_E$.
+
+\subsection{Core Contracts and Main Theorems}\label{subsec:main-theorems}
+
+Throughout this pack, $p$ is a prime, $kk$ is an algebraically closed field of characteristic $p$, and $g$ of type \code{RankOneBase kk} consists of an algebraically closed field $E = g.E_b$ equipped with a countable nontrivial rank-one valuation $v_E = g.v_E \colon E \to \RR_{\ge 0}$, a surjective residue map $\rho = g.\rho \colon \cO_E \to kk$ with kernel $\{x \in \cO_E : v_E(x) < 1\}$, and a discretely valued base subfield $E_0 \subseteq E$ with uniformizer $\pi$ satisfying $v_E(\pi) = e^{-1}$.
+
+\begin{definition}[Local Toroidalization and Bridge Contracts]\label{def:contracts}
+{\normalfont\footnotesize[\code{ResidueCharP/SemistableBlowups/LocalToroidalization.lean:8-15}; \code{FormDescent/Toroidalization/LocalToroidalization.lean:13-27}]}\ 
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item For a fixed rank-one base $g$ over $kk$ of characteristic $p$, \code{LocalToroidalization g} asserts that whenever the seven local valuation-base hypotheses
+\begin{quote}\small
+\code{NormalizationIsFG g.vE}, \code{WeightedBoundProperties g.vE}, \code{GaussExtensionProperties g.vE},\\
+\code{SemistableChartLogCoordinates g.vE}, \code{SeparableAlgebraicityOfWords g.vE},\\
+\code{VariableTorusIsFamily g.vE}, \code{HasBoundedNonunitsAndRankOneGenerizations g.vE}
+\end{quote}
+hold, then for every $n \in \NN$ the intrinsic theorem \code{ExistsChartAfterGaussExtension g.vE n} holds.
+\item \code{ToroidalizationOfLocalInputs} quantifies \code{LocalToroidalization g} over all $(p, kk, g)$; it is definitionally identical to \code{GroundChartTheoremAtAllGrounds} (\code{GroundChartTheorem.lean:29-32}).
+\item \code{ToroidalizationOfResolution} is the implication
+\begin{multline*}
+\text{\code{LocalUniformizationMonomialDenominatorsResidueChar}} \\
+\longrightarrow \text{\code{ToroidalizationOfLocalInputs}},
+\end{multline*}
+definitionally identical to \code{ResidueCharResolutionImpliesGroundChartTheorem} (\code{GroundChartTheorem.lean:34}).
+\item \code{CubeSystemConditionOfLocalToroidalization} asserts that for every $(p, kk, g)$ with \code{NormalizationIsFG g.vE} and \code{LocalToroidalization g}, for every $n \in \NN$ the property \code{LocalCubeRefinementOfDimLe g.vE n} holds.
+\item \code{LogChartsOfLocalToroidalization} asserts that for every $(p, kk, g)$ with \code{NormalizationIsFG g.vE} and \code{LocalToroidalization g}, for every $n \in \NN$ the property \code{ExistsBoundingIdealNearClassOfDimLe g.vE n} holds.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Master Summary of \texttt{OV-D12}]\label{thm:master-d12}
+{\normalfont\footnotesize[\code{FormDescent/Toroidalization/AmbientFieldEmbedding.lean:35-54}; \code{ResidueCharP/EqualCharAmbientFields/FormDescent.lean:6-7}; \code{FormDescent/Toroidalization/ToricResolution.lean:62-66}; \code{FormDescent/Toroidalization/ChartConstructionOfFormDescent.lean:87-90}; \code{FormDescent/Dilatations/ToricRefinementStrictnessOfFormDescent.lean:530-533}]}\ 
+Assuming the external inputs \code{LocalUniformizationMonomialDenominatorsResidueChar}, \code{KnudsenMumfordWaterman}, \code{FormDescentProperties}, and \code{SemistableRefinementOfMonomialization} (from \texttt{OV-D13}), the following hold unconditionally (with $0$ \code{sorry}s across all $1{,}502$ Lean files in scope):
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Universal Ambient Hahn Fields:} \code{ambientFieldsExist}, \code{ambientFieldsSatisfyAxioms}, and \code{embedsIntoAmbientFields} hold for all residue-characteristic-$p$ rank-one bases $g$ (Section~\ref{sec:ambient-fields}).
+\item \textbf{Toroidalization of Resolution:} \code{resolutionImpliesGroundChartTheorem_of_formDescent} proves \code{ToroidalizationOfResolution} (Section~\ref{sec:conversions}).
+\item \textbf{Branch 1 (Local Cube Refinement):} \code{localCubeRefinement_of_toricResolution} proves \code{CubeSystemConditionOfLocalToroidalization} (Section~\ref{sec:cube-refinement}).
+\item \textbf{Branch 2 (Bounding Ideals Near Level Classes):} \code{chartsAtGaussValuationOfPremises_of_toricResolution} proves the generic valuative case ($\eta.R = \top$, Section~\ref{sec:gauss-charts}), and \code{existsBoundingIdealNearClass_of_formDescentProperties} upgrades it via the support case ($\eta.R \neq \top$, Section~\ref{sec:support-upgrade}) to prove \code{LogChartsOfLocalToroidalization}.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!75, rounded corners=2pt, align=center, font=\scriptsize, inner sep=4pt, text width=4.0cm, fill=blue!4},
+  gbox/.style={draw=green!50!black, rounded corners=2pt, align=center, font=\scriptsize, inner sep=4pt, text width=4.0cm, fill=green!5},
+  obox/.style={draw=orange!65!black, rounded corners=2pt, align=center, font=\scriptsize, inner sep=4pt, text width=4.0cm, fill=orange!6},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+% Row 1: Universal Ambient Fields
+\node[box] (eqc) at (-4.8, 0) {Equal Char $(p,p)$\\{\ttfamily\scriptsize RealHahnSeriesField $\kappa$}\\Coeff.\ field + Zorn};
+\node[box] (mixc) at (0, 0) {Mixed Char $(0,p)$\\{\ttfamily\scriptsize TeichmullerSeries $p$ $e$ $\kappa$}\\$W(\kappa)((t^{\RR}))/(t^e - p)$};
+\node[gbox] (ext) at (4.8, 0) {External / Upstream\\{\ttfamily\scriptsize LocalUnifMonomialDenom}\\{\ttfamily\scriptsize NormalizationIsFG} (D14)\\{\ttfamily\scriptsize SemistableRef} (D13)};
+
+% Row 2: Unified Ambient + Conversion
+\node[box] (amb) at (-2.5, -2.2) {Unified Ambient Axioms\\{\ttfamily\scriptsize ambientFieldsExist / Axioms}\\{\ttfamily\scriptsize embedsIntoAmbientFields}};
+\node[box, text width=4.3cm] (conv) at (2.9, -2.2) {Valuation-Base Conversions\\{\ttfamily\scriptsize ToroidalizationOfResolution}\\{\ttfamily\scriptsize ToricRefinement}\\{\ttfamily\scriptsize LocalUnifAtTorusInvariant}};
+
+% Row 3: Parallel Bridges
+\node[obox] (br1) at (-4.6, -4.7) {\textbf{Branch 1: Cube Refinement}\\{\ttfamily\scriptsize localCubeRefinement\_of\_}\\{\ttfamily\scriptsize toricResolution}\\Cells + $\Theta$-Cube + $W_0(t_1 P)O$};
+\node[obox] (br2a) at (0.3, -4.7) {\textbf{Branch 2a ($\eta.R = \top$)}\\10-Step {\ttfamily\scriptsize CutOutByMinors}\\Ascent--Stabilize--Descent\\{\ttfamily\scriptsize ChartsAtGaussValuation}};
+\node[obox] (br2b) at (5.0, -4.7) {\textbf{Branch 2b ($\eta.R \neq \top$)}\\4-Step Support Upgrade\\Singular locus $b$ + $F_2 \to F_P$\\Horiz.\ dilatation + $U_1 \cap U_2$};
+
+% Row 4: Master Target
+\node[gbox, text width=9.6cm] (out) at (0.2, -7.1) {\textbf{Relative Resolution Induction} ({\ttfamily\scriptsize fieldLevel\_of\_localToroidalization})\\{\ttfamily\scriptsize LocalToroidalization} + {\ttfamily\scriptsize CubeSystemCondition} + {\ttfamily\scriptsize LogChartsOfLocalToroidalization}\\$\longrightarrow$ {\ttfamily\scriptsize RelativeExtensionOfResolution} $\longrightarrow$ {\ttfamily\scriptsize semistableReduction\_of\_resolutionResidueCharP}};
+
+\draw[arr] (eqc.south) -- (amb.north west);
+\draw[arr] (mixc.south) -- (amb.north east);
+\draw[arr] (amb.east) -- (conv.west);
+\draw[arr] (ext.south) -- (conv.north east);
+\draw[arr] (conv.south west) -- (br1.north east);
+\draw[arr] (conv.south) -- (br2a.north);
+\draw[arr] (ext.south east) to[out=-75,in=65] (br2b.north east);
+\draw[arr] (br1.south) -- (out.north west);
+\draw[arr] (br2a.south) -- (out.north);
+\draw[arr] (br2b.south) -- (out.north east);
+\end{tikzpicture}
+\caption{End-to-end dependency architecture of \texttt{OV-D12} (\texttt{OV8-TOROIDAL-GAUSS}).}\label{fig:d12-arch}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{Subsystem} & \textbf{Root Lean Entry Points} & \textbf{Audit Scope (0 \code{sorry})} \\
+\midrule
+Ambient Hahn Fields (Part~A) & \code{AmbientFieldEmbedding.lean:35-40}, \code{MixedCharAmbientFields.lean:9-18}, \code{EqualCharAmbientFields.lean:14-27} & \code{AmbientFields/}, \code{WittHahnSeries/}, \code{IsometricEmbeddings/}, \code{EqualCharAmbientFields/} \\
+Corank Induction \& Conversions (Part~A) & \code{EqualCharAmbientFields/FormDescent.lean:6-7}, \code{ChartStableGaussExtension.lean:21-143}, \code{ToricChartRefinement.lean:20-33} & \code{MixedCharInduction/}, \code{EqualCharInduction/}, \code{PolydiscInvariance/} (863 files total) \\
+Branch 1: Local Cube Refinement (Part~B) & \code{ToricResolution.lean:62-66}, \code{LocalChartInputs.lean:158-175}, \code{LocalCubeRefinement.lean:48-128} & \code{CellGluing/}, \code{NormalizedBlowupCharts/} \\
+Branch 2: Gauss Charts \& Support Case (Part~B) & \code{ChartConstructionOfFormDescent.lean:87-90}, \code{ChartsAtGaussValuation.lean:79-85}, \code{ToricRefinementStrictnessOfFormDescent.lean:530-533} & \code{CutOutByMinors/}, \code{Dilatations/}, \code{Toroidalization/} (639 files total) \\
+\bottomrule
+\end{tabular}
+\caption{Summary of verified subsystems and zero-\code{sorry} audit scope in \texttt{OV-D12}.}\label{tab:audit-summary}
+\end{table}
+
+\section{Universal Ambient Hahn Fields in Mixed and Equal Characteristic}\label{sec:ambient-fields}
+
+\subsection{Characteristic Dichotomy and the Five Ambient-Field Axioms}\label{subsec:ambient-axioms}
+
+\begin{lemma}[Characteristic Dichotomy of a Rank-One Base]\label{lem:char-split}
+{\normalfont\footnotesize[\code{ResidueCharP/AmbientFields/AmbientField.lean:13-28}]}\ 
+For any $g$ of type \code{RankOneBase kk} with residue field $kk$ of prime characteristic $p$, either $\operatorname{char}(g.E_b) = 0$ (\code{CharZero g.Eb}, mixed characteristic $(0,p)$) or $\operatorname{char}(g.E_b) = p$ (\code{CharP g.Eb p}, equal characteristic $(p,p)$).
+\end{lemma}
+
+\begin{proof}
+Let $q$ be the characteristic of the field $E = g.E_b$. Then $q$ is either $0$ or prime. If $q = 0$, then \code{CharZero E} holds. If $q$ is prime, then $(q : E) = 0$ implies $(q : \cO_E) = 0$; applying the ring homomorphism $\rho \colon \cO_E \to kk$ yields $(q : kk) = 0$. Since $\operatorname{char}(kk) = p$, we get $p \mid q$, and primality of both $p$ and $q$ forces $p = q$.
+\end{proof}
+
+\begin{definition}[Universal Ambient Field Axioms and Embedding Property]\label{def:ambient-field}
+{\normalfont\footnotesize[\code{ResidueCharP/AmbientFields/AmbientField.lean:30-41}; \code{PolydiscInvariance/IsometricEmbeddings.lean:52-54}; \code{CorankInductionReduction.lean:25-31}]}\ 
+Let $(E, v_E)$ be a rank-one valued field and let $\Omega$ be a normed ultrametric $E$-algebra.
+We say \code{IsAmbientField v_E Omega} holds if:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item (\code{compat}) For every $c \in E$, $\|\iota(c)\| = v_E(c)$, where $\iota \colon E \to \Omega$ is the structure map.
+\item (\code{algc}) $\Omega$ is algebraically closed.
+\item (\code{cpl}) The norm valuation on $\Omega$ is complete (equivalently, $\Omega$ is a complete metric space, \code{ChartTheoremOfInduction.lean:10-24}).
+\item (\code{ext}, \emph{Isometric Homogeneity}) For every intermediate field $L \subseteq \Omega$ over $E$ with $\trdeg_E L < \aleph_0$ and every isometric $E$-algebra embedding $\sigma \colon L \hookrightarrow \Omega$, there exists an isometric $E$-algebra automorphism $j \colon \Omega \xrightarrow{\sim} \Omega$ extending $\sigma$.
+\item (\code{gauss}, \emph{Abundant Gauss Tuples}) For every intermediate field $L \subseteq \Omega$ over $E$ with $\trdeg_E L < \aleph_0$, every $n \in \NN$, and every tuple of positive radii $r \colon \mathrm{Fin}\, n \to \RR_{>0}$, there exists a Gauss tuple $b \colon \mathrm{Fin}\, n \to \Omega$ over $L$ of radii $r$, i.e., $\|b_i\| = r_i$ and
+\[
+\Bigl\|\sum_{I} c_I b^I\Bigr\| \ge \|c_I\| \prod_{i=0}^{n-1} r_i^{I_i}
+\]
+for every polynomial $\sum_I c_I X^I \in L[X_0,\dots,X_{n-1}]$ and every multi-index $I$.
+\end{enumerate}
+We say \code{EmbedsValuedFunctionFields v_E Omega} holds if every valued field extension $(K, w)$ of $(E, v_E)$ with $\trdeg_E K < \aleph_0$ admits an isometric $E$-algebra embedding $P \colon K \hookrightarrow \Omega$.
+For a rank-one base $g$, \code{IsLargeExtension g.Eb Omega} packages \code{g.ground} together with (\code{ext}) and (\code{gauss}).
+\end{definition}
+
+\begin{lemma}[Large Residue Field Extension]\label{lem:large-residue}
+{\normalfont\footnotesize[\code{ResidueCharP/AmbientFields/ResolutionImpliesGroundChart.lean:9-12}; \code{EquivariantFamilies/HahnEmbedding.lean:10-55}]}\ 
+For every field $kk$ of characteristic $p$, there exists an algebraically closed field extension $\kappa / kk$ of characteristic $p$ (hence perfect) with infinite transcendence degree over $kk$ (formally, the algebraic-independence matroid of $\kappa$ over $kk$ does not have finite rank).
+\end{lemma}
+
+\begin{proof}
+Take $\kappa := \overline{\Frac(kk[X_n : n \in \NN])}$, the algebraic closure of the function field in countably infinitely many indeterminates over $kk$. The indeterminates $\{X_n\}_{n \in \NN}$ are algebraically independent over $kk$, so the matroid rank is infinite, and $\kappa$ inherits characteristic $p$ and is algebraically closed (hence perfect).
+\end{proof}
+
+\subsection{Equal Characteristic Construction: Coefficient Field and Hahn Series}\label{subsec:equal-char-hahn}
+
+Assume $\operatorname{char}(E) = p$ with $g$ of type \code{RankOneBase kk}. Let $\kappa / kk$ be as in Lemma~\ref{lem:large-residue}, and define the Mal'cev--Neumann / Hahn series field~\cite{Hahn1907,Kaplansky1942,Poonen1993}
+\[
+\Omega \;=\; \text{\code{RealHahnSeriesField kappa}} \;:=\; \text{\code{HahnSeries R kappa}} \;=\; \kappa((t^{\RR})),
+\]
+consisting of formal sums $x = \sum_{\gamma \in \RR} x_\gamma t^\gamma$ with well-ordered support $\operatorname{supp}(x) \subseteq \RR$, equipped with the ultrametric norm $\|0\| = 0$ and $\|x\| = \exp(-\ord(x))$ for $x \neq 0$, where $\ord(x) = \min \operatorname{supp}(x)$.
+
+\begin{proposition}[Existence of a Coefficient Field and Equal-Char Hahn Embedding]\label{prop:eq-char-embed}
+{\normalfont\footnotesize[\code{ResidueCharP/EqualCharAmbientFields/CoefficientField.lean:135-144}; \code{EqualCharAmbientAxioms.lean:36-60}; \code{IsometricEmbeddings/MatchedIsometricEmbedding.lean:10-25}]}\ 
+Let $\operatorname{char}(E) = p$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item (\emph{Coefficient field}, cf.\ Cohen~\cite{Cohen1946}) There exists a ring homomorphism $s \colon kk \to E$ such that $s(kk) \subseteq \cO_E$ and $\rho \circ s = \mathrm{id}_{kk}$.
+\item (\emph{Matched Hahn embedding}) For any $\kappa / kk$ as in Lemma~\ref{lem:large-residue}, there exists an isometric ring embedding $j \colon E \hookrightarrow \kappa((t^{\RR}))$ satisfying \code{IsHahnEmbedding g s kappa}: $\|j(c)\| = v_E(c)$, $j(s(a)) = \iota_\kappa(a) \cdot t^0$ for all $a \in kk$, every coefficient $(j(c))_\gamma$ lies in $\iota_\kappa(kk)$, and $\operatorname{supp}(j(c)) \subseteq \QQ$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), consider the poset of subfields $M \subseteq E$ contained in $\cO_E$. Since $\operatorname{char}(E) = p$, the prime field $\FF_p$ has every nonzero element of valuation $1$, so $\FF_p \subseteq \cO_E$ and the poset is nonempty. By Zorn's lemma, there is a maximal subfield $M \subseteq \cO_E$.
+Because $E$ is algebraically closed and $\cO_E$ is integrally closed in $E$, any element $\alpha \in E$ algebraic over $M$ satisfies a monic polynomial over $M \subseteq \cO_E$ and therefore lies in $\cO_E$; maximality forces $M(\alpha) = M$, so $M$ is algebraically closed (\code{isAlgClosed_of_maximal}).
+Next, if $u \in \cO_E$ had residue $\rho(u) \in kk \setminus \rho(M)$, then $\rho(u)$ would be transcendental over the algebraically closed subfield $\rho(M) \subseteq kk$. Every nonzero polynomial $P(u)$ with coefficients in $M$ then has residue $P^\rho(\rho(u)) \neq 0$, hence $v_E(P(u)) = 1$, so $M(u) \subseteq \cO_E$, contradicting maximality (\code{subfieldResidueMap_surjective}). Since $\rho|_M$ is injective on a field, $\rho|_M \colon M \xrightarrow{\sim} kk$, and its inverse yields $s \colon kk \to E$.
+
+For (2), since $E$ is algebraically closed with discrete uniformizer $\pi$ of valuation $e^{-1}$, the value group $\Gamma_E := \{-\log v_E(x) : x \in E^\times\}$ equals $\QQ$ (\code{exists_rat_valuation_eq_exp_neg}, \code{MixedCharHahnEmbedding.lean}).
+Because $\QQ$ is divisible and $E$ is algebraically closed, we choose a multiplicative value-group section $s_{\mathrm{val}} \colon \QQ \to E^\times$ with $v_E(s_{\mathrm{val}}(\gamma)) = e^{-\gamma}$ (\code{existsValueSection}).
+Inside $\kappa((t^{\RR}))$, the restricted Hahn subfield $H_{\QQ, kk} := \text{\code{restrictedSeries Q kk}}$ of series with support in $\QQ$ and coefficients in $kk$ is spherically complete and algebraically closed.
+Starting from the matched subring pair formed by the diagonal of the coefficient field $\{(s(a), \iota_\kappa(a) t^0) : a \in kk\}$, Zorn's lemma on matched isometric pairs inside $E \times H_{\QQ, kk}$ (\code{matchedEmbeddingExtendsSubring}) extends any proper subfield by adjoining a root or a pseudo-limit (using spherical completeness of $H_{\QQ, kk}$ for immediate extensions, value-group divisibility via $s_{\mathrm{val}}$, and residue match via $s$), yielding a total isometric embedding $j \colon E \hookrightarrow H_{\QQ, kk} \subseteq \kappa((t^{\RR}))$ satisfying \code{IsHahnEmbedding g s kappa}.
+\end{proof}
+
+\subsection{Mixed Characteristic Construction: Witt--Hahn / Teichm\"uller Series}\label{subsec:mixed-char-hahn}
+
+Now assume $\operatorname{char}(E) = 0$ and $\operatorname{char}(kk) = p$. Since $\rho(p) = 0$ in $kk$, we have $0 < v_E(p) < 1$, so
+\[
+e \;:=\; -\log v_E(p) \;>\; 0
+\]
+(\code{HahnEmbeddingExistence.lean:47-52}). Following Kaplansky~\cite{Kaplansky1942} and Poonen~\cite{Poonen1993}, the formalization constructs the mixed-characteristic spherically complete ambient field directly from Witt vectors in the 66-file directory \code{ResidueCharP/WittHahnSeries/}.
+
+\begin{construction}[Teichm\"uller / Witt--Hahn Series Field]\label{constr:teichmuller}
+{\normalfont\footnotesize[\code{ResidueCharP/WittHahnSeries/TeichmullerSeriesModel.lean:8-157}; \code{PAdicHahnSeriesField.lean:44-126}]}\ 
+Let $\kappa$ be a perfect field of characteristic $p$, and let $W(\kappa)$ be its ring of $p$-typical Witt vectors.
+Define the Witt--Hahn series ring $\text{\code{WittHahnSeries p kappa}} := W(\kappa)((t^{\RR}))$ (Hahn series with well-ordered support in $\RR$ and coefficients in $W(\kappa)$).
+Define the \emph{null ideal} $\mathcal{N}_e := \text{\code{MemNullIdeal e}} \subseteq W(\kappa)((t^{\RR}))$ as the set of series $\alpha$ such that for every $\gamma \in \RR$ which is minimal in its $(\gamma + \ZZ e)$-coset modulo $\operatorname{supp}(\alpha)$ (meaning $\alpha_{\gamma - n e} = 0$ for all $n \ge 1$), one has
+\[
+p^M \,\Big|\, \sum_{n=0}^{M-1} \alpha_{\gamma + n e}\, p^n \quad \text{in } W(\kappa) \qquad \text{for every } M \in \NN.
+\]
+The main structural theorem \code{pAdicHahnSeriesFieldProperties} (\code{PAdicHahnSeriesField.lean:44-126}) proves:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item $\mathcal{N}_e$ is a proper ideal of $W(\kappa)((t^{\RR}))$ containing $t^e - p$ (\code{nullIdeal_isIdeal}, \code{single_sub_p_mem_nullIdeal}).
+\item (\emph{Unique Teichm\"uller representation}) Every coset in $W(\kappa)((t^{\RR})) / \mathcal{N}_e$ has a unique representative of the form $\sum_{\gamma \in \RR} [a_\gamma]\, t^\gamma$ with $a_\gamma \in \kappa$ and $[a_\gamma] \in W(\kappa)$ its Teichm\"uller lift (\code{existsUnique_teichmullerRepresentative}).
+\item Transporting the quotient ring structure along this bijection equips the underlying set $\text{\code{TeichmullerSeries p e kappa}} := \text{\code{HahnSeries R kappa}}$ with a canonical \code{NormedFieldModel p e kappa} making it a characteristic-$0$, ultrametric, spherically complete, algebraically closed normed field with:
+\[
+0 = 0,\quad 1 = t^0,\quad p = t^e,\quad \|x\| = \exp(-\ord(x)) \quad (x \neq 0),\quad \|p\| = e^{-e} = v_E(p),
+\]
+and residue ring homomorphism $\cO_\Omega \to \kappa$ given by $x \mapsto x_0$ (\code{residueCoeffZeroRingHom_of_coeffAddMul}).
+\item For any divisible additive subgroup $G \le \RR$ containing $e$ and any algebraically closed subfield $\kappa_0 \le \kappa$, the subset \code{coeffSupportSet G kappa_0} of series with support in $G$ and coefficients in $\kappa_0$ is a spherically complete, algebraically closed subfield of $\text{\code{TeichmullerSeries p e kappa}}$.
+\end{enumerate}
+\end{construction}
+
+\begin{proposition}[Mixed-Characteristic Hahn Embedding]\label{prop:mix-char-embed}
+{\normalfont\footnotesize[\code{ResidueCharP/AmbientFields/MixedCharHahnEmbedding.lean:194-219}; \code{MixedCharAmbientFields.lean:9-13}; \code{WittHahnSeries/MatchedSubringEmbedding.lean}]}\ 
+For $\operatorname{char}(E) = 0$ and $e = -\log v_E(p) > 0$, there exists an isometric ring embedding $j \colon E \hookrightarrow \text{\code{TeichmullerSeries p e kappa}}$ satisfying \code{IsMixedCharHahnEmbedding g p e kappa}: $\|j(c)\| = v_E(c)$, $(j(u))_0 = \iota_\kappa(\rho(u))$ for all $u \in \cO_E$, every coefficient $(j(c))_\gamma$ lies in $\iota_\kappa(kk)$, and $\operatorname{supp}(j(c)) \subseteq \QQ$.
+\end{proposition}
+
+\begin{proof}
+Since $v_E(p) = e^{-e}$ and $\Gamma_E = \QQ$ contains $e$ (\code{exists_rat_valuation_eq_exp_neg}), \code{existsValuationSection} produces a value section $s \colon \QQ \to E^\times$ with $s(e) = p$ and $v_E(s(\gamma)) = e^{-\gamma}$.
+The prime subring $\ZZ \subseteq E$ embeds diagonally into $E \times \text{\code{coeffSupportSet Q kk}}$ as a matched pair (\code{intCastMatched_of_existsSubringCoeffSupportSet}) because $p \mapsto t^e$ matches both valuation and Teichm\"uller expansion.
+Applying Zorn's lemma on matched subrings inside $E \times \text{\code{coeffSupportSet Q kk}}$ (\code{existsEmbeddingExtendingMatchedSubring_of_series_properties}) and using spherical completeness and algebraic closedness of \code{coeffSupportSet Q kk} yields the desired total isometric embedding $j$.
+\end{proof}
+
+\subsection{Unified Verification of the Ambient Axioms and Isometric Embeddings}\label{subsec:unified-axioms}
+
+Both equal characteristic (\code{EqualCharAmbientAxioms.lean:132-201}) and mixed characteristic (\code{MixedCharAmbientAxioms.lean:93-163}) run the exact same four-part valuation-theoretic engine to establish \code{EmbedsValuedFunctionFields g.vE Omega} and \code{IsAmbientField g.vE Omega}.
+
+\begin{theorem}[Verification of Ambient Axioms and Function-Field Embeddings]\label{thm:ambient-axioms}
+{\normalfont\footnotesize[\code{ResidueCharP/AmbientFields/MixedCharAmbientAxioms.lean:93-163}; \code{EqualCharAmbientFields/EqualCharAmbientAxioms.lean:132-201}; \code{WittHahnSeries/IsometricRingEquivExtension.lean:62-198}; \code{IsometricEmbeddings/IsometryRingEquivExtension.lean:67-199}; \code{HahnSeriesFields/NearIdentityEmbedding.lean:81-107}; \code{FormDescent/Toroidalization/AmbientFieldEmbedding.lean:35-40}]}\ 
+For every residue-characteristic-$p$ rank-one base $g$ and its ambient Hahn field $\Omega$ (either $\kappa((t^{\RR}))$ in equal characteristic or $\text{\code{TeichmullerSeries p e kappa}}$ in mixed characteristic), both \code{IsAmbientField g.vE Omega} and \code{EmbedsValuedFunctionFields g.vE Omega} hold.
+Consequently, \code{ambientFieldsExist}, \code{ambientFieldsSatisfyAxioms}, and \code{embedsIntoAmbientFields} all hold.
+\end{theorem}
+
+\begin{proof}
+We verify each property uniformly across both characteristics:
+
+\medskip
+\noindent\textbf{1. Compatibility, Algebraic Closedness, and Completeness (\code{compat}, \code{algc}, \code{cpl}).}
+Isometry (\code{compat}) is built into \code{IsHahnEmbedding} and \code{IsMixedCharHahnEmbedding}.
+In both constructions, $\Omega$ is spherically complete with divisible value group $\RR$ and algebraically closed residue field $\kappa$; by the Kaplansky--Poonen criterion (\code{hahnField_isAlgClosed} in equal char; \code{isAlgClosedOfIsAlgClosed_of_divisible} in mixed char), $\Omega$ is algebraically closed.
+Every Cauchy sequence in the ultrametric norm valuation is metrically Cauchy and converges by spherical completeness (\code{isCompleteValuation_normValuation_hahnSeries} / \code{isCompleteV_normValuation}).
+
+\medskip
+\noindent\textbf{2. Finite-Transcendence-Degree Isometric Embeddings (\code{EmbedsValuedFunctionFields}).}
+Let $(K, w)$ be a valued field extension of $(E, v_E)$ with $\trdeg_E K < \aleph_0$.
+Extend $w$ to the algebraic closure $\overline{K}$ (\code{valuationExtendsToAlgebraicClosure}).
+From the isometric embedding $E \hookrightarrow \Omega$, extract a value section $\mathrm{sec}$ on $\Gamma_E$ (\code{existsSectionOfIsometry} / \code{existsSectionOfIsometricEmbedding}) and extend it to the divisible value group $\Gamma_{\overline{K}}$ (\code{exists_valueSection_extending}).
+By Abhyankar's inequality~\cite{Abhyankar1956} (\code{abhyankarResidueAlgebraic}), the residue field $\kappa(\overline{K})$ is algebraic over a finitely generated extension of $kk$.
+Since $\kappa$ is algebraically closed of infinite transcendence degree over $kk$ (Lemma~\ref{lem:large-residue}), there exists a $kk$-embedding $\kappa(\overline{K}) \hookrightarrow \kappa$.
+Finally, the matched subring extension theorem (\code{matchedEmbeddingExtendsSubring} / \code{existsEmbeddingExtendingMatchedSubring}) extends $E \hookrightarrow \Omega$ to an isometric ring homomorphism $J \colon \overline{K} \hookrightarrow \Omega$, whose restriction to $K$ is the required isometric $E$-algebra embedding $P \colon K \hookrightarrow \Omega$.
+
+\medskip
+\noindent\textbf{3. Isometric Automorphism Extension (\code{ext}): The Three-Step Factorization $T = M_\tau \circ T_\chi \circ \rho$.}
+Let $L \subseteq \Omega$ be an intermediate field over $E$ with $\trdeg_E L < \aleph_0$, and let $\sigma \colon L \hookrightarrow \Omega$ be an isometric $E$-embedding.
+We construct an isometric $E$-automorphism $T \in \Aut_E(\Omega)$ extending $\sigma$ in three exact steps:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Step 3a (Residue automorphism $M_\tau$):} By Abhyankar's inequality, the residue field $\kappa_L$ of $L$ is algebraic over a finitely generated extension of $kk$. Since $\sigma$ is isometric and fixes $E$ (hence $kk$), it induces an embedding $\overline{\sigma} \colon \kappa_L \hookrightarrow \kappa$ over $kk$. Because $\kappa$ is algebraically closed of infinite transcendence degree over $kk$, $\overline{\sigma}$ extends to a $kk$-automorphism $\tau \in \Aut_{kk}(\kappa)$. Applying $\tau$ coefficientwise defines an isometric automorphism $M_\tau \in \Aut_E(\Omega)$ (\code{mapIsRingHom_of_wittVectorPRegular} in mixed char; \code{HahnSeries.map} in equal char). Setting $\sigma_1 := M_\tau^{-1} \circ \sigma$ produces an isometric $E$-embedding whose induced map on residue fields is the identity on $\kappa_L$.
+\item \emph{Step 3b (Value-group character twist $T_\chi$):} For any $f \in L^\times$, let $\lc(f) := f_{\ord(f)} \in \kappa^\times$ denote its leading coefficient. Because $\sigma_1$ is isometric and induces the identity on $\kappa_L$, the ratio $q(f) := \lc(\sigma_1(f)) / \lc(f) \in \kappa^\times$ depends only on $\ord(f) \in \Gamma_L$, defining a group homomorphism $c \colon (\Gamma_L, +) \to \kappa^\times$. Since $\kappa$ is algebraically closed, $\kappa^\times$ is divisible, so $c$ extends to a character $\chi \colon (\RR, +) \to \kappa^\times$.
+\emph{Crucial mixed-characteristic compatibility:} when $\operatorname{char}(E) = 0$, we have $\sigma_1(p) = p = t^e$, hence $c(e) = \lc(t^e)/\lc(t^e) = 1$, so $\chi(e) = 1$.
+For the twist map $T_\chi\bigl(\sum a_\gamma t^\gamma\bigr) := \sum a_\gamma \chi(\gamma) t^\gamma$, the identity $\chi(e) = 1$ guarantees that $T_\chi$ preserves the null ideal $\mathcal{N}_e$ (since twisting shifts all terms in a $(\gamma + \ZZ e)$-coset by the \emph{same} Teichm\"uller factor $[\chi(\gamma)]$, \code{twistIsRingHom})!
+Thus $T_\chi \in \Aut_E(\Omega)$ is an isometric automorphism in both characteristics, and $\sigma_2 := T_\chi^{-1} \circ \sigma_1 \colon L \hookrightarrow \Omega$ is a \emph{near-identity} embedding: for every $x \in L^\times$, $\ord(\sigma_2(x)) = \ord(x)$ and $\lc(\sigma_2(x)) = \lc(x)$, i.e., $\|\sigma_2(x) - x\| < \|x\|$.
+\item \emph{Step 3c (Near-identity extension $\rho$):} On any spherically complete algebraically closed ultrametric field $F$, \code{extendsNearIdentityEmbedding} (\code{NearIdentityEmbedding.lean:81-107}) considers the poset of subfields $G \subseteq F \times F$ (graphs of partial isomorphisms) satisfying \code{SameLeadingTerm}: $\|z_1 - z_2\| < \|z_1\|$ for all $(z_1, z_2) \in G \setminus \{(0,0)\}$.
+The graph of $\sigma_2$ belongs to this poset. A Zorn-maximal graph $G$ must have both projections surjective: if $a \in F \setminus \pi_1(G)$, spherical completeness produces a best approximation or pseudo-limit in $F$ matching the leading term of $a$ over $\pi_1(G)$, and algebraic closedness handles algebraic elements while near-identity distance bounds handle transcendental elements, extending $G$ strictly. Thus $G$ is the graph of an isometric near-identity automorphism $\rho \in \Aut(\Omega)$ extending $\sigma_2$.
+\end{itemize}
+Then $T := M_\tau \circ T_\chi \circ \rho$ is an isometric $E$-automorphism of $\Omega$ extending $\sigma$.
+
+\medskip
+\noindent\textbf{4. Abundant Gauss Tuples (\code{gauss}).}
+Given $L \subseteq \Omega$ with $\trdeg_E L < \aleph_0$, Abhyankar's inequality on both the value group and residue field (\code{leadingCoeffsAlgebraicOverFinite_of_abhyankar} / \code{LeadingCoeffsAlgebraicOverFiniteAdjoin}) yields an algebraically closed subfield $\kappa_1 \le \kappa$ of finite transcendence degree over $kk$ containing the leading coefficients of all elements of $L^\times$.
+Since $\trdeg_{kk} \kappa = \infty$, \code{existsAlgebraicIndependentOver} produces $a \colon \mathrm{Fin}\, n \to \kappa$ algebraically independent over $\kappa_1$.
+For radii $r_i > 0$, set $g_i := -\log r_i$ and $b_i := a_i \cdot t^{g_i} = \text{\code{single (g i) (a i)}}$.
+Then $\|b_i\| = \exp(-g_i) = r_i$, and for any polynomial $P(X) = \sum_I c_I X^I \in L[X_0,\dots,X_{n-1}]$ with minimal attained order $\gamma_0 = \min_I (\ord(c_I) + \sum_i I_i g_i)$, the coefficient of $t^{\gamma_0}$ in $P(b)$ is $\sum_{\ord(c_I) + I \cdot g = \gamma_0} \lc(c_I) a^I$.
+Because the $a_i$ are algebraically independent over $\kappa_1 \supseteq \{\lc(c_I)\}$, this sum is nonzero whenever at least one term attains $\gamma_0$ (\code{gaussNormLeOfAlgebraicIndependent_of_singleMul}), proving $\|P(b)\| = \exp(-\gamma_0) \ge \|c_I\| \prod_i r_i^{I_i}$ for all $I$.
+
+\medskip
+Finally, the characteristic dispatcher \code{exists_ambientField_forall_statement} (\code{AmbientFieldStatements.lean:57-63}) splits via Lemma~\ref{lem:char-split} to package both branches into \code{ambientFieldsExist}, \code{ambientFieldsSatisfyAxioms}, and \code{embedsIntoAmbientFields}.
+\end{proof}
+
+\section{Corank Induction and Valuation-Base Chart Conversions}\label{sec:conversions}
+
+\subsection{Ambient Corank Induction and the Ambient Chart Theorem}\label{subsec:corank-induction}
+
+Fix a rank-one base $g$ of residue characteristic $p$ and its universal ambient field $\Omega$.
+First, \code{localUniformizationAtFiniteTypeSubfields_of_resolution} (\code{LocalUniformizationReduction.lean:52-56}) converts the external assumption \code{LocalUniformizationMonomialDenominatorsResidueChar} (applicable because $\|p\|_\Omega < 1$ and $\Omega$ is algebraically closed and complete) into \code{LocalUniformizationAtFiniteTypeSubfields g Omega}: for every essentially finite type intermediate field $K_0 \subseteq \Omega$ over $E$ and every $E$-embedding $Q \colon K_0 \hookrightarrow \Omega$, the image $Q(K_0)$ admits monomial local uniformization (\code{ImagesHaveExtensionProperty K_0}).
+
+Next, the ambient chart stabilization theorem \code{ChartTheorem g.Eb Omega} (\code{AmbientField.lean:43-71}) is proved by strong induction on $\corank(K_0(T))$ (\code{CorankInduction.lean:23-33}):
+
+\begin{theorem}[Ambient Chart Theorem via Corank Induction]\label{thm:ambient-chart}
+{\normalfont\footnotesize[\code{ResidueCharP/AmbientFields/CorankInduction.lean:23-33}; \code{CorankInductionBase.lean:34-40}; \code{MixedCharInduction/HahnEmbeddings/CorankInductionAtHahnField.lean:548-567}; \code{EqualCharInduction/HahnFields/CorankInductionAtHahnField.lean:403-421}; \code{GaussExtensionFormalFlows.lean:14-167}; \code{GaussExtensionCoordinateShifts.lean:18-177}; \code{ChartTheoremOfCorankInduction.lean:31-37}; \code{GroundChartTheorem.lean:15-20}]}\ 
+Given \code{LocalUniformizationAtFiniteTypeSubfields g Omega} and \code{DivisorOfMonomialIsMonomial} (from \code{FormDescentProperties}), the ambient field $\Omega$ satisfies \code{ChartTheorem g.Eb Omega}, and hence \code{ExistsChartStableWithDistinguishedCoordinate g.vE Omega}:
+for any $K_0(T) \subseteq \Omega$ ($K_0$ essentially of finite type, $T$ algebraically independent over $K_0$, $K_0(T)$ valuation-full with \code{ImagesHaveExtensionProperty K_0}), any unit-radius Gauss tuple $a \colon \mathrm{Fin}\, N \to \Omega$, any finite family of group-law isometric parameter families $FF_t$ containing the $T$-tori, any finite family of coordinate shifts $Ax_l$ with cap $\mathrm{cap}$ and tolerance $\gamma > 1$, any affine model $A$, and any finite $\Psi \subseteq K_0(T)^\times$, there exist:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item a Gauss tuple $u \colon \mathrm{Fin}\, s \to \Omega$ over $K_0(T, a)$ of radii $c_i \in (0,1)$,
+\item distinguished indices $\ell \colon \mathrm{Fin}\, m \to \mathrm{Fin}\, s$ with $c_{\ell(l)} \le \mathrm{cap}$ and $\neg\, Ax_l.\mathrm{FixesAtRadius}(t) \implies c_{\ell(l)} < t \gamma$,
+\item an ambient \code{ValuationChart} $C'$ on $K_0(T, u)$ with monomial denominators over $A \sqcup \cO_E[u]$ making $\Psi \cup \{u_i\}$ adapted monomials,
+\item extended parameter families $FF'_t$ (fixing $u$) and new variable tori $Tor_i$ under which $C'$ is stable,
+\end{itemize}
+such that for every extension $\tau'$ of $Ax_l$ fixing $u$, rescaling the power-series coefficients of $\tau'$ by $u_{\ell(l)}^e$ preserves $C'.R$, $C'.x_i$, and $C'.x_0$, and whenever $c_{\ell(l)} < \mathrm{cap}$, at least one rescaled coefficient of order $e > 0$ attains norm $1$ (visibility).
+\end{theorem}
+
+\begin{proof}[Proof structure in Lean]
+The strong induction \code{corankInduction_of_base_of_step} combines:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \emph{Base case $c = 0$:} \code{corankInductionBase_of_isAmbientFieldOfGround} (\code{CorankInductionBase.lean:34-40}) discharges corank~$0$ uniformly for any ambient field $\Omega$ of $g$.
+\item \emph{Induction step $c \to c+1$:} In mixed characteristic $(0,p)$, \code{corankInductionStep_atMixedCharGrounds} (\code{MixedCharInduction/HahnEmbeddings/CorankInductionAtHahnField.lean:548-567}) proves the step over $\text{\code{TeichmullerSeries p e kappa}}$ using backward stability of shifted dynamics, equivariant multi-letter actions, pushed embeddings, Jacobian bounds, and smaller-corank calls. In equal characteristic $(p,p)$, \code{inductionAtCharPOpenGrounds} (\code{EqualCharInduction/HahnFields/CorankInductionAtHahnField.lean:403-421}) proves the parallel step over $\text{\code{RealHahnSeriesField kappa}}$.
+\item \emph{From flows to coordinate shifts to charts:} \code{exists_gaussExtension_valuationChart_of_formalFlows} (\code{GaussExtensionFormalFlows.lean:14-167}) lifts corank induction to arbitrary finite families of \code{FormalFlow}s; \code{exists_gaussExtension_valuationChart_of_coordinateShifts} (\code{GaussExtensionCoordinateShifts.lean:18-177}) converts each \code{CoordinateShift} into framed formal flows; \code{chartTheorem_of_corankInduction} (\code{ChartTheoremOfCorankInduction.lean:31-37}) and \code{existsChartStableWithDistinguishedCoordinate_of_chartTheorem} (\code{GroundChartTheorem.lean:15-20}) assemble the final ambient chart theorem.
+\end{enumerate}
+\end{proof}
+
+\subsection{The Bidirectional Valuation-Base Conversion Layer}\label{subsec:conversions}
+
+We now detail the three core conversions from ambient theorems in $\Omega$ to intrinsic valuation-base theorems over $\cO_E$.
+
+\begin{theorem}[Conversion A: Torus-Invariant Local Uniformization]\label{thm:conv-torus-lu}
+{\normalfont\footnotesize[\code{PolydiscInvariance/MonomialLocalUniformization.lean:13-56}; \code{PolydiscInvariance/LocalUniformizationTorusInvariant.lean:50-55}; \code{FormDescent/Toroidalization/ChartConstructionOfFormDescent.lean:74-82}]}\ 
+Given \code{LocalUniformizationMonomialDenominatorsResidueChar}, \code{ambientFieldsExist}, \code{ambientFieldsSatisfyAxioms}, and \code{embedsIntoAmbientFields}, the intrinsic theorem \code{LocalUniformizationAtTorusInvariant g.vE n} holds for every residue-characteristic-$p$ rank-one base $g$ with \code{NormalizationIsFG g.vE}.
+\end{theorem}
+
+\begin{proof}
+Pick an ambient field $\Omega$ of $g$ via \code{exists_ambientField_forall_statement}.
+Given a \code{TorusInvariantSetup K_0 chi eta A R_0 Ps} over $(E, v_E)$ with $\eta.R = \top$ and a finite subset $\Psi \subseteq K^\times$, we convert $\eta$ into a valuation $w$ on $K$ extending $v_E$ (\code{PointWithTopRingIsValuation}) and embed $(K, w)$ isometrically into $\Omega$ via $P \colon K \hookrightarrow \Omega$ using \code{EmbedsValuedFunctionFields g.vE Omega}.
+Because $\eta$ is invariant under the torus presentations along the characters $\chi \colon \mathrm{Fin}\, j \to K$, \code{TorusInvariantIsGaussAlongCharacters} forces $P \circ \chi$ to be a Gauss tuple over $K_0.\mathrm{map}\, P$ in $\Omega$, hence algebraically independent over $K_0.\mathrm{map}\, P$ with $P(K) = (K_0.\mathrm{map}\, P)(P \circ \chi)$.
+By \code{localUniformizationAtFiniteTypeSubfields_of_resolution}, $K_0.\mathrm{map}\, P$ satisfies \code{ImagesHaveExtensionProperty}.
+Then \code{ChartPropertyPassesToGaussExtension} (using \code{DivisorOfMonomialIsMonomial}) propagates monomial local uniformization up the Gauss tuple $P \circ \chi$ to $P(K)$, producing an ambient \code{ValuationChart} $C'$ on $P(K)$ with monomial denominators over $P(A)$ making $P(\Psi)$ adapted monomials.
+Finally, \code{existsChartOfEmbeddedChart_of_normalizationIsFG} (which uses \code{NormalizationIsFG g.vE} from \texttt{OV-D14} to ensure finite-type normalization of the pulled-back chart ring) and \code{embeddedChartCorrespondence} pull $C'$ back along $P$ to an intrinsic \code{FramedSemistableRing eta} chart $C$ with $C.s = 0$, \code{C.HasMonomialDenominators A}, and every $\psi \in \Psi$ an adapted monomial.
+\end{proof}
+
+\begin{theorem}[Conversion B: Charts After Gauss Extensions and Local Toroidalization]\label{thm:conv-gauss-chart}
+{\normalfont\footnotesize[\code{PolydiscInvariance/ChartStableGaussExtension.lean:21-143}; \code{AmbientFields/MonomialDivisors.lean:10-29}; \code{AmbientFields/MixedCharResolutionReduction.lean:16-26}; \code{AmbientFields/MixedCharFormDescent.lean:6-7}; \code{EqualCharAmbientFields/EqualCharAmbientAxioms.lean:203-215}; \code{EqualCharAmbientFields/FormDescent.lean:6-7}]}\ 
+From \code{ExistsChartStableWithDistinguishedCoordinate g.vE Omega} and \code{EmbedsValuedFunctionFields g.vE Omega} (plus \code{NormalizationIsFG g.vE} and local chart properties), one deduces \code{ExistsChartAfterGaussExtension g.vE n} for all $n \in \NN$.
+Combining the mixed-characteristic branch (\code{mixedCharResolutionImpliesGroundChart_of_formDescent}) and the equal-characteristic branch (\code{equalCharResolutionImpliesGroundChartTheorem_of_induction}) yields \code{resolutionImpliesGroundChartTheorem_of_formDescent : ToroidalizationOfResolution}.
+\end{theorem}
+
+\begin{proof}
+Let $(K, K_0, \chi, \eta, A, R_0, Ps)$ be a \code{TorusInvariantSetup} with $\trdeg_E K_0 \le n$ and \code{IsInvariantUnderEtaleBall eta}, together with $\Psi \subseteq K^\times$, a finite index set $I$ of framed rings $\sigma_x$ with coordinate translations $\alpha_x$ along indices $l_x$, cap $\mathrm{cap} \in (0,1)$, and tolerance $\gamma > 1$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \emph{Embedding into $\Omega$:} Embed $(K, \eta)$ isometrically via $P \colon K \hookrightarrow \Omega$ (\code{EmbedsValuedFunctionFields}). As in Theorem~\ref{thm:conv-torus-lu}, $L := P(K) = (K_0.\mathrm{map}\, P)(P \circ \chi)$ with $P \circ \chi$ a Gauss tuple, and \code{ChartsFullOfBallInvariantValuation} converts \code{IsInvariantUnderEtaleBall eta} into valuation fullness \code{IsFull (normValuation Omega) L}.
+\item \emph{Representing formal deformations as ambient automorphisms:} Using \code{IsAmbientField.gauss}, choose a unit-radius Gauss tuple $a \colon \mathrm{Fin}\, N \to \Omega$ over $L$ with $N \ge \max_{p \in Ps} p.N$. For each $p \in Ps$, \code{ExistsIsometricEvaluation} and \code{FamilyRepresentedByIsometricAutomorphism} (which invokes \code{IsAmbientField.ext}!) realize the formal presentation $p.\tau$ as an isometric automorphism $g_t \in \Aut_E(\Omega)$ fixing $a$ and preserving the Henselization (\code{RepresentingAutomorphismPreservesHenselization}), group laws (\code{GroupLawPassesToRepresentingAutomorphism}), and tori (\code{RepresentingAutomorphismPreservesTori}), giving \code{ParameterFamily} objects $FF_t$ on $L$ with common denominator elements $b_t \in A$.
+\item \emph{Translating coordinate translations:} Using \code{ExistsCoordinateShiftOfRegularDirection}, convert each $\alpha_x$ into an ambient \code{CoordinateShift} $Ax_q$ on $L$ with cap $\mathrm{cap}$ whose fixing radii satisfy $Ax_q.\mathrm{FixesAtRadius}(t) \iff \text{\code{IsInvariantUnderPolydisc eta (fun _ => t) (alpha x)}}$.
+\item \emph{Applying the ambient theorem:} Invoke Theorem~\ref{thm:ambient-chart} on the tuple
+\[
+\bigl(K_0.\mathrm{map}\, P,\; P \circ \chi,\; a,\; FF,\; Ax,\; \gamma,\; P(A),\; P(\Psi \cup \{b_t\})\bigr)
+\]
+to obtain $s \in \NN$, a Gauss tuple $u \colon \mathrm{Fin}\, s \to \Omega$ of radii $c_b \in (0,1)$, distinguished indices $\ell$, and an ambient chart $C'$ on $L(u)$ stable under extended $FF'$ and new variable tori $Tor$.
+\item \emph{Pulling back to any abstract Gauss extension:} Let $(K', i, v, \eta')$ be \emph{any} purely transcendental Gauss extension of $(K, \eta)$ with radii $c$. By \code{IsometricEmbeddingExtendsToGaussExtension}, $P$ extends to an isometric embedding $P' \colon K' \hookrightarrow \Omega$ sending $v_b \mapsto u_b$ onto $L(u)$.
+By \code{ExistsChartOfEmbeddedChart} (using \code{NormalizationIsFG g.vE}) and \code{EmbeddedChartCorrespondence}, $C'$ pulls back along $P'$ to $C_0$ of type \code{FramedSemistableRing eta'} with $C_0.s = 0$, \code{C_0.HasMonomialDenominators O_E[i(A), v]}, and all $i(\psi)$ and $v_b$ adapted monomials.
+Since $b_t$ is a $C_0$-monomial denominator for the carried subalgebra $S_t$, \code{StableChartPreservesFamily}, \code{RepresentsExtendedFamily}, and \code{FamilyExtendsToGaussExtension} transfer stability under $FF'_t$ back to $C_0.\mathrm{PreservesCoordinates}(\tau')$ for every lifted presentation $\tau'$ of $p \in Ps$.
+Similarly, \code{VariableTorusIsFamily} transfers stability under $Tor_b$ to the $v_b$-torus presentations.
+Finally, \code{CoordinateShiftExtendsToGaussExtension} and \code{preservesFamily_scaled_and_visible_of_chartRel} (together with the complement-coordinate clause \code{isVisible_scaled_of_chartRel_complementCoord} for $C'.x_0$) transfer the rescaled shift integrality and norm-$1$ visibility ($c_{\ell(x)} < \mathrm{cap}$) back to any extension $\alpha'$ of $\alpha_x$ fixing $v$.
+\end{enumerate}
+Merging mixed characteristic and equal characteristic via \code{resolutionImpliesGroundChart_of_mixedChar_of_equalChar} completes \code{resolutionImpliesGroundChartTheorem_of_formDescent}.
+\end{proof}
+
+\begin{theorem}[Conversion C: Toric Chart Refinement over a Valuation Base]\label{thm:conv-toric-ref}
+{\normalfont\footnotesize[\code{PolydiscInvariance/ToricRefinementOfEmbedding.lean:65-160}; \code{PolydiscInvariance/LocalUniformizationTorusInvariant.lean:70-72}; \code{FormDescent/ToricChartRefinement/ToricChartRefinement.lean:20-33}]}\ 
+Given \code{ambientFieldsExist}, \code{ambientFieldsSatisfyAxioms}, \code{embedsIntoAmbientFields}, and \code{NormalizationIsFG g.vE}, the intrinsic valuation-base \code{ToricRefinement g.vE} holds: for any framed semistable ring $C$ at a valuation $\eta$ ($\eta.R = \top$, $C.s = 0$) and any finite set $\Psi$ of $C$-monomials, there exists a framed semistable refinement $C_3$ ($C_3.s = 0$, $C.R \le C_3.R$) making every $\psi \in \Psi$ an adapted monomial, preserving monomials, adapted monomials, monomial denominators, and coordinate preservation under every deformation map $\tau$ preserved by $C$.
+\end{theorem}
+
+\begin{proof}
+Embed $(K, \eta)$ isometrically via $P \colon K \hookrightarrow \Omega$ (\code{EmbedsValuedFunctionFields}).
+Push $C$ to an embedded ambient chart $C_1$ on $P(K)$ (\code{ExistsEmbeddedChartOfChart}), apply the ambient ground-field toric refinement \code{ValuationCharts.GroundFields.existsToricRefinement} to obtain $C_2$ refining $C_1$ and making $P(\Psi)$ adapted monomials, and pull $C_2$ back to $C_3$ via \code{existsChartOfEmbeddedChart_of_normalizationIsFG}.
+To verify that $C_3$ preserves any deformation map $\tau$ preserved by $C$: the ambient refinement gives a permutation $e$ and nonzero ground scalars $\gamma_m \in E^\times$ such that $C_3.x_i = \gamma_{e^{-1}(i)}^{-1} \cdot C.x_{e^{-1}(i)}$, and the complementary coordinate $z_0 := C_2.\pi \cdot (\prod_i C_3.x_i)^{-1}$ maps to $C_2.x_0$.
+Because $\tau$ is $E$-linear (so ground scalars scale trivially by $1$) and scales each $C.x_j$ by a unit in $C.R$, it scales every element of $x'' := \{z_0\} \cup \{C_3.x_i\}$ by a unit in $C.R$.
+Moreover, $C_2.R$ is the localization of $C_1.R[C_2.x_0, C_2.x_i]$ at elements of norm $1$, so every $f \in C_3.R$ is a quotient $g/h$ with $g, h \in C.R[x'']$ and $h^{-1} \in C_3.R$.
+Applying \code{mapsCoeffsInto_and_scalesByUnit_of_localization} (\code{ToricRefinementOfEmbedding.lean:40-58}) therefore yields $C_3.\mathrm{PreservesCoordinates}(\tau)$.
+\end{proof}
+
+\subsection{Local Chart Bundles, Separating Bases, and Coordinate Direction Cases}\label{subsec:direction-cases}
+
+The remaining infrastructure in \code{FormDescent/ToricChartRefinement/} and \code{ChartsAtGaussValuation.lean:73-77} supplies five modular bundles consumed by Branches~1 and~2:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Framed-ring vocabulary \& local blowups:} \code{framedRingProperties} (\code{FramedRings.lean:16-24}, from \code{CubeFamilyProperties.lean:29-51}) proves the 16-component \code{FramedRingVocabulary} (weighted bounds, Gauss extension properties, semistable chart log coordinates, separable algebraicity of words, variable torus families, cube Gauss points). \code{localBlowupProperties} (\code{LocalBlowups.lean:12-21}, from \code{LogTaylorCalculusConsequences.lean:30-54}) proves the 13-component \code{ChartsToModels} (\code{ChartFromBlowup}, \code{MapsCoeffsIntoDescends}, \code{VisibleDescends}, \code{RhoCharacterization}, \code{PreservesNormalizationLocalizations}).
+\item \textbf{Valuation fullness \& carried scaled balls:} \code{invariantBallAndPushProperties} (\code{InvariantBallAndPush.lean:14-18}, from \code{GaussExtensionConsequences.lean:7-9}) provides \code{BallGaussPointProperties} and \code{ScaledBallCarried}.
+\item \textbf{Separating basis, small fiber balls, standard \'etale models, and pushed valuations:} \code{invariantFieldAndBall_charP} (\code{ChartsAtGaussValuation.lean:73-77}) bundles:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \code{invariantFieldSeparatingBasis_of_perfectBaseField} (\code{ResidueCharP/SeparatingTranscendenceBasis/InvariantFieldSeparatingBasis.lean:112-115}; cf.\ Stacks~\cite[Tags~030O, 04KM, 030R]{StacksProject}): splits by characteristic to extract a separating transcendence basis $(q, v)$ of $K/E$ with $q$ in the $P$-invariant subfield, $\eta(q_a) \le 1$, $\eta(v_a) \le 1$, and a word $l \subseteq P$ moving $v$ algebraically independently over $K$;
+\item \code{smallFiberBallInvariant_of_weightedBoundProperties} (\code{SmallFiberBallInvariance.lean:10-11}): invariance of $\eta$ on a small fiber polydisc $(0, r)$ along the moving coordinates $v$;
+\item \code{existsBallAndStandardEtale} (\code{ScaledBallsAndStandardEtale.lean:7-9}; cf.\ Stacks~\cite[Tags~00UB, 00UE]{StacksProject}): existence of a translation ball $q$ and an integral standard-\'etale extension $A' \ge A$ over $(q,v)$ with discriminant $h$, plus \code{scaledBallCarried} ($h^N$-rescaled balls remain carried into the Henselization~\cite[Tags~04GM, 0BSK, 04GN]{StacksProject});
+\item \code{existsPushedValuation_of_weightedBoundProperties} and \code{pushedValuationInvariant_of_weightedBoundProperties} (\code{PushedValuation.lean:8-12}): construction of the Gauss point $\eta_1$ of a small ball of radius $m < \eta(h)^2$ preserving the center $R_0$, valuations of $h$-divisors, and invariance under $q$-fixing deformations.
+\end{itemize}
+\item \textbf{Coordinate Direction Case 1 (Invariant Ball):} \code{coordinateCaseInvariantBall} (\code{InvariantBallAndPush.lean:20-23} $\to$ \code{ChartAfterGaussExtension.lean:38-99}) assumes $\eta$ is invariant on some small polydisc of the base ball $q$ and $m D^3 < 1$ ($D \ge 1$). Setting
+\[
+g \;:=\; \frac{1 + m D^2}{2 m D^2} \;>\; 1, \qquad \mathrm{cap} \;:=\; \frac{1 + m D^2}{2} \;\in\; (0,1),
+\]
+satisfies $m g D^2 = \mathrm{cap}$ (\code{exists_scaling_lt_one_of_mul_cube_lt_one}, \code{ChartAfterGaussExtension.lean:14-23}). Then \code{BallGaussPointProperties} forces $\eta.R = \top$ and \code{IsInvariantUnderEtaleBall eta}; applying \code{ExistsChartAfterGaussExtension} directly on $K$ (with cap $\mathrm{cap}$ and tolerance $g$) produces $s$ extra variables and radii $c$ with $D c_{\ell} \le 1$ and $D^2 c_{\ell} \le c_{\ell'}$ whenever $c_{\ell'} \ge \mathrm{cap}$, plus blowup charts via \code{exists_framedSemistableRing_blowup_of_gaussExtension}.
+\item \textbf{Coordinate Direction Case 2 (Not Ball-Invariant / Pushed Valuation):} \code{coordinateCasePushed} (\code{InvariantBallAndPush.lean:25-29} $\to$ \code{ToricRefinement.lean:52-169}) handles the opposite case where $\eta$ is not fixed on any positive polydisc of $q$. Using \code{exists_pow_isMaximalFixingPush_of_coordinateDirectionData}, it chooses $M \ge 1$, $t = \eta(p^M)$, $m_0 < t$, and a pushed valuation $\eta_1$ at radius $m_0$ that is \emph{maximally fixing} along $q$. Passing to the single-variable rational function field $\mathrm{RatFunc}\, K = K(X)$ with Gauss extension $\eta_{1p}$ of radius $m_0$ turns $\eta_{1p}$ into a ball-invariant \code{TorusInvariantSetup}, allowing \code{ExistsChartAfterGaussExtension} to run on $\mathrm{RatFunc}\, K$ with tolerance $2$, producing $s+1$ variables with radii $\mathrm{Fin.cons}\, m_0\, c$ and descending charts via \code{exists_blowupCharts_preservesCoordinates} and \code{preservesCoordinates_and_movesVisibly_rescaleBy_variable}.
+\end{enumerate}
+
+\section{Branch 1: Local Cube Refinement}\label{sec:cube-refinement}
+
+We now prove the first main bridge into \code{fieldLevel_of_localToroidalization}: \code{localCubeRefinement_of_toricResolution : CubeSystemConditionOfLocalToroidalization}.
+
+\begin{theorem}[Local Cube Refinement]\label{thm:local-cube-ref}
+{\normalfont\footnotesize[\code{FormDescent/Toroidalization/ToricResolution.lean:62-66}; \code{FormDescent/Toroidalization/LocalChartInputs.lean:158-175}; \code{NormalizedBlowupCharts/LocalCubeRefinement.lean:48-128}]}\ 
+Given \code{FormDescentProperties}, \code{ToricResolutionOfToricRefinement}, \code{SemistableRefinementOfMonomialization} (from \texttt{OV-D13}), \code{KnudsenMumfordWaterman}, and the universal ambient fields of Section~\ref{sec:ambient-fields}, for every residue-characteristic-$p$ rank-one base $g$ with \code{NormalizationIsFG g.vE} and \code{LocalToroidalization g}, and every $n \in \NN$, \code{LocalCubeRefinementOfDimLe g.vE n} holds:
+
+Let $Y$ be a cube system with $\text{\code{degreeZeroTrdeg}} \le n$, $i$ a finite set of cube variables, $w \in (Y.A\,\emptyset).F.\normTube$, $\Xi$ a stable ideal on $A_c := Y.A(\mathrm{cubeVariables}\, i)$, $J_0$ a stable ideal on $A_0 := Y.A\,\emptyset$, and $Q \subseteq (-1, 0)^i$ a compact box of log-radii on which $\Xi$ has log coordinates at all Gauss points over $w$.
+Then there exist extra cube variables $E_N = \mathrm{extraVariables}\, N$ (with exponent bounds $N_a > 0$), log-radii $U_a = \log c_a \in (-N_a, 0)$, and a stable ideal $W$ on $B := Y.A(\mathrm{cubeVariables}\, i \cup E_N)$ such that on the slice $U$, over the level class of $w$ and the ambient box $Bx$, $W$ bounds the pullback of $J_0$, and for every log-radius in $Q$ the ball-radius monomial-root comparison holds for $\Xi$ and $W$.
+\end{theorem}
+
+\begin{proof}
+Let $\eta$ be the Gauss point of $w$ on $A_0 = Y.A\,\emptyset$. The proof splits on whether $\exp(Q)$ contains a ball-invariant monomial point (\code{LocalCubeRefinement.lean:52-63}) and proceeds in five stages assembled by \code{FormDescent/CellGluing/} and \code{NormalizedBlowupCharts/}.
+
+\medskip
+\noindent\textbf{Stage 1: Monomial Point Case (\code{MonomialPoint.lean:45-72}).}
+Suppose there exist $r_0 \in \exp(Q)$ and a Gauss extension $\zeta_0$ of $\eta$ on $A_c$ at radii $r_0$ such that $\Xi$ is already invariant under unit balls at $\zeta_0$ (\code{IsInvariantUnderUnitBalls Ac Xi zeta_0}).
+Then adjoining a single copy of the cube variable index $\iota$ with bound $N \equiv 1$ and radii $r_0$ suffices: \code{exists_isStableIdeal_isInvariantUnderUnitBalls} transports unit-ball invariance across the cube square to a stable ideal $W_0$ on $B$; taking the integral closure $W_1$ of a log-refinement step, forming differential ideals $D_n$ up to the Taylor bound $\nu$, and performing one final refinement step $W$ yields \code{BallRadiusIsMonomialRoot} directly via \code{ballRadiusIsMonomialRoot_of_isPrincipalAtCenter}.
+
+\medskip
+\noindent\textbf{Stage 2: Finite Cell Decomposition in the No-Monomial-Point Case (\code{CellDecomposition.lean:13-141}).}
+Assume instead that for \emph{every} $r \in \exp(Q)$, $\Xi$ is \emph{not} invariant under unit balls at $\zeta_r$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item Because ideal norms vary continuously along Gauss points (\code{NormsContinuousAlongGaussPoints}) and $Q$ is compact, \code{exists_uniform_radius_norm_lt} yields a uniform radius $m \in (0,1)$ such that at every $\zeta_r$ ($r \in \exp(Q)$) some admissible ideal has sup-norm on the $m$-ball strictly smaller than its value at $\zeta_r$.
+\item Apply \code{ExistsStableSncRefinement} (supplied by \texttt{OV-D13}'s \code{SemistableRefinementExists} via \code{cubeSystemClosedBlockConditions_of_toricResolution}, \code{ToricResolution.lean:52-55}) to refine $\Xi \leadsto \Xi_1$ to a stable SNC model on $A_c$. Every Gauss point $\zeta_r$ ($r \in \exp(Q)$) then has a semistable center $\mathrm{cen}(r)$, and compactness of $Q$ implies that only finitely many centers occur.
+\item At each center, \code{ExistsHomogeneousSemistableChart} picks a homogeneous framed semistable chart $C_0$ whose coordinates have exponents $e_0$ in the cube variables $\mu$.
+\item Choose $D > 1$ satisfying $m D^3 < 1$. By \code{existsFiniteNetBoundedRatios}, extract a finite net $T \subseteq \exp(Q)$ such that every $r' \in \exp(Q)$ shares the center of some $\gamma \in T$ with monomial ratios bounded by $D$, and construct for each $\gamma \in T$ a witnessing coordinate axis deformation not fixing $\zeta_\gamma$ at radius $m$ (\code{existsCoordinateDeformationNotFixingAtRadius}). Also extract homogeneous components $(S, J_d, n')$ of $\Xi_1$ (\code{StableIdealHomogeneousComponents}).
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Stage 3: Simultaneous Coordinate Translation Data (\code{CoordinateTranslationData.lean:12-172}; \code{ThetaCube.lean:12-25}).}
+Form the large ambient cube $A_1 := A_0(\{v_{\gamma, b}\}_{\gamma \in \Gamma,\, b \in \iota})$ with all variable exponent bounds equal to $1$ and Gauss extension $\eta_1$ of $\eta$ at radii $X.r(\gamma, b)$, together with cell embeddings $\kappa_\gamma \colon A_c.K \hookrightarrow A_1.K$ sending $\mu_b \mapsto v_{\gamma, b}$.
+\code{coordinateTranslationDataExists_of_semistableChartLogCoordinates} constructs:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item a single center $R$ of $\eta_1$ on a stable blowup $s$ of $A_1$ principalizing $J_0$ and every homogeneous component ideal $J_d$;
+\item for each cell $\gamma \in \Gamma$, a framed semistable ring $\sigma(\gamma)$ at $\eta_1$ extending $(X.C\,\gamma).R$, with 1-variable coordinate axis deformations $\alpha(\gamma, l)$;
+\item a decomposition of the torus of $A_1$ into homogeneous 1-parameter tori $t_a$, and a base cell $\gamma_0$ with translation ball $q_b$ preserved by $P = (t_a) \mathbin{++} l$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Stage 4: Theta-Cube Extension (\code{ThetaForCubeExtensions.lean:12-257}).}
+Branch on whether $\eta_1$ is invariant on some small polydisc of $q_b$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item if YES, invoke \code{coordinateCaseInvariantBall} (Section~\ref{subsec:direction-cases}, item~4);
+\item if NO, invoke \code{coordinateCasePushed} (Section~\ref{subsec:direction-cases}, item~5).
+\end{itemize}
+In either branch, we obtain $s_N \in \NN$ extra variables with radii $c_s \colon \mathrm{Fin}\, s_N \to (0,1)$, bound $M$, subset $B_0$ where $c_{s,b} \le \eta_1(P_1^M)$, visible-axis predicate $Fz(\gamma, l)$, and blowup chart data over any Gauss extension $AU$ of $A_1$.
+Set the total extra variable index to $\upsilon := (\Gamma \times \iota) \oplus \mathrm{Fin}\, s_N$, with bounds $\mathrm{Sum.elim}\,(\mathrm{const}\, 1)\, N_r$ (where $e^{-N_r(b)} < c_s(b)$) and radii $\mathrm{Sum.elim}\, X.r\, c_s$.
+For any cube $AU$ over $A_0$ on $(\upsilon, N)$, factor $A_0 \to A_1 \to AU$ via \code{IsCubeOfComp}, adjoin the fractions $v'_b / (i P_1)^M$ ($b \in B_0$) via normalized blowups using the commutative-algebra localization lemma \code{localRingOfNormalizationAdjoinUnion_of_specLocalization} (\code{NormalizationLocalRing.lean:47-99}: for $y \in \Spec(\operatorname{norm}(\cO_E[S_1]))$, any localization of $\operatorname{norm}(\cO_E[y \cup S_2])$ is a localization of $\operatorname{norm}(\cO_E[S_1 \cup S_2])$), lift torus preservation across the appended purely transcendental extension via \code{purelyTranscendentalAppend} (\code{PurelyTranscendentalAppend.lean:58-64}), and globalize via \code{PreservedIdealFromStableIdeal} to a stable ideal $I$ on $AU$ furnishing a \code{CubeModelAtGaussPoint} (log coordinates at $C.R$, principalization of $J_0$ and $J_d$, and rescaled visible axis movement at every cell $\gamma$).
+
+\medskip
+\noindent\textbf{Stage 5: Cube Square Resolution (\code{CubeSquareResolution.lean:36-325}; \code{NoMonomialPoint.lean:23-40}).}
+On the cube square $A_0 \to A_c, AU \to B$ (with inclusions $j_c \colon A_c \to B$ and $j_U \colon AU \to B$), define the stable ideal
+\[
+W \;:=\; \bigl(W_0 \cdot (t_1 \cdot P)\bigr) \cdot O
+\]
+on $B$, where:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item $W_0 := \operatorname{pullbackIdeal}\, j_U\, I$ gives a log-smooth base center $y_0$;
+\item $t_1 := \operatorname{pullbackIdeal}\, j_c\, \Xi_1$ pulls back the cell SNC refinement;
+\item $P$ (from \code{ExistsMonomialIntegralClosureOfProduct}) makes $t_1 \cdot P$ an integrally closed monomial ideal at $y_0$;
+\item $O$ (from \code{StableBlowupOrdersMonomials}) linearly orders the finite set of rescaled ratio monomials
+\[
+v_{\gamma, l} \;:=\; j_U\bigl(u(\ell_{\gamma,l})\bigr) \cdot \frac{j_c(\mu^{e_{\gamma,l}})}{j_U(\kappa_\gamma(\mu^{e_{\gamma,l}}))}
+\]
+together with $1$.
+\end{itemize}
+At any Gauss extension $\zeta$ on $B$ with radii $(r, c)$: since $W$ is a monomial log-blowup of $W_0$ at $y_0$, the center $x$ of $\zeta$ on $W$ has \code{HasLogCoordinates B.boundaryIdeal x} and principalizes $J_0$.
+When $r \in \exp(Q)$, pick the covering cell $\gamma \in \Gamma$ and a visible axis $l_0 \in Fz(\gamma)$ minimizing
+\[
+\zeta(v_{\gamma, l}) \;=\; c(\ell_{\gamma,l}) \prod_{b \in \iota} \Bigl(\frac{r_b}{X.r(\gamma, b)}\Bigr)^{e_{\gamma, l, b}},
+\]
+so that $v_0 := v_{\gamma, l_0} \in x$ and $v_0 / v_{\gamma, l} \in x$ for all $l$.
+Transporting the axis deformations from $AU$ to $B$ via \code{HomogeneousShiftDictionary}, \code{HasseOperatorsLowerWeights}, and \code{DeformationPreservesLogBlowupOfCube}, and assembling the product ball $q$ via \code{BallIsProductOfAxes}, we deduce that $q$ moves visibly at scale $v_0$. This implies \code{B.BallRadiusIsMonomialRoot t_1 W zeta}, which upgrades to $\Xi$ via the SNC refinement relation, and \code{LocalCubeRefinement.lean:67-128} finishes the level-class transfer via \code{RhoCharacterization}.
+\end{proof}
+
+\section{Branch 2a: The 10-Step Ascent--Stabilization--Descent Cycle at a Gauss Valuation}\label{sec:gauss-charts}
+
+We now present the valuative half ($\eta.R = \top$) of Branch~2: \code{chartsAtGaussValuationOfPremises_of_toricResolution} (\code{ChartConstructionOfFormDescent.lean:87-90}).
+Let $A$ be a localized frame with $\text{\code{degreeZeroTrdeg}} \le n$, codimension $\le m$, and equivalence extending on smaller frames; let $w \in A.F.\normTube$, let $\eta \in A.\levelSet(w)$ be its Gauss point with \emph{trivial support} $\eta.R = \top$ (a genuine valuation on $K = A.K$), and let $J$ be a stable ideal on $A$.
+We must produce a stable ideal $Z'$ on $A$ such that every $w' \in A.\levelSet(w)$ has a normalized-tube open neighborhood on which $A.\mathrm{BoundsIdealAt}\, Z'\, J$ holds.
+
+The proof executes a 10-step pipeline in \code{LevelModels/LocalUniformization/CutOutByMinors/}, instantiated in characteristic $p$ by the 12 component theorems of \code{ChartsAtGaussValuation.lean:33-85} and assembled by \code{chartsAtGaussValuationOfPremises_of_cubeCharts} (\code{ChartConstructionInputs.lean:110-135}); see Figure~\ref{fig:10step}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=black!75, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, text width=3.85cm, fill=blue!4},
+  br/.style={draw=green!50!black, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3.5pt, text width=3.85cm, fill=green!5},
+  arr/.style={-{Stealth[length=2.1mm]}, thick, draw=black!75}
+]
+% Row 1: Steps 1-3 (Ascent)
+\node[st] (s1) at (-4.6, 0) {\textbf{Step 1}: Prepared Chart\\{\ttfamily\scriptsize PreparedChartOfLocalUnif}\\Ball $B$, std.\ \'etale $A_m$, disc.\ $h$};
+\node[st] (s2) at (0, 0) {\textbf{Step 2}: Pushed Lift\\{\ttfamily\scriptsize GaussExtensionLift}\\$\eta \leadsto \eta_1$ on $K(u)$, {\ttfamily\scriptsize EtaleBall}};
+\node[st] (s3) at (4.6, 0) {\textbf{Step 3}: Upward Chart\\{\ttfamily\scriptsize ChartOnPushedGaussExt}\\{\ttfamily\scriptsize LocalToroid} + {\ttfamily\scriptsize ToricRef} $\to C_1$};
+
+% Row 2: Steps 4-6 (Stabilize & Descend)
+\node[st] (s4) at (4.6, -2.35) {\textbf{Step 4}: Common Center\\{\ttfamily\scriptsize CommonCenterOfGaussExt}\\$\eta_1'' = \gaussNorm_{\eta_K} \circ \tau''$ on $R''$};
+\node[st] (s5) at (0, -2.35) {\textbf{Step 5}: Local Blowup\\{\ttfamily\scriptsize DescendedRegularChart}\\Descend $C_1 \leadsto C'$ at $\eta_K$};
+\node[st] (s6) at (-4.6, -2.35) {\textbf{Step 6}: Stable Chart\\{\ttfamily\scriptsize StableChartOnGaussExt}\\Pivot $p_s$, saturation, $i(p)^N/v_a$};
+
+% Row 3: Steps 7-9 (Globalize & Dispatch)
+\node[st] (s7) at (-4.6, -4.7) {\textbf{Step 7}: Cube Torus\\{\ttfamily\scriptsize TorusExpansionOfCoeffSpan}\\Cube torus = base $\circ$ var.\ tori};
+\node[st] (s8) at (0, -4.7) {\textbf{Step 8}: Good Model\\{\ttfamily\scriptsize GoodModelOfInvariantChart}\\Chart $C' \leadsto$ stable ideal $W$};
+\node[st] (s9) at (4.6, -4.7) {\textbf{Step 9}: Dichotomy\\{\ttfamily\scriptsize ExtensionsAndTori}\\{\ttfamily\scriptsize LogCoords} ({\ttfamily\scriptsize inl}) or Cube ({\ttfamily\scriptsize inr})};
+
+% Row 4: Steps 10a & 10b
+\node[br] (s10a) at (-2.4, -7.05) {\textbf{Step 10a} ({\ttfamily\scriptsize Or.inl})\\{\ttfamily\scriptsize SeeingModelOfLogCoords}\\Open log locus + strictness};
+\node[br] (s10b) at (2.8, -7.05) {\textbf{Step 10b} ({\ttfamily\scriptsize Or.inr})\\{\ttfamily\scriptsize SeeingModelOfCube}\\Last layer + slice patching};
+
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- (s4);
+\draw[arr] (s4) -- (s5);
+\draw[arr] (s5) -- (s6);
+\draw[arr] (s6) -- (s7);
+\draw[arr] (s7) -- (s8);
+\draw[arr] (s8) -- (s9);
+\draw[arr] (s9.south west) -- (s10a.north east);
+\draw[arr] (s9.south) -- (s10b.north east);
+\end{tikzpicture}
+\caption{The 10-step \code{CutOutByMinors/} ascent--stabilization--descent cycle for $\eta.R = \top$.}\label{fig:10step}
+\end{figure}
+
+\begin{theorem}[Steps 1--6: Ascent, Stabilization on a Pushed Gauss Extension, and Descent]\label{thm:steps-1-6}
+{\normalfont\footnotesize[\code{CutOutByMinors/PreparedChartOfLocalUniformization.lean:14-86}; \code{GaussExtensionLift.lean:15-215}; \code{ChartOnPushedGaussExtension.lean:14-118}; \code{CommonCenterOfGaussExtensions.lean:13-77}; \code{DescendedRegularChart.lean:19-41}; \code{StableChartOnGaussExtension.lean:12-320}]}\ 
+For any \code{TorusInvariantSetup K_0 chi eta A R_0 P} with $\trdeg_E K_0 \le n$ and any $p \in K^\times$ with $\eta(p) < 1$, there exist $s \in \NN$, $N > 0$, and radii $c \colon \mathrm{Fin}\, s \to (0,1)$ with $\eta(p)^N < c_a$ such that for \emph{every} purely transcendental Gauss extension $(K', i, v, \eta_K)$ of $(K, \eta)$ with radii $c$, there exists a framed semistable chart $C'$ at $\eta_K$ with $C'.s = 0$ satisfying:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item \code{C'.HasMonomialDenominators O_E[i(A), v]},
+\item $i(p)$ is a $C'$-monomial and $i(p)^N / v_a \in C'.R$ for every $a \in \mathrm{Fin}\, s$,
+\item \code{IsPreservedByExtensionsAndTori P i v C'} (i.e., $C'$ preserves all lifted presentations from $P$ and all new variable tori $v_a$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We trace the six exact steps of the cycle:
+
+\medskip
+\noindent\textbf{Step 1 (Prepared Chart from Local Uniformization).}
+Using \code{invariantFieldAndBall_charP} (Section~\ref{subsec:direction-cases}, item~3) via \code{exists_isTranslationBall_isStandardEtale_of_setup} (\code{TranslationBallOfSetup.lean:17-66}), split a separating transcendence basis of $K/E$ into $P$-invariant coordinates $q$ and algebraically independently moving coordinates $v$, form a fiber-polydisc-invariant translation ball $B_0$ along $x = (q, v)$, and enlarge $A \le A'$ to a standard-\'etale algebra over $x$ with discriminant $h_0 \in A'$.
+Invoke Theorem~\ref{thm:conv-torus-lu} (\code{LocalUniformizationAtTorusInvariant}) on $\Psi' = \{p, h_0, f_0, b_0\} \cup \{b_q, q.T : q \in P\}$ (\code{FramedSemistableRing.lean:34-110}) to get a framed semistable chart $C$ ($C.s = 0$, not yet $P$-invariant) making all of $\Psi'$ adapted monomials with $f_0 / \prod_l C.x_l \in C.R$.
+Spread $A'$, all $C.x_l$, and $f_0 / \prod C.x_l$ out into an affine chart $A_m$ with $A' \le A_m \le C.R$, $C.R \in \Spec(A_m)$, and a monomial common denominator $b \in A'$ (\code{AffineChartOfMonomialDenominators.lean:27-55}).
+Replace $h_0$ by $h := h_0 (h_0^{n'} b)(h_0^{n'} f_0) \in A_m$: then $h$ is simultaneously a $C$-monomial, a standard-\'etale discriminant for $A_m$ over $x$, and satisfies $C.x_l \in A_m$ and $h / C.x_l \in A_m$ for all $l$.
+Finally, \code{pushedValuationInvariant_of_weightedBoundProperties} gives a radius $m_0 > 0$ such that pushing $\eta$ along $B$ at any $m' \le m_0$ preserves $P$-invariance. This yields \code{ChartBallPreparation}.
+
+\medskip
+\noindent\textbf{Step 2 (Pushed Gauss Extension Lift with Invariant Ball).}
+By \code{ScaledBallCarried}, choose $N_0$ so that $H := h^{N_0 + 1}$ makes $\rescaleBy(H)(B)$ carry $A_m$ into itself and makes the scaled extension $\psi_\tau$ over a single transcendental variable $u$ scale $i_1(h) \cdot (u / i_1(H))$ by a unit.
+Choose $N' \ge 1$ so that $m := 2^{-N'} < \min(m_0, \eta(H)^2, 1)$ (so $m / \eta(H) < 1$).
+Push $\eta$ along $B$ at radius $m$ (\code{existsPushedValuation_of_weightedBoundProperties}) to a perturbed valuation $\eta_1$ on $K$ still centered at $C.R$, still $P$-invariant, invariant on the $m$-polydisc of $B$, and satisfying $\eta_1(C.x_l) = \eta(C.x_l)$ and $\eta_1(H) = \eta(H)$ (because $H / C.x_l \in A_m$).
+Now adjoin a single transcendental variable $u$ via $i_1 \colon K \hookrightarrow K_1 = K(u)$, forming the Gauss extensions $\eta'$ of $\eta$ and $\eta_1'$ of $\eta_1$ of radius $m$.
+Set $u' := u / i_1(H)$ (norm $< 1$ under both $\eta'$ and $\eta_1'$). Adjoining $u'$ to $C$ gives a local ring $R' \in \Spec(S)$ where $S = \cO_E[i_1(A_m), u/i_1(H)]$ that is a \emph{common center} for both $\eta'$ and $\eta_1'$.
+Extend $B$ to $q'$ fixing $u$ and define the scaled ball presentation $\psi_\tau := \rescaleBy(u)(q')$ (\code{ScaledBallPresentation.lean:72-73}).
+Then $\psi$ has a group law, is carried by $S$, is unit-polydisc invariant for $\eta_1'$, scales $i_1(h)(u/i_1(H))$ by a unit over $R'$, satisfies $\eta_1'(f) = \gaussNorm_{\eta'}(\psi_\tau(f))$ on any $\psi$-invariant ring centered at $\eta'$, and --- crucially --- makes $\eta_1'$ satisfy \code{IsInvariantUnderEtaleBall eta_1'}!
+
+\medskip
+\noindent\textbf{Step 3 (Upward Chart on the Pushed Gauss Extension).}
+Equip $K_1 = K(u)$ with the \code{TorusInvariantSetup} $(K_0.\mathrm{map}\, i_1,\; (i_1 \circ \chi, u),\; \eta_1',\; S,\; R',\; \psi :: \tau_u :: P.\mathrm{map}(\mathrm{ext}))$, which preserves $\trdeg_E(K_0.\mathrm{map}\, i_1) \le n$.
+Because $\eta_1'$ is invariant under an \'etale ball (Step~2), \code{ExistsChartAfterGaussExtension} (Theorem~\ref{thm:conv-gauss-chart}) produces $s_0 \in \NN$ and radii $c_0 \colon \mathrm{Fin}\, s_0 \to (0,1)$ such that on any Gauss extension $(K', i', v_{\ge 1}, \eta_1'')$ of $(K_1, \eta_1')$ with radii $c_0$, there is a chart $C_0$ at $\eta_1''$ preserving $\psi$, $\tau_u$, $P$, and all $v_{\ge 1}$-tori and making $i'(u)$ and $i'(i_1(C.x_l))$ adapted monomials.
+Given any finite set $\Phi$ of monomials of the form $i'(i_1(f)) \cdot i'(u)^a \cdot \prod_b v_{b+1}^{e_b}$ ($f$ a $C$-monomial), Theorem~\ref{thm:conv-toric-ref} (\code{ToricRefinement}) refines $C_0 \le C_1$ ($C_1.s = 0$) so every element of $\Phi$ is an adapted $C_1$-monomial while preserving $\psi$ and \code{IsPreservedByExtensionsAndTori P (i' o i_1) (u, v_{>=1}) C_1}.
+
+\medskip
+\noindent\textbf{Step 4 (Common Center of Gauss Extensions).}
+Set $s := s_0 + 1$, $c := \mathrm{Fin.cons}\, m\, c_0$, and pick $N > 0$ with $\eta(p)^N < c_a$ for all $a \in \mathrm{Fin}\, s$.
+For any Gauss extension $(K', i, v, \eta_K)$ of $(K, \eta)$ with radii $c$, factor $i = i' \circ i_1$ with $i'(u) = v_0$ and let $\eta_1''$ be the Gauss extension of $\eta_1'$ along $v_{\ge 1}$ with radii $c_0$.
+For $B_{\mathrm{ext}} := \cO_E[i'(R'), v_{\ge 1}]$, \code{CommonCenterOfGaussExtensions.lean:13-77} proves that an element $g \in B_{\mathrm{ext}}$ has $\eta_K(g) = 1$ if and only if $\eta_1''(g) = 1$.
+Hence their norm-$1$ localizations coincide:
+\[
+R'' \;:=\; \operatorname{localizationNormOne}_{\eta_K}(B_{\mathrm{ext}}) \;=\; \operatorname{localizationNormOne}_{\eta_1''}(B_{\mathrm{ext}}) \;\in\; \Spec(B_{\mathrm{ext}}),
+\]
+providing a common center for $\eta_K$ and $\eta_1''$ on which the extended presentation $\psi'' = (\tau'', i'\psi.T)$ satisfies $\eta_1''(f) = \gaussNorm_{\eta_K}(\tau''(f))$ (\code{GaussNormOnAdjoin.lean:12-54}).
+
+\medskip
+\noindent\textbf{Step 5 (Downward Generation via Local Blowup).}
+Define the \emph{monomial pivot}
+\[
+p_s \;:=\; i'\!\bigl(i_1(h) \cdot (u / i_1(h^{N_0+1}))\bigr) \cdot \prod_{b=0}^{s_0-1} v_{b+1} \;\in\; R''.
+\]
+By Step~2 and the fact that $\tau''$ fixes $v_{\ge 1}$, $\tau''$ scales $p_s$ by a unit in $R''$, and $\eta_1''(p_s) < 1$.
+Because $p$ is a $C$-monomial and $\eta_1'(i_1(C.x_l)) = \eta(C.x_l)$, we also have $\eta_1''(i(p)^N / v_a) = \eta(p)^N / c_a < 1$ for every $a$.
+Applying Step~3 to $\Phi := \{p_s\} \cup \{i(p)^N / v_a : a \in \mathrm{Fin}\, s\}$ yields the chart $C_1$ at $\eta_1''$ making every element of $\Phi$ an adapted monomial.
+Now \code{existsDescendedRegularChart} (\code{DescendedRegularChart.lean:19-41}) invokes \code{ChartFromBlowup} on $(\eta_K, \eta_1'', R'', \psi'', p_s, C_1)$ to descend $C_1$ from the pushed valuation $\eta_1''$ back down to a regular chart $C'$ at $\eta_K$ ($C'.s = 0$) satisfying:
+(i)~\code{C'.HasMonomialDenominators R''};
+(ii)~\emph{$p_s$-saturation}: $f \in C_1.R$ and $p_s^k f \in C'.R \implies f \in C'.R$;
+(iii)~\emph{monomial identification}: $f \in C'.R$ is a $C'$-monomial iff $f$ divides a power of $p_s$ in $C'.R$;
+(iv)~\emph{preservation descent}: any deformation map preserving $C_1$ and mapping $R''$ into $(C'.R)_{p_s}[[t]]$ automatically preserves $C'$.
+
+\medskip
+\noindent\textbf{Step 6 (Verification of Denominators, Saturation, and Full Preservation).}
+Since $C.x_l \mid h$ in $A_m$ and $p_s = i(h)(v_0/i(H))\prod_{b \ge 1} v_b$, every $i(C.x_l)$ divides $p_s$ in $C'.R$ and is therefore a $C'$-monomial by (iii); hence every $C$-monomial (in particular $i(p)$) maps to a $C'$-monomial.
+Cascading \code{monomialColonSubalgebra} (\code{MonomialColonSubalgebra.lean:58-86}) through $A \le A' \le A_m \to R' \to R'' \le C'.R$ establishes \code{C'.HasMonomialDenominators O_E[i(A), v]}.
+Because $p_s^{N_0+1} \cdot (i(p)^N / v_a) \in C'.R$ while $i(p)^N / v_a \in C_1.R$, saturation (ii) pulls every $i(p)^N / v_a$ into $C'.R$!
+Finally, every $C'$-monomial becomes a unit in $Z := (C'.R)_{p_s}$, so \code{expansionCoeffSubalgebra} and preservation descent (iv) conclude \code{IsPreservedByExtensionsAndTori P i v C'}.
+\end{proof}
+
+\begin{theorem}[Steps 7--10: Globalization, Dichotomy, and Slice Patching for $\eta.R = \top$]\label{thm:steps-7-10}
+{\normalfont\footnotesize[\code{CutOutByMinors/TorusExpansionOfCoeffSpan.lean:11-35}; \code{GoodModelOfInvariantChart.lean:12-74}; \code{ExtensionsAndTori.lean:11-117}; \code{StableIdealOfCube.lean:35-167}; \code{SeeingModelOfLogCoordinates.lean:49-92}; \code{SeeingModelOfCube.lean:11-63}; \code{FormDescent/Toroidalization/ChartConstructionInputs.lean:103-135}; \code{FormDescent/Toroidalization/ChartConstructionOfFormDescent.lean:87-90}]}\ 
+Combined with Theorem~\ref{thm:steps-1-6}, Steps 7--10 prove \code{chartsAtGaussValuationOfPremises_of_toricResolution}: for any localized frame $A$ with $\text{\code{degreeZeroTrdeg}} \le n$, $w \in A.F.\normTube$ whose Gauss point $\eta \in A.\levelSet(w)$ satisfies $\eta.R = \top$, and any stable ideal $J$ on $A$, there exists a stable ideal $Z'$ on $A$ bounding $J$ on an open normalized-tube neighborhood of every $w' \in A.\levelSet(w)$.
+\end{theorem}
+
+\begin{proof}
+We complete the final four steps of the pipeline:
+
+\medskip
+\noindent\textbf{Step 7 (Cube Torus Factorization).}
+\code{torusExpansionProperties_of_coeffSpanProperties} proves two facts (\code{TorusOfCubeIsProduct}):
+(a)~for any homogeneous subalgebra $S \le R$ ($R$ local), the torus action lands in the Henselization of $R$ over $S$ (\code{TorusExpansion.lean:10-30}, clearing denominators by $\prod (1 + X_i)^M$);
+(b)~for any cube $A \to B$ adjoining $s$ variables $v$, \code{exists_equiv_torusPresentation_eq_rename} (\code{TorusPresentationRenaming.lean:17-88}) identifies $B.c.\mathrm{tor}.\tau$ (up to variable renaming) with the composition of the lifted base torus of $A$ (fixing $v$) and the $s$ individual variable tori. Thus \code{IsPreservedByExtensionsAndTori [A.c.tor] i v C'} automatically implies $C'.\mathrm{PreservesCoordinates}(B.c.\mathrm{tor}.\tau)$.
+
+\medskip
+\noindent\textbf{Step 8 (Globalization of an Invariant Chart to a Good Model).}
+Given an invariant framed semistable chart $C$ at $\eta$ over a center $R \in \normBlowup(A.F.X, s)$ with principal boundary $(p) = A.\bdIdeal(R)$ and presentation word $l$ preserved by $C$, \code{existsGoodModelOfInvariantChart} prepends the trivial presentation to $l$, applies \code{ChartFromBlowup} with $\eta_1 = \eta$ to extract a finite blowup ideal generator set $T \subseteq R$ preserved by all $q \in l$ with $p^N \in \mathrm{span}_R(T)$, globalizes $(R, T)$ via \code{PreservedIdealFromStableIdeal} to a stable ideal $I$ on $A$ whose blowup has a center $\xi$ dominating $R$, checks $\rad(A.\bdIdeal(\xi)) = \rad(C'.\varpi \prod C'.x'_j)$, and converts $C'$ ($C'.s = 0$) into \code{HasLogCoordinates A.boundaryIdeal xi}.
+
+\medskip
+\noindent\textbf{Step 9 (\code{LogCoordinatesOrCube}).}
+Let $R$ be the center of $\eta$ on $\normBlowup(A.F.X, J)$ (where the pullback of $J$ is principal).
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Case 1 (\code{Or.inl}):} Some chain member $m \in A.c.M$ admits a presentation $q$ at $R$ with $q.T$ a unit in $R$. Then \code{ChainLiftsToBlowup} directly yields \code{HasLogCoordinates A.boundaryIdeal R} on $J$ itself.
+\item \emph{Case 2 (\code{Or.inr}):} All $q.T$ are nonunits in $R$. Split the torus $A.c.\mathrm{tor}$ into 1-parameter weight tori (\code{TorusSplitsByWeights}), package the center with boundary generator $p$ ($\eta(p) = e^{-1}$) into a \code{TorusInvariantSetup}, and apply Theorem~\ref{thm:steps-1-6} to obtain $(s, N, c)$ with $e^{-N} < c_a < 1$.
+For any cube $B$ over $A$ adjoining $s$ variables $v$ with exponent bound $N$, \code{exists_isStableIdeal_sees_pullback_of_isCube} (\code{StableIdealOfCube.lean:35-167}) forms the Gauss extension $\eta'$ on $B$ with radii $c$, gets the stabilized chart $C'$ from Step~6, verifies that the center $y'$ of $\eta'$ on $\normBlowup(B.F.X, \mathrm{pullback}(J))$ satisfies $y' \le C'.R$ (since $C'.R$ is normal and contains $i(R), v, i(p)^N/v$ by Step~6!), uses Step~7 to verify that $C'$ preserves $B.c.\mathrm{tor}$ and the lifted presentation word, and invokes Step~8 on $B$ to obtain a stable ideal $W$ on $B$ seeing $\mathrm{pullback}(J)$ along the slice $z(v_a) = c_a$ over $A.\levelSet(w)$. This proves \code{CubeHasSeeingStableModel A w J}.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Step 10 (Seeing Models and Descent to an Open Neighborhood of $A.\levelSet(w)$).}
+\code{chartsAtGaussValuation_of_logCoordinatesOrCube} (\code{ChartConstructionInputs.lean:103-108}) dispatches the two cases:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Step 10a (\code{Or.inl}, \code{SeeingModelOfLogCoordinates.lean:49-92}):} Replace $I$ by $I_3 := I \cdot J$, localize $A$ to $F'$ on $\normBlowup(A.\mathrm{variety}, I \cdot J)$, and let $\varphi$ be the stable ideal cutting out the complement of the open log-smooth locus (\code{GoodAndSemistableLociOpen}). Since $\xi \in F'.X$ has log coordinates, $\idealNorm_{F'}(\varphi, \eta) = 1$. By \code{StableIdealOnModelDescends}, $\idealNorm_{F'}(\varphi, -)$ is constant on $A.\levelSet(w)$, so every $z \in A.\levelSet(w)$ has a log-smooth center on $I \cdot J$, giving $A.\mathrm{BoundsIdealAt}\,(I \cdot J)\, J\, z$. Applying \code{ExistsNearbyBoundingIdealForAllFrames} (strictness) upgrades this to a stable ideal $Z'$ bounding $J$ on a normalized-tube open neighborhood of every $w' \in A.\levelSet(w)$.
+\item \emph{Step 10b (\code{Or.inr}, \code{SeeingModelOfCube.lean:11-63}):} Embed $A = Y.A(\emptyset)$ into a full cube system $Y$ (\code{ExistsCubeSystem}) and select the $s$ last-layer variables \code{lastLayerVariables s N} (\code{CubeLastLayer.lean:16}), whose bound exponent equals $N$. Step~9 gives a stable ideal $W$ on $Y.A(\text{\code{lastLayerVariables s N}})$ seeing $\mathrm{pullback}(J)$ along the slice $\log c_a \in (-N, 0)$. Transferring $Y$ to a pointwise model system (using \code{PatchingAlongSliceForAllFrames} and the inductive smaller-frame hypothesis \code{frame_extendsEquivalenceOnSmallerFrames}) and invoking \code{CubeBoxGeometry.exists_model_of_slice_of_linearIndependent} descends $W$ from the cube slice back to a stable ideal $Z'$ on $A = Y.A(\emptyset)$ whose seeing locus contains the value fiber of $w$ in its interior, yielding the required open normalized-tube neighborhood of every $w' \in A.\levelSet(w)$.
+\end{itemize}
+\end{proof}
+
+\section{Branch 2b: The Support-Case Upgrade and Top-Level Assembly}\label{sec:support-upgrade}
+
+\subsection{Master Case Split at the Gauss Point}\label{subsec:master-split}
+
+Given a localized frame $A$ ($\text{\code{degreeZeroTrdeg}} \le n$, $\text{\code{CodimLE}}\, m$, extending equivalence on smaller frames), a point $w \in A.F.\normTube$, and a stable ideal $J$, the master case split \code{existsBoundingIdealNearClass_of_chartsAtGaussValuation} (\code{FormDescent/Dilatations/GaussValuationCharts.lean:88-94}) first invokes \code{existsGaussPointInClass} (\code{CutOutByMinors/GaussPointInClass.lean:13-23}) to extract the unique Gauss point $\eta \in A.\levelSet(w)$ such that:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item $\xi := \eta.R \in A.\mathrm{variety}$ is a \emph{horizontal point} off the boundary ($1 \in A.F.\pi(\xi)$);
+\item $\clIdeal(\xi)$ is strictly stable under $A.c$.
+\end{enumerate}
+It then splits cleanly on $\xi = \top$ versus $\xi \neq \top$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item If $\xi = \top$, $\eta$ is a genuine valuation on $A.K$, and Theorem~\ref{thm:steps-7-10} applies directly.
+\item If $\xi \neq \top$, $\eta$ is a \emph{seminorm} vanishing on the nonzero prime ideal $\fp_\xi$ of the horizontal local ring $\xi \in A.\mathrm{variety}$, and the 4-step support-case theorem below applies.
+\end{itemize}
+
+\subsection{The Four-Step Support-Case Proof}\label{subsec:support-4step}
+
+\begin{theorem}[Charts When the Gauss Point Has Non-Trivial Support]\label{thm:support-case}
+{\normalfont\footnotesize[\code{FormDescent/Dilatations/GaussValuationCharts.lean:75-82,114-117}; \code{CutOutByMinors/SingularLocusIdeal.lean:11-35}; \code{LevelModelStability/LocalCoordinatesOverPerfectField.lean:20-127}; \code{FormDescent/Dilatations/BlowupIdealForms.lean:284-307}; \code{LevelModelStability/OpennessOfHorizontalClosure.lean:18-154}]}\ 
+Under \code{LocalizationChartProperties} (discharged from \code{FormDescentProperties} by \code{localizationChartProperties_of_formDescentProperties}, \code{LocalizationChartPropertiesCharP.lean:490-491}), whenever the Gauss point $\eta \in A.\levelSet(w)$ has horizontal support $\xi := \eta.R \neq \top$, there exists a stable ideal $I_3$ on $A$ bounding $J$ on an open normalized-tube neighborhood of every $w' \in A.\levelSet(w)$.
+\end{theorem}
+
+\begin{proof}
+The proof proceeds in four steps:
+
+\medskip
+\noindent\textbf{Step S1 (Singular Locus Ideal $b$, \code{SingularLocusIdeal.lean:11-35}).}
+Using the Jacobian criterion off the boundary, \code{existsSingularLocusIdeal} produces a positive codimension $c > 0$ and a coherent, strictly stable ideal sheaf $b$ on $A.\mathrm{variety}$ (extended from the complement of the Jacobian failure locus off the boundary) such that $1 \in b(\xi)$ and at every horizontal point $R \le \xi$ with $1 \in b(R)$, the closure $\overline{\{\xi\}}$ is cut out by $c$ regular coordinates (\code{ClosureCutOutByCoordinates A.F.pi xi R 0 c}).
+
+\medskip
+\noindent\textbf{Step S2 (Double Localization Frame $F_2 \to F_P$, \code{LocalCoordinatesOverPerfectField.lean:20-127}).}
+Since $1 \in b(\xi)$, there exists a section $f$ of $b$ at the center of $\eta$ that is a unit in $\xi$, hence $\eta(f) > 0$.
+Choose $M \in \NN$ such that $e^{-M} < \eta(f) \le \idealNorm_A(b + \pi^M, \eta)$, and form the stable ideal
+\[
+\text{\code{localizationIdeal A J b M}} \;:=\; J \cdot (b + \pi^M)
+\]
+(matching \code{mulAddUniformizerPowIdeal} in \code{ValuativeGaussPointCharts.lean:9-10}).
+First localize $A$ to $F_2$ on $W_2 := \normBlowup(A.\mathrm{variety}, J \cdot (b + \pi^M))$ (which contains $\xi$ because $1 \in \pi(\xi)$).
+Second, localize $F_2$ by \code{oneIdeal} to the open locus
+\[
+V \;:=\; \bigl\{R \in W_2 \;\big|\; \operatorname{pullback}(\pi^M)(R) \subseteq \operatorname{pullback}(b)(R)\bigr\},
+\]
+producing the \code{LocalizationModel} frame $F_P$ (preserving \code{CodimLE m} and equivalence extension on smaller frames).
+On $F_P$, every horizontal point $R \le \xi$ satisfies $1 \in \pi^M(R) \subseteq b(R)$, so \code{ClosureCutOutByCoordinates} holds everywhere below $\xi$ on $F_P$.
+
+\medskip
+\noindent\textbf{Step S3 (Horizontal Dilatation on the Residue Frame, \code{BlowupIdealForms.lean:284-307}).}
+Because $\clIdeal(\xi)$ is strictly stable and $\xi \neq \top$, no chain members can exist (\code{NoChainMembersOfStableMaximalIdeal}: $A.c.M = []$).
+Pass to the residue function field $K' = \kappa(\xi)$ and construct the restricted frame $D$ (\code{ExistsRestrictedFrameWithBoundaryImage}).
+By \code{RestrictedFrameTypeDropsOfCoherent}, the dimension/type of $D$ drops strictly below that of $A$, so the induction hypothesis \code{ExtendsEquivalenceOnSmallerFrames} applies to the Jacobian minors ideal $\Delta$ on $D$ (\code{MinorsIdealStable}), producing a good principalizing stable ideal $a_1$ on $D$.
+Descend $(F_P, \xi, D, a_1)$ to an admissible discrete-valuation function-field form $L$ (\code{existsGoodDescentLevel_of_levelFormProperties}, \code{GaussValuationCharts.lean:133-135}), execute \code{HorizontalDilatation} at level $L$ (combining $J_0$, $\clIdeal(\xi)$, and powers $e, 3e$ via \code{IsStrictlyStableMulAddPow}), and lift back to a stable ideal $J_s$ on $F_P$ (\code{ExistsStableIdealOfLevelModel}) which is $(1)$ off the boundary and satisfies \code{HasLogCoordinates} at every $R \in \normBlowup(F_P.X, J_s)$ specializing $\xi$ ($R \le \xi$).
+
+\medskip
+\noindent\textbf{Step S4 (Open Tube Neighborhood $U_1 \cap U_2$, \code{OpennessOfHorizontalClosure.lean:18-154}).}
+Extend $\overline{J_s}$ from the open subset $F_P.X \subseteq F_2.X$ (\code{ExtendStableIdealFromOpen}) and descend from $F_2$ to a global stable ideal $I_3$ on $A$ (\code{StableIdealOnModelDescends}); let $F_3$ be the localization of $A$ on $\normBlowup(A.\mathrm{variety}, I_3)$.
+On $F_3$, the ideal $N_\eta := \clIdeal(\xi) + F_3.\pi$ is coherent (\code{IsCoherentClosureOfHorizontal}) and strictly stable, with $\idealNorm_{F_3}(N_\eta, \eta) = \max(0, e^{-1}) = e^{-1} < 1$ because $\clIdeal(\xi)$ vanishes at $\eta$.
+By continuity of ideal norms in \code{A.F.normTopology}, define the two open subsets of $A.F.\normTube$:
+\begin{align*}
+U_1 &\;:=\; \bigl\{u \in A.F.\normTube \;\big|\; e^{-M} < \idealNorm_A(b + \pi^M, u)\bigr\}, \\
+U_2 &\;:=\; \bigl\{u \in A.F.\normTube \;\big|\; \idealNorm_{F_3}(\clIdeal(\xi) + F_3.\pi, u) < 1\bigr\}.
+\end{align*}
+Both ideal norms are constant on $A.\levelSet(w)$ and satisfy the strict inequalities at $\eta \in A.\levelSet(w)$, so $U_1 \cap U_2$ is an open normalized-tube neighborhood of \emph{every} $w' \in A.\levelSet(w)$.
+For any $u \in U_1 \cap U_2$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item membership $u \in U_1$ forces the center $R_2$ of $u$ on $W_2$ to satisfy $\pi^M(R_2) \subseteq b(R_2)$, i.e., $R_2 \in V = F_P.X$;
+\item membership $u \in U_2$ forces the center $R_3$ of $u$ on $F_3$ to satisfy $1 \notin \clIdeal(\xi)(R_3)$, i.e., $R_3 \le \xi$ (specializing $\xi$).
+\end{itemize}
+Consequently, $R_3 \in \normBlowup(F_P.X, J_s)$ with $R_3 \le \xi$, so Step~S3 gives \code{HasLogCoordinates A.boundaryIdeal R_3}; moreover $I_3$ dominates $W_2 = \normBlowup(A, J \cdot (b + \pi^M))$, so the pullback of $J$ is principal at $R_3$. Thus $A.\mathrm{BoundsIdealAt}\, I_3\, J\, u$ holds for all $u \in U_1 \cap U_2$.
+\end{proof}
+
+\subsection{Final Assembly of \texttt{OV-D12} into Relative Resolution Induction}\label{subsec:final-assembly}
+
+\begin{corollary}[Completion of \code{LogChartsOfLocalToroidalization} and \texttt{OV-D12} Wiring]\label{cor:d12-wiring}
+{\normalfont\footnotesize[\code{FormDescent/Dilatations/BoundingIdealNearClass.lean:18-22}; \code{FormDescent/Dilatations/ToricRefinementStrictnessOfFormDescent.lean:530-533}; \code{FormDescent/Toroidalization/LocalToroidalization.lean:30-32}; \code{FormDescent/Toroidalization/AmbientFieldEmbedding.lean:42-54}; \code{FormDescent/LogChartBlowups/EtaleLocallyStandardReduction.lean:480-493}]}\ 
+Combining Theorem~\ref{thm:steps-7-10} and Theorem~\ref{thm:support-case} via the master case split (\code{GaussValuationCharts.lean:88-94}) proves \code{existsBoundingIdealNearClass_of_formDescentProperties : LogChartsOfLocalToroidalization}.
+Together with Theorem~\ref{thm:conv-gauss-chart} (\code{resolutionImpliesGroundChartTheorem_of_formDescent}) and Theorem~\ref{thm:local-cube-ref} (\code{localCubeRefinement_of_toricResolution}), this discharges all three \texttt{OV-D12} arguments of \code{fieldLevel_of_localToroidalization} in both \code{semistableReduction_of_resolutionResidueCharP} and \code{etaleLocallyStandardReduction_of_etaleOverStandardModel}.
+\end{corollary}
+
+\section{Lean Cross-Reference Index}\label{sec:index}
+
+A complete machine-verified declaration-level concordance is provided in the companion file \code{STEPS.tsv} (rows \code{D12-001} through \code{D12-181}), with every relative path, line number, declaration name, and \LaTeX\ label checked directly against the Lean source tree and this document.
+Table~\ref{tab:section-map} summarizes the section-to-directory mapping.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{7.2cm}}
+\toprule
+\textbf{Section} & \textbf{Primary Lean Directories} & \textbf{Main Declarations} \\
+\midrule
+Sec.~\ref{sec:overview} & \code{FormDescent/Toroidalization/}, \code{ResidueCharP/SemistableBlowups/} & \code{LocalToroidalization}, \code{ToroidalizationOfResolution}, \code{fieldLevel_of_localToroidalization} \\
+Sec.~\ref{sec:ambient-fields} & \code{ResidueCharP/AmbientFields/}, \code{WittHahnSeries/}, \code{EqualCharAmbientFields/}, \code{IsometricEmbeddings/} & \code{ambientFieldsExist}, \code{ambientFieldsSatisfyAxioms}, \code{embedsIntoAmbientFields}, \code{pAdicHahnSeriesFieldProperties}, \code{extendsNearIdentityEmbedding} \\
+Sec.~\ref{sec:conversions} & \code{MixedCharInduction/HahnEmbeddings/}, \code{EqualCharInduction/HahnFields/}, \code{PolydiscInvariance/}, \code{ToricChartRefinement/} & \code{corankInduction_of_base_of_step}, \code{resolutionImpliesGroundChartTheorem_of_formDescent}, \code{existsChartAfterGaussExtension_of_chartStable}, \code{toricChartRefinement_of_embedsIntoAmbientFields} \\
+Sec.~\ref{sec:cube-refinement} & \code{FormDescent/CellGluing/}, \code{NormalizedBlowupCharts/} & \code{localCubeRefinement_of_toricResolution}, \code{localCubeRefinementOfDimLe_of_localConclusions}, \code{exists_theta_for_cube_extensions}, \code{cubeSquareResolves_of_properties} \\
+Sec.~\ref{sec:gauss-charts} & \code{FormDescent/Dilatations/GaussValuationCharts/}, \code{CutOutByMinors/} & \code{chartsAtGaussValuationOfPremises_of_toricResolution}, \code{existsStableChartOnGaussExtension}, \code{existsSeeingModelOfLogCoordinates}, \code{existsSeeingModelOfCube} \\
+Sec.~\ref{sec:support-upgrade} & \code{FormDescent/Dilatations/}, \code{LevelModelStability/} & \code{existsBoundingIdealNearClass_of_chartsAtGaussValuation}, \code{localCoordinatesExist_of_perfectBaseField}, \code{isOpen_of_closureHorizontal}, \code{existsBoundingIdealNearClass_of_formDescentProperties} \\
+\bottomrule
+\end{tabular}
+\caption{Section-by-section mapping to Lean directories and primary theorems.}\label{tab:section-map}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Abhyankar1956}
+S.~S. Abhyankar,
+\emph{On the valuations centered in a local domain},
+Amer.\ J.\ Math.\ \textbf{78} (1956), 321--348.
+
+\bibitem{Cohen1946}
+I.~S. Cohen,
+\emph{On the structure and ideal theory of complete local rings},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{59} (1946), no.~1, 54--106.
+
+\bibitem{Hahn1907}
+H.~Hahn,
+\emph{\"Uber die nichtarchimedischen Gr\"o\ss ensysteme},
+Sitzungsber.\ Kaiserl.\ Akad.\ Wiss.\ Wien, Math.-Naturwiss.\ Kl.\ Abt.~IIa \textbf{116} (1907), 601--655.
+
+\bibitem{Kaplansky1942}
+I.~Kaplansky,
+\emph{Maximal fields with valuations},
+Duke Math.\ J.\ \textbf{9} (1942), no.~1, 303--321.
+
+\bibitem{KKMS1973}
+G.~Kempf, F.~Knudsen, D.~Mumford, and B.~Saint-Donat,
+\emph{Toroidal Embeddings~I},
+Lecture Notes in Mathematics, vol.~339, Springer-Verlag, Berlin--New York, 1973.
+
+\bibitem{Poonen1993}
+B.~Poonen,
+\emph{Maximally complete fields},
+Enseign.\ Math.\ (2) \textbf{39} (1993), 87--106.
+
+\bibitem{StacksProject}
+The Stacks Project Authors,
+\emph{The Stacks Project},
+\url{https://stacks.math.columbia.edu},
+specifically Tags \href{https://stacks.math.columbia.edu/tag/00UB}{00UB},
+\href{https://stacks.math.columbia.edu/tag/00UE}{00UE},
+\href{https://stacks.math.columbia.edu/tag/030O}{030O},
+\href{https://stacks.math.columbia.edu/tag/030R}{030R},
+\href{https://stacks.math.columbia.edu/tag/04GM}{04GM},
+\href{https://stacks.math.columbia.edu/tag/04GN}{04GN},
+\href{https://stacks.math.columbia.edu/tag/04KM}{04KM}, and
+\href{https://stacks.math.columbia.edu/tag/0BSK}{0BSK}.
+
+\end{thebibliography}
+
+\end{document}

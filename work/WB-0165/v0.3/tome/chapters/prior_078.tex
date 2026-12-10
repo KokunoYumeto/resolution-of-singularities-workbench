@@ -1,0 +1,886 @@
+\chapter{Henselian values and divisibility}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+\section{Values of presented henselian functions in a chart henselization}
+
+\paragraph{Ambient fields and full chart record.}
+Let \(k\) be a perfect prime field of positive characteristic \(p\).
+Let \(\Omega\) be a complete algebraically closed nonarchimedean normed
+\(k\)-algebra field, and assume explicitly that
+\(\lvert c\rvert=1\) for every nonzero \(c\in k\).
+Write \(v=\lvert\cdot\rvert\). For a \(k\)-subalgebra \(B\subseteq\Omega\),
+put
+\[
+ B_{\mathrm{cent}}=\{b/d:b,d\in B,\ |d|=1\}.
+\]
+For a subfield \(\kappa\subseteq\Omega\) and an intermediate field
+\(K/k\) in \(\Omega\), an affine model over \(\kappa\) means a
+\(k\)-subalgebra \(B\) containing \(\kappa\), with
+\([\kappa:\kappa^p]<\infty\), generated as a \(k\)-algebra by
+\(\kappa\) and finitely many elements, contained in the unit ball,
+and with fraction field \(K\).
+
+A complete chart \(C\) of \(K\) consists of nonnegative integers
+\(r,c,s\), tuples \(x\in\Omega^r\), \(y\in\Omega^c\),
+\(W\in\Omega^s\), and a \(k\)-subalgebra \(R\subseteq\Omega\),
+with all the following fields of the source record retained:
+\begin{enumerate}
+\item There are some \(\kappa\) and affine model \(B\) over it with
+\(R=B_{\mathrm{cent}}\).
+\item Every \(x_i,y_j\) belongs to \(R\) and has norm less than one,
+and every \(W_l\) belongs to \(R\).
+\item Every \(f\in R\) of norm less than one is of the form
+\(\sum_i a_i x_i+\sum_j b_jy_j\), with all \(a_i,b_j\in R\).
+\item The values of \(x\) are multiplicatively independent, and
+\(r\) is the rational rank of the valuation on \(K\).
+\item Every \(f\in R\) admits coefficients \(a_I\in R\), for
+\(I\in\{0,\ldots,p-1\}^{s}\), such that
+\(\lvert f-\sum_I W^I a_I^p\rvert<1\). Conversely, if
+\(\lvert\sum_I W^I a_I^p\rvert<1\), all \(|a_I|<1\).
+\item For every \(f\in K\), \(|f|\leq1\), there is a monic polynomial
+\(G\) with coefficients in \(R\) and \(|G(f)|<1\).
+\item The concatenated tuple \((x,y,W)\) is a \(p\)-basis of \(K\):
+every \(f\in K\) has a unique expression
+\(\sum_{I\in\{0,\ldots,p-1\}^{r+c+s}}(x,y,W)^I a_I^p\),
+with all \(a_I\in K\).
+\end{enumerate}
+The condition \(C.\operatorname{IsCenterOfFiniteType}(\kappa_g)\)
+means that in the first item the affine model may be chosen over this
+specified subfield \(\kappa_g\). All original record fields are
+also preserved literally in the formal companion.
+
+\paragraph{Grounds and admissibility.}
+For a commutative ring \(A\), an ideal \(I\), and a unital ring map
+\(\pi:A\to\Omega\), call \(\pi\) admissible for \(I\) if
+\[
+ |\pi(a)|\leq1\quad(a\in A),\qquad
+ |\pi(z)|<1\quad(z\in I).
+\]
+A subring \(g\subseteq A\) is a ground if it is a field of positive
+prime characteristic and is finite over its subfield of \(p_g\)-th
+powers, where \(p_g=\operatorname{char}g\). This is precisely
+\(\operatorname{IsGround}(g)\); no ground condition is imposed when
+it is false.
+
+\paragraph{Implicit presentations over a field.}
+Let \(\kappa\) be a field acting on \(A\). An implicit presentation
+relative to \((\kappa,A,I)\) consists of integers \(m,q\geq0\),
+integers \(n_l\geq0\) for \(l<q\), maps
+\(\operatorname{arg}_l:\{1,\ldots,n_l\}\to\{1,\ldots,m\}\),
+formal power series \(\phi_l\in\kappa[[T_1,\ldots,T_{n_l}]]\),
+polynomials \(G_j\in A[Y_1,\ldots,Y_m,V_1,\ldots,V_q]\), and
+\(y_0\in A^m\). Its defining conditions are
+\(y_{0,\operatorname{arg}_l(i)}\in I\),
+\(G_j(y_0,\phi(0))\in I\), and the existence of \(u\in A\) such
+that \(u\det J-1\in I\), where
+\[
+ J_{ja}=\partial_{Y_a}G_j(y_0,\phi(0))+
+ \sum_{l<q}\partial_{V_l}G_j(y_0,\phi(0))
+ \sum_{i:\operatorname{arg}_l(i)=a}\phi_{l,e_i}.
+\]
+Coefficients of \(\phi_l\) are mapped to \(A\) in this formula.
+For a map \(\pi\), put
+\[
+ \phi_{l,\pi}(y)=\sum_d
+ \pi(\phi_{l,d})\prod_i y_{\operatorname{arg}_l(i)}^{d_i}.
+\]
+A solution at \(\pi\) is \(y\in\Omega^m\) satisfying all
+\(G_j^\pi(y,\phi_\pi(y))=0\) and
+\(|y_a-\pi(y_{0,a})|<1\). The series expression is the sum of the
+coefficient family, as in the source definition.
+
+A function \(F:(A\to\Omega)\to\Omega\), on unital ring maps,
+is presented over \(\kappa\) with residue \(a_0\in A\) if some
+such implicit presentation and polynomial \(z\in A[Y,V]\) satisfy
+\(z(y_0,\phi(0))-a_0\in I\), and for every admissible map \(\pi\)
+and every solution \(y\) at it,
+\[
+ F(\pi)=z^\pi(y,\phi_\pi(y)).
+\]
+This is the exact universal solution condition; existence of a solution
+is not silently included as an extra hypothesis.
+
+\paragraph{Ordinary presentations and the ground switch.}
+An ordinary presentation consists of a finite square polynomial system
+\(G\in A[Y]^m\), a tuple \(y_0\in A^m\) with
+\(G(y_0)\in I^m\), and \(u\in A\) with
+\(u\det(\partial G(y_0))-1\in I\). Its solutions satisfy
+\(G^\pi(y)=0\) and \(|y-\pi(y_0)|<1\) coordinatewise.
+An ordinary henselian function with residue \(a_0\) is represented
+by a polynomial \(z\in A[Y]\), with \(z(y_0)-a_0\in I\),
+and its value is \(z^\pi(y)\) for every admissible \(\pi\) and
+such solution \(y\).
+
+For an arbitrary subring \(g\subseteq A\), the predicate
+\(\operatorname{IsPresentedFunctionWithResidue}(g,I,F,a_0)\)
+means the implicit field presentation over \(g\) when
+\(\operatorname{IsGround}(g)\) holds, and means the ordinary polynomial
+presentation just defined when it does not. This conditional is part
+of the target.
+
+\paragraph{The local henselization used by the target.}
+For \(B\subseteq\Omega\), let
+\(R_B\) be the subring generated by \(B_{\mathrm{cent}}\), and put
+\(\mathfrak m_B=(b\in R_B:|b|<1)\), with parentheses denoting the
+ideal generated by that set. If \(\kappa_g\subseteq R_B\), define
+\(H(\kappa_g,B)\) to be the set of values
+\(f(\operatorname{incl}:R_B\to\Omega)\), where \(f\) has an
+implicit field presentation over \(\kappa_g\), relative to
+\((R_B,\mathfrak m_B)\), with some residue in \(R_B\).
+If \(\kappa_g\not\subseteq R_B\), define this set to be empty.
+This is exactly \(\operatorname{localHenselization}(\kappa_g,v,B)\).
+For the target put \(H=H(\kappa_g,R)\), where \(R=C.R\).
+
+\begin{theorem}[The complete henselian-value producer]
+\label{thm:scf-henselian-values-mem-henselization}
+For every ambient setting above, every \(\kappa_g\subseteq\Omega\),
+every intermediate field \(K\), and every complete chart \(C\)
+with \(C.\operatorname{IsCenterOfFiniteType}(\kappa_g)\), let
+\(A\) be any commutative ring, \(g_A\subseteq A\) any subring,
+\(I\subseteq A\) any ideal, \(F:(A\to\Omega)\to\Omega\)
+any function on unital ring maps, \(a_0\in A\), and
+\(\pi:A\to\Omega\) a unital ring map. Assume
+\begin{enumerate}
+\item \(\operatorname{IsPresentedFunctionWithResidue}(g_A,I,F,a_0)\);
+\item \(\pi(a)\in H\) for every \(a\in A\);
+\item \(|\pi(z)|<1\) for every \(z\in I\);
+\item if \(\operatorname{IsGround}(g_A)\) holds, there exist a
+surjective unital ring map \(\iota:g_A\to\kappa_g\) and a real
+\(\rho<1\) such that
+\(|\pi(c)-\iota(c)|\leq\rho\) for every \(c\in g_A\).
+\end{enumerate}
+Then \(F(\pi)\in H\). Moreover, for every \(\mu\in\Omega\),
+\(\mu\ne0\), if \(\pi(z)/\mu\in H\) for every \(z\in I\), then
+\[
+ \frac{F(\pi)-\pi(a_0)}{\mu}\in H.
+\]
+Both assertions together, with all these quantifiers, are the exact
+predicate \path{HenselianFunctionValuesMemHenselization} \((k,\Omega)\).
+There is no norm restriction on \(\mu\) beyond the displayed hypotheses,
+and no ring-closure, composition, or ground-change producer is an added
+hypothesis.
+\end{theorem}
+
+
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+\section{Auxiliary statements for the henselian-value producer}
+
+The notions of implicit presentation, ordinary presentation, admissibility
+and presented function with residue are those just defined, with arbitrary finite index sets. No Noetherian condition is
+understood unless explicitly stated.
+
+\begin{lemma}[H1: analytic solutions of an implicit presentation]
+\label{lem:scf-hv-analytic-hensel}
+Let \(\Omega\) be a complete nonarchimedean normed field, \(\kappa\)
+a field, \(A\) a commutative \(\kappa\)-algebra, \(I\subseteq A\)
+an ideal, and \(\pi:A\to\Omega\) an admissible unital ring map.
+Every implicit presentation relative to \((\kappa,A,I)\) has exactly
+one solution \(y\) at \(\pi\), with
+\(|y_a-\pi(y_{0,a})|<1\) for every coordinate. Each coordinate
+of \(y\) has norm at most one; every argument of every series has
+norm less than one, and all displayed series converge.
+If \(F\) has that presentation with residue \(a_0\), then
+\[
+ |F(\pi)-\pi(a_0)|<1,\qquad |F(\pi)|\leq1.
+\]
+The same assertions hold for ordinary polynomial presentations over
+any commutative ring \(A\), without a specified field action.
+Neither algebraic closedness of \(\Omega\) nor finite generation of
+\(I\) is required in this lemma.
+\end{lemma}
+
+\paragraph{The local-value setting for H2 and H3.}
+Let \(\Omega\) be complete and nonarchimedean, of characteristic
+\(p>0\). Let \(\kappa\subseteq\Omega\) be a subfield with
+\([\kappa:\kappa^p]<\infty\), and let \(R\subseteq\Omega\)
+be a subring containing \(\kappa\), such that
+\[
+ |r|\leq1\ (r\in R),\qquad
+ r\in R, |r|=1\ \Longrightarrow\ r^{-1}\in R.
+\]
+Put \(\mathfrak m_R=\{r\in R:|r|<1\}\).
+Let \(H\subseteq\Omega\) be the set of values at the inclusion
+\(R\hookrightarrow\Omega\) of all functions with an implicit
+presentation over \((\kappa,R,\mathfrak m_R)\), with some residue
+in \(R\). In particular this definition is by single finite
+presentations, not by an assumed closure under repeated composition.
+
+\begin{lemma}[H2: the local value ring and linked presentations]
+\label{lem:scf-hv-local-value-ring}
+In the local-value setting, \(H\) is a subring containing \(R\),
+contained in the unit ball, and every \(h\in H\) is within distance
+less than one of some \(r\in R\). If \(h\in H\) has norm one,
+then \(h^{-1}\in H\). Consequently \(H\) is local with maximal
+ideal \(\mathfrak m_H=\{h\in H:|h|<1\}\).
+
+Let \(A\) be any commutative \(\kappa\)-algebra, \(I\subseteq A\)
+any ideal, and \(\pi:A\to\Omega\) a unital ring map such that
+\(\pi(A)\subseteq H\) and \(|\pi(I)|<1\) elementwise.
+Suppose that, for \(\chi=\pi|_\kappa\), some real \(\rho<1\)
+satisfies \(|\chi(c)-c|\leq\rho\) for every \(c\in\kappa\).
+Then every coordinate of the solution of any implicit presentation
+relative to \((\kappa,A,I)\) belongs to \(H\), as does every
+presented function value \(F(\pi)\).
+
+For an ordinary polynomial presentation the same membership conclusions
+hold for any commutative \(A\), without a field action or a condition
+on \(\chi\).
+
+Finally, if \(\chi:\kappa\to\Omega\) is a unital ring map with
+\(\chi(\kappa)\subseteq H\) and uniformly within a distance less
+than one of the inclusion, then for every finite tuple \(z\) of
+elements of \(\mathfrak m_H\) the evaluation
+\[
+ \kappa[[T_1,\ldots,T_N]]\longrightarrow\Omega,
+ \qquad \phi\longmapsto\sum_d\chi(\phi_d)z^d
+\]
+is a well-defined unital ring homomorphism with image in \(H\).
+\end{lemma}
+
+\begin{lemma}[H3: divisibility for every admissible normalizer]
+\label{lem:scf-hv-divisibility}
+Use the full local-value setting of H2. Let \(A,I,\pi\) satisfy
+\(\pi(A)\subseteq H\) and \(|\pi(I)|<1\) elementwise.
+Take either an ordinary presentation of \(F\) with residue
+\(a_0\), or an implicit presentation over a \(\kappa\)-algebra
+\(A\) with the uniform ground condition on \(\pi|_\kappa\)
+from H2. For every \(\mu\in\Omega\setminus\{0\}\), if
+\[
+ \pi(z)/\mu\in H\qquad(z\in I),
+\]
+then
+\[
+ (F(\pi)-\pi(a_0))/\mu\in H.
+\]
+There is no bound on \(|\mu|\), no requirement that \(I\) be
+finitely generated, and no completeness assumption on \(R\) or \(H\).
+\end{lemma}
+
+
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+% Source-exposed reconstruction. Four complete proof bodies.
+\section{Analytic solutions and finite presentations}
+
+% BEGIN PROOF: lem:scf-hv-analytic-hensel
+\begin{proof}[Proof of Lemma~\ref{lem:scf-hv-analytic-hensel}]
+Put \(\beta=\pi(y_0)\), and write \(\chi\) for the map
+\(\kappa\to\Omega\) induced by \(\pi\). Every nonzero
+\(c\in\kappa\) has \(|\chi(c)|=1\): admissibility bounds both
+\(\chi(c)\) and \(\chi(c^{-1})\) by one. Thus all coefficients
+of each transported formal series have norm at most one. Every
+selected argument of \(\beta\) has norm less than one, because
+its original coordinate belongs to \(I\).
+
+Let
+\[
+ \mathcal G(Y)=
+ \bigl(G_j^\pi(Y,\phi_{l,\chi}(Y_{\operatorname{arg}_l}))\bigr)_j.
+\]
+All series here converge whenever \(|Y_a-\beta_a|<1\) for every
+\(a\). On every closed ball of radius less than one around
+\(\beta\), expansion gives
+\[
+ \mathcal G(\beta+T)=b+DT+Q(T),
+ \tag{H1.1}\label{eq:hv-expansion}
+\]
+where all coefficients have norm at most one and every monomial
+in \(Q\) has degree at least two. Here and below a vector or
+matrix has its maximum norm. To justify the expansion directly,
+the coefficient of \(T^J\) in a series expanded at a small tuple
+\(\beta'\) is
+\(\sum_{E\geq J}\binom EJ c_E(\beta')^{E-J}\).
+For fixed \(J\), its terms tend to zero; its norm is at most
+one. On a closed ball of radius \(r<1\) these expansions converge
+uniformly by total degree. Polynomial substitution therefore
+preserves the stated coefficient bounds. Coordinates of \(\beta\)
+which are not series arguments may have norm one; only polynomial
+substitution uses those coordinates.
+
+The norm of \(b\) is less than one. Indeed,
+\(G_j^\pi(\beta,\chi(\phi(0)))\) is small by the initial
+congruence, and replacing each constant series value by its value
+at the small argument changes it by a small amount. Let \(J_0\)
+be the image under \(\pi\) of the chain-rule matrix in the
+presentation. Each entry of \(J_0\) is bounded by one, and
+\(|\pi(u)\det J_0-1|<1\). Hence \(|\det J_0|=1\).
+The expansion just described also shows that
+\(\|D-J_0\|<1\): every change of a series value or of its first
+derivative from its constant or linear coefficient is small.
+Consequently \(|\det D|=1\), and the adjugate formula gives
+\(\|D^{-1}\|\leq1\).
+
+If \(b=0\), the tuple \(\beta\) is already a solution.
+Otherwise put \(r=\|b\|\), so \(0<r<1\), and consider
+\[
+ T\longmapsto -D^{-1}b-D^{-1}Q(T)
+ \quad\text{on}\quad \|T\|\leq r.
+\]
+For such tuples, the coefficient estimates in
+\eqref{eq:hv-expansion} give
+\[
+ \|Q(T)\|\leq\|T\|^2,\qquad
+ \|Q(T)-Q(T')\|\leq r\|T-T'\|.
+\]
+The second inequality follows first for monomials by telescoping
+one factor at a time, then for polynomials by the ultrametric
+inequality, and finally for these convergent series by passage to
+the uniform limit. The map preserves the closed ball and has
+contraction factor \(r<1\). Its successive iterates form a Cauchy
+sequence, since their successive differences are bounded by a
+fixed constant times \(r^n\). Completeness gives a fixed point
+and hence a solution \(y=\beta+T\).
+
+This solution is unique on the whole indicated open residue ball,
+not just on the chosen closed ball. For two roots with corrections
+\(T,T'\), put \(s=\max(\|T\|,\|T'\|)<1\). Their difference
+in \eqref{eq:hv-expansion}, followed by \(D^{-1}\), implies
+\(\|T-T'\|\leq s\|T-T'\|\), so \(T=T'\).
+The same argument covers \(b=0\). For an empty unknown tuple the
+empty tuple is the unique solution and the matrix assertions use
+the determinant convention \(\det(0\times0)=1\).
+
+All coordinates of \(y\) have norm at most one, and its selected
+series arguments have norm less than one. A polynomial output at
+these values differs by less than one from its value at
+\((\beta,\chi(\phi(0)))\). The residue congruence for the output
+then gives \(|F(\pi)-\pi(a_0)|<1\), and admissibility gives
+\(|F(\pi)|\leq1\). Ordinary presentations use the identical
+argument with no formal-series slots; it requires no field action
+on \(A\).
+\end{proof}
+% END PROOF: lem:scf-hv-analytic-hensel
+
+% BEGIN PROOF: lem:scf-hv-local-value-ring
+\begin{proof}[Proof of Lemma~\ref{lem:scf-hv-local-value-ring}]
+The small elements of \(R\) form an ideal \(\mathfrak m_R\).
+Every element outside it is a unit by the assumed inverse property;
+thus \(R\) is local with this maximal ideal. In particular the
+inclusion into \(\Omega\) is admissible. Nonzero elements of
+\(\kappa\) have norm one, because they and their inverses belong
+to the unit ball of \(R\).
+
+We first establish the finite operations built into the definition
+of \(H\). An element \(r\in R\) is represented by the constant
+output \(r\) in a system with no unknowns or series slots. Given
+finitely many presentations, take disjoint copies of their unknowns
+and series slots and concatenate their equations. The initial
+congruences persist; the chain-rule Jacobian is block diagonal
+with the original unit determinants modulo \(\mathfrak m_R\).
+Polynomial combinations of their output polynomials give the sums,
+products and negatives of their values. Their initial outputs give
+residues in \(R\). Hence \(H\) is a subring containing \(R\).
+Lemma~\ref{lem:scf-hv-analytic-hensel} shows that every element of
+\(H\) is bounded by one and is within distance less than one of
+some element of \(R\).
+
+If \(h\in H\) has norm one and residue \(a\in R\), then
+\(|a|=1\), so \(a^{-1}\in R\). Take a presentation of \(h\)
+with output polynomial \(z\), and append one unknown \(V\) and
+the equation \(Vz-1=0\), with initial value \(a^{-1}\).
+The new Jacobian is block lower triangular; its last diagonal
+entry is the initial value of \(z\), which is a unit modulo
+\(\mathfrak m_R\). The actual tuple, with \(V=h^{-1}\), is in
+the correct residue ball, since
+\(|h^{-1}-a^{-1}|=|h-a|<1\). This is a presentation of
+\(h^{-1}\). Therefore the small elements of \(H\) form its
+unique maximal ideal \(\mathfrak m_H\). Conversely a unit of
+\(H\) has norm one because it and its inverse are bounded.
+
+We shall use the following precise finite-output convention. A
+finite collection of elements of \(H\) can be represented in
+one presentation by distinguished unknown coordinates, not only
+by output polynomials. To achieve this, concatenate their systems
+and append equations \(V_i-z_i=0\). Choose an initial value
+\(a_i\in R\) for each \(V_i\) within distance less than one of
+the actual value. The appended Jacobian block is the identity.
+If the actual value is small, choose \(a_i=0\): its original
+residue is then small by the ultrametric inequality, so the required
+initial congruence remains valid. This construction uses only
+finitely many equations.
+
+\emph{The finite coefficient-field calculation.}
+Choose a finite \(p\)-basis \(s_1,\ldots,s_e\) of \(\kappa\).
+Such a basis exists because \([\kappa:\kappa^p]\) is finite:
+adjoin elements successively while they are not in the field
+already generated over \(\kappa^p\); each step has degree \(p\),
+so the process terminates, and its monomials form a basis. For every
+\(q=p^n\), iteration gives the basis \(s^I\), \(0\leq I_i<q\),
+over \(\kappa^q\). Write uniquely
+\[
+ c=\sum_{0\leq I_i<q}s^I c_{I,q}^{\,q}.
+\]
+Modulo \((U_1^q,\ldots,U_e^q)\), define
+\[
+ \Theta_q(c)=\sum_I(s+U)^I c_{I,q}^{\,q}.
+ \tag{H2.1}\label{eq:hv-taylor-box}
+\]
+This is a ring homomorphism. Indeed the presentation of
+\(\kappa\) over \(\kappa^q\) has generators \(s_i\), basis
+the displayed monomials, and relations \(s_i^q\in\kappa^q\);
+those relations are preserved by \(s_i\mapsto s_i+U_i\) in the
+quotient. The maps are compatible as \(q\) increases. For example,
+the reduction of the map at a higher \(q\) fixes every \(q\)-th
+power modulo \((U_i^q)_i\), by Frobenius, and has the prescribed
+images of \(s_i\), which characterize the lower map. Their limit
+is therefore a ring homomorphism
+\[
+ \Theta:\kappa\longrightarrow\kappa[[U_1,\ldots,U_e]],
+ \qquad \Theta(c)(0)=c,\quad \Theta(s_i)=s_i+U_i.
+\]
+The ideals \((U_i^q)_i\) are cofinal with the powers of the maximal
+ideal, so this limit specifies every coefficient. These observations
+also prove uniqueness from the displayed properties.
+
+Suppose \(\chi:\kappa\to\Omega\) satisfies
+\(|\chi(c)-c|\leq\rho<1\) for all \(c\). Necessarily
+\(\rho\geq0\). Put \(\sigma_i=\chi(s_i)-s_i\). Applying
+\(\chi\) to the \(q\)-box expression shows
+\[
+ |\chi(c)-\Theta_q(c)(\sigma)|\leq\rho^q.
+ \tag{H2.2}\label{eq:hv-taylor-error}
+\]
+Indeed every \(\chi(s_i)\) is bounded by one, and in characteristic
+\(p\),
+\(|\chi(c_{I,q})^q-c_{I,q}^q|\leq\rho^q\).
+All coefficients of \(\Theta(c)\) lie in the trivially valued
+field \(\kappa\). Its difference from the polynomial in
+\eqref{eq:hv-taylor-box} belongs to \((U_i^q)_i\) and has bounded
+coefficients. Evaluation at \(\sigma\) bounds that difference
+by \(\rho^q\). Hence
+\[
+ \chi(c)=\Theta(c)(\sigma).
+ \tag{H2.3}\label{eq:hv-ground-identity}
+\]
+For a series \(\phi(Z)=\sum_d c_dZ^d\), define the single formal
+series over the original ground
+\[
+ \Psi(U,Z)=\sum_{J,d}\Theta_J(c_d)U^JZ^d.
+ \tag{H2.4}\label{eq:hv-ground-series}
+\]
+At small tuples \(\sigma,z\), the coefficient family is summable:
+its terms of total degree \(n\) have norms bounded by \(a^n\)
+for one \(a<1\), and there are only finitely many monomials of
+bounded degree. Thus regrouping is legitimate, and
+\[
+ \Psi(\sigma,z)=\sum_d\chi(c_d)z^d.
+\]
+This construction also includes the empty \(p\)-basis. In that case
+\eqref{eq:hv-taylor-error} says that any uniformly small change of
+the perfect ground is the identity.
+
+\emph{A single presentation after substitution.}
+Now consider the implicit presentation over \((\kappa,A,I)\)
+in the assertion. The map \(\pi\) is admissible, since
+\(\pi(A)\subseteq H\) and \(H\) is bounded. Let \(y\) be its
+unique solution from Lemma~\ref{lem:scf-hv-analytic-hensel}.
+The following finite list lies in \(H\): the images of every
+coefficient of the finitely many polynomials \(G_j\), the entries
+of \(y_0\), the chosen inverse witness \(u\), and, when an output
+is under consideration, the coefficients of its polynomial \(z\).
+Add the finite tuple \(\sigma_i=\chi(s_i)-s_i\) to the list.
+These last values are small. Represent the whole list by distinguished
+coordinates of one inner presentation over
+\((\kappa,R,\mathfrak m_R)\), as constructed above, taking zero
+initial residues for the \(\sigma_i\).
+
+Keep the original outer unknowns \(Y\). In each outer polynomial
+replace the finitely many coefficients by their distinguished inner
+coordinates. For each original series \(\phi_l\), use the series
+\(\Psi_l\) of \eqref{eq:hv-ground-series}, whose argument list
+consists of the distinguished \(\sigma\)-coordinates and the
+specified outer \(Y\)-coordinates. Choose the initial outer tuple
+\(b\in R^m\) to be the residues of the distinguished values
+\(\pi(y_0)\). Whenever an outer coordinate is a series argument,
+its initial value is small: it is within distance less than one of
+\(\pi(y_{0,a})\), which is small. Thus all new series argument
+conditions hold in \(\mathfrak m_R\).
+
+We verify the other two presentation conditions, including the
+Jacobian, rather than assuming them from substitution. At the initial
+tuple, every distinguished coefficient differs from its actual
+\(H\)-value by less than one; the chosen \(b\) differs from
+\(\pi(y_0)\) in the same way; and
+\(\chi(\phi_{l,0})-\phi_{l,0}\) is small. All entries involved
+are bounded by one. Consequently the initial value of each new
+outer equation differs by less than one from
+\(\pi(G_j(y_0,\phi(0)))\), which is small. The initial equation
+value belongs to \(R\), and therefore lies in \(\mathfrak m_R\).
+
+The entire chain-rule matrix is block lower triangular, with the
+inner matrix as its first diagonal block. For the outer diagonal
+block, differentiation is with respect to the outer \(Y\)-variables.
+At \(U=0\), the first derivatives of \(\Psi_l\) in those variables
+are precisely the coefficients \(\phi_{l,e_i}\). It follows that
+this block differs by a small matrix from the original chain-rule
+matrix transported by \(\pi\). If \(a_u\in R\) is the chosen
+residue of \(\pi(u)\), its determinant consequently satisfies
+\(a_u\det D_{\mathrm{out}}-1\in\mathfrak m_R\).
+The inner diagonal block already has a unit determinant modulo
+\(\mathfrak m_R\). Their product is a unit modulo that ideal,
+which verifies the required inverse witness for the whole matrix.
+This proves that the concatenated system is one valid implicit
+presentation over the original ring and ground.
+
+The actual inner solution together with \(y\) solves this system.
+For the outer equations this follows from
+\eqref{eq:hv-ground-identity}--\eqref{eq:hv-ground-series}; all
+initial differences are small. Uniqueness from
+Lemma~\ref{lem:scf-hv-analytic-hensel} identifies it as the solution
+used by the presentation. Each outer coordinate is a polynomial
+output of that presentation and hence lies in \(H\). Its output
+polynomial can likewise incorporate the lifted coefficients of
+\(z\) and the displayed \(\Psi_l\); this gives \(F(\pi)\in H\).
+Only finitely many polynomial coefficients were lifted. The entire
+infinite family of ground-series coefficients was handled by the
+finite tuple \(\sigma\) and the exact series
+\eqref{eq:hv-ground-series}.
+
+For an ordinary presentation the same construction omits \(\sigma\)
+and all series slots. It lifts only the finitely many coefficients
+and the initial tuple. No \(\kappa\)-action on \(A\) is needed:
+the resulting polynomial equations have coefficients in \(R\) and
+use the distinguished inner coordinates for the original coefficients.
+The identical block argument proves the ordinary assertion.
+
+Finally let \(z\) be a finite small tuple in \(H\), and let
+\(\chi\) satisfy the last assertion of the lemma. The tuple
+\(\sigma\) is also small and belongs to \(H\). Represent both
+\(z\) and \(\sigma\) by distinguished coordinates with initial
+value zero. Adjoin the formal series slot
+\(\Psi(\sigma,z)\) of \eqref{eq:hv-ground-series} to this inner
+presentation and use that slot as an output. It does not enter the
+existing equations, so the Jacobian is unchanged. Its initial value
+is \(\phi(0)\in R\). This gives membership of every asserted
+series value in \(H\). Addition and multiplication commute with
+evaluation by summability and regrouping of the bounded coefficient
+families at small arguments. Constant one maps to one. Thus the
+evaluation is the asserted unital ring homomorphism.
+\end{proof}
+% END PROOF: lem:scf-hv-local-value-ring
+
+\section{Exact divisibility and the chart producer}
+
+% BEGIN PROOF: lem:scf-hv-divisibility
+\begin{proof}[Proof of Lemma~\ref{lem:scf-hv-divisibility}]
+Write \(S=H\) and \(\mathfrak n=\mathfrak m_H\). By
+Lemma~\ref{lem:scf-hv-local-value-ring}, this is a local ring in
+\(\Omega\), its elements are bounded, and its small elements
+are exactly its maximal ideal. Let \(P\) be a presentation of
+\(F\), with output polynomial \(z\). The map \(\pi\) is
+admissible. Its unique solution \(y\) has every coordinate in
+\(S\), and \(F(\pi)\) is its specified output value.
+For each series slot, Lemma~\ref{lem:scf-hv-local-value-ring}
+gives a ring homomorphism
+\[
+ e_l:\kappa[[T_1,\ldots,T_{n_l}]]\longrightarrow S
+\]
+whose constants are evaluated by \(\chi=\pi|_\kappa\) and whose
+variables are evaluated at \(y_{\operatorname{arg}_l(i)}\).
+In the ordinary case there are no such slots.
+
+For the fixed \(\mu\ne0\), set
+\[
+ M=\{a\in S:a/\mu\in S\}.
+\]
+This is an ideal: division by \(\mu\) respects addition, and
+\((ca)/\mu=c(a/\mu)\) for \(c\in S\). The hypothesis says
+\(\pi(I)\subseteq M\). Put
+\[
+ \beta=\pi(y_0),\qquad w_a=y_a-\beta_a,\qquad
+ W=(w_1,\ldots,w_m)\subseteq S,\qquad D=M+W.
+\]
+All \(w_a\) are in \(\mathfrak n\), by the defining solution
+condition. Every selected initial argument \(\beta_a\) is in
+\(\pi(I)\), so every variable image under \(e_l\) belongs to
+\(D\).
+
+The following power-series congruences are algebraic, and require
+no closedness of the ideals. In a finite-variable formal series ring,
+\[
+ \phi-\phi(0)\in(T),\qquad
+ \phi-\phi(0)-\sum_i\phi_{e_i}T_i\in(T)^2.
+ \tag{H3.1}\label{eq:hv-series-ideals}
+\]
+For example assign each nonconstant monomial to its first occurring
+variable and factor that variable; for the second congruence factor
+two occurrences. The remaining monomials assemble into finitely
+many formal series. Applying the ring homomorphism \(e_l\) proves
+\[
+ e_l(\phi_l)-\chi(\phi_{l,0})\in D,
+\]
+and, modulo \(M+D^2\),
+\[
+ e_l(\phi_l)-\chi(\phi_{l,0})
+ \equiv\sum_i\chi(\phi_{l,e_i})w_{\operatorname{arg}_l(i)}.
+ \tag{H3.2}\label{eq:hv-series-linear}
+\]
+The terms with the initial arguments \(\beta_a\) lie in \(M\).
+
+Expand each polynomial equation about
+\((\beta,\chi(\phi(0)))\). Its constant term lies in
+\(\pi(I)\subseteq M\). All products of two increments lie
+in \(D^2\). Substituting \eqref{eq:hv-series-linear}, and using
+that the actual equation value is zero, gives
+\[
+ J_0w\in(M+D^2)^m,
+ \tag{H3.3}\label{eq:hv-jacobian-congruence}
+\]
+where \(J_0\) is exactly the image of the source chain-rule
+Jacobian, including its formal-series derivative terms.
+The presentation supplies
+\(\pi(u)\det J_0-1\in\pi(I)\subseteq\mathfrak n\).
+This makes \(\pi(u)\det J_0\) a unit of the local ring \(S\),
+so \(\det J_0\) is a unit. The adjugate identity in \(S\)
+therefore allows us to invert \(J_0\) in
+\eqref{eq:hv-jacobian-congruence}. It follows that
+\[
+ W\subseteq M+(M+W)^2\subseteq M+W^2.
+ \tag{H3.4}\label{eq:hv-finite-ideal}
+\]
+The second inclusion uses only that \(M\) is an ideal.
+
+Here is the finite determinant argument completing this step. For
+each of the finitely many generators \(w_i\), inclusion
+\eqref{eq:hv-finite-ideal} gives
+\(w_i=m_i+\sum_j b_{ij}w_j\), where \(m_i\in M\) and
+\(b_{ij}\in W\subseteq\mathfrak n\). Thus
+\((1-B)w\in M^m\). The determinant of \(1-B\) is congruent
+to one modulo \(\mathfrak n\), and is a unit. Its inverse matrix
+has entries in \(S\), so \(w_i\in M\) for every \(i\).
+This proves the needed finite form of Nakayama's argument directly;
+neither \(I\), \(M\), nor \(\mathfrak n\) was assumed finitely
+generated. For an empty unknown tuple this step is empty.
+
+Every selected argument \(y_a=\beta_a+w_a\) now belongs to
+\(M\). Apply the first congruence of
+\eqref{eq:hv-series-ideals} with this ideal to get
+\(e_l(\phi_l)-\chi(\phi_{l,0})\in M\). Polynomial evaluation
+then gives
+\[
+ z^\pi(y,e(\phi))-\pi(z(y_0,\phi(0)))\in M.
+\]
+The output residue condition adds
+\(\pi(z(y_0,\phi(0))-a_0)\in\pi(I)\subseteq M\).
+Since \(F(\pi)=z^\pi(y,e(\phi))\), their sum says
+\(F(\pi)-\pi(a_0)\in M\), which is exactly the desired
+quotient membership. In the ordinary case the same calculation
+has no series terms. The proof makes no restriction on the norm
+of \(\mu\).
+\end{proof}
+% END PROOF: lem:scf-hv-divisibility
+
+% BEGIN PROOF: thm:scf-henselian-values-mem-henselization
+\begin{proof}[Proof of Theorem~\ref{thm:scf-henselian-values-mem-henselization}]
+Write \(R=C.R\) and \(\kappa=\kappa_g\). The specified
+center-of-finite-type condition supplies an affine model \(B\)
+over \(\kappa\), with \(R=B_{\mathrm{cent}}\). It follows
+that \(R\) contains \(\kappa\), is bounded by one, and that
+\(\kappa\) is finite over \(\kappa^p\). If \(r\in R\) has
+norm one, write \(r=b/d\) with \(b,d\in B\) and \(|d|=1\).
+Then \(|b|=1\), so \(r^{-1}=d/b\in R\). Thus the full
+local-value setting of the auxiliary lemmas holds.
+
+Furthermore the center localization of \(R\) is \(R\) itself:
+it already contains the inverse of each of its norm-one elements.
+The subring generated by that center localization is therefore also
+\(R\). Its ideal generated by small elements is simply
+\(\{r\in R:|r|<1\}\), since this set is an ideal in a bounded
+ring. As \(\kappa\subseteq R\), the nonempty branch of the exact
+source definition of local henselization applies. Consequently the
+set denoted by \(H\) in the target is precisely the set \(H\)
+in the local-value setting of H2 and H3. This identifies the source
+definition, rather than substituting a different notion of
+henselization.
+
+If \(\operatorname{IsGround}(g_A)\) is false, the hypothesis on
+\(F\) is exactly an ordinary polynomial presentation. The
+ordinary assertions of Lemmas~\ref{lem:scf-hv-local-value-ring}
+and~\ref{lem:scf-hv-divisibility} apply to \(A,I,\pi\).
+They give \(F(\pi)\in H\) and, for every admissible nonzero
+\(\mu\), the displayed quotient membership.
+
+If \(\operatorname{IsGround}(g_A)\) holds, choose the map
+\(\iota:g_A\to\kappa\) and the common bound \(\rho<1\)
+from the last hypothesis. A unital map from a field to a field is
+injective, and \(\iota\) is surjective by hypothesis. It is thus
+a field isomorphism. Equip \(A\) with the \(\kappa\)-algebra
+structure
+\[
+ \kappa\xrightarrow{\ \iota^{-1}\ }g_A\hookrightarrow A.
+\]
+Transport every coefficient of each formal series in the given
+presentation by \(\iota\). The polynomials over \(A\), the
+initial tuple and the inverse witness are unchanged. The coefficient
+map to \(A\) sends a transported coefficient back to the original
+one. Hence all initial congruences, all entries of the chain-rule
+Jacobian, all series evaluations at every map \(A\to\Omega\),
+and the universal output identity are identical. We have therefore
+obtained an implicit presentation of the same function and residue
+over \((\kappa,A,I)\), with no altered hypotheses.
+
+Its coefficient-field map at \(\pi\) is
+\(\chi(c)=\pi(\iota^{-1}(c))\). The given bound, applied to
+\(\iota^{-1}(c)\), is exactly
+\(|\chi(c)-c|\leq\rho\) for every \(c\in\kappa\).
+All other hypotheses of H2 and H3 are the unchanged assumptions
+\(\pi(A)\subseteq H\) and \(|\pi(I)|<1\). Those lemmas again
+give both required conclusions, for every \(\mu\ne0\) satisfying
+the original divisibility condition on every element of \(I\).
+This covers both branches in the exact definition of presented
+functions. Every full chart record and ambient assumption remains
+quantified as in the target; no additional producer has been used
+as an assumption.
+\end{proof}
+% END PROOF: thm:scf-henselian-values-mem-henselization
+
+
+
+\section{Controls on the analytic and divisibility hypotheses}
+
+\paragraph{The Jacobian unit condition.}
+In \(\Omega=\mathbb F_5((t))\), take
+\(A=\mathbb F_5[t]_{(t)}\), \(I=(t)\), the inclusion map and
+initial value zero. The polynomial \(G(Y)=Y^2-tY\) has the two
+distinct small roots \(0\) and \(t\). Its derivative at zero is
+\(-t\), which is not a unit modulo \(I\). All the boundedness,
+initial-equation and completeness conditions hold. Thus deleting
+the Jacobian unit condition destroys the uniqueness assertion in H1.
+The program checks this model with \(t\) replaced by \(t^d\)
+over three finite coefficient fields.
+
+\paragraph{Completeness in H1.}
+Replace the preceding ambient field by \(\mathbb F_5(t)\) with
+its \(t\)-adic absolute value, and take
+\(G(Y)=Y^2-Y+t\), again with initial value zero. The derivative
+is \(-1\) modulo \(t\), so the Jacobian condition holds. There
+is no root in this ambient field: a root would make
+\(1-4t\) a square, but its order at its own linear prime is one,
+whereas the order of every nonzero rational square is even.
+This field is not complete. The model shows why the convergence
+step cannot simply be omitted.
+
+\paragraph{Divisibility of the residue ideal.}
+Let \(\Omega=\mathbb F_5((t))\),
+\(R=\mathbb F_5[t]_{(t)}\), \(A=\mathbb F_5[X]\),
+\(I=(X)\), and \(\pi(X)=t\). Let \(F(\rho)=\rho(X)\)
+and \(a_0=0\). This is an ordinary presentation with no unknowns:
+the output polynomial is \(X\), and its residue error belongs
+to \(I\). The coefficient image belongs to \(R\subseteq H\),
+and every element of \(\pi(I)\) is small. For \(\mu=t^2\),
+however,
+\[
+ \frac{F(\pi)-\pi(a_0)}{\mu}=t^{-1}\notin H,
+\]
+since every element of \(H\) has norm at most one. Precisely the
+omitted hypothesis fails: \(\pi(X)/\mu\notin H\).
+Thus membership of \(F(\pi)\) alone does not supply the target's
+normalizer conclusion.
+
+\paragraph{The coefficient-image hypothesis.}
+With the same \(\Omega,R\), instead take
+\(A=\mathbb F_5[T,T^{-1}]\), \(I=0\), and \(\pi(T)=t\).
+The function \(F(\rho)=\rho(T^{-1})\), with residue
+\(a_0=T^{-1}\), is a constant-output ordinary presentation.
+Its ground may also be taken to be \(\mathbb F_5\), fixed by
+\(\pi\), so no ground-change obstruction occurs. But
+\(F(\pi)=t^{-1}\notin H\). The condition
+\(\pi(A)\subseteq H\) is exactly the missing hypothesis.
+
+\paragraph{A boundary failure for the coefficient expansion.}
+Take \(\kappa=\mathbb F_5(s)\), trivially valued in
+\(\kappa((t))\), and the field map \(\chi(s)=s+1\).
+Its displacement of \(s\) has norm one, so there is no uniform
+bound strictly below one. The formal Taylor series
+\[
+ \Theta(1/s)=\sum_{n\geq0}(-1)^n s^{-n-1}U^n
+\]
+has no convergent value at the displacement \(U=1\): its terms
+all have norm one. The field value \(\chi(1/s)=(s+1)^{-1}\)
+is nonetheless defined. This is a counterexample to evaluating
+that formal expansion without smallness, not a counterexample
+to the complete target with its stated hypotheses.
+
+\paragraph{Finite exact controls and limiting cases.}
+The accompanying program performs 1,018 exact finite diagnostics.
+It works in \(\mathbb F_p[t]/(t^N)\), with
+\(p\in\{3,5,7\}\), for one- and two-variable equations with
+invertible residue Jacobian, polynomial outputs, normalizers
+\(t^a u(t)\) with a unit \(u\), and the finite determinant step.
+Both positive and negative normalizer exponents are included.
+For coefficient re-expansion it works in
+\(\mathbb F_p[s,s^{-1}][t]/(t^{14})\), retaining the symbol \(s\)
+as transcendental; inversion and integer-power computation are
+compared with the coefficient-wise binomial expansion, including
+negative powers of \(s\). The other series calculations use
+precision \(t^{24}\). Zero numerators, zero coefficient shifts,
+and the explicit failure of uniqueness above are also checked.
+All divisions are performed only to the precision determined by
+the known coefficients. These computations are finite diagnostics;
+the empty-index, arbitrary-ideal and infinite-convergence assertions
+are covered by the proofs, not certified by these computations.
+
+
+
+\section{Sources, scope and credit}
+
+The target is the complete predicate
+\path{HenselianFunctionValuesMemHenselization} in the anonymous
+Resolution source \cite{p78-anonymous},
+\path{LogResolution/StableChartRefinement/StabilityProperties.lean},
+lines 24--28. Its producer is
+\path{StableChartRefinement/HenselizationInProductCharts.lean},
+lines 59--100, under the explicitly retained ambient assumptions.
+All paths in this paragraph after the first have the prefix
+\path{LogResolution/}. The source condition includes both membership
+and division by every nonzero normalizer satisfying the ideal condition.
+The record and definition extracts accompanying this article are
+literal, hashed source extracts. They are not a kernel-check receipt.
+
+The writer read the relevant producer and the following source bodies:
+\begin{itemize}
+\item \path{HenselizationSubalgebra.lean} in
+\path{StableChartRefinement/HenselizationInCharts/};
+\item \path{HenselValuesBasic.lean} and \path{ValuationLocalRing.lean}\\
+in \path{ThickLocalUniformization/}.
+\end{itemize}
+The last file's theorem
+\path{sub_div_mem_of_isPresentedFunctionWithResidue}
+is the exact lower divisibility interface. H3 spells out its ideal
+and determinant argument in ordinary mathematics. H2 gives the finite
+presentation construction, including the infinitely many coefficient
+values through one finite ground-displacement tuple. The earlier
+internal SCF component's ground-Taylor identity was inspected and is
+rederived here as part of H2, without a separate new-result count.
+
+H1 belongs to classical nonarchimedean Hensel theory. Conrad's
+notes \cite[Theorem 6.5 and Corollary 6.6, pp.~12--13]{p78-conrad}
+give the polynomial factorization and simple-root statements; those
+statements and complete proofs were read after the present proof freeze.
+They are a classical context, rather than a claimed exact citation for
+all the formal-series systems in H1. The proof here supplies the
+multivariable estimates. The finite determinant step in H3 is
+Nakayama's argument; see the Stacks Project
+\cite[Lemma 10.20.1, Tag 00DV]{p78-stacks}, whose statement and proof
+were also read after the freeze. No finite-generation assumption on
+the residue ideal is needed; only the finite tuple of solution
+differences is used in that step.
+
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p78-anonymous} Anonymous author, \emph{Resolution}, source commit
+\path{32627f6d12354ea639356e1ab151e8c55f4b5273}; the exact source
+paths and reading ranges are recorded with this component.
+\bibitem{p78-conrad} Brian Conrad, \emph{Some basics concerning absolute
+values}, Math 676 notes, Theorem 6.5 and Corollary 6.6, pp.~12--13.
+\url{https://math.stanford.edu/~conrad/676Page/handouts/ostrowski.pdf}.
+\bibitem{p78-stacks} The Stacks Project Authors, \emph{The Stacks Project},
+Lemma 10.20.1 (Nakayama's lemma), Tag 00DV.
+\url{https://stacks.math.columbia.edu/tag/00DV}.
+\end{thebibliography}\endgroup
+\endgroup

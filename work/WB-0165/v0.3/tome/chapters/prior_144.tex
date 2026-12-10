@@ -1,0 +1,606 @@
+\chapter{The global word action}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section{Neutral context for the global word action}
+Let \(k\subset\kappa\), where \(\kappa\) is algebraically
+closed of prime characteristic \(p>0\), of infinite transcendence
+degree over \(k\). The field \(k\) need not be infinite.
+Let \(S\) be the literal checked MoveSystem with ambient group
+\(\mathcal A\), nonempty point set \(Y\), index set \(\Xi\),
+index map \(\xi\), move index set \(I\), parameter dimension
+\(N\), and point-support rank bound \(n\). The complete record
+conventions and their concrete producer are retained from the checked
+move-system and balanced-word neutral packets. In particular:
+\begin{enumerate}
+\item \(\mathcal A\) acts transitively on \(Y\) and has a
+residue homomorphism \(g\mapsto\bar g\in\operatorname{Aut}_k\kappa\).
+Its normal subgroup \(\mathcal A^+\) has trivial residue action and
+acts transitively on each nonempty fibre
+\(Y_y=\{z:\xi z=\xi y\}\).
+\item The field \(L_y\subset\kappa\) depends only on \(\xi y\),
+has finite transcendence degree over \(k\), and satisfies
+\(L_{gy}=\bar g L_y\). The stabilizer of \(y\) realizes every
+automorphism of \(\kappa\) fixing \(L_y\).
+\item A parameter \(b\in\kappa^N\) is legal at \(y\) if its
+coordinates are algebraically independent over \(L_y\). A legal
+positive move \(m=M_i(b)\) is a bijection \(Y_y\to Y_{my}\),
+commutes with \(\mathcal A^+\), and is covariant under the ambient
+action. Its inverse is the corresponding legal negative move. The
+literal field inclusion \(L_{my}\subset L_y(b)\) is retained.
+\item \(G_y\) is the group of allowed fibre permutations with finite
+rank support, commuting with \(\mathcal A^+\). Evaluation at a
+point is injective on this permutation group. Conjugation by ambient
+maps or legal moves identifies the corresponding permutation groups;
+automorphism actions fixing the relevant defining field are induced
+by stabilizer lifts. The support and all move-composition conventions
+are the previously checked ones.
+\end{enumerate}
+No surjectivity of \(\xi:Y\to\Xi\) is assumed. Every fibre in
+this packet is a fibre through an actual point \(y\in Y\).
+
+Fix a balanced shape \(w(\alpha,t)\), with \(M\) move-parameter
+slots and \(q=MN\) scalar parameter entries, supplied by the checked
+balanced-word theorem. For generic \(\alpha\) over \(L_y\),
+its values are legal, preserve the fibre, and form a nontrivial additive
+family in \(t\). Two separately generic instances commute. Every
+instance commutes with every legal index-preserving move. The exact
+two-sided transport condition is the following: for every legal
+\(m=M_i(b)\) at \(y\), every finite-rank set \(B\) containing
+\(L_y\) and the entries of \(b\), and a tuple generic over \(B\)
+on either side, a tuple generic over \(B\) can be chosen on the other
+side so that
+\[
+ w(\alpha,t)mz=mw(\alpha',t)z
+ \qquad(t\in\kappa,\ z\in Y_y).
+\]
+Both directions quantify over a single replacement tuple which works
+for all \(t\) and all points in the fibre.
+
+\subsection{Literal equivariant extension data}
+For each \(y\), let \(0\ne u_y\in L_y[X_1,\ldots,X_q]\)
+and let \(h_y(\alpha,t)\in G_y\) for every \(\alpha,t\).
+Write \(U_y=\{\alpha:u_y(\alpha)\ne0\}\). The exact
+ExtendsEquivariantly record supplies:
+\begin{enumerate}
+\item If \(\alpha\in U_y\), then \(\bar g\alpha\in U_{gy}\)
+for every \(g\in\mathcal A\). If \(\xi y=\xi y'\), then
+\(\alpha\in U_y\) implies \(\alpha\in U_{y'}\).
+\item For \(\alpha\) algebraically independent over \(L_y\),
+\(h_y(\alpha,t)z=w(\alpha,t)z\) for every \(t\in\kappa\)
+and \(z\in Y_y\). The identification of \(\kappa^q\) with
+\(M\) blocks of length \(N\) uses the fixed finite-product
+bijection.
+\item For \(\alpha\in U_y\), \(g\in\mathcal A\),
+\(z\in Y_y\), and \(z'=gz\in Y_{gy}\),
+\[
+ h_{gy}(\bar g\alpha,\bar g t)z'=g h_y(\alpha,t)z.
+\]
+\item For every finite signed integer word in values of \(h_y\),
+with every source and target parameter tuple in \(U_y\), inclusion
+of all polynomial relations over \(L_y\) on the entire tuple of
+parameter and scalar entries transfers a source identity to the target
+identity. This is the full signed-word specialization condition of
+the additive-cover packet.
+\end{enumerate}
+These are the record fields at
+\nolinkurl{SemistableReduction/EquivariantFamilies/EquivariantSpecialization.lean},
+lines 20--39. In particular consistency between two base points of the
+same fibre is to be derived from these fields and the fibre group
+conventions; it is not an extra assumed record field.
+
+\subsection{A common infinite ground field and covers}
+There is an infinite field \(k_0\) and embeddings
+\(\iota_y:k_0\to L_y\) such that their values in \(\kappa\)
+are equal for points with the same index, and
+\(\bar g(\iota_y(c))=\iota_{gy}(c)\). The field \(k_0\)
+need not be identified with \(k\) or with one fixed subfield of
+\(\kappa\) independently of \(y\).
+
+For a family \(h\) over \(L\), write
+\[
+ H_B(h)=\langle h_\alpha(t):
+      \alpha\text{ algebraically independent over }L(B),\ t\in\kappa\rangle,
+ \qquad H(h)=H_\varnothing(h).
+\]
+An additive cover over \(L\) means exactly the IsAdditiveCover
+contract: additivity, image \(H(h)\), coordinatewise kernel
+algebraicity over \(L\), and the full character-degree condition.
+The latter says that for a finite-rank closed field \(B\supset L\),
+a nonzero additive character \(\chi\) over \(B\), a parameter
+\(\alpha\) independent over \(B\),
+\(B'=\operatorname{acl}(B,\alpha)\), \(s\notin B'\),
+and \(\Theta z=h_\alpha(s)\), every relation
+\[
+ A(s)+B_1(\chi(z))\in B',\qquad B_1\ne0,
+\]
+with additive polynomials over \(B'\), implies
+\(A\ne0\) and \(\delta(A)=\delta(B_1)+\delta(\chi)\).
+The notation \(\delta\) is the additive Frobenius degree used in
+the main cover packet. Equivariance of a cover is stated separately.
+
+For a fixed legal move at \(y\), set
+\[
+ y'=my,\quad L_0=L_y(b),\quad
+ C_m(g)=m^{-1}gm:G_{y'}\longrightarrow G_y.
+\]
+Both \(L_y,L_{y'}\) lie in the finite-rank field \(L_0\).
+This fixes every symbol in the conjugated-character target.
+
+\paragraph{Algebraic and analytic ingredients.}
+Use the move system, the balanced word, the support and
+connected-group arguments, the cover graph and
+Theorem~\ref{thm:sc-complete-additive-cover}.
+The final implication keeps the analytic extension as a
+hypothesis. For the application to the given data see
+Lemma~\ref{lem:sc-actual-analytic-word-provider}.
+
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section{From generic subgroups to the global word action}
+\begin{lemma}[Generic values after a finite base enlargement]
+\label{lem:sc-global-generic-subgroup}
+Let \(L\subset\kappa\), with \(\kappa\) algebraically closed
+and of infinite transcendence degree over \(L\). Let \(h\) be
+covariant under \(\operatorname{Aut}_L\kappa\) on generic
+parameters, and let \(\Theta:\kappa^e\to G\) be an equivariant
+additive cover of \(h\). For every set \(B\) of finite
+transcendence rank over \(L\),
+\[
+ H_B(h)=\operatorname{im}\Theta=H(h).
+\]
+No bounded-support-rank hypothesis on the whole target group is added.
+\end{lemma}
+
+\begin{lemma}[Automorphism transport and field enlargement]
+\label{lem:sc-global-cover-transport}
+Suppose \(\sigma\in\operatorname{Aut}_k\kappa\),
+\(L'=\sigma L\), and \(\phi:G\to G'\) is an injective group
+homomorphism. Assume, for every \(\alpha\) generic over \(L\),
+\[
+ h'_{\sigma\alpha}(\sigma t)=\phi(h_\alpha(t)),\qquad
+ \Theta'(\sigma z)=\phi(\Theta z).
+\]
+If \(\Theta\) is an additive cover over \(L\), then
+\(\Theta'\) is one over \(L'\). Here the second identity holds
+for every \(z\), and the first for every \(t\).
+Also, if \(L\subset L_0\) has finite transcendence degree and
+\(\operatorname{im}\Theta=H_{L_0}(h)\), an additive cover over
+\(L\) is an additive cover of the same family over \(L_0\).
+For the equivariant covers of the preceding lemma the image condition
+automatically holds. In the move-system application all these fields
+have finite transcendence degree over \(k\).
+\end{lemma}
+
+\begin{proposition}[One ground frame on every actual fibre]
+\label{prop:sc-global-ground-frame}
+For the balanced shape and extension data in the context, there exist
+\(e\ge1\) and \(a_1,\ldots,a_e\in k_0^q\) such that,
+putting \(c_j(y)=\iota_y(a_j)\) coordinatewise, every
+\(u_y(c_j(y))\ne0\), and
+\[
+ \Theta_y(z)=\prod_{j=1}^e h_y(c_j(y),z_j)
+\]
+is an additive cover over \(L_y\) for every \(y\in Y\).
+Its image is precisely the subgroup generated by the generic balanced
+word values on that fibre.
+\end{proposition}
+
+\begin{proposition}[The global action]
+\label{prop:sc-global-word-action}
+With the frame just obtained, define \(\Theta(z)y=\Theta_y(z)y\).
+For every base point \(y_0\), every \(y\in Y_{y_0}\), and
+all parameters, this equals the action of \(\Theta_{y_0}(z)\)
+on \(y\). It preserves \(\xi\), and satisfies
+\[
+ \Theta(s+t)y=\Theta(s)\Theta(t)y,\qquad
+ g\Theta(s)y=\Theta(\bar g s)(gy).
+\]
+At every \(y\) some \(s\) satisfies \(\Theta(s)y\ne y\).
+For every legal move at \(y\) that preserves the index,
+\[
+ \Theta(s)M_i(b)y=M_i(b)\Theta(s)y.
+\]
+\end{proposition}
+
+\begin{lemma}[Finite exchange]
+\label{lem:sc-global-exchange-subtuple}
+Let \(B\subset\kappa\) be algebraically closed and let
+\(\alpha,\gamma\) be finite tuples of the same length \(q\),
+each algebraically independent over \(B\). There is a subtuple
+\(\beta\) consisting of entries of \(\alpha\) such that
+\(\gamma\) is algebraically independent over \(B(\beta)\)
+and every entry of \(\alpha\) belongs to
+\(\operatorname{acl}(B,\beta,\gamma)\).
+\end{lemma}
+
+\begin{proposition}[The conjugated cover]
+\label{prop:sc-global-conjugated-degree}
+For a legal move \(m=M_i(b)\) at \(y\), put \(y'=my\)
+and \(L_0=L_y(b)\). If \(\Theta_{y'}\) is the cover above,
+then \(C_m\Theta_{y'}\) satisfies the full character-degree
+condition over \(L_0\) for the original family \(h_y\).
+It is an additive cover of that family over \(L_0\), is equivariant
+under \(\operatorname{Aut}_{L_0}\kappa\) on the source fibre,
+and has image \(H_{L_0}(h_y)\).
+\end{proposition}
+
+\begin{theorem}[Complete global word action and controlled move graph]
+\label{thm:sc-complete-global-word-correspondence}
+The common frame and global action above have the following additional
+property. For every legal move \(m=M_i(b)\) at \(y\), there are
+\(e\) additive characters \(\psi_l(x,z)\) over \(L_y(b)\),
+integers \(D_l\ge0\), invertible matrices \(A,B\) over
+\(\kappa\), and a subgroup \(C\subset\kappa^e\times\kappa^e\)
+connected for the algebraic matroid over \(k\), such that all
+coordinate additive degrees are at most \(D_l\), the two halves'
+degree-\(D_l\) coefficients are \(A_{lj}^{p^{D_l}}\) and
+\(B_{lj}^{p^{D_l}}\), and
+\[
+ C=\{(x,z):\psi_l(x,z)=0\text{ for every }l\}.
+\]
+For every \((x,z)\in C\) and every \(w\in Y_y\),
+\[
+ \Theta(x)mw=m\Theta(z)w.
+\]
+The same finite frame in \(k_0^q\) works on every actual fibre.
+
+More precisely, let \(X(M,\mathrm{sh},u,h)\) be an arbitrary
+predicate. Assume an extension provider which, for every balanced
+shape whose generic values are legal, preserve the index and are
+additive, returns \((u,h)\) satisfying the literal
+ExtendsEquivariantly record together with \(X(M,\mathrm{sh},u,h)\).
+Under the literal MoveSystem, MovesCompose, ConnectedNilpotent,
+AdditiveFamily, nonempty \(Y\), infinite \(k_0\), covariance of
+\(\iota_y\), and infinite-transcendence-degree assumptions in the
+context, there exist \(M,\mathrm{sh},u,h,e,a,\Theta\) as above
+with that same \(X\) and every clause of
+\texttt{ExistsOneParameterFlowOfWords}. The extension provider is the
+actual hypothesis of this source predicate; it is not an assumed
+conclusion in a claim of complete SC.
+\end{theorem}
+
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section{Complete global-word derivation}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-global-generic-subgroup}]
+Replace \(B\) by \(D=\operatorname{acl}_L(B)\); this does not
+change which tuples are generic over it. One inclusion,
+\(H_B(h)\subset H(h)=\operatorname{im}\Theta\), is immediate.
+We prove first that \(\Theta(v)\in H_B(h)\) whenever the
+\(e\)-tuple \(v\) is algebraically independent over \(D\).
+The image equality for the cover expresses \(\Theta(v)\) as a
+finite signed product of values \(h_{\alpha_j}(s_j)\), where each
+\(\alpha_j\) is generic over \(L\). Put
+\[
+ A=\operatorname{acl}_L(v),\qquad
+ E=\operatorname{acl}_L(v,\alpha_1,s_1,\ldots,\alpha_r,s_r).
+\]
+The field \(E\) has finite rank over \(L\), and \(A\) is
+independent from \(D\) over \(\operatorname{acl}_L(\varnothing)\).
+The checked free-placement theorem for algebraically closed fields
+provides \(\sigma\in\operatorname{Aut}_L\kappa\), fixing
+\(A\) pointwise, which places \(\sigma E\) independently from
+\(D\) over \(A\). By transitivity of independence,
+\(\sigma E\) is independent from \(D\) over
+\(\operatorname{acl}_L(\varnothing)\). Thus each
+\(\sigma\alpha_j\) is still generic over \(D\).
+
+Since \(\sigma v=v\), equivariance gives
+\(\sigma\Theta(v)=\Theta(v)\). Apply \(\sigma\) to the finite
+word expression. Covariance of \(h\) changes its factors to
+\(h_{\sigma\alpha_j}(\sigma s_j)\), so every factor belongs to
+\(H_B(h)\). This proves the claim for generic \(v\).
+For arbitrary \(z\in\kappa^e\), choose \(v\) independent
+over \(D(z)\). Both \(v\) and \(v+z\) are independent over
+\(D\), as translation by \(z\) is a polynomial automorphism
+over \(D(z)\). Additivity gives
+\[
+ \Theta(z)=\Theta(v)^{-1}\Theta(v+z)\in H_B(h).
+\]
+This also covers \(e=0\), where the image is the identity group.
+The argument uses no support-rank bound on \(G\), and never assumes
+that a chosen finite word has parameters jointly generic with each
+other or with its scalar entries.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-global-cover-transport}]
+For automorphism transport, \(\sigma\) maps tuples generic over
+\(L\) bijectively to those generic over \(L'\). Consequently
+the generic-value subgroup for \(h'\) is precisely the image under
+\(\phi\) of that for \(h\). The identity for \(\Theta'\)
+and surjectivity of \(\sigma\) prove its image equality and
+additivity. If \(\Theta'(z')=1\), write \(z'=\sigma z\).
+Injectivity of \(\phi\) gives \(\Theta(z)=1\). Each coordinate
+of \(z\) is algebraic over \(L\), hence every coordinate of
+\(z'\) is algebraic over \(L'\).
+
+For the degree condition, take all its data over \(L'\) and apply
+\(\sigma^{-1}\) to every field, parameter, scalar, character
+coefficient and additive-polynomial coefficient. A closed finite-rank
+field maps to one of the same relative rank; algebraic independence
+and the condition that the scalar be outside the indicated closure
+are preserved. The equality of the two group values pulls back by
+injectivity of \(\phi\). The source cover therefore gives the
+required nonvanishing and degree equality for the pulled-back
+polynomials. Coefficient automorphisms preserve the degree of every
+nonzero additive polynomial and of every nonzero character, so the
+same conclusion holds for the original data.
+
+Now enlarge \(L\) to \(L_0\). Additivity is unchanged, and
+kernel algebraicity over \(L\) implies algebraicity over \(L_0\).
+Image equality is exactly the displayed extra image condition. A field
+\(B\) which is closed of finite rank over \(L_0\) is also
+closed of finite rank over \(L\), since \(L_0/L\) has finite
+transcendence degree. For a generic parameter over this \(B\), its
+algebraic closure with \(B\) is the same under either base-field
+convention. Thus the old degree condition applies verbatim. Finally,
+for an equivariant cover and covariant family, the preceding lemma with
+\(B=L_0\) supplies the asserted image equality automatically.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sc-global-ground-frame}]
+Choose \(y_0\in Y\), using the explicit nonemptiness hypothesis.
+On \(G_{y_0}\), the extension data and the checked stabilizer action
+make \(h_{y_0}\) a generic additive family over \(L_{y_0}\).
+Indeed, a stabilizer lift of an automorphism fixing \(L_{y_0}\)
+turns the extension covariance into the required group covariance.
+For a generic tuple, its values agree with the balanced word on every
+point of the fibre. The balanced additivity and separately generic
+commutation identities therefore hold as permutation identities.
+The balanced nontriviality supplies a nonidentity group value. The
+specialization record field is already the full signed-word condition,
+and \(u_{y_0}\ne0\). The fibre-group support bound is the checked
+one supplied by the move system. Infinite transcendence degree over
+\(L_{y_0}\) follows from that over \(k\) and the finite rank of
+\(L_{y_0}/k\).
+
+Apply the complete additive-cover theorem with the infinite ground
+field \(k_0\), embedded in \(L_{y_0}\) by \(\iota_{y_0}\).
+It gives \(e\ge1\), the frame \(a\in(k_0^q)^e\), nonvanishing
+of every \(u_{y_0}(c_j(y_0))\), and the cover \(\Theta_{y_0}\).
+For any \(y\in Y\), choose \(g\in\mathcal A\) with
+\(gy_0=y\). The field automorphism \(\bar g\) sends
+\(L_{y_0}\) onto \(L_y\), and conjugation by \(g\) is an
+injective homomorphism of the corresponding fibre-permutation groups.
+The extension covariance gives the required compatibility on generic
+family values. The ground embedding covariance gives
+\(\bar g c_j(y_0)=c_j(y)\), and the open-domain covariance gives
+\(u_y(c_j(y))\ne0\). Therefore the product defining
+\(\Theta_y\) is exactly the transported product.
+Lemma~\ref{lem:sc-global-cover-transport} proves it is an additive
+cover over \(L_y\). On generic parameters its generating family
+is the original balanced word by the extension record, so its image
+has precisely the claimed description. The frame in the abstract
+field \(k_0\) is unchanged when \(g\) or \(y\) changes.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sc-global-word-action}]
+We first establish the consistency needed to interpret the formula
+as one global action. Suppose \(y_1\in Y_{y_0}\). Choose
+\(g\in\mathcal A^+\) with \(gy_0=y_1\). It has trivial
+residue action and preserves this fibre. For
+\(\alpha\in U_{y_0}\), the extension covariance says
+\[
+ h_{y_1}(\alpha,t)(gz)=g h_{y_0}(\alpha,t)z
+ \qquad(z\in Y_{y_0}).
+\]
+Every \(h_{y_0}(\alpha,t)\) commutes with \(\mathcal A^+\)
+by its membership in \(G_{y_0}\). Hence the right side equals
+\(h_{y_0}(\alpha,t)(gz)\). Surjectivity of \(g\) on the fibre
+identifies the two actions at every point. The domain condition is
+valid at both base points by the exact \(u_\xi\) record field.
+The common frame values are equal on the same fibre, by the assumption
+on \(\iota_y\). Applying this identity to every factor proves
+that \(\Theta_y(s)\) is independent, as a permutation, of the
+chosen base point of the fibre.
+
+Each factor preserves that fibre, so \(\Theta\) preserves \(\xi\).
+For every \(y\), both sides of the desired additive-action identity
+can now be computed in \(G_y\), where the cover is additive. This
+gives \(\Theta(s+t)y=\Theta(s)\Theta(t)y\). Ambient covariance
+follows factor by factor from the extension covariance and
+\(\bar g c_j(y)=c_j(gy)\), retaining the specified product order.
+
+For nontriviality, choose a generic balanced parameter at \(y\)
+and a scalar for which the word moves \(y\). That word value is
+an element of \(\operatorname{im}\Theta_y\), so some cover
+parameter also moves \(y\). Alternatively, a nonidentity fibre
+permutation cannot fix a point because evaluation is injective.
+For an index-preserving legal move, the balanced-word theorem says
+that every generic word value commutes with the move on the whole
+fibre. The same holds for their generated subgroup, which is exactly
+\(\operatorname{im}\Theta_y\). Base-point consistency then gives
+the displayed global commutation formula. No statement is made about
+an unused index with an empty fibre.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-global-exchange-subtuple}]
+Choose a maximal subtuple \(\beta\) of \(\alpha\) which is
+algebraically independent over \(B(\gamma)\). Such a subtuple
+exists because \(\alpha\) is finite. Its maximality implies that
+every entry of \(\alpha\) is algebraic over
+\(B(\gamma,\beta)\). Since \(\gamma\) is independent over
+\(B\), and \(\beta\) is independent over \(B(\gamma)\),
+the concatenation \((\gamma,\beta)\) is independent over \(B\).
+Permuting its coordinates shows that \(\gamma\) is independent
+over \(B(\beta)\). This proves both assertions, including the
+empty-subtuple and zero-length cases.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sc-global-conjugated-degree}]
+Write \(m=M_i(b)\), \(y'=my\), \(L_0=L_y(b)\), and
+\(\widehat\Theta=C_m\Theta_{y'}\). Legal moves give inverse
+bijections between the two fibres and commute with
+\(\mathcal A^+\), so \(C_m\) is an injective homomorphism of
+the allowed permutation groups. Finite support is preserved: a support
+for a target permutation, together with the finite parameter tuple
+\(b\) and the defining fields, is a support for its conjugate.
+Thus this conjugation has the stated fibre-group codomain.
+
+The map \(\widehat\Theta\) is additive. Its kernel equals that
+of \(\Theta_{y'}\), so its coordinates are algebraic over
+\(L_{y'}\subset L_0\). For covariance, let
+\(\sigma\in\operatorname{Aut}_{L_0}\kappa\), and choose a
+stabilizer lift \(g\) fixing \(y\) with residue action
+\(\sigma\). It fixes \(b\), hence move covariance implies
+\(gm=mg\) on the source fibre and \(gy'=y'\). The target
+cover is equivariant under this stabilizer action, since its ground
+frame belongs to \(L_{y'}\). Conjugation by \(m\) therefore
+intertwines the two actions and gives exactly
+\(\sigma\widehat\Theta(z)=\widehat\Theta(\sigma z)\).
+
+Let \(B_0=\operatorname{acl}_k(L_0)\). By
+Lemma~\ref{lem:sc-global-generic-subgroup}, the source and target
+cover images are generated by their family values whose parameters
+are generic over \(B_0\). Apply both directions of balanced-word
+transport over \(B_0\). On these generic parameters, the extension
+agrees with the original word, so conjugation by \(m\) carries
+every such target generator to a source generator and conversely.
+It follows that
+\[
+ \operatorname{im}\widehat\Theta=H_{L_0}(h_y).
+\]
+Here genericity over \(L_0\) is equivalent to genericity over its
+algebraic closure. This image argument uses both transport directions.
+
+It remains to prove the exact degree condition; this is the part
+for which simply transporting one generic parameter is insufficient.
+Take its data: a closed finite-rank field \(B\supset L_0\), a
+nonzero character \(\chi\) over \(B\), a tuple \(\alpha\)
+independent over \(B\),
+\(B'=\operatorname{acl}(B,\alpha)\), a scalar \(s\notin B'\),
+a vector \(z\) with
+\(\widehat\Theta z=h_y(\alpha,s)\), and additive polynomials
+\(A,D\) over \(B'\), \(D\ne0\), with
+\[
+ A(s)+D(\chi(z))\in B'.
+\]
+The transport direction starting with the source parameter \(\alpha\)
+gives a target tuple \(\eta\) generic over \(B\) such that
+\[
+ C_m h_{y'}(\eta,t)=h_y(\alpha,t)
+ \qquad(t\in\kappa)
+\]
+as permutations of the entire source fibre.
+
+The closed field \(B'\) has finite rank, and \(s\) is
+transcendental over it. Free placement provides an automorphism
+\(\sigma\) fixing \(B'\) pointwise such that
+\(\gamma=\sigma\eta\) satisfies
+\[
+ s\notin\operatorname{acl}(B',\gamma).
+\]
+For completeness, place the finite-rank extension
+\(\operatorname{acl}(B',\eta)\) independently from
+\(\operatorname{acl}(B',s)\) over \(B'\); its intersection with
+the latter is \(B'\), which gives the displayed exclusion.
+The tuple \(\gamma\) is still generic over \(B\).
+Lift \(\sigma\) to an ambient element fixing \(y\). It fixes
+\(b\) and hence also fixes \(y'\) and commutes with \(m\)
+on the fibre. Apply the exact extension covariance to the preceding
+identity, and reparametrize its scalar by \(\sigma^{-1}\).
+Since \(\sigma\alpha=\alpha\), the result is
+\[
+ C_m h_{y'}(\gamma,t)=h_y(\alpha,t)
+ \qquad(t\in\kappa).
+\]
+Injectivity of \(C_m\) and the original equality at \(s\) give
+\(\Theta_{y'}z=h_{y'}(\gamma,s)\).
+
+Use Lemma~\ref{lem:sc-global-exchange-subtuple} on
+\(\alpha,\gamma\) over \(B\). It supplies a subtuple
+\(\beta\subset\alpha\) such that, for
+\[
+ B_s=\operatorname{acl}(B,\beta),\qquad
+ B_s'=\operatorname{acl}(B,\beta,\gamma),
+\]
+the tuple \(\gamma\) is independent over \(B_s\), and
+\[
+ B'\subset B_s'\subset\operatorname{acl}(B',\gamma).
+\]
+Consequently \(s\notin B_s'\). The character coefficients lie
+in \(B\subset B_s\); the coefficients of \(A,D\) and the
+value of their displayed relation lie in \(B'\subset B_s'\).
+Both fields have finite rank over \(L_{y'}\), and the latter is
+contained in \(B_s\). The character-degree condition for the
+actual cover \(\Theta_{y'}\), applied with base field \(B_s\),
+parameter \(\gamma\), and scalar \(s\), now gives
+\[
+ A\ne0,\qquad \delta(A)=\delta(D)+\delta(\chi).
+\]
+This is exactly the required condition for \(\widehat\Theta\)
+over \(L_0\). Together with additivity, image equality and kernel
+algebraicity it proves the full additive-cover assertion. No choice
+of a generic replacement was assumed automatically to preserve the
+transcendence of \(s\) or to contain the original coefficient field;
+those two requirements were established separately above.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-complete-global-word-correspondence}]
+Fix a legal move \(m\) at \(y\). By finite-base transport,
+\(\Theta_y\) is an additive cover of \(h_y\) over
+\(L_0=L_y(b)\). By the preceding proposition,
+\(\widehat\Theta=C_m\Theta_{y'}\) is another such cover.
+They are both equivariant under \(\operatorname{Aut}_{L_0}\kappa\);
+the family is covariant on generic parameters and additive there.
+All defining fields have finite rank over \(k\), so \(\kappa\)
+still has infinite transcendence degree over \(L_0\).
+
+Apply the historically accepted complete cover-graph theorem over
+\(L_0\) to these two covers. Its graph subgroup is
+\[
+ S_m=\{(x,z):\widehat\Theta(x)=\Theta_y(z)\}.
+\]
+It supplies the \(e\) characters over \(L_0\), their row degrees,
+both invertible leading matrices, and the simultaneous zero locus equal
+to \(C=S_m^0\). The degree convention and both halves agree with
+the displayed assertion. This is the full graph theorem, including
+coefficient descent to \(L_0\) itself.
+
+The group \(C\) is connected for the algebraic matroid over
+\(L_0\). It is also connected over \(k\): an orbit-ratio witness
+for connectedness over \(L_0\) uses a finite-rank closed field
+containing \(L_0\). That field has finite rank over \(k\), and
+its pointwise fixing subgroup in \(\operatorname{Aut}_{L_0}\kappa\)
+is exactly its pointwise fixing subgroup in
+\(\operatorname{Aut}_k\kappa\). The orbit-ratio subgroup is
+therefore unchanged. This proves the exact base-field connectedness
+required by the source predicate.
+
+For \((x,z)\in C\subset S_m\), equality of the corresponding
+fibre permutations gives, for every \(w\in Y_y\),
+\[
+ \Theta_{y'}(x)mw=m\Theta_y(z)w.
+\]
+The base-point consistency of Proposition~\ref{prop:sc-global-word-action}
+turns this into the asserted global identity. It holds simultaneously
+on the entire fibre, not just at the chosen point. The same frame
+has been used throughout.
+
+Finally consider the exact extension-provider quantifier with an
+arbitrary predicate \(X\). Apply the accepted balanced-word theorem
+to the given MoveSystem, its actual MovesCompose and ConnectedNilpotent
+inputs, and the specified nontrivial additive family. It supplies one
+finite balanced shape, whose generic legality, index preservation and
+additivity meet the provider's hypotheses. The provider returns
+\((u,h)\) with the literal extension record and that same \(X\).
+Apply Propositions~\ref{prop:sc-global-ground-frame} and
+\ref{prop:sc-global-word-action}, then the graph construction just
+proved for every legal move. Retain \(X\) unchanged as part of the
+existential data. This supplies every quantified field and conclusion
+of ExistsOneParameterFlowOfWords: one finite frame, all-fibre domain
+nonvanishing, agreement with the finite value word on every point of
+each fibre, additivity, pointwise nontriviality, graded commutation,
+and the full two-sided leading-matrix move correspondence over
+\(L_y(b)\). Its analytic extension-provider hypothesis has been used
+exactly at its stated scope; it has not been assumed away.
+\end{proof}
+\endgroup

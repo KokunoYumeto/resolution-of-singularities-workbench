@@ -1,0 +1,849 @@
+\chapter{Frame values over a perfect field}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\section{The complete frame-value predicate}
+
+Let \(p\) be a prime, and let \(k\) be a perfect field of
+characteristic \(p\). Let \(K/k\) be a field extension,
+\(P/k\) a nonarchimedean normed field extension with
+\(\operatorname{char}P=p\), and \(\eta:K\hookrightarrow P\)
+a \(k\)-embedding. Retain the entire original setting with hull
+\(T\), of dimensions \(n,n',j,m\), and every field of a complete
+orthonormal flag frame \(F\) of its underlying ultrametric setting.
+The companion record file reproduces every field of these records.
+Write
+\[
+ E=T.K',\quad \kappa=T.\operatorname{an}.\operatorname{kst},
+ \quad \mathcal A=\overline{\langle E,\eta(K)\rangle_{\rm ring}},
+ \quad x=F.x,\quad h=F.h,\quad h^1=F.h^1.
+\]
+The fields \(E\subseteq T.KK\subseteq P\), their spherical
+completeness and closedness clauses, all Taylor and hull maps, both
+ground approximations and all norm, cardinality and \(p\)-basis
+conditions are retained exactly. The symbol \(m\) denotes the hull
+dimension; it need not equal the frame length \(F.M\).
+
+\paragraph{The coefficient basis and the complete frame record.}
+The tuple \(u\) is the original orthonormal absolute \(p\)-basis of
+\(E\): each element has a Frobenius expansion in the monomials
+\(u^I\), and
+\[
+ |a_J|^p\leq\left|\sum_{I<p}u^I a_I^p\right|,
+ \qquad |u_i|\leq1.
+\]
+The setting also supplies an absolute \(p\)-basis \((t,y)\) of
+\(K\), with \(t=T.\operatorname{tb}\), \(|y|=m\), and
+\(\eta(t_i)\in E\). Here \(|y|\) means the tuple length.
+The full hull record and all its lift, span and norm conditions remain
+as in the companion definitions. The frame record has the following
+fields, in addition to those already named.
+An orthonormal flag frame \(F\) contains the following data, with
+all fields retained literally in the companion record.
+\begin{enumerate}
+\item A positive length \(M\), a tuple \(h\in K^M\) starting
+with \(1\), and a lower triangular matrix \(A\) with entries in
+\(E\), nonzero diagonal entries in \(P_0\), and \(A_{00}=1\).
+The tuple \(x_a=\sum_bA_{ab}\eta(h_b)\) is integral and satisfies
+\(|c_a|\leq|\sum_b c_bx_b|\) for all \(c\in E^M\).
+\item Every \(z\in\mathcal A\) equals \(f(x)\) for a restricted
+series \(f\in E\langle Z_1,\ldots,Z_M\rangle\) with
+\(|f_I|\leq|z|\) for every coefficient.
+\item There is one integer \(D\) such that every integral
+\(G\in E[Z]\) with \(|G(x)|<1\) can be written modulo
+coefficientwise strictly small error as \(\sum_s H_sR_s\), where
+\(H_s,R_s\in E[Z]\) are integral, \(\deg R_s\leq D\), and
+\(|R_s(x)|<1\). The number of terms may depend on \(G\).
+\item A finite tuple \(h^1\) and a matrix \(a\) over \(E\)
+satisfy \(\eta(h^1_r)=\sum_ba_{rb}\eta(h_b)\). Every entry of
+\(T.\operatorname{tb}\) occurs in \(h^1\), and every entry of
+\(T.\operatorname{an}.\operatorname{ss}\) occurs in \(h\) or
+\(h^1\).
+\item The ring
+\(A_{\rm alg}=\langle\kappa,h,h^1\rangle_{\rm ring}\subseteq K\)
+has fraction field \(K\). There is a finite tuple \(v\) in this
+same ring such that \((T.\operatorname{tb},v)\) is an absolute
+\(p\)-basis of \(A_{\rm alg}\): every element has a unique
+\(p\)-monomial expansion with all coefficient roots in
+\(A_{\rm alg}\).
+\item A finite list of polynomials over \(\kappa\) generates
+exactly the kernel of evaluation at \((h,h^1)\). The source's
+additional field \texttt{gen} is \texttt{True} and is retained with
+precisely that content.
+\end{enumerate}
+
+\paragraph{The associated finite ground frame.}
+Let \(\mathfrak F=\operatorname{fFiniteGroundFrame}(F)\) be the
+source association. Its complete \path{FFiniteGroundFrame} record
+is retained in the companion definitions. Its data and the
+definitions of all the series appearing below are spelled out in
+Section~2. In particular,
+\(\mathfrak F.m=F.M\), \(\mathfrak F.M\) is the matrix
+\(F.A\) regarded over \(E\), \(\mathfrak F.a=F.a\),
+\(\mathfrak F.u=T.u\), and its coefficient field is \(\kappa\).
+The chosen tuple \(v=(v_1,\ldots,v_q)\) is the witness of the
+ring \(p\)-basis field in \(F\), and
+\(\mathfrak F.Tpol_b\) is a polynomial over \(\kappa\)
+representing \(v_b\) in the generators \((h,h^1)\).
+Every other field of \(\mathfrak F\), including its ground map,
+weighted convergence bounds, relation list and reduced relation set,
+is retained. There is no assumption of a new normal-frame or
+frame-value producer.
+
+For a complete normed field \(Q\), an isometric unital ring map
+\(\iota:E\to Q\) and an integral tuple \(z\in Q^d\), write
+\[
+ \operatorname{ev}_{\iota,z}(f)
+   =\sum_I\iota(f_I)z^I,
+ \qquad
+ \mathcal C(\iota,z)
+   =\overline{\langle\iota(E),z_1,\ldots,z_d\rangle_{\rm ring}}.
+\]
+These are the exact source functions \texttt{evalMap} and
+\texttt{adjoinRangeClosure}; the first denotes the sum of the coefficient
+family. A series is restricted when for every \(\varepsilon>0\)
+only finitely many coefficients have norm at least \(\varepsilon\).
+All series occurring in the conclusions below have their asserted
+convergent values. Let \(\iota:E\hookrightarrow P\) be inclusion
+and put \(\mathcal C=\mathcal C(\iota,x)\).
+
+\paragraph{The exact independence condition.}
+For any finite ground frame \(G\) over \((p,E,\kappa)\), put
+\[
+ b_b(z)=\operatorname{ev}_{\iota,z}
+       \bigl(\operatorname{setYZero}(G.\operatorname{ringPBasisSeries}_b)\bigr).
+\]
+Then \(\operatorname{IsPIndependentOverClosure}(p,G,\iota,z)\)
+means: for every coefficient array
+\(c_{IJ}\in Q\), indexed by
+\(I\in\{0,\ldots,p-1\}^{G.j}\) and
+\(J\in\{0,\ldots,p-1\}^{G.m_\tau}\), with every
+\(c_{IJ}\in\mathcal C(\iota,z)\),
+\[
+ \sum_{I,J}\iota(G.u)^I b(z)^J c_{IJ}^{\,p}=0
+ \quad\Longrightarrow\quad c_{IJ}=0\text{ for every }I,J.
+\]
+The coefficients range over the whole closed generated ring. They
+are not restricted to the dense algebraic ring, or to the coefficient
+field, or to finite combinations of the frame values.
+
+\begin{theorem}[All six frame-value properties]
+\label{thm:pff-frame-values-properties}
+For every perfect \(k\) of prime characteristic \(p\), the complete
+predicate \texttt{FrameValuesProperties k p} holds. Explicitly, for
+every full \(T\) and \(F\) as above, all six following assertions
+hold simultaneously for the associated frame \(\mathfrak F\).
+\begin{enumerate}
+\item The tuple \(x\) is an orthonormal frame over \(E\):
+\(x_0=1\), every \(|x_a|\leq1\), and
+\[
+ |d_a|\leq\left|\sum_b\iota(d_b)x_b\right|
+ \qquad(d\in E^{F.M},\ a<F.M).
+\]
+\item \(\operatorname{IsPIndependentOverClosure}
+(p,\mathfrak F,\iota,x)\) holds with the full coefficient scope
+just defined.
+\item For every index \(i<\mathfrak F.n_f\),
+\[
+ \operatorname{ev}_{\iota,x}
+ (\mathfrak F.\operatorname{relationSeriesAtYZero}_i)=0.
+\]
+\item For every \(y\in\mathcal C\), there is a restricted series
+\(c\in E[[Z_1,\ldots,Z_{F.M}]]\) such that
+\[
+ |c_I|\leq|y|\quad\text{for every }I,
+ \qquad \operatorname{ev}_{\iota,x}(c)=y.
+\]
+\item The field \(E\), with its intrinsic norm, is spherically
+complete. This is the exact source assertion that its top subfield
+is spherically complete, with the original ball-family definition.
+\item For every \(c\in\kappa\),
+\[
+ \operatorname{ev}_{\iota,x}
+ \bigl(\operatorname{setYZero}(\mathfrak F.\operatorname{alT}(c))\bigr)
+ =\eta(c).
+\]
+\end{enumerate}
+In particular this proves the entire prime-field instance
+\(\texttt{FrameValuesProperties}\,(\operatorname{ULift}\mathbb F_p)\,p\)
+required by the PFF assembly. No missing clause is replaced by a new
+assumed producer, and all original field, frame, ideal and coefficient
+conditions remain present.
+\end{theorem}
+
+
+
+\section{Data of the associated finite ground frame}
+
+Use the full records and notation of the target statement. Put
+\(d=F.M\), \(r=F.M1\), \(A=F.A\), and \(a=F.a\),
+regarding the matrices over \(E=T.K'\). Their nonzero lower
+triangular diagonal makes \(A\) invertible. Let
+\[
+ q_0(Z)=1,\qquad q_l(Z)=Z_l\ (l>0),
+\]
+and define the generator series, in variables \((Z,Y)\), by
+\[
+ \gamma_l(Z,Y)=\sum_b(A^{-1})_{lb}q_b(Z),\qquad
+ \gamma_{d+s}(Z,Y)=Y_s+\sum_l a_{sl}\gamma_l(Z,Y).
+\]
+These are exactly \texttt{frameCoordXY} and
+\texttt{generatorSeries}. The operation
+\(\operatorname{setYZero}\) discards all monomials with a
+positive \(Y\)-degree; on coefficients it is
+\([Z^I]\operatorname{setYZero}(f)=[Z^IY^0]f\).
+
+\paragraph{Ground data and the coefficient homomorphism.}
+The source ground approximation supplies an absolute \(p\)-basis
+\((s^0,s')\) of \(\kappa\), a unital ring map
+\(\alpha:\kappa\to E\) with \(|\alpha(c)|\leq1\), and real
+numbers \(\rho,\rho_0<1\). It specifies
+\(\alpha(s^0_i)=\eta(s^0_i)\),
+\(|\eta(s'_b)-\alpha(s'_b)|\leq\rho\), and
+\(|\eta(c)-\alpha(c)|\leq\rho_0\) for every \(c\in\kappa\).
+Choose the index \(\nu_b\) in the combined \((h,h^1)\) tuple
+which is selected by the source \texttt{varPBasisIndex}, so its value
+is \(s'_b\). Write
+\(r_b=e_l\) if \(\nu_b=l\) is an \(h\) index, and
+\(r_b=a_s\) if \(\nu_b=d+s\) is an \(h^1\) index. Set
+\[
+ z_b=\bigl(r_b-\alpha(s'_b)e_0\bigr)A^{-1}\in E^d.
+\]
+This is the source \texttt{coeffFieldVarPBasisCoords}.
+
+Let
+\(\tau:\kappa\to\kappa[[U_1,\ldots,U_{e_0+e''}]]\)
+denote the absolute \(p\)-basis Taylor map. Equivalently, if
+\(b=(s^0,s')\), \(q_N=p^N\), and
+\(c=\sum_{0\leq I<q_N}b^I c_I^{q_N}\), its reduction modulo
+\((U_i^{q_N})_i\) is
+\[
+ \tau(c)=\sum_{0\leq I<q_N}(b+U)^I c_I^{q_N}
+ \pmod{(U_i^{q_N})_i}.
+\]
+This defines the same unique Taylor map used in the literal source
+definitions. Let \(t=(0,(z_{b0})_b)\), and define
+\[
+ \alpha_*(c)=\sum_I\alpha([U^I]\tau(c))t^I.
+\]
+In the original construction \(|z_{bl}|\leq\max(\rho,0)<1\);
+the displayed sums defining \(\alpha_*\) therefore converge in
+the complete field \(E\). For a selected combined index \(\nu\),
+put \(Y_\nu=0\) when it is an \(h\) index and \(Y_\nu=Y_s\)
+when it is the \(h^1_s\) index. Define the zero-constant-term tuple
+\[
+ L_i=0\quad(i\text{ corresponding to }s^0),\qquad
+ L_b=Y_{\nu_b}+\sum_{l>0}z_{bl}Z_l
+       \quad(b\text{ corresponding to }s').
+\]
+The exact coefficient homomorphism in the associated frame is
+\[
+ \mathfrak F.\operatorname{alT}(c)
+   =\operatorname{subst}_{L}\bigl(\alpha_{*\,\mathrm{coeff}}(\tau(c))\bigr).
+\]
+This is the source's recentered Taylor map followed by its formal
+zero-constant substitution. The separate recentering and substitution
+in this definition are retained; they are not replaced by a claimed
+unproved composition identity.
+
+\paragraph{Ring basis and relations.}
+The frame record chooses a tuple \(v\) in
+\(A_{\rm alg}=\langle\kappa,h,h^1\rangle\) such that
+\((T.\operatorname{tb},v)\) is an absolute \(p\)-basis of that
+ring, with uniqueness of its coefficient roots in the ring.
+The source \texttt{ringPBasisCard} and \texttt{ringPBasis}
+select this witness. Choose the polynomials \(Q_b\) selected by
+\texttt{ringPBasisPoly} with \(Q_b(h,h^1)=v_b\), and keep the
+original finite list \(f_i\) generating the polynomial evaluation
+kernel at \((h,h^1)\). Then
+\[
+ \mathfrak F.\operatorname{ringPBasisSeries}_b
+     =Q_b^{\mathfrak F.\operatorname{alT}}(\gamma),\qquad
+ \mathfrak F.\operatorname{relationSeries}_i
+     =f_i^{\mathfrak F.\operatorname{alT}}(\gamma),
+\]
+and \(\operatorname{relationSeriesAtYZero}_i\) means the latter
+series after \(Y=0\).
+
+\paragraph{All remaining constructor data.}
+The associated record has
+\(\mathfrak F.P=T.P_0\cap E\), \(\mathfrak F.j=j\),
+\(\mathfrak F.u=T.u\), \(\mathfrak F.m=d\),
+\(\mathfrak F.M=A\), \(\mathfrak F.M1=r\),
+\(\mathfrak F.a=a\), and ground data
+\((e_0,e'',s^0,s',\alpha,\rho)\) exactly as above.
+Its integer \(n_t\) is \(T.l\), and \(tIdx_i\) is the
+selected index in \(h^1\) with \(h^1_{tIdx_i}=T.\operatorname{tb}_i\).
+Its \(ssIdx_b\) is \(\nu_b\).
+Its finite relation data are \(n_f=F.n_f\) and the original
+\(f_i\); its ring-basis data are \(m_\tau=q\) and \(Tpol_b=Q_b\).
+Its degree bound is \(dg=F.N\).
+
+For a series \(G\in E[[Z]]\), the exact relation-ideal predicate is
+\[
+ G=\sum_i q_i\,
+       \mathfrak F.\operatorname{relationSeriesAtYZero}_i
+       +q_0(Z_0-1),
+\]
+for restricted \(q_i,q_0\in E[[Z]]\).
+The reduced relation set \(\mathfrak F.Ibar\) consists of all
+polynomials over \(\widetilde E\) of degree at most \(F.N\)
+which are reductions of coefficientwise integral restricted series
+\(G\) in this relation ideal. No normality or exact-kernel assertion
+is added to the definition of this set.
+
+The remaining record fields are all the literal proof-valued conditions
+of \texttt{FFiniteGroundFrame}, including its polynomial Frobenius-span
+condition, weighted convergence and weighted uniform ground congruence.
+For weights \(R,\epsilon\), the exact weighted restrictedness is
+\[
+ \forall\delta>0\quad
+ \{(I,J):\delta\leq|f_{I,J}|R^{|I|}\epsilon^{|J|}\}
+ \text{ finite}.
+\]
+The record requires it for \(R\geq1\), \(0\leq\epsilon<1\),
+\(\rho R<1\), and requires one corresponding bound \(\theta<1\),
+uniform in every \(c\in\kappa\) and every coefficient of
+\(\operatorname{alT}(c)-C(\alpha(c))\). The normalizer and
+reduced-ideal characterization supplied by a later enlargement are
+not part of the current target's hypotheses.
+
+
+
+\section{Two auxiliary frame-value statements}
+
+Use every hypothesis and definition of the full target statement and its
+associated-frame data, without adding a frame-value or normal-extension
+producer. The tuples \(u=T.u\), \(v\), \(h,h^1\), \(x\),
+the coefficient map \(\iota:E\hookrightarrow P\), and the ring
+\(\mathcal A\) have the meanings fixed there.
+
+\begin{lemma}[Evaluation of the associated ground and relation data]
+\label{lem:pff-frame-values-evaluation}
+The specialized series
+\(\operatorname{setYZero}(\mathfrak F.\operatorname{alT}(c))\),
+\(\operatorname{setYZero}(\gamma_i)\),
+\(\operatorname{setYZero}(\mathfrak F.\operatorname{ringPBasisSeries}_b)\)
+and \(\mathfrak F.\operatorname{relationSeriesAtYZero}_i\) are
+restricted over \(E\). Their evaluations at \(x\) satisfy
+\[
+ \operatorname{ev}_{\iota,x}
+ (\operatorname{setYZero}(\mathfrak F.\operatorname{alT}(c)))=\eta(c),
+ \qquad c\in\kappa,
+\]
+\[
+ \operatorname{ev}_{\iota,x}(\operatorname{setYZero}(\gamma_l))=\eta(h_l),
+ \qquad
+ \operatorname{ev}_{\iota,x}(\operatorname{setYZero}(\gamma_{d+s}))=\eta(h^1_s),
+\]
+\[
+ \operatorname{ev}_{\iota,x}
+ (\operatorname{setYZero}(\mathfrak F.\operatorname{ringPBasisSeries}_b))
+ =\eta(v_b),\qquad
+ \operatorname{ev}_{\iota,x}
+ (\mathfrak F.\operatorname{relationSeriesAtYZero}_i)=0.
+\]
+The ground assertion quantifies over all of \(\kappa\), and the
+series assertions retain all coefficients and convergence conditions.
+\end{lemma}
+
+\begin{lemma}[Full Frobenius independence over the closed generated ring]
+\label{lem:pff-frame-values-p-independent}
+For every coefficient array \(c_{IJ}\in\mathcal A\), indexed by
+\(I\in\{0,\ldots,p-1\}^{j}\) and
+\(J\in\{0,\ldots,p-1\}^{q}\),
+\[
+ \sum_{I,J}u^I\eta(v)^Jc_{IJ}^{\,p}=0
+ \quad\Longrightarrow\quad c_{IJ}=0\quad\text{for every }I,J.
+\]
+This uses the entire topological closed generated ring
+\(\mathcal A=\overline{\langle E,\eta(K)\rangle_{\rm ring}}\).
+No additional algebraicity, completeness, finite-dimensionality or
+independence hypothesis on this ring is assumed.
+\end{lemma}
+
+
+
+\section{Proofs}
+
+% BEGIN PROOF: lem:pff-frame-values-evaluation
+\begin{proof}[Proof of Lemma~\ref{lem:pff-frame-values-evaluation}]
+We identify subfields of \(P\) with their images. Put \(d=F.M\).
+The first element of \(h\) is \(1\), and the first row of the
+lower triangular matrix \(A\) is \((1,0,\ldots,0)\).
+Consequently \(d>0\) and \(x_0=1\). The matrix is invertible:
+its determinant is the product of its nonzero diagonal entries.
+The given inequalities for \(F.x\) say that \(x\) is integral
+and orthonormal over \(E\). Thus \(\eta(h)=A^{-1}x\) is
+linearly independent over \(E\). Evaluating the polynomial
+generator series at \((x,0)\) therefore gives, directly,
+\[
+ \gamma_l(x,0)=\eta(h_l),\qquad
+ \gamma_{d+s}(x,0)=\sum_l a_{sl}\eta(h_l)=\eta(h^1_s).
+ \tag{10}
+\]
+
+We check the coefficient construction and its analytic conditions,
+so that use of the associated record hides no extra producer.
+Let \(r_b\) be the selected row for \(s'_b\), and let \(z_b\)
+be as in the data section. The identity
+\[
+ z_bx=\eta(s'_b)-\alpha(s'_b)
+\]
+follows from \(x=A\eta(h)\), \(h_0=1\) and the definition
+of \(r_b\). Orthonormality gives
+\[
+ |z_{bl}|\leq|\eta(s'_b)-\alpha(s'_b)|
+ \leq\rho\leq\rho_+:=\max(\rho,0)<1.
+ \tag{11}
+\]
+In particular all these coefficients lie in the complete field \(E\).
+Here completeness follows from spherical completeness: closed balls
+centered at a Cauchy subsequence with decreasing radii form a nested
+family whose common point is the limit. The spherical completeness
+assertion in the ambient field and its intrinsic version on \(E\)
+agree because the inclusion is isometric.
+
+For clarity, the absolute \(p\)-basis Taylor map \(\tau\)
+used by the construction is an algebraic object, even when \(\kappa\)
+is not perfect. Iterating the unique \(p\)-basis expansion gives
+unique expansions with exponent ranges \(0\leq I_i<p^N\).
+Modulo \((U_i^{p^N})_i\), the substitution formula displayed in
+the data section preserves sums and products: in characteristic
+\(p\), \((b_i+U_i)^{p^N}=b_i^{p^N}\) in this quotient.
+The formulas for successive \(N\) are compatible by uniqueness
+of the expansions. Their inverse limit is therefore a ring map with
+\(\tau(b_i)=b_i+U_i\) and constant coefficient \(c\) on
+\(\tau(c)\). This is also its unique such Taylor map: the same
+finite-box identity determines every coefficient of any proposed map.
+
+Every coefficient of \(\alpha_{\mathrm{coeff}}\tau(c)\)
+has norm at most one. By (11), its value at the recentering point
+\(t=(0,(z_{b0})_b)\) converges. Evaluation of these bounded
+series is a ring homomorphism, since all terms of large total degree
+are bounded by a fixed geometric sequence and the finite polynomial
+identities pass to the limit. Thus \(\alpha_*\) is a ring map,
+\[
+ |\alpha_*(c)|\leq1,\qquad
+ |\alpha_*(c)-\alpha(c)|\leq\rho_+.
+ \tag{12}
+\]
+In particular \(\alpha_*(s^0_i)=\alpha(s^0_i)\) and
+\(\alpha_*(s'_b)=\alpha(s'_b)+z_{b0}\).
+
+The second, zero-constant substitution in the stated definition of
+\(\operatorname{alT}\) is a formal ring homomorphism; the
+coefficient of each degree uses finitely many terms. For allowed
+weights \(R\geq1\), \(0\leq\epsilon<1\) and
+\(\rho R<1\), put
+\[
+ \theta=\max(\rho_+R,\epsilon)<1.
+\]
+Each linear substitution form has weighted coefficient norm at most
+\(\theta\). The part of total Taylor degree \(N\) is therefore
+bounded, in the weighted norm, by \(\theta^N\). There are
+finitely many multi-indices of each bounded degree. This proves
+the required weighted restrictedness, including zero weights, and
+the uniform weighted bound \(\theta\) for
+\(\operatorname{alT}(c)-C(\alpha(c))\). The constant term
+uses (12), and \(\rho_+\leq\theta\); every positive-degree
+term uses the preceding geometric bound. Coefficient norms of
+\(\operatorname{alT}(c)\) are at most one, since the
+coefficients of the linear forms and of \(\alpha_*\tau(c)\)
+are at most one. These statements are uniform in all \(c\in\kappa\).
+
+For the moving basis, the first-row identity implies
+\(e_0A^{-1}=e_0\). Hence
+\[
+ r_b A^{-1}=z_b+\alpha(s'_b)e_0.
+\]
+Combining this with (12) and the definition of the zero-constant
+linear form gives exactly
+\[
+ \operatorname{alT}(s^0_i)=C(\alpha(s^0_i)),\qquad
+ \operatorname{alT}(s'_b)=\gamma_{\nu_b}.
+ \tag{13}
+\]
+Thus the actual recentered construction has the stated coefficient
+and generator identities; no composition identity for differently
+centered Taylor maps has been assumed.
+
+The remaining fields of the associated ground record also follow
+from the given frame data. Its perfect subfield, surjectivity of
+the norm, orthonormal coefficient \(p\)-basis, matrix and ground
+conditions are their restrictions to \(E\). For a selected
+\(t_i\)-row, \(\eta(t_i)\in E\); uniqueness in the independent
+family \(\eta(h)\), beginning with \(1\), gives a row with
+only its first entry nonzero. The exact ground-basis tie follows
+from \(s^0_i=t_{i'}\). Every element of \(A_{\rm alg}\)
+has a polynomial representative in \((h,h^1)\) over \(\kappa\).
+Apply the ring \(p\)-basis field of \(F\) to the value of an
+arbitrary polynomial, and choose polynomial representatives for all
+its coefficient roots. Subtracting the resulting Frobenius sum
+has zero value; the exact kernel field of \(F\) puts this
+difference in the ideal generated by the \(f_i\). This is the
+entire polynomial Frobenius-span condition of the ground frame.
+Finally its reduced relation set is the set specified in the data
+section, by definition. None of these verifications asserts the
+normal-extension or reduced-kernel theorem sought later.
+
+Set \(Y=0\) and use \(R=1,\epsilon=0\) in the weighted
+conditions just checked. We obtain a restricted series in \(Z\)
+for every \(\operatorname{alT}(c)\), and a uniform bound
+\(\theta_0<1\) for the coefficients of
+\(\operatorname{setYZero}(\operatorname{alT}(c))-C(\alpha(c))\).
+The complete ambient field \(P\) evaluates restricted series
+at the integral tuple \(x\) by a ring map: polynomial truncations
+converge in coefficient norm and their evaluations have no larger
+norm. Define the ring homomorphism
+\[
+ \sigma(c)=\operatorname{ev}_{\iota,x}
+       (\operatorname{setYZero}(\operatorname{alT}(c))).
+\]
+It satisfies \(|\sigma(c)|\leq1\) and
+\(|\sigma(c)-\alpha(c)|\leq\theta_0\). Equations (10)--(13)
+give \(\sigma(b_i)=\eta(b_i)\) on the entire absolute
+\(p\)-basis \(b=(s^0,s')\). By the original ground
+approximation, for all \(c\in\kappa\),
+\[
+ |\sigma(c)-\eta(c)|\leq
+ \delta:=\max(0,\theta_0,\rho_0)<1.
+ \tag{14}
+\]
+This uniform bound is essential; agreement on the \(p\)-basis
+alone would not specify the map on a perfect subfield.
+
+Expand \(c=\sum_{I<p^N} b^I c_I^{p^N}\). The two maps agree
+on \(b\), whose images have norm at most one, so (14) gives
+\[
+ |\sigma(c)-\eta(c)|
+ \leq\max_I|\sigma(c_I)-\eta(c_I)|^{p^N}
+ \leq\delta^{p^N}.
+\]
+As \(N\to\infty\), the right side tends to zero. This proves
+\(\sigma(c)=\eta(c)\) for every ground coefficient.
+The argument also applies when the ground \(p\)-basis is empty.
+
+The specialized generator series are polynomials. Restricted series
+form a ring, so the specialized finite polynomial expressions
+defining the basis and relation series are restricted as well.
+Their evaluation is the polynomial evaluation at \((\eta(h),
+\eta(h^1))\) with coefficients \(\eta(c)\). Since
+\(Q_b(h,h^1)=v_b\) and \(f_i(h,h^1)=0\), their values
+are exactly \(\eta(v_b)\) and zero. These are all the claimed
+identities and convergence assertions.
+\end{proof}
+% END PROOF: lem:pff-frame-values-evaluation
+
+% BEGIN PROOF: lem:pff-frame-values-p-independent
+\begin{proof}[Proof of Lemma~\ref{lem:pff-frame-values-p-independent}]
+We first identify the length of the chosen ring basis. The absolute
+\(p\)-basis \((t,v)\) of \(A_{\rm alg}\) extends to an
+absolute \(p\)-basis of \(K=\operatorname{Frac}(A_{\rm alg})\).
+Indeed, for \(a/b\), expand \(ab^{p-1}\) in the ring and
+divide its coefficient roots by \(b\). For uniqueness of a
+relation with roots in \(K\), multiply them by one common
+nonzero denominator in \(A_{\rm alg}\); uniqueness in the ring
+then forces every root to vanish. Thus
+\[
+ [K:K^p]=p^{l+q}.
+\]
+The other full setting field gives the absolute \(p\)-basis
+\((t,y)\) of length \(l+m\). Consequently
+\[
+ q=m. \tag{15}
+\]
+This comparison uses the whole fraction-field condition in the frame;
+it would not follow from a \(p\)-basis of an arbitrary subring.
+
+We recall precisely the previously proved input which supplies the
+analytic dimension needed below. Those inputs were proved for the
+complete setting over every perfect \(k\); no frame-value property
+was among their hypotheses. The restriction map
+\(R:T.KK\to P[[Z_1,\ldots,Z_m]]\) is a ring homomorphism
+fixing \(E\) as constants and sending \(\eta(g)\) to
+the hull value \(T.H.\operatorname{ex}(g)\). It is therefore
+\(E\)-linear. Choose finite supports for the hull coordinate
+expressions and for the integral independent tuple in the setting.
+Apply the accepted orthonormal-flag existence theorem to their union
+and the empty initial family. Applying \(R\) to the resulting
+finite spanning identities verifies both clauses of
+\(\operatorname{IsLarge}\): the coordinate span over \(P\)
+and the independent integral span over \(E\), with their original
+inequalities. The accepted \(\operatorname{ForallOrthonormal}\)
+and \(\operatorname{FiniteOverHullOfLarge}\) then give
+\(\operatorname{ReductionFinite}\). The accepted full
+\(\operatorname{TateSpanOfFlagBasis}\) supplies a tuple
+\(w=(w_1,\ldots,w_m)\in\mathcal A^m\), Gauss over \(E\),
+and a finite family \(b_1,\ldots,b_s\in\mathcal A\) such
+that every element of \(\mathcal A\) is a sum
+\(\sum_i c_i b_i\), with \(c_i\) evaluated restricted
+series in \(w\) over \(E\). This is the finite-support step
+already verified in the earlier full frame-extension proof; the
+preceding sentences specify all its input interfaces here.
+
+Let
+\[
+ B=E\langle w_1,\ldots,w_m\rangle\subset P,
+ \quad F_0=\operatorname{Frac}(B),
+ \quad G_0=\operatorname{Frac}(\mathcal A).
+\]
+The set \(\mathcal A\) is a closed subring of \(P\), and
+\(B\subseteq\mathcal A\): polynomial partial sums belong
+to it and restricted evaluations converge. Thus the representation
+just obtained says that \(\mathcal A\) is a finite \(B\)-module.
+The Gauss inequalities identify \(B\) isometrically with the
+Tate algebra over \(E\); in particular it is a domain. Localizing
+the finite \(B\)-module at its nonzero elements gives a
+finite-dimensional domain over \(F_0\). Such an algebra is a
+field, because multiplication by any nonzero element is injective
+and hence surjective. It is \(G_0\), so
+\[
+ [G_0:F_0]<\infty. \tag{16}
+\]
+
+Write \(\widehat F\) and \(\widehat G\) for the closures
+of these fields inside the complete field \(P\). A closure of
+a subfield is a subfield: inversion is continuous at each nonzero
+limit. These closures are complete. Polynomial approximation in
+the Tate algebra, followed by continuity of division at a nonzero
+denominator, shows that \(E(w)\) is dense in \(F_0\).
+Thus \(\widehat F\) is the completion of the Gauss rational
+function field \(E(w)\).
+
+We shall use the following elementary fact about complete valued
+fields, with its proof to specify the topological issue. A finite-
+dimensional vector subspace of a normed extension of a complete
+field is complete and closed. Induct on a basis. For a closed span
+\(V\) and \(z\notin V\), the distance \(d(z,V)\) is
+positive. Consequently
+\[
+ |a|d(z,V)\leq\|v+az\|\quad(v\in V).
+\]
+A Cauchy sequence in \(V+Ez\) therefore has Cauchy last
+coordinates; subtracting their limits reduces to the induction
+hypothesis in \(V\). Completeness of a metric subspace implies
+closedness, which completes the induction. In particular, if a
+finite basis of \(G_0/F_0\) is spanned over \(\widehat F\)
+inside \(P\), the resulting finite-dimensional space is a closed
+algebra and a domain. It is a field by the same injectivity argument,
+contains \(G_0\), and is contained in \(\widehat G\).
+It is therefore \(\widehat G\). Hence
+\[
+ [\widehat G:\widehat F]<\infty. \tag{17}
+\]
+
+The orthonormal absolute \(p\)-basis \(u\) of \(E\)
+and the Gauss tuple \(w\) give an absolute \(p\)-basis
+\((u,w)\) of \(E(w)\). More precisely, for arbitrary
+\(a_{IJ}\in E(w)\),
+\[
+ \left|\sum_{I<p,\ J<p}u^I w^J a_{IJ}^{p}\right|
+       =\max_{I,J}|a_{IJ}|^p. \tag{18}
+\]
+To see this first for polynomials \(a_{IJ}\), their Frobenius
+powers have exponents divisible by \(p\). Distinct \(J\)
+give distinct exponent residue classes in \(w\), and at each
+exponent the coefficient norm is the maximum of the \(p\)-th
+powers of its coefficient-root norms, by orthonormality of \(u\).
+The Gauss norm gives (18). Multiplication by a common denominator
+and division by its \(p\)-th power give (18) for rational
+functions. Existence of the expansions follows by expanding
+polynomial coefficients with the \(p\)-basis of \(E\),
+sorting exponents modulo \(p\), and applying this to the numerator
+times the denominator to the power \(p-1\).
+
+For a Cauchy sequence in \(E(w)\), (18) makes every coefficient-
+root sequence Cauchy. Passing to the finitely many limits supplies
+the same expansion in \(\widehat F\); (18) and uniqueness
+pass to the limit as well. In particular,
+\[
+ [\widehat F:\widehat F^{,p}]=p^{j+m}. \tag{19}
+\]
+For any finite extension \(L/H\) with finite \([H:H^p]\),
+the two degree towers from \(H^p\) to \(L\) give
+\[
+ [L:H][H:H^p]=[L:L^p][L^p:H^p],
+ \qquad [L^p:H^p]=[L:H].
+\]
+The second equality is induced by the Frobenius isomorphisms; no
+separability is required. Applying this to (17) and (19) yields
+\[
+ [\widehat G:\widehat G^{,p}]=p^{j+m}. \tag{20}
+\]
+
+Let \(D\) be the subfield generated by \(E\) and \(\eta(K)\)
+in \(P\). It is dense in \(\widehat G\): its closure
+contains \(\mathcal A\), hence its fraction field and its closure,
+whereas \(D\subseteq G_0\). The ring-basis computation at
+the start gives \(K=K^p(t,v)\). Since \(\eta(t)\subseteq E\)
+and \(E=E^p(u)\), it follows that
+\[
+ D=D^p(u,\eta(v)). \tag{21}
+\]
+Indeed the right-hand field contains \(E\), then \(\eta(K)\),
+and is contained in \(D\). Because the \(p\)-th power of
+each displayed generator belongs to \(D^p\), the monomials
+\(u^I\eta(v)^J\), \(I<p,J<p\), span \(D\) over
+\(D^p\).
+
+The subfield \(\widehat G^{,p}\) is complete. For a Cauchy
+sequence \(a_n^p\), the identity
+\(|a_n-a_r|^p=|a_n^p-a_r^p|\) makes \(a_n\) Cauchy in
+\(\widehat G\); its limit is a root of the limit of \(a_n^p\).
+The span of the finitely many monomials in (21) over this complete
+subfield is therefore closed by the elementary finite-dimensional
+fact proved above. It contains the dense field \(D\), and hence
+is all of \(\widehat G\). Its number of spanning monomials is
+\(p^{j+q}=p^{j+m}\) by (15), exactly the degree in (20).
+They are consequently linearly independent over
+\(\widehat G^{,p}\).
+
+Finally all coefficients \(c_{IJ}\in\mathcal A\) lie in
+\(\widehat G\). The proposed relation is a linear relation
+between these monomials over \(\widehat G^{,p}\). Their
+independence gives \(c_{IJ}^p=0\), and injectivity of Frobenius
+in a field gives \(c_{IJ}=0\). This proves the asserted full
+closed-ring scope. If \(m=0\), then \(q=0\), \(B=E\)
+and all empty-tuple conventions used above give the same proof.
+\end{proof}
+% END PROOF: lem:pff-frame-values-p-independent
+
+% BEGIN PROOF: thm:pff-frame-values-properties
+\begin{proof}[Proof of Theorem~\ref{thm:pff-frame-values-properties}]
+Fix arbitrary full \(T\) and \(F\) under the stated perfect
+base-field hypotheses. The first-row computation in the evaluation
+lemma gives \(x_0=1\). The fields \(F.x\_le\) and
+\(F.orth\), with coefficients regarded in \(E\), give the
+remaining two assertions of clause~1 exactly.
+
+Every \(x_a=\sum_l A_{al}\eta(h_l)\) belongs to the
+algebraic ring generated by \(E\) and \(\eta(K)\). Taking
+closed generated rings gives \(\mathcal C\subseteq\mathcal A\).
+By Lemma~\ref{lem:pff-frame-values-evaluation}, the evaluated
+basis series are precisely \(\eta(v_b)\), and the associated
+tuple \(\mathfrak F.u\) is the original \(u\). Thus
+Lemma~\ref{lem:pff-frame-values-p-independent}, applied to any
+array in \(\mathcal C\), is the complete independence clause~2.
+The relation evaluation identities in the first lemma give clause~3.
+
+For clause~4, take any \(y\in\mathcal C\subseteq\mathcal A\).
+The entire analytic representation field \(F.aff\) gives a
+restricted series \(g\) with coefficients in \(E\), each of
+norm at most \(|y|\), whose evaluation at \(x\) is \(y\).
+Regard each coefficient as an element of the subfield \(E\).
+The inclusion is isometric, so this coefficientwise restriction
+preserves restrictedness and the exact bound, and its coefficient
+image is \(g\). It is the required series \(c\). In particular
+when \(y=0\) the zero series supplies the assertion, with no
+division by its norm.
+
+Clause~5 is \(T.sph\), transported through the isometry of
+\(E\) with the top subfield of itself. A family of intrinsic
+closed balls and its pairwise-intersection and intersection
+conditions correspond exactly under this identification, so the
+original spherical-completeness convention is preserved. Finally
+clause~6 is the all-ground-coefficients assertion of
+Lemma~\ref{lem:pff-frame-values-evaluation}.
+
+All six clauses hold for the same given frame and its canonical
+associated ground frame. The earlier inputs were available for
+every perfect \(k\) in characteristic \(p\); none restricted
+the current argument to an algebraically closed ground field.
+Taking \(k=\operatorname{ULift}\mathbb F_p\) therefore gives
+the entire source producer instance required by PFF.
+\end{proof}
+% END PROOF: thm:pff-frame-values-properties
+
+
+
+\section{Controls and necessary distinctions}
+
+The accompanying exact-arithmetic program checks 2,945 finite cases.
+It checks 1,152 Frobenius--Gauss coefficient arrays in characteristics
+2, 3 and 5, including 192 empty-basis cases and negative Laurent
+exponents; 768 triangular matrix and two-stage recentering identities;
+75 symbolic polynomial compositions; and 942 individual Frobenius-box
+coefficients. The remaining eight cases check the finite failures below.
+The coefficient-array model uses a small parameter \(s\) and
+independent norm-one residue variables \(t_i,w_i\), so its norm
+calculation retains the separation by exponent residue classes.
+All tests pass. They are bounded checks of the displayed algebra,
+not certificates of the universal completion and convergence assertions.
+
+\paragraph{Uniform closeness is necessary for the ground-map argument.}
+In \(\mathbb F_4\) the absolute \(2\)-basis is empty. The
+identity and Frobenius agree on that basis, but differ on both
+elements outside \(\mathbb F_2\). With the trivial norm, the
+nonzero differences have norm one. Thus agreement on the entire
+\(p\)-basis cannot replace the strict, uniform closeness used in
+(14). The proof retains this condition for every coefficient.
+
+\paragraph{Independence in a dense field does not itself survive completion.}
+Choose \(z\in\mathbb F_p((s))\) transcendental over
+\(\mathbb F_p(s)\). Such a choice exists: the algebraic closure
+of the countable field \(\mathbb F_p(s)\) has only countably
+many elements, whereas the Laurent-series field is uncountable.
+The field \(K=\mathbb F_p(s,z^p)\) has absolute \(p\)-basis
+\((s,z^p)\), because its two displayed generators are algebraically
+independent. It contains \(\mathbb F_p(s)\), so its completion
+for the inherited norm is \(\mathbb F_p((s))\). In that
+completion there is the nonzero coefficient-root relation
+\[
+ (-z)^p+(z^p)\,1^p=0.
+\]
+It uses the monomials \(1\) and the second basis generator.
+This invalidates a proposed density-only proof of the second lemma.
+It does not satisfy the full setting of that lemma: the finite
+Gauss-dimensional conclusion established there excludes this loss
+of \(p\)-degree. The cardinality and completion assertions in
+this countermodel are proved here; they are not claimed as finite
+program checks.
+
+\paragraph{The coefficient basis must be independent.}
+If the proposed one-element coefficient basis is \(u_1=1\),
+the two roots \(-1\) and \(1\) yield
+\((-1)^p+u_1\,1^p=0\). Norm-one generators alone do not
+give Frobenius independence. The tests verify this relation in
+characteristics 2, 3 and 5.
+
+\paragraph{The fraction-field and normalization fields have content.}
+The ring \(\mathbb F_p[t]\) has a one-element absolute
+\(p\)-basis, while \(\mathbb F_p(t,s)\) has a two-element
+one. A subring with the wrong fraction field cannot be used to
+deduce (15). Separately, the one-dimensional choice \(h_0=1\),
+\(A_{00}=2\) over a trivially normed field of characteristic 5
+is an invertible unit scaling and yields an orthonormal tuple,
+but its initial value is 2. Thus the exact normalization
+\(A_{00}=1\) is needed for clause~1. These are failures of
+specific omitted hypotheses, not counterexamples to the theorem.
+
+\paragraph{Zero dimensions and zero values.}
+When \(m=0\), the comparison of \(p\)-degrees gives \(q=0\)
+and the Gauss algebra is the coefficient field. Empty products and
+the single empty multi-index remain in every sum. For the analytic
+representation of \(y=0\), the zero series has the required
+coefficient bound. Neither case introduces division by a zero norm.
+
+
+
+\section{The role of the ground field}
+Closed-field independence uses the Tate-span argument, field
+completion and the \(p\)-degree calculation. The perfect-ground
+case includes the prime field.
+
+For human mathematical context, the absolute \(p\)-basis convention
+is the prime-field case of the Stacks Project, Definition 15.47.1,
+Tag 07P1, and its basis characterization is discussed in
+Lemma 15.47.2, Tag 07P2:
+\url{https://stacks.math.columbia.edu/tag/07P0}.
+Richard Crew, \emph{Local Class Field Theory}, 6 April 2019,
+Proposition 1.2.2.1 and Corollary 1.2.2.2, printed pages 23--24,
+give the finite-dimensional norm equivalence and completeness result:
+\url{https://people.clas.ufl.edu/rcrew/files/LCFT.pdf}.
+The closedness argument above retains coefficients in the entire
+closed generated ring. The evaluation identity holds on the whole
+coefficient field.
+\endgroup

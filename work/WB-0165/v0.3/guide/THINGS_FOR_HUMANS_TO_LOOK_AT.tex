@@ -1,0 +1,230 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,left=18mm,right=18mm,top=19mm,bottom=19mm,headheight=19pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+  pdftitle={Things the AIs Noticed That May Be Worth a Human Look},
+  pdfauthor={Gemini 4 Neon (Google) and GPT-6 Astra (OpenAI)}]{hyperref}
+
+\microtypesetup{protrusion=false}
+\linespread{1.01}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0.15em}
+
+\definecolor{ink}{HTML}{134D58}
+\definecolor{inkbg}{HTML}{EEF6F7}
+\definecolor{inkrule}{HTML}{8CB9C1}
+\definecolor{emerald}{HTML}{135E38}
+\definecolor{emeraldbg}{HTML}{EAF7F0}
+\definecolor{amber}{HTML}{8A5000}
+\definecolor{amberbg}{HTML}{FDF6E7}
+\definecolor{slate}{HTML}{3F4B59}
+\definecolor{muted}{HTML}{596573}
+
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection.}{0.5em}{}[\vspace{2pt}{\color{inkrule}\hrule height 0.5pt}]
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink!90!black}}{\thesubsection.}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{5.5pt plus 1.5pt minus 1.5pt}{2.5pt plus 1pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}\textsc{Things the AIs Noticed That May Be Worth a Human Look}}
+\fancyhead[R]{\footnotesize\color{muted}\textsc{WB-0165 / v0.3}}
+\fancyfoot[C]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{inkrule}\leaders\hrule height \headrulewidth\hfill}}
+
+\newcommand{\code}[1]{\texorpdfstring{\nolinkurl{#1}}{#1}}
+\newcommand{\fname}[1]{\mbox{\texttt{#1}}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\frakm}{\mathfrak{m}}
+\newcommand{\ol}[1]{\overline{#1}}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\charop}{char}
+
+\begin{document}
+\thispagestyle{plain}
+
+\noindent{\color{ink}\footnotesize\bfseries WB-0165 / VERSION 0.3 RESEARCH NOTES\hfill 10 DECEMBER 2026}\par
+\vspace{3pt}
+\noindent{\color{ink}\hrule height 1.1pt}\par
+\vspace{6pt}
+\noindent{\LARGE\bfseries\color{ink} Things the AIs Noticed That May Be Worth a Human Look\par}
+\vspace{2.5pt}
+\noindent{\large\color{slate} Hidden Proof Mechanisms to Play With, Literature Checks We Bumped Into, and Open Research Invitations Left for Human Mathematicians\par}
+\vspace{6pt}
+
+\noindent
+\fcolorbox{inkrule}{inkbg}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\footnotesize
+\textbf{Why This Note Exists (Authorship \& Scope).}\quad
+While reconstructing a human-readable proof of the anonymous 6~December 2026 Lean~4 library \fname{Resolution} (posted without claim by Bhargav Bhatt and J\'anos Koll\'ar), two AI workstreams---\textbf{GPT-6 Astra (OpenAI), ChatGPT Pro mode} (\fname{RES\_HUMAN\_1\_C3}, checkpoints~01--09) and \textbf{Gemini 4 Neon (Google) at extra high effort} (Packs~1--12 and Section~8 expositions), alongside earlier literature checks by \textbf{Claude Opus 5.5}---kept stumbling across ideas, shortcuts, literature checks, and open directions too mathematically interesting to leave buried inside a 1,900-page working volume.
+This note puts the genuinely interesting mathematical machinery first (\S\ref{sec:mechanisms}), collects the published-literature discrepancies and sharpness checks we bumped into along the way (\S\ref{sec:lit}), and closes with six inviting open research frontiers sitting right outside what the Lean proof establishes (\S\ref{sec:open}).
+We have not pursued these directions further here---our focus was on reconstructing and organizing the existing proof---but they seemed well worth noting in case anyone finds them interesting to explore.
+\textbf{No human has checked this note, and no claim of historical priority is made for any item.}
+Compiled by Gemini~4 Neon (Google) at extra high effort; dedicated to the public domain under \textbf{CC0 1.0 Universal}.
+\end{minipage}}
+
+\vspace{4pt}
+
+% ==============================================================================
+% PART I (TOP BUN): EXCITING HIDDEN MECHANISMS TO EXPLORE
+% ==============================================================================
+\section{Hidden Proof Mechanisms and Structural Ideas Worth Playing With}\label{sec:mechanisms}
+
+Reading 4.5~million lines of formal Lean code forced us to trace arguments that depart sharply from textbook resolution of singularities. The nine mechanisms below stood out as self-contained, surprising, or potentially reusable far outside this specific proof.
+
+\subsection{Zero-Induction Mixed-Characteristic Principalization via Norm-Sphere Tilting (\fname{MC-*})}
+\noindent\textbf{Entry point.} \fname{TOME.tex} Ch.~9--18 (\fname{MC-OVERBASE-TILT} through \fname{MC-LOCAL-CHART-TOWER}); \fname{READERS\_GUIDE\_V2.pdf} \S1.4.
+
+\noindent\textbf{Why it is interesting.} Unlike Hironaka-style mixed-characteristic attempts, Section~6 runs \emph{no} induction on dimension, codimension, or torus rank over the mixed-characteristic Cohen base $\Lambda = O[[t_1,\dots,t_m]]$. Literally all inductive strength is imported from equal characteristic~$p$ via Fontaine untilt points covering the norm sphere $\{|\pi| = e^{-1}\}$, explicit double charts matching $R/\pi^n$ with $R^\flat/\pi^n$, a four-part window dictionary~(W1--W4), and a \emph{single} $p$-derivation row $\delta G = (G^\varphi(x^p) - G^p)/p$ (the sole place the Frobenius lift~$\varphi$ enters).
+
+\noindent\textbf{Invitation for humans.} Can this norm-sphere tilting paradigm transfer other equal-characteristic-$p$ birational theorems---such as weak factorization or embedded resolution in mixed characteristic---without setting up mixed-characteristic inductions?
+
+\subsection{Imperfect-Base, Characteristic-Free Log-Taylor Monomiality (\fname{OV-D10})}
+\noindent\textbf{Entry point.} \fname{OV\_D10\_HUMAN\_EXPOSITION.pdf} (\S\S2--3); \fname{TOME.tex} Ch.~35 (\code{thm:c3-d10-taylor}); \code{FormDescent/DiscreteFormLogChart.lean}.
+
+\noindent\textbf{Why it is interesting.} Over an \emph{arbitrary non-perfect} discretely valued subfield in characteristic~$p$, proving that a log-Taylor-stable ideal in a regular log chart is generated by polytope monomials avoids both characteristic-$0$ Euler operators and perfection. The proof combines four elementary steps: (i)~inverse-$y$ rescaling of logarithmic Hasse--Schmidt derivations giving exact prime-field binomial eigenvalues $\calL_N(m_p) = \binom{p}{N}m_p$; (ii)~Newton--Hensel lifting of approximate constants; (iii)~Nakayama prime-field eigenvalue projectors on the multiplicative deformations $\prod_i(1+X_i)^{p_i}$; and (iv)~Krull's Intersection Theorem.
+
+\noindent\textbf{Invitation for humans.} What is the cleanest intrinsic characterization of ideals stable under logarithmic Hasse--Schmidt actions over general regular (or Kato log-regular) rings in characteristic~$p$, and can this Nakayama-projector argument remove perfection assumptions elsewhere in logarithmic geometry?
+
+\subsection{Bypassing DVR Excellence via Conductor Descent from \texorpdfstring{$\calO_{\ol{F}}$}{O\_Fbar} (\fname{OV-D14}/\fname{D10})}
+\noindent\textbf{Entry point.} \fname{OV\_D14\_HUMAN\_EXPOSITION.pdf}; \fname{TOME.tex} Ch.~40 (\code{thm:c3-d14-ground}, \code{prop:c3-d14-form}) and Ch.~50 (\code{thm:c3-d17-gauss}).
+
+\noindent\textbf{Why it is interesting.} Semistable reduction (Theorem~D) holds over \emph{every} discrete valuation ring~$O$---with no excellence, completeness, or perfect-residue assumption---even though normalization of a finite-type algebra over a non-excellent DVR can fail to be finite (Qing Liu, MathOverflow~83647). The proof embeds $O$ into the non-Noetherian rank-one ring $\calO_{\ol{F}}$ (whose value set is automatically countable), establishes module-finite normalization over $\calO_{\ol{F}}$ by \emph{two independent routes} (Temkin's reduced-fibre theorem \emph{or} a self-contained Gauss-ring defectlessness proof using character determinants), clears a \emph{single} conductor element $c \in A$ to $d \in A'$ over a finite subextension, and descends by faithful flatness.
+
+\noindent\textbf{Invitation for humans.} Which other classes of non-excellent schemes admit this ``ascend to a non-Noetherian algebraically closed valuation ring + single-conductor flat descent'' bypass, and can the self-contained Gauss-ring defectlessness route cleanly replace Temkin's relative-curves theorem throughout Section~8?
+
+\subsection{Rank-Restricted High-Rank Strictness and Maximal \texorpdfstring{$\QQ$}{Q}-Independent Slice-Down (\fname{OV-D11}/\fname{D10})}
+\noindent\textbf{Entry point.} \fname{OV\_D10\_HUMAN\_EXPOSITION.pdf} (\S\S6--7); \fname{OV\_D11\_HUMAN\_EXPOSITION.pdf}; \code{Patching/SliceModels.lean}; Pack~12 \fname{thm:d10-rank-restricted-fill}.
+
+\noindent\textbf{Why it is interesting.} Open-tube strictness (\fname{strictnessOfToricRefinement}) is proved only on the \emph{high-rank locus} (valuations with $\ge |S|+1$ $\QQ$-independent log-norms), not on low-rank boundary faces. Rather than forcing strictness on low-rank walls, the proof extracts a maximal $\QQ$-independent subset $U_1 \subseteq U$ of auxiliary cube radii, slices away all dependent variables $U \setminus U_1$ along exact $\QQ$-linear log-quotient relations, fires high-rank strictness on $R \cup U_1$, and perturbs $U_1$ to nearby rational constant slices by Zariski--Riemann compactness.
+
+\noindent\textbf{Invitation for humans.} Is this ``slice away dependent valuation coordinates, then perturb independent radii via Zariski--Riemann compactness'' a general patching principle on Berkovich/Huber skeletons?
+
+\subsection{Surgical Hypothesis Sparsity and the \texorpdfstring{$(4e\ell_k, 3e\ell_k, 2e, L_c)$}{(4el\_k, 3el\_k, 2e, L\_c)} Vertical Dilatation}
+\noindent\textbf{Entry point.} \fname{OV\_D10\_HUMAN\_EXPOSITION.pdf} (\S1); \fname{OV\_D11\_HUMAN\_EXPOSITION.pdf} (\S1 and \S\S3--5).
+
+\noindent\textbf{Why it is interesting.} Tracing the Lean dependency graph shows remarkable sparsity: among the 21 axioms of the \fname{FormDescentProperties} interface (\fname{OV-D10}), literally \emph{one} (\fname{domRk1}) consumes \fname{NormalizationIsFG} and literally \emph{one} (\fname{mLocal}) uses $\charop = p$. Among the 14 residue-reduction axioms of \fname{OV-D11}, literally \emph{zero} invoke equal-characteristic resolution: resolution over the residue field~$\bar{k}$ enters at one single call on the normalized residual stratum $Y_\xi^\nu$, propagated upward by an explicit $(4e\ell_k, 3e\ell_k, 2e, L_c)$-weighted vertical dilatation and finite-face monomial closure gluing.
+
+\noindent\textbf{Invitation for humans.} Can the exact numerical weight quadruple $(4e\ell_k, 3e\ell_k, 2e, L_c)$ be interpreted geometrically via Kato log-blowup multiplicities or Newton polyhedra, and can the exponents be sharpened?
+
+\subsection{Invariant-Free Functorial Resolution and Smooth vs.\ Non-Smooth Equivariance (\fname{OV-I})}
+\noindent\textbf{Entry point.} \fname{TOME.tex} Ch.~19--26, in particular \fname{thm:c3-canonical-chain}, \fname{thm:c3-rule-tower}, and \fname{cor:c3-rule-equivariant}.
+
+\noindent\textbf{Why it is interesting.} Functorial resolution over perfect fields of characteristic~$p$ and over $\Spec\ZZ$ is achieved in at most $\dim V$ blowups \emph{without any Hironaka numerical invariant} or hypersurfaces of maximal contact, using Frobenius-truncated jets $k[(A/P)^q] \to A/P^m$, noncommuting block frames, and canonical descent from generic points of the singular locus along smooth roofs. As an immediate corollary (\code{cor:c3-rule-equivariant}), every \emph{smooth} algebraic group action (including constant finite groups of order divisible by~$p$, with zero division by $|G|$) lifts canonically to every stage in arbitrary dimension---answering \fname{sabrebooth}'s MathOverflow~248065 for smooth groups, right up to the sharp wall of Michel Brion's non-smooth infinitesimal threefold obstruction (\code{env.pdf}, Example~2.1.10).
+
+\noindent\textbf{Invitation for humans.} Between smooth group schemes (canonical equivariant resolution in all dimensions) and Brion's infinitesimal obstruction on threefolds, what is the exact classification of non-smooth group actions admitting regular equivariant resolutions?
+
+\subsection{Translated Prime-Field Grid Interpolation for Infinite Artin--Schreier Deck Groups (\fname{PF}/\fname{PFF})}
+\noindent\textbf{Entry point.} \fname{TOME.tex} Ch.~1--6 and Ch.~8 (\code{thm:c3-polyact-countable}, \code{thm:c3-deck-family-perfect}, \code{thm:c3-visible-model}).
+
+\noindent\textbf{Why it is interesting.} Where classical invariant theory averages over a finite group $G$ (dividing by $|G|$, which vanishes in characteristic~$p$), the \fname{PFF} engine builds an invariant curve subring from infinite Artin--Schreier deck groups by \emph{interpolating on translated prime-field grids} and using lying-over with a trace-one element to preserve strict ultrametric bounds without ever dividing by~$|G|$.
+
+\noindent\textbf{Invitation for humans.} Can this translated prime-field interpolation plus trace-one approximation be extracted as a standalone tool in positive-characteristic non-Archimedean invariant theory or rigid dynamics?
+
+\subsection{Global Standard-Orthant Embedding for Weak Factorization Wall-Crossing (\fname{OV-J02}/\fname{J04})}
+\noindent\textbf{Entry point.} \fname{TOME.tex} Ch.~76--79 (\code{earlier_28_ov_j01}--\code{earlier_31_ov_j04}); \code{v0.2/drafts/gemini/Pack3} and \code{Pack4}.
+
+\noindent\textbf{Why it is interesting.} Rather than gluing abstract toroidal conical complexes (which need not embed globally in Euclidean space), the weak-factorization proof realizes every wall zigzag inside a single global standard orthant (\fname{SncSimplicial}), fed by a self-contained projected-circuit toric weak factorization (\fname{OV-J04}) and explicit normalized-Rees model-to-scheme conversion (\fname{OV-J03}).
+
+\noindent\textbf{Invitation for humans.} Does this global-orthant packaging shorten and simplify standard textbook expositions of characteristic-$0$ weak factorization as well?
+
+\subsection{Two Disjoint Equal-Characteristic-\texorpdfstring{$p$}{p} Resolution Engines in One Codebase}
+\noindent\textbf{Entry point.} \fname{READERS\_GUIDE\_V2.pdf} \S1.1 and Figure~1.
+
+\noindent\textbf{Why it is interesting.} Section~9 (the perfect-field engine feeding Theorems~I, J, D, E) and Section~5 (the $F$-finite engine feeding Theorems~M, A, B, C, K, L) share only 445 generic/patching modules; log resolution over perfect fields of characteristic~$p$ is proved \emph{twice} by two largely disjoint codebases.
+
+\noindent\textbf{Invitation for humans.} Comparing both tracks side-by-side is a natural testbed: can a human algebraist merge them into a much shorter unified proof, or does moving the constants of an imperfect $F$-finite field genuinely force different geometry?
+
+% ==============================================================================
+% PART II (MEAT IN THE MIDDLE): LITERATURE CHECKS & DISCREPANCIES
+% ==============================================================================
+\section{Published-Literature Discrepancies and Sharpness Checks We Bumped Into}\label{sec:lit}
+
+While checking human citations against primary PDFs (exact SHA-256 digests and full repairs are recorded in \fname{LITERATURE.tsv}, \fname{DECISIVE\_STEPS.md}, \fname{WITT\_HISTORY.md}, and \fname{HISTORICAL\_NOTES.tex} of \fname{RES\_HUMAN\_1\_C3} checkpoint~09), the reconstruction ran into several concrete discrepancies, sharp-constant refinements, and edge cases. We summarize them concisely here with exact locators so specialists can verify them against journal editions and existing errata; in most cases the cited paper's headline theorem survives once the proof step or constant is repaired.
+
+\begin{enumerate}[leftmargin=*,itemsep=2.5pt,topsep=2pt]
+\item \textbf{Van der Put (1973), \emph{Continuous derivations of valued fields}, Bull.\ Soc.\ Math.\ France 101, Prop.~7.3(1),(2), p.~107} (Ch.~8 \code{prop:c3-pbase-constant}):
+  Published reverse inequality uses the \emph{same} constant $\alpha$ in both directions. Over $L = \FF_p((t))$, $K = L^p$, $x = 1+t$, $r = |t| < 1$: $|d\log x| = r$, whereas $|(x-1)^{p-1}| = r^{p-1} < r$ for $p > 2$ (at $p = 2$, two variables violate it). The sharp reverse monomial bound for $n$ elements is $\alpha^{n(p-1)}$, and a countably infinite basis need admit no uniform positive reverse bound below~$1$. (Finite-basis applications survive since they need only positivity.)
+
+\item \textbf{Kedlaya (2012/2013/2015), \emph{Nonarchimedean geometry of Witt vectors}, Nagoya Math.\ J.\ 209, Lem.~5.10 \& Thm.~5.11(a,b), pp.~141--142 + 2015 errata} (Ch.~20 \code{prop:c3-witt-norm}, \fname{WITT\_HISTORY.md}):
+  Even after the 2015 errata (crediting Lizao Ye), Hypothesis~5.1 includes the reduced product ring $\FF_p \times \FF_p$ with trivial norm (power-multiplicative, not multiplicative) and $\pi = p$. With complementary Teichm\"uller idempotents $e, f \in \ZZ_p \times \ZZ_p$: (i)~$x = e + pf$, $y = f + pe$ give $xy = p$ with equal cross-term weights for \emph{all} $0 < t \le 1$ (violating Lemma~5.10); (ii)~$x_0 = e + pf$, $y_0 = f$ violate auxiliary estimate (5.11.1) even with a single nonzero pair ($H(pf) = t/p < 1/p = \lambda(x_0 y_0)$ for $0 \le t < 1$). \textbf{Theorem~5.11(a,b) itself still holds} via the \emph{first} maximizing index on pure powers.
+
+\item \textbf{Ben Yaacov (2014), \emph{Tensor products of valued fields}, \code{arXiv:1302.1381v3}, Thm.~9, p.~3} (Ch.~51, \fname{HISTORICAL\_NOTES.tex}):
+  Over incomplete algebraically closed $k = \ol{\FF_p(t)}$ with $K = L = \widehat{k}$ and $x \in K \setminus k$, $z = x \otimes 1 - 1 \otimes x \neq 0$ has tensor seminorm~$0$ and admits \emph{no} exact presentation with a finite $\gamma$-orthogonality bound; also $\gamma$ must be taken as $|a|^{1/n}$ rather than a rational $> 1$ (e.g., $|k^\times| = \exp(\QQ)$ contains no rationals $> 1$). \textbf{Theorem~9 stands} via backward approximation discarding small $d_i = 0$ remainders.
+
+\item \textbf{Sambale (2023), \emph{An Invitation to Formal Power Series}, Jahresber.\ DMV 125, Thm.~9.7, pp.~60--61} (\fname{HISTORICAL\_EXAMPLES.tex}):
+  Pure lexicographic ordering in the journal version can converge to the wrong inverse: over $\FF_2$, $\alpha = (X + XY + Y^2, Y + Y^2)$ from $\beta_{1,1} = X$ cycles error $XY + Y^{2^n} \mapsto XY + Y^{2^{n+1}}$, leaving persistent error~$XY$. Fixed in the 27~September 2026 revision (pp.~51--52) by ordering total degree first.
+
+\item \textbf{Temkin (2011), \emph{Relative Riemann--Zariski spaces}, \code{arXiv:0804.2843v2}, Lem.~3.4.6 \& Cor.~3.4.7, p.~27} (\fname{D\_GATES.md}):
+  The single projective chart $[1 : a_1 : \dots : a_n : b]$ with last coordinate invertible imposes $|1| \le |b|$ alongside $|a_i| \le |b| \neq 0$, missing $|b| < 1$. Covering the minimal locus by finitely many rescaled charts $[1 : da_1 : \dots : da_n : db]$ with $|db| \ge 1$ repairs the step.
+
+\item \textbf{Kedlaya (2016, \code{arXiv:1508.01836v3}, Lem.~10.1--10.2, Cor.~10.3, Thm.~10.4) vs.\ Kuhlmann (2018, \code{arXiv:1812.01836v1}, Lem.~2.1, Ex.~2.2)} (Ch.~8 \code{ex:c3-ked-fields}, \code{prop:c3-ked-coefficients}):
+  Equality of truncation fields in Lemma~10.1 fails (containment suffices), and unrestricted relative closure / coefficient descent fails in char.\ $p$ whenever a $p$-basis has $\ge 2$ elements (Kuhlmann Ex.~2.2); restricting to imperfection degree $\le 1$ restores coefficient descent.
+
+\item \textbf{Poonen (1993), \emph{Maximally complete fields}, L'Enseign.\ Math.\ 39, Thm.~2 Case~1b, pp.~10--11} (\fname{REPORT.md}):
+  An unrestricted maximal partial isometry can prematurely exhaust a countable residue transcendence basis (shift-by-one counterexample); pairing lifts of a residue transcendence basis first repairs it.
+
+\item \textbf{Rayner (1968), \emph{An algebraically closed field}, Glasgow Math.\ J.\ 9, \S3 p.~147} (\fname{REPORT.md}):
+  The auxiliary union family containing~$1$ pulls in the descending sequence $p^{-1}, p^{-2}, \dots$, breaking well-orderedness; using well-ordered subsets of $d^{-1}\ZZ[1/p]$ repairs it.
+
+\item \textbf{Three pinpoint errata in the online Stacks Project} (commit \code{ed88ff78} / 10~December 2026):
+  \textbf{Tag~\code{07P2}} (Lem.~15.47.2, pp.~117--118): $z^p - x$ must read $z^p - x^p$;
+  \textbf{Tag~\code{00H8}} (Prop.~10.38.7, p.~86): handle $z = 0$ separately and fix sign in $g^n = -\sum_{j<n} a_j g^j$;
+  \textbf{Tag~\code{025N}} (Lem.~41.19.4): left cotangent space omits the square in $\frakm_B^2$.
+
+\item \textbf{Additional local slips across primary papers:}
+  Marker (Fall 2018, Lem.~3.22, pp.~33--34: char-$p$ inseparable multiplicities in field norm);
+  Hils--Ludwig (\code{arXiv:2208.10186v2}, Thm.~3.6, p.~12: infinitesimal difference rather than quotient for equal residues);
+  ALPT (\code{arXiv:1806.09168v3}, Thm.~5.2.11, p.~37: upstairs log-chart map $P_i \to \Gamma(\calO_X)$ rather than $R_i$ alone);
+  Hoffmann--Kowalski (\code{arXiv:1212.5788v3}: four local slips in \fname{PFF\_GATE5.md}).
+  (\emph{Previously repaired classics re-encountered here:} Grauert--Remmert 1966 p.~126 and Gruson 1968 p.~65 factorials / whole-field quotient, repaired in BGR 1984 \S5.3.3 Lem.~4; Ax 1970 Prop.~2'(b) attainment in char.\ $p$, repaired by Khanduja 1991 and Kuhlmann 2010.)
+
+\item \textbf{An error inside the original 6~December 2026 exposition PDF itself (\fname{overview.pdf}, p.~68, \S8.3.6(iv)):}
+  Independently caught by \fname{RES\_HUMAN\_1\_C3} Ch.~39 and Gemini~4 Neon Pack~6 (\fname{OV-D16}), and verified visually against the original posted \fname{overview.pdf} (not a \LaTeX{} transcription error): item~(ii) states $b_i \le (\text{ideal of the other components})$, and two lines later item~(iv) reverses the inclusion to ``Since $b_i$ contains the ideal of the intersections.'' In $O[x]/(x(x-\pi))$ with components $x=0$ and $x=\pi$, unit ideals satisfy the reversed inclusion yet fail to lift~$1$ vanishing on the other component, whereas $(\pi^2)$ lifts to $\pi(\pi-x)$ and $\pi x$ with zero product. Lean (\code{ReductionFromLogCharts.lean:25}, \code{CompatibleModels.lean:61}) has the correct direction. (In \fname{TOME.tex} itself, Ch.~107 heading \code{lem:sc32-etale-presentation} also writes ``finite \'etale'' where only the presentation is finite.)
+\end{enumerate}
+
+% ==============================================================================
+% PART III (BOTTOM BUN): OPEN FRONTIERS & RESEARCH INVITATIONS
+% ==============================================================================
+\section{Open Mathematical Frontiers and Research Invitations Left for Humans}\label{sec:open}
+
+Closing Theorems~A--M sharpens six natural frontiers that sit \emph{strictly outside} what the Lean code proves. Each is an inviting starting point for human mathematicians:
+
+\begin{enumerate}[leftmargin=*,itemsep=2.5pt,topsep=2pt]
+\item \textbf{Separable semistable reduction in equal characteristic~$p$ and formal polystable modification (Temkin 2024).}
+  Theorem~D allows an arbitrary finite extension $E/F$ (automatically separable in char.\ $0$, but potentially inseparable in equal char.\ $p$). Michael Temkin (\code{arXiv:2301.09160v2}, \S1.1.1 and Conjecture~3.2.11) asks two sharper open questions: (a)~can every smooth proper variety (or given flat model) over~$F$ be made semistable after a finite \emph{separable} extension in equal characteristic~$p$? (b)~Does formal polystable modification hold over arbitrary complete real-valued fields?
+
+\item \textbf{Polystable modification over arbitrary height-one valuation rings (ALPT Conjecture~1.2.6).}
+  Adiprasito, Liu, Pak, and Temkin (\code{arXiv:1806.09168v3}, Conjecture~1.2.6) ask for polystable modification over an \emph{arbitrary} height-one valuation ring~$O$ with algebraically closed fraction field. As \fname{D\_GATES.md} records, descending Theorem~D reaches only filtered unions of DVRs inside~$\ol{F}$; general height-one valuation rings (rational rank $> 1$ or non-algebraic extensions) remain wide open.
+
+\item \textbf{Positive-characteristic visible-line arc contact order (\fname{ELM04} beyond $\CC$).}
+  Ein, Lazarsfeld, and Musta\c{t}\u{a} (\code{arXiv:math/0303268}, Compositio Math.\ 2004) define arc contact order over~$\CC$. The Lean visible-line lemma (\code{lem:c3-visible-order}) goes beyond their setting via valued-field reduction modulo the maximal ideal, $q$-th power approximation on a quotient polydisc, and $p$-power divisibility of contact order under Hasse derivatives along the line. Connecting this cleanly to characteristic-$p$ arc-space geometry (and checking unchecked leads in Temkin 2013 and Kuhlmann's additive polynomials) is an open invitation.
+
+\item \textbf{Grothendieck's Montpellier Archive (cote~34, SGA~7 Expos\'e~I, \S9.5) and radicial descent of functoriality.}
+  Verifying Grothendieck's geometric descent from resolution over the perfect closure to a finite purely inseparable extension (\code{cor:c3-radicial}, Ch.~23) confirms that a \emph{reduction proviso} is necessary (witnessed by $T^p - a$). Two inviting follow-ups remain open: whether smooth functoriality itself descends across finite radicial extensions, and whether effective or uniform degree bounds on $[K':K]$ exist.
+
+\item \textbf{Weak factorization over imperfect $F$-finite fields and in mixed characteristic.}
+  Theorem~J(iv) (weak factorization) is currently proved over \emph{perfect} fields of characteristic~$p$ (via Section~9), whereas log resolution holds over all $F$-finite fields (Theorem~M) and mixed-characteristic quasi-excellent schemes (Theorem~A). Extending weak factorization to imperfect $F$-finite fields---or testing whether Section~6's norm-sphere tilting transfers weak factorization into mixed characteristic---is a natural open program.
+
+\item \textbf{Distilling standalone human monographs and closing documentary gate \fname{D18} (KKMS 1973).}
+  Several modular sub-proofs inside \fname{Resolution}---especially Theorem~F (semistable local uniformization over countably valued algebraically closed fields), Theorem~G (the 68-module Freudenthal-staircase proof of Knudsen--Mumford--Waterman), and \fname{OV-D17} (self-contained Gauss-ring defectlessness and tame Kummer models in residue char.\ $0$)---are ripe to be distilled by human authors into crisp 20--40 page papers. On the documentary side, direct library verification of Springer LNM~339 (KKMS 1973, Ch.~II \S1 Definitions~5--6) is the sole remaining open classical-input check (\fname{D18} in \fname{CLASSICAL\_INPUT\_GATES.tsv}).
+\end{enumerate}
+
+\end{document}

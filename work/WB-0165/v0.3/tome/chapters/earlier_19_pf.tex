@@ -1,0 +1,431 @@
+\chapter{From normalized families to arbitrary perfect ground fields}
+\begingroup
+\expandafter\def\csname trdeg\endcsname{\operatorname{trdeg}}
+\expandafter\def\csname rat\endcsname{\operatorname{rat}}
+
+\section{The polynomial-family assertion over a perfect ground field}
+\label{sec:pff-pf}
+
+We prove that the assertion PFF in the anonymous author's Resolution
+project implies its assertion PF. The normalized assertion is Theorem~\ref{thm:c3-pff}. Throughout this section, a
+valuation is written multiplicatively as a nonarchimedean absolute value
+$|\cdot|:K\longrightarrow\mathbb R_{\geq0}$. Its valuation ring, maximal
+ideal, residue field and value group are denoted by $A$, $\mathfrak m$,
+$\kappa_v$ and $\Gamma_v\subset\mathbb R_{>0}$.
+
+\paragraph{Method.}
+We use the classical
+$p$-basis method and the value--residue independence argument for a finite
+extension of valued fields. For these tools we cite the Stacks Project,
+Lemma 15.47.2, Tag \href{https://stacks.math.columbia.edu/tag/07P2}{07P2},
+\emph{More on Algebra}, pp.~117--118, and Lemma 15.125.2,
+Tag \href{https://stacks.math.columbia.edu/tag/0ASH}{0ASH}, p.~381
+(version ed88ff78). We give the arguments
+needed here, including the coefficient estimates: the comparison depends
+on the precise definition of thickness, not merely on a topological
+description of it. The complete valued overfield uses the valuation-ring
+existence theorem, Lemma 10.50.2, Tag
+\href{https://stacks.math.columbia.edu/tag/00IA}{00IA},
+\emph{Commutative Algebra}, p.~117 (version ed88ff78), followed by an
+explicit transfinite construction. We claim no new result in these
+classical field-theoretic lemmas.
+
+\paragraph{Prior exposition and our contribution.}
+The companion exposition \emph{Resolution of singularities over
+\(F\)-finite fields}, revised 7 December 2026, already states the
+perfect-ground comparison in its abstract, p.~1, and proves it in
+Remark 7.3(iii), p.~37. Its Theorem 6.3, p.~34, gives the
+bounded-derivation criterion, and Lemma 13.7, pp.~82--83, gives
+perfect-ground normalization. The posting identifies that text as an
+LLM-generated exposition. The argument below makes explicit the
+coefficient projectors, the normalization conditions and the
+constants in the implication.
+
+\paragraph{Relation to the closest human argument inspected.}
+We give an explicit check against the anonymous project's exact predicates
+of the perfect-ground implication already explained in the AI companion,
+Remark 7.3(iii), expanding the finite coefficient estimates and
+normalization; the related human theory of topological $p$-bases is
+developed by Marius van der Put, \emph{Continuous derivations of valued
+fields}, Bulletin de la Soci\'et\'e Math\'ematique de France
+\textbf{101} (1973), 71--112, Proposition 7.3, p.~107,
+\href{https://doi.org/10.24033/bsmf.1752}{doi:10.24033/bsmf.1752}.
+We have inspected its proof together with Proposition 7.1, p.~106,
+and Theorem 7.2, p.~107. That complete-field formulation does not by
+itself state our exact finite, possibly incomplete thickness comparison;
+we supply the direct coefficient-operator proof below.
+The converse estimates of that proposition require a loss in
+the constant. See Proposition~\ref{prop:c3-pbase-constant}.
+The operator argument here uses only a positive lower bound
+for a fixed finite basis.
+
+\subsection{The two assertions and their common conclusion}
+
+Let $p$ be prime. A finite tuple $t=(t_1,\ldots,t_n)$ in a field $K$ of
+characteristic $p$ is an \emph{absolute $p$-basis} if the monomials
+$t^I=\prod_i t_i^{I_i}$, with $0\leq I_i<p$, form a basis of $K$ over
+$K^p$. Thus every $g\in K$ has a unique expression
+\begin{equation}\label{eq:pf-pbasis-expansion}
+ g=\sum_{I\in\{0,\ldots,p-1\}^n} a_I^p t^I,\qquad a_I\in K.
+\end{equation}
+Uniqueness of the $a_I$ follows from injectivity of Frobenius.
+For $K/k$, a \emph{separating transcendence basis} is an algebraically
+independent finite tuple $t$ such that $K/k(t)$ is algebraic and separable.
+
+We call $(K,|\cdot|)$ \emph{thick} if every finite tuple
+$b_1,\ldots,b_m$ linearly independent over $K^p$ admits a real constant
+$c>0$ such that
+\begin{equation}\label{eq:pf-thickness}
+ c|a_i|^p\ \leq\ \left|\sum_{j=1}^m b_j a_j^p\right|
+ \quad(a_1,\ldots,a_m\in K,\ 1\leq i\leq m).
+\end{equation}
+The constant may depend on the tuple. The empty tuple causes no condition.
+
+For a ring homomorphism $\theta:K\longrightarrow K[[T]]$, write
+$\theta_m(g)=[T^m]\theta(g)$. The common analytic conclusion in PF and PFF
+is the existence of $\Lambda>0$ with the following properties:
+\begin{align}
+ \theta_0(g)&=g,\label{eq:pf-constant}\\
+ |\theta_m(g)|\Lambda^m&<|g|
+       &&(g\ne0,\ m>0),\label{eq:pf-small}\\
+ \left|\theta_m(\theta_l(g))-
+       \binom{m+l}{l}\theta_{m+l}(g)\right|\Lambda^{m+l}
+       &\leq c_0|g|
+       &&(g\in K,\ l,m\geq0),\label{eq:pf-group}\\
+ |\theta_m(g)|\Lambda^m&\longrightarrow0
+       &&(m\longrightarrow\infty).\label{eq:pf-convergence}
+\end{align}
+Here one constant $0\leq c_0<1$ works for all three variables in
+\eqref{eq:pf-group}. In addition, the radius is sharp in the following
+specified sense:
+\begin{equation}\label{eq:pf-exits}
+ \Lambda_1>\Lambda\quad\Longrightarrow\quad
+ \exists g\ne0\ \exists m>0:\quad
+ |g|\leq |\theta_m(g)|\Lambda_1^m.
+\end{equation}
+These are approximate iterativity estimates. We do not replace
+\eqref{eq:pf-group} by an exact iterative identity.
+
+PF concerns a finitely generated extension $K/k$ with $k$ perfect of
+characteristic $p$, a nontrivial valuation trivial on $k$, and the
+boundedness of every $k$-derivation of $K$: for each $D$ there is $C_D\geq0$
+such that $|Dg|\leq C_D|g|$ for every $g$. It assumes positive corank,
+\[
+ \operatorname{rat.rank}\Gamma_v+\operatorname{trdeg}_k\kappa_v
+ <\operatorname{trdeg}_kK.
+\]
+It supplies \eqref{eq:pf-constant}--\eqref{eq:pf-exits} with $\theta$ a
+$k$-algebra homomorphism and with $\theta(t_i)$ polynomial for the elements
+of one separating transcendence basis.
+
+PFF concerns subfields $\kappa\subset L\subset\Omega$, where $\Omega$ is
+an algebraically closed complete real-valued field of characteristic $p$,
+$\kappa$ is $F$-finite, $L/\kappa$ is finitely generated, and the valuation
+on $L$ is nontrivial and trivial on $\kappa$. It assumes thickness,
+positive corank, and the normalized $p$-basis datum described below.
+It supplies the same analytic conclusion, but initially with a ring
+homomorphism $\theta$ and polynomiality on a finite absolute $p$-basis
+of $L$. We now verify every extra hypothesis and every difference in
+the conclusion when the ground field is perfect.
+
+\subsection{Finite $p$-bases over a perfect field}
+
+\begin{lemma}\label{lem:pf-separating}
+Let $k$ be perfect of characteristic $p$ and let $K/k$ be finitely
+generated of transcendence degree $n$. Then $[K:K^p]=p^n$. Every finite
+absolute $p$-basis of $K$ is a separating transcendence basis over $k$.
+Conversely, every separating transcendence basis is an absolute $p$-basis.
+\end{lemma}
+\begin{proof}
+Choose a transcendence basis $x_1,\ldots,x_n$, put $E=k(x_1,\ldots,x_n)$,
+and write $d=[K:E]$. Perfectness gives $[E:E^p]=p^n$, while Frobenius
+identifies the extensions $K/E$ and $K^p/E^p$. Computing $[K:E^p]$ along
+the two intermediate fields $E$ and $K^p$ gives
+\[
+ dp^n=[K:E^p]=[K:K^p][K^p:E^p]=[K:K^p]d.
+\]
+In particular finite absolute $p$-bases exist and have $n$ elements.
+For completeness, a $p$-independent tuple extends to such a basis by
+adjoining elements outside the field it generates with $K^p$. At each
+step the degree increases by $p$, since an element outside that field has
+its $p$th power inside it. The process terminates because $[K:K^p]$ is finite.
+
+Let $t$ be an absolute $p$-basis. The presentation
+\[
+ K\simeq K^p[X_1,\ldots,X_n]/(X_1^p-t_1^p,\ldots,X_n^p-t_n^p)
+\]
+has the expected dimension $p^n$ on both sides. Partial differentiation
+on the polynomial ring descends to derivations $\partial_i$ of $K$ with
+$\partial_i(t_j)=\delta_{ij}$. They are $k$-derivations since $k\subset K^p$.
+If a nonzero polynomial $P\in k[X_1,\ldots,X_n]$ of least total degree
+satisfied $P(t)=0$, then differentiating would force each polynomial
+$\partial P/\partial X_i$ to be zero: a nonzero one would have smaller
+degree and still vanish at $t$. All exponents of $P$ would then be
+divisible by $p$, and perfectness of $k$ would write $P=Q^p$ with a
+nonzero polynomial $Q$ of smaller degree. This is impossible in a field.
+Thus $t$ is algebraically independent, and $K/k(t)$ is finite.
+
+Put $F=k(t)$. The $p$-basis expansion shows that $K=FK^p$. For a finite
+extension $K/F$, let $S$ be its maximal separable subextension. Every
+element of $K$ has some $p$-power in $S$: remove successive $p$-powers
+from its irreducible polynomial until its derivative is nonzero.
+A common exponent $r$ works for a finite generating set and hence for
+the entire field, giving $K^{p^r}\subset S$. Iterating $K=FK^p$ gives
+$K=FK^{p^r}\subset S$. Therefore $K/F$ is separable.
+
+Conversely, let $t$ be a separating transcendence basis and $F=k(t)$.
+Each partial derivative on $F$ extends uniquely to the finite separable
+extension $K/F$. For a simple separable generator $a$, this extension is
+forced, and defined, by differentiating its minimal polynomial: its
+nonzero derivative supplies the denominator for $D(a)$. Applying these
+extended derivatives to a relation among the $p$-monomials shows their
+independence. More explicitly, choose a nonzero relation of least total
+monomial degree with coefficients in $K^p$. Every derivative kills these
+coefficients, so a nonzero derivative would give a relation of smaller
+degree. Since all exponents lie below $p$, a nonconstant monomial has a
+nonzero derivative; the only remaining relation is a nonzero constant,
+which cannot vanish. There are $p^n=[K:K^p]$ monomials, so they form a basis.
+\end{proof}
+
+\subsection{Bounded derivations and the exact thickness condition}
+
+\begin{lemma}\label{lem:pf-thick}
+For a finitely generated field $K$ over a perfect field $k$ of
+characteristic $p$, all $k$-derivations are bounded for a real-valued
+nonarchimedean valuation if and only if \eqref{eq:pf-thickness} holds.
+\end{lemma}
+\begin{proof}
+Choose a finite absolute $p$-basis $t$. Use the derivations $\partial_i$
+from Lemma~\ref{lem:pf-separating}. Suppose first that all $k$-derivations
+are bounded. A finite sum, a composition, or a scalar multiple of bounded
+additive operators is bounded. Indeed the ultrametric inequality bounds
+a sum by the largest summand bound, composition multiplies bounds, and
+scalar multiplication multiplies the bound by the scalar's absolute value.
+
+For each coordinate define the finite operator
+\[
+ E_i=\sum_{a=0}^{p-1}\frac{(-t_i)^a}{a!}\partial_i^a.
+\]
+The factorials are nonzero in characteristic $p$. On a monomial $t^J$
+with $0\leq J_i<p$, the binomial identity shows that $E_i(t^J)$ is zero
+if $J_i>0$ and is $t^J$ if $J_i=0$. Each $E_i$ is $K^p$-linear.
+For an index $I$ define
+\[
+ P_I=(E_1\cdots E_n)\circ
+       \left(\frac{\partial_1^{I_1}\cdots\partial_n^{I_n}}
+       {I_1!\cdots I_n!}\right).
+\]
+Differentiation first lowers the monomial exponents; the operators $E_i$
+then kill all terms with any positive exponent. Consequently
+$P_I(g)=a_I^p$ in \eqref{eq:pf-pbasis-expansion}. Each coefficient
+extraction is therefore bounded. Choose positive bounds $C_I$ so that
+\begin{equation}\label{eq:pf-coordinate-bound}
+ |a_I|^p\leq C_I|g|.
+\end{equation}
+
+Now take an arbitrary tuple $b_1,\ldots,b_m$ independent over $K^p$.
+Express its elements in the monomial basis, with coefficient matrix
+$B$ over $K^p$. Independence says that $B$ has full column rank, so
+some choice of $m$ rows has an invertible $m\times m$ minor. Inverting
+that minor gives a left inverse $L$ of $B$. For
+$g=\sum_j b_j a_j^p$, its monomial coordinate column is
+$B(a_1^p,\ldots,a_m^p)^{\mathrm t}$. Thus
+\[
+ a_j^p=\sum_I L_{jI}P_I(g),\qquad
+ |a_j|^p\leq\max_I(|L_{jI}|C_I)|g|.
+\]
+Choose one positive $C$ at least as large as these finitely many bounds;
+$c=C^{-1}$ gives \eqref{eq:pf-thickness}. When $m=0$ we take $c=1$.
+
+Conversely, apply thickness to the monomial basis. For its constant $c$
+we have $|a_I|^p\leq c^{-1}|g|$. Every derivation in characteristic $p$
+kills $K^p$, so
+\[
+ Dg=\sum_I a_I^pD(t^I),\qquad
+ |Dg|\leq c^{-1}\max_I|D(t^I)|\,|g|.
+\]
+This bounds every $k$-derivation, as required.
+\end{proof}
+
+\subsection{Normalization over a perfect ground field}
+
+\begin{lemma}\label{lem:pf-normalized}
+Let $K/k$ be finitely generated, with $k$ perfect of characteristic $p$,
+and suppose the valuation on $K$ is trivial on $k$. There are tuples of
+units $w=(w_1,\ldots,w_b)$, nonzero elements $x=(x_1,\ldots,x_c)$ and
+elements $z=(z_1,\ldots,z_M)$ such that:
+the tuple $(w,x,z)$ is an absolute $p$-basis of $K$; the residues of the
+$w_i$ form an absolute $p$-basis of $\kappa_v$ and are algebraically
+independent over $k$; and the values of the $x_j$ form an
+$\mathbb F_p$-basis of $\Gamma_v/\Gamma_v^p$.
+These data satisfy the exact predicate \texttt{IsNormalized} for ground
+field $k$, with both ground-field tuples empty.
+\end{lemma}
+\begin{proof}
+The subfield $K^p$ has valuation ring $A^p$, residue field $\kappa_v^p$
+and value group $\Gamma_v^p$. For example, an element $a^p$ has value
+at most one exactly when $a$ does, and reduction commutes with Frobenius.
+The value--residue inequality for $K/K^p$ gives
+\begin{equation}\label{eq:pf-value-residue}
+ [\Gamma_v:\Gamma_v^p]\,[\kappa_v:\kappa_v^p]
+ \leq [K:K^p]<\infty.
+\end{equation}
+Here is the independence argument behind the inequality. Choose units
+whose residues are independent over $\kappa_v^p$, and nonzero elements
+whose values represent distinct cosets modulo $\Gamma_v^p$.
+In a linear combination of their pairwise products with coefficients in
+$K^p$, fix a value coset and divide its coefficients by one having largest
+absolute value. Reduction makes the resulting sum a nonzero combination
+of independent residues, so the sum in that coset has precisely the
+largest coefficient value times the value of its representative.
+Different cosets have different such values. The largest one cannot
+cancel against the others, proving independence over $K^p$.
+Any finite sets of independent residues and distinct value cosets
+therefore have product of cardinalities at most $[K:K^p]$. This proves
+both finiteness assertions and the inequality, without assuming that
+$\kappa_v/k$ is finitely generated.
+
+Choose a finite absolute $p$-basis $\overline w$ of $\kappa_v$, and lift
+it to units $w_i\in A$. Since the quotient group
+$\Gamma_v/\Gamma_v^p$ has exponent $p$, it is a finite-dimensional
+$\mathbb F_p$-vector space. Choose a basis and lift its values to elements
+$x_j\in K^\times$. For any coefficients $a_{IJ}\in K$, the same
+independence argument yields
+\[
+ \left|\sum_I a_{IJ}^p w^I\right|=\max_I |a_{IJ}|^p
+\]
+whenever that coefficient family is nonzero. To see the asserted equality,
+divide by a coefficient of largest absolute value raised to $p$; the
+residue is nonzero by independence of the monomials $\overline w^I$
+over $\kappa_v^p$. Multiplication by $x^J$ puts this nonzero sum in the
+value coset represented by $x^J$. Distinct indices $J$ with entries
+below $p$ give distinct cosets. Hence the monomials $w^Ix^J$ are
+independent over $K^p$. Extend $(w,x)$ to a finite absolute $p$-basis
+$(w,x,z)$ by the degree argument of Lemma~\ref{lem:pf-separating}.
+
+We check the residue conditions in their stronger, representative form.
+For $g\in A$, expand its residue as
+$\overline g=\sum_I (\overline a_I)^p\overline w^I$ and choose
+lifts $a_I\in A$. Then
+$|g-\sum_Ia_I^pw^I|<1$. If all $a_I\in A$ and
+$|\sum_Ia_I^pw^I|<1$, residue independence forces every $\overline a_I$
+to be zero, so every $|a_I|<1$. These are exactly the spanning and
+independence clauses of \texttt{IsResiduePBasis}. Likewise, the chosen
+basis of $\Gamma_v/\Gamma_v^p$ says that every nonzero $g$ has
+$|g|=\prod_j|x_j|^{J_j}|a|^p$ for suitable $a\ne0$ and
+$0\leq J_j<p$, and that a product $\prod_j|x_j|^{J_j}$ which is a
+$p$th power value has all $J_j=0$. These are the clauses of
+\texttt{IsValueGroupModPBasis}.
+
+Finally, an absolute $p$-independent tuple in any field containing a
+perfect field is algebraically independent over that perfect field.
+Indeed, extend the tuple to an absolute $p$-basis and use coordinate
+derivations in the minimum-degree argument of
+Lemma~\ref{lem:pf-separating}. Apply this observation to $\overline w$
+in $\kappa_v$; no finite-generation assertion about the residue field
+is needed. The injection $k\hookrightarrow\kappa_v$ used here follows
+from triviality of the valuation on $k$. Since every nonzero polynomial
+$P\in k[Z_1,\ldots,Z_b]$ evaluates in the valuation ring and has
+nonzero residue at $w$, we have $|P(w)|=1$. This is precisely the
+source predicate \texttt{AlgebraicIndependentResidues}.
+
+The empty tuple is an absolute $p$-basis of $k$ because Frobenius on $k$
+is bijective. In the source predicate we therefore set $a=d=0$, take
+$W=w$, $x'=x$ and $t''=z$. All five clauses of
+\texttt{IsNormalized} have now been verified.
+\end{proof}
+
+\subsection{A complete algebraically closed ambient field}
+
+\begin{lemma}\label{lem:pf-ambient}
+Every nonarchimedean real-valued field has an isometric embedding into
+an algebraically closed complete nonarchimedean real-valued field of
+the same characteristic.
+\end{lemma}
+\begin{proof}
+We first extend the valuation from a field $F$ to an algebraic closure
+$\overline F$. The existence of a valuation ring of $\overline F$
+dominating the valuation ring $A_F$ follows from the valuation-ring
+existence theorem cited above. Its intersection with $F$ is exactly
+$A_F$: if $a\in F\setminus A_F$, then $a^{-1}$ belongs to the maximal
+ideal of $A_F$, hence to the maximal ideal of the dominating ring, so
+$a$ cannot belong to that ring.
+
+For each finite subextension, the value--residue inequality makes the
+extended value group modulo the old one finite. Thus every value in
+$\overline F$ has a positive integral power in $\Gamma_F$. There is
+a unique extension of the numerical value to this group: if
+$\gamma^r=\delta\in\Gamma_F$, assign the value $|\delta|^{1/r}$.
+Here $|\delta|$ denotes the original positive real representative of
+the value-group element. This rule is independent of the chosen $r$,
+is multiplicative, and respects the order, as can be checked after
+taking a common positive power. We have therefore extended the original
+real-valued absolute value, not just its valuation ring.
+
+The metric completion of a nonarchimedean real-valued field is again
+such a field with an isometric embedding of the original field. Addition
+and multiplication extend through Cauchy sequences; a Cauchy sequence
+whose limit is nonzero has absolute values bounded away from zero from
+some point onward, so its inverse sequence is Cauchy and supplies the
+inverse. The extended absolute value remains multiplicative and
+nonarchimedean by passage to the limit.
+
+Starting with $F_0=K$, construct an increasing chain $(F_\alpha)$ for
+all countable ordinals. At a successor stage take an algebraic closure
+with the extended absolute value and then its metric completion. At a
+limit stage take the union with its consistent absolute value.
+Put $\Omega=\bigcup_{\alpha<\omega_1}F_\alpha$. This is a set-sized
+field of the original characteristic. Every polynomial over $\Omega$
+has its finitely many coefficients in one $F_\alpha$, and all its roots
+belong to $F_{\alpha+1}$. Thus $\Omega$ is algebraically closed.
+Every Cauchy sequence in $\Omega$ has its countably many terms in a
+single $F_\beta$, because a countable supremum of countable ordinals
+is countable. Its limit belongs to the completion contained in
+$F_{\beta+1}$. Hence $\Omega$ is complete. These two verifications avoid
+any additional theorem about the completion of an algebraic closure.
+\end{proof}
+
+\subsection{The implication}
+
+\begin{lemma}\label{lem:pf-ground-fixed}
+Let $k$ be perfect of characteristic $p$, let $K/k$ be a field extension,
+and let $\theta:K\longrightarrow K[[T]]$ be a ring homomorphism whose
+constant coefficient is the identity. Then $\theta(a)=a$ for every
+$a\in k$; in particular $\theta$ is a $k$-algebra homomorphism.
+\end{lemma}
+\begin{proof}
+For any $r\geq0$ write $a=b^{p^r}$ with $b\in k$. In characteristic
+$p$, $\theta(a)=\theta(b)^{p^r}$ has no coefficients in degrees not
+divisible by $p^r$. Given a positive degree $m$, choose $p^r>m$; its
+coefficient must vanish. The constant coefficient is $a$, proving
+the assertion.
+\end{proof}
+
+\begin{theorem}\label{thm:pff-implies-pf}
+For every prime $p$, assertion PFF implies assertion PF over every
+perfect ground field of characteristic $p$. All constants, coefficient
+estimates, convergence, and the radius condition are preserved.
+\end{theorem}
+\begin{proof}
+Let $k,K,v$ satisfy PF. By Lemma~\ref{lem:pf-thick}, the boundedness of
+all $k$-derivations gives the exact thickness condition. By
+Lemma~\ref{lem:pf-normalized}, $K/k$ has a normalized datum. Embed
+$K$ isometrically into the field $\Omega$ of
+Lemma~\ref{lem:pf-ambient}, and denote the images of $k$ and $K$ by
+$\kappa$ and $L$. The field $\kappa$ is perfect, hence $F$-finite of
+degree $[\kappa:\kappa^p]=1$. The isomorphisms preserve finite
+generation, nontriviality of the valuation, triviality on the ground
+field, thickness, the normalized datum, and positive corank: the value
+groups, residue field extensions and transcendence degrees are
+identified. These are all the hypotheses of PFF.
+
+Apply PFF and transport its ring homomorphism and coefficient functions
+from $L$ to $K$. Its conclusion gives
+\eqref{eq:pf-constant}--\eqref{eq:pf-exits} and polynomiality on a finite
+absolute $p$-basis. Lemma~\ref{lem:pf-ground-fixed} makes the homomorphism
+a $k$-algebra homomorphism, and Lemma~\ref{lem:pf-separating} makes
+that same $p$-basis a separating transcendence basis. No coefficient
+or radius has been changed. This is precisely PF.
+\end{proof}
+
+\endgroup

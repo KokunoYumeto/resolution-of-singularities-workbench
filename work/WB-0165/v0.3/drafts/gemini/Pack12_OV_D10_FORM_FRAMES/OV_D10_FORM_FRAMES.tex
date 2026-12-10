@@ -1,0 +1,1901 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareRobustCommand{\code}[1]{\texorpdfstring{\ifmmode\text{\normalfont\ttfamily\small\nolinkurl{#1}}\else{\normalfont\ttfamily\small\nolinkurl{#1}}\fi}{#1}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\mm}{\mathfrak{m}}
+\newcommand{\pp}{\mathfrak{p}}
+\newcommand{\qq}{\mathfrak{q}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\htp}{\operatorname{ht}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\interior}{\operatorname{int}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\vE}{v_E}
+\newcommand{\Eb}{E_b}
+\newcommand{\lvarpi}{\varpi}
+
+\title{\Large\bfseries Form Descent, Localized Frames, and the Master\\
+Relative-Resolution Induction (\texttt{OV-D10} / \texttt{OV8-FORM-FRAMES})}
+\author{Lean-Exact Proof Pack Supporting \texttt{RES\_HUMAN\_1\_C3} (Pack 12 -- Section 8 Closure)}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.94\textwidth}{\small
+\textbf{Provenance, AI Disclosure, and Public Domain Dedication (CC0 1.0).}
+This proof pack reconstructs row \texttt{OV-D10} (\texttt{OV8-FORM-FRAMES}) of
+Section~8 of \texttt{overview.tex} directly from the anonymous 6~December 2026
+Lean~4 resolution-of-singularities and semistable-reduction formalization posted
+by Bhargav Bhatt and J\'anos Koll\'ar (who are the link posters, not the
+authors of the Lean repository).
+Prepared by \textbf{Gemini~4 Neon (Google) at extra high effort}
+(Antigravity session \code{6d714b2b-350a-402e-88e2-9de7d7856426}) as Pack~12
+(\code{RES_HUMAN_1_C3_in_010}), closing the backward sweep through all eight
+Section~8 rows (\texttt{OV-D17} through \texttt{OV-D10}).
+\textbf{No human has checked this paper.}
+All original prose, mathematical reconstructions, diagrams, and concordance
+tables in this document are dedicated to the public domain under CC0~1.0
+Universal.}}
+\end{center}
+
+\begin{abstract}
+We give a complete, self-contained, Lean-exact mathematical reconstruction of
+row \texttt{OV-D10} (\texttt{OV8-FORM-FRAMES}), covering both halves of the
+engine that lifts Noetherian discrete-base commutative algebra to a
+non-Noetherian rank-one valued base and closes the global relative-resolution
+induction in residue characteristic $p > 0$:
+\begin{enumerate}[nosep,label=(\Alph*)]
+\item \textbf{Part~A (\code{FormDescentProperties} and \code{logCoordDescends}):}
+  We establish all twenty-one fields of \code{LevelIdeals.FormDescentProperties g}
+  for any \code{RankOneBase kk} (with \code{[IsAlgClosed kk]} and \code{[CharP kk p]},
+  in both mixed characteristic $(0,p)$ and equal characteristic $(p,p)$) from
+  the two universal splitting engines (\code{integersSplitOverLevelIntegers}
+  and \code{linearIndepOverFieldFormOfLevelField}). We isolate the exact
+  dependency boundary: only Field~(8) \code{domRk1} uses
+  \code{NormalizationIsFG g.vE}, only Field~(14) \code{mLocal} uses
+  \code{logCoordDescends} and residue characteristic~$p$, and the remaining
+  nineteen fields hold unconditionally. For \code{mLocal} we give the complete
+  characteristic-free (imperfect-base) monomial Hasse-derivative eigenvalue
+  separation proof via \code{InverseYRescaling}, Newton--Hensel approximate
+  constant lifts, Nakayama projectors for $\prod_i(1+X_i)^{p_i}$, and Krull's
+  Intersection Theorem.
+\item \textbf{Part~B (Zariski--Riemann compactness, five induction inputs,
+  and the two-tier master induction):}
+  We prove compactness and Hausdorffness of the normalized valuation tube
+  \code{NormalizedTubeSpace A} via Tychonoff's theorem, establish all five
+  outputs of \code{dimensionLowering_of_formDescentProperties}
+  (\code{HasCodimDimAddRank}, \code{AbhyankarInequalityForAllFrames},
+  \code{PatchingAlongSliceForAllFrames}, \code{PatchingForFamiliesOfCodim}, and
+  \code{ExistsCubeModelOfBallRadiusOfCodim}), and prove
+  \code{induction_of_formDescentProperties} by the two-tier nested induction
+  (outer triple strong induction on $(n,m,j)$ wrapping inner downward induction
+  on wall-rank $k$ from $n+j+1$ to~$0$). In particular, we include the exact
+  Lean proof of \code{FillsCubeNearClass} under the \emph{rank-restricted}
+  neighborhood refinement \code{RefinesOnHighRankLocus} (\texttt{OV-D11}),
+  via \code{SliceModels.lean}. Finally, we present the complete Section~8
+  closure map assembling Packs~5--12 (\texttt{OV-D17} through \texttt{OV-D10})
+  into \code{semistableReduction_of_resolutionResidueCharP} and
+  \code{etaleLocallyStandardReduction_of_etaleOverStandardModel}.
+\end{enumerate}
+Exhaustive recursive scanning of the Lean~4 source tree confirms zero
+occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{sorryAx}, or
+\code{implemented_by} across all 598 Part-A files (53,310 lines), all 1,063
+Part-B files (92,363 lines), and all 14,380 files of
+\code{SemistableReduction/}. Every mathematical step is cross-indexed against
+disk-verified file and line anchors in the accompanying \code{STEPS.tsv}.
+\end{abstract}
+
+\tableofcontents
+
+%% ============================================================================
+\section{Setup, Interfaces, and the Universal Splitting Engines}
+\label{sec:d10-setup}
+%% ============================================================================
+
+Throughout this pack, all repository paths are relative to
+\code{Resolution/Desingularization/SemistableReduction/}. In the non-Noetherian
+rank-one setting, classical Noetherian commutative algebra (coherence of
+intersections and colons, Krull's Principal Ideal Theorem, normality via
+height-one localizations, flatness of formal power series, and Krull's
+Intersection Theorem) fails directly over the valuation ring $\OO_{\Eb}$ because
+its value group is dense in $\R_{>0}$. The architecture of \texttt{OV-D10}
+bypasses non-Noetherianity uniformly by descending finite geometric data to
+finitely generated discretely valued subfields (whose valuation rings are
+DVRs, hence PIDs and Noetherian), proving the requisite algebraic properties at
+the Noetherian discrete level, and lifting them back via flat base change.
+
+\begin{definition}[Rank-one valued base, discrete subfields, and function-field forms]
+\label{def:d10-rankonebase}
+Let $k$ (\code{kk : Type u}) be a field.
+\begin{enumerate}[label=(\roman*)]
+\item A \emph{rank-one valued base} $g : \code{RankOneBase kk}$
+  (\code{ResidueCharP/FunctionFieldForms/RankOneBase.lean:9-28}) consists of:
+  a field $\Eb$ equipped with a rank-one valuation $\vE : \Eb \to \R_{\ge 0}$
+  satisfying \code{ground : IsAlgClosedNontrivialCountableValued g.vE} (so
+  $\Eb$ is algebraically closed, countable, and $\vE$ is nontrivial), a
+  surjective residue homomorphism $\rho : \OO_{\Eb} \to k$ (fields $g.\rho$,
+  $g.\rho\text{-surj}$) with kernel
+  $\mm_{\Eb} = \{x \in \OO_{\Eb} \mid \vE(x) < 1\}$ ($g.\rho\text{-ker}$), two
+  subfields $F_0 \le E_0 \le \Eb$ ($g.\mathrm{le}_0$) such that $\Eb / F_0$ is
+  algebraic (\code{algc}, whence $\Eb / E_0$ is algebraic by
+  \code{isAlgebraic_discreteSubfield}, L33), and a distinguished uniformizer
+  $\pi \in F_0 \setminus \{0\}$ ($g.\pi\text{-mem}$, $g.\pi\text{-ne}$) with
+  $\vE(\pi) = e^{-1} < 1$ ($g.\pi\text{-lt}$, \code{nrm}) such that:
+  \begin{itemize}[nosep]
+  \item (\code{unif}) $\forall x \in E_0,\ \vE(x) < 1 \implies \exists y \in E_0,\ \vE(y) \le 1 \land x = \pi y$;
+  \item (\code{full}) $\forall x \in \Eb,\ \vE(x) \le 1 \implies \exists c \in E_0,\ \vE(x - c) < 1$
+    (full residue field).
+  \end{itemize}
+  Notice that \code{IsRankOneBaseFor} (L53-59) records when a DVR $O$
+  embeds via $\iota : O \hookrightarrow \Eb$ with fraction field $F_0$ and
+  irreducible uniformizer mapping to $\pi$.
+\item A \emph{discrete subfield} $L : \code{DiscreteSubfield g}$
+  (\code{FunctionFieldForms.lean:17,28}) is a subfield $E_0 \le L.E \le \Eb$
+  finitely generated over $E_0$, carrying the restricted discrete valuation
+  $L.\mathrm{valuation} = \vE|_{L.E}$ and a uniformizer $L.\lvarpi \in L.E$
+  generating $\mm_{\OO_{L.E}}$. Every \code{IsDiscreteBase} valuation ring
+  $\OO_{L.E}$ is a DVR and PID (\code{DiscreteBaseNoetherian.lean:78-84}), so
+  every finitely generated $\OO_{L.E}$-subalgebra and every localization of
+  one is Noetherian (L90-107).
+\item Given an $\Eb$-field extension $K$, a \emph{function-field form}
+  $L : \code{FunctionFieldForm g K}$ (\code{FunctionFieldForms.lean:65,80})
+  consists of a discrete subfield $L.E$, a finitely generated field extension
+  $L.\mathrm{FormField} / L.E$, and a field homomorphism
+  $L.\mathrm{incl} : L.\mathrm{FormField} \to K$ extending $L.E \hookrightarrow \Eb$
+  such that $L.\mathrm{FormField}$ and $\Eb$ are \emph{linearly disjoint} over
+  $L.E$ (\code{L.ld}) and their compositum is all of $K$ (\code{L.gen}), so
+  $K \cong L.\mathrm{FormField} \otimes_{L.E} \Eb$.
+\item For any subalgebra $A \le K$ over $\OO_{\Eb}$ and any
+  $\OO_{L.E}$-subalgebra $A' \le L.\mathrm{FormField}$, define:
+  \begin{align*}
+    L.\mathrm{restrictSubalgebra}(A) &:= L.\mathrm{incl}^{-1}(A) \le L.\mathrm{FormField},\\
+    L.\mathrm{baseChangeSubalgebra}(A') &:= \OO_{\Eb} \cdot L.\mathrm{incl}(A') \le K,\\
+    L.\mathrm{extendedMaxIdeal}(R') &:= \big\{x \in L.\mathrm{baseChangeSubalgebra}(R') \;\big|\;\\
+      &\qquad\qquad \text{nonunit modulo } \mm_{R'}\text{ and } \mm_{\Eb}\big\},\\
+    L.\mathrm{baseChangePoint}(R') &:= \big(L.\mathrm{baseChangeSubalgebra}(R')\big)_{L.\mathrm{extendedMaxIdeal}(R')}.
+  \end{align*}
+  We say $A$ is \emph{defined over $L$} (\code{IsChartDefinedOverForm L A},
+  L128) if $A$ equals the base change \code{L.baseChangeSubalgebra} of
+  $A' := L.\mathrm{restrictSubalgebra}(A)$ with $A'$ finitely generated over
+  $\OO_{L.E}$; a point $R = A_\pp$ is \emph{defined over $L$}
+  (\code{IsPointDefinedOverForm L R}, L130) if its chart is defined over $L$
+  and $R$ is recovered from $L.\mathrm{restrictSubalgebra}(R)$; an ideal
+  $I \subseteq A$ is \emph{defined over $L$} (\code{IsIdealDefinedOverForm L I},
+  L132) if $I = A \cdot L.\mathrm{incl}(L.\mathrm{incl}^{-1}(I))$; and $R$ is
+  \emph{vertical} (\code{IsVertical g R}, L134) if $\pi \notin R^\times$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Target interfaces of \texttt{OV-D10}]
+\label{def:d10-interfaces}
+Let $p$ be prime and $k$ an algebraically closed field of characteristic $p$.
+\begin{enumerate}[label=(\roman*)]
+\item For any $g : \code{RankOneBase kk}$, the structure
+  \code{LevelIdeals.FormDescentProperties g}
+  (\code{ResidueCharP/SemistableBlowups/FormDescent.lean:19-40}) bundles
+  twenty-one algebraic properties of the non-Noetherian valuation base $g.\vE$:
+  \begin{enumerate}[nosep,label=(\arabic*)]
+  \item \code{coh}: coherence (finitely generated intersections and colons) at all charts and points;
+  \item \code{complementOfOpenIsZeroLocus}: complements of open subspaces are zero loci of coherent ideals;
+  \item \code{coefFG}: finite generation of the coefficient span of a single power series in a field of definition;
+  \item \code{etRelLev}: \'etale flatness trivial-relation descent for power series over a finite level;
+  \item \code{kr}: height-$\le 1$ prime localizations at points are rank-one valuation rings;
+  \item \code{pit}: Krull's Principal Ideal Theorem at every point;
+  \item \code{ht1Inter}: every point equals the intersection of its height-one prime localizations;
+  \item \code{domRk1}: every point $R \neq \top$ and valuation ring $O$ dominating $R$ with finite $S \subset \mm_O$ is dominated by an Archimedean (rank-one) valuation ring $W$ with $S \subset \mm_W$;
+  \item \code{dimV}: vertical-point dimension formula $\dim(R/\mm_{\Eb} R) + \trdeg_k(\kappa(R)) = \trdeg_{\Eb}(K)$;
+  \item \code{transLev}: coordinate translations map large fields of definition into power series over themselves;
+  \item \code{coefFGComb}: finite $R$-span of coefficient vectors for finite families of power series over a common level;
+  \item \code{contrFG}: finite generation of contractions $I' \cap z$ for $z \le \xi$ when $I'$ contains a nonzero constant;
+  \item \code{cuFG}: finite generation of \code{extendFrom V J A} (close-up span);
+  \item \code{mLocal}: \code{TaylorStableIdealEqSpanTerms g.vE} (every log-Taylor-stable ideal is generated by its polytope monomials);
+  \item \code{levEx}: every essentially finite-type field $K / \Eb$ admits a field of definition;
+  \item \code{closure_horizontal}: coherence of the closure ideal sheaf of any horizontal point $\xi \neq \top$;
+  \item \code{resLev}: surjective residue maps preserve sufficiently large fields of definition;
+  \item \code{contrFGle}: finite generation of vertical contractions across two charts when $I'$ contains a nonzero constant;
+  \item \code{etale_series_of_form}: \'etale power series over a chart have coefficients in a field of definition;
+  \item \code{mBd}: uniform valuation bound $c < 1$ on $\mm_R \cap K_0$ for any field of definition $K_0$;
+  \item \code{yPrime}: free log-chart parameters generate prime principal ideals at good points.
+  \end{enumerate}
+  The universal hypothesis \code{LevelIdeals.ResidueCharP.FormDescentProperties}
+  (\code{FormDescent/Toroidalization/FormDescentHypothesis.lean:22-23}) asserts
+  that \code{NormalizationIsFG g.vE} implies \code{FormDescentProperties g}
+  for every $p, k, g$ \emph{without} assuming \code{[CharZero g.Eb]} (contrast
+  \code{LevelIdeals.HasFormDescentProperties} at \code{FormDescent.lean:61-62},
+  which is the mixed-characteristic specialization carrying
+  \code{[CharZero g.Eb]}).
+\item \code{InductionInputsOfToricRefinement}
+  (\code{FormDescent/Toroidalization/RelativeResolutionInduction.lean:12-15})
+  asks, for every $p, k, g$ with \code{NormalizationIsFG g.vE} and
+  \code{ExistsSemistableMonomialRefinement g}, for the five-tuple:
+  \begin{align*}
+    &\code{HasCodimDimAddRank g.vE}
+     \;\land\; \code{AbhyankarInequalityForAllFrames g.vE}\\
+    &\quad\land\; \code{PatchingAlongSliceForAllFrames g.vE}
+     \;\land\; \code{PatchingForFamiliesOfCodim g.vE}\\
+    &\quad\land\; \code{ExistsCubeModelOfBallRadiusOfCodim g.vE}.
+  \end{align*}
+\item \code{RelativeResolutionByInduction}
+  (\code{RelativeResolutionInduction.lean:17-21}) asks that, given
+  \code{NormalizationIsFG g.vE}, the five-tuple above,
+  \code{ExistsNearbyBoundingIdealForAllFrames g.vE}, and for a fixed $n \in \N$
+  both \code{ExistsBoundingIdealNearClassOfDimLe g.vE n} and
+  \code{LocalCubeRefinementOfDimLe g.vE n}, one concludes
+  \code{ExtensionPropertyOfDimLe g.vE n}.
+  Quantifying over all $n$ defines \code{RelativeExtensionForAllFrames g}
+  (\code{SemistableReductionPropositions.lean:9}) and
+  \code{RelativeExtensionOfResolution} (L19-21).
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[The two universal splitting engines and flat base change]
+\label{lem:d10-splitting}
+Let $g : \code{RankOneBase kk}$, $L : \code{FunctionFieldForm g K}$, and
+$R_0 = \OO_{L.E}$.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Integer splitting} (\code{integersSplitOverLevelIntegers},
+  \code{ExtendedMaximalIdeals/IntegersSplit.lean:127}):
+  For any finite family $c_1,\dots,c_n \in \OO_{\Eb}$, there exist $m \in \N$
+  and an \emph{admissible basis} $e_0 = 1, e_1,\dots,e_m \in \OO_{\Eb}$
+  (\code{IsAdmissibleBasis}, \code{AdmissibleBasis.lean:14}: $L.E$-linearly
+  independent elements of $\OO_{\Eb}$ starting with $e_0 = 1$) such that every
+  $c_i$ lies in the $R_0$-span of $\{e_0,\dots,e_m\}$ (\code{MemIntegralSpan}).
+\item \textbf{Upgraded linear independence}
+  (\code{linearIndepOverFieldFormOfLevelField},
+  \code{LinearIndependenceOverFieldForm.lean:7}):
+  If $e_0,\dots,e_m \in \Eb$ are $L.E$-linearly independent, then they remain
+  $L.\mathrm{FormField}$-linearly independent in $K$: for all
+  $y_0,\dots,y_m \in L.\mathrm{FormField}$,
+  $\sum_{j=0}^m e_j \cdot L.\mathrm{incl}(y_j) = 0 \implies \forall j,\ y_j = 0$.
+\item \textbf{Noetherianity and flatness} (\code{Noetherian.lean:43},
+  \code{RestrictedSubalgebra.lean:20,46,68,102,116}):
+  For any chart $A$ defined over $L$, the restricted subalgebra
+  $A' := L.\mathrm{restrictSubalgebra}(A)$ is a Noetherian domain, and the
+  inclusion $A' \hookrightarrow A$ is \emph{flat}. For any prime $\pp \subset A$
+  with $q := \pp \cap A'$, the localized restriction
+  $R' := L.\mathrm{restrictSubalgebra}(A_\pp) = (A')_q \hookrightarrow R := A_\pp$
+  is \emph{flat}, hence satisfies Going-Down (\cite[Tag~00HS]{stacks}), is
+  Noetherian, and is normal whenever $A_\pp$ is normal, with fraction field
+  $L.\mathrm{FormField}$ (\code{levelBaseOfLocalization}).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Proceed by induction on $n$ (\code{exists_isAdmissibleBasis_memIntegralSpan},
+\code{IntegersSplit.lean:105}). Given an admissible basis $e_0,\dots,e_m$
+spanning $c_1,\dots,c_{k-1}$ and a new element $c_k \in \OO_{\Eb}$: if $c_k$ is
+$L.E$-linearly independent of $\{e_0,\dots,e_m\}$, append it as $e_{m+1}$
+(\code{isAdmissibleBasis_snoc}, \code{AdmissibleBasis.lean:28}). Otherwise write
+$c_k = \sum_{j=0}^m \lambda_j e_j$ with $\lambda_j \in L.E$. If every
+$\vE(\lambda_j) \le 1$, then $c_k$ already lies in the $R_0$-span. Otherwise
+choose $j_1 \in \{0,\dots,m\}$ maximizing $\vE(\lambda_j) > 1$. Note that if
+$j_1 = 0$ is the unique maximum, then
+$\vE(c_k) = \vE(\lambda_0) > 1$, contradicting $c_k \in \OO_{\Eb}$; hence some
+$j_1 \neq 0$ achieves the strict maximum $> 1$
+(\code{exists_ne_zero_one_lt_valuation_max_coeff}, \code{AdmissibleBasis.lean:71}).
+Replacing $e_{j_1}$ by $e'_{j_1} := c_k \in \OO_{\Eb}$ via
+\code{Function.update} (\code{isAdmissibleBasis_update},
+\code{IntegersSplit.lean:11}) keeps $e_0 = 1$ (since $j_1 \neq 0$), preserves
+$L.E$-linear independence, places $c_k$ in the new basis, and expresses
+$e_{j_1} = \lambda_{j_1}^{-1} e'_{j_1} - \sum_{j \neq j_1} (\lambda_j / \lambda_{j_1}) e_j$
+with every coefficient in $R_0$ (since $\vE(1/\lambda_{j_1}) < 1$ and
+$\vE(\lambda_j/\lambda_{j_1}) \le 1$), so all old $e_j$ lie in the new
+$R_0$-span and the step terminates in one update.
+
+(b) Choose an $L.E$-basis of the finite-dimensional $L.E$-span of
+$y_0,\dots,y_m$ inside $L.\mathrm{FormField}$ and apply linear disjointness
+\code{L.ld} (followed by Gaussian elimination on the coefficient matrix) to
+force each $y_j = 0$.
+
+(c) Since $R_0 = \OO_{L.E}$ is a DVR/PID (\code{DiscreteBaseNoetherian.lean:78}),
+any finitely generated $R_0$-algebra $A'$ is Noetherian by Hilbert's Basis
+Theorem (\code{Noetherian.lean:13,43}). To prove $A' \to A$ is flat via the
+equational criterion (\cite[Tag~00HK]{stacks}), take any relation
+$\sum_r a'_r x_r = 0$ with $a'_r \in A'$ and $x_r \in A$. Writing each
+$x_r = \sum_i c_{r,i} L.\mathrm{incl}(u_{r,i})$ with $c_{r,i} \in \OO_{\Eb}$,
+$u_{r,i} \in A'$, apply (a) to the finite set $\{c_{r,i}\}$ to obtain an
+admissible basis $e_0,\dots,e_m \in \OO_{\Eb}$ so that
+$x_r = \sum_{j=0}^m e_j L.\mathrm{incl}(w_{r,j})$ with $w_{r,j} \in A'$. Then
+$\sum_{j=0}^m e_j L.\mathrm{incl}(\sum_r a'_r w_{r,j}) = 0$, so (b) forces
+$\sum_r a'_r w_{r,j} = 0$ in $A'$ for every $j$, witnessing a trivial relation
+(\code{RestrictedSubalgebra.lean:20}). Localizing preserves flatness and yields
+$R' \to R$ flat (L46), whence Going-Down (\cite[Tag~00HS]{stacks}). Normality
+descends along $R' \hookrightarrow R$ because $R' = L.\mathrm{incl}^{-1}(R)$
+(L102).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=flush center, inner sep=5pt},
+  eng/.style={box, fill=blue!7, draw=blue!50!black, text width=9.6cm},
+  cl/.style={box, fill=teal!7, draw=teal!50!black, text width=3.15cm, minimum height=1.65cm},
+  mid/.style={box, fill=orange!10, draw=orange!60!black, text width=12.4cm},
+  outb/.style={box, fill=purple!8, draw=purple!55!black, text width=5.8cm, minimum height=1.35cm},
+  finb/.style={box, fill=green!9, draw=green!45!black, text width=12.4cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+  \node[eng] (sp) at (0, 0)
+    {\textbf{Universal Splitting Engines} (\S\ref{sec:d10-setup})\\
+     \code{integersSplitOverLevelIntegers} $+$ \code{linearIndepOverFieldFormOfLevelField}\\
+     $\implies A' \to A$ and $R' \to R$ flat over Noetherian discrete base};
+
+  \node[cl] (c1) at (-5.4, -2.55)
+    {\textbf{Cluster I} (8 fields)\\
+     \code{coh}, \code{cuFG}, \code{contrFG},\\
+     \code{mBd}, \code{yPrime}, \dots};
+  \node[cl] (c2) at (-1.8, -2.55)
+    {\textbf{Cluster II} (5 fields)\\
+     \code{pit}, \code{kr}, \code{ht1Inter},\\
+     \code{dimV}, \code{domRk1}$^*$};
+  \node[cl] (c3) at (1.8, -2.55)
+    {\textbf{Cluster III} (7 fields)\\
+     \code{levEx}, \code{coefFG},\\
+     \code{etRelLev}, \code{resLev}, \dots};
+  \node[cl] (c4) at (5.4, -2.55)
+    {\textbf{Cluster IV} (F14)\\
+     \code{logCoordDescends}\\
+     $\implies$ \code{mLocal}$^\dagger$};
+
+  \node[mid, below=0.85cm of $(c2.south)!0.5!(c3.south)$] (fdp)
+    {\textbf{\code{FormDescentProperties g}} (all 21 fields)
+     $\;\longrightarrow\;$ \code{AlgebraFamilyMonoidHypotheses g.vE}\\
+     $\;\longrightarrow\;$ \code{CubeTowerInputs g.vE} (16 fields, including Zariski--Riemann compactness)};
+
+  \node[outb, anchor=north] (dl) at ($(fdp.south) + (-3.35, -0.85)$)
+    {\textbf{\code{dimensionLowering}} (\S\ref{sec:d10-five-inputs})\\
+     5 inputs: \code{HasCodimDimAddRank}, Abhyankar,\\
+     Slice, Family, and Ball-Radius Cube};
+  \node[outb, anchor=north] (ind) at ($(fdp.south) + (3.35, -0.85)$)
+    {\textbf{\code{induction}} (\S\ref{sec:d10-induction})\\
+     Outer $(n,m,j)$ $\circ$ Inner wall-rank $k$\\
+     with rank-restricted \code{SliceModels} (\texttt{OV-D11})};
+
+  \node[finb, below=0.75cm of $(dl.south)!0.5!(ind.south)$] (fin)
+    {\textbf{\code{RelativeExtensionOfResolution}}
+     $\;\xlongrightarrow{\text{Section 8 Closure (\S\ref{sec:d10-closure})}}\;$
+     \textbf{Semistable Reduction in Residue Characteristic $p$}};
+
+  \draw[arr] (sp.south) -- ++(0,-0.32) -| (c1.north);
+  \draw[arr] (sp.south) -- ++(0,-0.32) -| (c2.north);
+  \draw[arr] (sp.south) -- ++(0,-0.32) -| (c3.north);
+  \draw[arr] (sp.south) -- ++(0,-0.32) -| (c4.north);
+
+  \draw[arr] (c1.south) -- ++(0,-0.32) -| ([xshift=-3.6cm]fdp.north);
+  \draw[arr] (c2.south) -- ++(0,-0.32) -| ([xshift=-1.2cm]fdp.north);
+  \draw[arr] (c3.south) -- ++(0,-0.32) -| ([xshift=1.2cm]fdp.north);
+  \draw[arr] (c4.south) -- ++(0,-0.32) -| ([xshift=3.6cm]fdp.north);
+
+  \draw[arr] (fdp.south) -- ++(0,-0.32) -| (dl.north);
+  \draw[arr] (fdp.south) -- ++(0,-0.32) -| (ind.north);
+
+  \draw[arr] (dl.south) -- (dl.south |- fin.north);
+  \draw[arr] (ind.south) -- (ind.south |- fin.north);
+\end{tikzpicture}
+\caption{End-to-end architecture of \texttt{OV-D10}. Only \code{domRk1}$^*$ uses
+\code{NormalizationIsFG g.vE}; only \code{mLocal}$^\dagger$ uses
+\code{logCoordDescends} and residue characteristic $p$.}
+\label{fig:d10-arch}
+\end{figure}
+
+%% ============================================================================
+\section{Form Descent of Commutative Algebra: Clusters I, II, and III}
+\label{sec:d10-clusters}
+%% ============================================================================
+
+We now prove twenty of the twenty-one fields of \code{FormDescentProperties g}
+(all except Field~(14) \code{mLocal}, treated in Section~\ref{sec:d10-mlocal}),
+grouping them into Clusters~I, II, and~III as in Figure~\ref{fig:d10-arch}.
+
+\begin{proposition}[Cluster I: coherence, open complements, contractions, closures, norm bounds, and free parameters]
+\label{prop:d10-cluster1}
+Let $g : \code{RankOneBase kk}$ (no finiteness of normalization and no
+characteristic assumption on $k$ are required). Then fields
+\textup{(1)}~\code{coh}, \textup{(2)}~\code{complementOfOpenIsZeroLocus},
+\textup{(12)}~\code{contrFG}, \textup{(13)}~\code{cuFG},
+\textup{(16)}~\code{closure_horizontal}, \textup{(18)}~\code{contrFGle},
+\textup{(20)}~\code{mBd}, and \textup{(21)}~\code{yPrime} all hold for $g.\vE$.
+\end{proposition}
+
+\begin{proof}
+We verify each field directly along its Lean proof chain.
+
+\emph{Field (1) \code{coh}} (\code{CoherenceAtChartsAndPoints.lean:12}):
+Let $I = \langle S \rangle$ and $J = \langle T \rangle$ be finitely generated
+ideals in a chart or point $R$. Using \code{essFiniteTypeOfFG}
+(\code{EssentialFiniteType.lean:6}), \code{fieldFormExists}
+(\code{FieldFormExistence.lean:9}), and \code{fieldFormsDirected}
+(\code{FieldFormsDirected.lean:28}), choose a function-field form $L$ defining
+the ambient chart $A$ and containing all elements of $S \cup T$.
+\begin{itemize}[nosep]
+\item If $R = A$ is an affine chart, $A' = L.\mathrm{restrictSubalgebra}(A)$ is
+  Noetherian (Lemma~\ref{lem:d10-splitting}(c)). By
+  \code{idealFormStableInterColonComap}
+  (\code{IdealFormIntersectionColon.lean:104}), refining any relation
+  $\sum c_i u_i = \sum d_j w_j$ or $x \cdot t_k = \sum c_{k,i} s_i$ onto a
+  common admissible basis via Lemma~\ref{lem:d10-splitting}(a)--(b) proves that
+  $I \cap J$ and $(I : J)$ are defined over $L$.
+\item If $R = A_\pp$ is a \emph{horizontal} point ($\pi \in R^\times$),
+  \code{formOfHorizontalLocalization} (\code{HorizontalLocalizationForm.lean:112})
+  enlarges $L$ using a residue-quotient form $L_T$ of $\kappa(\pp)$ so that
+  $R = L.\mathrm{baseChangeSubalgebra}((A')_{\pp \cap A'})$ (inverting units
+  of the form $1 + \sum e_j z_j$ inside the base-change ring), reducing to
+  Noetherian $(A')_{\pp \cap A'}$ and \code{idealFormStableInterColonComap}.
+\item If $R = A_\pp$ is a \emph{vertical} point ($\pi \in \mm_R$),
+  \code{formOfVerticalLocalization_of_split_of_linearIndep}
+  (\code{VerticalLocalizationForm.lean:63}) proves
+  $R = L.\mathrm{baseChangePoint}(R')$ with $R' = (A')_{\pp \cap A'}$
+  Noetherian, and \code{idealFormStableAtVerticalPoint_of_integersSplit}
+  (\code{IdealFormVerticalPoint.lean:129}) clears denominators in
+  \code{baseChangeSubalgebra} to show $I \cap J$ and $(I : J)$ are defined over
+  $L$.
+\end{itemize}
+In all three cases, \code{fg_inf_and_fg_colon_span_of_isNoetherianRing}
+(\code{NoetherianLocalization.lean:60}) lifts finite generating sets of the
+contracted ideals in the Noetherian ring $L.\mathrm{restrictSubalgebra}(R)$
+back to $R$. Note that \code{coh} immediately supplies
+\code{specLocalization_rankOneBase}, \code{grading_rankOneBase}, and
+\code{varietyProperties_rankOneBase} (\code{RankOneBaseAxioms.lean:41-75}).
+
+\emph{Fields (13) \code{cuFG} and (2) \code{complementOfOpenIsZeroLocus}}
+(\code{ExtendFromCoherence.lean:46,104}, \code{CloseUpSpan.lean:8},
+\code{ComplementOfOpenZeroLocus.lean:9}):
+Given a separated model $V$, a coherent ideal sheaf $J$ on $V$, and an affine
+chart $A$, cover $\Spec(A) \cap V$ by finitely many affine charts $B \in s$ on
+which $J(B) = \langle S_B \rangle$. Then
+$\code{extendFrom}(V, J, A) = A \cap \bigcap_{B \in s} \Span_B(S_B)$. Choose a
+common form $L$ defining $A$, every $B \in s$, and containing every $S_B$.
+Finite induction on $s$ via \code{isIdealDefinedOverForm_inter} proves that
+$\code{extendFrom}(V, J, A)$ is defined over $L$, hence finitely generated over
+$A$ since $L.\mathrm{restrictSubalgebra}(A)$ is Noetherian. This gives
+\code{cuFG} and coherence of \code{extendFrom}, from which
+\code{complementOfOpenIsZeroLocus} follows directly.
+
+\emph{Fields (12) \code{contrFG} and (18) \code{contrFGle}}
+(\code{ContractionFiniteness.lean:29},
+\code{ContractionConstantMembership.lean:9},
+\code{IdealFormPowUniformizer.lean:15,125}):
+Let $z \le \xi$ be points and $S \subset \xi$ a finite set whose $\xi$-span
+$I'$ contains a nonzero constant $c \in \OO_{\Eb}$. In \code{contrFG}, if
+$\pi \in \xi^\times$ (horizontal), choose $N$ with $\vE(\pi^N/c) \le 1$; then
+$c^{-1} = \pi^{-N}(\pi^N/c) \in \xi$, so $I' = \xi$ and $I' \cap z = \langle 1 \rangle$.
+When $\xi$ (hence $z$) is vertical (also assumed directly in \code{contrFGle},
+where $z$ and $\xi$ may lie on distinct charts $A, A'$), choose a form $L$
+defining $A$ (and $A'$) and containing $S$, and pick $n \in \N$ with
+$\vE(L.\lvarpi^n / c) \le 1$, so $L.\lvarpi^n \in I'$. Since
+$R / (L.\lvarpi^n) \cong L.\mathrm{baseChangeSubalgebra}(R') / (L.\lvarpi^n)$,
+\code{idealFormComapOfPowUniformizerMem} shows $I' \cap z$ is defined over $L$,
+hence finitely generated by Noetherianity of $L.\mathrm{restrictSubalgebra}(z)$.
+
+\emph{Field (16) \code{closure_horizontal}}
+(\code{HorizontalClosure.lean:7}, \code{HorizontalClosureCoherence.lean:47},
+\code{HorizontalPrimeSpan.lean:18}):
+Let $\xi \neq \top$ be a horizontal point of a model $W$ (some $c$ of norm
+$e^{-1}$ is a unit in $\xi$, forcing $\pi \in \xi^\times$ by
+\code{isUnitIn_uniformizer_of_exists_valuation_eq}). On any chart $A$ of $W$,
+if $A \not\le \xi$ the closure ideal is $\langle 1 \rangle$; if $A \le \xi$,
+then $\xi = A_\pp$ with $\pi \in (A_\pp)^\times$. Choose a form $L$ of $A$ and
+a residue-quotient form $L_T$ of $\kappa(\pp)$
+(\code{fieldFormOfResidueQuotient}, \code{ResidueQuotientFieldForm.lean:53}).
+Writing $\pp = \ker(A \to \kappa(\pp))$, \code{kernelHasForm} shows $\pp$ is
+defined over $L$, yielding a finite generating set $T$ of $\pp$ in $A$
+(\code{HorizontalPrimeSpan.lean:18}), and checking stalks $A_\qq$ according to
+$A_\qq \le A_\pp$ versus $A_\qq \not\le A_\pp$ identifies the closure ideal
+sheaf with $\Span_{A_\qq}(T)$.
+
+\emph{Field (20) \code{mBd}}
+(\code{NonunitsNormBoundAtLocalization.lean:12}, \code{NonunitNormBound.lean:10}):
+Given a point $R = A_\pp$, a valuation/norm $\eta$ with $\eta \le 1$ on $R$ and
+$\eta < 1$ on $\mm_R$, and a field of definition $K_0 = L_0.\mathrm{incl}(\cdot)$,
+enlarge $L_0 \le L$ so $A$ is defined over $L$. Since
+$A' = L.\mathrm{restrictSubalgebra}(A)$ is Noetherian, $q := \pp \cap A'$ has
+finitely many generators $s_1,\dots,s_m$. Every nonunit
+$x \in L.\mathrm{restrictSubalgebra}(A_\pp)$ writes as $x = a/d$ with
+$a \in q$ and $d \in A' \setminus q$, hence lies in the
+$(L.\mathrm{restrictSubalgebra}(A_\pp))$-span of $\{s_1,\dots,s_m\}$. Since
+each $s_i \in \mm_R$, $c := \max_i \eta(s_i) < 1$ bounds $\eta(f)$ uniformly
+for all $f \in \mm_R \cap K_0$.
+
+\emph{Field (21) \code{yPrime}} (\code{LogChartNearGoodPoint.lean:11,17}):
+Because $\Eb$ is algebraically closed (\code{g.ground.1}), it is perfect.
+Combining \code{specLocalization_rankOneBase}, \code{varietyProperties_rankOneBase},
+the perfect-base finite-type dimension formula, formal unramifiedness
+injectivity, normality of monoid-term algebras over a perfect field, and
+Gordan's lemma (\code{polytopeMonoidFinitelyGenerated}) yields
+\code{logChartNearGoodPoint_of_rankOneBase}, whence every free log-chart
+parameter $y_i$ generates a prime principal ideal in $R$:
+$fg/y_i \in R \implies f/y_i \in R \lor g/y_i \in R$.
+\end{proof}
+
+\begin{proposition}[Cluster II, part 1: Krull's Principal Ideal Theorem, height-one valuation rings, and intersection]
+\label{prop:d10-krull}
+For any $g : \code{RankOneBase kk}$, fields \textup{(6)}~\code{pit},
+\textup{(5)}~\code{kr}, and \textup{(7)}~\code{ht1Inter} hold at every point
+$R = A_\pp$ (\code{HeightOneLocalizations.lean:49,62,161}).
+\end{proposition}
+
+\begin{proof}
+We use the flat Noetherian descent engine of Lemma~\ref{lem:d10-splitting}(c)
+and \code{NoetherianGoingDownBase.lean}.
+
+\emph{(6) \code{pit}}: Let $P \in \operatorname{minPrimes}(fR)$ for $f \in R$,
+and suppose for contradiction $0 < Q < P$ is a strict chain of primes in $R$.
+Choose $0 \neq y \in Q$ and $z \in P \setminus Q$, and pick a form $L$ defining
+$A$ such that $f, y, z \in L.\mathrm{incl}(R')$ where
+$R' = L.\mathrm{restrictSubalgebra}(R)$. Because $R' \to R$ is flat,
+Going-Down (\cite[Tag~00HS]{stacks}) implies
+$P \cap R' \in \operatorname{minPrimes}(f' R')$
+(\code{under_mem_minimalPrimes_span_singleton},
+\code{NoetherianGoingDownBase.lean:10}). By Krull's Principal Ideal Theorem in
+the Noetherian ring $R'$ (\cite[Tag~00KV]{stacks}), $\htp(P \cap R') \le 1$,
+contradicting $0 < Q \cap R' < P \cap R'$ (witnessed by $y', z'$, L71).
+
+\emph{(5) \code{kr}}: Let $P \subset R$ be a nonzero prime with $\htp(P) \le 1$,
+and pick $0 \neq y \in P$. To verify the valuation condition $x \in R_P$ or
+$x^{-1} \in R_P$ for an arbitrary $x \in K$, choose $L$ defining $A$ with
+$x, y \in L.\mathrm{incl}(L.\mathrm{FormField})$. By Going-Down,
+$q := P \cap R'$ is nonzero of height $\le 1$ (\code{height_under_le_one}, L26)
+in the normal Noetherian domain $R'$, so $(R')_q$ is a DVR
+(\cite[Tag~031O]{stacks}), giving $x' \in (R')_q$ or $(x')^{-1} \in (R')_q$
+(L92), which pushes forward to $R_P$. To verify rank one (maximality of $R_P$
+among proper valuation overrings of $K$), observe that for any $a \neq 0$ in $R$
+and any $w \in P$, the multiplicative set $(R \setminus P)\cdot\{w^n\}_{n \ge 0}$
+must meet $aR$ (\code{exists_mul_pow_eq_mul_of_height_le_one}, L111): otherwise
+a prime $Q$ disjoint from $(R \setminus P)\cdot\{w^n\}$ containing $aR$ would
+satisfy $0 < Q < P$ (since $w \in P \setminus Q$). Thus every valuation
+overring strictly containing $R_P$ inverts every element of $P$ and hence
+equals $K$.
+
+\emph{(7) \code{ht1Inter}}: Let $x \in \bigcap_{\htp(P)=1} R_P$, and choose a
+form $L$ defining $A$ with $x = L.\mathrm{incl}(x')$. For every height-one
+prime $q \subset R'$, pick $0 \neq f' \in q$; any minimal prime $P$ over
+$L.\mathrm{incl}(f') R$ containing a prime lying over $q$ (or lifting $q$ via
+flat Going-Down plus \code{pit}, \code{exists_height_one_under_eq}, L135) has
+$\htp(P) = 1$ and $P \cap R' = q$. Since $x \in R_P$ implies $x' \in (R')_q$
+for every height-one prime $q$ of the normal Noetherian domain $R'$, Serre's
+criterion / normal domain intersection (\cite[Tag~031T]{stacks}) gives
+$x' \in R'$, whence $x \in R$.
+\end{proof}
+
+\begin{proposition}[Cluster II, part 2: vertical-point dimension formula]
+\label{prop:d10-dimv}
+For any $g$ of type \code{RankOneBase kk}, field \textup{(9)}~\code{dimV} holds
+(\code{DimensionFormulaVertical.lean:121}): for every vertical point $R = A_\pp$
+with $\trdeg_{\Eb}(K) = n$,
+\[
+  \dim\!\big(R / \mm_{\Eb} R\big) + \trdeg_k(\kappa(R)) = n.
+\]
+\end{proposition}
+
+\begin{proof}
+Choose a form $L$ defining $A$; then $R' := L.\mathrm{restrictSubalgebra}(R)$
+is a vertical point over the DVR $\OO_{L.E}$ with
+$\trdeg_{L.E}(L.\mathrm{FormField}) = n$
+(\code{TranscendenceDegreeFormField.lean:23}). Over any DVR,
+\code{specialFiberDimensionFormula}
+(\code{NoetherianDiscreteBase/SpecialFiberDimensionFormula.lean:14},
+\code{VerticalDimensionFormula.lean:185}) chooses a residue transcendence basis
+$W_1,\dots,W_d$ of $\kappa(R') / \kappa(\OO_{L.E})$ and a system of parameters
+$L.\lvarpi, s_1,\dots,s_h$ ($h = \dim(R'/(L.\lvarpi))$); then $A'$ is
+quasi-finite at $\pp' = \pp \cap A'$ over $\OO_{L.E}[W, s]$, and the dimension
+formula over a DVR (\cite[Tags~02II, 00OG]{stacks}) gives $h + d = n$. To lift
+this identity to $R$:
+\begin{enumerate}[nosep,label=(\roman*)]
+\item \code{UniformizerQuotient.lean:9,63,90}
+  (\code{nonempty_quotient_uniformizerForm_ringEquiv}) proves that the natural
+  map $R'/(L.\lvarpi) \to R/\mm_{\Eb} R$ is a \emph{ring isomorphism}
+  (surjectivity comes from \code{g.full} reducing $\OO_{\Eb}$-coefficients
+  modulo $\mm_{\Eb}$ into $L.E$, and injectivity from \code{g.unif} plus
+  adapted-basis splitting), so $\dim(R/\mm_{\Eb} R) = \dim(R'/(L.\lvarpi)) = h$.
+\item \code{isResidueTranscendenceBasis_inclusion}
+  (\code{DimensionFormulaVertical.lean:30}) pushes $W_1,\dots,W_d$ forward to a
+  residue transcendence basis of $\kappa(R)/k$, since any integral polynomial
+  over $\Eb$ is approximated modulo $\mm_{\Eb}$ by an integral polynomial over
+  $L.E$ via \code{g.full}. Thus $\trdeg_k(\kappa(R)) = d$ and $h + d = n$.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Cluster II, part 3: rank-one valuation domination]
+\label{thm:d10-domrk1}
+Let $g$ of type \code{RankOneBase kk} satisfy \code{hR : NormalizationIsFG g.vE}.
+Then field \textup{(8)}~\code{domRk1} holds (the sole field using
+\code{NormalizationIsFG}, \code{LevelBlowupCharts/RankOneDomination.lean:42}):
+for any point $R = A_\pp \neq \top$, any valuation ring $O$ of $K$ dominating
+$R$, and any finite subset $S \subset \mm_O$, there exists a rank-one
+(Archimedean) valuation ring $W$ of $K$ dominating $R$ with $S \subset \mm_W$.
+\end{theorem}
+
+\begin{proof}
+Split into two cases according to \code{IsVertical g R}:
+
+\emph{Horizontal case ($\neg \code{IsVertical g R}$,
+\code{ArchimedeanDomination.lean:32}):}
+Since $\pi \in R^\times \subset O^\times$, $O$ contains all of $\Eb$. Adjoining
+$S$ to $A \cdot \Eb$ yields a finite-type $\Eb$-algebra $A_0 \le O$ over the
+algebraically closed field $\Eb$, and the field-base Archimedean domination
+theorem (\code{exists_isArchimedeanSubalgebra_dominates_of_isValuationSubalgebra})
+produces a rank-one valuation ring $W$ dominating $R$ with $S \subset \mm_W$.
+(This branch does not use \code{hR}.)
+
+\emph{Vertical case ($\code{IsVertical g R}$,
+\code{RankOneDomination.lean:17}, \code{ArchimedeanDominationOfForm.lean:25}):}
+\begin{enumerate}[nosep,label=\arabic*.]
+\item Choose a form $L$ defining $A$ with $S = L.\mathrm{incl}(S_s)$ for a
+  finite $S_s \subset L.\mathrm{FormField}$.
+\item \textbf{Finite normalization descent (\code{fgNormalizationOfForm},
+  \code{FiniteNormalizationOfForm.lean:188}):}
+  For any finitely generated $\OO_{L.E}$-subalgebra
+  $A' \subset L.\mathrm{FormField}$, the base change
+  $A := L.\mathrm{baseChangeSubalgebra}(A')$ is finitely generated over
+  $\OO_{\Eb}$ and satisfies $L.\mathrm{restrictSubalgebra}(A) = A'$. By
+  \code{hR}, $\widetilde{A}$ is finitely generated over $A$, hence admits a
+  nonzero conductor $c \in A$ with $c \widetilde{A} \subseteq A$
+  (\code{exists_conductor_of_normalization_fg}, L99). Multiplying $c$ into $A'$
+  via \code{exists_denominator_mul_mem_baseChangeSubalgebra} (L46, clearing
+  algebraic constants over $L.E$) produces a nonzero $d \in A'$ with
+  $d \cdot \widetilde{A'} \subseteq A'$. Since $A'$ is Noetherian, the
+  $A'$-submodule $\widetilde{A'} \subseteq d^{-1} A'$ is finitely generated
+  (\code{normalization_fg_of_common_denominator}, L127;
+  \code{normalizationFiniteAtForm}, \code{NormalizationFiniteAtForm.lean:56}).
+\item \textbf{Discrete-base rank-one domination}
+  (\code{existsRankOneValuationRingDominating_of_normalizationFinite},
+  \code{EqualCharacteristic/RankOneValuationDomination.lean:31}):
+  Over the Noetherian discrete base $L.\mathrm{valuation}$, let
+  $O_0 := O \cap L.\mathrm{FormField}$, set $A_1 := A'[S_s] \le O_0$, and let
+  $q := A_1 \cap \mm_{O_0} = \langle t_1,\dots,t_r \rangle$. Pick a generator
+  $x_0 \in \{t_1,\dots,t_r\}$ of minimal $O_0$-valuation, form the affine blowup
+  chart $A_2 := A_1[t_1/x_0,\dots,t_r/x_0] \le O_0$, normalize $A_2$ to
+  $\widetilde{A_2}$ (finitely generated by Step~2), let $R_3$ be the center of
+  $O_0$ on $\widetilde{A_2}$, and localize at a minimal prime $P$ over
+  $x_0 R_3$. By discrete-base \code{pit} and \code{kr}
+  (\code{KrullPropertiesAtPoints.lean:31,36}), $O' := (R_3)_P$ is a rank-one
+  valuation ring of $L.\mathrm{FormField}$ dominating $R'$ with
+  $S_s \subset \mm_{O'}$.
+\item \textbf{Extension and Archimedean lift:}
+  \code{valuationRingExtendsFromForm} (\code{ValuationRingExtension.lean:80})
+  extends $O'$ to a valuation subring $W \subset K$ contracting to $O'$,
+  satisfying $v_W(c) < 1$ whenever $\vE(c) < 1$, and dominating
+  $L.\mathrm{baseChangePoint}(R') = R$. Finally, because $K / L.\mathrm{FormField}$
+  is algebraic, every valuation value in $K$ has a positive integer power in
+  $L.\mathrm{FormField}$, so \code{isArchimedeanSubalgebra_of_restrictSubalgebra}
+  (\code{ArchimedeanRestriction.lean:43}) lifts Archimedeanness from $O'$ to $W$.
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Cluster III: fields of definition, power-series coefficient spans, \'etale descent, and residue maps]
+\label{prop:d10-cluster3}
+For any $g : \code{RankOneBase kk}$, fields \textup{(15)}~\code{levEx},
+\textup{(3)}~\code{coefFG}, \textup{(11)}~\code{coefFGComb},
+\textup{(10)}~\code{transLev}, \textup{(19)}~\code{etale_series_of_form},
+\textup{(4)}~\code{etRelLev}, and \textup{(17)}~\code{resLev} hold unconditionally.
+\end{proposition}
+
+\begin{proof}
+\emph{(15) \code{levEx}} (\code{FieldOfDefinitionExistence.lean:6},
+\code{FieldFormExistence.lean:9}, \code{FieldFormRange.lean:80}):
+Given an essentially finite-type presentation of $K$ over $\Eb$ as the fraction
+field of $\Eb[x_1,\dots,x_n]/\langle G_1,\dots,G_r\rangle$, choose a discrete
+subfield $L.E$ containing all coefficients of $G_1,\dots,G_r$; setting the form
+field to $L.E(x_1,\dots,x_n)$ yields a \code{FunctionFieldForm g K},
+and \code{fieldFormRangeIffIsLevel_of_fieldFormExists} identifies fields of
+definition precisely with the images $L.\mathrm{incl}(\cdot)$ of forms.
+
+\emph{(3) \code{coefFG}} (\code{CoeffSpanValuation.lean:8},
+\code{CoeffSpanFiniteGeneration.lean:12}):
+Given $F \in K[[\sigma]]$ with coefficients $c_d \in R \cap L_0.\mathrm{incl}(\cdot)$,
+enlarge $L_0 \le L$ so the ambient chart $A$ is defined over $L$. Each
+$c_d$ writes as $u_d \cdot L.\mathrm{incl}(a_d)$ with $u_d \in R$ and
+$a_d \in A' = L.\mathrm{restrictSubalgebra}(A)$. The ideal
+$J := \{a \in A' \mid L.\mathrm{incl}(a) \in \Span_R(\{c_d\})\}$ is finitely
+generated because $A'$ is Noetherian; expressing its finitely many generators
+in terms of finitely many $c_d$ extracts a finite generating subfamily of
+$\Span_R(\{c_d\})$.
+
+\emph{(11) \code{coefFGComb}} (\code{CoefficientVectorSpan.lean:13,24}):
+Given finitely many series $P : \iota \to K[[\sigma]]$ with coefficients in
+$R \cap L_0.\mathrm{incl}(\cdot)$, enlarge $L_0 \le L$ so
+$R' := L.\mathrm{restrictSubalgebra}(R)$ is Noetherian. The coefficient vectors
+$v_d \in (R')^\iota$ generate a submodule of the Noetherian $R'$-module
+$(R')^\iota$, hence are spanned over $R'$ (and thus over $R$) by finitely many
+$v_{d_1},\dots,v_{d_k}$.
+
+\emph{(10) \code{transLev}} (\code{TranslationPowerSeries.lean:8},
+\code{TranslationPreservesFieldOfDefinition.lean:9}):
+Start with a field of definition $K_1 = L.\mathrm{incl}(\cdot)$, enlarge by
+finitely many constants from $\Eb$ to contain the separating coordinates $x_i$
+and the coefficients of minimal polynomials of generators of $K_0$ over
+$\Eb(x)$, yielding $K_2$ and a subfield $F \le K_2$ over which $K_2/F$ is
+separable, hence formally unramified. Since $\tau_0(x_i)$ and $\tau_0(c)$ have
+coefficients in $K_2$, formal unramifiedness forces $\tau_0(f) \in K_2[[\sigma]]$
+for all $f \in K_2$.
+
+\emph{(19) \code{etale_series_of_form} and (4) \code{etRelLev}}
+(\code{EtaleModelLevels.lean:57}, \code{FlatLiftOfEtale.lean:42,93},
+\code{EtaleSeriesCoefficients.lean:12}, \code{EtaleFlatnessRelation.lean:10}):
+Given an \'etale algebra $t : A[\sigma] \to B \subset A[[\sigma]]$ sending
+$C(a) \mapsto \tau(a)$ and $X_i \mapsto X_i$ where $\tau$ preserves a form $L_0$,
+\code{eventually_exists_etale_model} descends $t$ (using finite presentation of
+\'etale algebras, \cite[Tag~00U0]{stacks}) to a finitely presented \'etale map
+$t' : A'[\sigma] \to B'$ over $A' = L.\mathrm{restrictSubalgebra}(A)$ for all
+sufficiently large $L \ge L_1$, and formal unramifiedness forces every
+$z \in B'$ to have coefficients in $A'$. Taking $\tau = C$ yields
+\code{etale_series_of_form}. For \code{etRelLev}, given $b, c \in B$ ($b \neq 0$)
+and $x \in A[[\sigma]]$ with coefficients in some field of definition such that
+$bx = c$, pass to a common form $L$ carrying $A'$, $t' : A'[\sigma] \to B'$
+with $b = \varphi(b'), c = \varphi(c')$, and all coefficients of $x$. Because
+$A'$ is Noetherian, the completion map $A'[\sigma] \to A'[[\sigma]]$ is flat
+(\cite[Tag~00MB]{stacks}); twisting by the linear extension automorphism of
+$\tau$ produces a \emph{flat} lift $j : B' \to A'[[\sigma]]$ of $\varphi$
+(\code{exists_flat_lift_of_etale}, \code{FlatLiftOfEtale.lean:42}). Applying
+the equational criterion for flatness (\cite[Tag~00HK]{stacks}) to the relation
+$b' x' - c' \cdot 1 = 0$ yields $a_l \in B'$ and $y_l \in A[[\sigma]]$ with
+$\sum_l \varphi(a_l) y_l = 1$ and $x \varphi(a_l) \in B$ (L93).
+
+\emph{(17) \code{resLev}} (\code{ResidueMapFieldOfDefinition.lean:10},
+\code{ResidueQuotientFieldForm.lean:53}):
+Given a point $\xi = A_\pp$, a surjective residue map $\rho : \xi \to K'$, and
+$K_0 = L_0.\mathrm{incl}(\cdot)$, \code{fieldFormOfResidueQuotient} constructs
+a finite constant extension $L_1 \ge L_0$ such that
+$\rho(\xi \cap L_1.\mathrm{incl}(\cdot)) \subset K'$ is bounded inside a form
+of $K'$ over $L_1.E$ (inheriting linear disjointness) and generates $K'$ over
+$\Eb$, hence is a field of definition of $K'$.
+\end{proof}
+
+%% ============================================================================
+\section{Log-Coordinate Descent and Characteristic-Free Taylor Stability}
+\label{sec:d10-mlocal}
+%% ============================================================================
+
+Cluster~IV consists of \code{logCoordDescends} and Field~(14) \code{mLocal}
+(\code{TaylorStableIdealEqSpanTerms g.vE}). In equal characteristic~$p$, a
+discrete subfield $L.E \le \Eb$ is \emph{not} necessarily perfect, so a
+perfect-base theorem at level $L$ is unavailable; the Lean proof instead uses a
+characteristic-free monomial Hasse-derivative eigenvalue separation argument
+over arbitrary discrete bases.
+
+\begin{theorem}[Unconditional log-coordinate descent (\code{logCoordDescends})]
+\label{thm:d10-logcoord-descends}
+Let $p$ be prime, $k$ an algebraically closed field of characteristic $p$,
+$g : \code{RankOneBase kk}$, $K / \Eb$ a function field,
+$L : \code{FunctionFieldForm g K}$, and $R \subset K$ a vertical point defined
+over $L$. Suppose $C$ is a system of log coordinates on $R$ for the boundary
+ideal $(\pi)$ whose units $C.e_a$, free parameters $C.y_a$, and residue lifts
+$C.W_a$ lie in $L.\mathrm{incl}(L.\mathrm{FormField})$ and whose vertex
+monomials $C.t_{s,a}$ lie in $L.E$. Then there exists a system of log
+coordinates $C'$ on the Noetherian local ring $R' := L.\mathrm{restrictSubalgebra}(R)$
+for the boundary ideal $(L.\lvarpi)$ with \code{SameLogCoord L C C'}
+(\code{FormDescent/ConcaveFunctionIdeals/LevelPropertiesOfDiscrete.lean:155},
+\code{LogCoordinateDescentOfSplitting.lean:14}).
+\end{theorem}
+
+\begin{proof}
+Pull back $e'_a, y'_a, W'_a \in R'$ and $t'_{s,a} \in L.E$ along the injections
+$L.\mathrm{incl}$ and $L.E \hookrightarrow \Eb$. Five axioms of
+\code{LogCoordinates} must be checked on $R'$:
+\begin{enumerate}[nosep,label=\arabic*.]
+\item \emph{Sharpness} (\code{sharp}): immediate from
+  \code{mem_polytopeMonoid_iff_coe} (\code{NonunitsSpanVertices.lean:18}).
+\item \emph{Dimension} (\code{dim}): since $\Eb / L.E$ is algebraic and
+  $K = \Eb \cdot L.\mathrm{FormField}$, $K / L.\mathrm{FormField}$ is algebraic,
+  so $\trdeg_{L.E}(L.\mathrm{FormField}) = \trdeg_{\Eb}(K)$
+  (\code{TranscendenceDegreeFormField.lean:23}).
+\item \emph{Residue transcendence basis and separable simple roots}
+  (\code{res}, \code{sep}): for any integral polynomial $q$ over $\Eb$,
+  \code{g.full} yields an integral polynomial $q_0$ over $L.E$ with
+  $\vE(q - q_0) < 1$ (\code{GroundReduction.lean:15}). Because $R$ is vertical,
+  evaluating $q - q_0$ and $\partial q - \partial q_0$ lands in $\mm_R$,
+  preserving primitivity, nonunit evaluation, and unit partial derivative
+  (\code{ResidueTranscendenceBasisDescent.lean:41,59}).
+\item \emph{Maximal ideal generation} (\code{maxl},
+  \code{NonunitsSpanVertices.lean:93}): Let $J' \subseteq \mm_{R'}$ be the
+  ideal generated by $y'_a$ and all non-invertible polytope monomials over $L$
+  (note $L.\lvarpi \in J'$). By
+  \code{eq_mul_or_valuation_lt_one_of_not_inv_mem_polytopeMonoid} (L31),
+  maximizing $\vE(\prod t_{s,i}^{a_i})$ over vertices $s$ shows that every
+  non-invertible polytope monomial $c \prod e_i^{a_i}$ over $\Eb$ either
+  factors as $u \cdot (c_0 \prod e_i^{a_i})$ with $\vE(u) \le 1$, $c_0 \in L.E$
+  (a generator of $L.\mathrm{incl}(J')$), or has $a = 0$ and $\vE(c) < 1$.
+  Thus for any $x \in \mm_{R'}$, $L.\mathrm{incl}(x)$ belongs to
+  $\Span_R(L.\mathrm{incl}(J') \cup \mm_{\Eb})$. Since
+  $R = L.\mathrm{baseChangePoint}(R')$, clearing a denominator
+  $b \notin L.\mathrm{extendedMaxIdeal}(R')$ and decomposing
+  $b = L.\mathrm{incl}(s) + w$ with $s \in (R')^\times$ and $w$ a
+  small-constant combination via \code{g.full}
+  (\code{ExtendedMaximalIdeal.lean:160}) gives
+  \[
+    L.\mathrm{incl}(sx) = L.\mathrm{incl}(i) + \sum_l d_l L.\mathrm{incl}(u_l),
+    \qquad i \in J',\quad u_l \in R',\quad \vE(d_l) < 1.
+  \]
+  Now \code{exists_adaptedBasis_of_integersSplitOverLevelIntegers}
+  (\code{SmallConstantCombination.lean:8}) refines the admissible basis of
+  Lemma~\ref{lem:d10-splitting}(a) via \code{g.full} (subtracting
+  $L.E$-approximations from $e_1,\dots,e_m$) to an \emph{adapted} basis
+  $e'_0 = 1, e'_1, \dots, e'_m \in \OO_{\Eb}$ satisfying $\vE(e'_j) < 1$ for
+  all $j \ge 1$. Expanding each $d_l = b_l \cdot 1 + \sum_{j=1}^m b_{l,j} e'_j$
+  over $\OO_{L.E}$, the strict ultrametric inequality forces $\vE(b_l) < 1$
+  (for if $\vE(b_l) = 1$, then $\vE(d_l) = 1$, contradiction). Applying
+  Lemma~\ref{lem:d10-splitting}(b) extracts the $j = 0$ coordinate:
+  $sx = i + \sum_l b_l u_l$. By \code{L.unif}, each $b_l \in L.\lvarpi \OO_{L.E} \subseteq J'$,
+  so $sx \in J'$, and since $s \in (R')^\times$ we conclude $x \in J'$.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Characteristic-free monomial Hasse separation at any discrete level]
+\label{thm:d10-monomial-hasse}
+For any discretely valued base $L.\mathrm{valuation}$ (\code{IsDiscreteBase},
+with no perfection assumption on $L.E$) and any Noetherian point $R'$ equipped
+with log coordinates $C'$ and log-Taylor map
+$\tau' : L.\mathrm{FormField} \to L.\mathrm{FormField}[[X_e, X_y, X_W]]$,
+every $\tau'$-stable ideal $I_s \subseteq R'$ is generated by the polytope
+monomials it contains (\code{taylorSeparationAtEveryLevel},
+\code{EqualCharacteristic/NormalizationAtForms/TaylorSeparation.lean:14}).
+\end{theorem}
+
+\begin{proof}
+Write $D_N(f) := \operatorname{coeff}_N(\tau'(f))$ for multi-indices
+$N = (N_e, N_y, N_W)$.
+
+\emph{Case 1: Horizontal ($C'.m = 0$,
+\code{HorizontalMonomialMaximalIdeal.lean:249}).}
+Here $\mm_{R'}$ is generated purely by the free parameters $y_1,\dots,y_c$, and
+$D_\beta(y^{\beta'}) \equiv \delta_{\beta,\beta'} \pmod{\mm_{R'}}$ (L172). If
+$I_s \neq 0$, pick $0 \neq f \in I_s$; by Krull's Intersection Theorem on the
+Noetherian local ring $R'$ (\cite[Tag~00IP]{stacks}), $f$ has a finite
+$\mm_{R'}$-adic order $n$, so $f = \sum_{|\beta|=n} c_\beta y^\beta$ with some
+$c_\beta \notin \mm_{R'}$. Then $D_\beta(f) \in I_s$ is a unit in $R'$, hence
+$I_s = (1)$.
+
+\emph{Case 2: Vertical ($C'.m > 0$,
+\code{VerticalMonomialMaximalIdeal.lean:269} and the
+\code{MonomialHasseSystem} machinery in \code{NoetherianDiscreteBase/*}).}
+Index the monomials $m_p := \lvarpi^{p_0} \prod e_i^{p_{e,i}} \prod y_j^{p_{y,j}}$
+by valid exponents $p = (p_0, (p_e, p_y, 0))$ with $p_y \ge 0$ and
+$(\lvarpi^{p_0}, p_e) \in C'.\mathrm{monoid}$.
+\begin{enumerate}[nosep,label=\arabic*.]
+\item \textbf{Log-Hasse eigenformula} (\code{InverseYRescaling.lean:155,204-209}):
+  Rescaling $X_{y,j} \mapsto y_j^{-1} X_{y,j}$ (\code{rescaleByInvY}) yields
+  $\tau'(m_p) = m_p \cdot \mathrm{rescale}\!\left(\prod_i (1+X_i)^{p_i}\right)$,
+  so the \emph{log-Hasse operator} $\mathcal{L}_N := y^{N_y} D_N$ acts
+  diagonally on monomials:
+  \[
+    \mathcal{L}_N(m_p) = y^{N_y} D_N(m_p) = \binom{p}{N} m_p,
+    \qquad
+    \binom{p}{N} := \operatorname{coeff}_N\!\left(\prod_i (1+X_i)^{p_i}\right).
+  \]
+  Moreover, $D_{N_y(p)}(m_p)$ strips off the $y$-part (\code{yPart_spec}, L180),
+  reducing any monomial $m_p \in I_s$ to a pure $(e,\lvarpi)$-monomial term in
+  $I_s$.
+\item \textbf{Gordan finiteness modulo $\mm_{R'}^n$}
+  (\code{MaximalIdealMonomialSpan.lean:280,284},
+  \code{UnitMonomialExpansion.lean:12}):
+  Because $L.E$ is discretely valued, every nonzero constant factors as
+  $\lvarpi^r \cdot (\text{unit})$, so $\mm_{R'} = \langle m_p \mid p \neq 0 \rangle$
+  and the exponent monoid is finitely generated (Gordan's lemma). Consequently,
+  for every $n \in \N$, the set $F_n := \{p \mid m_p \notin \mm_{R'}^n\}$ is
+  \emph{finite}.
+\item \textbf{Approximate constant lifts via Newton--Hensel iteration}
+  (\code{ApproxConstantLifts.lean:97,131,201}):
+  For any $u \in R'$ and $n \ge 0$, \code{C'.sep} provides a polynomial
+  $q(T, W)$ with $q(u, W) \in \mm_{R'}$ and $\partial_T q(u, W) \in (R')^\times$.
+  Newton iteration lifts $u$ to $l \equiv u \pmod{\mm_{R'}}$ with
+  $q(l, W) \in \mm_{R'}^{n+1}$. Specializing $\tau'$ at $X_W = 0$
+  (\code{taylorZeroW}, where $W_k$ is fixed) and inducting on $|N|$ using the
+  quadratic Taylor remainder (\code{ZeroVariablesSpecialization.lean:198}) proves
+  $D_N(l) \in \mm_{R'}^{n - |N|}$ for all $N \neq 0$ with $N_W = 0$.
+\item \textbf{Unit-monomial expansions}
+  (\code{UnitMonomialExpansionExistence.lean:86}):
+  By induction on $n$, every $g \in R'$ expands modulo $\mm_{R'}^n$ as
+  $g \equiv \sum_{p \in F_n} l_p m_p \pmod{\mm_{R'}^n}$, where each
+  $l_p \in (R')^\times$ is an $n_0$-approximate constant for an arbitrarily
+  prescribed precision $n_0 \ge n$.
+\item \textbf{Eigenvalue separation via Nakayama's lemma}
+  (\code{OneAddXProducts.lean:30,99,156}, \code{LogHasseCombinations.lean:17,69,170}):
+  Over any field (in particular $\kappa(R')$, of any characteristic), the power
+  series $\prod_i (1+X_i)^{p_i}$ for distinct $p.2 \in \Z^\sigma$ are linearly
+  independent (multiply through by $\prod_i (1+X_i)^{B}$ to clear negative
+  exponents and substitute $X_i \mapsto X_i - 1$ to obtain distinct monomials
+  $X^{q(p)}$). By Nakayama's lemma over the local ring $R'$
+  (\code{exists_sum_coeff_prodOneAddXZpow_eq_ite_of_isLocalRing},
+  \code{OneAddXProducts.lean:156}), for every $p_0 \in F_n$ there exists a
+  finite $R'$-linear combination $\mathcal{P}_{p_0} = \sum_{N \in T} c_N \mathcal{L}_N$
+  (supported on $N_W = 0$, with maximum degree $D_m$) such that
+  $\sum_{N \in T} c_N \binom{p}{N} = \delta_{p.2, p_0.2}$ for all $p \in F_n$.
+  Expanding $g \in I_s$ to precision $n_0 = n + D_m$ sends all Leibniz error
+  terms from $D_{N'}(l_p)$ ($N' \neq 0$) into $\mm_{R'}^n$
+  (\code{MonomialHasseSystem.lean:177}), so $\mathcal{P}_{p_0}(g) \in I_s$
+  isolates each fiber modulo $\mm_{R'}^n$:
+  \[
+    \sum_{p \in F_n,\; p.2 = p_0.2} l_p m_p \in I_s + \mm_{R'}^n.
+  \]
+  Factoring out the minimal $\lvarpi$-exponent $p_1$ in the fiber leaves
+  $m_{p_1} \cdot (l_{p_1} + \lvarpi(\cdots)) \in I_s + \mm_{R'}^n$; since
+  $l_{p_1} + \lvarpi(\cdots) \in (R')^\times$, we get $m_{p_1} \in I_s + \mm_{R'}^n$,
+  hence $I_s \subseteq M_n + \mm_{R'}^n$ where $M_n := \langle m_p \in I_s + \mm_{R'}^n \rangle$.
+\item \textbf{Krull's Intersection Theorem}
+  (\code{LogHasseCombinations.lean:170}, \code{UnitMonomialExpansion.lean:34}):
+  Set $M := \langle m_p \mid m_p \in I_s \rangle \subseteq I_s$. For any
+  $t \in \N$ and every $p \in F_t$ with $m_p \notin I_s$, Krull's Intersection
+  Theorem (\cite[Tag~00IP]{stacks}) gives $n_p$ with $m_p \notin I_s + \mm_{R'}^{n_p}$.
+  Setting $n_1 := t + \sum_{p \in F_t} n_p$ forces $M_{n_1} \subseteq M + \mm_{R'}^t$,
+  hence $I_s \subseteq M + \mm_{R'}^t$ for all $t$, so $I_s = M$ by Krull's
+  Intersection Theorem again. Stripping $y$-parts via $D_{N_y(p)}$ finishes
+  the proof.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Field (14) \code{mLocal} and Part~A master assembly]
+\label{thm:d10-mlocal}
+Let $p$ be prime, $k$ an algebraically closed field of characteristic~$p$, and
+$g : \code{RankOneBase kk}$.
+\begin{enumerate}[label=(\alph*)]
+\item (\code{taylorStableIdealEqSpanTerms_of_logCoordDescends},
+  \code{LevelBlowupCharts/TaylorStableIdeal.lean:50})
+  Field \textup{(14)}~\code{mLocal} holds for $g.\vE$: at any point $R$ with
+  log coordinates $C$ and log-Taylor map $\tau$, every $\tau$-stable ideal
+  $I \subseteq R$ is generated by the polytope monomials it contains.
+\item (\code{formDescentProperties_of_normalizationIsFG},
+  \code{formDescentProperties_of_logCoordDescends},
+  \code{FormDescentProperties.lean:96,120})
+  If \code{NormalizationIsFG g.vE} holds, then \code{FormDescentProperties g}
+  holds; unconditionally,
+  \code{LevelIdeals.ResidueCharP.FormDescentProperties} holds.
+\item (\code{algebraFamilyMonoidHypotheses_of_isAlgClosed},
+  \code{FormDescent.lean:45};
+  \code{cubeTowerInputs_of_algebraFamilyMonoidHypotheses},
+  \code{ChartAndTowerPrerequisites.lean:11};
+  \code{LogChartStructure.lean:650})
+  Combining \code{FormDescentProperties g} with \code{[IsAlgClosed kk]} and
+  \code{NormalizationIsFG g.vE} produces
+  \code{AlgebraFamilyMonoidHypotheses g.vE} and all sixteen fields of
+  \code{CubeTowerInputs g.vE}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) In the horizontal regime ($C.m = 0$), invert $\pi$ and apply the
+perfect-base theorem over the algebraically closed field $\Eb$
+(\code{HorizontalStableIdeals.lean:159}). In the vertical regime ($C.m > 0$,
+\code{SeparatingLogCoordinates.lean:42}), take any $f \in I$:
+\begin{enumerate}[nosep,label=\arabic*.]
+\item By \code{existsFormContainingLogCoordsAtVerticalPoint}
+  (\code{FormContainingLogCoords.lean:57}), choose a form $L$ with
+  $f \in L.\mathrm{incl}(R')$, $R$ defined over $L$, $R' = L.\mathrm{restrictSubalgebra}(R)$
+  a Noetherian point, and all $C.e, C.y, C.W, C.t$ contained in $L$.
+\item Apply Theorem~\ref{thm:d10-logcoord-descends} (\code{logCoordDescends})
+  to descend \code{logCoordPiBoundary C} to log coordinates $C'$ on $R'$ for
+  $(L.\lvarpi)$.
+\item Over $L.\mathrm{valuation}$, \code{openConditionDiscreteAtLevels}
+  (\code{OpenConditionDiscrete.lean:40}) supplies \code{LogChartNearGoodPoint}
+  and a log-Taylor map $\tau'$ for $C'$. Since $L.\mathrm{FormField}$ is
+  separable (hence formally unramified) over $L.E(e', y', W')$
+  (\code{SeparatingLogCoordinates.lean:23}),
+  \code{taylorMapCoeffRestriction} (\code{TaylorCoefficients.lean:69}) proves
+  $L.\mathrm{incl}(\operatorname{coeff}_N(\tau' x)) = \operatorname{coeff}_N(\tau(L.\mathrm{incl}(x)))$.
+  Hence $I_s := L.\mathrm{incl}^{-1}(I) \subseteq R'$ is $\tau'$-stable.
+\item Apply Theorem~\ref{thm:d10-monomial-hasse} (\code{taylorSeparationAtEveryLevel})
+  to express $f_s \in I_s$ as an $R'$-linear combination of polytope monomials
+  in $I_s$, and push forward along $L.\mathrm{incl}$
+  (\code{LogCoordinateBoundary.lean:59}).
+\end{enumerate}
+
+(b) Assemble Propositions~\ref{prop:d10-cluster1}--\ref{prop:d10-cluster3},
+Theorem~\ref{thm:d10-domrk1}, and part~(a) into the twenty-one fields of
+\code{FormDescentProperties g} (Table~\ref{tab:d10-21fields}).
+
+(c) \code{algebraFamilyMonoidHypotheses_of_isAlgClosed} combines the twenty-one
+fields with \code{chartGood_of_isAlgClosed} (perfectness of $k$),
+\code{normalizationFinite_of_normalizationIsFG}, \code{PolytopeMonoids}
+(\code{m1}, \code{m2}, \code{faceCutOutByVertices}),
+\code{moveOfLevelMapsToFiniteLevel_of_discretelyValuedBase},
+\code{chartMinimalPrimesSpanFinite_of_discretelyValuedBaseSubfield}, and
+\code{extensionMapsFieldOfDefinitionToPowerSeries};
+\code{LogBlowupProperties.cubeTowerInputs} (\code{LogChartStructure.lean:650-666})
+then constructs \code{CubeTowerInputs g.vE}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact dependency summary of all twenty-one fields of \code{FormDescentProperties g}.}
+\label{tab:d10-21fields}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Cluster & Fields (numbers) & Extra Hypotheses & Core Proof Mechanism \\
+\midrule
+I & \code{coh} (1), \code{complementOfOpenIsZeroLocus} (2), \code{contrFG} (12), \code{cuFG} (13), \code{closure_horizontal} (16), \code{contrFGle} (18), \code{mBd} (20), \code{yPrime} (21) & None & Flat form descent of intersections, colons, uniformizer-power contractions, horizontal kernels, and \code{g.ground.1} perfection \\
+II (a) & \code{kr} (5), \code{pit} (6), \code{ht1Inter} (7), \code{dimV} (9) & None & Flat Going-Down (\cite[Tag~00HS]{stacks}), Noetherian PIT/normality, DVR dimension formula + $R'/(L.\lvarpi) \simeq R/\mm_{\Eb} R$ \\
+II (b) & \code{domRk1} (8) & \code{NormalizationIsFG g.vE} & Conductor descent \code{fgNormalizationOfForm} + discrete blowup/normalization + algebraic Archimedean lift \\
+III & \code{coefFG} (3), \code{etRelLev} (4), \code{transLev} (10), \code{coefFGComb} (11), \code{levEx} (15), \code{resLev} (17), \code{etale_series_of_form} (19) & None & Noetherian module/ideal finiteness, formal unramifiedness, \'etale descent + flat lift $B' \to A'[[\sigma]]$ (\cite[Tags~00MB, 00HK]{stacks}) \\
+IV & \code{mLocal} (14) & \code{logCoordDescends}, $[p\text{ prime}]$, \code{[IsAlgClosed kk]}, \code{[CharP kk p]} & \code{logCoordDescends} (adapted basis) + formal unramifiedness + imperfect-base log-Hasse eigenvalue separation + Krull intersection \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ============================================================================
+\section{Zariski--Riemann Compactness and the Five Induction Inputs}
+\label{sec:d10-five-inputs}
+%% ============================================================================
+
+We now construct the five geometric and algebraic induction inputs discharged
+by \code{dimensionLowering_of_formDescentProperties}
+(\code{FormDescent/Toroidalization/DimensionLowering.lean:21-22}), beginning
+with the Zariski--Riemann compactness theorem that underpins the patching
+engine of Section~\ref{sec:d10-induction}.
+
+\begin{theorem}[Zariski--Riemann compactness and Hausdorffness of normalized tubes]
+\label{thm:d10-zr-compact}
+For any localized frame $A : \code{LocalizedFrame vk}$ built from
+\code{CubeTowerInputs vk}, the normalized valuation tube
+\code{NormalizedTubeSpace A} (equipped with \code{A.F.normTopology}) is compact
+and Hausdorff (\code{compactSpace_normalizedTubeSpace},
+\code{normalizedTubeSpace_isHausdorff},
+\code{LocalizedFrames/TubeRestriction.lean:11-26}; cf.\ Zariski~\cite{zariski1944}).
+\end{theorem}
+
+\begin{proof}
+The compactness proof lives in \code{DimensionFormula/} and enters
+\code{CubeTowerInputs} through \code{algebraicLemmas.tubeTopology.lcompact}:
+\begin{enumerate}[nosep,label=\arabic*.]
+\item \emph{Affine chart seminorms} (\code{NormalizedSeminorms.lean:21-71}):
+  For an affine chart $B$ of $A.F.X$ and a finite generating set $S \subset B$
+  of the pullback boundary ideal $\pi$, let
+  \code{normalizedSeminorms(B, S)} $\subseteq [0,1]^B$ consist of all integral
+  non-archimedean seminorms $v : B \to [0,1]$ extending either $v_k$ or the
+  trivial valuation on $\OO_k$ and normalized by $\max_{s \in S} v(s) = e^{-1}$.
+  By Tychonoff's theorem, $[0,1]^B$ is compact; \code{normalizedSeminorms(B, S)}
+  is the intersection of closed ultrametric, multiplicativity, and boundary
+  relations with the finite union $\bigcup_{s \in S} \{v(s) = e^{-1}\}$, hence
+  closed and compact (\code{isCompact_normalizedSeminorms}, L57-71).
+\item \emph{Chart tubes} (\code{CompactChartTubes.lean:9-76}):
+  The canonical map $\Phi$ from \code{normalizedSeminorms(B, S)} to
+  \code{SeminormPoint vk K} is continuous into \code{A.F.normTopology}
+  (on $\Spec B$, every coherent cosupported ideal $J$ has a finite generating
+  set $T \subset B$, so \code{idealNorm}$(J, \Phi(v)) = \max_{t \in T} v(t)$
+  is continuous in the product topology) with image
+  $A.F.\mathrm{normalizedTube} \cap A.F.\mathrm{tube}(\Spec B)$, which is
+  therefore compact.
+\item \emph{Global normalized tube and Hausdorffness}
+  (\code{CompactValuationSpace.lean:17-42,91-106}, \code{TubeTopology.lean:9-14}):
+  Every open subspace $V \subseteq W$ of an admissible blowup is covered by
+  finitely many affine charts $B \in s$, so
+  $A.F.\mathrm{normalizedTube} \cap A.F.\mathrm{tube}(V)$ is a finite union of
+  compact sets, hence compact; taking $W = V = A.F.X$ gives compactness of
+  $A.F.\mathrm{normalizedTube}$. Combining with point separation
+  (\code{TubePointsSeparated}) yields \code{T2Space (NormalizedTubeSpace A)}.
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Inputs (1) and (2): codimension bound and Abhyankar inequality]
+\label{prop:d10-codim-abhyankar}
+Under \code{CubeTowerInputs g.vE}:
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{\code{HasCodimDimAddRank g.vE}}
+  (\code{PowerSeriesCoefficients/CodimensionDimension.lean:12-28},
+  \code{ChartAxioms/LogChartStructure.lean:648-649}):
+  Every localized frame $A$ satisfies
+  $A.\mathrm{CodimLE}(A.\mathrm{degreeZeroTrdeg} + A.\mathrm{rank})$.
+\item \textbf{\code{AbhyankarInequalityForAllFrames g.vE}}
+  (\code{LocalizedFrames/AbhyankarInequalityForFrames.lean:45-68};
+  cf.\ Abhyankar~\cite{abhyankar1956}):
+  For every localized frame $A$, every $w \in A.F.\mathrm{normalizedTube}$, and
+  any $r$-tuple of pairs of stable ideals $a, b : \mathrm{Fin}\,r \to \code{IdealSheaf}$,
+  if the real vector $\big(\log\|a_l\|_w - \log\|b_l\|_w\big)_{l=1}^r$ is
+  $\Q$-linearly independent, then
+  \[
+    r \le A.\mathrm{degreeZeroTrdeg} + A.\mathrm{rank} + 1.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For any $w \in A.F.\mathrm{tube}(A.F.X)$ with center $R \in A.F.X$
+($1 \in A.F.\pi(w.R)$), choose a presentation word $l$ at $R$
+(\code{TranscendenceDegreeRank.lean:22-28}) and the unique Gauss point $\eta$
+with center $\xi \in A.F.X$. Applying the residue-field transcendence bound
+to the generic point $\top \in A.F.X$ (L80-97) yields the exact identity
+\[
+  \trdeg_k(A.K) = A.\mathrm{degreeZeroTrdeg} + A.\mathrm{rank}.
+\]
+Witnessing \code{CodimLE} with $s = 0$ (empty family \code{Fin.elim0},
+algebraically independent by \code{leadingCoeffsAlgIndependent_fin_zero}, L50-63)
+gives $\trdeg_k(A.K) \le 0 + (A.\mathrm{degreeZeroTrdeg} + A.\mathrm{rank})$.
+
+(b) For each $l \in \mathrm{Fin}\,r$, choose generators $f_l, g_l \in w.R$
+attaining $\|a_l\|_w = w.v(f_l) > 0$ and $\|b_l\|_w = w.v(g_l) > 0$
+(\code{AbhyankarInequalityForFrames.lean:12-20}). Since $w.v > 0$ forces
+membership in $(w.R)^\times$ (\code{unitOfPos},
+\code{AlgebraicIndependenceOfLogValuations.lean:100}), the elements
+$u_l := f_l g_l^{-1} \in (w.R)^\times$ satisfy
+$\log v_w(u_l) = \log\|a_l\|_w - \log\|b_l\|_w$.
+Now because $g.\vE$ has the discretely valued subfield $E_0$ with uniformizer
+$\lvarpi_0$ ($\gamma := \log v_k(\lvarpi_0) < 0$) over which $\Eb$ is
+algebraic, any nonzero $c \in \Eb$ satisfies a nontrivial polynomial over $E_0$;
+the ultrametric tie lemma (\code{exists_ne_valuation_eq_of_sum_eq_zero},
+\code{LogUniformizerValue.lean:6-18}) forces two distinct monomials to share
+maximal valuation, giving $\log v_k(c) \in \Q \cdot \gamma$ (L64-87), hence
+$\log v_w(\mathrm{const}_w(c)) \in \Q \cdot \gamma$.
+By the linear-algebra exchange lemma (\code{le_add_one_of_linearIndependent_cons},
+L90-120), dropping at most one coordinate from $\{1,\dots,r\}$ produces a
+subset $e : \mathrm{Fin}\,s \hookrightarrow \mathrm{Fin}\,r$ with $r \le s + 1$
+such that $(\gamma, \log v_w(u_{e(1)}), \dots, \log v_w(u_{e(s)}))$ is
+$\Q$-linearly independent.
+If a nonzero polynomial $P \in \Eb[X_1,\dots,X_s]$ vanished on $(u_{e(i)})$,
+the ultrametric tie lemma applied to
+$\sum_{d \in \supp P} P_d \prod_i u_{e(i)}^{d_i} = 0$ would equate the
+valuations of two distinct multi-indices $d \neq d'$, giving a nontrivial
+$\Q$-linear relation
+$(q - q')\gamma + \sum_i (d_i - d'_i)\log v_w(u_{e(i)}) = 0$, a contradiction
+(\code{algebraicIndependent_of_linearIndependent_log_valuation},
+\code{AlgebraicIndependenceOfLogValuations.lean:10-58}). Hence
+$s \le \trdeg_{\Eb}(A.K) = A.\mathrm{degreeZeroTrdeg} + A.\mathrm{rank}$, and
+therefore $r \le s + 1 \le A.\mathrm{degreeZeroTrdeg} + A.\mathrm{rank} + 1$.
+\end{proof}
+
+\begin{proposition}[Input (3): \code{PatchingAlongSliceForAllFrames}]
+\label{prop:d10-slice-patching}
+Under \code{CubeTowerInputs g.vE}, \code{PatchingAlongSliceForAllFrames g.vE}
+holds (\code{LocalizedFrames/PatchingAlongSlice.lean:12-48}): given a
+one-variable cube $\code{IsCube A B i v N}$ ($\mu := v(\mathrm{default})$),
+stable ideals $a, b, J, s_1, s_2$ on $A$, $M > 0$, and a stable ideal $\Xi$ on
+$B$, there exists a stable ideal $r$ on $A$ such that for every
+$w \in A.F.\mathrm{normalizedTube}$ with slice radius
+$t := (\log\|a\|_w - \log\|b\|_w)/M \in [-N, 0]$, if $\Xi$ bounds
+$i^*a, i^*b, i^*J$ on the wall fiber
+$\mathrm{Ov}(w) := \{u \in B.F.\mathrm{normalizedTube} \mid u|_A = w,\; \log u.v(\mu) = t\}$,
+then $r$ bounds $J$ at $w$, and for $s \in \{s_1, s_2\}$ bounding $a, b$ at $w$,
+$\Xi \sim i^*s$ on $\mathrm{Ov}(w)$ implies $r \sim s$ at $w$.
+\end{proposition}
+
+\begin{proof}
+First establish \code{existsSimultaneousSlices_of_cubeFamilyProperties}
+(\code{SimultaneousSlices.lean:10-38}) for a reference triple $(a_0, b_0, \Xi_0)$
+and a finite family $(a_l, b_l, \Xi_l)$:
+\begin{enumerate}[nosep,label=\arabic*.]
+\item Refine each $\Xi$ via \code{C.see.step} to $Y_1, X_{1,l}$ principalizing
+  $\code{wallProductIdeal} = i^*a \cdot i^*b \cdot (\mu^M i^*b + i^*a)$, then
+  refine $(Y_1, X_1)$ simultaneously via \code{C.see.characterDegree} to
+  $(Y_2, X_2)$ preserving pointwise equivalence on wall points.
+\item Apply \code{Fm.torify} (\code{WallTorification}) to blow up by
+  the ideal \code{torificIdeal}$(i, \mu, M) = \prod_{l < M}$ \code{weightIdeal}$(i, \mu, l)$,
+  obtaining $Y_3, X_{3,l}$ whose integral closure at wall points equals
+  $X_2^d \cdot \code{torificIdeal}$ and preserves \code{HasLogCoordinates} on
+  both $B$ and the contracted center $R''.\mathrm{comap}(i)$ on $A$.
+\item Apply \code{Fm.quot} (\code{WallQuotient}) to contract $Y_3, X_{3,l}$
+  along the wall to stable ideals $r_0, r_l$ on $A$ such that for any wall
+  point $R' \in \Bl^\nu(B, X_3)$, $R'.\mathrm{comap}(i) \in \Bl^\nu(A, r)$,
+  $a$ and $b$ are principal at $R'.\mathrm{comap}(i)$, and
+  $R' \in \Bl^\nu(B, i^*r \cdot (\mu^M i^*b + i^*a))$.
+\item By \code{LocalizedFrames/SliceModels.lean:18-111}
+  (\code{exists_monomials_span_torificIdeal_eq},
+  \code{isSlice_of_sliceModels}), whenever $u.v(\mu) = 1$ or $\Xi = i^*s$ with
+  log coordinates at $w$, \code{torificIdeal} is generated by monomials at $R'$,
+  making $R' \mapsto R''$ a log blowup; this yields bidirectional equivalence
+  between $i^*r$ and $\Xi$ on the wall, and \code{WallDetection.lean} transfers
+  $\Xi_l \sim \Xi_0$ at $u$ to $r_l \sim r_0$ at $w$.
+\end{enumerate}
+Specializing \code{existsSimultaneousSlices} to $n = 2$ with
+$\Xi := (i^*s_1, i^*s_2)$ (\code{SliceIdealAtWallPoint.lean:26-67}) yields
+$r_0$; finally, for any $w$ with $-N \le t \le 0$, \code{Fm.cube_properties}
+produces a lift $u \in B.F.\mathrm{normalizedTube}$ over $w$ with
+$u.v(\mu) = e^t$, putting $(u, w)$ on the wall $\mathrm{Ov}(w)$ and concluding
+\code{PatchingAlongSliceForAllFrames} (\code{PatchingAlongSlice.lean:12-48}).
+\end{proof}
+
+\begin{theorem}[Input (4): \code{PatchingForFamiliesOfCodim}]
+\label{thm:d10-family-patching}
+Under \code{CubeTowerInputs g.vE}, \code{PatchingForFamiliesOfCodim g.vE} holds
+(\code{LocalizedFrames/PatchingForFamilies.lean:19-73},
+\code{PointwisePrincipalizationInduction.lean:13-116}): for any frame $A$ with
+$A.\mathrm{CodimLE}(m)$ and $A.\mathrm{ExtendsEquivalenceBelowCodim}(m)$, any
+reference stable ideal $s_0$ on $K_0$ and finite family $s_l$ on $K_l$, any
+target ideal $I$, and thresholds $x' < x$ for $\log\|a\| - \log\|b\|$, there
+exist simultaneous refinements $t_0, t_l$ dominating $s_0, s_l$ and bounding
+$I$ on normalized-tube neighborhoods, preserving $s_l \sim t_l$ where $s_l$
+already bounds $I$, and gluing $t_l \sim t_0$ on
+$K_l \cap \{\log\|a\| - \log\|b\| \le x'\}$ from $s_l \sim s_0$ on $\{\le x\}$.
+\end{theorem}
+
+\begin{proof}
+By \code{C.bound}, choose uniform Taylor truncation orders $\nu_0, \nu_l$ such
+that \code{maxTaylorCoeffNorm}$(s, I, \nu, w) =$ \code{supNormOnBall}$(s, I, 1, w)$
+whenever $s$ has log coordinates at $w$, and set $\nu := \max(\nu_0, \sup_l \nu_l)$.
+Using open neighborhoods formed by intersecting the \code{BoundsIdealAt} locus
+with either the equivalence locus $s_l \sim s_0$ (on $\{\le x\}$) or
+$\{\log\|a\| - \log\|b\| > x\}$ (by continuity,
+\code{PrincipalizationUpToOrder.lean:57-70}), \code{patchingForFamilies_of_forall_order}
+(\code{PatchingForFamilies.lean:19-65}) reduces the theorem to
+\code{HasPointwisePrincipalizationUpToOrder} at $(x'+x)/2 < x$, which we prove
+by induction on Taylor order $\nu$
+(\code{PrincipalizationUpToOrder.lean:34-55}):
+\begin{itemize}[nosep]
+\item \emph{Base $\nu = 0$:} \code{maxTaylorCoeffNorm}$(s, I, 0, w) = \|I\|_w =$
+  \code{supNormOnBall}$(s, I, 1, w)$ already implies
+  \code{BoundsIdealAt}$(s, I, w)$; take $t_0 = s_0$, $t_l = s_l$.
+\item \emph{Base $m = 0$:} \code{Fm.cod0} (\code{StableIdealsRelatedOfCodimZero})
+  directly yields \code{BoundsIdealAt}$(s, I, w)$; take $t_0 = s_0$, $t_l = s_l$.
+\item \emph{Inductive step $(m+1, \nu+1)$}
+  (\code{hasPointwisePrincipalizationSuccOfLower_of_slices},
+  \code{PointwisePrincipalizationInduction.lean:13-116}):
+  \begin{enumerate}[nosep,label=(\arabic*)]
+  \item \textbf{Gamma-radius encoding} (\code{GammaRadiusExistence.lean:11-195}):
+    Define the critical Taylor radius
+    \[
+      \gamma(A, s, I, \nu+1, w) :=
+      \max_{0 \le n < \nu+1}
+      \left(\frac{\code{maxTaylorCoeffNorm}(s, I, n, w)}
+                 {\code{supNormOnBall}(s, I, 1, w)}\right)^{1/(\nu+1-n)}.
+    \]
+    Using \code{ExistsDiffIdealOfStrictlyStable}, construct simultaneous log
+    refinements $s_{2,0}, s_{2,l}$ and stable ideals $a_G, b_G, c_G, E$ making
+    $(I \cdot s^d, a_G, b_G, c_G, M = (\nu+1)!, e = \nu+1)$ an
+    \code{IsRadiusFunction} with $\gamma^{(\nu+1)!} \|b_G\| = \|a_G\|$ and
+    $\gamma = 1$ wherever $s'$ bounds $I$.
+  \item \textbf{One-variable cube adjunction}
+    (\code{CubeInOneVariableExistence.lean:20-39}):
+    Choose $N > M_{0,0} + \sum_l M_{0,l}$ so $e^{-N} \le \gamma$, and adjoin
+    one cube variable $T$ to obtain $(B, i, T)$ with
+    $B.\mathrm{degreeZeroTrdeg} = A.\mathrm{degreeZeroTrdeg}$ and
+    $B.\mathrm{CodimLE}(m+1)$.
+  \item \textbf{Wall blowup and codimension drop $m+1 \mapsto m$}
+    (\code{WallBlowupExistence.lean:14-39}, \code{WallBlowupTube.lean:32-72}):
+    Form $\code{wallBlowupIdeal} = i^*s_2 \cdot i^*(a_G b_G c_G) \cdot (T^{(\nu+1)!} i^*b_G + i^*a_G)$
+    and localize to the open wall loci $C_0, C_l$. Appending the
+    ball-presentation family (\code{Fm.ballEx}) drops codimension from $m+1$ to
+    $m$ via \code{Fm.ballCod} while keeping \code{degreeZeroTrdeg} fixed.
+  \item \textbf{Codimension-$m$ IH and overlap transport}:
+    Applying \code{hasPointwiseRelativeExtensionOfUniform}
+    (\code{PointwiseRelativeExtension.lean:11-75}) to the codimension-$m$
+    hypotheses on $C_0$ and $C_l$ produces $\sigma_0$ on $C_0$, transports it
+    across $C_0 \cap C_l$ to $\tau_l$ on $C_l$ via
+    \code{roundCompatibleOnOverlap_of_familyLemmas}
+    (\code{RoundCompatibilityOnOverlap.lean:12-114}), and extends $\tau_l$
+    across $x'' := (x'+x)/2 < x$ to $\sigma_l$ on $C_l$.
+  \item \textbf{Order drop $\nu+1 \mapsto \nu$ on $B$ and slicing back to $A$}:
+    Lift $\sigma_0, \sigma_l$ to $\sigma'_0, \sigma'_l$ on $B$ via
+    \code{wallBlowupCompatibleWithCube_of_wallBlowupTubeDescription}
+    (\code{WallBlowupCubeCompatibility.lean:11-26}); at any gamma-radius wall
+    point $u$, the attaining index $n < \nu+1$ forces
+    $\code{maxTaylorCoeffNorm}(B.F, \sigma', i^*I, \nu, u) =
+     \code{supNormOnBall}(B.F, \sigma', i^*I, 1, u)$.
+    Apply the order-$\nu$ IH on $B$ across $x' < x''$ to obtain $(tp_0, tp_l)$
+    on $B$, then slice back to $A$ along $T^{(\nu+1)!} b_G = a_G$ via
+    \code{ExistsSimultaneousSlices} (Proposition~\ref{prop:d10-slice-patching}),
+    using \code{wallBlowupIndependentOfRadius}
+    (\code{WallBlowupRadiusIndependence.lean:115-151}) on overlaps where
+    $s_l \sim s_0$ forces equal gamma-radii.
+  \end{enumerate}
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Input (5): \code{ExistsCubeModelOfBallRadiusOfCodim} and \code{dimensionLowering}]
+\label{thm:d10-ball-radius}
+Under \code{CubeTowerInputs g.vE}:
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{\code{ExistsCubeModelOfBallRadiusOfCodim g.vE}}
+  (\code{LocalizedFrames/CubeModelOfBallRadius.lean:15-147}):
+  Given $A.\mathrm{CodimLE}(m)$, $A.\mathrm{ExtendsEquivalenceBelowCodim}(m)$,
+  stable ideals $t, W$, and $K_0 \subseteq A.F.\mathrm{normalizedTube}$ on
+  which $t$ bounds $1$ and \code{BallRadiusIsMonomialRoot t W z} holds, there
+  exist $N > 0$ and $-N < \alpha < \alpha_1 < -1$ such that for any
+  one-variable cube $\code{IsCube A B i v N}$ there exists a stable ideal $X$
+  on $B$ satisfying, for all $u \in B.F.\mathrm{normalizedTube}$ over $z$ with
+  $l = \log u.v(v(\mathrm{default}))$:
+  \begin{enumerate}[nosep,label=(\roman*)]
+  \item $z \in K_0 \land \alpha \le l \implies B.\mathrm{BoundsIdealAt}(X, i^*t, u)$;
+  \item $A.\mathrm{BoundsIdealAt}(t, 1, z) \land -1 \le l \implies X \sim_u i^*t$;
+  \item $z \in K_0 \land \alpha \le l \le \alpha_1 \implies X \sim_u i^*W$.
+  \end{enumerate}
+\item \textbf{\code{dimensionLowering_of_formDescentProperties}}
+  (\code{FormDescent/Toroidalization/DimensionLowering.lean:21-22}):
+  \code{LevelIdeals.ResidueCharP.FormDescentProperties} implies
+  \code{InductionInputsOfToricRefinement}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For $m = 0$ (\code{CubeModelCodimZero.lean:13-32}), set $N = 4$,
+$\alpha = -3$, $\alpha_1 = -2$, and $X := i^*t$; \code{Fm.cod0} forces
+$t \sim W$ wherever both have log coordinates.
+For $m + 1$ (\code{CubeModelOfBallRadius.lean:15-137}):
+\begin{enumerate}[nosep,label=\arabic*.]
+\item Pick $M_1$ with $\pi^{M_1+1} \subseteq W$, and set $N := M_1 + 5$,
+  $\alpha := -(M_1 + 4)$, $\alpha_1 := -(M_1 + 3)$.
+\item Given $(B, i, v)$ of bound $N$, log-refine $i^*t$ to $s$ principalizing
+  $\pi^{M_1+2} + (v)$.
+\item Apply \code{existsLambdaRadius_of_existsDiffIdeal}
+  (\code{BallRadiusExistence.lean:11-100}) to $(B, s, i^*W, g_1 = (v), g_2 = (v) + \pi)$:
+  this produces stable ideals $a, b, c$ and $M = \nu!$ encoding the critical
+  \emph{lambda radius} $\Lambda$ via $\Lambda^M \|b\| = \|a\|$ as an
+  \code{IsRadiusFunction} of order $e = 0$ after refining $s$ to $s'$
+  principalizing $a b c g_2$.
+\item Adjoin a second one-variable cube $(B', i', T, N_1 + 1)$, form the wall
+  blowup $(C_f, c_0, c_1)$ via \code{ExistsWallBlowupCodimLE} (dropping
+  codimension from $m + 1$ to $m$ at fixed \code{degreeZeroTrdeg}), apply the
+  codimension-$m$ IH via \code{HasPointwiseRelativeExtensionOfUniform} across
+  $-(M_1 + 3) < -(M_1 + 2)$ to obtain $\sigma$ on $C_f$ (bounding $1$
+  everywhere and equivalent to $1$ on $\log|v| \le -(M_1+3)$), lift $\sigma$ to
+  $\sigma'$ on $B'$ via \code{WallBlowupCompatibleWithCube}, and slice back to
+  $B$ along $T^M b = a$ via \code{ExistsSliceIdealAtWallPoint} to obtain $r$.
+\item \emph{Three-band verification} (L103-136,
+  \code{CommonCoordinateBounds.lean:31-80}):
+  on $z \in K_0$, $\sigma'$ bounds $(i')^*s'$ and $s' \sim s \sim i^*t$, so
+  $r$ bounds $i^*t$; on $-1 \le l$, $|v| \ge e^{-1} = |\pi|$ forces
+  $|g_1|/|g_2| = 1$, hence $u'.v(T) = 1$ on the wall, giving
+  $(i')^*s' \sim \sigma'$ and $r \sim i^*t$; on $z \in K_0$ with
+  $l \le -(M_1 + 3)$, \code{exists_lift_of_boundsIdealAt_restriction} uses
+  \code{BallRadiusIsMonomialRoot t W z} and $|v| \le |\pi|^{M_1+2}$ to identify
+  the rounding ideal with $i^*W$ at $u'$, while $\sigma \sim 1$ gives
+  $\sigma' \sim \text{roundingIdeal} \sim i^*W$, whence slicing yields
+  $r \sim i^*W$.
+\end{enumerate}
+(b) Wire Theorem~\ref{thm:d10-mlocal}(c), Proposition~\ref{prop:d10-codim-abhyankar},
+Proposition~\ref{prop:d10-slice-patching}, Theorem~\ref{thm:d10-family-patching},
+and part~(a) through \code{hasCodimDimAddRank_and_abhyankarInequality}
+(\code{ChartAndTowerPrerequisites.lean:14-17}) into
+\code{dimensionLowering_of_formDescentProperties}
+(\code{DimensionLowering.lean:21-22}).
+\end{proof}
+
+%% ============================================================================
+\section{The Two-Tier Master Induction and Rank-Restricted Refinement}
+\label{sec:d10-induction}
+%% ============================================================================
+
+We now reconstruct \code{induction_of_formDescentProperties}
+(\code{FormDescent/Toroidalization/DimensionLowering.lean:24-26}) in complete
+detail, paying particular attention to the exact rank-restricted neighborhood
+refinement mechanism in \code{Patching/SliceModels.lean} and
+\code{Patching/GermFilling.lean}.
+
+\begin{proposition}[Bridge from localized frames to \code{FamilyOfValuationSpaces}]
+\label{prop:d10-bridge}
+Fix \code{CubeTowerInputs g.vE} and $n \in \N$. Every localized frame $A$ with
+$A.\mathrm{degreeZeroTrdeg} \le n$ embeds as $Y.A(\emptyset)$ of a coherent
+\code{CubeSystem} $Y$ (\code{CubeSystem.lean:34-55}). Defining
+$\Omega := \code{familyOfDimLE}(L, Fm, C, h_0, n)$
+(\code{FrameDimension.lean:11-19}) with frame space $\Omega.\mathrm{Fr}$ of all
+\code{CubeSystem}s $Y$ having $(Y.A\;\emptyset).\mathrm{degreeZeroTrdeg} \le n$,
+invariants $\Omega.n(Y) := (Y.A\;\emptyset).\mathrm{degreeZeroTrdeg}$,
+$\Omega.j(Y) := (Y.A\;\emptyset).\mathrm{rank}$,
+$\Omega.\mathrm{cod}(Y, m) := (Y.A\;\emptyset).\mathrm{CodimLE}(m)$, and
+$\Omega.G(Y) :=$ \code{toPointwiseModelSystem}$(Y)$
+(\code{LocalizedFrames/PointwiseModelSystem.lean:70-115}):
+\begin{enumerate}[nosep,label=(\roman*)]
+\item Each level space $L(S) := \code{NormalizedTubeSpace}(Y.A\;S)$ is compact
+  Hausdorff (Theorem~\ref{thm:d10-zr-compact}), and passing to interiors of
+  dominance loci defines the germ tower $G.\mathrm{toGerm} : \code{ValuationSpaceTower}$
+  (\code{Patching/PointwiseToGerm.lean:46-103}).
+\item $\Omega.\mathrm{cod\_dim}(Y)$ holds by \code{HasCodimDimAddRank}
+  (Proposition~\ref{prop:d10-codim-abhyankar}(a)).
+\item The six inputs of \code{FamilyOfValuationSpaces.relativeExtensionOfInduction}
+  are supplied by:
+  \begin{enumerate}[nosep,label=\arabic*.]
+  \item \code{GluingSliceAndRankBound}: pointwise gluing across a log-ratio
+    band (\code{UniformizerPowerIdeals.lean:60-131}),
+    \code{PatchingAlongSliceForAllFrames} (Proposition~\ref{prop:d10-slice-patching}),
+    and \code{AbhyankarInequalityForAllFrames}
+    (Proposition~\ref{prop:d10-codim-abhyankar}(b), clearing denominators to
+    \code{RationalRankLE (n + j + 1)}, \code{SlicePatching.lean:14-79});
+  \item \code{LocallyCoversCube}: from \code{LocalCubeRefinementOfDimLe}
+    (\code{AddedVariableExtension.lean:65-80});
+  \item \code{FamiliesOfExtensionInLowerCodim}: from
+    \code{PatchingForFamiliesOfCodim} (Theorem~\ref{thm:d10-family-patching},
+    \code{ModelSystemCharts.lean:65-109});
+  \item \code{SerreConditionOfExtensionInLowerCodim}: from
+    \code{ExistsCubeModelOfBallRadiusOfCodim} (Theorem~\ref{thm:d10-ball-radius}(a),
+    \code{AddedVariableExtension.lean:21-43});
+  \item \code{ChartsOfExtensionForSmaller}: from
+    \code{ExistsBoundingIdealNearClassOfDimLe}
+    (\code{ModelSystemCharts.lean:53-63});
+  \item \code{StrictOfExtensionForSmaller}: from
+    \code{ExistsNearbyBoundingIdealForAllFrames} (\texttt{OV-D11},
+    \code{ModelSystemCharts.lean:40-51}), with the rank shift
+    $(Y.A\;S).\mathrm{rank} = (Y.A\;\emptyset).\mathrm{rank} + |S|$ tracked by
+    \code{frame_smaller_of_smaller} (\code{LogNormInequalities.lean:24-38}).
+  \end{enumerate}
+\item Passing to $G.\mathrm{toGerm}$ lifts \code{GluingProperty},
+  \code{SlicingProperty} (using compactness + Hausdorffness in
+  \code{isOpen_setOf_forall_lift_mem} so fiberwise universal quantifiers stay
+  open), and \code{RationalRankLE D} $\implies$ \code{EmptyOfWallsGe D}
+  (prepending $(1, \pi)$ of log-value $1$ to \code{HasWalls K k} to get
+  $k + 1 \le D$, forcing $K = \emptyset$ whenever $D \le k$,
+  \code{EquivalenceLocus.lean:85-154}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Direct verification of the structure fields in
+\code{LocalizedFrames/LocalCubeRefinement.lean:11-26},
+\code{FrameDimension.lean:11-57}, \code{SlicePatching.lean:14-79},
+\code{ModelSystemCharts.lean:40-109}, \code{AddedVariableExtension.lean:21-80},
+and \code{Patching/EquivalenceLocus.lean:85-154}.
+\end{proof}
+
+\begin{theorem}[Cube filling under rank-restricted neighborhood refinement (\code{SliceModels} and \code{GermFilling})]
+\label{thm:d10-rank-restricted-fill}
+Let $G : \code{PointwiseModelSystem}$ satisfy \code{GluingProperty},
+\code{SlicingProperty}, \code{LocallyCoversCube},
+\code{ExistsExtensionToAddedVariable}, and the \emph{rank-restricted}
+refinement property \code{hSt : G.RefinesOnHighRankLocus} (which only upgrades
+pointwise dominance on a locus $C \subseteq G.L(S)$ to interior dominance when
+every point of $C$ admits $|S| + 1$ $\Q$-linearly independent log-norms).
+Then for all $i, k \in \N$ with $i + 1 \le k$,
+\[
+  G.\mathrm{toGerm}.\mathrm{FillsCubeNearClass}(i, k)
+\]
+holds (\code{Patching/GermFilling.lean:82-107},
+\code{Patching/SliceModels.lean:6-158}).
+\end{theorem}
+
+\begin{remark}[Relevance to \texttt{RES\_HUMAN\_1\_C3}]
+\label{rem:d10-rank-restricted}
+In \code{RES_HUMAN_1_C3_checkpoint_08} (\code{normal/D10_JOINS.md}), the
+reconstruction explicitly noted that it used an unrestricted neighborhood
+refinement on the entire auxiliary cube and left the rank-restricted case
+outside that version. Theorem~\ref{thm:d10-rank-restricted-fill} records the
+exact Lean proof closing the rank-restricted case by extracting a maximal
+$\Q$-linearly independent subset $U_1 \subseteq U$ of the auxiliary cube radii,
+slicing away the dependent variables $U \setminus U_1$ first, invoking
+\code{RefinesOnHighRankLocus} at level $R \cup U_1$, and slicing away $U_1$
+along rational perturbations via compactness.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:d10-rank-restricted-fill}]
+Let $K \subseteq G.L(\emptyset)$ satisfy \code{HasWalls K k}, fix $w \in K$,
+and write $R := \code{cubeVariables}(i+1)$ (so $|R| \le i+1$ by
+\code{card_cubeVariables_le}, \code{GermFilling.lean:76-78}).
+\begin{enumerate}[nosep,label=\arabic*.]
+\item \emph{Extracting $i+2$ independent base ideals}
+  (\code{exists_linearIndependent_logNorm_of_hasWalls},
+  \code{GermFilling.lean:23-34}):
+  \code{HasWalls K k} gives $k + 1$ $\Q$-linearly independent values
+  $(1, c_1, \dots, c_k)$ in the $\Q$-span of
+  $\{G.\mathrm{lg}(J, w) \mid J \in G.\mathrm{LogFunctionIndex}(\emptyset)\}$
+  (using $G.\mathrm{lg}(\pi, w) = -1$). Since $i + 1 \le k$, extracting a
+  basis subset yields $\psi : \mathrm{Fin}(i+2) \to G.\mathrm{LogFunctionIndex}(\emptyset)$
+  with $\Q$-linearly independent log-norms at $w$, dominated by a single ideal
+  $\Psi$ (\code{exists_dom_forall_mem}). Set $J_0 := J \cdot \Psi$.
+\item \emph{Lifting onto an auxiliary cube $R \cup U$}
+  (\code{exists_lift_model_near_cubeBoundary},
+  \code{Patching/CubeGeometry.lean:65-154}):
+  Construct a continuous piecewise-linear log-quotient boundary gauge $\gamma$
+  on the $(i+1)$-box $B$ (L38-63), apply \code{LocallyCoversCube} to obtain
+  disjoint auxiliary variables $U$, radii $c : U \to (-N_u, 0)$, and a model
+  $W$ on $R \cup U$ satisfying $\mathrm{Rho}(\mathrm{up}\,\Xi, W)$ on the
+  boundary collar $\{\gamma \le 3\}$. Apply
+  \code{ExistsExtensionToAddedVariable} to adjoin a fresh variable
+  $v \notin R \cup U$ with interpolating model $X$ matching $\mathrm{up}\,\Xi$
+  on $\{\gamma < 1\}$ and $W$ on $\{2 \le \gamma \le 3\}$. Slice away $v$ along
+  a piecewise-linear ramp via \code{SlicingProperty} to get $W_1$, and glue
+  $W_1$ to $W$ across $2 < 3$ via \code{GluingProperty} to obtain a model $Z_0$
+  on $R \cup U$ and an open $O \supseteq \code{cubeBoundary}(w, B, i+1)$ on
+  which $Z_0 \sim \mathrm{up}\,\Xi$ and $Z_0$ pointwise dominates $J_0$ on the
+  slice $\{u \in U \implies \log\mu_u = c_u\}$ over $A := \code{cube}(w, B, i+1)$.
+\item \emph{Slicing away dependent auxiliary variables $U \setminus U_1$}
+  (\code{exists_subset_linearIndependent_and_spanning} and
+  \code{exists_model_of_slice_of_linearIndependent},
+  \code{Patching/SliceModels.lean:6-31,80-145}):
+  Extend the $\Q$-linearly independent family $(G.\mathrm{lg}(\psi_l, w))_{l=0}^{i+1}$
+  by a maximal $\Q$-linearly independent subset $U_1 \subseteq U$ of radii
+  $(c_u)_{u \in U}$. Then every $u \in U \setminus U_1$ satisfies an exact
+  rational linear relation
+  \[
+    c_u = \sum_{l=0}^{i+1} \alpha_{u,l} G.\mathrm{lg}(\psi_l, w)
+        + \sum_{x \in U_1} \beta_{u,x} c_x,
+    \qquad \alpha_{u,l}, \beta_{u,x} \in \Q.
+  \]
+  Define the continuous log-quotient functions
+  \[
+    m_u(z) := \sum_{l=0}^{i+1} \alpha_{u,l} G.\mathrm{lg}(\mathrm{pull}\,\psi_l, z)
+            + \sum_{x \in U_1} \beta_{u,x} G.\mathrm{lg}(\mu_x, z)
+  \]
+  on $G.L(R \cup U_1)$ (\code{IsLogOfSeenQuotient}, \code{Domination.lean:82}).
+  Iterated \code{SlicingProperty} (\code{Domination.lean:162}) slices $Z_0$
+  along $m_u$ for $u \in U \setminus U_1$, yielding a model $Z_1$ on
+  $R \cup U_1$ that pointwise dominates $\mathrm{pull}(J_0)$ on the slice locus
+  \[
+    C := \big\{z \in G.L(R \cup U_1) \;\big|\; \mathrm{pr}_{R}(z) \in A,\;
+         \forall x \in U_1,\; G.\mathrm{lg}(\mu_x, z) = c_x\big\}
+  \]
+  and agrees with $\mathrm{up}\,\Xi$ on the open neighborhood
+  $O' := \mathrm{pr}_R^{-1}(O) \cap \bigcap_{u \in U} m_u^{-1}((-N_u, 0))$.
+\item \emph{Firing rank-restricted \code{RefinesOnHighRankLocus}}
+  (\code{SliceModels.lean:146-152}):
+  Because $|R| \le i + 1$, the cardinality count satisfies
+  \[
+    |R \cup U_1| + 1 \le |R| + |U_1| + 1 \le (i + 2) + |U_1|
+    = \big|\mathrm{Fin}(i+2) \oplus U_1\big|.
+  \]
+  At every $z \in C$, the $(i+2) + |U_1|$ log-norms
+  $\mathrm{pull}(\psi_l)$ ($l \le i+1$) and $\mu_x$ ($x \in U_1$) are all
+  dominated by $\mathrm{pull}(J_0)$ and evaluate to the $\Q$-linearly
+  independent tuple $(G.\mathrm{lg}(\psi_l, w), c_x)$. Thus \code{hSt} applies
+  at level $R \cup U_1$ and produces $Z_2$ on $R \cup U_1$ such that
+  $C \subseteq \interior(G.\mathrm{PS}(Z_2, \mathrm{pull}\,J_0))$ and
+  $Z_2 \sim Z_1 \sim \mathrm{up}\,\Xi$ on $O'$.
+\item \emph{Rational perturbation and constant slicing of $U_1$}
+  (\code{exists_model_of_constant_slice}, \code{SliceModels.lean:33-78}):
+  Define the continuous discrepancy
+  $f(z) := \max_{x \in U_1} |G.\mathrm{lg}(\mu_x, z) - c_x|$ on $G.L(R \cup U_1)$.
+  Since $\mathrm{pr}_R^{-1}(A)$ and $\mathrm{pr}_R^{-1}(\code{Bd})$ are
+  compact (Theorem~\ref{thm:d10-zr-compact}), the compactness tube lemma
+  (\code{exists_pos_forall_le_mem_of_le_zero}, \code{SeeingLocus.lean:96})
+  produces $d_1, d_2 > 0$ such that $f(z) \le d_1$ over $A$ stays in
+  $\interior(G.\mathrm{PS}(Z_2, \mathrm{pull}\,J_0))$ and $f(z) \le d_2$ over
+  $\code{Bd}$ stays in $\interior(\code{equivalenceLocus}(Z_2, \mathrm{up}\,\Xi))$.
+  Pick rational numbers $q_x \in \Q$ with
+  $c_x < q_x < \min(0, c_x + \min(d_1, d_2))$ for each $x \in U_1$.
+  Iterated \code{SlicingProperty} along the constant rational slices $q_x$
+  eliminates $U_1$ and yields $Z'$ on $R$ with
+  $A \subseteq \interior(G.\mathrm{PS}(Z', \mathrm{pull}\,J_0))$ and
+  $\code{Bd} \subseteq \interior(\code{equivalenceLocus}(Z', \Xi))$
+  (using \code{isOpen_setOf_forall_lift_mem} from compactness).
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Cube extension, wall joining, and seeing from joining]
+\label{prop:d10-cube-fill-join}
+Let $G$ of type \code{ValuationSpaceTower} satisfy \code{GluingProperty},
+\code{StrongGluingProperty} (vacuous when \code{noPrinc} holds), and
+\code{SlicingProperty}.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{\code{CubeExtensionFollows}}
+  (\code{exists_model_cube_fill}, \code{Patching/CubeFilling.lean:142-199}):
+  For all $i, k \in \N$, \code{HasCompatibleDominations (i+1)},
+  \code{FillsCubeNearClass i k}, and \code{JoinsAcrossWall (i+1) k} imply
+  \code{ExtendsFromCubeBoundary i k}.
+\item \textbf{\code{JoiningFollowsFromCubeExtension}}
+  (\code{joiningFollowsFromCubeExtension},
+  \code{Patching/CubeJoining.lean:103-202}):
+  For all $i, k \in \N$, \code{ExtendsFromCubeBoundary i (k+1)} implies
+  \code{JoinsAcrossWall i k}.
+\item \textbf{\code{SeeingFromJoining}}
+  (\code{seeingFollowsFromJoining},
+  \code{Patching/SeeingFromJoining.lean:37-92}):
+  For all $k \in \N$, \code{HasLocalCharts}, \code{HasCompatibleDominations 0},
+  and \code{JoinsAcrossWall 0 k} imply \code{ExistsSeeingStructureRelative k}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Given a saturated compact $K$ with \code{HasWalls K k} and a boundary model
+$\Xi$ on $\code{cubeBoundary}(K, B, i+1)$: for each $w \in K$,
+\code{exists_model_cube_class_of_fill} (\code{CubeFilling.lean:18-45}) uses
+\code{HasCompatibleDominations (i+1)} and a cutoff ideal
+(\code{LevelSetGluing.lean:122}) to insert the auxiliary ideal $\Psi_w$ on a
+shrunken sub-box $B'$, fills the cube over $\code{levelClass}(w)$ via
+\code{FillsCubeNearClass i k}, and glues back to $\Xi$ along a level set
+(\code{LevelSetGluing.lean:160}). By compactness of the complement of each open
+neighborhood, \code{bumpFunctionsExist} (\code{BumpFunctions.lean:6-49})
+constructs log-quotient bump functions $\beta_w$ separating
+$\code{levelClass}(w)$ from the complement, and compactness of $K$
+(\code{hK.1.elim_finite_subcover}, \code{CubeFilling.lean:153}) extracts a
+finite subcover $S$. Applying \code{HasCompatibleDominations (i+1)} upgrades
+all finitely many local pieces simultaneously to dominate a common ideal, and
+\code{exists_model_cube_of_union_pieces} (L78-137) joins them inductively
+across the walls $\beta_a$ via \code{JoinsAcrossWall (i+1) k} and
+\code{GluingProperty}.
+
+(b) Given $K$ with \code{HasWalls K k}, a log-function $\psi$, thresholds
+$x < y$, and models $s$ on $\{\psi \le y\}$ and $t$ on $\{\psi \ge x\}$: since
+the $\Q$-span of the $k$ existing wall values (plus $1$) is countable,
+\code{HasWalls.exists_slice_succ_of_lt} (\code{SeeingLocus.lean:144-152})
+chooses $c \in (x, y)$ rationally independent of them, raising the wall count
+on $K_c := \{w \in K \mid \psi(w) = c\}$ from $k$ to $k + 1$. Glue
+$\mathrm{up}\,s$ and $\mathrm{up}\,t$ along the new cube coordinate $\mu_i$ on
+$\code{cubeBoundary}(K_c, B, i+1)$ and fill the $(i+1)$-cube via
+\code{ExtendsFromCubeBoundary i (k+1)} to obtain $\Xi$
+(\code{exists_model_filling_cube}, \code{CubeJoining.lean:11-45}). By
+compactness (\code{exists_collar_of_cube_levelSet}, L47-75), $\Xi$ remains
+valid on a positive-width collar $\{|\psi - c| \le d\}$. Construct a bounded
+piecewise-linear interpolating \code{QFunction} $m$ (L77-95) ramping from
+$B.\mathrm{lo}(i)$ (on $\psi \le c - d/2$) to $B.\mathrm{hi}(i)$ (on
+$\psi \ge c + d/2$), slice $\Xi$ along $\mu_i = m$ via \code{SlicingProperty}
+to obtain $r_0$ on $\code{cube}(K_d, B, i)$, and glue $r_0$ to $t$ across
+$[c + d/2, c + d]$ and to $s$ across $[c - d, c - d/2]$ via
+\code{GluingProperty}.
+
+(c) Cover the saturated compact $K$ by finitely many bump-function
+neighborhoods around local charts provided by \code{HasLocalCharts}
+(\code{hK.1.elim_nhds_subcover}, \code{SeeingFromJoining.lean:68}), upgrade
+them simultaneously via \code{HasCompatibleDominations 0}, and join them
+inductively via \code{JoinsAcrossWall 0 k} and \code{GluingProperty}.
+\end{proof}
+
+\begin{theorem}[The two-tier master induction (\code{induction_of_formDescentProperties})]
+\label{thm:d10-master-induction}
+\code{LevelIdeals.ResidueCharP.FormDescentProperties} implies
+\code{RelativeResolutionByInduction}
+(\code{FormDescent/Toroidalization/DimensionLowering.lean:24-26},
+\code{Patching/RelativeExtensionCriteria.lean:23-49},
+\code{Patching/GeometricInputs.lean:9-24}).
+\end{theorem}
+
+\begin{proof}
+Fix $p, k, g$ with \code{NormalizationIsFG g.vE} and $n \in \N$. Form
+\code{CubeTowerInputs g.vE} (Theorem~\ref{thm:d10-mlocal}(c)) and the family
+$\Omega := \code{familyOfDimLE}(L, Fm, C, h_0, n)$
+(Proposition~\ref{prop:d10-bridge}). We prove
+\begin{align*}
+  \forall n_0, m, j \in \N,\;\forall X \in \Omega.\mathrm{Fr},\quad
+  &\Omega.n(X) = n_0 \;\land\; \Omega.j(X) = j \;\land\; \Omega.\mathrm{cod}(X, m)\\
+  &\implies \Omega.\mathrm{RelativeExtensionProperty}(X)
+\end{align*}
+by two nested tiers of induction (Figure~\ref{fig:d10-induction}):
+
+\emph{Tier~1 -- Outer triple strong induction on $(n_0, m, j)$}
+(\code{relativeExtensionOfInduction_of_fillsCubeNearClass},
+\code{RelativeExtensionCriteria.lean:23-49}):
+Induct strongly on $n_0 = \mathrm{degreeZeroTrdeg}$, inside that on
+$m$ (\code{CodimLE}), and inside that on $j = \mathrm{rank}$.
+\begin{itemize}[nosep]
+\item The middle IH on $m' < m$ at the same $n_0$ (arbitrary $j'$) supplies
+  \code{ExtensionInLowerCodim}$(X, m)$, discharging
+  \code{HasCompatibleDominations} (Theorem~\ref{thm:d10-family-patching}) and
+  \code{ExistsExtensionToAddedVariable} (Theorem~\ref{thm:d10-ball-radius}(a)).
+\item The outer IH on $n'_0 < n_0$ (resetting codimension to $n'_0 + j'$ via
+  $\Omega.\mathrm{cod\_dim}(Y)$, i.e.\ \code{HasCodimDimAddRank}!) combined
+  with the inner IH on $j' < j$ at the same $(n_0, m)$ supplies
+  $\Omega.\mathrm{ExtensionForSmallerInvariants}(X, m)$, discharging
+  \code{HasLocalCharts} (\texttt{OV-D12}) and
+  \code{RefinesOnHighRankLocus} (\texttt{OV-D11}).
+\end{itemize}
+By Theorem~\ref{thm:d10-rank-restricted-fill}, $G := (\Omega.G\;X).\mathrm{toGerm}$
+satisfies \code{FillsCubeNearClass i k} for all $i + 1 \le k$, together with
+\code{GluingProperty}, \code{SlicingProperty}, and \code{EmptyOfWallsGe D} for
+$D := n_0 + j + 1$ (Proposition~\ref{prop:d10-bridge}(iv)).
+
+\emph{Tier~2 -- Inner downward induction on wall-rank $k$}
+(\code{extendsFromCubeBoundary_of_cubeExtensionFollows} and
+\code{seeingFollowsFromGeometricInputs}, \code{GeometricInputs.lean:9-24}):
+Prove by induction on $n_{\mathrm{gap}} \in \N$ that
+\[
+  D \le k + n_{\mathrm{gap}} \;\land\; i + 1 \le k
+  \implies G.\mathrm{ExtendsFromCubeBoundary}(i, k).
+\]
+\begin{itemize}[nosep]
+\item \emph{Base $n_{\mathrm{gap}} = 0$ ($D \le k$):}
+  \code{EmptyOfWallsGe D} forces $K = \emptyset$, so
+  \code{ExtendsFromCubeBoundary i k} is vacuous ($\code{cube}(\emptyset) = \emptyset$).
+\item \emph{Step $n_{\mathrm{gap}} + 1$:}
+  Apply the IH at $(k+1, i+1, n_{\mathrm{gap}})$ (valid since
+  $(i+1) + 1 \le k + 1$ and $D \le (k+1) + n_{\mathrm{gap}}$) to obtain
+  \code{ExtendsFromCubeBoundary (i+1) (k+1)}; Proposition~\ref{prop:d10-cube-fill-join}(b)
+  converts this to \code{JoinsAcrossWall (i+1) k}; combining with
+  \code{FillsCubeNearClass i k} and \code{HasCompatibleDominations (i+1)} in
+  Proposition~\ref{prop:d10-cube-fill-join}(a) yields
+  \code{ExtendsFromCubeBoundary i k}.
+\end{itemize}
+Instantiating at $k = 1, i = 0$ ($n_{\mathrm{gap}} = D$) gives
+\code{ExtendsFromCubeBoundary 0 1} $\implies$ \code{JoinsAcrossWall 0 0}
+$\implies$ \code{ExistsSeeingStructureRelative 0}
+(Proposition~\ref{prop:d10-cube-fill-join}(c)).
+Applying \code{ExistsSeeingStructureRelative 0} to the full compact space
+$K = \mathrm{univ}$ (which has \code{HasWalls univ 0} since $(1) \in \R^1$ is
+$\Q$-linearly independent, \code{RelativeExtensionCriteria.lean:6-21}) proves
+$\Omega.\mathrm{RelativeExtensionProperty}(X)$.
+Finally, \code{extensionProperty_frame_empty} (\code{FrameDimension.lean:35-57})
+extracts $A.\mathrm{ExtendsEquivalenceOnSector}$, closing
+\code{ExtensionPropertyOfDimLe g.vE n} and hence
+\code{induction_of_formDescentProperties}
+(note that in \code{DimensionLowering.lean:24-26}, the five-tuple arguments of
+\code{RelativeResolutionByInduction} are ignored because
+\code{extensionPropertyOfDimLe_of_localCubeRefinement} re-extracts them
+directly from \code{CubeTowerInputs g.vE}).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=flush center, inner sep=5pt},
+  tier1/.style={box, fill=blue!5, draw=blue!55!black, dashed, thick},
+  tier2/.style={box, fill=teal!6, draw=teal!55!black, minimum height=2.2cm},
+  endb/.style={box, fill=purple!8, draw=purple!55!black, minimum height=1.25cm},
+  arr/.style={-{Stealth[length=2.1mm]}, thick}
+]
+  \node[tier2, text width=3.15cm] (base) at (-5.15, 0)
+    {\textbf{Base $k \ge D$}\\
+     ($D = n_0 + j + 1$)\\
+     \code{EmptyOfWallsGe D}\\
+     $\implies K = \emptyset$ (vacuous)};
+
+  \node[tier2, text width=5.95cm] (step) at (0.05, 0)
+    {\textbf{Downward Step $k+1 \to k$}\\
+     \texttt{\footnotesize ExtendsFromCubeBoundary}$(i{+}1, k{+}1)$\\
+     $\xrightarrow{\text{Prop.~\ref{prop:d10-cube-fill-join}(b)}}$
+     \texttt{\footnotesize JoinsAcrossWall}$(i{+}1, k)$\\
+     $+$\ \texttt{\footnotesize FillsCubeNearClass}$(i, k)$ (Thm.~\ref{thm:d10-rank-restricted-fill})\\
+     $\xrightarrow{\text{Prop.~\ref{prop:d10-cube-fill-join}(a)}}$
+     \texttt{\footnotesize ExtendsFromCubeBoundary}$(i, k)$};
+
+  \node[tier2, text width=3.15cm] (k0) at (5.25, 0)
+    {\textbf{Terminal $k = 0$}\\
+     \code{Extends}$(0, 1)$\\
+     $\to$ \code{Joins}$(0, 0)$\\
+     $\xrightarrow{\text{Prop.~\ref{prop:d10-cube-fill-join}(c)}}$
+     \code{Seeing}$(0)$\\
+     on $K = \mathrm{univ}$};
+
+  \draw[arr] (base.east) -- (step.west);
+  \draw[arr] (step.east) -- (k0.west);
+
+  \begin{scope}[on background layer]
+    \node[fit=(base)(step)(k0), tier1, inner sep=10pt,
+          label={[font=\footnotesize\bfseries, text=blue!55!black]above:
+          Tier 1: Outer Triple Strong Induction on $(n_0, m, j) = (\mathrm{degreeZeroTrdeg}, \mathrm{codim}, \mathrm{rank})$}]
+          (outer) {};
+  \end{scope}
+
+  \node[endb, text width=6.0cm, anchor=north] (ihm) at ($(outer.south) + (-3.45, -0.72)$)
+    {\textbf{Middle IH} ($m' < m$, same $n_0$, any $j'$):\\
+     \code{PatchingForFamilies} $+$ \code{CubeModelOfBallRadius}};
+  \node[endb, text width=6.0cm, anchor=north] (ihnj) at ($(outer.south) + (3.45, -0.72)$)
+    {\textbf{Outer/Inner IH} ($n'_0 < n_0$ reset via \code{cod_dim},\\
+     or $n'_0 = n_0,\, j' < j$): \code{HasLocalCharts} $+$ \code{RefinesOnHighRank}};
+
+  \draw[arr] (ihm.north) -- (ihm.north |- outer.south);
+  \draw[arr] (ihnj.north) -- (ihnj.north |- outer.south);
+\end{tikzpicture}
+\caption{Two-tier nested induction in Theorem~\ref{thm:d10-master-induction}.
+Outer triple strong induction supplies the codimension-lower and smaller-frame
+premises; inner downward induction on wall-rank $k$ closes
+\code{RelativeExtensionProperty X}.}
+\label{fig:d10-induction}
+\end{figure}
+
+%% ============================================================================
+\section{Complete Section 8 Closure Map (\texttt{OV-D10} through \texttt{OV-D17})}
+\label{sec:d10-closure}
+%% ============================================================================
+
+Pack~12 completes the backward sweep across all eight rows of Section~8 of
+\texttt{overview.tex}. We record the exact Lean composition closing the entire
+residue-characteristic-$p$ semistable reduction theorem from Packs~5--12.
+
+\begin{theorem}[Master Section~8 assembly in residue characteristic $p$]
+\label{thm:d10-section8-closure}
+Combining the eight Section~8 rows (\texttt{OV-D10} through \texttt{OV-D17})
+yields:
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{\code{fieldLevel_of_localToroidalization}}
+  (\code{FormDescent/Toroidalization/LocalToroidalization.lean:30-32},
+  instantiating \code{fieldLevel_of_localCubeRefinement_of_boundingIdeal},
+  \code{RelativeResolutionInduction.lean:23-35}):
+  Combines \code{resolutionImpliesGroundChartTheorem_of_formDescent},
+  \code{localCubeRefinement_of_toricResolution},
+  \code{existsBoundingIdealNearClass_of_formDescentProperties},
+  \code{strictnessOfToricRefinement_of_formDescentProperties},
+  \code{dimensionLowering_of_formDescentProperties}, and
+  \code{induction_of_formDescentProperties} to produce
+  \code{RelativeExtensionOfResolution}.
+\item \textbf{\code{semistableReduction_of_resolutionResidueCharP}}
+  (\code{FormDescent/Toroidalization/AmbientFieldEmbedding.lean:42-54},
+  via \code{resolutionImpliesSemistableReduction_of_blowupDescends},
+  \code{SemistableReductionOfResolution.lean:19-30}):
+  Chains \code{exists_rankOneBaseFor}, \code{fieldExtensionPropertyPosChar},
+  \code{normalizationIsFG}, \code{semistableRefinementOfMonomialization_of_levelProperties},
+  \code{RelativeExtensionOfResolution}, \code{existsGoodNormalizedBlowup_of_formDescent},
+  \code{existsSemistableBlowupForm_of_formDescent},
+  \code{semistableBlowupDescendsToFracField}, and
+  \code{semistableReductionOfBlowupOverFracField} to prove
+  \code{ResolutionResidueCharPImpliesSemistableReduction}.
+\item \textbf{\code{etaleLocallyStandardReduction_of_etaleOverStandardModel} and
+  \code{semistableReductionEtaleLocallyStandardOfResidueCharP}}
+  (\code{FormDescent/LogChartBlowups/EtaleLocallyStandardReduction.lean:480-493},
+  \code{ReductionInResidueCharacteristicP.lean:9-10},
+  \code{FormDescent/Toroidalization/EtaleLocallyStandardReduction.lean:8}):
+  Replaces the last two arrows of~(b) by
+  \code{semistableBlowupWithLogChartsDescends} and
+  \code{semistableReductionWithLogCharts_of_etaleOverStandard}
+  (\code{SemistableReductionWithLogCharts.lean:483-500}), proving
+  \code{ResolutionResidueCharPImpliesEtaleLocallyStandardReduction} and
+  discharging the unconditional residue-characteristic-$p$ theorem once
+  \code{LocalUniformizationMonomialDenominatorsResidueChar} and
+  \code{KnudsenMumfordWaterman} are supplied.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct composition of the exact declarations listed in
+Table~\ref{tab:d10-sec8-closure}, verified line-by-line against
+\code{AmbientFieldEmbedding.lean:42-54} and
+\code{EtaleLocallyStandardReduction.lean:480-493}.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Complete Section~8 closure concordance across delivered proof packs (\texttt{OV-D17}--\texttt{OV-D10}).}
+\label{tab:d10-sec8-closure}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llcl>{\raggedright\arraybackslash}X@{}}
+\toprule
+Row & Delivery ID & Steps & Top-Level Pillar & Exact Slot in \code{AmbientFieldEmbedding.lean:42-54} \\
+\midrule
+\texttt{OV-D17} & \code{in_003} & 106 & Residue char.~0 & Standalone residue-char.-$0$ branch (\code{GoodModel}, Kummer twists) \\
+\texttt{OV-D16} & \code{in_004} & 152 & Step~S7 (scheme blowup) & \code{semistableReductionOfBlowupOverFracField} / \code{WithLogCharts} \\
+\texttt{OV-D15} & \code{in_005} & 174 & Step~S6 (finite descent) & \code{semistableBlowupDescendsToFracField} / \code{WithLogChartsDescends} \\
+\texttt{OV-D14} & \code{in_006} & 191 & \code{OV8-NORMALIZATION} & \code{normalizationIsFG} (L30-33), \code{hLevelPropertiesOfDiscrete} (L44) \\
+\texttt{OV-D13} & \code{in_007} & 125 & \code{OV8-VALUATIVE} (S4--S5) & \code{existsGoodNormalizedBlowup}, \code{existsSemistableBlowupForm}, \code{hS} \\
+\texttt{OV-D12} & \code{in_008} & 181 & \code{OV8-TOROIDAL-GAUSS} & \code{ambientFieldsExist}, \code{localCubeRefinement}, \code{existsBoundingIdealNearClass} \\
+\texttt{OV-D11} & \code{in_009} & 159 & \code{OV8-VERTICAL} & \code{strictnessOfToricRefinement_of_formDescentProperties} (L53) \\
+\texttt{OV-D10} & \code{in_010} & 179 & \code{OV8-FORM-FRAMES} & \code{hLv}, \code{dimensionLowering}, \code{induction}, \code{fieldLevel_of_localToroidalization} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ============================================================================
+\begin{thebibliography}{9}
+
+\bibitem{abhyankar1956}
+S.~Abhyankar,
+\emph{On the valuations centered in a local domain},
+Amer.\ J.\ Math.\ \textbf{78} (1956), no.~2, 321--348.
+
+\bibitem{anon2026}
+Anonymous,
+\emph{Lean~4 Formalization of Resolution of Singularities and Semistable Reduction},
+6~December 2026, posted by B.~Bhatt and J.~Koll\'ar at
+\url{https://www.math.ias.edu/~bhatt/resolutions/index.html}.
+
+\bibitem{stacks}
+The Stacks Project Authors,
+\emph{The Stacks Project},
+\url{https://stacks.math.columbia.edu},
+specifically Tags \texttt{00HK} (Lemma~10.39.11, equational criterion of flatness),
+\texttt{00HS} (Lemma~10.39.19, going-down for flat ring maps),
+\texttt{00IP} (Lemma~10.51.4, Krull's intersection theorem),
+\texttt{00KV} (Lemma~10.60.11, Krull's principal ideal theorem),
+\texttt{00MB} (Lemma~10.97.2, flatness of $I$-adic completion),
+\texttt{00MC} (Lemma~10.97.3, faithful flatness of completion),
+\texttt{00OG} (Section~10.112, homomorphisms and dimension),
+\texttt{00U0} (Section~10.143, \'etale ring maps),
+\texttt{02II} (Section~10.113, the dimension formula),
+\texttt{031O} (Section~10.157, Serre's criterion for normality), and
+\texttt{031T} (Lemma~10.157.6, normal domains and height-one localizations).
+
+\bibitem{zariski1944}
+O.~Zariski,
+\emph{The compactness of the Riemann manifold of an abstract field of algebraic functions},
+Bull.\ Amer.\ Math.\ Soc.\ \textbf{50} (1944), no.~10, 683--691.
+
+\end{thebibliography}
+
+\end{document}

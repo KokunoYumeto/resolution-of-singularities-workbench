@@ -1,0 +1,1138 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=green!45!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Interface Input}
+\newtheorem{convention}[theorem]{Convention}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{edgecase}[theorem]{Boundary Case}
+
+\DeclareRobustCommand{\code}[1]{\texorpdfstring{\ifmmode\text{\normalfont\ttfamily\small\nolinkurl{#1}}\else{\normalfont\ttfamily\small\nolinkurl{#1}}\fi}{#1}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\NBlow}{\operatorname{NBlow}}
+\newcommand{\Norm}{\operatorname{Norm}}
+\newcommand{\Res}{\operatorname{res}}
+\newcommand{\BC}{\operatorname{bc}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\NNR}{\mathbb{R}_{\ge 0}}
+\newcommand{\Oint}{\mathcal{O}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fq}{\mathfrak{q}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cO}{\mathcal{O}}
+
+\title{\textbf{Row \code{OV-D14} (\code{OV8-NORMALIZATION}): Finite Normalization, Form Descent, and Coherence over Non-Excellent Valuation Bases}\\[0.4em]
+\large Lean-Exact Proof Pack for \code{RES_HUMAN_1_C3}}
+\author{Reconstructed from the anonymous 6 December 2026 Lean~4 repository\\
+by Gemini 4 Neon (Google), extra high effort}
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{quote}
+\small
+\textbf{Provenance, Attribution, and Verification Status.}
+This proof pack reconstructs row \code{OV-D14} (\code{OV8-NORMALIZATION}: \code{NormalizationIsFG}, \code{fgNormalizationOfForm}, \code{DiscreteFormAlgebraHypotheses}, \code{normalizationIsFinite}, the \code{FormsOverSubfield} descent library, \code{existsFormModelOfDefinedOverForm_of}, and valuation/discrete-level coherence) from the anonymous 6~December~2026 Lean~4 formalization of resolution of singularities and semistable reduction (posted by Bhargav Bhatt and J\'anos Koll\'ar at \url{https://www.math.ias.edu/~bhatt/resolutions/index.html}; Bhatt and Koll\'ar posted the link and are not the authors).
+Every theorem statement, proof step, and Lean file/line anchor in this document and in the accompanying \code{STEPS.tsv} has been verified directly against the unpacked Lean~4 source tree (\code{Resolution/Desingularization/}).
+Standard commutative-algebra and scheme-theoretic results from Mathlib are cross-referenced to live-verified Stacks Project tags.
+\emph{No human has checked this paper.}
+All text and diagrams in this pack are dedicated to the public domain under \textbf{CC0~1.0 Universal}.
+\end{quote}
+
+\tableofcontents
+\bigskip
+
+%======================================================================
+\section{Overview, Three-Pillar Architecture, and Exact Boundary Contracts}
+\label{sec:overview}
+%======================================================================
+
+\subsection{Why Non-Excellence Must Be Bypassed Twice}
+\label{subsec:role}
+
+In the Section~8 semistable reduction pipeline (\code{Main.lean:126}, \code{semistableReductionResidueCharP}), one works simultaneously over two kinds of valuation rings in arbitrary characteristic---both mixed characteristic $(0,p)$ and equal characteristic $(p,p)$:
+\begin{enumerate}[label=(\roman*)]
+\item The \emph{ambient rank-one valuation ring} $\Oint_{E_b} = g.\code{vE.integer}$ of an algebraically closed nontrivially countably valued field $(E_b, v_E)$ with residue field $k_0$ of characteristic $p > 0$.
+Because $E_b$ is algebraically closed, its value group is divisible and $\Oint_{E_b}$ is \textbf{non-Noetherian}.
+\item The \emph{discrete subfield valuation rings} $\Oint_{L.E} = L.\val.\code{integer}$ attached to finitely generated discretely valued subfields $L.E \le E_b$ containing a base subfield $B \in \{g.\code{F}_0, g.\code{E}_0\}$.
+Each $\Oint_{L.E}$ is a discrete valuation ring (hence a PID and Noetherian), \textbf{but is never assumed excellent, Nagata, or complete}.
+In equal characteristic $p$, integral closure in finite inseparable extensions of $\Frac(\Oint_{L.E})$ can fail to be finite over a general DVR.
+\end{enumerate}
+
+Row \code{OV-D14} (\code{OV8-NORMALIZATION}) resolves finite generation of integral closures, form descent, separatedness of form models, coherence of charts and local rings, and finiteness of relative scheme normalization across \emph{both} regimes through three sharply decoupled pillars:
+\begin{itemize}[leftmargin=1.8em]
+\item \textbf{Pillar~I (\S\ref{sec:pillar1}, \code{GaussRingFiniteness} \& \code{NormalizationFinitePerfectField}):}
+Consuming \emph{only} \code{LocalUniformizationMonomialDenominatorsResidueChar} (from \code{OV-D11}/\code{OV-D12}), proves \code{NormalizationIsFG}~$g.\code{vE}$ (\code{AmbientFieldEmbedding.lean:30--33}): for every finitely generated $\Oint_{E_b}$-subalgebra $A \le K$ with $\Frac(A) = K$, its integral closure $\widetilde{A} = \code{normalization}~A$ is finitely generated as an $\Oint_{E_b}$-algebra (equivalently, as an $A$-module).
+The proof proceeds in five self-contained stages: Nagata--Raynaud--Gruson finite presentation over valuation polynomial rings, essential finite type of Gauss valuation rings from \'etale charts, an elementary Ostrowski-free integral-closure finiteness theorem over Gauss rings, passage to polynomial rings $\Oint_C[t_1,\dots,t_n]$, and lifted Noether normalization plus Zariski's Main Theorem for arbitrary finitely generated subalgebras.
+\item \textbf{Pillar~II (\S\ref{sec:pillar2}, \code{FunctionFieldForms/IntegerSplitting} \& \code{ExtendedMaximalIdeals}):}
+Completely independent of Pillar~I and of excellence, proves valuation-theoretic integer splitting (\code{IntegersSplit}, over \emph{any} valued field and subfield), all ten \code{FormsOverSubfield.*} descent theorems over arbitrary discrete algebraic subfields $B \le E_b$ (adjoin, localization, lying over, normal charts with reduced special fibre via residually adapted coordinates, integral closure without assuming normality descent, field-form existence, directedness, and monotonicity), separatedness of descended models (\code{existsFormModelOfDefinedOverForm_of}), and coherence of charts and points over the non-Noetherian ring $\Oint_{E_b}$ (\code{isCoherentAtChartsAndPoints_valuation}).
+\item \textbf{Pillar~III (\S\ref{sec:pillar3}, \code{NoetherianDiscreteBase} \& \code{NormalizedBlowups/Normalization}):}
+Combines Pillar~I (\code{NormalizationIsFG}~$g.\code{vE}$) with Pillar~II (\code{adjoinHasFormOverSubfield}) and Noetherianity of $\Oint_{L.E}$ (\code{DiscreteBaseNoetherian.lean}) via a \textbf{conductor descent} argument (\code{fgNormalizationOfForm}, \code{FiniteNormalizationOfForm.lean:165--188}) to prove finite normalization over \emph{every} discrete subfield form $L$ in arbitrary characteristic, including non-excellent equal-characteristic-$p$ DVRs.
+Lifting forms to $\operatorname{RatFunc} K$ handles Rees algebras and ideal integral closures (\code{NormalizationFiniteRatFunc.lean:290--301}); packaging with \code{isCoherentAtChartsAndPoints_atAllLevels} yields \code{DiscreteFormAlgebraHypotheses} (\code{BlowupDescentViaCharts.lean:108}), which feeds the 8-file relative scheme normalization pipeline \code{normalizationIsFinite} (\code{NormalizationFiniteType.lean:75}) consumed directly by \code{OV-D16}.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=blue!45!black, rounded corners=3pt, fill=blue!4, align=center,
+              font=\scriptsize, inner sep=4pt, text width=4.05cm, minimum height=1.55cm},
+  extbox/.style={draw=black!65, dashed, rounded corners=3pt, fill=gray!8, align=center,
+                 font=\scriptsize, inner sep=4pt, text width=4.05cm, minimum height=1.55cm},
+  outbox/.style={draw=green!45!black, rounded corners=3pt, fill=green!6, align=center,
+                 font=\scriptsize, inner sep=4pt, text width=4.05cm, minimum height=1.45cm},
+  arr/.style={-{Stealth[length=2mm]}, semithick, draw=black!80},
+  tt/.style={font=\ttfamily\scriptsize}
+]
+  % Row 1 (y = 0)
+  \node[extbox] (lu) at (0, 0)
+    {\textbf{External (\texttt{OV-D11/D12})}\\
+     \texttt{LocalUniformization}\\
+     \texttt{MonomialDenominators}\\
+     (residue char $p$)};
+  \node[box] (p1) at (5.2, 0)
+    {\textbf{Pillar I (\S\ref{sec:pillar1})}\\
+     \texttt{GaussRingFiniteness}\\
+     (Stages I.1--I.5 + perfect field)\\
+     $\Longrightarrow$ \texttt{NormalizationIsFG} $g.\texttt{vE}$};
+  \node[box] (p2) at (10.4, 0)
+    {\textbf{Pillar II (\S\ref{sec:pillar2})}\\
+     \texttt{IntegersSplit} \& \texttt{FormsOverSubfield}\\
+     (10 descent thms + \texttt{FormModels})\\
+     $\Longrightarrow$ valuation coherence};
+
+  % Row 2 (y = -3.15)
+  \node[box] (dnoeth) at (0, -3.15)
+    {\textbf{Discrete Base (\S\ref{subsec:discrete-noetherian})}\\
+     $\Oint_{L.E}$ is PID / Noetherian\\
+     $\Longrightarrow$ discrete-level\\
+     coherence (\texttt{atAllLevels})};
+  \node[box] (cond) at (5.2, -3.15)
+    {\textbf{Conductor Descent (\S\ref{subsec:conductor-descent})}\\
+     \texttt{fgNormalizationOfForm}\\
+     \& \texttt{RatFunc} lifting\\
+     (any char, non-excellent DVR)};
+  \node[box] (dfa) at (10.4, -3.15)
+    {\textbf{Discrete Algebra (\S\ref{subsec:discrete-form-algebra})}\\
+     \texttt{DiscreteFormAlgebra}\\
+     \texttt{Hypotheses} \&\\
+     \texttt{levelProperties\_discrete}};
+
+  % Row 3 (y = -6.25)
+  \node[outbox] (ov15) at (0, -6.25)
+    {\textbf{Downstream \texttt{OV-D15}}\\
+     \texttt{semistableBlowupWith}\\
+     \texttt{LogChartsDescends}};
+  \node[box] (relnorm) at (5.2, -6.25)
+    {\textbf{Scheme Normalization (\S\ref{subsec:rel-normalization})}\\
+     \texttt{normalizationIsFinite}\\
+     (8 files in \texttt{Normalization/})};
+  \node[outbox] (ov16) at (10.4, -6.25)
+    {\textbf{Downstream \texttt{OV-D16}}\\
+     \texttt{semistableReductionWith}\\
+     \texttt{LogCharts} (Step S7)};
+
+  % Horizontal row arrows
+  \draw[arr] (lu.east) -- (p1.west);
+  \draw[arr] (dnoeth.east) -- (cond.west);
+  \draw[arr] (cond.east) -- (dfa.west);
+  \draw[arr] (relnorm.east) -- (ov16.west);
+
+  % Vertical & orthogonal gap arrows (strictly inside the 1.55cm inter-row corridors)
+  % Pillar I -> Conductor descent
+  \draw[arr] (p1.south) -- (cond.north);
+  % Pillar II -> Conductor descent (corridor y = -1.35)
+  \draw[arr] ([xshift=-0.8cm]p2.south) -- ++(0,-0.55) -| ([xshift=1.1cm]cond.north);
+  % Discrete base -> Discrete algebra (corridor y = -1.80)
+  \draw[arr] ([xshift=0.6cm]dnoeth.north) -- ++(0,0.55) -| ([xshift=-0.6cm]dfa.north);
+  % Discrete base -> OV-D15
+  \draw[arr] ([xshift=-0.5cm]dnoeth.south) -- ([xshift=-0.5cm]ov15.north);
+  % Discrete algebra -> OV-D16
+  \draw[arr] ([xshift=0.5cm]dfa.south) -- ([xshift=0.5cm]ov16.north);
+  % Discrete algebra -> Scheme normalization (corridor y = -4.60)
+  \draw[arr] ([xshift=-0.7cm]dfa.south) -- ++(0,-0.65) -| (relnorm.north);
+  % Pillar II -> OV-D15 routed cleanly around the right margin and through corridor y = -4.95
+  \draw[arr] ([xshift=1.2cm]p2.south) -- ++(0,-0.35) -- ++(1.35,0) -- ++(0,-3.85) -| ([xshift=0.6cm]ov15.north);
+\end{tikzpicture}
+\caption{Three-pillar architecture of row \code{OV-D14} (\code{OV8-NORMALIZATION}).
+Note that Pillar~II (\code{FormsOverSubfield} and \code{FormModels}) has zero dependence on Pillar~I or Noetherianity; instead, Pillar~III consumes \emph{both} Pillar~I and Pillar~II (specifically \code{adjoinHasFormOverSubfield}) to descend finite normalization to arbitrary non-excellent discrete subfield DVRs.}
+\label{fig:ov-d14-architecture}
+\end{figure}
+
+\subsection{Core Definitions and Hypothesis Usage}
+\label{subsec:notation}
+
+Fix a universe $u$.
+All paths below are relative to \code{Desingularization/SemistableReduction/} unless otherwise stated.
+
+\begin{definition}[Rank-One Base, Discrete Subfields, and Function-Field Forms]
+\label{def:rank-one-base-forms}
+Let $k_0$ be a field.
+\begin{enumerate}[label=(\arabic*)]
+\item A \code{RankOneBase} $g$ over $k_0$ (\code{ResidueCharP/FunctionFieldForms/RankOneBase.lean:9--30}) consists of a valued field $(E_b, v_E)$ with $v_E : E_b \to \NNR$, satisfying
+\begin{align*}
+g.\code{ground} &:\; \code{IsAlgClosedNontrivialCountableValued}~v_E \\
+&\equiv\; \code{IsAlgClosed}~E_b \;\wedge\; (\exists t \in E_b,\, v_E(t) \ne 0, 1) \;\wedge\; (\operatorname{range} v_E)\text{ countable}
+\end{align*}
+(\code{PosCharLocalUniformization.lean:27--28}), a surjective residue homomorphism $\rho : \Oint_{E_b} \twoheadrightarrow k_0$ with $\ker\rho = \{x \mid v_E(x) < 1\}$, subfields $F_0 = g.\code{F}_0 \le E_0 = g.\code{E}_0 \le E_b$ such that $E_b/F_0$ is algebraic ($g.\code{algc}$), a uniformizer $\pi = g.\pi \in F_0 \setminus \{0\}$ with $v_E(\pi) = e^{-1} < 1$ dividing every element of $\{x \in E_0 \mid v_E(x) < 1\}$ inside $\Oint_{E_0}$ ($g.\code{unif}$), and full residue surjectivity from $E_0$ ($g.\code{full}$: $\forall x \in \Oint_{E_b},\, \exists c \in E_0,\, v_E(x - c) < 1$).
+\item A subfield $B \le E_b$ satisfies \code{IsDiscreteAlgebraicBase}~$g~B$ (\code{FunctionFieldForms/FormsOverSubfield.lean:8--9}) if $\pi \in B$, $E_b/B$ is algebraic, and $\forall x \in B$, $v_E(x) < 1 \implies \exists y \in B$, $v_E(y) \le 1 \wedge x = \pi y$.
+Both $B = g.\code{F}_0$ (\code{DiscreteAlgebraicBase.lean:5}, using \code{RankOneBase.exists_eq_uniformizer_mul_of_mem_baseSubfield}, \code{RankOneBase.lean:40}) and $B = g.\code{E}_0$ satisfy this predicate.
+\item A \code{DiscreteSubfieldOver}~$g~B$ (\code{FunctionFieldForms.lean:17--26}) is a subfield $L.E \le E_b$ with $B \le L.E$, finitely generated over $B$ ($L.\code{fin}$), containing $\pi$ ($L.\code{pim}$), with a uniformizer $L.\varpi \in L.E \setminus \{0\}$ ($v_E(L.\varpi) < 1$) dividing every element of $\{x \in L.E \mid v_E(x) < 1\}$ in $\Oint_{L.E}$ ($L.\code{unif}$).
+Its restricted valuation is $L.\val := v_E|_{L.E}$, with valuation ring $\Oint_{L.E} := L.\val.\code{integer}$.
+We abbreviate \code{DiscreteSubfield}~$g := \code{DiscreteSubfieldOver}~g~E_0$ and \code{DiscreteSubfieldOverFracField}~$g := \code{DiscreteSubfieldOver}~g~F_0$.
+\item For a field $K/E_b$, a \code{FunctionFieldFormOver}~$g~B~K$ (\code{FunctionFieldForms.lean:65--78}) extends $L : \code{DiscreteSubfieldOver}~g~B$ by a field $L.\code{FormField}$ over $L.E$ and a compatible ring homomorphism $\iota = L.\code{incl} : L.\code{FormField} \hookrightarrow K$ ($L.\code{compat}$) such that $L.\code{FormField}/L.E$ is finitely generated ($L.\code{fg}$), $E_b$ and $\iota(L.\code{FormField})$ are linearly disjoint over $L.E$ ($L.\code{ld}$), and $K$ is spanned over $E_b$ by $\iota(L.\code{FormField})$ ($L.\code{gen}$).
+For $A \le K$ over $\Oint_{E_b}$ and $A' \le L.\code{FormField}$ over $\Oint_{L.E}$, set
+\[
+L.\Res(A) := \iota^{-1}(A) \le L.\code{FormField},
+\qquad
+L.\BC(A') := \Oint_{E_b}[\iota(A')] \le K.
+\]
+We write \code{IsChartDefinedOverForm}~$L~A$ for $A = L.\BC(L.\Res(A))$, and for a model space $X$ over $\Oint_{E_b}$, $L.\code{formSpace}(X) := L.\Res(X)$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Target Predicates of \code{OV-D14}]
+\label{def:target-predicates}
+\begin{enumerate}[label=(\arabic*)]
+\item \code{NormalizationIsFG}~$v_C$ (\code{LevelModels/SpreadingOut/NormalizationFiniteness.lean:11}, definitionally equal to \code{GaussRingFiniteness.IntegralClosureFiniteType}~$v_C$ at \code{ResidueCharP/IntegralClosureFiniteness/IntegralClosureFiniteness.lean:14--15} via \code{ValuationConditionOfIntegralClosure.lean:6--7}): for every field $K/C$ and every subalgebra $A \le K$ over $\Oint_C = v_C.\code{integer}$ with $A.\code{FG}$ and $\Frac(A) = K$ (\code{GeneratesFractionField}~$A$ / \code{FractionFieldEq}~$A$), the integral closure $\widetilde{A} := \Oint_C[\{x \in K \mid \code{IsIntegral}~A~x\}]$ satisfies $\widetilde{A}.\code{FG}$.
+\item \code{IsCoherentAtChartsAndPoints}~$v_k$ (\code{LevelModels/LocalUniformization/DimensionFormula/Basic.lean:302--306}): for every field $K'/k$ and every $A \le K'$ over $\Oint_k$ that is either an affine chart (\code{IsAffineChart}~$A$: finitely generated, normal, $\Frac(A) = K'$) or a point (\code{IsPoint}~$A$: localization of an affine chart at a prime ideal), any two finitely generated ideals $I, J \trianglelefteq A$ have finitely generated intersection $I \cap J$ and colon ideal $(I :_A J)$.
+\item \code{FGNormalizationOfForm} (\code{ResidueCharP/DiscreteSubfields/DiscreteSubfieldLevels.lean:178--180}): assuming \code{NormalizationIsFG}~$g.\code{vE}$, for every $L : \code{FunctionFieldFormOver}~g~B~K$ and every finitely generated $\Oint_{L.E}$-subalgebra $A' \le L.\code{FormField}$ with $\Frac(A') = L.\code{FormField}$, $(\code{normalization}~A').\code{FG}$ holds.
+\item \code{DiscreteFormAlgebraHypotheses} (\code{FormDescent/Toroidalization/NormalizedComponentModels.lean:14--16}): assuming \code{NormalizationIsFG}~$g.\code{vE}$, for every function field $K/E_b$ and every $F : \code{FunctionFieldFormOverFracField}~g~K$, the record \code{IntegralClosureProperties}~$F.\val~F.\code{FormField}$ (\code{ResidueCharP/SemistableBlowups/BaseChangeComponents.lean:35--44}) holds, bundling \code{SpecLocalizationProperties}~$F.\val$, ideal integral-closure properties (\code{iclVal}, \code{iclSpan}, \code{iclLoc}), and \code{NormalizationFiniteIn}~$F.\val~F.\code{FormField}$.
+\item \code{NormalizationIsFinite} (\code{ResidueCharP/SemistableBlowups/CompatibleModels.lean:25--35}): given a DVR $O' \simeq \Oint_k$, an integral separated locally-of-finite-type quasi-compact scheme $p_Z : Z \to \Spec O'$, a \code{ValuedFunctionFieldModel} $M$ of $Z$ in $K_s$, and \code{IntegralClosureProperties}~$v_k~K_s$, there exists a finite normalization morphism $\nu : Z^\nu \to Z$ of integral models realizing $\code{normalizationSpace}(M.\code{stalkSpace})$ with integrally closed stalks and restricting to an isomorphism over every open $V \subseteq Z$ with integrally closed stalks.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[Exact Usage of the Three Conjuncts of \code{IsAlgClosedNontrivialCountableValued}]
+\label{rem:ground-hypotheses}
+Inside Pillar~I (\code{GaussRingFiniteness}), the three hypotheses on $(C, v_C)$ are used with surgical economy:
+\begin{itemize}[leftmargin=1.8em]
+\item Stage~I.1 (\code{Dehomogenization/}) uses \emph{none} of them: it holds for any valuation domain $O$.
+\item Stage~I.2 (\code{StandardSemistableRings/}) uses \emph{nontriviality} ($v_C(t) \notin \{0,1\}$) to scale generators of $K/C$ into $w \le 1$, and rank-one $\NNR$-valuations.
+\item Stage~I.3 (\code{Defectless/}) uses \emph{algebraic closure} (\code{IsAlgClosed}~$C$) to extract roots in $C$ and show every valuation ring dominating a Gauss ring has value group $v_C(C^\times)$.
+\item Stage~I.4 (\code{GaussRings/}) uses none directly (only Stage~I.1, Stage~I.3, and ground-field finiteness).
+\item Stage~I.5 (\code{NoetherNormalization/}) uses the \emph{Archimedean rank-one} property of $v_C : C \to \NNR$ (\code{NNReal.exists_pow_lt_of_lt_one}) so that any prime containing $c \in \Oint_C \setminus \{0\}$ contains $\fm_C A$.
+\item Ground-field finiteness (\code{normalization_finite_of_perfectField}) uses \code{IsAlgClosed}~$C \implies \code{PerfectField}~C$.
+\item \textbf{Countability} ($(\operatorname{range} v_C).\code{Countable}$) is \emph{never} used in \code{GaussRingFiniteness}; it is carried solely to instantiate \code{LocalUniformizationMonomialDenominatorsResidueChar} (\code{OV-D11}/\code{OV-D12}).
+\end{itemize}
+\end{remark}
+
+\subsection{Exact Boundary with \code{OV-D15} and \code{OV-D16}}
+\label{subsec:boundary}
+
+Table~\ref{tab:boundary} records the exact ownership boundary between \code{OV-D14} and the downstream packs \code{OV-D15} (\code{RES_HUMAN_1_C3_in_005}) and \code{OV-D16} (\code{RES_HUMAN_1_C3_in_004}).
+In particular, in \code{FormDescent/LogChartBlowups/SemistableReductionWithLogCharts.lean:492--495}, the theorem \code{existsNormalizedComponentModels} applies the scheme-side construction of \code{OV-D16} (\code{ComponentModelCharts.lean}, \code{NormalizedModels.lean}, \code{GenericFiberRegularModels.lean}) to the eight pure function-field form theorems of \code{OV-D14} Pillar~II together with the chart-level normalization-descent bridge \code{normalizationPointsRestrictEventually_of_subfieldForms} (\code{FormDescent/NormalizedBlowups/NormalizationPointsRestriction.lean:23--40}).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+\textbf{\code{OV-D14} Export} & \textbf{Provider (\code{file:line})} & \textbf{Downstream Consumer} \\
+\midrule
+\code{normalizationIsFG} & \code{FormDescent/Toroidalization/AmbientFieldEmbedding.lean:30} & \code{Main.lean:126}, \code{LevelPropertiesOfDiscrete}, \code{FormDescentProperties}, \code{DiscreteFormAlgebra} \\
+\code{FormsOverSubfield.*} (10 thms) & \code{ResidueCharP/FunctionFieldForms/IntegerSplitting/*.lean} & \code{OV-D15} (\code{SemistableBlowupWithLogChartsDescends}), \code{OV-D16} (\code{existsNormalizedComponentModels}), Pillar~III (\code{fgNormalizationOfForm}) \\
+\code{existsFormModelOfDefinedOverForm_of} & \code{FunctionFieldForms/ExtendedMaximalIdeals/LevelChartProperties.lean:305} & \code{OV-D15} (\code{SemistableReductionWithLogCharts.lean:487}) \\
+\code{isCoherentAtChartsAndPoints_valuation} & \code{FunctionFieldForms/ExtendedMaximalIdeals/CoherenceAtChartsAndPoints.lean:12} & \code{OV-D15} (\code{SemistableReductionWithLogCharts.lean:484}), \code{FormDescentProperties.lean:96} \\
+\code{isCoherentAtChartsAndPoints_atAllLevels} & \code{DiscreteSubfields/NoetherianDiscreteBase/CoherenceAtChartsAndPoints.lean:12} & \code{OV-D15} (\code{SemistableReductionWithLogCharts.lean:484}), \code{DiscreteFormAlgebra.lean:31} \\
+\code{fgNormalizationOfForm} & \code{DiscreteSubfields/NoetherianDiscreteBase/FiniteNormalizationOfForm.lean:188} & \code{DiscreteFormAlgebra.lean:31}, \code{NormalizationFiniteAtForm.lean:52}, \code{NormalizationFiniteRatFunc.lean:301} \\
+\code{discreteFormAlgebraHypotheses} & \code{FormDescent/Toroidalization/BlowupDescentViaCharts.lean:108} & \code{OV-D16} (\code{SemistableReductionWithLogCharts.lean:499}) \\
+\code{normalizationIsFinite} & \code{ResidueCharP/NormalizedBlowups/Normalization/NormalizationFiniteType.lean:75} & \code{OV-D16} (\code{SemistableReductionWithLogCharts.lean:499}) \\
+\code{levelProperties_hold_of_discrete} & \code{EqualCharacteristic/NormalizationAtForms/LevelPropertiesDiscrete.lean:26} & \code{OV-D15} (\code{chartCoveredBySemistableOrGenericFiberCharts}), \code{semistableRefinementOfMonomialization} \\
+\bottomrule
+\end{tabular}
+\caption{Exact contract table of row \code{OV-D14} exports into \code{OV-D15}, \code{OV-D16}, and \code{Main.lean:126}.}
+\label{tab:boundary}
+\end{table}
+
+%======================================================================
+\section{Pillar I: Finite Generation of Normalization over \texorpdfstring{$\Oint_{E_b}$}{O\_Eb} (\code{GaussRingFiniteness})}
+\label{sec:pillar1}
+%======================================================================
+
+\subsection{Master Wiring and Ground-Field Finiteness over a Perfect Field}
+\label{subsec:master-wiring}
+
+The master theorem of Pillar~I composes five self-contained implications in \code{ResidueCharP/IntegralClosureFiniteness/IntegralClosureFiniteness.lean:65--67} and wires them to \code{NormalizationIsFG}~$g.\code{vE}$ through \code{FormDescent/IntegralClosureFiniteness/ValuationConditionOfResolution.lean:9--12} and \code{FormDescent/Toroidalization/AmbientFieldEmbedding.lean:30--33}.
+
+\begin{theorem}[Master Composition]
+\label{thm:pillar1-master}
+{\normalfont\footnotesize[\code{IntegralClosureFiniteness.lean:65} \& \code{AmbientFieldEmbedding.lean:30}]}\ 
+Assume \code{LocalUniformizationMonomialDenominatorsResidueChar} (external input \code{OV-D11}/\code{OV-D12}).
+Then for every prime $p$, algebraically closed field $k_0$ of characteristic $p$, and \code{RankOneBase} $g$ over $k_0$, \code{NormalizationIsFG}~$g.\code{vE}$ holds.
+\end{theorem}
+
+\begin{proof}[Reduction to Stages~I.1--I.5 and Ground-Field Finiteness]
+By \code{ValuationConditionOfIntegralClosure.lean:6--7}, \code{GaussRingFiniteness.IntegralClosureFiniteType}~$v_C$ is definitionally identical to \code{LevelSubrings.NormalizationIsFG}~$v_C$ (\code{Iff.rfl}).
+Given $g : \code{RankOneBase}~k_0$, the residue characteristic hypothesis $\code{CharP}~k_0~p$ implies $g.\code{vE}(p) < 1$ (\code{RankOneBase.lean:48--51}), so \code{LocalUniformizationMonomialDenominatorsResidueChar} specializes to \code{ExistsEtaleChartForValuedFunctionFields}~$g.\code{vE}$ (\code{ValuationConditionOfResolution.lean:9--12}).
+Furthermore, $g.\code{ground}$ supplies \code{IsAlgClosedNontrivialCountableValued}~$g.\code{vE}$, and \code{IsAlgClosed}~$g.\code{Eb}$ implies \code{PerfectField}~$g.\code{Eb}$ (\code{IsAlgClosed.perfectField}), so Theorem~\ref{thm:perfect-field-norm} supplies \code{IntegralClosureFiniteOverField}~$g.\code{Eb}$.
+Then \code{integralClosureFiniteType_of_isAlgClosedNontrivialCountableValued} (\code{IntegralClosureFiniteness.lean:65--67}) chains:
+\begin{align*}
+\text{\'Etale charts}
+&\xrightarrow{\text{Stage I.2 (Thm.~\ref{thm:stage2})}} \code{ValuationRingEssFiniteTypeOfGaussExtension}\\
+&\xrightarrow{\text{Stage I.3 (Thm.~\ref{thm:stage3})}} \code{GaussRingIntegralClosureFinite}\\
+&\xrightarrow[\text{Stage I.1 (Thm.~\ref{thm:stage1})}]{\text{Stage I.4 (Thm.~\ref{thm:stage4})}} \code{PolynomialRingIntegralClosureFinite}\\
+&\xrightarrow{\text{Stage I.5 (Thm.~\ref{thm:stage5})}} \code{IntegralClosureFiniteType}~v_C. \qedhere
+\end{align*}
+\end{proof}
+
+Before proving Stages~I.1--I.5, we verify the ground-field input over a perfect field, which also supplies the characteristic-free algebraic-independence descent lemma reused in characteristic~$0$.
+
+\begin{lemma}[Characteristic-Free Algebraic-Independence Descent]
+\label{lem:alg-indep-descent}
+{\normalfont\footnotesize[\code{FiniteNormalization/IntegralClosureFG.lean:22--68}]}\ 
+Let $P \le K$ be a domain inside a field $K$ and let $y : \iota \to K$ be algebraically independent over $P$.
+If the integral closure $\widetilde{P[y]}$ of $P[y]$ in $K$ is a Noetherian $P[y]$-module, then $\widetilde{P}$ is a finitely generated $P$-module.
+\end{lemma}
+
+\begin{proof}
+Since $\widetilde{P} \subseteq \widetilde{P[y]}$, the $P[y]$-submodule $J := \Span_{P[y]}(\widetilde{P}) \le \widetilde{P[y]}$ is finitely generated over $P[y]$, hence generated by a finite subset $T \subseteq \widetilde{P}$.
+Take any $x \in \widetilde{P} \subseteq J$ and write $x = \sum_{a \in T} f_a a$ with $f_a \in P[y]$.
+Lift each $f_a$ to a polynomial $q_a \in P[Y_\iota]$ satisfying $q_a(y) = f_a$, and form
+\[
+Q := \sum_{a \in T} a \cdot q_a(Y) - x \;\in\; \widetilde{P}[Y_\iota].
+\]
+By construction $Q(y) = 0$.
+Because $\widetilde{P}/P$ is integral, $y$ remains algebraically independent over $\widetilde{P}$ (\code{hy.integralClosure}), forcing $Q = 0$.
+Evaluating the constant coefficient (\code{MvPolynomial.coeff 0}) yields $x = \sum_{a \in T} q_a(0) a \in \Span_P(T)$.
+\end{proof}
+
+\begin{theorem}[Normalization over a Perfect Field]
+\label{thm:perfect-field-norm}
+{\normalfont\footnotesize[\code{EqualCharacteristic/PerfectFieldNormalization/NormalizationFinitePerfectField.lean:9,121,140}]}\ 
+Let $C$ be a perfect field, $K/C$ an essentially finite-type field extension, and $A \le K$ a finitely generated $C$-subalgebra.
+Then the integral closure $\widetilde{A}$ of $A$ in $K$ is a finitely generated $A$-module.
+\end{theorem}
+
+\begin{proof}
+First (\code{isNoetherian_integralClosure_of_finiteType_of_perfectField}, L9--120), suppose $R \le K$ is a normal Noetherian finitely generated $C$-domain with $K/\Frac(R)$ algebraic (hence finite, since $K$ is essentially finite type over $C$).
+Let $L = \Frac(R)$ and $E = \operatorname{separableClosure}(L, K)$.
+\begin{enumerate}[label=(\arabic*)]
+\item Since $E/L$ is finite separable and $R$ is a Noetherian normal domain, the trace-form theorem (\code{IsIntegralClosure.isNoetherian}, Stacks~\href{https://stacks.math.columbia.edu/tag/032L}{032L}) proves that $V := \widetilde{R}^E$ is a Noetherian $R$-module.
+\item Since $K/E$ is finite purely inseparable in exponential characteristic $p = \operatorname{ExpChar}(C)$, there exists $e \in \mathbb{N}$ such that $F(K) \subseteq E$, where $F = \operatorname{iterateFrobenius}(K, p, e) : x \mapsto x^{p^e}$ (\code{IsPurelyInseparable.hasExponent_iff'}).
+\item Let $\varphi = \operatorname{iterateFrobenius}(R, p, e)$ and $S = \operatorname{range}(\varphi) \le R$.
+Because $C$ is \emph{perfect}, $x \mapsto x^{p^e}$ is surjective on $C$, so $C \subseteq S$.
+Since $R$ is of finite type over $C \subseteq S$ and every $r \in R$ satisfies $r^{p^e} - \varphi(r) = 0$, $R$ is finite over $S$ (\code{Module.Finite S R}), so $V$ is a Noetherian $S$-module.
+\item Because $F(\widetilde{R}^K) \subseteq V$ is an $S$-submodule of the Noetherian $S$-module $V$, it is generated over $S$ by finitely many elements $F(t_1), \dots, F(t_m)$ ($t_i \in \widetilde{R}^K$).
+Because $F$ is injective on $K$, every $x \in \widetilde{R}^K$ satisfies $F(x) = \sum \varphi(r_i) F(t_i) = F(\sum r_i t_i)$, hence $x = \sum r_i t_i \in \Span_R(t_1, \dots, t_m)$.
+\end{enumerate}
+Second (\code{fg_integralClosure_of_uniqueFactorizationMonoid}, L121--138), for a Noetherian UFD $P \le K$ of finite type over $C$, choose a transcendence basis $s$ of $K/P$ (finite since $\trdeg_C K < \aleph_0$).
+Then $R := P[s] \cong P[X_s]$ is a Noetherian normal domain of finite type over $C$ with $K/\Frac(R)$ algebraic; the first step shows $\widetilde{P[s]}$ is Noetherian over $P[s]$, and Lemma~\ref{lem:alg-indep-descent} descends finite generation to $\widetilde{P}$.
+Finally (\code{normalization_finite_of_perfectField}, L140--162), Noether normalization (\code{exists_integral_inj_algHom_of_fg}) embeds a polynomial ring $P = C[X_1,\dots,X_s] \hookrightarrow A$ as an integral extension, so $\widetilde{A} = \widetilde{P}$ is finite over $P$, hence over $A$.
+\end{proof}
+
+\subsection{Stage I.1: Nagata--Raynaud--Gruson Finite Presentation over Valuation Polynomial Rings}
+\label{subsec:stage1-dehomog}
+
+The sole obstacle in descending finiteness from a Gauss valuation ring to $\Oint_C[X_1,\dots,X_n]$ is that $\Oint_C$ is non-Noetherian.
+The repository overcomes this by proving from scratch the Nagata--Raynaud--Gruson finite presentation theorem (Nagata~\cite{Nagata1966}, Raynaud--Gruson~\cite{RaynaudGruson1971}, Stacks~\href{https://stacks.math.columbia.edu/tag/053E}{053E}) over an arbitrary valuation domain $O$ via homogenization and Nakayama's lemma.
+
+\begin{lemma}[Valuation GCD, Freeness, and Saturated Submodules]
+\label{lem:val-gcd-free}
+{\normalfont\footnotesize[\code{Dehomogenization/Dehomogenization.lean:7,26,71,92}]}\ 
+Let $O$ be any valuation domain with maximal ideal $\fm_O$.
+\begin{enumerate}[label=(\arabic*)]
+\item (\code{exists_eq_zero_or_mem_dvd_forall_mem}, L7) For any finite set $s \subseteq O$, there exists $d \in s \cup \{0\}$ dividing every $x \in s$ (by \code{ValuationRing.dvd_total}).
+\item (\code{free_of_finite_of_torsionFree}, L26) Every finitely generated $O$-torsion-free $O$-module $P$ is free: a minimal-cardinality generating tuple $v_1,\dots,v_r$ (\code{Nat.find}) is linearly independent, because in any nontrivial relation $\sum c_i v_i = 0$ dividing by a coefficient $c_j$ dividing all $c_i$ (using torsion-freeness) expresses $v_j$ in terms of the remaining generators.
+\item (\code{fg_of_le_fg_of_saturated}, L71) Any $O$-saturated submodule $H \le P$ of a finitely generated $O$-module $P$ ($a \in O \setminus \{0\},\, a x \in H \implies x \in H$) is finitely generated over $O$: $P/H$ is finite and torsion-free, hence free by (2), hence projective and finitely presented, so the kernel $H$ of $P \twoheadrightarrow P/H$ is finitely generated.
+\item (\code{exists_mem_maximalIdeal_eq_smul_of_coeff_mem_maximalIdeal}, L92) Any finite tuple $f : \iota \to O[\sigma]$ whose coefficients all lie in $\fm_O$ factors as $f = a \cdot f'$ for a single $a \in \fm_O$ and $f' : \iota \to O[\sigma]$ (take $a$ from (1) over the finite union of coefficient supports).
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[Stage I.1: Finite Presentation of Finite Torsion-Free Modules]
+\label{thm:stage1}
+{\normalfont\footnotesize[\code{Dehomogenization/FinitePresentationTorsionFree.lean:42,46,120,160}]}\ 
+Let $O$ be any valuation domain, $N \in \mathbb{N}$, and $Q$ a finitely generated $O[X_1,\dots,X_N]$-module that is $O$-torsion-free.
+Then $Q$ is finitely presented over $O[X_1,\dots,X_N]$.
+Equivalently, every $O$-saturated submodule $M \le O[\tau]^\iota$ ($\tau, \iota$ finite) is finitely generated over $O[\tau]$.
+\end{theorem}
+
+\begin{proof}
+Picking a surjection $f : O[X_1,\dots,X_N]^n \twoheadrightarrow Q$, $O$-torsion-freeness of $Q$ implies $M := \ker f$ is $O$-saturated; it suffices to prove $M.\code{FG}$ (\code{submodule_fg_of_saturated}, L120--156).
+Let $\delta : O[X_0, X_1, \dots, X_N] \to O[X_1,\dots,X_N]$ be dehomogenization ($X_0 \mapsto 1$, $X_i \mapsto X_i$), applied componentwise as $\delta_\iota$ (\code{dehomogenizePi}, L12).
+For each $d \in \mathbb{N}$, define the $O$-submodule
+\[
+H_d \;:=\; \{h \in O[X_0,\dots,X_N]_d^\iota \mid \delta_\iota(h) \in M\}.
+\]
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Degreewise finiteness over $O$ (\code{homogeneousComapDehomogenize_fg}, L42--44):}
+Because $O[X_0,\dots,X_N]_d^\iota$ is finitely generated over $O$ and $H_d$ is $O$-saturated (since $a \cdot p$ homogeneous of degree $d$ implies $p$ homogeneous of degree $d$ for $a \ne 0$ in the domain $O$, \code{Dehomogenization.lean:110}), Lemma~\ref{lem:val-gcd-free}(3) yields $H_d.\code{FG}$ over $O$.
+\item \textbf{Reduction to the Noetherian residue ring:}
+Set $k = O / \fm_O$ and let $\overline{H} \le k[X_0,\dots,X_N]^\iota$ be the $k[X_0,\dots,X_N]$-submodule generated by the reductions $\bar{h}$ for all $d \in \mathbb{N}$ and $h \in H_d$.
+Since $k$ is a field, $k[X_0,\dots,X_N]$ is Noetherian, so $\overline{H}$ is generated by a finite subset $t = \{\bar{g}_1, \dots, \bar{g}_m\}$ lifted to homogeneous elements $g_j \in H_{d_j}$.
+\item \textbf{Degree-matched Nakayama lift (\code{homogeneousComapDehomogenize_le_span_of_residue_span}, L46--118):}
+Fix $d \in \mathbb{N}$ and put $G := \Span_{O[X_0,\dots,X_N]}(g_1, \dots, g_m)$.
+We claim $H_d \le G + \fm_O H_d$.
+For $h \in H_d$, write $\bar{h} = \sum_{j=1}^m c_j \bar{g}_j$ over $k[X_0,\dots,X_N]$, lift each $c_j$ to $l_j \in O[X_0,\dots,X_N]$, and set $r_j := \operatorname{homComp}_{d - d_j}(l_j)$ if $d_j \le d$ and $r_j := 0$ otherwise.
+Then each $r_j g_j \in H_d \cap G$, so $w := h - \sum_j r_j g_j \in H_d$.
+Taking degree-$d$ homogeneous components modulo $\fm_O$ via \code{homogeneousComponent_mul_of_isHomogeneous} (\code{Dehomogenization.lean:115}) gives $\bar{w} = 0$, i.e.\ every coefficient of $w$ lies in $\fm_O$.
+By Lemma~\ref{lem:val-gcd-free}(4), $w = a \cdot f'$ for some $a \in \fm_O$.
+If $a = 0$, $w = 0 \in \fm_O H_d$; if $a \ne 0$, $O$-saturation of $H_d$ gives $f' \in H_d$, so $w \in \fm_O H_d$.
+Hence $H_d \le G + \fm_O H_d$.
+Because $H_d$ is finitely generated over the local ring $O$ by (1), Nakayama's lemma (\code{Submodule.le_of_le_smul_of_le_jacobson_bot}) yields $H_d \le G$.
+\item \textbf{Dehomogenization:}
+Every $m \in M$ lifts to a common-degree homogeneous tuple $h \in H_d$ with $\delta_\iota(h) = m$ (\code{Dehomogenization.lean:165}).
+Since $h \in G$, applying $\delta_\iota$ gives $m \in \Span_{O[\tau]}(\delta_\iota(g_1), \dots, \delta_\iota(g_m))$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Stage I.2: \'Etale Charts Imply Essential Finite Type of Gauss Valuation Rings}
+\label{subsec:stage2-etale}
+
+\begin{lemma}[Normality of \'Etale Algebraic Domains]
+\label{lem:etale-normal}
+{\normalfont\footnotesize[\code{StandardSemistableRings/IntegrallyClosedPolynomialRings.lean:14,38}]}\ 
+\begin{enumerate}[label=(\arabic*)]
+\item If $R$ is an integrally closed domain and $\sigma$ is finite, then $R[\sigma]$ is integrally closed (by induction on $|\sigma|$ via \code{MvPolynomial.finSuccEquiv}).
+\item Let $P \to E$ be an \'etale, algebraic ring homomorphism between domains.
+If $P$ is integrally closed, then $E$ is integrally closed (with zero Noetherianity assumptions!).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of (2)]
+Let $F = \Frac(P)$.
+Flatness of $P \to E$ ensures $P \to E$ is injective and $E \otimes_P F$ injects into $\Frac(E)$; algebraicity of $P \to E$ forces $E \otimes_P F \cong \Frac(E)$ as $E$-algebras.
+By Mathlib's smooth-base-change theorem for integral closure (\code{TensorProduct.toIntegralClosure_bijective_of_smooth}, Stacks~\href{https://stacks.math.columbia.edu/tag/03GC}{03GC}), the natural map $E \otimes_P \widetilde{P}^F \to \widetilde{E}^{E \otimes_P F}$ is bijective.
+Since $P$ is integrally closed, $\widetilde{P}^F = P$, so every integral element of $\Frac(E)$ over $E$ lies in the image of $E \otimes_P P \cong E$.
+\end{proof}
+
+\begin{lemma}[Unit-Denominator Reduction by Degree Induction]
+\label{lem:unit-quotient}
+{\normalfont\footnotesize[\code{StandardSemistableRings/UnitQuotientOfRelation.lean:8--72}]}\ 
+Let $A \le \Oint_w$ be a subring of a valued field $(K, w : K \to \NNR)$ that is integrally closed in $K$.
+Let $g \in K$ satisfy $w(g) \le 1$, and suppose $p \in A[X]$ satisfies $p(g) = 0$ and $\exists i,\, w(p_i) = 1$.
+Then there exist $a, b \in A$ with $w(b) = 1$ and $g = a / b$.
+\end{lemma}
+
+\begin{proof}
+Induct on $d \ge \deg p$.
+The base $d = 0$ is impossible since $p_0 = p(g) = 0$ contradicts $\exists i,\, w(p_i) = 1$.
+For $\deg p = d + 1$, let $c = p_{d+1}$ be the leading coefficient.
+By \code{isIntegral_leadingCoeff_smul}, $c g$ is integral over $A$; since $A$ is integrally closed in $K$, $b := c g \in A$.
+If $w(c) = 1$, then $g = b / c$ completes the proof.
+Otherwise $w(c) < 1$, whence $w(b) = w(c) w(g) < 1$.
+Set $q := b X^d + \operatorname{eraseLead}(p) \in A[X]$.
+Then $\deg q \le d$, $q(g) = (c g) g^d + \operatorname{eraseLead}(p)(g) = p(g) = 0$, and the index $i$ with $w(p_i) = 1$ must satisfy $i \le d$.
+If $i < d$, then $q_i = p_i$ has $w(q_i) = 1$; if $i = d$, then $q_d = b + p_d$ has $w(q_d) = w(p_d) = 1$ by the strict ultrametric inequality ($w(b) < 1 = w(p_d)$).
+Applying the induction hypothesis to $q$ finishes the proof.
+\end{proof}
+
+\begin{theorem}[Stage I.2: Essential Finite Type of Gauss Valuation Rings]
+\label{thm:stage2}
+{\normalfont\footnotesize[\code{StandardSemistableRings/ValuationRingEssFiniteType.lean:15,62}]}\ 
+Let $(C, v_C)$ satisfy \code{IsAlgClosedNontrivialCountableValued}~$v_C$, and assume \code{ExistsEtaleChartForValuedFunctionFields}~$v_C$.
+Let $K/C$ be essentially of finite type, $t : \operatorname{Fin} n \to K$ a transcendence basis of $K/C$, and $w : K \to \NNR$ a valuation extending $v_C$ such that $t$ is residue-algebraically independent for $w$.
+Then there exists a finitely generated $\Oint_C$-subalgebra $E \le \Oint_w$ such that every $g \in \Oint_w$ equals $a / b$ with $a, b \in E$ and $w(b) = 1$ (so $\Oint_w = E_{(w < 1)}$).
+\end{theorem}
+
+\begin{proof}
+Invoke \code{ExistsEtaleChartForValuedFunctionFields}~$v_C$ on $(K, w)$, obtaining invariants $r, s, c \in \mathbb{N}$ with $r + s + c = \trdeg_C K = n$ and $s = \trdeg(\bar{K}/\bar{C})$.
+Because $t$ provides $n$ residue-algebraically independent elements, $n \le s \le r + s + c = n$, forcing $r = 0$, $c = 0$, and $s = n$ (\code{ResidueTranscendence.lean:25}).
+Using nontriviality of $v_C$ (a pseudouniformizer $\varpi$ with $0 < v_C(\varpi) < 1$ and Archimedean scaling), rescale finite field generators of $K/C$ into $\Oint_w$ to obtain a finitely generated $\Oint_C$-subalgebra $A \le \Oint_w$ with $\Frac(A) = K$ (\code{BoundedSubalgebras.lean:27}).
+Applying the chart guarantee to $A$ with empty boundary set $\Psi = \emptyset$ yields an \'etale $\Oint_C$-algebra map
+\[
+f \;:\; P := \code{SemistablePolynomialRing}(\Oint_C, 0, 0, n, \pi) \;\longrightarrow\; E \le \Oint_w
+\]
+whose residue variables map to a residue-algebraically independent $n$-tuple $W : \operatorname{Fin} n \to E$ and with $\Frac(E_{(w<1)}) = K$ (hence $\Frac(E) = K$, \code{ValuationRingEssFiniteType.lean:70--78}).
+\begin{enumerate}[label=(\arabic*)]
+\item Because $r = c = 0$, \code{SemistablePolynomialRing.lean:7--64} shows $P \cong \Oint_C[Y_1,\dots,Y_n]$ is a normal domain of finite type over $\Oint_C$ (via Lemma~\ref{lem:etale-normal}(1)).
+Since $f$ is \'etale (hence of finite type), $E$ is finitely generated over $\Oint_C$.
+\item Because $W$ is residue-algebraically independent, it is algebraically independent over $C$, and since $\trdeg_C K = n$, $W$ is a transcendence basis of $K/C$ (\code{ResidueTranscendence.lean:38}).
+\item By the Gauss valuation identity $w(Q(W)) = \max_d v_C(Q_d)$ (\code{GaussValuation.lean:25}), rescaling any algebraic relation of $g \in K$ over $C[W]$ by a maximum-valuation coefficient yields a polynomial $p \in P[X]$ with $p(g) = 0$ and $\exists i,\, w(f(p_i)) = 1$ (\code{GaussValuation.lean:62}).
+\item In particular, $P \to E$ is algebraic, so Lemma~\ref{lem:etale-normal}(2) implies that $E$ is integrally closed in $K$.
+\item Finally, for any $g \in \Oint_w$, applying Lemma~\ref{lem:unit-quotient} to the image of $p \in P[X]$ in $E[X]$ produces $a, b \in E$ with $w(b) = 1$ and $g = a/b$ (\code{fg_and_exists_div_of_etale_semistablePolynomialRing}, L15--60). \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Stage I.3: Ostrowski-Free Finiteness of Integral Closure over Gauss Rings}
+\label{subsec:stage3-gauss}
+
+Given a transcendence basis $t : \operatorname{Fin} n \to K$ of $K/C$, define the \emph{Gauss ring} (\code{IntegralClosureFiniteness.lean:26--28})
+\[
+O \;:=\; \code{gaussSubring}~v_C~t \;=\; \Oint_C\bigl[t_1,\dots,t_n,\; \{Q(t)^{-1} \mid Q \in \Oint_C[X]\text{ primitive}\}\bigr] \;\le\; C(t) \;\le\; K,
+\]
+where $Q \in \Oint_C[X]$ is \emph{primitive} (\code{HasGaussNormOne}) if $\max_d v_C(Q_d) = 1$.
+Despite the folder name \code{Defectless/}, the proof never invokes Ostrowski's theorem, completions, or defect; it is completely elementary.
+
+\begin{lemma}[Structure of Gauss Rings]
+\label{lem:gauss-subring}
+{\normalfont\footnotesize[\code{Defectless/GaussSubring.lean:149,209,215,238}]}\ 
+Let $N := [K : C(t)] < \infty$.
+\begin{enumerate}[label=(\arabic*)]
+\item Every $y \in O$ has the form $P(t)/Q(t)$ with $P, Q \in \Oint_C[X]$, $Q$ primitive, and factors as $y = c \cdot u$ with $c \in C$ and $u \in O^\times$ (\code{IsUnitIn}~$O~u$, i.e.\ $u, u^{-1} \in O \setminus \{0\}$).
+\item $O$ is a local ring: for $a = P(t)/Q(t) \in O$, either $P$ is primitive (so $a \in O^\times$) or $\bar{P} = 0$, making $Q - P$ primitive (so $1 - a \in O^\times$).
+\item $O$ satisfies \code{HasUnitLinearRelation}~$O~N$: any $N + 1$ elements $e_0, \dots, e_N \in K$ satisfy $\sum_{i=0}^N a_i e_i = 0$ with all $a_i \in O$ and at least one $a_j \in O^\times$ (take a nontrivial $C(t)$-relation, factor coefficients as $c_i u_i$, and divide by a $c_j$ of maximal $v_C$-valuation).
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}[Two-Sided Truncation Integral Denominators]
+\label{lem:truncation-denom}
+{\normalfont\footnotesize[\code{Defectless/IntegralityCriterion.lean:66--129}]}\ 
+Let $O \le K$ be any subring satisfying \code{HasUnitLinearRelation}~$O~N$, and let $V \le K$ be a valuation subring dominating $O$ ($O \le V$ and $a \in O \setminus O^\times \implies v_V(a) < 1$).
+Then for every $x \in V$, there exists $b \in K$ such that $b \in \widetilde{O}$, $x b \in \widetilde{O}$, and $v_V(b) = 1$.
+\end{lemma}
+
+\begin{proof}
+If $x = 0$, take $b = 1$.
+Otherwise, apply \code{HasUnitLinearRelation}~$O~N$ to $(1, x, \dots, x^N)$ to get $\sum_{i=0}^N a_i x^i = 0$ with $a_i \in O$ and some $a_{j_0} \in O^\times$.
+Let $j \le N$ be the \emph{largest} index with $a_j \in O^\times$, and set
+\[
+b \;:=\; \sum_{k=0}^{N-j} a_{j+k} x^k \;=\; -\sum_{i=0}^{j-1} a_i (x^{-1})^{j-i}.
+\]
+(Equality follows from $x^j \bigl(b + \sum_{i<j} a_i (x^{-1})^{j-i}\bigr) = \sum_{i=0}^N a_i x^i = 0$ and $x \ne 0$.)
+For \emph{every} valuation subring $W \supseteq O$: if $x \in W$, the first formula shows $b \in W$ and $x b \in W$; if $x^{-1} \in W$, the second formula shows $b \in W$ and $x b = -\sum_{i<j} a_i (x^{-1})^{j-i-1} \in W$.
+Because $\widetilde{O} = \bigcap_{W \supseteq O} W$ (\code{iInf_valuationSubring_superset}, Stacks~\href{https://stacks.math.columbia.edu/tag/090P}{090P}), both $b$ and $x b$ are integral over $O$.
+Finally, in $V$ itself, $v_V(a_j) = 1$ while for every $k \ge 1$ maximality of $j$ gives $a_{j+k} \notin O^\times$, so $v_V(a_{j+k}) < 1$ and $v_V(x^k) \le 1$; by the ultrametric triangle inequality, $v_V(b) = v_V(a_j) = 1$.
+\end{proof}
+
+\begin{lemma}[Finiteness of Dominating Valuation Rings]
+\label{lem:finite-dominates}
+{\normalfont\footnotesize[\code{Defectless/CenterInIntegralClosure.lean:49,67}]}\ 
+Let $O \le K$ be a local subring satisfying \code{HasUnitLinearRelation}~$O~N$.
+Then the set of valuation subrings $V$ of $K$ dominating $O$ (\code{Dominates}~$O~V$) is finite (of cardinality at most $N$).
+\end{lemma}
+
+\begin{proof}
+For each $V$ dominating $O$, the center $\fp_V := \{y \in \widetilde{O} \mid v_V(y) < 1\}$ is a maximal ideal of $\widetilde{O}$ (lying over $\fm_O$ in the integral extension $\widetilde{O}/O$, \code{L34}).
+First, $\fp_V$ determines $V$ uniquely (\code{le_of_centerInIntegralClosure_eq}, L49): if $\fp_V = \fp_{V'}$ and $x \in V$, Lemma~\ref{lem:truncation-denom} produces $b \in \widetilde{O}$ with $x b \in \widetilde{O}$ and $v_V(b) = 1$; then $b \notin \fp_V = \fp_{V'}$, so $v_{V'}(b) = 1$, while $v_{V'}(xb) \le 1$, forcing $v_{V'}(x) \le 1$, hence $x \in V'$.
+Second (\code{finite_setOf_dominates}, L67), if $N + 1$ distinct valuation rings $W_0, \dots, W_N$ dominated $O$, their maximal ideals $\fp_{W_i}$ would be pairwise distinct, hence pairwise coprime.
+By the Chinese Remainder Theorem (\code{Ideal.exists_forall_sub_mem_ideal}), pick $e_i \in \widetilde{O}$ with $e_i \equiv \delta_{ik} \pmod{\fp_{W_k}}$.
+Applying \code{HasUnitLinearRelation}~$O~N$ gives $\sum_{i=0}^N a_i e_i = 0$ with $a_i \in O$ and $a_j \in O^\times$.
+Evaluating $v_{W_j}$ gives $v_{W_j}(a_j e_j) = 1$, while for every $i \ne j$, $e_i \in \fp_{W_j}$ implies $v_{W_j}(a_i e_i) < 1$, contradicting $\sum a_i e_i = 0$.
+\end{proof}
+
+\begin{theorem}[Stage I.3: Finite Integral Closure over Gauss Rings]
+\label{thm:stage3}
+{\normalfont\footnotesize[\code{Defectless/IntegralSpan.lean:7} \& \code{Defectless/GaussRingIntegralClosure.lean:10}]}\ 
+Assume \code{IsAlgClosedNontrivialCountableValued}~$v_C$ and Stage~I.2 (\code{ValuationRingEssFiniteTypeOfGaussExtension}).
+Then for every essentially finite-type $K/C$ and transcendence basis $t : \operatorname{Fin} n \to K$, the integral closure $\widetilde{O}$ of $O = \code{gaussSubring}~v_C~t$ in $K$ is a finitely generated $O$-module.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:gauss-subring}, $O$ is a local ring satisfying \code{HasUnitLinearRelation}~$O~N$ with $N = [K : C(t)]$.
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Realizing every dominating valuation ring as a Gauss extension (\code{GaussRingIntegralClosure.lean:17--75}):}
+Let $V \le K$ dominate $O$.
+Then $v_V|_C$ is equivalent to $v_C$ (L18--40).
+By Lemma~\ref{lem:gauss-subring}(1), every $y \in O$ satisfies $v_V(y) = v_V(c)$ for some $c \in C$.
+For any $x \in K$, apply \code{HasUnitLinearRelation}~$O~N$ to $(1, x, \dots, x^N)$; since two distinct terms attain the maximum $v_V$-valuation (\code{ValuationOfLinearRelation.lean:7}), $v_V(c) v_V(x)^i = v_V(c') v_V(x)^j$ with $i < j$ and $c' \ne 0$.
+Using \textbf{\code{IsAlgClosed}~$C$} to extract a $(j - i)$-th root $\gamma \in C$ of $c/c'$ yields $v_V(x) = v_V(\gamma)$ (\code{ValuationOfLinearRelation.lean:27,43}).
+Therefore $v_V(K^\times) = v_V(C^\times)$, so \code{exists_nnreal_valuation_extending_of_forall_eq_const} (\code{L67}) transfers $v_V$ to an $\NNR$-valued valuation $w : K \to \NNR$ extending $v_C$ with $w(x) \le 1 \iff x \in V$.
+Every primitive $P \in \Oint_C[X]$ evaluates to a unit of $O$, hence $v_V(P(t)) = 1$, hence $w(P(t)) = 1$; thus $t$ is residue-algebraically independent for $w$.
+By Stage~I.2 (Theorem~\ref{thm:stage2}), there is a finite set $G_V \subset V$ such that every $x \in V$ equals $p/q$ with $p, q \in O[G_V]$ and $v_V(q) = 1$.
+\item \textbf{Global finite generation via conductor ideal (\code{IntegralSpan.lean:7--123}):}
+By Lemma~\ref{lem:finite-dominates}, only finitely many valuation rings $V$ dominate $O$.
+For each such $V$ and each $g \in G_V$, Lemma~\ref{lem:truncation-denom} provides $\beta_{V,g} \in \widetilde{O}$ with $g \beta_{V,g} \in \widetilde{O}$ and $v_V(\beta_{V,g}) = 1$.
+The finite set $T := \bigcup_V \bigcup_{g \in G_V} \{\beta_{V,g},\, g \beta_{V,g}\} \subseteq \widetilde{O}$ generates an integral $O$-subalgebra $B' := O[T] \le \widetilde{O}$ that is a finitely generated $O$-module (\code{fg_adjoin_of_finite}).
+
+To prove $B' = \widetilde{O}$, take any $x \in \widetilde{O}$ and consider the conductor ideal $I := \{s \in B' \mid s x \in B'\} \trianglelefteq B'$.
+Suppose $I \ne \top$.
+Pick a maximal ideal $M \supseteq I$ of $B'$, and by Krull's theorem (\code{Ideal.image_subset_nonunits_valuationSubring}) choose a valuation subring $V \supseteq B'$ with $M \subseteq \fm_V$.
+Because $B'/O$ is integral and $O$ is local, $M \cap O = \fm_O$, so $V$ dominates $O$.
+Since $x \in \widetilde{O} \subseteq V$, step~(1) writes $x = p/q$ with $p, q \in O[G_V]$ and $v_V(q) = 1$.
+By induction on the subring closure $O[G_V]$, clearing each generator $g \in G_V$ with $\beta_{V,g} \in B'$ produces $s, r \in B'$ with $v_V(s) = v_V(r) = 1$ and $p s, q r \in B'$ (L87--112).
+Then $(q r) s \in B'$ satisfies $(q r) s \cdot x = (p s) r \in B'$, so $(q r) s \in I \subseteq M$, contradicting $v_V((qr)s) = 1$ versus $M \subseteq \fm_V$.
+Hence $I = \top$, $x \in B'$, and $\widetilde{O} = B'$ is finite over $O$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Stage I.4: From Gauss Rings to Polynomial Rings \texorpdfstring{$\Oint_C[t_1,\dots,t_n]$}{O\_C[t\_1,...,t\_n]}}
+\label{subsec:stage4-poly}
+
+\begin{theorem}[Stage I.4: Finite Integral Closure over Polynomial Rings]
+\label{thm:stage4}
+{\normalfont\footnotesize[\code{GaussRings/PolynomialRingIntegralClosure.lean:14,44,109}]}\ 
+Assume Stage~I.1 (Theorem~\ref{thm:stage1}), ground-field finiteness over $C$ (Theorem~\ref{thm:perfect-field-norm}), and Stage~I.3 (Theorem~\ref{thm:stage3}).
+For every essentially finite-type $K/C$ and transcendence basis $t : \operatorname{Fin} n \to K$, the integral closure $\widetilde{P}$ of $P := \Oint_C[t_1,\dots,t_n]$ in $K$ is a finitely generated $P$-module.
+\end{theorem}
+
+\begin{proof}
+Let $R = \code{gaussRing}~v_C~t$, $C[t] \le F := C(t) \le K$.
+First, two intersection identities hold:
+\begin{itemize}[leftmargin=1.8em]
+\item $R \cap C[t] = P$ (\code{GaussRings/GaussRing.lean:124}): if $Y(t) \in R$, write $Y = \beta Y'$ ($Y'$ primitive) and $Y(t) Q'(t) = P'(t)$ ($Q'$ primitive, $P' \in \Oint_C[X]$); algebraic independence gives $\beta Y' Q' = P'$, and inspecting a coefficient where $v_C((Y' Q')_d) = 1$ forces $v_C(\beta) = v_C(P'_d) \le 1$.
+\item $\widetilde{P} = \widetilde{C[t]} \cap \widetilde{R}$ (\code{GaussRings/GaussRingNormality.lean:62}): both $R$ (a valuation subring of $F$, L39--46) and $C[t]$ (a polynomial ring over a field, L51) are integrally closed with fraction field $F$, so for $x \in \widetilde{C[t]} \cap \widetilde{R}$, $\operatorname{minpoly}_F(x)$ has coefficients in $R \cap C[t] = P$.
+\end{itemize}
+Now proceed in four steps:
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Free $R$-basis of $\widetilde{R}$:}
+By Stage~I.3, $\widetilde{R} = \Span_R(b_0)$ for a finite $b_0$.
+Because $R$ is a valuation ring (\code{dvd_total}), prune $b_0$ to a linearly independent $R$-basis $b \subseteq b_0$ (\code{IntegralityAndSpans.lean:76}); $b$ remains linearly independent over $F = \Frac(R)$ (\code{GaussRingNormality.lean:83}).
+\item \textbf{Single primitive denominator against $\widetilde{C[t]}$:}
+By ground-field finiteness, $\widetilde{C[t]} = \Span_{C[t]}(c)$ for a finite $c$.
+For each $z \in c$, scaling $z$ into $\widetilde{R} = \Span_R(b)$, clearing primitive denominators to $\Span_P(b)$, and factoring out a maximal-valuation scalar in $C^\times$ produces a primitive $G_z \in \Oint_C[X]$ with $G_z(t) z \in \Span_{C[t]}(b)$ (\code{GaussRingNormality.lean:132}).
+Since $(\Oint_C/\fm_C)[X]$ is a domain, $g' := \prod_{z \in c} G_z$ is still primitive and satisfies $g'(t) \widetilde{C[t]} \subseteq \Span_{C[t]}(b)$.
+\item \textbf{Bounding $\widetilde{P}$ inside an FG $P$-module $M_1 \subseteq \widetilde{R}$ (\code{mem_span_polynomialRing_inv_aeval_mul}, L14--42):}
+For any $x \in \widetilde{P} \subseteq \widetilde{R} \cap \widetilde{C[t]}$, write $x = \sum_{m \in b} f_m m$ ($f_m \in R$) and $g'(t) x = \sum_{m \in b} h_m m$ ($h_m \in C[t]$).
+By $F$-linear independence of $b$, $g'(t) f_m = h_m \in R \cap C[t] = P$.
+Therefore
+\[
+x \;=\; \sum_{m \in b} \bigl(g'(t) f_m\bigr) \bigl(g'(t)^{-1} m\bigr) \;\in\; M_1 \;:=\; \Span_P\bigl\{g'(t)^{-1} m \;\big|\; m \in b\bigr\}.
+\]
+Because $g'$ is primitive, $g'(t)^{-1} \in R$, and every $m \in b$ lies in $\widetilde{R}$, we have $M_1 \subseteq \widetilde{R}$.
+\item \textbf{$\Oint_C$-saturation and Stage~I.1 (\code{exists_finset_isIntegral_iff_mem_span_polynomialRing}, L44--105):}
+Let $a \in \Oint_C \setminus \{0\}$, $m \in M_1$, and $a m \in \widetilde{P}$.
+Then $a m \in \widetilde{C[t]}$; multiplying by $a^{-1} \in C^\times \subseteq C[t]$ gives $m \in \widetilde{C[t]}$.
+Combined with $m \in M_1 \subseteq \widetilde{R}$, the intersection identity $\widetilde{C[t]} \cap \widetilde{R} = \widetilde{P}$ yields $m \in \widetilde{P}$.
+Thus $\widetilde{P}$ is an $\Oint_C$-saturated $P$-submodule of the finitely generated $P$-module $M_1$, so $M_1 / \widetilde{P}$ is finite and $\Oint_C$-torsion-free, hence finitely presented by Stage~I.1 (Theorem~\ref{thm:stage1}), proving $\widetilde{P}.\code{FG}$ (\code{IntegralityAndSpans.lean:38}). \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Stage I.5: Lifted Noether Normalization, ZMT, and Arbitrary F.G. Subalgebras}
+\label{subsec:stage5-general}
+
+\begin{lemma}[Lifted Noether Normalization via Zariski's Main Theorem]
+\label{lem:lift-nn-zmt}
+{\normalfont\footnotesize[\code{NoetherNormalization/NoetherNormalizationLift.lean:7,62}]}\ 
+Let $O \to A$ be a ring homomorphism of finite type and $\fm \trianglelefteq O$ a maximal ideal with $\fm A \ne A$.
+Then there exist $n \in \mathbb{N}$ and $t : \operatorname{Fin} n \to A$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item For every $Q \in O[X_1,\dots,X_n]$, $Q(t) \in \fm A \implies \forall d,\, Q_d \in \fm$.
+\item For every prime ideal $\fq \trianglelefteq A$ containing $\fm A$, there exists $r \in A \setminus \fq$ such that $r$ is integral over $O[t]$ and $\forall x \in A,\, \exists k \in \mathbb{N}$ such that $r^k x$ is integral over $O[t]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Apply Noether normalization over the field $O/\fm$ to the nontrivial finite-type algebra $A/\fm A$ (\code{exists_finite_inj_algHom_of_fg}), yielding an injective finite map $g : (O/\fm)[X_1,\dots,X_n] \hookrightarrow A/\fm A$.
+Lift $g(X_i)$ to $t_i \in A$; injectivity of $g$ immediately yields (1).
+Furthermore, $A/\fm A$ is spanned over $(O/\fm)[X_1,\dots,X_n]$ by a finite set $\bar{a}$, which lifts to a finite $a \subset A$ spanning $A$ modulo $\fm A$ over $O[t]$.
+Therefore, for any prime $\fq \supseteq \fm A$ contracting to $\fp = \fq \cap O[t] \supseteq \fm O[t]$, the fibre $A \otimes_{O[t]} \kappa(\fp)$ is finite over $\kappa(\fp)$, so $O[t] \to A$ is quasi-finite at $\fq$ (\code{zariskisMainProperty_of_span_add_map_ideal}, L7--60).
+Mathlib's algebraic Zariski's Main Theorem (\code{Algebra.ZariskisMainProperty.of_finiteType}, Stacks~\href{https://stacks.math.columbia.edu/tag/00Q9}{00Q9}/\href{https://stacks.math.columbia.edu/tag/00PI}{00PI}) produces $r \in A \setminus \fq$ satisfying (2).
+\end{proof}
+
+\begin{theorem}[Stage I.5: Finite Generation for Arbitrary F.G. Subalgebras]
+\label{thm:stage5}
+{\normalfont\footnotesize[\code{NoetherNormalization/IntegralClosureFiniteType.lean:11--61}]}\ 
+Assume ground-field finiteness over $C$ (Theorem~\ref{thm:perfect-field-norm}) and Stage~I.4 (Theorem~\ref{thm:stage4}).
+Then for every field $K/C$ and every finitely generated $\Oint_C$-subalgebra $A \le K$ with $\Frac(A) = K$, the integral closure $\widetilde{A}$ is finitely generated as an $\Oint_C$-algebra.
+\end{theorem}
+
+\begin{proof}
+Note that $K$ is essentially of finite type over $C$ since $A.\code{FG}$ and $\Frac(A) = K$ (\code{AdjoinFractionField.lean:33}).
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Generic-fibre generators $b_1$ (\code{AdjoinFractionField.lean:59}):}
+Apply ground-field finiteness to the finitely generated $C$-subalgebra $C[A] \le K$, obtaining a finite spanning set $b_C$ of $\widetilde{C[A]}$ over $C[A]$.
+Because every element of $C[A]$ is cleared into $A$ by a nonzero scalar in $\Oint_C$ (\code{IntegerMaximalIdeal.lean:102}), scaling roots via \code{Polynomial.scaleRoots} (\code{CommonDenominators.lean:25}) finds $c_\beta \in \Oint_C \setminus \{0\}$ with $c_\beta \beta \in \widetilde{A}$ for each $\beta \in b_C$.
+Setting $b_1 := \{c_\beta \beta \mid \beta \in b_C\} \subset \widetilde{A}$, for any $T \ge A[b_1]$ and any $x \in \widetilde{A}$ there exists $c \in \Oint_C \setminus \{0\}$ with $c x \in T$.
+\item \textbf{Special-fibre generators $b_2$ (\code{VerticalDenominators.lean:17}):}
+In the boundary case $\fm_C A = A$, take $b_2 = \emptyset$ (there is no prime $P \supseteq \fm_C A$).
+Otherwise $\fm_C A \ne A$; apply Lemma~\ref{lem:lift-nn-zmt} to $\Oint_C \to A$ and $\fm_C$, obtaining $t : \operatorname{Fin} n \to A$.
+Clause~(1) implies $t$ is algebraically independent over $C$ (\code{IntegerMaximalIdeal.lean:63}: rescale any putative $C$-relation by a maximal-valuation coefficient to make it primitive in $\Oint_C[X]$).
+Picking any maximal ideal $P_0 \supseteq \fm_C A$, clause~(2) gives $r_0 \in A \setminus P_0$ (hence $r_0 \ne 0$ in $K$) integral over $\Oint_C[t]$ such that every $a \in A$ has $r_0^k a$ integral over $\Oint_C[t]$; hence every $a \in A$---and thus all of $K = \Frac(A)$---is algebraic over $C(t)$.
+So $t$ is a transcendence basis of $K/C$!
+Applying Stage~I.4 (Theorem~\ref{thm:stage4}) yields a finite $b_2 \subset \widetilde{\Oint_C[t]} \subseteq \widetilde{A}$ spanning $\widetilde{\Oint_C[t]}$ over $\Oint_C[t]$.
+Now for \emph{any} prime $P \supseteq \fm_C A$ and any $x \in \widetilde{A}$, clause~(2) gives $r \in A \setminus P$ integral over $\Oint_C[t]$ with $r$-powers clearing $A$ into $\widetilde{\Oint_C[t]}^A$; by \code{exists_pow_mul_isIntegralElem_comp} (\code{IntegralityAfterScaling.lean:6}), some $s := r^k \in A \setminus P$ satisfies $s x \in \widetilde{\Oint_C[t]} = \Span_{\Oint_C[t]}(b_2) \subseteq T$ for every $T \ge A[b_2]$.
+\item \textbf{Conductor gluing via the Archimedean property (\code{IntegralClosureFiniteType.lean:16--61}):}
+Set $T := A \sqcup \Oint_C[b_1 \cup b_2] \le \widetilde{A}$, which is finitely generated over $\Oint_C$.
+For any $x \in \widetilde{A}$, form the conductor ideal $J := \{a \in A \mid a x \in T\} \trianglelefteq A$.
+If $x \notin T$, then $J \ne A$, so $J \le P$ for some maximal ideal $P \trianglelefteq A$.
+By~(1), some $c \in \Oint_C \setminus \{0\}$ lies in $J \le P$.
+By the rank-one Archimedean lemma \code{map_integerMaximalIdeal_le_of_mem} (\code{IntegerMaximalIdeal.lean:139}: for any $d \in \fm_C$, \code{NNReal.exists_pow_lt_of_lt_one} gives $v_C(d)^m < v_C(c)$, so $d^m \in c \Oint_C \subseteq P$, hence $d \in P$), we have $\fm_C A \le P$.
+Then~(2) produces $s \in A \setminus P$ with $s x \in T$, so $s \in J \le P$, contradiction.
+Hence $x \in T$ for all $x \in \widetilde{A}$, so $\widetilde{A} = T$ is finitely generated. \qedhere
+\end{enumerate}
+\end{proof}
+
+%======================================================================
+\section{Pillar II: Integer Splitting, Function-Field Forms, Form Models, and Valuation Coherence}
+\label{sec:pillar2}
+%======================================================================
+
+Everything in \S\S\ref{subsec:integers-split}--\ref{subsec:form-models} is completely independent of Pillar~I (\code{NormalizationIsFG}) and of Noetherianity or excellence.
+It operates uniformly over an arbitrary subfield $B \le E_b$ (with \code{IsDiscreteAlgebraicBase}~$g~B$ invoked only for field-form existence and directedness, and $B = g.\code{E}_0$ with $g.\code{full}$ invoked only for vertical-point coherence in \S\ref{subsec:valuation-coherence}).
+
+\subsection{Valuation-Theoretic Integer Splitting and Linear Disjointness}
+\label{subsec:integers-split}
+
+\begin{theorem}[Integer Splitting by Pivot Exchange]
+\label{thm:integers-split}
+{\normalfont\footnotesize[\code{GroundFields/IntegralIndependence.lean:77,105,188,201,221} \& \code{IntegerSplitting/IntegersSplit.lean:7}]}\ 
+Let $(k, v_k : k \to \NNR)$ be \emph{any} valued field and $F \le k$ \emph{any} subfield (no Noetherianity, completeness, algebraic closure, or discreteness assumed).
+For every finite tuple $c : \operatorname{Fin} n \to \Oint_k$, there exist $m \in \mathbb{N}$, a tuple $e : \operatorname{Fin}(m+1) \to \Oint_k$ satisfying $e_0 = 1$ and $F$-linear independence, and coefficients $a : \operatorname{Fin} n \to \operatorname{Fin}(m+1) \to \Oint_F$ such that
+\[
+c_i \;=\; \sum_{j=0}^{m} a_{i,j} e_j
+\qquad (\forall i \in \operatorname{Fin} n).
+\]
+In particular, $\Oint_k$ is a directed union of finite free $\Oint_F$-submodules containing $1$ as a basis element (\code{IntegersSplitOverLevelIntegersOverSubfield}).
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on $n$ (\code{exists_isIntegralIndependentWithOne_of_fin}, L201).
+For $n = 0$, take $m = 0$ and $e = (1)$.
+For the inductive step (\code{exists_isIntegralIndependentWithOne_extending}, L188), assume $e : \operatorname{Fin}(m+1) \to \Oint_k$ has $e_0 = 1$ and is $F$-independent, and let $c \in \Oint_k$.
+\begin{enumerate}[label=(\arabic*)]
+\item If $c \notin \Span_F(e)$, append $c$ as $e_{m+1} := c$ (\code{isIntegralIndependentWithOne_snoc}, L33).
+\item Otherwise write $c = \sum_{j=0}^m a_j e_j$ with $a_j \in F$.
+If $\forall j,\, v_k(a_j) \le 1$, then $c$ already lies in $\sum_j \Oint_F e_j$.
+Otherwise $\max_j v_k(a_j) > 1$.
+We claim (\code{exists_max_coeff_ne_zero_one_lt_valuation}, L77) that some index $j_1 \ne 0$ attains $v_k(a_{j_1}) = \max_j v_k(a_j) > 1$: indeed, if $j = 0$ were the unique maximizer, then for all $i \ge 1$ we would have $v_k(a_i e_i) \le v_k(a_i) < v_k(a_0)$, whence $v_k(\sum_{i \ge 1} a_i e_i) < v_k(a_0)$, forcing $v_k(c) = v_k(a_0 \cdot 1 + \sum_{i \ge 1} a_i e_i) = v_k(a_0) > 1$, contradicting $c \in \Oint_k$.
+
+Now perform a \emph{pivot exchange} (\code{isIntegralIndependentWithOne_update}, L105): define $e' := \operatorname{Function.update}\; e\; j_1\; c$.
+Because $j_1 \ne 0$, $e'_0 = e_0 = 1$; because $c \in \Oint_k$, $v_k(e'_j) \le 1$; because $a_{j_1} \ne 0$, $e'$ remains $F$-linearly independent.
+Solving the relation for $e_{j_1}$ gives
+\[
+e_{j_1} \;=\; a_{j_1}^{-1} c - \sum_{j \ne j_1} (a_j / a_{j_1}) e_j,
+\]
+and maximality of $v_k(a_{j_1}) > 1$ guarantees $a_{j_1}^{-1} \in \Oint_F$ and $a_j / a_{j_1} \in \Oint_F$ for all $j \ne j_1$.
+Hence $\sum_j \Oint_F e_j \subseteq \sum_j \Oint_F e'_j$ and $c = 1 \cdot e'_{j_1} \in \sum_j \Oint_F e'_j$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Linear Disjointness Propagation and Contraction]
+\label{lem:ld-contraction}
+{\normalfont\footnotesize[\code{IntegerSplitting/LinearIndependenceOverSubfield.lean:9}, \code{FormFieldChart.lean:14,53,90}, \code{CommonRefinement.lean:24}, \code{IdealDefinedOverForm.lean:112,137}, \code{IdealColon.lean:12}]}\ 
+Let $L : \code{FunctionFieldFormOver}~g~B~K$ with inclusion $\iota = L.\code{incl} : L.\code{FormField} \hookrightarrow K$.
+\begin{enumerate}[label=(\arabic*)]
+\item (\code{linearIndepOverFieldFormOverSubfield}) Every $L.E$-linearly independent tuple $e : \operatorname{Fin}(m+1) \to E_b$ remains linearly independent over $\iota(L.\code{FormField})$ in $K$: induct on $m$, using $L.\code{ld}$ to produce a nontrivial $L.E$-relation $\sum a_j \iota(y_j) = 0$ ($a_{j_0} \ne 0$) and eliminating $y_{j_0}$ via the shifted $L.E$-independent tuple $e_j - (a_j / a_{j_0}) e_{j_0}$ ($j \ne j_0$).
+\item (\code{exists_integerImage_combination_of_inclusion_eq_sum}) If $\iota(y) = \sum_p c_p \iota(u_p)$ with $c_p \in \Oint_{E_b}$ and $u_p \in L.\code{FormField}$, splitting $c_p = \sum_{j=0}^m a_{p,j} e_j$ via Theorem~\ref{thm:integers-split} ($e_0 = 1$) and applying~(1) to $\sum_j e_j \iota(\sum_p a'_{p,j} u_p - \delta_{j,0} y) = 0$ yields $y = \sum_p a'_{p,0} u_p$ with $a'_{p,0} \in L.\code{integerImage} \subseteq \Oint_{L.E}$.
+\item (\code{restrictSet_extendIdeal_eq}) If $R \le K$ satisfies \code{IsChartDefinedOverForm}~$L~R$ and $I' \subseteq L.\code{FormField}$ is an $R_L$-submodule (where $R_L := L.\Res(R)$), then $(R \cdot \iota(I')) \cap L.\code{FormField} = I'$ (via $R \cdot \iota(I') = \Oint_{E_b} \cdot \iota(I')$ and~(2)).
+\item (\code{exists_common_refinement_of_integer_combinations}) Applying Theorem~\ref{thm:integers-split} simultaneously to the concatenated tuple $(c, d)$ of two integral representations $x = \sum c_p \iota(u_p) = \sum d_q \iota(w_q)$ forces equality of every $e_j$-coordinate $U_j = \sum a'_{p,j} u_p = \sum b'_{q,j} w_q$ by~(1).
+Consequently, the property \code{IsIdealDefinedOverForm}~$L~A$ ($I = A \cdot \iota(I_L)$) is closed under binary intersection $I \cap J$ (\code{IdealDefinedOverForm.lean:112}), contraction $I' \cap A$ for $A \le A'$ (\code{L137}), and single-element colons $\{x \in A \mid x \cdot \iota(t) \in I\}$ (\code{IdealColon.lean:12}).
+\end{enumerate}
+\end{lemma}
+
+\subsection{The Five Core Descent Theorems over Arbitrary Subfields}
+\label{subsec:core-descent}
+
+\begin{theorem}[Adjoin, Localization, and Lying Over]
+\label{thm:adjoin-loc-lying}
+{\normalfont\footnotesize[\code{IntegerSplitting/AdjoinForm.lean:37}, \code{LocalizationForm.lean:8}, \code{LyingOver.lean:8}]}\ 
+Let $L : \code{FunctionFieldFormOver}~g~B~K$.
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{\code{adjoinHasFormOverSubfield}:}
+For every $\Oint_{L.E}$-subalgebra $D \le L.\code{FormField}$, $L.\Res(L.\BC(D)) = D$ (\code{AdjoinForm.lean:28}).
+In particular, for any $s \subseteq L.\code{FormField}$, $A := \Oint_{E_b}[\iota(s)]$ is defined over $L$ and $L.\Res(A) = \Oint_{L.E}[s]$.
+\item \textbf{\code{formOfLocalizationEqOverSubfield}:}
+For every chart $A$ defined over $L$ and prime ideal $\fp \trianglelefteq A$, $L.\Res(A_\fp) = (A_L)_{\fp \cap A_L}$.
+\item \textbf{\code{existsPrimeLyingOverOverSubfield}:}
+For every chart $A$ defined over $L$ and prime ideal $\fq \trianglelefteq A_L$, there exists a prime ideal $\fp \trianglelefteq A$ with $\fp \cap A_L = \fq$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}[label=(\arabic*)]
+\item Every element of $L.\BC(D) = \Oint_{E_b}[\iota(D)]$ is a finite $\Oint_{E_b}$-linear combination of elements of $\iota(D)$ (\code{AdjoinForm.lean:12}), so Lemma~\ref{lem:ld-contraction}(2) contracts any $\iota(x) \in L.\BC(D)$ to $x \in D$.
+\item The inclusion $(A_L)_{\fp \cap A_L} \le L.\Res(A_\fp)$ is immediate.
+Conversely, let $y \in L.\Res(A_\fp)$, so $b \cdot \iota(y) \in A$ for some $b \in A \setminus \fp$.
+By Lemma~\ref{lem:ld-contraction}(4), the denominator ideal $J := \{x \in A \mid x \cdot \iota(y) \in A\}$ is defined over $L$: $J = A \cdot \iota(J_L)$.
+Since $b \in J \setminus \fp$, we cannot have $\iota(J_L) \subseteq \fp$; pick $c \in J_L$ with $\iota(c) \notin \fp$.
+Then $c \in A_L \setminus (\fp \cap A_L)$ and $c y \in A_L$, giving $y = (c y) / c \in (A_L)_{\fp \cap A_L}$.
+\item Set $S := (A_L)_\fq$ and $R := L.\BC(S)$.
+By~(1), $R_L = S$, so $R$ is defined over $L$ and $A \le R$.
+The nonunits ideal $\fm_S = \code{nonunitsIn}~S$ is closed under addition, so Lemma~\ref{lem:ld-contraction}(3) gives $(R \cdot \iota(\fm_S)) \cap L.\code{FormField} = \fm_S \not\ni 1$.
+Thus $M_0 := R \cdot \iota(\fm_S) \subsetneq R$ is a proper ideal, hence contained in a maximal ideal $M \trianglelefteq R$ (\code{Ideal.exists_le_maximal}).
+Put $\fp := M \cap A$.
+Every $q \in \fq$ lies in $\fm_S \subseteq M_0 \subseteq M$, so $\fq \subseteq \fp \cap A_L$; every $a \in A_L \setminus \fq$ is a unit in $S \subseteq R$, hence $\iota(a) \notin M$, so $\fp \cap A_L = \fq$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Normality and Reduced Special Fibre via Residually Adapted Coordinates]
+\label{thm:normal-chart-form}
+{\normalfont\footnotesize[\code{IntegerSplitting/ResiduallyAdaptedCoordinates.lean:8,92} \& \code{NormalChartForm.lean:11}]}\ 
+Let $L : \code{FunctionFieldFormOver}~g~B~K$ and let $A \le K$ be defined over $L$ and integrally closed in $K$.
+Then (\code{formNormalOfNormalChartOverSubfield}):
+\begin{enumerate}[label=(\arabic*)]
+\item $A_L = L.\Res(A)$ is integrally closed in $L.\code{FormField}$;
+\item for every $c \in \Oint_{E_b}$ with $v_E(c) < 1$, every $m > 0$, and every $b \in A$ with $b^m \in c A$, there exists $c' \in \Oint_{E_b}$ with $v_E(c') < 1$ and $b \in c' A$;
+\item the special fibre ideal $\varpi_{L,\mathrm{form}} A_L$ is radical: for every $m > 0$ and $y \in A_L$, $y^m \in \varpi_{L,\mathrm{form}} A_L \implies y \in \varpi_{L,\mathrm{form}} A_L$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) pushes any monic integral equation for $y \in L.\code{FormField}$ over $A_L$ along $\iota$ to $A$ and invokes normality of $A$.
+For~(2), since $E_b$ is algebraically closed ($g.\code{ground.1}$), pick $c' \in E_b$ with $(c')^m = c$; then $v_E(c') < 1$, and $b/c'$ satisfies $X^m - r = 0$ over $A$ (where $b^m = c r$), so normality of $A$ gives $b/c' \in A$, i.e.\ $b \in c' A$.
+
+For~(3), applying~(2) to $c = L.\varpi$ and $b = \iota(y)$ gives $\iota(y) = c' a'$ with $v_E(c') < 1$ and $a' \in A = \Oint_{E_b} \cdot \iota(A_L)$, hence $\iota(y) = \sum_p c_p \iota(u_p)$ with $u_p \in A_L$ and \emph{every} $c_p \in E_b$ satisfying $v_E(c_p) < 1$.
+Simple coordinate projection via Theorem~\ref{thm:integers-split} does \emph{not} automatically preserve strict inequality $v_E < 1$, because $a_{p,0}$ can cancel modulo $\fm_{E_b}$ against $\sum_{j \ge 1} a_{p,j} e_j$.
+Instead, \code{exists_residually_adapted_coordinates} (\code{ResiduallyAdaptedCoordinates.lean:8--90}) constructs by induction on $m$ a tuple $t : \operatorname{Fin}(m+1) \to \Oint_{L.E}$ with $t_0 = 1$ such that
+\[
+\forall a : \operatorname{Fin}(m+1) \to \Oint_{L.E},\qquad
+v_E\!\Bigl(\sum_{j=0}^m a_j e_j\Bigr) < 1 \;\Longrightarrow\; v_E\!\Bigl(\sum_{j=0}^m a_j t_j\Bigr) < 1.
+\]
+Specifically, at step $m \to m+1$, if the residue class $\bar{e}_{m+1} \in \Oint_{E_b}/\fm_{E_b}$ lies in the $(\Oint_{L.E}/\fm_{L.E})$-span of $\bar{e}_0, \dots, \bar{e}_m$---say $v_E(e_{m+1} - \sum_{j=0}^m b_j e_j) < 1$ with $b_j \in \Oint_{L.E}$---set $t_{m+1} := \sum_{j=0}^m b_j t_j$; otherwise set $t_{m+1} := 0$.
+In either case, $v_E(\sum_{j=0}^{m+1} a_j e_j) < 1$ reduces to the $m$-step hypothesis (in the second case, residue linear independence forces $v_E(a_{m+1}) < 1$).
+
+Now split $c_p = \sum_{j=0}^m a_{p,j} e_j$ via Theorem~\ref{thm:integers-split} and set $z_j := \sum_p a'_{p,j} u_p \in A_L$.
+Lemma~\ref{lem:ld-contraction}(1) gives $z_0 = y$ and $z_j = 0$ for all $j \ge 1$, so taking the $t$-weighted sum (\code{exists_sum_integerImage_of_inclusion_eq_sum}, L92--151) gives
+\[
+y \;=\; t_0 z_0 \;=\; \sum_{j=0}^m t_j z_j \;=\; \sum_p s_p u_p,
+\qquad s_p := \sum_{j=0}^m a'_{p,j} t_j \in \Oint_{L.E}.
+\]
+Because $v_E(c_p) < 1$, the adaptedness property forces $v_E(s_p) < 1$ for every $p$.
+By discreteness $L.\code{unif}$, each $s_p$ factors as $s_p = L.\varpi \cdot w_p$ with $w_p \in \Oint_{L.E}$, yielding $y = \varpi_{L,\mathrm{form}} \sum_p w_p u_p \in \varpi_{L,\mathrm{form}} A_L$.
+\end{proof}
+
+\begin{theorem}[Module-Finiteness Descent and Integral-Closure Descent]
+\label{thm:norm-eq-ic-form}
+{\normalfont\footnotesize[\code{IntegerSplitting/ModuleFiniteFormOverSubfield.lean:59,142} \& \code{NormalizationFormOverSubfield.lean:23}]}\ 
+Let $L : \code{FunctionFieldFormOver}~g~B~K$ and let $A \le K$ be defined over $L$.
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{\code{moduleFiniteIffFormFiniteOverSubfield}:}
+If $B \ge A$ is also defined over $L$, then $B$ is a finitely generated $A$-module if and only if $B_L$ is a finitely generated $A_L$-module.
+\item \textbf{\code{formOfNormalizationEqIntegralClosureOverSubfield}:}
+For every $y \in L.\code{FormField}$, $\iota(y) \in \code{normalization}~A \iff \code{IsIntegral}~A_L~y$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Unused Hypothesis in Lean]
+\label{rem:unused-hyp}
+The statement \code{FormOfNormalizationEqIntegralClosureOverSubfield} (\code{FormsOverSubfield.lean:45--48}) includes a hypothesis \code{IsChartDefinedOverForm}~$L~(\code{normalization}~A)$, but its proof in \code{NormalizationFormOverSubfield.lean:24} binds this hypothesis to \code{_} and never uses it.
+Thus the equivalence $\iota(y) \in \code{normalization}~A \iff \code{IsIntegral}~A_L~y$ holds unconditionally for \emph{any} $A$ defined over $L$, with zero finiteness or excellence assumptions on $\code{normalization}~A$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:norm-eq-ic-form}]
+For~(1) ($\Rightarrow$), write $B = \Span_A(s)$ for a finite $s \subset B$.
+Because $B = \Oint_{E_b} \cdot \iota(B_L)$, write each $x \in s$ as a finite $\Oint_{E_b}$-combination of a finite subset $T_x \subseteq B_L$, and set $s' := \bigcup_{x \in s} T_x$ and $I' := \Span_{A_L}(s') \subseteq B_L$.
+Then $B = A \cdot \iota(I')$, so Lemma~\ref{lem:ld-contraction}(3) gives $B_L = (A \cdot \iota(I')) \cap L.\code{FormField} = I'$, proving $B_L$ is finite over $A_L$ (\code{ModuleFiniteFormOverSubfield.lean:59--140}).
+
+For~(2) ($\Rightarrow$), let $\iota(y) \in \code{normalization}~A$; then $\iota(y)$ is integral over $A$ (\code{NormalizationFormOverSubfield.lean:11}).
+Form the monogenic subalgebra $T := \Oint_{L.E}[A_L \cup \{y\}] \le L.\code{FormField}$ and its base change $B := L.\BC(T) \le K$.
+Then $B$ is automatically defined over $L$ (\code{ModuleFiniteFormOverSubfield.lean:47}), $B_L = T$ by Theorem~\ref{thm:adjoin-loc-lying}(1), and $B = A[\iota(y)]$ is a finitely generated $A$-module (\code{IsIntegral.fg_adjoin_singleton}).
+By~(1), $B_L$ is a finitely generated $A_L$-module containing $1$ and stable under multiplication by $y$.
+By the Cayley--Hamilton determinant trick (\code{isIntegral_of_smul_mem_submodule}), $y$ is integral over $A_L$.
+\end{proof}
+
+\subsection{Field-Form Existence, Directedness, and Monotonicity over Arbitrary \texorpdfstring{$B$}{B}}
+\label{subsec:form-exist-dir}
+
+\begin{theorem}[Existence, Directedness, and Monotonicity of Function-Field Forms]
+\label{thm:exist-dir-mono}
+{\normalfont\footnotesize[\code{IntegerSplitting/FieldFormExistence.lean:10}, \code{FieldFormsDirected.lean:28}, \code{FormMonotone.lean:25}, \code{ExtendedMaximalIdeals/EssentialFiniteType.lean:6}]}\ 
+Let $B \le E_b$ satisfy \code{IsDiscreteAlgebraicBase}~$g~B$ (e.g.\ $B = g.\code{F}_0$ or $B = g.\code{E}_0$).
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{\code{essFiniteTypeOfFG}:}
+Every finitely generated $\Oint_{E_b}$-subalgebra $A \le K$ with $\Frac(A) = K$ makes $K$ essentially of finite type over $E_b$.
+\item \textbf{\code{fieldFormExistsOverSubfield}:}
+Every essentially finite-type extension $K/E_b$ admits a \code{FunctionFieldFormOver}~$g~B~K$.
+\item \textbf{\code{fieldFormsDirectedOverSubfield}:}
+Given $L_1, L_2 : \code{FunctionFieldFormOver}~g~B~K$ and finite sets $s_E \subseteq E_b$, $s_K \subseteq K$, there exists $L \ge L_1, L_2$ with $s_E \subseteq L.E$ and $s_K \subseteq \operatorname{range}(L.\code{incl})$.
+\item \textbf{\code{hasFormMonotoneOverSubfield}:}
+If $L \le L'$ are forms over $B$, then any chart $A$ or ideal $I$ defined over $L$ remains defined over $L'$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Outline]
+\begin{enumerate}[label=(\arabic*)]
+\item Immediate from finite generators of $A$ generating $K$ as a field over $E_b$ (\code{EssentialFiniteType.lean:6--21}).
+\item \emph{Preserving discreteness under finite extensions} (\code{UniformizerPowerValuation.lean:11--142}, \code{FiniteSubfieldClosure.lean:11--56}):
+starting from the base $L_0 = B$ with uniformizer $\pi$ (\code{FiniteUniformizedExtension.lean:9}), adjoining an element $c \in E_b$ (algebraic over $B \le L.E$) gives a finite extension $F = L.E(c)$ of degree $d = [F : L.E]$.
+For any $x \in F \setminus \{0\}$ with $v_E(x) \le 1$, applying the ultrametric maximum lemma to $\operatorname{minpoly}_{L.E}(x)$ shows $v_E(x)^k \in v_E(L.\varpi)^{\mathbb{N}}$ for some $1 \le k \le d$, hence $v_E(x)^{d!} \in v_E(L.\varpi)^{\mathbb{N}}$ (\code{L31}).
+Choosing $x_0 \in F$ with minimal positive exponent (\code{Nat.find}) produces a uniformizer of $F$ (\code{L80}).
+Now write $K = E_b(x_1,\dots,x_n)$ and apply Hilbert's Basis Theorem to the relation ideal in $E_b[X_1,\dots,X_n]$ (\code{GeneratorsRelations.lean:8}) to get finite generators $G_1, \dots, G_r$.
+Adjoin all coefficients of all $G_j$ to $B$ to get a discrete subfield $L$ over $B$ (\code{MvPolynomialDescent.lean:10}) and set $L.\code{FormField} := L.E(x_1,\dots,x_n) \le K$ (\code{AdjoinRangeSubfield.lean:10}).
+Because $E_b/B$ is algebraic, $L.\code{FormField}[E_b]$ is already a field, so $L.\code{gen}$ holds (\code{SumsOfClosure.lean:9}); linear disjointness $L.\code{ld}$ follows by clearing denominators, lifting to $L.E[X_1,\dots,X_n]$, and applying an $L.E$-linear functional $\varphi : E_b \to L.E$ with $\varphi(c_{i_0}) \ne 0$ coefficientwise to $\sum c_i P_i = \sum H_j G_j$ (\code{LinearDependenceAeval.lean:6}, \code{ClosureLinearDependence.lean:27}).
+\item \code{FieldFormsDirectedCriterion.lean:85} reduces directedness to enlarging the ground subfield $L.E \le L'.E$ via the compositum $\mathrm{FormField} := \operatorname{Subfield.closure}(\operatorname{range}(L.\code{incl}) \cup L'.E)$ (\code{Compositum.lean}, \code{CompositumFG.lean}).
+To verify $L'.\code{ld}$ on the compositum (\code{FieldFormsDirected.lean:11}): clear denominators (\code{CompositumDenominator.lean}), express every numerator as an $L'.E$-linear combination of a common finite tuple $h : \operatorname{Fin} N \to L.\code{FormField}$ (\code{CompositumProducts.lean}, \code{CompositumProductSums.lean}), eliminate $E_b$-dependencies among $L.\code{incl} \circ h$ over $L.E \le L'.E$ via $L.\code{ld}$ by induction on $N$ (\code{LinearDependenceOfSum.lean}, \code{LinearDependenceOfIndependent.lean}), and descend the resulting homogeneous linear system $(A \otimes_{L'.E} E_b) c = 0$ to a nonzero kernel vector over $L'.E$ (\code{MatrixKernel.lean:6}).
+\item Direct from $\operatorname{range}(L.\code{incl}) \le \operatorname{range}(L'.\code{incl})$ (\code{FormMonotone.lean:10--46}). \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Separated Form Models via Affine Join and Krull Domination}
+\label{subsec:form-models}
+
+\begin{theorem}[Existence and Separatedness of Form Models]
+\label{thm:form-models}
+{\normalfont\footnotesize[\code{FunctionFieldForms/ExtendedMaximalIdeals/LevelChartProperties.lean:258,305}]}\ 
+Let $L : \code{FunctionFieldFormOver}~g~B~K$ (for arbitrary $B \le E_b$) and let $X : \code{ModelSpace}~g.\code{vE}~K$ be a separated variety (\code{IsSeparatedVariety}~$X$) covered by finitely many affine charts defined over $L$ (\code{IsCoveredByFormCharts}~$L~X$).
+Then $\cX := L.\code{formSpace}(X) = L.\Res(X)$ is a separated variety over $\Oint_{L.E}$ forming a \code{FormModel}~$L~X$ (\code{existsFormModelOfDefinedOverForm_of}).
+\end{theorem}
+
+\begin{proof}
+The proof (\code{LevelChartProperties.lean:111--308}) consumes only Theorems~\ref{thm:adjoin-loc-lying}(1)--(3) and Theorem~\ref{thm:normal-chart-form}(1), packaged as \code{LevelChartProperties}~$L$.
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Affine chart descent (\code{L164}):}
+Every affine chart $A$ defined over $L$ has $A = \Oint_{E_b}[\iota(s)]$ for a finite $s \subseteq A_L$ (\code{L143}), so $A_L = \Oint_{L.E}[s]$ is finitely generated (Theorem~\ref{thm:adjoin-loc-lying}(1)), normal (Theorem~\ref{thm:normal-chart-form}(1)), and satisfies $\Frac(A_L) = L.\code{FormField}$ (applying Theorem~\ref{thm:adjoin-loc-lying}(2) at the zero prime $\bot \trianglelefteq A$).
+\item \textbf{Finite affine cover (\code{L184,L192,L277--293}):}
+For each chart $A$ in the finite cover $s$ of $X$, lifting any prime $\fq \trianglelefteq A_L$ to $\fp \trianglelefteq A$ (Theorem~\ref{thm:adjoin-loc-lying}(3)) gives $(A_\fp)_L = (A_L)_\fq \in \cX$ (Theorem~\ref{thm:adjoin-loc-lying}(2)), so $\Spec(A_L) \subseteq \cX$; conversely, every $R = A_\fp \in X$ has $R_L = (A_L)_{\fp \cap A_L} \in \Spec(A_L)$.
+\item \textbf{Separatedness without extending valuations from $L.\code{FormField}$ to $K$ (\code{L197--256}):}
+Suppose a valuation subalgebra $O \le L.\code{FormField}$ dominates both $(A_\fp)_L$ and $(A'_{\fp'})_L$ for charts $A, A' \in s$.
+Write $A = \Oint_{E_b}[\iota(s_A)]$, $A' = \Oint_{E_b}[\iota(s_{A'})]$, and form their affine join $D := \Oint_{E_b}[\iota(s_A \cup s_{A'})]$.
+By Theorem~\ref{thm:adjoin-loc-lying}(1), $D$ is defined over $L$ and $D_L = \Oint_{L.E}[s_A \cup s_{A'}] \le O$.
+Let $\fq_O := \{d \in D_L \mid d \in \code{nonunitsIn}(O)\}$ be the center of $O$ in $D_L$, lift $\fq_O$ to a prime $Q \trianglelefteq D$ via Theorem~\ref{thm:adjoin-loc-lying}(3), and apply Krull domination inside $K$ (\code{L71}, \code{LocalSubring.exists_le_valuationSubring}) to obtain a valuation subalgebra $W \le K$ dominating $D_Q$:
+\[
+\begin{tikzcd}[column sep=4.8em, row sep=2.4em]
+  A_L,\, A'_L \arrow[r, hook] \arrow[d, hook] &
+  D_L \arrow[r, hook, "\fq_O"] \arrow[d, hook, "\iota"'] &
+  O \le L.\code{FormField} \\
+  A,\, A' \arrow[r, hook] &
+  D \arrow[r, hook, "Q \cap D_L = \fq_O"'] &
+  D_Q \arrow[r, hook] & W \le K.
+\end{tikzcd}
+\]
+Then $W$ dominates both $A_{Q \cap A}$ and $A'_{Q \cap A'}$ inside $X$ (\code{L94,L252--255}); by separatedness of $X$, $A_{Q \cap A} = A'_{Q \cap A'}$.
+Because $Q \cap D_L = \fq_O$ and $O$ dominates $(A_\fp)_L = (A_L)_{\fp \cap A_L}$, we have $(Q \cap A) \cap A_L = \fm_O \cap A_L = \fp \cap A_L$, and similarly $(Q \cap A') \cap A'_L = \fp' \cap A'_L$ (\code{L197}).
+Applying Theorem~\ref{thm:adjoin-loc-lying}(2) twice gives
+\[
+(A_\fp)_L \;=\; (A_{Q \cap A})_L \;=\; (A'_{Q \cap A'})_L \;=\; (A'_{\fp'})_L. \qedhere
+\]
+\end{enumerate}
+\end{proof}
+
+\subsection{Coherence over the Non-Noetherian Valuation Ring \texorpdfstring{$\Oint_{E_b}$}{O\_Eb}}
+\label{subsec:valuation-coherence}
+
+\begin{theorem}[Valuation-Base Coherence]
+\label{thm:val-coherence}
+{\normalfont\footnotesize[\code{FunctionFieldForms/ExtendedMaximalIdeals/CoherenceAtChartsAndPoints.lean:12--54}]}\ 
+For every field $k_0$ and every \code{RankOneBase} $g$ over $k_0$, \code{IsCoherentAtChartsAndPoints}~$g.\code{vE}$ holds (with no \code{CharP}, \code{IsAlgClosed}~$k_0$, or \code{NormalizationIsFG} assumption).
+\end{theorem}
+
+\begin{proof}
+Let $R \le K$ be either an affine chart or a point over $\Oint_{E_b}$, and let $I = \langle S \rangle$, $J = \langle T \rangle$ be finitely generated ideals of $R$.
+Set $\code{gens} := S \cup T \subseteq K$.
+The strategy is to find a form $L : \code{FunctionFieldForm}~g~K$ (over $B = g.\code{E}_0$) such that (a) $\code{gens} \subseteq \operatorname{range}(L.\code{incl})$, (b) $R_L = L.\Res(R)$ is a Noetherian ring (using $\Oint_{L.E}$ Noetherian from Theorem~\ref{thm:discrete-noetherian} below), and (c) the class of ideals defined over $L$ is closed under intersection and colon (\code{NoetherianLocalization.lean:60}).
+There are three cases (\code{CoherenceAtChartsAndPoints.lean:23--54}):
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Affine chart ($R$ is \code{IsAffineChart}, L24--30):}
+By Theorem~\ref{thm:exist-dir-mono}(1)--(4) at $B = g.\code{E}_0$, pick $L$ defining $R$ and containing $\code{gens}$.
+Then $R_L$ is finitely generated over the Noetherian ring $\Oint_{L.E}$ (\code{Noetherian.lean:43}), hence Noetherian, and Lemma~\ref{lem:ld-contraction}(4) (\code{IdealFormIntersectionColon.lean:104}) gives stability of ideals defined over $L$ under $\cap$ and colon.
+\item \textbf{Horizontal point ($R = A_\fp$ with $g.\pi \in R^\times$, L33--43):}
+By \code{HorizontalLocalizationForm.lean:112} (\code{formOfHorizontalLocalization}), build a form $L_T$ for the residue field $\kappa(\fp)$ (\code{ResidueQuotientFieldForm.lean:53}), enlarge $L$ to capture $A$, $L_T$, and $\code{gens}$, and prove \emph{both} $R = L.\BC(R_L)$ (\code{L66}, via integer splitting and $L_T$) \emph{and} $R_L = (A_L)_{\fp \cap A_L}$ (\code{L13}).
+As a localization of the Noetherian ring $A_L$, $R_L$ is Noetherian (\code{NoetherianLocalization.lean:50}), and \code{IdealFormIntersectionColon.lean:104} concludes.
+\item \textbf{Vertical point ($R = A_\fp$ with $g.\pi \in \code{nonunitsIn}~R$, L44--54):}
+Enlarge $L$ (defining $A$) to contain $\code{gens}$.
+Because $B = g.\code{E}_0$ satisfies full residue surjectivity $g.\code{full}$, the extended maximal ideal $L.\code{extendedMaxIdeal}(R_L)$ is maximal in $L.\BC(R_L)$ (\code{ExtendedMaximalIdeal.lean:111}), yielding $R = L.\code{baseChangePoint}(R_L)$ and $R_L = (A_L)_{\fp \cap A_L}$ (\code{VerticalLocalizationForm.lean:63}, \code{FieldFormConsequences.lean:47}).
+Again $R_L$ is Noetherian, and \code{IdealFormVerticalPoint.lean:129} (\code{FieldFormConsequences.lean:49}) proves stability under $\cap$ and colon by clearing denominators with units of $R$ in $L.\BC(R_L)$ and invoking integer splitting (\code{IntegralRepresentationIntersection.lean}). \qedhere
+\end{enumerate}
+\end{proof}
+
+%======================================================================
+\section{Pillar III: Conductor Descent over Non-Excellent DVRs, Discrete Form Algebra, and Finite Relative Normalization}
+\label{sec:pillar3}
+%======================================================================
+
+\subsection{Noetherianity and Coherence at All Discrete Levels}
+\label{subsec:discrete-noetherian}
+
+\begin{theorem}[Discrete Bases Are PIDs and All Discrete Charts/Points Are Noetherian]
+\label{thm:discrete-noetherian}
+{\normalfont\footnotesize[\code{DiscreteSubfields/NoetherianDiscreteBase/DiscreteBaseNoetherian.lean:78,84,90,111} \& \code{CoherenceAtChartsAndPoints.lean:12}]}\ 
+Let $v_k : k \to \NNR$ satisfy \code{IsDiscreteBase}~$v_k$ (i.e.\ $E_0 = \top$, satisfied by every $L.\val$ for $L : \code{DiscreteSubfieldOver}~g~B$, \code{DiscreteBaseNoetherian.lean:9}).
+\begin{enumerate}[label=(\arabic*)]
+\item Every nonzero $x \in \Oint_k$ factors as $x = \varpi_0^n w$ with $v_k(w) = 1$ (using the Archimedean property $\exists N,\, v_k(\varpi_0)^N < v_k(x)$), so every nonzero ideal $I \trianglelefteq \Oint_k$ equals $(\varpi_0^n)$ where $n = \min\{m \mid \varpi_0^m \in I\}$ (\code{L14--76}).
+Thus $\Oint_k$ is a PID (\code{L78}), hence a Noetherian ring (\code{L84}).
+\item By Hilbert's Basis Theorem (\code{Algebra.FiniteType.isNoetherianRing}) and localization (\code{IsLocalization.isNoetherianRing}), every finitely generated $\Oint_k$-subalgebra $A \le K$ and every point $R = A_\fp$ is a Noetherian ring (\code{L90--111}, \code{isNoetherianRingChartsAtLevels}).
+\item Consequently, \code{isCoherentAtChartsAndPoints_atAllLevels} (\code{NoetherianDiscreteBase/CoherenceAtChartsAndPoints.lean:12}) holds immediately from \code{IsNoetherian.noetherian}.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Conductor Descent over Arbitrary Non-Excellent Discrete Subfields}
+\label{subsec:conductor-descent}
+
+The next theorem is the key bridge linking Pillars~I and~II into arbitrary-characteristic discrete levels.
+It proves finite generation of integral closures over \emph{every} discrete subfield DVR $\Oint_{L.E}$---including non-excellent, non-Nagata DVRs in equal characteristic $p$---by passing up to $E_b$, taking a conductor from Pillar~I, and contracting back via Pillar~II.
+
+\begin{theorem}[Conductor Descent]
+\label{thm:conductor-descent}
+{\normalfont\footnotesize[\code{NoetherianDiscreteBase/FiniteNormalizationOfForm.lean:99,127,165,188}]}\ 
+Assume \code{NormalizationIsFG}~$g.\code{vE}$ (from Pillar~I, Theorem~\ref{thm:pillar1-master}).
+Let $B \le E_b$ be any subfield, $L : \code{FunctionFieldFormOver}~g~B~K$, and $A' \le L.\code{FormField}$ a finitely generated $\Oint_{L.E}$-subalgebra with $\Frac(A') = L.\code{FormField}$.
+Then $(\code{normalization}~A').\code{FG}$ holds (\code{fgNormalizationOfForm}).
+\end{theorem}
+
+\begin{proof}
+Set $A := L.\BC(A') = \Oint_{E_b}[\iota(A')] \le K$.
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Finite generation and fraction field of $A$:}
+Clearly $A.\code{FG}$ over $\Oint_{E_b}$ (\code{L17}).
+For any $x \in K$, $L.\code{gen}$ writes $x = \sum_i c_i \iota(y_i)$ ($c_i \in E_b$, $y_i \in L.\code{FormField}$); choosing $M \in \mathbb{N}$ with $v_E(c_i \pi^M) \le 1$ (\code{L35}) and a common nonzero denominator $d_0 \in A'$ clearing all $y_i$ into $A'$ gives $d := \pi_{L,\mathrm{form}}^M d_0 \in A' \setminus \{0\}$ such that $x \cdot \iota(d) \in A$ (\code{exists_denominator_mul_mem_baseChangeSubalgebra}, L46--72).
+Hence $\Frac(A) = K$ (\code{hasFractionField_baseChangeSubalgebra}, L74).
+\item \textbf{Conductor $c \in A \setminus \{0\}$ from Pillar~I (\code{exists_conductor_of_normalization_fg}, L99):}
+By \code{NormalizationIsFG}~$g.\code{vE}$, $(\code{normalization}~A).\code{FG}$ holds.
+Its finite algebra generators are integral over $A$, so by \code{fg_adjoin_of_finite}, $\code{normalization}~A$ is a finitely generated $A$-module spanned by a finite set $t'$.
+Since $\Frac(A) = K$, clearing denominators of $t'$ yields a single nonzero conductor $c \in A \setminus \{0\}$ with $c \cdot \code{normalization}~A \subseteq A$.
+\item \textbf{Descending the conductor to $d \in A' \setminus \{0\}$ via Pillar~II (\code{L165--188}):}
+Apply step~(1) to $x := c^{-1} \in K$, obtaining $d \in A' \setminus \{0\}$ such that $c^{-1} \iota(d) \in A$.
+Now take any $z \in \code{normalization}~A'$.
+Then $\iota(z)$ is integral over $A$, so $\iota(z) \in \code{normalization}~A$, whence $c \cdot \iota(z) \in A$.
+Multiplying by $c^{-1} \iota(d) \in A$ gives
+\[
+\iota(d z) \;=\; \bigl(c^{-1} \iota(d)\bigr) \bigl(c \cdot \iota(z)\bigr) \;\in\; A.
+\]
+By Pillar~II (\code{FormsOverSubfield.adjoinHasFormOverSubfield}, Theorem~\ref{thm:adjoin-loc-lying}(1)), $L.\Res(A) = L.\Res(L.\BC(A')) = A'$, so $d z \in A'$.
+Thus $d \cdot \code{normalization}~A' \subseteq A'$.
+\item \textbf{Concluding via Noetherianity of $A'$ (\code{normalization_fg_of_common_denominator}, L127):}
+By Theorem~\ref{thm:discrete-noetherian}(2), $A'$ is a Noetherian ring.
+Because $\code{normalization}~A'$ is an $A'$-submodule of the cyclic $A'$-module $A' \cdot d^{-1}$, it is finitely generated as an $A'$-module, hence finitely generated as an $\Oint_{L.E}$-algebra. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[Ideal Integral Closure via $\operatorname{RatFunc} K$]
+\label{cor:ratfunc-and-level-props}
+{\normalfont\footnotesize[\code{EqualCharacteristic/NormalizationAtForms/NormalizationFiniteRatFunc.lean:290,301} \& \code{LevelPropertiesDiscrete.lean:26}]}\ 
+Assume \code{NormalizationIsFG}~$g.\code{vE}$.
+For every form $M$ of type \code{FunctionFieldForm}~$g~K$, extending $M.\code{incl}$ to $\operatorname{RatFunc}(M.\code{FormField}) \hookrightarrow \operatorname{RatFunc} K$ defines a form \code{ratFuncLevel}~$M$ of type \code{FunctionFieldForm}~$g~(\operatorname{RatFunc} K)$ (\code{L290}):
+linear disjointness lifts by clearing polynomial denominators and applying matrix-kernel descent (\code{L8,L90,L167}), while spanning $L.\code{gen}$ uses that $E_b/E_0$ is algebraic (\code{g.isAlgebraic_discreteSubfield}) so every denominator in $K[X]$ divides a nonzero polynomial in $M.\code{FormField}[X]$ (\code{L241,L266}).
+Applying Theorem~\ref{thm:conductor-descent} to $\code{ratFuncLevel}~M$ proves \code{normalizationFiniteAtRatFunc} (\code{L301}), which via Rees algebras in $\operatorname{RatFunc} K$ (\code{IntegralClosureFiniteGeneration.lean:21}) provides coherent ideal integral closures at every discrete level and completes \code{levelProperties_hold_of_discrete} (\code{LevelPropertiesDiscrete.lean:26}, consumed by \code{OV-D15}).
+\end{corollary}
+
+\subsection{\code{DiscreteFormAlgebraHypotheses} and the Normalization-Points Bridge to \code{OV-D16}}
+\label{subsec:discrete-form-algebra}
+
+\begin{theorem}[Assembly of \code{DiscreteFormAlgebraHypotheses}]
+\label{thm:discrete-form-algebra}
+{\normalfont\footnotesize[\code{NormalizedBlowups/NormalizationOfForms.lean:12}, \code{FormDescent/NormalizedBlowups/DiscreteFormAlgebra.lean:31}, \code{FormDescent/Toroidalization/BlowupDescentViaCharts.lean:108}]}\ 
+\code{DiscreteFormAlgebraHypotheses} holds unconditionally: given \code{NormalizationIsFG}~$g.\code{vE}$, every $F : \code{FunctionFieldFormOverFracField}~g~K$ satisfies \code{IntegralClosureProperties}~$F.\val~F.\code{FormField}$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:discrete-noetherian}(3) (\code{isCoherentAtChartsAndPoints_atAllLevels}) yields \code{SpecLocalizationProperties}~$F.\val$ via \code{specLocalizationProperties_of_isCoherentAtChartsAndPoints}, which immediately implies the ideal integral-closure fields \code{iclVal}, \code{iclSpan}, \code{iclLoc} (\code{DiscreteFormAlgebra.lean:31--36}).
+For the normalization field \code{nf : NormalizationFiniteIn}~$F.\val~F.\code{FormField}$, Theorem~\ref{thm:conductor-descent} (\code{fgNormalizationOfForm}) proves $(\code{normalization}~A').\code{FG}$ for every finitely generated fraction subalgebra $A' \le F.\code{FormField}$, and \code{normalizationFiniteIn_of_normalization_fg} (\code{NormalizationOfForms.lean:12}, matching \code{NormalizationFinite.lean:8}) upgrades finite algebra generation to finite $A'$-module generation via \code{fg_adjoin_of_finite} and normality of $\code{normalization}~A'$.
+\end{proof}
+
+\begin{remark}[Chart-Level Normalization-Points Bridge to \code{OV-D16}]
+\label{rem:norm-points-bridge}
+In \code{FormDescent/NormalizedBlowups/NormalizationPointsRestriction.lean:23--40} (using \code{ResidueCharP/NormalizedBlowups/NormalizationSpecDescent.lean:11--61}), combining Pillar~I (\code{NormalizationIsFG}~$g.\code{vE}$) with the eight Pillar~II theorems of \S\ref{sec:pillar2} proves \code{normalizationPointsRestrictEventually_of_subfieldForms}: for every finitely generated fraction subalgebra $A \le K$ and every sufficiently large $L : \code{FunctionFieldFormOverFracField}~g~K$, every point of $\code{normalizationSpace}(\Spec A_L)$ equals $L.\Res(R)$ for some $R \in \Spec(\code{normalization}~A)$.
+This chart-level bridge feeds directly into \code{OV-D16}'s scheme-side construction \code{existsNormalizedComponentModels} (\code{SemistableReductionWithLogCharts.lean:492--495}).
+\end{remark}
+
+\subsection{Finite Relative Normalization of Schemes (\code{normalizationIsFinite})}
+\label{subsec:rel-normalization}
+
+Row \code{OV-D14} concludes by turning the ring-theoretic finiteness package \code{IntegralClosureProperties}~$v_k~K_s$ (supplied by Theorem~\ref{thm:discrete-form-algebra}) into a finite scheme-theoretic normalization morphism over a DVR, across the eight files of \code{ResidueCharP/NormalizedBlowups/Normalization/}.
+
+\begin{theorem}[Finite Relative Normalization of Models]
+\label{thm:normalization-is-finite}
+{\normalfont\footnotesize[\code{NormalizedBlowups/Normalization/NormalizationFiniteType.lean:75}]}\ 
+\code{NormalizationIsFinite} holds: given a DVR $O'$ with $\kappa : O' \simeq_{+*} \Oint_k$, an integral separated locally-of-finite-type quasi-compact scheme $p_Z : Z \to \Spec O'$, a \code{ValuedFunctionFieldModel} $M$ of $Z$ in $K_s$ compatible with $\kappa$, and \code{hK : IntegralClosureProperties}~$v_k~K_s$, there exist an integral scheme $Z^\nu$, a \code{ValuedFunctionFieldModel} $M^\nu$ of $Z^\nu$ in $K_s$, and a morphism $\nu : Z^\nu \to Z$ such that:
+\begin{enumerate}[label=(\arabic*)]
+\item $\nu$ is finite (\code{IsFinite}~$\nu$);
+\item $(M, M^\nu, \nu)$ are compatible models (\code{IsCompatibleModels}~$M~M^\nu~\nu$);
+\item $M^\nu.\code{stalkSpace} = \code{normalizationSpace}(M.\code{stalkSpace})$;
+\item every stalk subalgebra $M^\nu.\code{stalkSubalgebra}~x$ is integrally closed in $K_s$;
+\item for every open $V \subseteq Z$ on which every stalk subalgebra $M.\code{stalkSubalgebra}~x$ ($x \in V$) is integrally closed, $\nu|_V$ is an isomorphism.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $p_Z$ is separated, $Z$ is quasi-separated (\code{quasiSeparatedSpace_of_quasiSeparated}).
+The eight-file pipeline constructs $Z^\nu$ via Mathlib's relative normalization (Stacks~\href{https://stacks.math.columbia.edu/tag/035E}{035E}, \href{https://stacks.math.columbia.edu/tag/035I}{035I}, \href{https://stacks.math.columbia.edu/tag/035K}{035K}):
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Stalk embeddings (\code{StalkSubalgebra.lean:35,37,84,91}, \code{StalkFractionSubalgebra.lean:18}):}
+For each $x \in Z$, the canonical map $\code{stalkToField}~M~x : \cO_{Z,x} \hookrightarrow K_s$ is injective and induces a ring isomorphism $\cO_{Z,x} \simeq M.\code{stalkSubalgebra}~x$ whose fraction field is $K_s$; hence $\cO_{Z,x}$ is integrally closed iff $M.\code{stalkSubalgebra}~x$ is.
+\item \textbf{Relative normalization scheme (\code{Normalization.lean:25,29,45,99,111}):}
+Define $Z^\nu$ as the relative normalization of $Z$ along \code{fromSpecFunctionField}~$Z : \Spec(Z.\code{functionField}) \to Z$ (via \code{Scheme.Hom.normalization}), with canonical morphism $\nu : Z^\nu \to Z$ given by \code{fromNormalization}.
+Then $Z^\nu$ is integral, its generic point maps to the generic point of $Z$, and $Z^\nu.\code{functionField} \simeq K_s$ compatibly with stalk maps.
+\item \textbf{Finiteness over affine opens (\code{FiniteNormalization.lean:14,39,70,79,93} \& \code{NormalizationFiniteType.lean:8,43}):}
+For every nonempty affine open $U \subseteq Z$, $\eta_Z \in U$ and $\Gamma(\Spec Z.\code{functionField}, (\code{fromSpecFunctionField}~Z)^{-1} U) \simeq K_s$ (\code{FiniteNormalization.lean:70}).
+Because $p_Z$ is locally of finite type, \code{exists_fg_isFractionSubalgebra_sections} (\code{NormalizationFiniteType.lean:8}) shows that the image $A$ of $\Gamma(Z, U) \to K_s$ is a finitely generated $\Oint_k$-subalgebra with $\Frac(A) = K_s$.
+Applying \code{hK.nf} (\code{NormalizationFiniteIn}~$v_k~K_s$) gives a finite $A$-module generating set $T$ of $\widetilde{A}$; since $\Gamma(Z, U) \twoheadrightarrow A$ is surjective, the integral closure of $\Gamma(Z, U)$ in $K_s$ is $\Span_{\Gamma(Z, U)}(T)$, proving \code{IntegralClosureFiniteOnAffine}~$M$ (\code{NormalizationFiniteType.lean:43}).
+By Mathlib's \code{Scheme.Hom.fromNormalization_app} and \code{normalizationObjIso} (handling $U = \bot$ via \code{Subsingleton}), $\nu$ is finite (\code{FiniteNormalization.lean:79,93}), proving~(1).
+\item \textbf{Model compatibility and stalk matching (\code{NormalizationModel.lean:12,77,86,100}, \code{NormalizationModelDomination.lean:11,32,67}, \code{NormalizationIntegrallyClosed.lean:13,75,82,98,114}):}
+Packaging $Z^\nu$ as $M^\nu := \code{normalizationModel}~M$ yields~(2) and identifies $\Gamma(Z^\nu, \nu^{-1} U)$ with the integral closure of $\Gamma(Z, U)$ in $K_s$.
+Every stalk $M^\nu.\code{stalkSubalgebra}~x'$ dominates $M.\code{stalkSubalgebra}(\nu(x'))$ and lies in $\Spec(\widetilde{M.\code{stalkSubalgebra}(\nu(x'))})$ (\code{NormalizationModelDomination.lean:11,67}).
+Conversely, any $R' \in \Spec(\widetilde{\cO_{Z,x}})$ dominating $\cO_{Z,x}$ receives a local homomorphism from $\Gamma(Z^\nu, \nu^{-1} U)$ whose preimage of $\fm_{R'}$ yields $x' \in \nu^{-1}(x)$ with stalk $R'$ (\code{NormalizationIntegrallyClosed.lean:13}), proving~(3) and~(4) (\code{L75}).
+Finally, over any open $V \subseteq Z$ whose stalks are integrally closed, sections over every affine open $U \subseteq V$ are integrally closed by \code{IsIntegrallyClosed.of_localization_maximal} (\code{L82}), so $\nu^\sharp(U)$ is bijective (\code{NormalizationModel.lean:100}), giving \code{IsIso}~$\nu|_V$ (\code{L98}), proving~(5). \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Companion Engines and Noetherian Discrete-Base Libraries}
+\label{subsec:char0-and-family}
+
+For completeness of the \code{OV-D14} audit, two companion normalization engines and the supporting discrete-base modules in \code{NoetherianDiscreteBase/} are also verified:
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Arbitrary DVR in characteristic~$0$ (\code{NoetherianDiscreteBase/FiniteNormalizationOverDVR.lean:9}, \code{FiniteNormalizationGenericFiber.lean:54}, \code{FiniteNormalizationSpecialFiber.lean:9,44}, \code{NormalizationFiniteTypeAtLevels.lean:38,66}):}
+Over any DVR $O$ (not assumed complete or excellent) with \code{CharZero}~$K$, generic-fibre generators $b_1$ come from \code{fg_integralClosure_of_charZero} (\code{FiniteNormalization/IntegralClosureFG.lean:86}, trace form Stacks~\href{https://stacks.math.columbia.edu/tag/032L}{032L}); special-fibre generators $b_2$ come from Lemma~\ref{lem:lift-nn-zmt} (injectivity of $O[t] \to A$ via Krull's intersection theorem \code{Ideal.iInf_pow_eq_bot_of_isLocalRing} at \code{FiniteNormalizationSpecialFiber.lean:9}, plus trace form \code{IntegralClosureFG.lean:9} in \code{CharZero}~$K$); gluing uses the DVR prime dichotomy ($P \cap O \ne \bot \implies P \cap O = \fm_O$).
+This powers the characteristic-$0$ bundle \code{PropertiesAtAllLevels.lean:44,63}.
+\item \textbf{Equal-characteristic-$p$ curve-family vertex-valuation proof (\code{LevelModels/SpreadingOut/NormalizationFiniteness.lean:104,135} and its mirror in \code{FamilyLocalUniformization/}):}
+Enlarges $A$ to $A_1$, uses \code{PosCharLocalUniformizationMonomialDenominators} to make finitely many vertex valuations attain uniformizer $L.\varpi$ at a large form $L$, deduces radicality of $(\varpi_L)$ in $\widetilde{A_1^{(L)}}$, and concludes $\widetilde{A_1} = L.\BC(\widetilde{A_1^{(L)}})$ is finitely generated.
+This powers \code{Main.lean:141} (\code{semistableReductionFamilies}), whereas \code{Main.lean:126} (\code{semistableReductionResidueCharP}) uses Pillar~I (Theorem~\ref{thm:pillar1-master}).
+\item \textbf{Supporting \code{NoetherianDiscreteBase/} modules wired into \code{OpenConditionDiscrete.lean:40} and \code{LevelPropertiesDiscrete.lean:26}:}
+Krull's principal ideal theorem, height-one rank-one localizations, and normal domain intersection (\code{KrullPropertiesAtPoints.lean:31,36,104}); Zariski--Abhyankar rank-one valuation domination (\code{RankOneValuationDomination.lean:33,155}) and valuative tests (\code{RankOneValuativeTest.lean}); the special-fibre dimension formula over an arbitrary DVR without catenarity or excellence via Zariski's Main Theorem (\code{SpecialFiberDimensionFormula.lean:14}, \code{UniformizerAndVariables.lean:42}, \code{VerticalDimensionFormula.lean:185,248}); and monomiality of Taylor-stable ideals via log-Hasse systems and Krull intersection (\code{VerticalStableIdeals.lean:87}, \code{LogHasseCombinations.lean:170}, \code{EqualCharacteristic/NormalizationAtForms/TaylorSeparation.lean:14}).
+\end{enumerate}
+
+%======================================================================
+\section{Summary of Principal Lean Anchors and References}
+\label{sec:summary}
+%======================================================================
+
+Table~\ref{tab:anchors} summarizes the principal Lean~4 declarations verified for row \code{OV-D14}; the complete step-by-step concordance of all verified lemmas and definitions is provided in the accompanying file \code{STEPS.tsv}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{7.1cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Lean Declaration} & \textbf{File (\code{SemistableReduction/}\dots)} & \textbf{Section / Ref.} \\
+\midrule
+\code{normalizationIsFG} & \code{FormDescent/Toroidalization/AmbientFieldEmbedding.lean:30} & Thm.~\ref{thm:pillar1-master} \\
+\code{integralClosureFiniteType_of_...} & \code{ResidueCharP/IntegralClosureFiniteness/IntegralClosureFiniteness.lean:65} & Thm.~\ref{thm:pillar1-master} \\
+\code{normalization_finite_of_perfectField} & \code{ResidueCharP/EqualCharacteristic/PerfectFieldNormalization/NormalizationFinitePerfectField.lean:140} & Thm.~\ref{thm:perfect-field-norm} \\
+\code{finitePresentation_of_finite_...} & \code{IntegralClosureFiniteness/Dehomogenization/FinitePresentationTorsionFree.lean:160} & Thm.~\ref{thm:stage1} \\
+\code{valuationRing_essFiniteType_...} & \code{IntegralClosureFiniteness/StandardSemistableRings/ValuationRingEssFiniteType.lean:62} & Thm.~\ref{thm:stage2} \\
+\code{gaussRing_integralClosure_finite_...} & \code{IntegralClosureFiniteness/Defectless/GaussRingIntegralClosure.lean:10} & Thm.~\ref{thm:stage3} \\
+\code{polynomialRingIntegralClosureFinite...} & \code{IntegralClosureFiniteness/GaussRings/PolynomialRingIntegralClosure.lean:109} & Thm.~\ref{thm:stage4} \\
+\code{integralClosureFiniteTypeOf...} & \code{IntegralClosureFiniteness/NoetherNormalization/IntegralClosureFiniteType.lean:11} & Thm.~\ref{thm:stage5} \\
+\code{exists_linearIndependent_integral_...} & \code{ResidueCharP/GroundFields/IntegralIndependence.lean:221} & Thm.~\ref{thm:integers-split} \\
+\code{FormsOverSubfield.*} (10 thms) & \code{ResidueCharP/FunctionFieldForms/IntegerSplitting/*.lean} & Thms.~\ref{thm:adjoin-loc-lying}--\ref{thm:exist-dir-mono} \\
+\code{existsFormModelOfDefinedOverForm_of} & \code{FunctionFieldForms/ExtendedMaximalIdeals/LevelChartProperties.lean:305} & Thm.~\ref{thm:form-models} \\
+\code{isCoherentAtChartsAndPoints_valuation} & \code{FunctionFieldForms/ExtendedMaximalIdeals/CoherenceAtChartsAndPoints.lean:12} & Thm.~\ref{thm:val-coherence} \\
+\code{isCoherentAtChartsAndPoints_atAllLevels} & \code{DiscreteSubfields/NoetherianDiscreteBase/CoherenceAtChartsAndPoints.lean:12} & Thm.~\ref{thm:discrete-noetherian} \\
+\code{fgNormalizationOfForm} & \code{DiscreteSubfields/NoetherianDiscreteBase/FiniteNormalizationOfForm.lean:188} & Thm.~\ref{thm:conductor-descent} \\
+\code{discreteFormAlgebraHypotheses} & \code{FormDescent/Toroidalization/BlowupDescentViaCharts.lean:108} & Thm.~\ref{thm:discrete-form-algebra} \\
+\code{normalizationIsFinite} & \code{ResidueCharP/NormalizedBlowups/Normalization/NormalizationFiniteType.lean:75} & Thm.~\ref{thm:normalization-is-finite} \\
+\bottomrule
+\end{tabular}
+\caption{Principal verified Lean~4 anchors for row \code{OV-D14} (\code{OV8-NORMALIZATION}).}
+\label{tab:anchors}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Anon2026}
+Anonymous author,
+\emph{Resolution of Singularities and Semistable Reduction in Lean~4},
+released 6~December~2026; posted by B.~Bhatt and J.~Koll\'ar at
+\url{https://www.math.ias.edu/~bhatt/resolutions/index.html}.
+
+\bibitem{Nagata1966}
+M.~Nagata,
+\emph{Finitely generated rings over a valuation ring},
+J.\ Math.\ Kyoto Univ.\ \textbf{5} (1966), 163--169.
+
+\bibitem{RaynaudGruson1971}
+M.~Raynaud and L.~Gruson,
+\emph{Crit\`eres de platitude et de projectivit\'e. Techniques de ``platification'' d'un module},
+Invent.\ Math.\ \textbf{13} (1971), 1--89.
+
+\bibitem{Stacks}
+The Stacks Project Authors,
+\emph{Stacks Project}, \url{https://stacks.math.columbia.edu}:
+Tag~\href{https://stacks.math.columbia.edu/tag/00PI}{00PI} (Section~10.123, Zariski's Main Theorem);
+Tag~\href{https://stacks.math.columbia.edu/tag/00Q9}{00Q9} (Theorem~10.123.12, algebraic Zariski's Main Theorem);
+Tag~\href{https://stacks.math.columbia.edu/tag/032L}{032L} (Lemma~10.161.8, finiteness of integral closure in finite separable extensions);
+Tag~\href{https://stacks.math.columbia.edu/tag/035E}{035E} (Section~29.55, Normalization);
+Tags~\href{https://stacks.math.columbia.edu/tag/035I}{035I} and \href{https://stacks.math.columbia.edu/tag/035K}{035K} (Section~29.54, Relative normalization);
+Tag~\href{https://stacks.math.columbia.edu/tag/03GC}{03GC} (Section~10.147, Integral closure and smooth base change);
+Tag~\href{https://stacks.math.columbia.edu/tag/053E}{053E} (Lemma~15.26.6, Finite presentation over valuation rings);
+Tag~\href{https://stacks.math.columbia.edu/tag/090P}{090P} (Lemma~10.50.11, Normal domains as intersections of valuation rings).
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,198 @@
+\chapter{The dense-value-group argument}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\AtBeginEnvironment{theorem}{\footnotesize\def\quad{\mskip5mu}}
+\section{Value-group density under the exact SCF hypotheses}
+
+
+\begin{theorem}[The literal \texttt{ValueGroupDense} predicate]
+\label{thm:res-human-scf-value-group-dense}
+Let \(k\) be a field and let \(\Omega\) be a nonarchimedean normed
+\(k\)-algebra field. For every subfield \(\kappa_g\subseteq\Omega\),
+retain the source instances that \(k\) is a perfect prime field of
+positive characteristic and that \(\Omega\) is complete and
+algebraically closed, together with
+\(\operatorname{IsLargeHahnField}(k,\Omega)\).
+For every intermediate field \(K\), assume the unchanged predicates
+\[
+ \operatorname{IsValuedFunctionFieldOverGround}(\kappa_g,K),\quad
+ \operatorname{HasLocalMonomialization}(\kappa_g,|\cdot|,K),\quad
+ \operatorname{IsFull}(|\cdot|,K),\quad
+ \operatorname{CorankPos}(\kappa_g,K).
+\]
+Then, for all nonnegative real numbers \(a<b\leq1\), there exists
+\(r\in K\) such that \(a<|r|<b\).
+\end{theorem}
+
+All unused source hypotheses are retained. The ground is not assumed
+perfect. The proof uses fullness to preserve the required finite
+\(p\)-independence after completion and treats an arbitrary algebraic
+residue-field extension; it does not assume a coefficient-field theorem.
+The literal predicate is in
+\texttt{StableChartRefinement/ChartPointTower.lean}, lines 26--28,
+and its source producer is
+\texttt{StableChartRefinement/DenseValueGroup.lean}, lines 32--37.
+
+
+\section{Proof of value-group density}
+
+
+
+\subsection{The ground and absolute \(p\)-degrees}
+
+Write \(\kappa=\kappa_g\), let \(p>0\) be the characteristic of the
+perfect prime base field, and set
+\(t=\operatorname{trdeg}_{\kappa}K\).
+The bounded affine model in the printed valued-function-field hypothesis
+contains \(\kappa\) and has fraction field \(K\). Consequently
+\(\kappa\subseteq K\), the extension \(K/\kappa\) is finitely generated,
+and \([\kappa:\kappa^p]=p^d\) for some finite \(d\).
+Every ground element and its inverse are bounded, so the valuation on
+\(\kappa\) is trivial. The nontriviality clause supplies a nonzero
+element of \(K\) of norm below one.
+The source corank uses the field generated over \(\kappa\) by \(K\);
+that field is \(K\) itself, so the ranks below are exactly the source ranks.
+
+If \(E\subseteq F\) is a finite field extension with finite absolute
+\(p\)-degree, then
+\[
+ [F:E^p]=[F:E][E:E^p]
+        =[F:F^p][F^p:E^p],\qquad [F^p:E^p]=[F:E].
+\]
+The Frobenius isomorphisms give the second equality of degrees, and
+cancellation yields \([F:F^p]=[E:E^p]\), with no separability condition.
+For a rational function field, adjoining its variables to a ground
+\(p\)-basis gives a \(p\)-basis: collect polynomial exponents modulo
+\(p\), then clear rational denominators by a \(p\)-th-power denominator.
+Taking a transcendence basis and the remaining finite algebraic
+extension gives
+\[
+ [K:K^p]=p^{d+t}.                                      \tag{D1}
+\]
+
+We also need the inequality for an arbitrary algebraic extension
+\(L/E\). If \([E:E^p]=p^D<\infty\), then \([L:L^p]\leq p^D\).
+Otherwise \(p^D+1\) elements independent over \(L^p\) lie in some
+finite extension \(E'/E\). They remain independent over
+\(E'^p\subseteq L^p\), contradicting
+\([E':E'^p]=p^D\). This handles infinite and inseparable algebraic
+extensions.
+
+Let \(l\) be the residue field and
+\(s=\operatorname{trdeg}_{\kappa}l\).
+An algebraically independent residue tuple lifts to an algebraically
+independent tuple over \(\kappa\) in \(K\): reducing a polynomial
+relation with ground coefficients would give a nonzero residue
+relation, since each nonzero ground coefficient has norm one.
+Thus \(s\leq t\).
+Choose a transcendence basis of \(l/\kappa\) and apply the algebraic
+extension inequality to obtain
+\[
+ [l:l^p]\leq p^{d+s}.
+\]
+Write \([l:l^p]=p^e\), where \(0\leq e\leq d+s\).
+A finite \(p\)-basis of \(l\) exists by successively adjoining
+elements outside the current \(p\)-span.
+
+\subsection{Fullness and the completion}
+
+Let \(C\) be the closure of \(K\) in the given complete \(\Omega\).
+It is a complete valued field. Choose a \(K^p\)-basis
+\(b_1,\ldots,b_M\), with \(M=p^{d+t}\).
+The literal fullness hypothesis gives \(c>0\) such that
+\[
+ c|a_i|^p\leq\left|\sum_j b_j a_j^p\right|
+ \qquad(a_j\in K,\ 1\leq i\leq M).
+\]
+If \(\sum_jb_jz_j^p=0\) with \(z_j\in C\), approximate the finite
+tuple by tuples in \(K\) and pass to the limit. Continuity gives
+\(c|z_i|^p\leq0\), hence every \(z_i=0\). Therefore the \(b_j\)
+remain independent over \(C^p\), and
+\[
+ [C:C^p]\geq p^{d+t}.                                  \tag{D2}
+\]
+This is the precise use of fullness.
+
+The extension \(K\subseteq C\) is immediate.
+For nonzero \(z\in C\), choose \(a\in K\) with \(|z-a|<|z|\);
+then \(|a|=|z|\). For integral \(z\), choose \(a\in K\) with
+\(|z-a|<1\); then \(a\) is integral and has the same residue.
+Thus the value group and residue field do not change.
+
+\subsection{The complete discrete case}
+
+Suppose \(C\) is discretely valued. Choose a uniformizer \(\pi\),
+normalize its additive valuation to \(v_C(\pi)=1\), and lift a
+\(p\)-basis \(\bar u_1,\ldots,\bar u_e\) of \(l\) to integral units
+\(u_1,\ldots,u_e\in C\). We show directly that
+\[
+ \pi^a u^I\quad(0\leq a<p,\ 0\leq I_j<p)
+\]
+is a \(C^p\)-basis.
+
+For independence, consider a nonzero coefficient family in
+\(\sum_{a,I}\pi^a u^I z_{a,I}^{p}\).
+Its least prospective valuation is
+\(n=\min_{a,I}(a+p\,v_C(z_{a,I}))\).
+The residue class of \(n\) modulo \(p\) determines one value of \(a\).
+Divide by \(\pi^n\). The terms at the least valuation reduce to a
+nontrivial linear combination of the \(\bar u^I\) with coefficients
+in \(l^p\), while all other terms reduce to zero.
+The combination cannot vanish, proving independence.
+
+For spanning, let \(f\ne0\) have valuation \(n=a+pm\),
+where \(0\leq a<p\). Expand the residue of \(f/\pi^n\) in the
+\(l^p\)-basis \(\bar u^I\), and choose integral lifts \(c_I\) of
+the corresponding coefficient \(p\)-th roots. Subtract
+\[
+ \sum_I\pi^a u^I(\pi^m c_I)^p
+\]
+from \(f\). The error has strictly larger integer valuation.
+Repeat with each nonzero error. Either the process stops, or the
+error valuations tend to infinity. For each fixed pair \((a,I)\),
+the accumulating coefficients \(\pi^m c_I\) form a Cauchy series,
+because their valuations tend to infinity. Completeness supplies
+their sums \(z_{a,I}\). Continuity and additivity of the \(p\)-th
+power then give \(f=\sum_{a,I}\pi^a u^I z_{a,I}^p\).
+Initial negative valuations produce only finitely many initial
+terms and do not affect convergence. We have proved
+\[
+ [C:C^p]=p^{e+1}.                                      \tag{D3}
+\]
+No coefficient-field theorem is used.
+
+\subsection{Density and positive corank}
+
+Let \(\Gamma=\log|K^\times|\subseteq\mathbb R\), a nonzero additive
+subgroup. If its positive elements have infimum zero, arbitrarily
+small positive group elements and their integer multiples meet
+every real interval; hence \(\Gamma\) is dense.
+If their infimum is \(\alpha>0\), it is attained: otherwise two
+distinct elements sufficiently close to \(\alpha\) have positive
+difference below \(\alpha\). Division with remainder by the least
+positive element then gives \(\Gamma=\alpha\mathbb Z\).
+
+If \(\Gamma\) were not dense, \(C\) would therefore be discretely
+valued and the rational rank of \(K\) would be one.
+Equations (D2)--(D3) and \(e\leq d+s\) yield
+\[
+ p^{d+t}\leq p^{e+1}\leq p^{d+s+1}.
+\]
+Thus \(t\leq s+1\), making the source natural-number truncated
+corank \(t-1-s\) equal to zero. This contradicts
+\(\operatorname{CorankPos}(\kappa,K)\).
+
+Finally, if \(0<a<b\leq1\), density meets
+\((\log a,\log b)\). If \(a=0<b\), use instead
+\((\log(b/2),\log b)\).
+In either case there is \(r\in K^\times\) with \(a<|r|<b\),
+which is exactly \(\operatorname{ValueGroupDense}\).
+All unused source assumptions are retained. The ground was never
+replaced by a perfect closure, and no outer SCF closure is inferred.
+\endgroup

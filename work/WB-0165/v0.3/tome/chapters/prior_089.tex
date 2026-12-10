@@ -1,0 +1,984 @@
+\chapter{Displaced Taylor maps and base change}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+% Neutral FP2-A statement pack. No proof and no new accepted result.
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+\section{Four complete FP2 subsidiary producers}
+
+\paragraph{Scope.}
+The two final FP2 targets are \texttt{IsHomogeneousPolydisc} and
+\path{TaylorPointFixingFrameIsOrigin}. Their exact statements, the eight
+immediate subsidiary predicates, and the further named dependencies are
+preserved in \texttt{FP2\_TARGET\_INVENTORY.md}. They remain open here.
+This first proof packet targets the four complete subsidiary predicates
+stated below and one elementary auxiliary result. None is assumed as a
+new premise of either final target. The original source is the anonymous
+\emph{Resolution} author, commit
+\texttt{32627f6d12354ea639356e1ab151e8c55f4b5273}; the present reconstruction
+is by GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+
+\paragraph{Normed series.}
+All rings and maps are unital. A nonarchimedean norm is multiplicative on
+a field, and submultiplicative on a normed ring. For a finite variable set
+\(J\), let \(\mathcal B_J(F)\) be the ring of formal series over \(F\)
+whose coefficients have bounded norm, with
+\(\|f\|_{\mathrm G}=\sup_A|f_A|\). A series is integral if every
+coefficient has norm at most one. A series is restricted if, for every
+\(\epsilon>0\), only finitely many coefficients have norm at least
+\(\epsilon\). Substitution into a tuple with zero constant terms is
+formal substitution. All finite index sets below may be empty.
+
+\paragraph{The full source context.}
+Except in the first theorem, fix a perfect field \(k\) of characteristic
+a prime \(p\). A large valued \(k\)-field \(P\) has the complete source
+record: it is nonarchimedean, algebraically closed and spherically
+complete, every nonnegative real number is an element norm, nonzero
+elements of \(k\) have norm one, and there is an uncountable subset
+\(S\subset P\) on which every nonzero polynomial over \(k\) in the
+variables indexed by \(S\) has value of norm one. Spherical completeness
+means that every nonempty pairwise-intersecting family of closed metric
+balls has nonempty total intersection.
+
+The companion \texttt{FORMAL\_STATEMENTS\_ONLY.lean} contains the full
+definitions, all section binders, and every field of the custom records.
+In particular, \texttt{DescentLevel} means all 88 fields; it does not mean
+only the fields mentioned in an individual proof. The full source
+quantifier \texttt{ForallDescentLevel}\((k,p,\kappa)\) ranges over every
+\(K,P,v,G,\eta,n,t,s,e',j,h_j,Y\), with all their field, algebra and
+normed structures, with \(\eta:K\to P\) isometric for \(v\), the complete
+\texttt{ValuedPBasisFrame}(k,p,v,G,t,s,e') condition, \(s\le j\le n\),
+the full descent level \(Y\) of kind
+\(\kappa\in\{\mathrm{top},\mathrm{inv},\mathrm{flat}\}\), and the three
+identities \(Y.s_F=s\), \(Y.e_F=e'\), \(Y.T.\mathrm{an}.\mathrm{kap}=G.\mathrm{kap}\).
+
+The quantifier \texttt{ForallSmallIsometricPoint}(k,p) ranges over every
+\(K,P,v,G,\eta\), retaining the complete \texttt{GroundField} record,
+nontriviality of \(v\), the full thickness condition, isometry of
+\(\eta\), and both strict cardinal inequalities
+\[
+ |\eta(K)|<|\widetilde P|,\qquad \aleph_0<|\widetilde P|.
+\]
+A big isometric extension \(E\) has the entire source record, in
+particular a large valued field \(Q=E.Q\) and an isometric \(k\)-map
+\(i=E.i:P\to Q\). No new existence of a frame, hull, level, coordinate
+system, or automorphism is inserted into these quantifiers.
+
+\subsection{Uniqueness and displacement over an arbitrary complete ring}
+
+An orthonormal \(p\)-basis \(u=(u_j)_{j\in J}\) of a nonarchimedean
+field \(F\) of characteristic \(p\) means the exact source condition:
+every \(x\in F\) has an expansion
+\[
+ x=\sum_{A\in\{0,\ldots,p-1\}^{J}}u^A b_A^p,
+\]
+and for every coefficient family and every \(B\),
+\[
+ |b_B|^p\le\left|\sum_Au^Ab_A^p\right|,
+ \qquad |u_j|\le1\quad(j\in J).
+\]
+A Taylor map for \(u\) is a ring map
+\(T:F\to F[[X_j:j\in J]]\) such that
+\([X^0]T(x)=x\), \(T(u_j)=u_j+X_j\), and
+\(|[X^A]T(x)|\le|x|\) for every \(x,A\).
+
+\begin{theorem}[The complete uniqueness and displacement predicate]
+\label{thm:fp2-ring-hom-unique-displaced}
+Let \(p\) be any prime, \(F\) any nonarchimedean normed field of
+characteristic \(p\), and \(u\) an orthonormal \(p\)-basis with any finite
+index set \(J\). Let \(R\) be any commutative nonarchimedean normed ring,
+and let \(\phi:F\to R\) be a ring map satisfying
+\(\|\phi(x)\|\le |x|\) for every \(x\). Then both assertions hold.
+\begin{enumerate}
+\item For every ring map \(\phi':F\to R\) and every real \(c<1\),
+      if \(\|\phi'(x)-\phi(x)\|\le c|x|\) for every \(x\), and
+      \(\phi'(u_j)=\phi(u_j)\) for every \(j\), then \(\phi'=\phi\).
+\item If \(R\) is complete, then for every Taylor map \(T\) for \(u\),
+      every \(z\in R^J\), and every real \(0\le c<1\) satisfying
+      \(\|z_j\|\le c\) for all \(j\), there is a ring map
+      \(\phi':F\to R\) such that
+      \[
+       \phi'(u_j)=\phi(u_j)+z_j,\qquad
+       \|\phi'(x)-\phi(x)\|\le c|x|,
+      \]
+      and, for every \(x\in F\), the unordered sum over all finite
+      multi-indices satisfies
+      \[
+       \sum_{A\in\mathbf N^J}\phi([X^A]T(x))z^A=\phi'(x).
+      \]
+\end{enumerate}
+No field, domain, characteristic, or nontriviality assumption on \(R\)
+is added. The first clause does not assume \(c\ge0\). This is the entire
+source predicate \texttt{RingHomUniqueAndDisplaced}(p).
+\end{theorem}
+
+\subsection{Base change of the complete tangent state}
+
+A tangent state \[S=\operatorname{TangentModelData}(p,\eta,t,j)\]
+consists of an intermediate field \(M\subset K\), an integer \(a\ge0\),
+\(K^{p^a}\subset M\), membership \(t_b\in M\) for every base index
+\(b<j\), and a \(k\)-map \(\Phi:M\to P[[Z_0,\ldots,Z_{n-1}]]\)
+having the full virtual-coordinate record and the prescribed base
+variable support. That record gives constant coefficient \(\eta(h)\),
+coefficient bounds \(|[Z^A]\Phi(h)|\le|\eta(h)|\), and the following
+finite-jet generation property: for every \(N\ge0\), every coordinate
+\(m\), and every \(d>1\), some finite linear combination
+\(\sum_s a_s\Phi(h_s)\) agrees with \(Z_m\) in all exponents less
+than \(p^N\), with \(|a_s||\eta(h_s)|\le d\) for all \(s\).
+
+Let \(J_f=\{m<n:j\le m\}\). The source property
+\texttt{HasNormDetectingFibers} means that there are series
+\(y_l\in P[[Z_{J_f}]]\), \(l\in J_f\), each integral and in the
+\(P\)-linear span of the restrictions of \(\Phi(M)\) to the zero
+base fibre, such that
+\[
+ \forall G\in P[Z_{J_f}]\quad\forall A\quad\exists B,
+ \qquad |G_A|\le |[Z^B]G(y)|.
+\]
+In particular the coefficient on the right is an actual coefficient;
+a supremum bound alone is not the stated condition.
+
+\begin{theorem}[The complete state base-change producer]
+\label{thm:fp2-state-base-change}
+For every complete small isometric point over \(k,p\), every
+\(n,j\ge0\), every \(t\in K^n\), every tangent state \(S\) as above,
+and every big isometric extension \(E\) of \(P\), assume the original
+large-field hypothesis on \(P\). There is a tangent state
+\(S'=\operatorname{TangentModelData}(p,i\eta,t,j)\) such that
+\[
+ M'=M,\qquad
+ \Phi'(h')=i_*\Phi(h)\quad(h'.\mathrm{val}=h.\mathrm{val}),
+\]
+and \(S\) having norm-detecting fibres implies that \(S'\) has
+norm-detecting fibres. All fields of the state and the actual
+coefficient quantifiers in that property are retained. This is the full
+predicate \texttt{StateBaseChangeExists}(k,p).
+\end{theorem}
+
+\subsection{The complete two norm identifications}
+
+Use the full level quantifier for any kind \(\kappa\). Write
+\(M=Y.S.M\), \(H_j=Y.H_j\), \(H=Y.T.H\), and \(K_j=Y.K_j\).
+For a big extension \((Q,i)\) and a tangent state \(S'\) satisfying
+\texttt{IsBaseChange}(Y.S,E,S'), define, for every finite family,
+\[
+ B_{S'}(a;c,h')=
+ \left\|\sum_{s<r}c_s\,
+   \Phi'_{h'_s}(a,Z_{J_f})\right\|_{\mathrm G}.
+\]
+The notation uses the exact source \texttt{restrictToFiberAt} and
+\texttt{blockNorm}. All appearances below have \(a=0\), so the
+restriction is the formal zero-base restriction. The hull series are
+restricted series with precisely the maps and field memberships of the
+full \texttt{PolydiscHull} records. Saying that an automorphism \(\gamma\)
+is an isometry fixing \(i(K_j)\) means both
+\(|\gamma(x)|=|x|\) for all \(x\in Q\) and
+\(\gamma(i(c))=i(c)\) for all \(c\in K_j\).
+
+\begin{theorem}[All three flag-hull norm conclusions]
+\label{thm:fp2-block-norm-flag-hull}
+For every complete level \(Y\) of every kind \(\kappa\), every big
+extension \((Q,i)\), and every state \(S'\) that is a base change of
+\(Y.S\), the following three assertions hold.
+\begin{enumerate}
+\item For every \(r\ge0\), every \(c\in Q^r\), every \(h\in M^r\),
+      and every \(h'\in(S'.M)^r\) with the same underlying elements,
+      \[
+       B_{S'}(0;c,h')=
+       \left\|\sum_{s<r}c_s\,i_*H_j(h_s)\right\|_{\mathrm G}.
+      \]
+\item For every \(r\ge0\), every \(c\in P^r\) with \(c_s\in K_j\),
+      and every \(h'\in(S'.M)^r\),
+      \[
+       B_{S'}(0;i(c),h')=
+       \left|\sum_{s<r}c_s\eta(h'_s)\right|.
+      \]
+\item For every \(k\)-automorphism \(\gamma\) of \(Q\) that is an
+      isometry fixing \(i(K_j)\), and every \(r,c,h'\) as in the
+      first clause,
+      \[
+       B_{S'}(0;\gamma(c),h')=B_{S'}(0;c,h').
+      \]
+\end{enumerate}
+This is the entire predicate \texttt{BlockNormEqFlagHullNorm}\((k,p,\kappa)\).
+The full source field \texttt{hull\_matrix\_compatible} is retained;
+no scalar-extension assertion is inferred solely from independence
+over a smaller field.
+\end{theorem}
+
+\begin{theorem}[The complete ambient-hull norm identity]
+\label{thm:fp2-block-norm-hull}
+For every complete level \(Y\) of every kind \(\kappa\), every big
+extension \((Q,i)\), every state \(S'\) that is a base change of
+\(Y.S\), and every \(r\ge0\), \(c\in Q^r\), and
+\(h'\in(S'.M)^r\),
+\[
+ B_{S'}(0;c,h')=
+ \left\|\sum_{s<r}c_s\,i_*H(h'_s.\mathrm{val})\right\|_{\mathrm G}.
+\]
+Here \(H\) has domain all of \(K\), represented by the top
+intermediate field, and the indicated elements are viewed in that
+domain. This is the complete predicate
+\texttt{BlockNormEqHullNorm}\((k,p,\kappa)\).
+\end{theorem}
+
+\subsection{One auxiliary statement}
+
+\begin{lemma}[Integral formal changes of variables preserve the bounded norm]
+\label{lem:fp2-integral-formal-isometry}
+Let \(F\) be any nonarchimedean normed field, \(J\) any finite set, and
+\(\alpha\in F[[X_J]]^J\) a tuple with zero constant terms, integral
+coefficients, and linear Jacobian determinant of norm one. There is a
+unique formal inverse tuple \(\beta\), with zero constant terms and
+integral coefficients, satisfying
+\(\alpha\circ\beta=X\) and \(\beta\circ\alpha=X\).
+For every nonarchimedean normed field \(Q\), every isometric field
+embedding \(i:F\to Q\), and every \(f\in\mathcal B_J(Q)\),
+\[
+ f\circ i_*\alpha\in\mathcal B_J(Q),\qquad
+ \|f\circ i_*\alpha\|_{\mathrm G}=\|f\|_{\mathrm G}.
+\]
+No completeness of \(F\) or \(Q\) is required, and no nonzero constant
+terms are allowed in this auxiliary statement.
+\end{lemma}
+
+\paragraph{The displacement condition.}
+An ordinary isometric extension alone does not imply
+\(|g(x)-x|<|x|\) for every nonzero \(x\).
+The extra extension argument is given in
+Theorem~\ref{thm:small-extension}.
+
+\section{The source data used by the norm arguments}
+
+This section expands the data used in the proofs. These are fields and
+consequences of the complete source records already quantified in the
+statements, not additional hypotheses chosen to make the conclusions
+true. The literal companion retains all 23 custom records and their
+340 own fields, including all 88 fields of a descent level and all 41
+fields of the ground frame. Its 163 definition fragments have exact
+file, line and digest receipts.
+
+\paragraph{The two hulls.}
+The setting with hull has intermediate fields
+\(P_0\subset N=T.K'\subset P\) and a field
+\(T.KK\subset P\) containing \(N\) and \(\eta(K)\).
+The field \(P_0\) represents every nonnegative real norm.
+The ambient hull map
+\(H:K\to P[[X_1,\ldots,X_m]]\) is a \(k\)-algebra map with
+restricted coefficients on each input. A zero-constant integral tuple
+\(\ell=T.\mathrm{lift}\) expresses it as the substitution of the
+ambient Taylor map. The original source includes the value, norm,
+lifting and coordinate identities, not merely an abstract map with
+this target.
+
+The field \(T.\mathrm{indep}\) supplies \(m\) restricted integral
+series \(y_l\) in the \(N\)-linear span of \(H(K)\) with
+\(|G_A|\le\|G(y)\|_{\mathrm G}\) for every polynomial \(G\)
+over \(P\) and every coefficient index \(A\). Each span membership
+is a finite representation with coefficients in \(N\); these are
+the representations used in the proof. The accepted restricted-Taylor
+interface supplies an additive and multiplicative map
+\(R:T.KK\to P[[X_1,\ldots,X_m]]\) which is isometric for the
+coefficient supremum, fixes \(N\) as constants, and satisfies
+\(R(\eta(h))=H(h)\). Its original further restricted-series
+conclusions are retained in the accepted-input packet.
+
+The flag hull is the map \(H_j:M\to P[[X_1,\ldots,X_m]]\).
+The field \(K_j\) is spherically complete and contains \(N\),
+by the source equality and inclusion fields. The field
+\texttt{Hj\_over} supplies a bijective renaming of the fibre indices
+and an integral zero-constant formal tuple \(\alpha\) whose linear
+Jacobian determinant has norm one, with
+\[
+ \Phi(h)|_{Z_b=0}=H_j(h)\circ\alpha \qquad(h\in M).
+\]
+The full matrix-compatibility field says the following in precisely the
+situation used here. If an independent subfamily \(\eta(h_{s_l})\)
+of a finite list is changed by a square invertible matrix over \(K_j\)
+to an orthonormal family over \(K_j\), the same matrix applied to
+the corresponding \(H_j(h_{s_l})\) gives coefficient lower bounds
+for all linear combinations over \(P\). Neither independence nor
+orthonormality over a smaller field alone is substituted for this field.
+
+\paragraph{The coordinate compatibility.}
+Let \(c=Y.c\) be the integral zero-constant coordinate tuple of the
+level. The exact accepted Taylor compatibility gives
+\(\eta(M)\subset Y.KK_j\),
+\(Y.\mathrm{tay}_j(\eta(h))=\Phi(h)\), and support only in the
+base variables for \(Y.\mathrm{tay}_j(K_j)\). The same Taylor map
+has constant term its input and every coefficient bounded by the norm
+of its input. The coordinate and lift identities identify
+\(H(h)\) with \(\Phi(h)\circ(c\circ\ell)\).
+The tuple \(\rho_{\rm base}=(c\circ\ell)_{\rm base}\) satisfies
+\(w(\rho_{\rm base})=0\), where \(w(0)=0\) and the linear
+Jacobian determinant of \(w\) is nonzero. Its vanishing is proved
+from these data, not assumed. This is the exact place where the
+quotient record enters the ambient-hull substitution argument.
+
+\paragraph{The accepted scalar input.}
+If \(L\) is any nonarchimedean normed field and \(E\subset L\)
+is spherically complete, there is an \(E\)-linear map
+\(\pi:L\to E\) which fixes every element of \(E\) and satisfies
+\(|\pi(x)|\le |x|\) for all \(x\). Ambient completeness is not
+part of this statement. Its previously accepted full proof and its
+precise source interface are linked by the separate scope receipt.
+The present article uses it for the isometric image of \(P\) in
+\(Q\), and proves explicitly the coefficient identities needed to
+transfer each assertion. It never uses multiplicativity of \(\pi\).
+
+The complete statement packet also records other accepted inputs that
+may be relevant to later finite-pair steps. Their presence does not
+make them premises here. In particular neither Tate-span generation nor
+an ordinary extension of an isometry supplies the still-open global
+graded-trivial extension assertion.
+
+
+
+\section{Proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fp2-ring-hom-unique-displaced}]
+First record explicitly the iterated consequence of the orthonormal
+\(p\)-basis condition. For every \(q=p^r\), each \(x\in F\) has an
+expansion
+\begin{equation}\label{eq:fp2-q-digits}
+ x=\sum_{A\in\{0,\ldots,q-1\}^{J}}u^A b_A^q,
+ \qquad |b_A|^q\le |x|.
+\end{equation}
+For \(r=0\) this is the one-term expansion. At an induction step,
+expand each coefficient in its \(p\)-basis expansion and use the
+characteristic-\(p\) identity for the \(q\)-th power of a finite sum.
+The new exponent is the old digit plus \(q\) times a digit between zero
+and \(p-1\); these are exactly the digits between zero and \(pq-1\).
+The two coefficient inequalities multiply to give the displayed bound.
+In fact these expansions are unique: the original lower bound makes a
+zero expansion have every coefficient zero, and this argument iterates.
+No completion of \(F\) is used.
+
+For the first conclusion, the inequality at \(x=1\) implies \(0\le c\),
+since the maps are unital and \(|1|=1\) in \(F\). The relation
+\(p\,1_R=\phi(p\,1_F)=0\) gives the characteristic-\(p\) binomial
+identity in \(R\), including when \(R\) is the zero ring. Because the
+two maps agree on \(u\), expansion~\eqref{eq:fp2-q-digits} gives
+\[
+ \phi'(x)-\phi(x)=
+ \sum_A\phi(u^A)\bigl(\phi'(b_A)-\phi(b_A)\bigr)^q.
+\]
+The norm of each term is at most
+\[
+ |u^A|\,c^q|b_A|^q\le c^q|x|.
+\]
+Here \(|u^A|\le1\), the bound on \(\phi\), and submultiplicativity of
+the norm of \(R\) suffice; neither injectivity of \(\phi\) nor a field
+structure on \(R\) is needed. The nonarchimedean triangle inequality
+therefore gives
+\(\|\phi'(x)-\phi(x)\|\le c^{p^r}|x|\) for every \(r\).
+As \(0\le c<1\) and \(p\ge2\), the right side tends to zero.
+Thus \(\phi'(x)=\phi(x)\) for every \(x\).
+
+For the second conclusion, set
+\[
+ a_A(x)=\phi([X^A]T(x))z^A.
+\]
+The inequality for \(\phi\) at one gives \(\|1_R\|\le1\), which also
+covers the empty product in \(z^A\). Hence
+\begin{equation}\label{eq:fp2-eval-terms}
+ \|a_A(x)\|\le |x|c^{|A|}.
+\end{equation}
+If \(c=0\), all positive-degree terms vanish. If \(0<c<1\), then for
+every positive \(\epsilon\) only finitely many indices can have the
+right side at least \(\epsilon\): a finite variable set has only
+finitely many multi-indices of bounded degree. The net of finite partial
+sums is therefore Cauchy, because the norm of every tail is at most the
+largest norm of its terms. Completeness of \(R\) supplies a limit,
+and the same tail estimate proves convergence of the entire unordered
+sum. Define \(\phi'(x)\) to be this sum.
+
+The constant and zero Taylor series show that \(\phi'(1)=1\) and
+\(\phi'(0)=0\). Additivity follows from coefficientwise additivity
+and addition of convergent sums. To justify multiplication, rather than
+assuming a rearrangement of a merely formal sum, observe that
+\[
+ \|a_A(x)a_B(y)\|\le |x||y|c^{|A|+|B|}.
+\]
+There are finitely many pairs of multi-indices with bounded total
+degree. Thus this double family is summable by the same Cauchy argument,
+and its sum is the product of the two single sums: finite rectangular
+partial sums have that product, and both their limits and the unordered
+double-sum limit agree by the displayed tail bound. The coefficient
+identity for \(T(xy)=T(x)T(y)\) groups the double family by \(A+B\);
+each such fibre is finite. It follows that
+\(\phi'(xy)=\phi'(x)\phi'(y)\).
+
+The identity \(T(u_j)=u_j+X_j\) gives
+\(\phi'(u_j)=\phi(u_j)+z_j\). Finally, the constant term of \(T(x)\)
+is \(x\). Subtracting it leaves only indices of positive degree,
+whose norms by~\eqref{eq:fp2-eval-terms} are at most \(c|x|\).
+Closedness of the norm ball of that radius gives
+\(\|\phi'(x)-\phi(x)\|\le c|x|\). The defining convergence already
+gives the exact \texttt{HasSum} conclusion. Empty \(J\), zero \(x\),
+zero \(c\), and the zero target ring all satisfy the same formulas.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fp2-state-base-change}]
+Write \(Q=E.Q\) and \(i=E.i\). Keep \(M,a\), and all membership and
+power-containment data of \(S\), and define
+\[
+ \Phi'(h)=i_*\Phi(h).
+\]
+This is a \(k\)-algebra map. Its constant coefficient is \(i\eta(h)\),
+and every coefficient bound is preserved because \(i\) is isometric.
+For each prescribed finite jet of a coordinate and each real bound
+\(d>1\), transport the finite list \((h_s,a_s)\) in the
+virtual-coordinate record to \((h_s,i(a_s))\). Coefficient mapping
+commutes with that finite linear combination and takes the coordinate
+series to itself. It preserves all bounds
+\(|a_s||\eta(h_s)|\le d\). Thus the complete generation field of the
+virtual-coordinate record, including every \(N\), is preserved.
+Coefficient mapping preserves vanishing outside the base variable set,
+so the final base-support field holds as well. These data define the
+entire state \(S'\), and its intermediate field and series map give
+the exact two clauses of \texttt{IsBaseChange}.
+
+Suppose now that \(S\) has a norm-detecting tuple \(y\). Put
+\(y'_l=i_*y_l\). Each is integral. A finite linear combination
+representing \(y_l\) in the indicated \(P\)-span transports to a
+finite linear combination over \(Q\), and restriction to the zero
+base fibre commutes with coefficient mapping. Hence the required span
+condition holds for \(y'\).
+
+It remains to retain the actual coefficient witness for every
+polynomial over \(Q\). The subfield \(i(P)\subset Q\) is isometrically
+isomorphic to the spherically complete field \(P\), and hence is
+spherically complete: transport the centres and radii of any family of
+balls through this isometry. The previously accepted full norm-one
+retraction theorem therefore gives an \(i(P)\)-linear map
+\(\pi:Q\to i(P)\) fixing \(i(P)\) with \(|\pi(b)|\le|b|\).
+Use the inverse of \(i:P\to i(P)\) to regard its values as elements
+of \(P\); denote that map by \(\rho:Q\to P\). Thus
+\[
+ \rho(i(a)b)=a\rho(b),\qquad \rho(i(a))=a,
+ \qquad |\rho(b)|\le |b|.
+\]
+Multiplicativity of \(\rho\) is neither asserted nor used.
+
+Let \(G\in Q[Z_{J_f}]\), and fix any coefficient index \(A\).
+If \(G_A=0\), choose the zero coefficient index as witness; its norm
+is nonnegative. Otherwise set \(d=G_A\) and \(G_1=d^{-1}G\).
+Define the finite polynomial \(G_0\in P[Z_{J_f}]\) by applying
+\(\rho\) to each coefficient of \(G_1\). Its coefficient at \(A\)
+is one. For each coefficient index \(B\), polynomial evaluation has
+the finite coefficient formula
+\[
+ [Z^B]G_1(y')=
+ \sum_{D\in\operatorname{supp}G_1}(G_1)_D\,
+                    i\bigl([Z^B]y^D\bigr).
+\]
+Linearity over \(i(P)\) consequently gives
+\begin{equation}\label{eq:fp2-retract-coefficient}
+ \rho\bigl([Z^B]G_1(y')\bigr)=[Z^B]G_0(y).
+\end{equation}
+The original norm-detecting property applied to \(G_0,A\) supplies
+an actual \(B\) with \(1\le |[Z^B]G_0(y)|\). Contractivity in
+\eqref{eq:fp2-retract-coefficient} implies
+\(1\le |[Z^B]G_1(y')|\). Multiplication by \(|d|\) now gives
+\( |G_A|\le |[Z^B]G(y')|\), as required.
+The witness \(y'\) was fixed before \(G,A\); only \(B\) depends on
+them. This proves the full quantifier order, even when the fibre index
+set is empty. No hypothesis \(j\le n\) beyond those actually in the
+state-base-change predicate was used.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:fp2-integral-formal-isometry}]
+Let \(A\) be the matrix of linear coefficients of \(\alpha\).
+Its entries have norm at most one. Every entry of its adjugate is an
+integer-signed finite sum of products of these entries and has norm at
+most one. Since \(|\det A|=1\), the entries of \(A^{-1}\) are integral.
+
+Construct \(\beta\) successively by homogeneous degree. Its degree-one
+part is \(A^{-1}X\). Suppose degrees below \(d\) have been chosen so
+that \(\alpha(\beta)=X\) through those degrees. The degree-\(d\)
+error is a homogeneous polynomial with integral coefficients, because
+only finitely many previously chosen coefficients occur. The unknown
+degree-\(d\) part enters through multiplication by \(A\); choose it
+to be \(-A^{-1}\) times that error. This gives integral coefficients
+and a unique choice. The infinite formal tuple is well defined, since
+each coefficient is fixed at its own finite stage.
+
+The same recursion gives a left inverse, and associativity of formal
+substitution shows that a left and a right inverse coincide. It follows
+that both composition identities hold and that the inverse is unique.
+This argument only uses finite coefficient operations, so no completeness
+is required.
+
+After any isometric embedding into \(Q\), both tuples remain integral
+and have zero constant terms. For any bounded \(f\), the coefficient
+of degree \(d\) in \(f\circ i_*\alpha\) involves only finitely many
+coefficients of \(f\) of degree at most \(d\). Each accompanying
+coefficient of a product of the substituted series has norm at most
+one. Thus every coefficient has norm at most \(\|f\|_{\mathrm G}\),
+and substitution is norm nonincreasing. Applying the same argument to
+the inverse and using the composition identity gives the reverse
+inequality. Empty \(J\) gives the identity substitution on \(Q\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fp2-block-norm-flag-hull}]
+Fix every object and hypothesis of the full level quantifier. We write
+\(i:P\to Q\) for the given big extension and use the equality
+\(S'.M=Y.S.M=M\) to transfer representatives without changing their
+underlying elements of \(K\). The exact accepted
+\texttt{TaylorMapsCompatible} result supplies
+\begin{equation}\label{eq:fp2-level-taylor}
+ \eta(h)\in Y.KK_j,\qquad
+ \theta(\eta(h))=Y.S.\Phi(h),\qquad
+ \theta(c)\text{ uses only base variables }(c\in K_j),
+\end{equation}
+where \(\theta=Y.\mathrm{tay}_j\). All original coefficient bounds
+and constant-coefficient fields of \(\theta\) are retained.
+
+For the first clause, restriction at the zero base point simply discards
+every monomial involving a base variable. Indeed the unordered
+evaluation at zero of any base coefficient series has only its constant
+term possibly nonzero. Thus the definition of base change gives
+\begin{equation}\label{eq:fp2-block-restriction}
+ B_{S'}(0;c,h')=
+ \left\|\sum_s c_s i_*\bigl(\Phi(h_s)|_{Z_b=0}\bigr)
+                                      \right\|_{\mathrm G}.
+\end{equation}
+The field \texttt{Hj\_over} gives a bijection of the fibre index set
+with \(\{0,\ldots,n-j-1\}\), a tuple \(\alpha\) integral with
+zero constant terms and Jacobian determinant of norm one, and
+\[
+ \Phi(h)|_{Z_b=0}=H_j(h)\circ\alpha
+\]
+after that bijective renaming. Renaming is isometric for the coefficient
+supremum. Lemma~\ref{lem:fp2-integral-formal-isometry}, applied after
+\(i\) and to the finite combination of hull series, shows that the
+right side of~\eqref{eq:fp2-block-restriction} is
+\(\|\sum_s c_s i_*H_j(h_s)\|_{\mathrm G}\). This is the first clause
+with completely arbitrary coefficients in \(Q\).
+
+For the second clause, let \(c_s\in K_j\) and put
+\(x=\sum_s c_s\eta(h_s)\in Y.KK_j\). Since \(\theta\) is a ring
+map and its value on \(K_j\) has only base variables,
+\[
+ \theta(x)|_{Z_b=0}=
+ \sum_s c_s\,\Phi(h_s)|_{Z_b=0}.
+\]
+The constant coefficient is \(x\), and every coefficient is bounded
+by \(|x|\). Hence its Gauss norm equals \(|x|\), including \(x=0\).
+Coefficient mapping by the isometry \(i\) preserves this norm. Equation
+\eqref{eq:fp2-block-restriction} proves the second clause.
+
+We supply the finite-dimensional norm arguments needed for the third
+clause in order to keep scalar extension explicit. First, a finite
+span in a normed extension of a spherically complete field has an
+orthogonal basis. Here is the relevant construction. An orthogonal
+finite-dimensional span is itself spherically complete: in orthogonal
+coordinates, its closed norm balls are products of closed balls in
+the ground field, with fixed positive coordinate weights. A nested
+family of such products therefore has a point by spherical
+completeness in each of the finitely many coordinates.
+
+Given a vector \(v\) outside this span, choose approximate best
+approximants \(v_r\) in the span with distances \(d_r=|v-v_r|\)
+decreasing to the infimum \(d\). The balls with centres \(v_r\) and
+radii \(d_r\) intersect pairwise, since
+\(|v_r-v_s|\le\max(d_r,d_s)\); they are consequently nested after
+ordering radii. A common point \(v_0\) satisfies
+\(|v-v_0|\le d_r\) for every \(r\), and hence realizes the minimum
+\(d\). It follows that \(d>0\), since otherwise \(v=v_0\).
+The vector \(w=v-v_0\) is orthogonal to the span: minimality gives
+\(|w+a|\ge|w|\) for every vector \(a\) in the span, and the strong
+triangle inequality then gives
+\(|w+a|=\max(|w|,|a|)\). Induction constructs the orthogonal basis,
+with each vector in the span of a chosen independent subfamily of the
+original list.
+
+Apply this to the \(K_j\)-span of the finitely many \(\eta(h_s)\).
+The full field \texttt{Kj\_sph} supplies spherical completeness.
+Also \(T.P_0\subset T.K'\subset K_j\), by the source inclusions and
+\texttt{Kj\_eq}. Since every positive real norm is represented in
+\(T.P_0\), scale the orthogonal basis by elements of \(T.P_0\) to
+obtain an orthonormal basis \(v_1,\ldots,v_d\). More explicitly, choose
+an independent subfamily \(\eta(h_{s_l})\) spanning that finite space
+and an invertible matrix \(A\in\operatorname{Mat}_d(K_j)\) such that
+\[
+ v_b=\sum_{l=1}^d A_{bl}\eta(h_{s_l}),\qquad
+ \left|\sum_b a_bv_b\right|=\max_b|a_b|
+ \quad(a_b\in K_j).
+\]
+Put \(F_b=\sum_l A_{bl}H_j(h_{s_l})\), a restricted series over
+\(P\). The first two already proved clauses give
+\(\|F_b\|_{\mathrm G}=|v_b|=1\). The full record field
+\texttt{hull\_matrix\_compatible} applies to this exact matrix and
+independent subfamily and gives
+\[
+ |a_b|\le\left\|\sum_l a_lF_l\right\|_{\mathrm G}
+ \quad(a_l\in P).
+\]
+Together with \(\|F_l\|_{\mathrm G}\le1\), this proves
+orthonormality over \(P\). This step uses the full compatibility field;
+orthonormality over \(K_j\) alone would not justify it.
+
+We next check orthonormality after the arbitrary extension \(P\to Q\).
+As in the state-base-change proof, spherical completeness of the large
+field \(P\) gives an \(i(P)\)-linear norm-one retraction
+\(\pi:Q\to i(P)\). Fix coefficients \(a_l\in Q\) and an index \(b\).
+If \(a_b=0\), the desired inequality is immediate. Otherwise divide
+all coefficients by \(a_b\) and set
+\(\widetilde a_l=i^{-1}\pi(a_l/a_b)\in P\); then
+\(\widetilde a_b=1\). For every series coefficient, linearity gives
+\[
+ i\left([X^D]\sum_l\widetilde a_lF_l\right)
+ =\pi\left([X^D]\sum_l(a_l/a_b)i_*F_l\right).
+\]
+The retraction bound and the orthonormality over \(P\) show
+\[
+ 1\le\left\|\sum_l\widetilde a_lF_l\right\|_{\mathrm G}
+ \le\left\|\sum_l(a_l/a_b)i_*F_l\right\|_{\mathrm G}.
+\]
+Rescaling proves orthonormality over \(Q\), with no restriction on its
+coefficients. The upper bound follows from integrality of the \(F_l\).
+
+Write \(\eta(h_s)=\sum_b b_{sb}v_b\), with \(b_{sb}\in K_j\).
+The first two clauses, applied to this linear relation, show
+\[
+ H_j(h_s)=\sum_b b_{sb}F_b:
+\]
+the difference has Gauss norm zero because its underlying scalar
+combination is zero. Therefore
+\[
+ \left\|\sum_s c_s i_*H_j(h_s)\right\|_{\mathrm G}
+ =\max_b\left|\sum_s c_s i(b_{sb})\right|.
+\]
+An isometric \(\gamma\) fixing \(i(K_j)\) takes the expression inside
+each absolute value to the same expression with \(c_s\) replaced by
+\(\gamma(c_s)\), without changing its norm. This proves the third
+clause via the first. If the finite span is zero, every hull series in
+the combination is zero by the second clause, so both sides are zero.
+Empty lists and repeated or linearly dependent elements are thus
+included, and no new independence hypothesis has been imposed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fp2-block-norm-hull}]
+Keep the full level and big extension notation of the preceding proof,
+and put \(m=n-j\). We first compare the two hull maps by an integral
+formal substitution. The coordinate-change tuple in the level is
+\(c=Y.c\), while the setting with hull has the tuple \(\ell=T.\mathrm{lift}\).
+Both have integral coefficients and zero constant terms. Define
+\(\rho_a=c_a\circ\ell\) for each of the \(n\) level coordinates.
+Then every \(\rho_a\) is integral and has zero constant term. By the
+accepted Taylor compatibility and the fields
+\texttt{taylor\_eq\_subst\_coordSeries\_taylorCompleted} and
+\texttt{lift\_L},
+\begin{equation}\label{eq:fp2-hull-subst-full}
+ H(h)=\Phi(h)\circ\rho\qquad(h\in M).
+\end{equation}
+All these are formal zero-constant substitutions, so their associativity
+holds coefficientwise through finite sums.
+
+The base components of \(\rho\) vanish. To see this without an
+unproved inverse-function assertion, use the level fields
+\texttt{w\_eq} and \texttt{lift\_st}: the zero-constant base tuple
+\(\rho_{\rm base}\) satisfies \(w(\rho_{\rm base})=0\). The quotient
+record says \(w(0)=0\) and the constant Jacobian determinant of \(w\)
+is nonzero. If \(\rho_{\rm base}\ne0\), take its least nonzero
+homogeneous degree. The corresponding degree of \(w(\rho_{\rm base})\)
+is the invertible linear coefficient matrix of \(w\) times that
+nonzero homogeneous tuple, a contradiction. This argument also covers
+positive characteristic and needs no norm-one assumption on that
+Jacobian determinant. It follows from~\eqref{eq:fp2-hull-subst-full} that
+\begin{equation}\label{eq:fp2-hull-subst-fibre}
+ H(h)=\bigl(\Phi(h)|_{Z_b=0}\bigr)\circ\rho_{\rm fibre}.
+\end{equation}
+
+Consider the commutative \(Q\)-algebra \(\mathcal T=Q\otimes_k M\)
+and its two \(Q\)-algebra maps
+\[
+ \Psi_1(c\otimes h)=c\,i_*H_j(h),\qquad
+ \Psi_2(c\otimes h)=c\,i_*H(h).
+\]
+Every element is a finite sum of simple tensors. Both images are
+restricted series, since every individual hull series is restricted
+and the property is preserved by finite sums, scalar multiples and
+isometric coefficient maps. Integral zero-constant substitution is
+norm nonincreasing, by the finite coefficient estimate used above.
+Combining~\eqref{eq:fp2-hull-subst-fibre} with the first clause of the
+flag-hull theorem gives, for every \(x\in\mathcal T\),
+\begin{equation}\label{eq:fp2-norm-contraction}
+ \|\Psi_2(x)\|_{\mathrm G}\le\|\Psi_1(x)\|_{\mathrm G}.
+\end{equation}
+This comparison is valid for arbitrary coefficients of the tensors in
+\(Q\), not only coefficients belonging to the smaller fields.
+
+We next construct exactly \(m\) integral elements whose second images
+have algebraically independent reductions. The full setting field
+\texttt{indep} gives restricted integral series
+\(y_1,\ldots,y_m\) in the \(T.K'\)-linear span of \(H(K)\), with
+\[
+ |G_A|\le\|G(y)\|_{\mathrm G}
+ \quad\text{for every }G\in P[Y_1,\ldots,Y_m]
+ \text{ and every }A.
+\]
+Choose finite representations
+\(y_l=\sum_s a_{ls}H(h_{ls})\), with \(a_{ls}\in T.K'\) and
+\(h_{ls}\in K\). Let
+\(v_l=\sum_s a_{ls}\eta(h_{ls})\in T.KK\).
+The exact accepted restricted-Taylor theorem says that
+\(R=T.\mathrm{restrictTaylor}\) is additive, multiplicative and
+isometric, fixes \(T.K'\) as constants, and takes \(\eta(h)\) to
+\(H(h)\). Consequently \(R(v_l)=y_l\) and \(|v_l|\le1\).
+
+Put \(q=p^{Y.S.a}>0\). The original state field
+\(K^q\subset M\) makes the following elements well defined:
+\[
+ z_l=\sum_s i(a_{ls}^{q})\otimes h_{ls}^{q}\in\mathcal T.
+\]
+Since \(T.K'\subset K_j\), the first two flag-hull norm conclusions
+give
+\[
+ \|\Psi_1(z_l)\|_{\mathrm G}
+ =\left|\sum_s a_{ls}^{q}\eta(h_{ls}^{q})\right|
+ =|v_l|^q\le1.
+\]
+The characteristic-\(p\) identity for finite sums and the algebra-map
+property of \(H\) also give
+\begin{equation}\label{eq:fp2-independent-powers}
+ \Psi_2(z_l)=i_*(y_l^q).
+\end{equation}
+
+For clarity, reduction of an integral bounded series is coefficientwise
+reduction modulo elements of norm less than one. The reduction of a
+restricted integral series is a polynomial: only finitely many
+coefficients can have norm one. A restricted integral series has zero
+reduction if and only if its Gauss norm is strictly less than one.
+Indeed its coefficient norms tend to zero, so a nonzero supremum is
+attained among finitely many coefficients above any fixed positive
+threshold; if all coefficients have norm less than one their maximum
+is also less than one. These statements also hold for the zero series.
+
+The reductions \(\overline y_l\in\widetilde P[X_1,\ldots,X_m]\)
+are algebraically independent over \(\widetilde P\). Otherwise lift
+the finitely many coefficients of a nonzero polynomial relation to
+elements of norm at most one in \(P\). At least one lifted coefficient
+has norm one, whereas the evaluated polynomial is restricted with zero
+reduction and thus has norm less than one. This contradicts the
+displayed coefficient lower bound. Their \(q\)-th powers remain
+algebraically independent: substitution \(Y_l\mapsto Y_l^q\) is an
+injective map on a polynomial ring. The isometric embedding \(i\)
+induces an injective map of residue fields. Algebraic independence of
+polynomials over one field persists after a field extension. One direct
+verification is to collect the finitely many coefficients of a putative
+relation into a basis of their span over the smaller field; comparing
+these linearly independent coefficient scalars in the polynomial ring
+would give a nonzero relation over that smaller field. Thus
+\eqref{eq:fp2-independent-powers} shows that the reductions of
+\(\Psi_2(z_l)\) are algebraically independent over \(\widetilde Q\).
+
+We finish with a complete reduction argument which upgrades
+\eqref{eq:fp2-norm-contraction} to equality. Suppose for contradiction
+that some \(x\in\mathcal T\) gives strict inequality. Since every
+nonnegative real norm is represented in the large field \(Q\), scale
+\(x\) by an element of norm
+\(\|\Psi_1(x)\|_{\mathrm G}^{-1}\). We may then assume
+\[
+ \|\Psi_1(x)\|_{\mathrm G}=1,
+ \qquad \|\Psi_2(x)\|_{\mathrm G}<1.
+\]
+Write \(F=\overline{\Psi_1(x)}\),
+\(W_l=\overline{\Psi_1(z_l)}\), and
+\(V_l=\overline{\Psi_2(z_l)}\). Here \(F\ne0\), each \(W_l\) is
+a polynomial in \(m\) variables over \(\widetilde Q\), and the
+\(V_l\) are algebraically independent. Every polynomial relation
+\[
+ G(F,W_1,\ldots,W_m)=0
+\]
+must imply \(G(0,V_1,\ldots,V_m)=0\). In fact lift the finite
+coefficient list of \(G\) to the valuation ring of \(Q\), and evaluate
+the resulting polynomial at \(x,z_1,\ldots,z_m\) in \(\mathcal T\).
+Its first image is restricted and integral with zero reduction,
+so has norm less than one. Inequality~\eqref{eq:fp2-norm-contraction}
+forces its second image also to have norm less than one. Reduction
+therefore gives the asserted relation, since the reduction of
+\(\Psi_2(x)\) is zero.
+
+There is a nonzero polynomial relation between the \(m+1\) polynomials
+\(F,W_1,\ldots,W_m\) in \(m\) variables. For completeness, if their
+degrees are bounded by \(D\), their products of total exponent degree
+at most \(N\) form \(\binom{N+m+1}{m+1}\) elements in the vector
+space of polynomials of degree at most \(DN\), of dimension
+\(\binom{DN+m}{m}\). For sufficiently large \(N\) the former number
+is larger, so there is a nontrivial linear relation among those products.
+For \(m=0\) all polynomials are constants and the same conclusion is
+immediate. In a nonzero relation \(G(T,U_1,\ldots,U_m)\), remove the
+largest common power of \(T\). Since the ambient polynomial ring is a
+domain and \(F\ne0\), the remaining polynomial is still a relation
+at \((F,W)\), and now \(G(0,U)\ne0\). The preceding paragraph would
+make this nonzero polynomial vanish at \(V\), contradicting its
+algebraic independence. This proves
+\(\|\Psi_1(x)\|_{\mathrm G}=\|\Psi_2(x)\|_{\mathrm G}\) for all
+\(x\in\mathcal T\).
+
+Finally take \(x=\sum_s c_s\otimes h_s\), where \(h_s\in M\)
+has the same underlying element as the given \(h'_s\in S'.M\).
+The first flag-hull conclusion identifies
+\(B_{S'}(0;c,h')\) with \(\|\Psi_1(x)\|_{\mathrm G}\), and the
+second tensor map is exactly
+\(\sum_s c_s i_*H(h'_s.\mathrm{val})\). This proves the claimed
+identity for every \(r,c,h'\). No reduction-finiteness theorem,
+graded-trivial automorphism producer, new hull, or new tangent state
+was assumed in the argument.
+\end{proof}
+
+
+
+\section{Controls and hypothesis boundaries}
+
+The accompanying program performs exact finite diagnostics. It checks
+Frobenius digits over the prime fields of orders two, three and five,
+including two-variable and iterated digits, and the characteristic-prime
+identity in a nonreduced ring. It checks nonlinear coordinate substitution,
+actual detecting coefficients after scalar extension, dependent flag
+families, and the finite-dimensional polynomial count in the final proof.
+It also verifies the literal identities of all 163 source-definition
+fragments. These calculations are supplementary evidence; the infinite
+limits, spherical-completeness arguments, all coefficient quantifiers and
+the unbounded range of finite families are proved in the preceding section.
+No Lean kernel computation is reported.
+
+\paragraph{The exact valued-field model.}
+For the characteristic-zero controls use
+\(P=\mathbf Q_3\) and \(Q=\mathbf Q_3(\iota)\), with
+\(\iota^2=-1\). The reduction of \(T^2+1\) is irreducible over
+\(\mathbf F_3\), so this is the unramified quadratic extension and
+\[
+ |a+b\iota|=\max(|a|_3,|b|_3).
+\]
+For completeness, divide by a power of three so that the maximum is one.
+The reduction of \(a+b\iota\) is then nonzero in the residue field,
+and the product of two such reductions is nonzero. Rescaling proves
+multiplicativity of the displayed norm. The program uses only rational
+\(a,b\), so every operation and valuation in it is exact. Projection
+\(\pi(a+b\iota)=a\) is \(P\)-linear, fixes \(P\), and has norm at
+most one. Conjugation is an isometry fixing \(P\).
+
+The nonlinear tuple \((X+3Y^2,Y)\) has inverse
+\((X-3Y^2,Y)\). Their finite substitutions test both inverse identities
+and the coefficient norm with arbitrary sampled coefficients in \(Q\),
+including coefficients of norm greater than one. In one variable,
+\(y=X+3X^2\) has integral inverse and the reduction \(X\); the
+finite coefficient tests verify
+\(\pi([X^B]G(y))=[X^B](\pi_*G)(y)\), including the normalization
+by each nonzero coefficient of \(G\). The flag controls use the
+dependent family \(1,X,1+2X,0\), and compare all combinations with
+the exact maximum of their two basis coordinates before and after
+conjugation. These examples exercise an extension containing coefficients
+outside the base field; they do not model every field in a full descent
+level.
+
+\paragraph{Two genuine failures of the formal-isometry auxiliary.}
+Remove only the unit-determinant condition in
+Lemma~\ref{lem:fp2-integral-formal-isometry}, and take
+\(F=Q=\mathbf Q_3\), the identity embedding, one variable and
+\(\alpha=3X\). The tuple is integral and has zero constant term,
+but its formal inverse is \(X/3\), which is not integral, and
+\(\|X\circ\alpha\|_{\mathrm G}=1/3<1=\|X\|_{\mathrm G}\).
+Thus the modified lemma itself is false.
+
+Alternatively remove only the integral-coefficient condition and take
+\(\alpha=X+X^2/3\) over the same field. Its constant term is zero
+and its linear Jacobian determinant is one. Nevertheless
+\(\|X\circ\alpha\|_{\mathrm G}=3>1=\|X\|_{\mathrm G}\).
+Again this negates the modified lemma, with all its remaining hypotheses
+satisfied. These are the only two examples counted as full auxiliary
+hypothesis-removal countermodels in this packet.
+
+\paragraph{Failure of a smaller-field shortcut.}
+The constants \(1,\iota\) in \(Q\) are orthonormal over \(P\)
+by the displayed quadratic-extension norm, but the coefficients
+\((\iota,-1)\) in \(Q^2\) make their combination zero. Thus
+orthonormality over a smaller field alone does not imply orthonormality
+over its extension. This refutes a potential shortcut in the flag proof.
+It is not a countermodel to that theorem: the actual proof first uses
+the full \texttt{hull\_matrix\_compatible} field to establish
+orthonormality over the entire coefficient field \(P\).
+
+\paragraph{A retraction is not an algebra homomorphism.}
+In the same example \(\pi(\iota)=0\), while
+\(\pi(\iota^2)=-1\). Consequently the retraction cannot be moved
+through arbitrary products of extension-field coefficients. The state
+proof moves it only through a finite sum of scalar multiples by
+coefficients from \(P\). The program checks this actual linear
+coefficient identity, separately from the failed multiplicativity identity.
+
+\paragraph{Contraction and a vanishing base equation do not suffice.}
+The two algebra maps from \(\mathbf Q_3[T]\) to restricted series
+given by \(\Psi_1(T)=X\), \(\Psi_2(T)=3X\) satisfy
+\(\|\Psi_2(f)\|_{\mathrm G}\le\|\Psi_1(f)\|_{\mathrm G}\)
+for every polynomial, but the inequality is strict for \(f=T\).
+There is no element of first norm at most one whose second reduction
+is nonconstant, since all its positive-degree second coefficients have
+norm less than one. The independent reductions constructed in the hull
+proof are therefore an essential extra input to its internal argument.
+This example does not satisfy the full setting-with-hull independence
+field and is not counted as a complete-level countermodel.
+
+Likewise the formal equation \(w(\rho)=0\) alone does not force
+\(\rho=0\): take \(w=0\) and \(\rho=X\). Both tuples have zero
+constant term, but the linear Jacobian of \(w\) is zero. This explains
+the precise use of the nonzero determinant from the quotient record.
+
+\paragraph{Restrictedness is essential for the reduction step.}
+Let \(F=\mathbf C((t^{\mathbf R}))\) be the Hahn field, with
+\(|t^r|=e^{-r}\). The formal series
+\[
+ g(X)=\sum_{n\ge0}t^{1/(n+1)}X^n
+\]
+has bounded coefficients, every coefficient has norm strictly below one,
+and its coefficientwise residue is zero. Its Gauss norm is nevertheless
+one, since \(e^{-1/(n+1)}\) tends to one. It is not restricted.
+This refutes extending the internal equivalence ``zero reduction if and
+only if norm less than one'' from restricted series to all bounded series.
+The hull proof establishes restrictedness before every use of that
+equivalence. The diagnostic program only checks a finite prefix of the
+positive decreasing exponents; the preceding limit argument supplies the
+full failure example.
+
+\paragraph{Boundary cases and scope of the record checks.}
+The proofs include empty variable sets, empty and dependent coefficient
+families, zero radius, zero detecting coefficients, and arbitrary nonfield
+target rings. In uniqueness, nonnegativity of the displacement constant
+is deduced at one rather than inserted as an assumption. Neither the
+formal inverse nor the flag scalar comparison uses completeness of an
+arbitrary extension field.
+\section{Extension of functionals}
+
+The classical functional-extension mechanism is due to Ingleton
+\cite{p89-Ingleton}. For this packet the complete statement and proof of
+Robert's exposition, Chapter IV, Section 4.7, printed pages 194--195,
+were read \cite{p89-Robert}. That theorem explains the nested-ball and
+maximal-extension mechanism behind the accepted norm-one retraction.
+The original 1952 publication was accessible here only through its
+publisher's metadata and extract; its full original proof is not
+claimed as read. Neither source has been established as the nearest
+human antecedent for the entire four-producer package. The formal
+inverse recursion and the polynomial dimension argument are written
+out in full rather than being credited as novel results.
+
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p89-Ingleton}
+A. W. Ingleton, \emph{The Hahn--Banach theorem for non-Archimedean-valued
+fields}, Proceedings of the Cambridge Philosophical Society
+\textbf{48} (1952), no.~1, 41--45.
+\url{https://doi.org/10.1017/S0305004100027353}.
+Publisher metadata and extract read; original full paper not read.
+\bibitem{p89-Robert}
+Alain M. Robert, \emph{A Course in p-adic Analysis}, Graduate Texts in
+Mathematics 198, Springer, 2000, Chapter IV, Section 4.7, pp.~194--195.
+Complete theorem and proof read in the book scan hosted at
+\url{https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robert.pdf}.
+\end{thebibliography}\endgroup
+\endgroup

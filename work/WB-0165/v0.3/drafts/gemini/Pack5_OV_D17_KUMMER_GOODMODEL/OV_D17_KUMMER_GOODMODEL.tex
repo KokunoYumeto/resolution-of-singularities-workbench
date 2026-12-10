@@ -1,0 +1,971 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!50!black,urlcolor=blue!70!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\trdeg}{trdeg}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Min}{Min}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\coker}{coker}
+\DeclareMathOperator{\rad}{rad}
+
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\calW}{\mathcal{W}}
+\newcommand{\calI}{\mathcal{I}}
+\newcommand{\frakm}{\mathfrak{m}}
+\newcommand{\frakp}{\mathfrak{p}}
+\newcommand{\frakq}{\mathfrak{q}}
+\newcommand{\frakP}{\mathfrak{P}}
+\newcommand{\frakQ}{\mathfrak{Q}}
+\newcommand{\frakJ}{\mathfrak{J}}
+\newcommand{\fraka}{\mathfrak{a}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\Rnn}{\mathbb{R}_{\ge 0}}
+\newcommand{\ol}[1]{\overline{#1}}
+\newcommand{\code}[1]{\texorpdfstring{\nolinkurl{#1}}{#1}}
+\newcommand{\Toric}{\operatorname{ToricModel}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\emergencystretch=1.5em
+
+\title{\bfseries Kummer Normalization, Defectless Gauss Rings, and Toroidal Good Models in Residue Characteristic Zero (\texttt{OV-D17})}
+\author{Reconstructed from the anonymous 6 Dec 2026 Lean 4 formalization\\
+by Gemini 4 Neon (Google) at extra high effort}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.94\linewidth}{\small\raggedright
+\textbf{Attribution, Verification Status, and License.}
+This proof pack provides complete, self-contained human-readable mathematical proofs covering open row \code{OV-D17} (\code{OV8-KUMMER-GOODMODEL}; \code{overview.tex}, \S8.5 and \S8.7, pp.~70--71) of the \code{RES-HUMAN-1} reconstruction project.
+The underlying formal mathematics is due to the anonymous author of the 6~December~2026 Lean~4 formalization posted by Bhargav Bhatt and J\'anos Koll\'ar (\url{https://www.math.ias.edu/~bhatt/resolutions/index.html}).
+This exposition was drafted by Gemini~4~Neon (Google) at extra high effort from direct inspection of the Lean~4 modules under \code{Desingularization/EtaleReducedness/}, \code{Desingularization/SemistableReduction/Defectless/}, \code{Desingularization/KummerCovers/}, \code{Desingularization/SemistableReduction/GoodModels/}, and \code{Desingularization/SemistableReduction/GroundFieldChange/StrataComplex/CoordinateLift.lean}.
+\textbf{No human has checked this paper.}
+Dedicated to the public domain under CC0~1.0 Universal.
+}}
+\end{center}
+
+\begin{abstract}
+We present complete, self-contained proofs of the four residue-characteristic-zero mechanisms that connect strict log resolution to the shared semistable-reduction pipeline (\texttt{S2}, \texttt{S5}, \texttt{S6}, \texttt{S7}) in the anonymous Lean~4 formalization of semistable reduction over discrete valuation rings:
+\begin{enumerate}[label=(\Alph*),nosep]
+  \item verification of the strict log resolution hypotheses for the special fibre of a flat separated finite-type model $f\colon X \to \Spec O$ with smooth generic fibre (\texttt{exists\_logResolution});
+  \item finite generation of the integral closure of a Gauss valuation ring in every finitely generated extension of an algebraically closed valued field of residue characteristic~$0$, yielding finiteness of normalization \texttt{S1} without local uniformization (\texttt{gaussRing\_hasNoDefect});
+  \item construction of a finite Kummer DVR extension $O \to O'$ ($\varpi = (\varpi')^m$) and finite normalization $\nu\colon V' \to W \times_{\Spec O} \Spec O'$ of a strict log resolution $\pi\colon W \to X$ that is flat over $O'$, normal, an isomorphism away from the special fibre, \'etale-locally toric, and has reduced special fibre (\texttt{existsKummerNormalizedBaseChange}); and
+  \item conversion of any such scheme-level locally toric Kummer model into a global good normalized blowup with log-smooth coordinates over an algebraically closed rank-one valued ground field of residue characteristic~$0$ (\texttt{goodModel}), including the scheme gluing of Zariski--Riemann model spaces, extraction of log coordinates from \'etale toric charts, and lifting of log coordinates from a discrete form to $\calO_{\ol{F}}$.
+\end{enumerate}
+Every statement retains the exact quantifiers and hypotheses of the formalization; strict log resolution (\texttt{StrictLogResolutionTheorem}), quasi-excellence in residue characteristic~$0$, and the downstream shared steps (\texttt{S2}, \texttt{S5}, \texttt{S6}, \texttt{S7}) are preserved as explicit external interfaces.
+\end{abstract}
+
+\tableofcontents
+
+\section{Formal Interfaces, Main Theorems, and Architectural Findings}
+\label{sec:setup}
+
+Throughout, $O$ denotes a discrete valuation ring (DVR) with maximal ideal $\frakm_O = (\varpi)$ generated by a uniformizer $\varpi$ (i.e.\ an irreducible element of $O$), residue field $\kappa(O) = O/\frakm_O$, and fraction field $\Frac(O)$. For any scheme $X$ over $\Spec O$ with structure morphism $f\colon X \to \Spec O$, we write $\eta_O \in \Spec O$ for the generic point $(0)$ and $s_O \in \Spec O$ for the closed point $\frakm_O$.
+
+\subsection{Scheme-level and model-space definitions}
+
+\begin{definition}[Flat model, strict log resolution, and locally toric Kummer models]
+\label{def:scheme-interfaces}
+\mbox{}
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item A morphism $f\colon X \to \Spec O$ is a \emph{flat model with smooth generic fibre} (\code{IsFlatModelWithSmoothGenericFiber}) if $f$ is separated, locally of finite type, quasi-compact, and flat, and the base-changed generic fibre $X_{\Frac(O)} := X \times_{\Spec O} \Spec \Frac(O) \to \Spec \Frac(O)$ is smooth. Its \emph{special fibre} is the closed subset $X_s := \{x \in X \mid f(x) = s_O\}$.
+  \item For a local ring $R$, a tuple $x = (x_1,\dots,x_n) \in R^n$ is a \emph{regular system of parameters} (\code{IsRegularSystemOfParameters}) if $(x_1,\dots,x_n) = \frakm_R$ and $n = \dim R$ (in $\NN_\infty \cup \{-\infty\}$). An ideal sheaf $D$ on a scheme $W$ has \emph{strict normal crossings} (\code{IsStrictNormalCrossings}) if at every $w \in W$, the stalk $\calO_{W,w}$ is a regular local ring and there exist an affine open $U \ni w$, sections $f_1,\dots,f_n \in \Gamma(W,U)$, and a subset $J \subseteq \{1,\dots,n\}$ (possibly empty) whose germs at $w$ form a regular system of parameters of $\calO_{W,w}$ and satisfy $D(U) = \bigl(\prod_{j \in J} f_j\bigr)$.
+  \item For a closed subset $B \subseteq X$, an ideal sheaf $J$ on $X$, and $\pi\colon W \to X$, $\pi$ is a \emph{strict log resolution} of $(X,B)$ along $J$ (\code{IsStrictLogResolution}) if $\supp(J) \subseteq B$, $\pi$ is the blowup of $X$ along $J$ (\code{IsBlowup}: $J\cdot\calO_W$ is an effective Cartier divisor and $\pi$ is terminal among morphisms pulling $J$ back to an effective Cartier divisor), $\pi$ is proper, $W$ is regular, the vanishing ideal sheaf of $\pi^{-1}(B)$ has strict normal crossings, $J$ is locally principalized at snc points of $B$, and $\pi$ is an isomorphism over the open snc locus of $B$.
+  \item Let $n, k, s \in \NN$, let $\mathrm{nr} = (\mathrm{nr}_1,\dots,\mathrm{nr}_k)\colon \ZZ^n \to \ZZ^k$ be a $\ZZ$-linear map, and let $q_0 \in \ZZ^n$ satisfy $\mathrm{nr}_i(q_0) = 1$ for all $i$. Define the \emph{monomial cone} (\code{monomialCone})
+  \[
+    Q := Q(\mathrm{nr}) := \{a \in \ZZ^n \mid \forall i \in \{1,\dots,k\},\; \mathrm{nr}_i(a) \ge 0\} \subseteq \ZZ^n.
+  \]
+  For any ring $O'$ and $\varpi \in O'$, the \emph{toric model ring} (\code{ToricModel}) is
+  \[
+    \Toric(O', Q, q_0, s, \varpi) := \bigl(O'[Q] / (\chi^{q_0} - \varpi)\bigr)[T_1,\dots,T_s],
+  \]
+  where $O'[Q]$ is the monoid algebra of $Q$ over $O'$ with basis $\{\chi^q\}_{q \in Q}$. A morphism $g\colon V \to \Spec O'$ is \emph{locally toric} (\code{IsLocallyToric}) if for every $v \in V$ there exist an open neighbourhood $U \ni v$, integers $n,k,s \in \NN$, a sharp $\ZZ$-linear map $\mathrm{nr}\colon \ZZ^n \to \ZZ^k$ (meaning $\bigcap_{i=1}^k \ker(\mathrm{nr}_i) = \{0\}$), $q_0 \in \ZZ^n$ with $\mathrm{nr}_i(q_0) = 1$ for all $i$, a uniformizer $\varpi \in O'$, and an \'etale $O'$-morphism $h\colon U \to \Spec \Toric(O', Q(\mathrm{nr}), q_0, s, \varpi)$.
+  \item Given $f\colon X \to \Spec O$ and $\pi\colon W \to X$, a tuple $(m, O', \varpi, \varpi', V', \nu)$ is a \emph{toric Kummer model} (\code{IsToricKummerModel}) if $m > 0$, $\varpi \in O$ and $\varpi' \in O'$ are uniformizers of DVRs with $O'$ finite over $O$ and $\varpi = (\varpi')^m$ in $O'$, $\nu\colon V' \to W_{O'} := W \times_{\Spec O} \Spec O'$ is a finite morphism such that $p_{V'} := \mathrm{pr}_2 \circ \nu \colon V' \to \Spec O'$ is flat, every stalk $\calO_{V',v}$ is an integrally closed domain, $\nu$ restricts to an isomorphism over $W_{O'} \setminus \mathrm{pr}_2^{-1}(s_{O'})$, $p_{V'}$ is locally toric over $O'$, and the special fibre $V' \times_{\Spec O'} \Spec \kappa(O')$ is reduced.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Zariski--Riemann model spaces, forms, and log coordinates]
+\label{def:model-interfaces}
+Let $k$ be a field with a rank-one valuation $v_k\colon k \to \Rnn$, valuation ring $\calO_k := \{a \in k \mid v_k(a) \le 1\}$, and $K/k$ a field extension.
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item For an $\calO_k$-subalgebra $R \subseteq K$, write $R^\times_{\mathrm{in}} := \{f \in R \mid f \ne 0,\, f^{-1} \in R\}$ and $\frakm^{\mathrm{nu}}_R := R \setminus R^\times_{\mathrm{in}}$ (\code{nonunitsIn}). For a prime $\frakp \subset A$, write $A_\frakp := \calO_k[A \cup \{b^{-1} \mid b \in A \setminus \frakp\}] \subseteq K$ (\code{localizationAt}), and $\mathrm{spec}(A) := \{A_\frakp \mid \frakp \in \Spec A\}$.
+  \item An $\calO_k$-subalgebra $A \subseteq K$ is an \emph{affine chart} (\code{IsAffineChart}) if $A$ is finitely generated over $\calO_k$, $\Frac(A) = K$, and $A$ is integrally closed in $K$. A \emph{model space} $\calX$ (\code{ModelSpace}) is a set of $\calO_k$-subalgebras of $K$. It is a \emph{separated variety} (\code{IsSeparatedVariety}) if $\calX = \bigcup_{A \in \mathcal{A}} \mathrm{spec}(A)$ for a finite nonempty set $\mathcal{A}$ of affine charts, and whenever a valuation subalgebra $V \subseteq K$ (i.e.\ $\forall x \in K,\, x \in V \lor x^{-1} \in V$) dominates two elements $R, R' \in \calX$ (meaning $R \subseteq V$ and $\frakm^{\mathrm{nu}}_R \subseteq \frakm^{\mathrm{nu}}_V$), we have $R = R'$.
+  \item An \emph{ideal sheaf} on $\calX$ is a map $J\colon \calX \to \mathcal{P}(K)$; it is \emph{coherent} (\code{IsCoherentIdealSheaf}) if for every affine chart $A$ with $\mathrm{spec}(A) \subseteq \calX$ there is a finite subset $S \subseteq A$ containing a nonzero element such that $J(R) = R\cdot S$ for all $R \in \mathrm{spec}(A)$. It is \emph{cosupported in} $\pi$ (\code{IsCosupportedIn}) if $\pi(R) \subseteq \rad_R(J(R)) := \{f \in R \mid \exists n \in \NN,\, f^n \in R \cdot J(R)\}$ for all $R \in \calX$. The \emph{normalized blowup} (\code{normalizedBlowup}) is
+  \[
+    \widetilde{\Bl}_J(\calX) := \bigl\{R' \mid \exists R \in \calX,\, \exists j \in J(R)\setminus\{0\},\; R' \in \mathrm{spec}\bigl(\widetilde{R[J(R)/j]}\bigr) \text{ dominates } R\bigr\},
+  \]
+  where $\widetilde{B}$ denotes the integral closure of $B$ in $K$.
+  \item A \emph{log coordinate system} (\code{LogCoordinates}) on $R$ relative to $\pi_R \subseteq K$ consists of integers $r, c, d, m \in \NN$, units $e = (e_1,\dots,e_r) \in (K^\times)^r$, polytope constants $t = (t_{s,i}) \in (k^\times)^{m \times r}$, parameters $y = (y_1,\dots,y_c) \in K^c$, and residue lifts $W = (W_1,\dots,W_d) \in K^d$ such that, setting
+  \[
+    Q_t := \Bigl\{(a, q) \in k \times \ZZ^r \;\Big|\; \forall s \in \{1,\dots,m\},\; v_k\Bigl(a \prod_{i=1}^r t_{s,i}^{q_i}\Bigr) \le 1\Bigr\},
+    \qquad
+    \mu_e(a, q) := a \prod_{i=1}^r e_i^{q_i} \in K,
+  \]
+  the following seven axioms hold:
+  \begin{itemize}[nosep]
+    \item[\textnormal{(hor)}] if $m = 0$, then $r = 0$ and $k \subseteq R$;
+    \item[\textnormal{(sharp)}] if $(a,q), (a^{-1},-q) \in Q_t$ with $a \ne 0$, then $q = 0$;
+    \item[\textnormal{(maxl)}] $\frakm^{\mathrm{nu}}_R$ is the $R$-span of $\{\mu_e(a,q) \mid (a,q) \in Q_t,\, a \ne 0,\, (a^{-1},-q) \notin Q_t\} \cup \{y_1,\dots,y_c\}$;
+    \item[\textnormal{(res)}] $W$ is a \emph{residue transcendence basis} for $R$: every $v_k$-primitive polynomial $p \in k[X_1,\dots,X_d]$ evaluates to a unit $p(W) \in R^\times_{\mathrm{in}}$, and every $f \in R$ satisfies $q(f, W) \in \frakm^{\mathrm{nu}}_R$ for some $v_k$-primitive $q \in k[X_0,X_1,\dots,X_d]$;
+    \item[\textnormal{(sep)}] every $f \in R$ satisfies $q(f, W) \in \frakm^{\mathrm{nu}}_R$ and $(\partial q/\partial X_0)(f,W) \in R^\times_{\mathrm{in}}$ for some $q \in \calO_k[X_0,X_1,\dots,X_d]$;
+    \item[\textnormal{(dim)}] $\trdeg_k(K) = r + c + d$;
+    \item[\textnormal{(bdry)}] there exists $\varpi \in k^\times$ with $v_k(\varpi) < 1$ such that $\rad_R(\pi_R) = \rad_R(\{\varpi\})$.
+  \end{itemize}
+  \item A \emph{rank-one base} $g$ over an algebraically closed field $\bar{k}$ (\code{RankOneBase}) consists of an algebraically closed field $\ol{F}$ with nontrivial rank-one valuation $v_{\ol{F}}\colon \ol{F} \to \Rnn$ having countable value group, surjective residue map $\rho\colon \calO_{\ol{F}} \twoheadrightarrow \bar{k}$ with kernel $\{v_{\ol{F}} < 1\}$, subfields $F_0 \le E_0 \le \ol{F}$ with $E_0$ surjecting onto $\bar{k}$, and a fixed nonzero element $\pi \in F_0$ with $v_{\ol{F}}(\pi) < 1$. A \emph{discrete subfield} $L$ over $E_0$ (\code{DiscreteSubfield}) is a finitely generated extension $E/E_0$ inside $\ol{F}$ containing $\pi$ on which $v_{\ol{F}}|_E$ is discrete with uniformizer $\varpi_E$. A \emph{function field form} $L$ of $K/\ol{F}$ (\code{FunctionFieldForm}) adds a finitely generated field $K_L/E$ with an embedding $\iota_L\colon K_L \hookrightarrow K$ compatible with $E \hookrightarrow \ol{F}$ such that $K = \ol{F}\cdot \iota_L(K_L)$ and $\ol{F}$-linear relations among elements of $\iota_L(K_L)$ descend to $E$-linear relations. For $R \subseteq K$, we write $R|_L := \iota_L^{-1}(R) \subseteq K_L$, call $R$ \emph{vertical} if $\pi \in \frakm^{\mathrm{nu}}_R$, and write $\pi_g(R) := R\cdot\{\pi\}$.
+  \item For a valued field $(C, v_C)$, an extension $K/C$, and $t = (t_1,\dots,t_n) \in K^n$, the \emph{Gauss ring} (\code{gaussRing}) is
+  \[
+    \calO_G(v_C, t) := \calO_C\bigl[t_1,\dots,t_n,\; \{Q(t)^{-1} \mid Q \in C[X_1,\dots,X_n] \text{ has Gauss norm } 1\}\bigr] \subseteq K,
+  \]
+  where $Q$ has \emph{Gauss norm $1$} (\code{HasGaussNormOne}) if $\forall \alpha,\, v_C(Q_\alpha) \le 1$ and $\exists \alpha,\, v_C(Q_\alpha) = 1$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Main theorems proved in this pack}
+
+\begin{theorem}[Strict log resolution hypotheses; \code{exists_logResolution}]
+\label{thm:A}
+Let $O$ be a DVR with $\operatorname{char}(\kappa(O)) = 0$, let $f\colon X \to \Spec O$ be a flat model with smooth generic fibre, and let $B = X_s$ be its special fibre. Then $X$ is reduced, $\Sing(X) \subseteq B$, $\operatorname{int}(B) = \emptyset$, and every $x \in B$ has F-finite residue field (vacuously, as $\operatorname{char}(\kappa(x)) = 0$).
+\end{theorem}
+
+\begin{theorem}[No defect for Gauss rings in residue char $0$; \code{gaussRing_hasNoDefect}]
+\label{thm:B}
+Let $(C, v_C)$ be an algebraically closed field equipped with a rank-one valuation $v_C\colon C \to \Rnn$ satisfying $v_C(m) = 1$ for every positive integer $m$ (in particular, any rank-one base $g$ over an algebraically closed field $\bar{k}$ of characteristic $0$). Then for every finitely generated field extension $K/C$ and every transcendence basis $t = (t_1,\dots,t_n)$ of $K/C$, the integral closure of the Gauss ring $\calO_G(v_C, t)$ in $K$ is a finitely generated $\calO_G(v_C, t)$-module.
+\end{theorem}
+
+\begin{theorem}[Kummer normalized base change; \code{existsKummerNormalizedBaseChange}]
+\label{thm:C}
+Let $O$ be a DVR with $\operatorname{char}(\kappa(O)) = 0$, let $f\colon X \to \Spec O$ be a flat model with smooth generic fibre, and let $\pi\colon W \to X$ be a strict log resolution of $(X, X_s)$ along $J$. Then there exist an integer $m > 0$, a finite DVR extension $O \to O'$ with uniformizers $\varpi \in O$, $\varpi' \in O'$ satisfying $\varpi = (\varpi')^m$, a scheme $V'$, and a morphism $\nu\colon V' \to W \times_{\Spec O} \Spec O'$ forming a toric Kummer model (\code{IsToricKummerModel}): $\nu$ is finite, $V' \to \Spec O'$ is flat and locally toric with reduced special fibre, every stalk $\calO_{V',v}$ is an integrally closed domain, and $\nu$ is an isomorphism away from the special fibre.
+\end{theorem}
+
+\begin{theorem}[Good normalized blowup from locally toric Kummer models; \code{goodModel}]
+\label{thm:D}
+Assume \code{ExistsLocallyToricModelSchemeForm}: every flat model with smooth generic fibre over a residue-characteristic-$0$ DVR admits a strict log resolution of its special fibre followed by a toric Kummer model (supplied by strict log resolution together with Theorems~\ref{thm:A} and~\ref{thm:C}). Let $g$ be a rank-one base over an algebraically closed field $\bar{k}$ of characteristic~$0$ satisfying \code{NormalizationIsFG} (supplied by Theorem~\ref{thm:B}). Then for every finitely generated function field $K/\ol{F}$ and every separated variety $\calX$ in $\mathrm{ModelSpace}(v_{\ol{F}}, K)$ admitting log coordinates relative to $\pi_g$ at every non-vertical point, there exists a coherent ideal sheaf $J'$ on $\calX$, cosupported in $\pi_g$, such that $\widetilde{\Bl}_{J'}(\calX)$ is a separated variety admitting log coordinates relative to $\pi_g$ at every point.
+\end{theorem}
+
+\begin{remark}[Structural findings from the formalization compared with \texttt{overview.tex} \S8.5]
+\label{rem:findings}
+Direct verification of the Lean~4 modules uncovers five notable structural features that refine the high-level sketch in \texttt{overview.tex} \S8.5:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \emph{No Galois descent in \code{ToricCharts/}:} Given an \'etale Kummer chart $\varphi\colon P_s \to A_s = A[T]/(T^d-u)$, the local normalization is constructed directly as the \'etale base change $C_s := T_s \otimes_{P_s} A_s$, where $T_s = \Toric(O', Q, q_0, s, \varpi')$ satisfies the single-branch identity $\prod (\chi^{\varepsilon_i})^{a'_i} = (\varpi')^M$ ($M = m/d$). On the generic fibre $L_z = (A \otimes_O O')[1/\varpi']$, the element $\tau := (\varpi')^M (\prod x_i^{a'_i})^{-1}$ already satisfies $\tau^d = u$, so the extra degree-$d$ Kummer variable collapses into $L_z$ without taking invariants.
+  \item \emph{Exact footprint of $\operatorname{char}(\kappa(O)) = 0$:} The characteristic-zero hypothesis is unused in the Eisenstein root extension (Proposition~\ref{prop:eisenstein}), the global multiplicity bound (Proposition~\ref{prop:mult-bound}), all generic-fibre toric charts (Proposition~\ref{prop:generic-charts}), flatness, reducedness of the special fibre, normality of locally toric models (Proposition~\ref{prop:toric-local-props}), and all nine files of \code{KummerCovers/ToricCharts/}. It enters in exactly three places: (a)~$d \in B^\times$ and separability of residue extensions in \code{ChartEtale.lean} (Proposition~\ref{prop:local-chart}); (b)~separability of minimal polynomials over $\kappa(O')(x_J)$ in \code{LogCoordinatesOfEtaleToricChart.lean} (Theorem~\ref{thm:toric-to-log}); and (c)~$v_C(|G|) = 1$ and $v_C([M:K]) = 1$ in \code{Defectless/} (Theorem~\ref{thm:B}).
+  \item \emph{Direct factorization without Auslander--Buchsbaum:} Proposition~\ref{prop:mult-bound} proves primality of regular parameters and monomial factorization directly from Krull's intersection theorem and induction on dimension, and obtains $m$ as a finite product of local $\frakm_P$-adic orders over a finite affine cover without enumerating global irreducible components.
+  \item \emph{Character-determinant proof of no defect:} Theorem~\ref{thm:B} avoids the Dedekind discriminant / trace-pairing bound in the Galois case, instead proving triviality of inertia via a $|G|$-term telescoping sum and then applying Dedekind's independence of characters, a unit-determinant matrix over a dominating valuation ring $V$, and Cramer's rule. Normalized trace is used solely to descend finiteness from the Galois closure $M$ back to $K$.
+  \item \emph{Zero-padding in log-coordinate extraction:} Theorem~\ref{thm:toric-to-log} requires neither sharpness of $\mathrm{nr}$ nor the upper transcendence-degree bound $\trdeg_k(K_s) \le \ell + r + s$; it establishes the lower bound $\ell + r + s \le D$ via a shear embedding into a Laurent ring and pads the small parameters $y$ with zeros to length $c = D - r - d$.
+\end{enumerate}
+\end{remark}
+
+\section{Strict Log Resolution Hypotheses (\texorpdfstring{\nolinkurl{exists_logResolution}}{exists\_logResolution})}
+\label{sec:logres-hyp}
+
+We prove Theorem~\ref{thm:A} following \code{EtaleReducedness/RegularStalkOfSmooth.lean}.
+
+\begin{lemma}[Regularity and reducedness of smooth morphisms over a field]
+\label{lem:smooth-field-regular}
+\mbox{}
+\begin{enumerate}[label=(\alph*),nosep]
+  \item Let $R \to S$ be a homomorphism of Noetherian rings satisfying going-down, let $\frakq \in \Spec S$ lie over $\frakp \in \Spec R$, and assume $R_\frakp$ is a regular local ring and $\frakp S_\frakq = \frakm_{S_\frakq}$. Then $S_\frakq$ is a regular local ring.
+  \item Let $K$ be a field and $A$ a smooth $K$-algebra. Then $A$ is reduced and $A_\frakq$ is a regular local ring for every $\frakq \in \Spec A$.
+  \item Consequently, for every smooth scheme morphism $g\colon Y \to \Spec K$ over a field $K$ and every $y \in Y$, the stalk $\calO_{Y,y}$ is a reduced regular local ring.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Since $\frakp S_\frakq = \frakm_{S_\frakq}$, the induced local homomorphism $R_\frakp \to S_\frakq$ satisfies $\frakm_{R_\frakp} S_\frakq = \frakm_{S_\frakq}$, so the minimal number of generators satisfies $\mu(\frakm_{S_\frakq}) \le \mu(\frakm_{R_\frakp})$. Because $R_\frakp$ is regular, $\mu(\frakm_{R_\frakp}) = \dim R_\frakp = \operatorname{ht}(\frakp)$. By going-down for $R \to S$, $\operatorname{ht}(\frakp) \le \operatorname{ht}(\frakq) = \dim S_\frakq$. Hence $\mu(\frakm_{S_\frakq}) \le \dim S_\frakq$, which is equivalent to $S_\frakq$ being a regular local ring.
+
+(b) Fix $\frakq \in \Spec A$. Since $K \to A$ is smooth at $\frakq$, there exist $f \in A \setminus \frakq$ and $n \in \NN$ such that $A_f$ is standard \'etale (in particular \'etale, hence flat and unramified) over $P := K[X_1,\dots,X_n]$ (Stacks Project, Tag~\texttt{00UE}). Set $\frakq_f := \frakq A_f \in \Spec A_f$ and $\frakp := \frakq_f \cap P$. Since $P$ is regular (hence $P_\frakp$ is regular), $P \to A_f$ is flat (hence satisfies going-down), and unramifiedness at $\frakq_f$ gives $\frakp (A_f)_{\frakq_f} = \frakm_{(A_f)_{\frakq_f}}$, part~(a) implies that $A_\frakq \cong (A_f)_{\frakq_f}$ is regular.
+
+For reducedness of $A$, it suffices to show $A_\frakq$ is reduced at every maximal ideal $\frakq$. With $P \to A_f$ \'etale as above, let $L = \Frac(P)$. Because $P \to A_f$ is flat and $P \hookrightarrow L$ is injective, $A_f \to L \otimes_P A_f$ is injective. The base change $L \to L \otimes_P A_f$ is formally unramified over the field $L$, hence $L \otimes_P A_f$ is reduced (a finite product of finite separable field extensions of $L$, cf.\ Stacks Project, Tag~\texttt{033B}). Thus $A_f$ and its localization $A_\frakq \cong (A_f)_{\frakq_f}$ are reduced.
+
+(c) Choose an affine open $V \ni y$ in $Y$. Then $K \to \Gamma(Y,V)$ is smooth and $\calO_{Y,y} \cong \Gamma(Y,V)_\frakq$ for the prime $\frakq$ corresponding to $y$, so (b) applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Let $f\colon X \to \Spec O$ be a flat model with smooth generic fibre and $B = X_s = f^{-1}(s_O)$. Let $\varpi \in O$ be a uniformizer. Since every nonzero element of the DVR $O$ is a unit times a power of $\varpi$, we have $\Frac(O) \cong O[1/\varpi]$, so the canonical map $j\colon \Spec \Frac(O) \to \Spec O$ is an open immersion whose image is $\{\eta_O\}$ and whose closure is $\Spec O$ (as $\eta_O$ specializes to every point of $\Spec O$). In particular $j$ is scheme-theoretically dominant.
+
+\emph{1. F-finiteness on $B$.} For any prime $p \in \NN$, $\operatorname{char}(\kappa(O)) = 0$ implies $p \notin \frakm_O$, so $p \in O^\times$. For every $x \in X$, the composite $O \to \calO_{X,x} \to \kappa(x)$ sends $p$ to a unit in $\kappa(x)$, whence $\operatorname{char}(\kappa(x)) = 0$. The positive-characteristic F-finiteness predicate \code{HasFFiniteResidueFieldAt} is therefore vacuously satisfied at every $x \in X$.
+
+\emph{2. $\operatorname{int}(B) = \emptyset$.} Suppose $x \in \operatorname{int}(B)$. Because $f$ is flat, $f$ is generalizing: since $\eta_O \rightsquigarrow f(x)$ in $\Spec O$, there exists $y \in X$ with $y \rightsquigarrow x$ and $f(y) = \eta_O$. Because $\operatorname{int}(B)$ is an open neighbourhood of $x$, it contains every generization of $x$, so $y \in \operatorname{int}(B) \subseteq B = f^{-1}(s_O)$. Thus $\eta_O = f(y) = s_O$, contradicting that the DVR $O$ is not a field.
+
+\emph{3. $\Sing(X) \subseteq B$.} Let $x \in X \setminus B$, so $f(x) \ne s_O$. Since $O$ is a DVR, the only primes of $O$ are $(0)$ and $\frakm_O$, so $f(x) = \eta_O = j(\eta_{\Frac(O)})$. Hence there exists $z \in X_{\Frac(O)}$ mapping to $x$ under the open immersion $\mathrm{pr}_1\colon X_{\Frac(O)} \to X$. The stalk map $\calO_{X,x} \xrightarrow{\sim} \calO_{X_{\Frac(O)}, z}$ is an isomorphism. Since $X_{\Frac(O)} \to \Spec \Frac(O)$ is smooth, Lemma~\ref{lem:smooth-field-regular}(c) shows that $\calO_{X_{\Frac(O)}, z}$, and hence $\calO_{X,x}$, is a regular local ring. Thus $x \notin \Sing(X)$.
+
+\emph{4. Reducedness of $X$.} By Lemma~\ref{lem:smooth-field-regular}(c), every stalk of $X_{\Frac(O)}$ is reduced, so $X_{\Frac(O)}$ is reduced. Since $j\colon \Spec \Frac(O) \to \Spec O$ is scheme-theoretically dominant and $f$ is flat, the base change $\mathrm{pr}_1\colon X_{\Frac(O)} \to X$ is scheme-theoretically dominant; since its source $X_{\Frac(O)}$ is reduced, the target $X$ is reduced.
+\end{proof}
+
+\section{Defectless Gauss Rings in Residue Characteristic Zero (\texorpdfstring{\nolinkurl{gaussRing_hasNoDefect}}{gaussRing\_hasNoDefect})}
+\label{sec:defectless}
+
+We prove Theorem~\ref{thm:B} following \code{SemistableReduction/Defectless/} (\code{GaussRingGalois.lean}, \code{FiniteIntegralClosureTransfer.lean}, \code{GaussRingNoDefect.lean}) and its three elementary valuation lemmas in \code{IntegralClosureFiniteness/Defectless/} (\code{IntegralityCriterion.lean}, \code{ValuationOfLinearRelation.lean}) and \code{LinearIndependenceDeterminant/DeterminantOfLinearIndependent.lean}.
+
+\subsection{Unit linear relations, value-group surjectivity, and integral denominators}
+
+Let $K$ be a field and $O \subseteq K$ a subring. We say that $O$ satisfies \emph{unit linear relations of bound $N$} (\code{HasUnitLinearRelation}) if for every $(N+1)$-tuple $e_0,\dots,e_N \in K$ there exist $a_0,\dots,a_N \in O$, at least one of which is a unit in $O$, such that $\sum_{i=0}^N a_i e_i = 0$.
+
+\begin{lemma}[Value-group surjectivity and integral unit-valuation denominators]
+\label{lem:defect-prelims}
+Let $C \subseteq K$ be a field extension with $C$ algebraically closed, let $O \subseteq K$ be a subring satisfying unit linear relations of bound $N$, and let $V \subseteq K$ be a valuation subring dominating $O$ (so $O \subseteq V$ and every nonunit of $O$ satisfies $v_V(a) < 1$).
+\begin{enumerate}[label=(\alph*),nosep]
+  \item Assume every $y \in O$ satisfies $v_V(y) = v_V(c)$ for some $c \in C$. Then every $x \in K$ satisfies $v_V(x) = v_V(\gamma)$ for some $\gamma \in C$.
+  \item For every $x \in V$, there exists $b \in K$ such that $b$ and $x b$ are integral over $O$ and $v_V(b) = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $x = 0$, take $\gamma = 0$. For $x \ne 0$, apply unit linear relations to $(1, x, x^2, \dots, x^N)$ to get $a_0,\dots,a_N \in O$ with some $a_{j_0} \in O^\times$ and $\sum_{i=0}^N a_i x^i = 0$. Since $a_{j_0} x^{j_0} \ne 0$, the ultrametric triangle inequality forces the maximum of $\{v_V(a_i x^i)\}_{0 \le i \le N}$ to be attained at two distinct indices $i < j$ with $a_i x^i, a_j x^j \ne 0$. Pick $c_i, c_j \in C^\times$ with $v_V(a_i) = v_V(c_i)$ and $v_V(a_j) = v_V(c_j)$. Then $v_V(c_i) v_V(x)^i = v_V(c_j) v_V(x)^j$, so $v_V(x)^{j-i} = v_V(c_i / c_j)$. Because $C$ is algebraically closed and $j - i \ge 1$, there exists $\gamma \in C$ with $\gamma^{j-i} = c_i / c_j$, giving $v_V(x)^{j-i} = v_V(\gamma)^{j-i}$, whence $v_V(x) = v_V(\gamma)$ in the linearly ordered value group.
+
+(b) If $x = 0$, take $b = 1$. For $x \ne 0$, obtain $a_0,\dots,a_N \in O$, at least one a unit in $O$, with $\sum_{i=0}^N a_i x^i = 0$. Let $j \in \{0,\dots,N\}$ be the \emph{largest} index with $a_j \in O^\times$, and set
+\[
+  b := \sum_{k=0}^{N-j} a_{j+k} x^k, \qquad c := \sum_{i=0}^{j-1} a_i x^{-(j-i)}.
+\]
+Then $x^j(c + b) = \sum_{i=0}^N a_i x^i = 0$, so $b = -c$ (as $x \ne 0$). We verify that both $b$ and $x b$ lie in every valuation subring $W \subseteq K$ containing $O$, which implies both are integral over $O$:
+\begin{itemize}[nosep]
+  \item If $x \in W$, then $b = \sum_{k=0}^{N-j} a_{j+k} x^k \in W$, and hence $x b \in W$.
+  \item If $x^{-1} \in W$, then $b = -c = -\sum_{i=0}^{j-1} a_i (x^{-1})^{j-i} \in W$, and since $j - i \ge 1$ for all $i < j$, $x b = -\sum_{i=0}^{j-1} a_i (x^{-1})^{j-i-1} \in W$.
+\end{itemize}
+Finally, for every $k \ge 1$ with $j + k \le N$, maximality of $j$ gives $a_{j+k} \notin O^\times$, hence $v_V(a_{j+k}) < 1$ because $V$ dominates $O$; as $x \in V$ has $v_V(x) \le 1$, each term $a_{j+k} x^k$ ($k \ge 1$) has valuation $< 1$, while $v_V(a_j) = 1$. Therefore $v_V(b) = 1$.
+\end{proof}
+
+\subsection{Triviality of inertia and the Galois case}
+
+Now let $(C, v_C)$ be an algebraically closed valued field with $v_C(m) = 1$ for all $m \in \NN_{>0}$, let $M/C$ be a field extension, let $t = (t_1,\dots,t_n) \in M^n$ be algebraically independent over $C$, and put $F := C(t_1,\dots,t_n) \subseteq M$ and $O := \calO_G(v_C, t) \subseteq F$.
+
+Recall the elementary properties of the Gauss ring $O$ (\code{GaussSubring.lean}): every nonzero polynomial $P \in C[X_1,\dots,X_n]$ can be written as $c \cdot Q$ where $c \in C^\times$ achieves the maximal coefficient valuation of $P$ and $Q$ has Gauss norm $1$, so $Q(t)$ is a unit in $O$; hence every element $z \in F$ factors as $z = c \cdot u$ with $c \in C$ and $u \in O^\times$, and $O$ is a local ring whose valuation on $C$ satisfies $c \in O \iff v_C(c) \le 1$.
+
+\begin{lemma}[Basic properties of $O \subseteq M$ and triviality of inertia]
+\label{lem:inertia-trivial}
+Assume $[M : F] < \infty$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $O$ satisfies unit linear relations of bound $N := [M : F]$ inside $M$.
+  \item There exists a valuation subring $V \subseteq M$ dominating $O$. For any such $V$, $v_V(c) \le 1 \iff v_C(c) \le 1$ for all $c \in C$, and $v_V(m) = 1$ for all $m \in \NN_{>0}$.
+  \item Let $B$ be the integral closure of $O$ in $M$, and let $\rho \in G := \Aut_F(M)$. If $v_V(\rho(b) - b) < 1$ for every $b \in B$, then $\rho = \id_M$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Any $N+1$ elements $e_0,\dots,e_N \in M$ are $F$-linearly dependent: $\sum_{i=0}^N g_i e_i = 0$ with $g_i \in F$ not all zero. Write each $g_i = c_i u_i$ with $c_i \in C$ and $u_i \in O^\times$, and choose $j$ maximizing $v_C(c_i)$ (so $c_j \ne 0$). Then $a_i := (c_i / c_j) u_i \in O$ for all $i$, $a_j = u_j \in O^\times$, and $\sum_i a_i e_i = c_j^{-1} \sum_i g_i e_i = 0$.
+
+(b) Because $O$ is a local subring of $M$, Zorn's lemma (existence of dominating valuation rings) yields a valuation subring $V \subseteq M$ dominating $O$. If $v_C(c) \le 1$, then $c \in O \subseteq V$, so $v_V(c) \le 1$. Conversely, if $v_C(c) > 1$, then $v_C(c^{-1}) < 1$, so $c^{-1}$ is a nonunit of $O$, forcing $v_V(c^{-1}) < 1$ and $v_V(c) > 1$. For any $m \in \NN_{>0}$, $v_C(m) = 1$ gives $m, m^{-1} \in O^\times$, hence $v_V(m) = 1$.
+
+(c) Every $y \in O \subseteq F$ writes as $y = c u$ with $c \in C$ and $u \in O^\times$, so $v_V(y) = v_V(c)$. By part~(a) and Lemma~\ref{lem:defect-prelims}(a), every $z \in M^\times$ satisfies $v_V(z) = v_V(c)$ for some $c \in C^\times$. Put $u := z/c \in V^\times$. By Lemma~\ref{lem:defect-prelims}(b), there exists $\beta \in B$ with $u\beta \in B$ and $v_V(\beta) = 1$. Since $v_V(\rho(\beta) - \beta) < 1 = v_V(\beta)$, we also have $v_V(\rho(\beta)) = 1$. Using $\rho(u\beta) = \rho(u)\rho(\beta)$, we compute
+\[
+  \rho(u) - u = \frac{(\rho(u\beta) - u\beta)\cdot \beta - (u\beta)\cdot(\rho(\beta) - \beta)}{\beta \cdot \rho(\beta)}.
+\]
+Since $v_V(\beta) = v_V(\rho(\beta)) = 1$, $v_V(u\beta) \le 1$ (as $u\beta \in B \subseteq V$), and both $\rho(u\beta) - u\beta$ and $\rho(\beta) - \beta$ have valuation $< 1$, we obtain $v_V(\rho(u) - u) < 1$. Because $\rho$ fixes $C \subseteq F$ pointwise,
+\[
+  v_V(\rho(z) - z) = v_V(c) v_V(\rho(u) - u) < v_V(c) = v_V(z) \qquad (\forall z \in M^\times).
+\]
+By induction on $k \ge 0$, we deduce $v_V(\rho^k(z) - z) < v_V(z)$ for all $z \in M^\times$: the case $k = 0$ is $0 < v_V(z)$, and for $k+1$, the inductive hypothesis gives $v_V(\rho^k(z)) = v_V(z) > 0$, whence
+\[
+  v_V\bigl(\rho^{k+1}(z) - z\bigr) = v_V\Bigl(\bigl(\rho(\rho^k(z)) - \rho^k(z)\bigr) + \bigl(\rho^k(z) - z\bigr)\Bigr) < v_V(z).
+\]
+Now suppose for contradiction that $\rho(y) \ne y$ for some $y \in M$, and set $x := \rho(y) - y \ne 0$. Let $N_0 := |G| \ge 1$ (finite as $[M:F] < \infty$). Since $\rho^{N_0} = \id_M$, the telescoping sum vanishes:
+\[
+  \sum_{k=0}^{N_0 - 1} \rho^k(x) = \sum_{k=0}^{N_0 - 1} \bigl(\rho^{k+1}(y) - \rho^k(y)\bigr) = \rho^{N_0}(y) - y = 0.
+\]
+Therefore $N_0 x = \sum_{k=0}^{N_0-1} (x - \rho^k(x))$. Each summand satisfies $v_V(x - \rho^k(x)) < v_V(x)$, so $v_V(N_0 x) < v_V(x)$. Yet $v_V(N_0) = 1$ by part~(b), giving $v_V(x) < v_V(x)$, a contradiction. Hence $\rho = \id_M$.
+\end{proof}
+
+\begin{lemma}[Nondegenerate evaluation matrix]
+\label{lem:det-li}
+\textnormal{(\code{exists_det_ne_zero_of_linearIndependent})}
+Let $L$ be a field, $I$ a finite index set, $X$ a set, and $f\colon I \to (X \to L)$ a family of $L$-linearly independent functions on $X$. Then there exists $p\colon I \to X$ such that $\det\bigl(f_i(p_j)\bigr)_{i,j \in I} \ne 0$.
+\end{lemma}
+
+\begin{proof}
+Define $\mathrm{ev}\colon X \to L^I$ by $\mathrm{ev}(x)_i = f_i(x)$. If the $L$-span of $\mathrm{ev}(X)$ were proper in $L^I$, there would exist a nonzero linear functional $\varphi\colon L^I \to L$ vanishing on $\mathrm{ev}(X)$; writing $\varphi(w) = \sum_{i \in I} c_i w_i$ with $c_i = \varphi(e_i)$ not all zero gives $\sum_{i \in I} c_i f_i(x) = 0$ for all $x \in X$, contradicting linear independence of $\{f_i\}$. Thus $\mathrm{ev}(X)$ spans $L^I$, so it contains an $L$-basis $\{\mathrm{ev}(p_j)\}_{j \in I}$ of $L^I$; the matrix $(f_i(p_j))_{i,j \in I}$ has these basis vectors as columns and therefore has nonzero determinant.
+\end{proof}
+
+\begin{proposition}[Finiteness of integral closure in the Galois case]
+\label{prop:galois-fg}
+\textnormal{(\code{exists_finset_isIntegral_iff_mem_span_of_galois})}
+In the setting of Lemma~\ref{lem:inertia-trivial}, assume in addition that $M^G = F$ (i.e.\ $M/F$ is Galois with $G = \Aut_F(M)$). Then the integral closure $B$ of $O$ in $M$ is finitely generated as an $O$-module.
+\end{proposition}
+
+\begin{proof}
+Choose a valuation subring $V \subseteq M$ dominating $O$ (Lemma~\ref{lem:inertia-trivial}(b)) with residue field $\kappa := V/\frakm_V$ and residue map $\mathrm{res}_V\colon V \twoheadrightarrow \kappa$. Every $\sigma \in G$ fixes $O \subseteq F$ pointwise, hence preserves $B$, and therefore satisfies $\sigma(B) \subseteq B \subseteq V$. For each $\sigma \in G$, define the multiplicative monoid homomorphism
+\[
+  \chi_\sigma\colon B \longrightarrow \kappa, \qquad b \longmapsto \mathrm{res}_V(\sigma(b)).
+\]
+We claim that $\sigma \mapsto \chi_\sigma$ is injective. Indeed, if $\chi_\sigma = \chi_\tau$, put $\rho := \tau^{-1} \circ \sigma \in G$. For any $b \in B$, we have $\tau^{-1}(b) \in B$, so
+\[
+  \mathrm{res}_V(\rho(b) - b) = \mathrm{res}_V(\sigma(\tau^{-1}(b)) - \tau(\tau^{-1}(b))) = \chi_\sigma(\tau^{-1}(b)) - \chi_\tau(\tau^{-1}(b)) = 0,
+\]
+whence $v_V(\rho(b) - b) < 1$ for all $b \in B$. By Lemma~\ref{lem:inertia-trivial}(c), $\rho = \id_M$, so $\sigma = \tau$.
+
+By Dedekind's linear independence of monoid homomorphisms into the field $\kappa$, the family $\{\chi_\sigma\}_{\sigma \in G}$ is $\kappa$-linearly independent. By Lemma~\ref{lem:det-li}, there exist elements $\{y_\tau\}_{\tau \in G} \subseteq B$ such that $\det(\chi_\sigma(y_\tau))_{\sigma,\tau \in G} \ne 0$ in $\kappa$. Consider the matrix $A := (\sigma(y_\tau))_{\sigma,\tau \in G} \in M_{G \times G}(V)$. Since $\mathrm{res}_V(\det A) = \det(\chi_\sigma(y_\tau)) \ne 0$, we have $\det A \in V^\times$, and in particular $\det A \ne 0$ in $M$.
+
+We claim that $B = \sum_{\tau \in G} O \cdot y_\tau$. The reverse inclusion is clear since $y_\tau \in B$. Conversely, let $x \in B$, and form the column vector $r := (\sigma(x))_{\sigma \in G} \in V^G$. Because $\det A \in V^\times$, Cramer's rule produces a vector $a := (\det A)^{-1} \operatorname{adj}(A) r \in V^G$ satisfying
+\[
+  \sum_{\tau \in G} \sigma(y_\tau) a_\tau = \sigma(x) \qquad (\forall \sigma \in G).
+\]
+For any $\rho \in G$ and $\sigma \in G$, applying $\rho$ to the $(\rho^{-1}\sigma)$-row gives $\sum_{\tau \in G} \sigma(y_\tau) \rho(a_\tau) = \sigma(x)$. Subtracting and using invertibility of $A$ over $M$ forces $\rho(a_\tau) = a_\tau$ for all $\rho, \tau \in G$. Because $M^G = F$, every $a_\tau$ lies in $F$. Writing $a_\tau = c u$ with $c \in C$ and $u \in O^\times$, the condition $a_\tau \in V$ gives $v_V(c) = v_V(a_\tau) \le 1$, hence $v_C(c) \le 1$ by Lemma~\ref{lem:inertia-trivial}(b), so $c \in O$ and $a_\tau = c u \in O$. Finally, evaluating the $\sigma = \id_M$ row yields $x = \sum_{\tau \in G} a_\tau y_\tau \in \sum_{\tau \in G} O \cdot y_\tau$.
+\end{proof}
+
+\subsection{Normalized-trace descent and proof of Theorem~\texorpdfstring{\ref{thm:B}}{B}}
+
+\begin{proposition}[Trace descent of finite integral closure]
+\label{prop:trace-descent}
+\textnormal{(\code{finiteIntegralClosure_of_algebraMap_comp})}
+Let $(C, v_C)$ satisfy $v_C(m) = 1$ for all $m \in \NN_{>0}$, let $C \subseteq K \subseteq M$ be field extensions with $[M : K] < \infty$, and let $t = (t_1,\dots,t_n) \in K^n$. If the integral closure of $\calO_G(v_C, t)$ in $M$ is finitely generated over $\calO_G(v_C, t)$, then the integral closure of $\calO_G(v_C, t)$ in $K$ is finitely generated over $\calO_G(v_C, t)$.
+\end{proposition}
+
+\begin{proof}
+Write $O_K := \calO_G(v_C, t) \subseteq K$; its image in $M$ is literally $\calO_G(v_C, t)$ computed in $M$. Let $b_M \subseteq M$ be a finite $O_K$-spanning set of the integral closure of $O_K$ in $M$, and set $d := [M : K] \ge 1$. Because $v_C(d) = 1$, we have $d \ne 0$ in $C$ (hence in $K$) and $d^{-1} \in \calO_C \subseteq O_K$. Define the $O_K$-linear map $\Psi\colon M \to K$ by $\Psi(y) := d^{-1} \Tr_{M/K}(y)$. For every $x \in K$, $\Tr_{M/K}(x) = d x$, so $\Psi(x) = x$. Moreover, if $y \in M$ is integral over $O_K$, then $\Tr_{M/K}(y)$ is integral over $O_K$ (as a sum of conjugates of $y$, or via the characteristic polynomial over $O_K$), hence $\Psi(y) = d^{-1} \Tr_{M/K}(y)$ is integral over $O_K$. Therefore, for every $x \in K$ integral over $O_K$, writing $x = \sum_{y \in b_M} c_y y$ ($c_y \in O_K$) and applying $\Psi$ gives $x = \sum_{y \in b_M} c_y \Psi(y)$. Thus the finite set $\Psi(b_M) \subseteq K$ generates the integral closure of $O_K$ in $K$ as an $O_K$-module.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+From $v_C(m) = 1$ for all $m \in \NN_{>0}$ we immediately have $\operatorname{char}(C) = 0$ (as $v_C(0) = 0 \ne 1$). Let $K/C$ be finitely generated with transcendence basis $t = (t_1,\dots,t_n)$ and $F := C(t)$. Then $K/F$ is algebraic and finitely generated, hence $[K : F] < \infty$. Since $\operatorname{char}(F) = 0$, the normal closure $M$ of $K/F$ inside an algebraic closure $\ol{K}$ is finite and Galois over $F$ (hence $[M : K] < \infty$ and $M^{\Aut_F(M)} = F$). Proposition~\ref{prop:galois-fg} shows that the integral closure of $\calO_G(v_C, t)$ in $M$ is finitely generated over $\calO_G(v_C, t)$, and Proposition~\ref{prop:trace-descent} descends this finite generation back to $K$. When $(C, v_C) = (\ol{F}, v_{\ol{F}})$ arises from a rank-one base $g$ over an algebraically closed field $\bar{k}$ of characteristic $0$, every $m \in \NN_{>0}$ satisfies $v_{\ol{F}}(m) \le 1$ and $\rho(m) = m \ne 0$ in $\bar{k}$, so $v_{\ol{F}}(m) = 1$, establishing \code{gaussRing_hasNoDefect}.
+\end{proof}
+
+\section{Kummer Covers, Multiplicity Bounds, and Local \'Etale Monomial Charts}
+\label{sec:kummer-local}
+
+We now begin the proof of Theorem~\ref{thm:C} (\code{existsKummerNormalizedBaseChange}), covering the first half of \code{Desingularization/KummerCovers/}: the totally ramified DVR root extension, the global multiplicity bound on the special fibre of a strict log resolution, and the construction of local \'etale Kummer charts.
+
+\begin{proposition}[Totally ramified DVR root extension]
+\label{prop:eisenstein}
+\textnormal{(\code{regularParameters_monomialFactorization})}
+Let $O$ be a DVR with uniformizer $\varpi \in O$, and let $m \in \NN_{>0}$. Then there exist a DVR $O'$ finite over $O$ and a uniformizer $\varpi' \in O'$ such that $\varpi = (\varpi')^m$ in $O'$. (No characteristic hypothesis on $\kappa(O)$ is needed.)
+\end{proposition}
+
+\begin{proof}
+Set $f(X) := X^m - \varpi \in O[X]$ and $O' := O[X]/(f)$, with $\varpi' := \ol{X} \in O'$. Because $\frakm_O = (\varpi)$ is prime, every coefficient of $f$ of degree $< m$ lies in $\frakm_O$, and the constant term $-\varpi \notin \frakm_O^2$ (as $\varpi = c\varpi^2$ would give $1 = c\varpi$, contradicting $\varpi \notin O^\times$), Eisenstein's criterion shows that $f$ is irreducible in $O[X]$ (note $m = 1$ works identically). Since $O$ is a DVR (hence a UFD), $O[X]$ is a UFD, so $(f)$ is prime and $O'$ is an integral domain. Since $f$ is monic of degree $m \ge 1$, $\{1, \varpi', \dots, (\varpi')^{m-1}\}$ is an $O$-basis of $O'$, so $O'$ is finite (hence integral and Noetherian) over $O$, $O \hookrightarrow O'$ is injective, and $\varpi = (\varpi')^m$.
+
+Let $M \subset O'$ be any maximal ideal. By integrality of $O \to O'$, $M \cap O$ is maximal in $O$, hence $M \cap O = (\varpi)$. Thus $(\varpi')^m = \varpi \in M$, so $\varpi' \in M$ by primality of $M$. Conversely, any $\ol{p} \in M$ ($p \in O[X]$) satisfies $p(X) = p(0) + X q(X)$ for some $q \in O[X]$; then $p(0) = \ol{p} - \varpi'\ol{q} \in M \cap O = (\varpi) = ((\varpi')^m) \subseteq (\varpi')$ (using $m \ge 1$), so $\ol{p} \in (\varpi')$. Hence $M = (\varpi')$ is the unique maximal ideal of $O'$, making $O'$ local. Since $O \hookrightarrow O'$ is injective and $\varpi \ne 0$, we have $\varpi' \ne 0$, so $O'$ is not a field. A Noetherian local domain that is not a field and has a principal maximal ideal $(\varpi')$ is a DVR with uniformizer $\varpi'$.
+\end{proof}
+
+\subsection{Regular local rings, monomial factorization, and global multiplicity bound}
+
+\begin{lemma}[Regular local rings are domains; monomial factorization without Auslander--Buchsbaum]
+\label{lem:rsop-factorization}
+\mbox{}
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textnormal{(\code{isDomain_of_gens}; cf.\ Stacks Project, Tag~\texttt{00NN})} Let $R$ be a Noetherian local ring whose maximal ideal $\frakm_R$ is generated by $n$ elements and satisfies $n \le \dim R$. Then $R$ is an integral domain (and $\dim R = n$).
+  \item \textnormal{(\code{isPrime_span_singleton_of_isRegularSystemOfParameters})} Let $R$ be a Noetherian local ring and $x = (x_1,\dots,x_n)$ a regular system of parameters of $R$. Then each $(x_i)$ is a nonzero prime ideal of $R$, and $x_i \notin (x_j)$ for $i \ne j$.
+  \item \textnormal{(\code{eq_unit_mul_prod_pow_of_prod_mem_radical}, \code{exists_eq_unit_mul_prod_pow_adicOrder})} Let $R$ be a Noetherian local ring, $x = (x_1,\dots,x_n)$ a regular system of parameters, $J \subseteq \{1,\dots,n\}$, and $\varpi_0 \in R$ with $\prod_{j \in J} x_j \in \sqrt{(\varpi_0)}$. Then there exist $e \in R^\times$ and $a_1,\dots,a_n \in \NN$ such that $a_i = 0$ for $i \notin J$, $\varpi_0 = e \prod_{i=1}^n x_i^{a_i}$, and for every $i$ with $a_i > 0$, $(x_i) \in \Min((\varpi_0))$ and the $\frakm$-adic order of $\varpi_0/1$ in $R_{(x_i)}$ equals $a_i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Proceed by induction on $n$. If $n = 0$, then $\frakm_R = (0)$, so $R$ is a field (hence a domain). Suppose the claim holds for $n$ and $\frakm_R = (g_1,\dots,g_{n+1})$ with $\dim R \ge n + 1 \ge 1$. Then $\frakm_R \ne 0$, so Nakayama's lemma gives $\frakm_R \not\subseteq \frakm_R^2$, and since $\dim R \ge 1$, $\frakm_R$ is not a minimal prime of $R$. Since $R$ is Noetherian, $\Min(R)$ is finite; by prime avoidance with one non-prime ideal $\frakm_R^2$, there exists
+\[
+  x \in \frakm_R \setminus \Bigl(\frakm_R^2 \cup \bigcup_{\frakp \in \Min(R)} \frakp\Bigr).
+\]
+Write $x = \sum_{i=1}^{n+1} c_i g_i$. Since $x \notin \frakm_R^2$, some $c_j \in R^\times$, so the images of $\{g_i : i \ne j\}$ generate the maximal ideal of $R/(x)$. By Krull's principal ideal theorem, $\dim(R/(x)) \ge \dim R - 1 \ge n$. By the inductive hypothesis, $R/(x)$ is a domain, i.e.\ $(x)$ is prime. Pick a minimal prime $\frakp \in \Min(R)$ with $\frakp \subseteq (x)$. Because $x \notin \frakp$, every $a \in \frakp$ writes as $a = r x$ with $r \in \frakp$ (by primality of $\frakp$), so $\frakp = x\frakp \subseteq \frakm_R\frakp$. By Nakayama's lemma, $\frakp = 0$, so $R$ is a domain.
+
+(b) Fix $i \in \{1,\dots,n\}$. In $R/(x_i)$, the maximal ideal is generated by the $n - 1$ elements $\{x_j : j \ne i\}$, and $\dim(R/(x_i)) \ge \dim R - 1 = n - 1$, so part~(a) implies that $(x_i)$ is prime. Moreover $x_i \notin \sum_{j \ne i} R x_j$, for otherwise $\frakm_R$ would be generated by $n - 1$ elements, contradicting $\dim R = n \le \mu(\frakm_R)$. In particular $x_i \ne 0$ and $x_i \notin (x_j)$ for $j \ne i$.
+
+(c) By (a), $R$ is a domain; by (b), each $x_j$ is prime and nonzero, so $\prod_{j \in J} x_j \ne 0$. Since $(\prod_{j \in J} x_j)^N \in (\varpi_0)$ for some $N \ge 1$, we have $\varpi_0 \ne 0$. For any nonzero $z \in R$ and any $p \in \frakm_R$, Krull's intersection theorem ($\bigcap_{k \ge 0} \frakm_R^k = 0$) yields a largest $k \in \NN$ with $p^k \mid z$, so $z = p^k z'$ with $p \nmid z'$. Stripping the maximal powers of $x_j$ ($j \in J$) successively from $\varpi_0$ produces $a_i \in \NN$ (with $a_i = 0$ for $i \notin J$) and $z \in R$ such that $\varpi_0 = z \prod_{i=1}^n x_i^{a_i}$ and $x_j \nmid z$ for all $j \in J$.
+
+Writing $(\prod_{j \in J} x_j)^N = t \varpi_0 = z \cdot (t \prod_{i=1}^n x_i^{a_i})$, we claim $z \in R^\times$. Indeed, by induction on $\sum_{j \in J} b_j$, if $z y = \prod_{j \in J} x_j^{b_j}$ and $x_j \nmid z$ for all $j \in J$, then if all $b_j = 0$ we have $z y = 1$ so $z \in R^\times$; if some $b_{j_0} > 0$, then $x_{j_0} \mid z y$ and primality of $x_{j_0}$ forces $x_{j_0} \mid y$, cancelling $x_{j_0}$ from both sides in the domain $R$ and decreasing $\sum b_j$ by $1$. Thus $e := z \in R^\times$ and $\varpi_0 = e \prod_{i=1}^n x_i^{a_i}$.
+
+Finally, let $a_i > 0$. Clearly $\varpi_0 \in (x_i)$. If $\frakq \subseteq (x_i)$ is a prime containing $\varpi_0 = e \prod_k x_k^{a_k}$, then $x_k \in \frakq \subseteq (x_i)$ for some $k$ with $a_k > 0$, forcing $k = i$ by~(b) and hence $\frakq = (x_i)$. Thus $(x_i) \in \Min((\varpi_0))$. In $R_{(x_i)}$, every $x_k$ ($k \ne i$) is a unit (as $x_k \notin (x_i)$), $\frakm_{R_{(x_i)}} = (x_i/1)$, and $\varpi_0/1 = u \cdot (x_i/1)^{a_i}$ with $u \in R_{(x_i)}^\times$, so the $\frakm_{R_{(x_i)}}$-adic order of $\varpi_0/1$ is exactly $a_i$.
+\end{proof}
+
+\begin{proposition}[Uniform multiplicity bound on the special fibre; \code{multiplicityBound}]
+\label{prop:mult-bound}
+Let $O$ be a DVR with uniformizer $\varpi$, let $f\colon X \to \Spec O$ be locally of finite type and quasi-compact, and let $\pi\colon W \to X$ be proper such that the vanishing ideal sheaf of $Z := \pi^{-1}(X_s)$ has strict normal crossings. Then there exists $m \in \NN_{>0}$ such that for every $w \in W$ with $(\pi \circ f)(w) = s_O$, there exist a regular system of parameters $(x_1,\dots,x_n)$ of $\calO_{W,w}$, integers $a_1,\dots,a_n \in \NN$ with $a_i = 0$ or $a_i \mid m$ for each $i$, and a unit $e \in \calO_{W,w}^\times$ satisfying
+\[
+  \mathrm{germ}_w(\varpi) = e \prod_{i=1}^n x_i^{a_i} \quad \text{in } \calO_{W,w}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $\Spec O$ is quasi-compact and locally Noetherian, $f$ is quasi-compact and locally of finite type, and $\pi$ is proper (hence quasi-compact and locally of finite type), the scheme $W$ is quasi-compact and locally Noetherian. Choose a finite cover $W = \bigcup_{U \in \mathcal{U}} U$ by affine open subschemes. For each $U \in \mathcal{U}$, $\Gamma(W, U)$ is Noetherian, so the set $\Min((\varpi|_U))$ of minimal primes of $(\varpi|_U)$ in $\Gamma(W, U)$ is finite. Define
+\[
+  m := \prod_{U \in \mathcal{U}} \;\prod_{P \in \Min((\varpi|_U))} \max\bigl(1,\; \ord_{\frakm_P}(\varpi|_U)\bigr) \in \NN_{>0},
+\]
+where $\ord_{\frakm_P}(\varpi|_U)$ is the $\frakm$-adic order of $\varpi|_U$ in $\Gamma(W, U)_P$.
+
+Now fix $w \in W$ with $g(w) = s_O$, where $g := \pi \circ f$. By the strict normal crossings hypothesis on the vanishing ideal sheaf $\calI_Z$ of $Z = g^{-1}(s_O)$, $\calO_{W,w}$ is a regular local ring and there exist an affine open $U_1 \ni w$, sections $f_1,\dots,f_n \in \Gamma(W, U_1)$, and $J \subseteq \{1,\dots,n\}$ such that $x_i := \mathrm{germ}_{U_1, w}(f_i)$ form a regular system of parameters of $\calO_{W,w}$ and $\calI_Z(U_1) = (\prod_{j \in J} f_j)$.
+
+We verify that $\prod_{j \in J} x_j \in \sqrt{(\varpi_w)}$ in $\calO_{W,w}$ (\code{exists_regularParameters_prod_mem_radical}): let $Q \subset \calO_{W,w}$ be any prime containing $\varpi_w$, let $q := \mathrm{germ}_{U_1, w}^{-1}(Q) \in \Spec \Gamma(W, U_1)$, and let $y \in U_1$ be the point corresponding to $q$. Since $\varpi|_{U_1} \in q$, the germ $\varpi_y$ lies in $\frakm_{W,y}$, so $g(y)$ pulls back $\varpi$ into $\frakm_{W,y}$, whence $g(y) = s_O$ (as $\frakm_O = (\varpi)$) and $y \in Z$. By definition of the vanishing ideal $\calI_Z$, $\prod_{j \in J} f_j \in \calI_Z(U_1) \subseteq q$, so $\prod_{j \in J} x_j \in Q$. Since $Q$ was arbitrary, $\prod_{j \in J} x_j \in \sqrt{(\varpi_w)}$.
+
+By Lemma~\ref{lem:rsop-factorization}(c), there exist $e \in \calO_{W,w}^\times$ and $a_1,\dots,a_n \in \NN$ with $\varpi_w = e \prod_{i=1}^n x_i^{a_i}$ such that whenever $a_i > 0$, $(x_i) \in \Min((\varpi_w))$ and $\ord_{(x_i)}(\varpi_w) = a_i$. Choose $U \in \mathcal{U}$ with $w \in U$. Since $\calO_{W,w} \cong \Gamma(W, U)_{\frakp_w}$ is a localization of $\Gamma(W, U)$, contracting $(x_i) \in \Min((\varpi_w))$ along $\Gamma(W, U) \to \calO_{W,w}$ yields a prime $P \in \Min((\varpi|_U))$ with $\Gamma(W, U)_P \cong (\calO_{W,w})_{(x_i)}$ (\code{minimalPrimes_comap_adicOrder_eq}). Therefore, whenever $a_i > 0$,
+\[
+  a_i = \ord_{(x_i)}(\varpi_w) = \ord_{\frakm_P}(\varpi|_U) = \max\bigl(1, \ord_{\frakm_P}(\varpi|_U)\bigr) \mid m. \qedhere
+\]
+\end{proof}
+
+\subsection{Étale criterion via unramifiedness and local Kummer charts}
+
+\begin{lemma}[Étale criterion from unramifiedness and dimension; \code{isEtaleAt_of_dim}]
+\label{lem:etale-of-dim}
+Let $R \to S$ be a finite-type homomorphism with $R$ Noetherian, and let $Q \in \Spec S$ be a prime at which $R \to S$ is unramified. Suppose that $Q \cap R$ is generated by $n$ elements and $n \le \dim S_Q$. Then $R \to S$ is \'etale at $Q$.
+\end{lemma}
+
+\begin{proof}
+Since $R \to S$ is unramified at $Q$, the local structure theorem for unramified ring maps (Stacks Project, Tag~\texttt{0395}) yields $f \in S \setminus Q$, a standard \'etale $R$-algebra $P$, and a surjective $R$-algebra homomorphism $\varphi\colon P \twoheadrightarrow S_f$. Composing $\varphi$ with $S_f \to L := S_Q$ gives an $R$-algebra map $\psi\colon P \to L$; put $\frakP := \psi^{-1}(\frakm_L) \in \Spec P$ and $E' := P_\frakP$. Then $\psi$ induces a surjective local $R$-algebra map $\psi'\colon E' \twoheadrightarrow L$.
+
+Because $R \to P$ is standard \'etale and $E' = P_\frakP$, the map $R \to E'$ is formally \'etale (hence formally unramified) and $E'$ is Noetherian (finite type over Noetherian $R$). Its contraction satisfies $\frakP \cap R = Q \cap R$, which is generated by $n$ elements, so unramifiedness of $R \to E'$ implies $\frakm_{E'} = (\frakP \cap R) E'$ is generated by $n$ elements. Hence $\dim E' \le n$. On the other hand, surjectivity of $\psi'\colon E' \twoheadrightarrow L$ gives $n \le \dim L \le \dim E'$. By Lemma~\ref{lem:rsop-factorization}(a), $E'$ is an integral domain of dimension $n$.
+
+If there existed a nonzero $x \in \ker \psi'$, then $x$ would be a nonzerodivisor in the domain $E'$, so $\dim L \le \dim(E'/(x)) \le \dim E' - 1 = n - 1$, contradicting $n \le \dim L$. Thus $\psi'\colon E' \xrightarrow{\sim} L$ is an $R$-algebra isomorphism. Because $R \to E'$ is formally \'etale, $R \to S_Q$ is formally \'etale, i.e.\ $R \to S$ is \'etale at $Q$.
+\end{proof}
+
+Recall the notation of \code{KummerCovers/ToricChart.lean}: for a ring $A$, $d > 0$, and $u \in A^\times$, write $\mathrm{Kummer}(d, u) := A[T]/(T^d - u)$ with $\ol{T} := T \bmod (T^d - u)$. Given $\sigma\colon O \to A$, $r, s, d \in \NN$, $a' = (a'_1,\dots,a'_r) \in \NN^r$, $u \in A^\times$, $x \in A^r$, $y \in A^s$, and $v \in (\mathrm{Kummer}(d, u)^\times)^r$, define the monomial model ring
+\[
+  P_s := O[X_1,\dots,X_r, Y_1,\dots,Y_s] \big/ \Bigl(\prod_{i=1}^r X_i^{d a'_i} - \varpi\Bigr),
+\]
+and the ring homomorphism $\varphi\colon P_s \to \mathrm{Kummer}(d, u)$ sending $X_i \mapsto v_i x_i$ and $Y_j \mapsto y_j$ (when $\varphi$ kills the defining relation). This tuple satisfies \code{ChartData} if $r > 0$, $d > 0$, $a'_i > 0$ and $d a'_i \mid m$ for all $i$, there exists $c \in \ZZ^r$ with $\sum_{i=1}^r c_i a'_i = 1$, $\sigma(\varpi) = u \prod_{i=1}^r x_i^{d a'_i}$, $\prod_{i=1}^r v_i^{a'_i} = \ol{T}$, and $\varphi$ is well-defined and \'etale.
+
+\begin{proposition}[Local \'etale Kummer charts; \code{local_chart}]
+\label{prop:local-chart}
+Let $O$ be a DVR with $\operatorname{char}(\kappa(O)) = 0$ and uniformizer $\varpi$, let $f\colon X \to \Spec O$ be locally of finite type, let $\pi\colon W \to X$ be proper, let $m > 0$, and let $w \in W$ satisfy $(\pi \circ f)(w) = s_O$ and the monomial factorization conclusion of Proposition~\ref{prop:mult-bound}. Then there exists an affine open neighbourhood $U \ni w$ in $W$ such that $\Gamma(W, U)$ carries a tuple $(r, s, d, a', u, x, y, v)$ satisfying \code{ChartData}.
+\end{proposition}
+
+\begin{proof}
+Because $\operatorname{char}(\kappa(O)) = 0$, every positive integer $k \in \NN_{>0}$ satisfies $k \notin \frakm_O$, hence $k \in O^\times$.
+
+\emph{Step 1: Spreading the stalk factorization to a basic open $D(h)$.}
+Choose an affine open $U_0 \ni w$ in $W$, let $A_0 := \Gamma(W, U_0)$ (finite type over $O$, hence Noetherian), and let $\frakp_0 \in \Spec A_0$ correspond to $w$, so $S := \calO_{W,w} \cong (A_0)_{\frakp_0}$ and $\varpi \in \frakp_0$ (as $(\pi \circ f)(w) = s_O$). By hypothesis, $S$ has a regular system of parameters $x_1^{(S)},\dots,x_n^{(S)}$, exponents $a_1,\dots,a_n \in \NN$ ($a_i = 0$ or $a_i \mid m$), and a unit $e^{(S)} \in S^\times$ with $\varpi = e^{(S)} \prod_{i=1}^n (x_i^{(S)})^{a_i}$. Write $x_i^{(S)} = b_i / s_i$ and $e^{(S)} = c_0 / s_0$ with $b_i, c_0 \in A_0$ and $s_i, s_0, c_0 \notin \frakp_0$. Clearing denominators in the localization equality yields $h_1 \in A_0 \setminus \frakp_0$ such that
+\[
+  h_1 \Bigl(s_0 \prod_{i=1}^n s_i^{a_i}\Bigr) \varpi = h_1 c_0 \prod_{i=1}^n b_i^{a_i} \qquad \text{in } A_0.
+\]
+Set $h := h_1 s_0 c_0 \prod_{i=1}^n s_i \in A_0 \setminus \frakp_0$, $B := (A_0)_h = \Gamma(W, D(h))$, and $\frakp_B := \frakp_0 B \in \Spec B$. Then $B_{\frakp_B} \cong S$, $u_B := c_0 / (s_0 \prod s_i^{a_i}) \in B^\times$, $\varpi = u_B \prod_{i=1}^n b_i^{a_i}$ in $B$, and the images of $b_1,\dots,b_n$ still form a regular system of parameters of $B_{\frakp_B}$ (each $s_i$ is a unit in $B_{\frakp_B}$).
+
+\emph{Step 2: Partitioning exponents, GCD coprime split, and the Kummer cover.}
+Partition $\{1,\dots,n\}$ into $I_+ := \{i \mid a_i > 0\}$ of size $r$ and $I_0 := \{i \mid a_i = 0\}$ of size $t = n - r$. Necessarily $r > 0$: if all $a_i = 0$, then $\varpi = u_B \in B^\times$, contradicting $\varpi \in \frakp_B$. Since $\ZZ$ is a PID, the ideal generated by $\{a_i : i \in I_+\}$ is $(d)$ for a unique $d > 0$; writing $a_i = d a'_i$ gives $a'_i > 0$, $d a'_i \mid m$, and Bézout coefficients $c \in \ZZ^r$ with $\sum_{i=1}^r c_i a'_i = 1$. Relabel $\{b_i : i \in I_+\}$ as $x = (x_1,\dots,x_r)$ and $\{b_i : i \in I_0\}$ as $y' = (y'_1,\dots,y'_t)$.
+
+Form $B_s := \mathrm{Kummer}(d, u_B) = B[T]/(T^d - u_B)$. Since $\ol{T}^d = u_B \in B^\times$, $\ol{T} \in B_s^\times$. Moreover, since $d \in O^\times \subseteq B^\times$, the derivative $f'(T) = d T^{d-1}$ satisfies $f'(\ol{T}) \cdot (d^{-1} \ol{T}) = \ol{T}^d = u_B \in B_s^\times$, so $B \to B_s$ is standard \'etale (\code{etale_kummerCover}) and finite free of rank $d$. Define $v_i := \ol{T}^{c_i} \in B_s^\times$. Then
+\[
+  \prod_{i=1}^r v_i^{a'_i} = \ol{T}^{\sum_{i=1}^r c_i a'_i} = \ol{T}, \qquad
+  \prod_{i=1}^r (v_i x_i)^{d a'_i} = \ol{T}^d \prod_{i=1}^r x_i^{d a'_i} = u_B \prod_{i=1}^r x_i^{d a'_i} = \varpi.
+\]
+
+\emph{Step 3: Transcendence basis lift for possibly non-closed points.}
+Let $k := \kappa(O) = O/\frakm_O$. Since $\frakm_O \subseteq \frakp_B \cap O$, the domain $B/\frakp_B$ is a finitely generated $k$-algebra. Pick a finite $k$-generating set of $B/\frakp_B$ and extract a finite transcendence basis $\ol{z}_1,\dots,\ol{z}_e \in B/\frakp_B$ over $k$ ($e \ge 0$; for closed points, $e = 0$). Lift $\ol{z}_j$ to $z_j \in B$ (\code{TranscendenceBasisLift.lean}). Then:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item for every $p \in O[Z_1,\dots,Z_e]$, $p(z_1,\dots,z_e) \in \frakp_B \implies$ every coefficient of $p$ lies in $\frakm_O = (\varpi)$;
+  \item every element of $B/\frakp_B$ is algebraic over $k(\ol{z}_1,\dots,\ol{z}_e)$, so every $b \in B$ satisfies a polynomial relation over $O[z_1,\dots,z_e]$ modulo $\frakp_B$ whose leading coefficient is not in $\frakp_B$.
+\end{enumerate}
+Set $s := t + e$ and $y := (y'_1,\dots,y'_t, z_1,\dots,z_e) \in B^s$, defining $\varphi_B\colon P_s \to B_s$ by $X_i \mapsto v_i x_i$ and $Y_j \mapsto y_j$.
+
+\emph{Step 4: Computing the contracted prime and proving \'etaleness above $\frakp_B$.}
+Let $Q \in \Spec B_s$ be \emph{any} prime lying over $\frakp_B$, and let $\frakp := Q \cap P_s$.
+\begin{itemize}[nosep]
+  \item \emph{Contracted prime $\frakp = (X_1,\dots,X_r, Y_1,\dots,Y_t)$} (\code{SetVariablesZero.lean}, \code{MonomialModelRing.lean}): Since each $x_i, y'_j \in \frakp_B$, their images $v_i x_i, y'_j$ lie in $Q$, so $(X_1,\dots,X_r, Y_1,\dots,Y_t) \subseteq \frakp$. Conversely, let $p \in O[X_1,\dots,X_r, Y_1,\dots,Y_t, Z_1,\dots,Z_e]$ represent an element of $\frakp$, and let $p_0 \in O[Z_1,\dots,Z_e]$ be obtained from $p$ by setting $X_1 = \dots = X_r = Y_1 = \dots = Y_t = 0$. Then $p - p_0 \in (X_1,\dots,X_r, Y_1,\dots,Y_t)$, so $p_0(z_1,\dots,z_e) \in Q \cap B = \frakp_B$. By~(i), every coefficient of $p_0$ lies in $(\varpi)$, so $p_0 \in (\varpi)$. Since $\varpi = \prod_{i=1}^r X_i^{d a'_i} - (\prod X_i^{d a'_i} - \varpi)$ and $r > 0, d a'_1 > 0$, we have $\varpi \in (X_1,\dots,X_r)$ in $P_s$, hence $\ol{p} \in (X_1,\dots,X_r, Y_1,\dots,Y_t)$ in $P_s$.
+  \item \emph{Unramifiedness of $\varphi_B$ at $Q$} (\code{ChartEtale.lean}): First, by~(ii), every element of $B/\frakp_B$ is algebraic over $\kappa(\frakp)$ inside $\kappa(Q)$, and $\ol{T}^d = u_B$ makes $\ol{T}$ integral over $B/\frakp_B$, so $\kappa(Q)/\kappa(\frakp)$ is algebraic. Because every $k \in \NN_{>0}$ is a unit in $O \to P_s \to \kappa(\frakp)$, we have $\operatorname{char}(\kappa(\frakp)) = 0$, so $\kappa(\frakp)$ is perfect and $\kappa(Q)/\kappa(\frakp)$ is automatically \emph{separable}. Second, since $B \to B_s$ is \'etale, $\frakm_{(B_s)_Q} = \frakp_B (B_s)_Q$. On $B_{\frakp_B} \cong S$, $\frakm_{\frakp_B}$ is generated by $\{x_1,\dots,x_r, y'_1,\dots,y'_t\}$, and since each $v_i \in B_s^\times$, $\frakm_{(B_s)_Q}$ is generated by $\{v_1 x_1,\dots,v_r x_r, y'_1,\dots,y'_t\} = \varphi_B(\frakp)$. Thus $\varphi_B$ is unramified at $Q$.
+  \item \emph{Dimension bound and \'etaleness at $Q$:} Since $B \to B_s$ is finite free (hence flat, satisfying going-down), $\dim (B_s)_Q = \operatorname{ht}(Q) \ge \operatorname{ht}(\frakp_B) = \dim B_{\frakp_B} = r + t$. Since $P_s$ is Noetherian, $\varphi_B$ is finite type, and $\frakp = Q \cap P_s$ is generated by $r + t$ elements, Lemma~\ref{lem:etale-of-dim} implies that $\varphi_B$ is \'etale at $Q$.
+\end{itemize}
+
+\emph{Step 5: Spreading \'etaleness to a basic open $D(g) \subseteq D(h)$.}
+Since $P_s$ is Noetherian and $\varphi_B\colon P_s \to B_s$ is finite type, $\varphi_B$ is finitely presented, so the non-\'etale locus $Z_{\mathrm{ne}} \subseteq \Spec B_s$ is closed. Because $B \to B_s$ is integral, $\Spec B_s \to \Spec B$ is a closed map, so the image of $Z_{\mathrm{ne}}$ in $\Spec B$ is closed and avoids $\frakp_B$ by Step~4. Choose $g \in B \setminus \frakp_B$ such that $D(g)$ is disjoint from this image (\code{exists_etale_basicOpen}). Set $U := D(g) \subseteq D(h) \subseteq W$ and $A := B_g = \Gamma(W, U)$. For the monic polynomial $T^d - u_B$, $\mathrm{Kummer}(d, u_B|_A) = A[T]/(T^d - u_B|_A)$ is canonically the localization $(B_s)_g$ (\code{adjoinRoot_isLocalizationAway}), and since $\varphi_B$ is \'etale at every prime of $B_s$ avoiding $g$, the localized map $\varphi_A\colon P_s \to \mathrm{Kummer}(d, u_B|_A)$ is globally \'etale (\code{etale_of_etaleAt_away}). Restricting $u_B, x, y, v$ to $A$ gives \code{ChartData} on $U \ni w$.
+\end{proof}
+
+\section[Congruence-Lattice Toric Normalization and Global Gluing]{Congruence-Lattice Toric Normalization and Global Gluing (\code{existsKummerNormalizedBaseChange})}
+\label{sec:toric-norm}
+
+We now complete the proof of Theorem~\ref{thm:C}, covering \code{KummerCovers/ToricCharts/}, \code{KummerCovers/NormalizationBaseChange/}, \code{KummerCovers/GenericCharts/}, and the local toric properties in \code{KummerCovers/MultiplicityBounds/}.
+
+\subsection{The congruence lattice and integral closedness of toric models}
+
+Fix positive integers $m, d, r$ and $a'_1,\dots,a'_r \in \NN_{>0}$ with $d a'_i \mid m$ for all $i$, together with $c_1,\dots,c_r \in \ZZ$ satisfying $\sum_{i=1}^r c_i a'_i = 1$. Put
+\[
+  M := m / d \in \NN_{>0}, \qquad M_i := m / (d a'_i) \in \NN_{>0} \quad (1 \le i \le r),
+\]
+so that $a'_i M_i = M$ for every $i$ and $d M = m$.
+
+\begin{lemma}[Congruence lattice, cone, and finite box decomposition]
+\label{lem:congruence-lattice}
+\textnormal{(\code{CongruenceLattice.lean})}
+Define the linear functional $w(\mu) := \sum_{k=1}^r c_k a'_k \mu_k$ on $\ZZ^r$ and the subgroup
+\[
+  L := \bigl\{\mu \in \ZZ^r \;\big|\; \forall i \in \{1,\dots,r\},\; M_i \mid (\mu_i - w(\mu))\bigr\} \le \ZZ^r.
+\]
+Choose a $\ZZ$-basis of the free abelian group $L$ of rank $n$ (in fact $n = r$, though only freeness is needed), giving an isomorphism $\Phi\colon \ZZ^n \xrightarrow{\sim} L \hookrightarrow \ZZ^r$. Define $\mathrm{nr}_i(q) := \Phi(q)_i$ ($1 \le i \le r$) and $Q := Q(\mathrm{nr}) = \{q \in \ZZ^n \mid \forall i,\, \Phi(q)_i \ge 0\}$. Then:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $\bigcap_{i=1}^r \ker(\mathrm{nr}_i) = \{0\}$ (sharpness).
+  \item The vectors $\mathbf{1} := (1,\dots,1)$ and $M_i e_i$ ($1 \le i \le r$) lie in $L$. Setting $q_0 := \Phi^{-1}(\mathbf{1}) \in Q$ and $\varepsilon_i := \Phi^{-1}(M_i e_i) \in Q$, we have $\mathrm{nr}_i(q_0) = 1$ for all $i$ and $\sum_{i=1}^r a'_i \varepsilon_i = M q_0$.
+  \item Define $J(q) := w(\Phi(q))$ and $K_i(q) := (\Phi(q)_i - J(q)) / M_i \in \ZZ$ for $q \in \ZZ^n$. Then $J$ and $K_i$ are $\ZZ$-linear, $\Phi(q)_i = J(q) + K_i(q) M_i$, $J(q_0) = 1$, $K_i(q_0) = 0$, $J(\varepsilon_i) = c_i M$, and $K_k(\varepsilon_i) = \delta_{ki} - c_i a'_k$.
+  \item \emph{(Clearing identity)} For every $q \in \ZZ^n$, there exist $N, j \in \NN$ and $k_1,\dots,k_r \in \NN$ such that $q + N q_0 = j q_0 + \sum_{i=1}^r k_i \varepsilon_i$.
+  \item \emph{(Finite box decomposition)} The set $B_{\mathrm{box}} := \{\beta \in Q \mid \forall i,\, \Phi(\beta)_i < M_i\}$ is finite, and every $q \in Q$ decomposes as $q = \beta + \sum_{i=1}^r k_i \varepsilon_i$ with $\beta \in B_{\mathrm{box}}$ and $k_i \in \NN$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Injectivity of $\Phi$ gives $(\forall i,\, \Phi(q)_i = 0) \implies q = 0$.
+
+(b) We have $w(\mathbf{1}) = \sum_k c_k a'_k = 1$, so $\mathbf{1}_i - w(\mathbf{1}) = 0$ is divisible by $M_i$; hence $\mathbf{1} \in L$. Likewise $w(M_i e_i) = c_i a'_i M_i = c_i M$, and $M_k \mid M = a'_k M_k$ for all $k$, so $(M_i e_i)_k - c_i M$ is divisible by $M_k$; hence $M_i e_i \in L$. Applying $\Phi$ to $\sum_i a'_i \varepsilon_i$ gives $\sum_i a'_i M_i e_i = M \mathbf{1} = \Phi(M q_0)$, so $\sum_i a'_i \varepsilon_i = M q_0$ by injectivity of $\Phi$.
+
+(c) Divisibility in the definition of $L$ guarantees $K_i(q) \in \ZZ$ and $\ZZ$-linearity of $K_i$, and the identities for $q_0$ and $\varepsilon_i$ follow immediately from $a'_k M_k = M$.
+
+(d) Set $K_0 := \sum_{i=1}^r |K_i(q)| \in \NN$. Since $a'_i \ge 1$, we have $k_i := K_i(q) + K_0 a'_i \ge 0$. Set $N := \max(0, K_0 M - J(q))$ and $j := J(q) + N - K_0 M \ge 0$. Applying $\Phi$ at coordinate $k$ gives
+\[
+  j + k_k M_k = \bigl(J(q) + N - K_0 M\bigr) + \bigl(K_k(q) + K_0 a'_k\bigr) M_k = J(q) + K_k(q) M_k + N = \Phi(q)_k + N,
+\]
+using $a'_k M_k = M$, so $q + N q_0 = j q_0 + \sum_i k_i \varepsilon_i$ by injectivity of $\Phi$.
+
+(e) For $q \in Q$, Euclidean division of $\Phi(q)_i \ge 0$ by $M_i > 0$ yields $k_i := \lfloor \Phi(q)_i / M_i \rfloor \in \NN$. Setting $\beta := q - \sum_i k_i \varepsilon_i$ gives $\Phi(\beta)_i = \Phi(q)_i \bmod M_i \in [0, M_i)$, so $\beta \in B_{\mathrm{box}}$. Since $\Phi$ maps $B_{\mathrm{box}}$ injectively into $\prod_{i=1}^r \{0,\dots,M_i-1\}$, $B_{\mathrm{box}}$ is finite.
+\end{proof}
+
+\begin{lemma}[Regularity of $\varpi'$, reducedness modulo $\varpi'$, and integral closedness of \code{ToricModel}]
+\label{lem:toric-ic-away}
+Let $O'$ be an integral domain, $\varpi' \in O'$ a prime element (in particular, a uniformizer of a DVR $O'$), $\mathrm{nr}\colon \ZZ^n \to \ZZ^k$ a $\ZZ$-linear map, $q_0 \in \ZZ^n$ with $\mathrm{nr}_i(q_0) = 1$ for all $i$, $Q = Q(\mathrm{nr})$, and $T := \Toric(O', Q, q_0, s, \varpi') = \bigl(O'[Q]/(\chi^{q_0} - \varpi')\bigr)[Z_1,\dots,Z_s]$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textnormal{(\code{mem_span_of_smul_mem}, \code{algebraMap_mem_nonZeroDivisors_toricModel})} $\varpi'$ is a nonzerodivisor in $O'[Q]/(\chi^{q_0} - \varpi')$ and in $T$.
+  \item \textnormal{(\code{isRadical_toricIdeal_sup}, \code{isReduced_toricModel_quotient_span_algebraMap})} The ideal $(\chi^{q_0} - \varpi', \varpi') = (\chi^{q_0}, \varpi')$ is radical in $O'[Q]$, and $T/(\varpi')$ is reduced.
+  \item \textnormal{(\code{exists_of_isIntegral_away}, \code{exists_algebraMap_eq_of_isIntegral_toricModel})} If $C$ is any commutative ring, $w \in C$ is a nonzerodivisor, and $C/(w)$ is reduced, then $C$ is integrally closed in $C[1/w]$. In particular, $T$ is integrally closed in $T[1/\varpi']$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Suppose $\varpi' f = g(\chi^{q_0} - \varpi')$ in $O'[Q]$. Then $g \chi^{q_0} = \varpi'(f + g)$. Since $Q \subseteq \ZZ^n$ is cancellative, the coefficient of $\chi^{a + q_0}$ on the left is $g_a$, so $g_a = \varpi'(f + g)_{a + q_0}$ for every $a \in Q$. Writing $g = \varpi' g'$ with $g' \in O'[Q]$ and cancelling the nonzero element $\varpi'$ in the domain $O'$ coefficientwise gives $f = g'(\chi^{q_0} - \varpi')$. Thus $\varpi'$ is a nonzerodivisor on $O'[Q]/(\chi^{q_0} - \varpi')$, and hence on the polynomial ring $T$.
+
+(b) Let $\kappa := O'/(\varpi')$, which is a domain because $\varpi'$ is prime, so the Laurent polynomial ring $\kappa[\ZZ^n]$ is a domain (hence reduced). For each $i \in \{1,\dots,k\}$, define the face-projection ring homomorphism $\psi_i\colon O'[Q] \to \kappa[\ZZ^n]$ sending $\chi^q \mapsto \chi^q$ if $\mathrm{nr}_i(q) = 0$ and $\chi^q \mapsto 0$ if $\mathrm{nr}_i(q) > 0$; this is a ring homomorphism because $q + q'$ lies on the face $\{\mathrm{nr}_i = 0\}$ if and only if both $q$ and $q'$ do. Clearly $\psi_i$ kills $\varpi'$ and $\chi^{q_0}$ (since $\mathrm{nr}_i(q_0) = 1 > 0$), hence kills $I := (\chi^{q_0}, \varpi')$. Now suppose $f^N \in I$. For each $i$, $\psi_i(f)^N = \psi_i(f^N) = 0$ in the reduced ring $\kappa[\ZZ^n]$, so $\psi_i(f) = 0$; hence $\varpi' \mid f_q$ whenever $\mathrm{nr}_i(q) = 0$. For every remaining $q \in Q$ (having $\mathrm{nr}_i(q) \ge 1$ for all $i$), we have $q - q_0 \in Q$, so $f_q \chi^q = f_q \chi^{q-q_0} \chi^{q_0} \in (\chi^{q_0}) \subseteq I$. Therefore $f \in I$, proving $I$ is radical. Consequently $(O'[Q]/(\chi^{q_0}-\varpi'))/(\varpi') \cong O'[Q]/I$ is reduced, and adjoining $Z_1,\dots,Z_s$ preserves reducedness, so $T/(\varpi')$ is reduced.
+
+(c) Let $z = c / w^k \in C[1/w]$ be integral over $C$, with $k \in \NN$. We induct on $k$; $k = 0$ is immediate. For $k \ge 1$, $c/w = w^{k-1} z$ is also integral over $C$, so there is a monic polynomial $p(X) = X^d + \sum_{j=0}^{d-1} a_j X^j \in C[X]$ with $p(c/w) = 0$ in $C[1/w]$. Multiplying by $w^d$ and using that $w$ is a nonzerodivisor in $C$ gives $c^d + \sum_{j=0}^{d-1} a_j w^{d-j} c^j = 0$ in $C$. Reducing modulo $(w)$ gives $\ol{c}^d = 0$ in the reduced ring $C/(w)$, so $c = w c'$ for some $c' \in C$. Then $z = c' / w^{k-1}$ in $C[1/w]$, completing the induction. Applying this to $C = T$ and $w = \varpi'$ via (a) and (b) gives the final assertion.
+\end{proof}
+
+\subsection{Direct \'etale-base-change construction of the local normalization}
+
+\begin{lemma}[\'Etale transfer of integral closedness; \code{isIntegralClosure_of_etale}]
+\label{lem:ic-etale-transfer}
+Let $T \to C$ be an \'etale ring homomorphism, $R \to C$ a finite ring homomorphism, $t_0 \in T$ a nonzerodivisor such that $T$ is integrally closed in $T[1/t_0]$, and $w \in R$ an element mapping to $t_1 := \mathrm{im}_T(t_0) \in C$. Suppose $C$ sits in a scalar tower $R \to C \to L := R[1/w]$ and every $z \in C$ is $t_1$-admissible: $\exists N \in \NN,\, a \in R$ such that $t_1^N z = \mathrm{im}_R(a)$ in $C$. Then $C$ is the integral closure of $R$ in $L$.
+\end{lemma}
+
+\begin{proof}
+Since $T \to C$ is \'etale, it is flat, so multiplication by $t_0$ being injective on $T$ implies multiplication by $t_1$ is injective on $C$.
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \emph{$C \to L$ is injective and identifies $L$ with $C[1/t_1]$:} If $z \in C$ maps to $0$ in $L$, choose $N, a$ with $t_1^N z = \mathrm{im}_R(a)$; then $a$ maps to $0$ in $L = R[1/w]$, so $w^M a = 0$ in $R$ for some $M$, giving $t_1^{M+N} z = \mathrm{im}_R(w^M a) = 0$ in $C$, hence $z = 0$ by regularity of $t_1$. Moreover $t_1 = \mathrm{im}_R(w)$ is a unit in $L$, and every element of $L$ is $\mathrm{im}_R(a)/w^M = \mathrm{im}_C(\mathrm{im}_R(a))/t_1^M$, so $L$ is canonically isomorphic as a $C$-algebra to $C[1/t_1] \cong C \otimes_T T[1/t_0]$.
+  \item \emph{Integral closedness of $C$ in $L$:} Because $T \to C$ is \'etale (hence smooth), taking integral closure commutes with smooth base change (\code{TensorProduct.toIntegralClosure_bijective_of_smooth}; cf.\ Stacks Project, Tag~\texttt{033C}):
+  \[
+    C \otimes_T \widetilde{T}^{T[1/t_0]} \xrightarrow{\;\sim\;} \widetilde{C}^{C \otimes_T T[1/t_0]}.
+  \]
+  By hypothesis $\widetilde{T}^{T[1/t_0]} = \im(T \to T[1/t_0])$, so every element of $\widetilde{C}^{C \otimes_T T[1/t_0]}$ lies in $\im(C \to C \otimes_T T[1/t_0])$. Transporting along $L \cong C \otimes_T T[1/t_0]$, every $z \in L$ integral over $R$ is integral over $C$, hence lies in $\im(C \to L)$.
+\end{enumerate}
+Conversely, $R \to C$ is finite, hence integral. Together with injectivity of $C \to L$, this proves \code{IsIntegralClosure C R L}.
+\end{proof}
+
+\begin{theorem}[Local normalization as an \'etale toric chart; \code{toricChartLocalization}]
+\label{thm:toric-chart-loc}
+Let $O \to O'$ be a homomorphism of DVRs with uniformizers $\varpi \in O$, $\varpi' \in O'$ satisfying $\varpi = (\varpi')^m$ ($m > 0$). Let $A$ be an $O$-algebra carrying a tuple $(r, s, d, a', u, x, y, v)$ satisfying \code{ChartData} (with Bézout coefficients $\sum_{i=1}^r c_i a'_i = 1$). Put $M = m/d$, $M_i = m/(d a'_i)$, and let $(L, \Phi, \mathrm{nr}, Q, q_0, \varepsilon_i)$ be the congruence-lattice data of Lemma~\ref{lem:congruence-lattice}. Define
+\[
+  T_s := \Toric(O', Q, q_0, s, \varpi'), \quad A_s := \mathrm{Kummer}(d, u) = A[T]/(T^d - u), \quad C_s := T_s \otimes_{P_s} A_s,
+\]
+where $\theta\colon P_s \to T_s$ sends $X_i \mapsto \chi^{\varepsilon_i}$, $Y_j \mapsto Z_j$ and $\varphi\colon P_s \to A_s$ is the \'etale map of \code{ChartData}. Then $C_s$ admits a canonical scalar tower $A \otimes_O O' \xrightarrow{\alpha} C_s \xrightarrow{\beta} L_z := (A \otimes_O O')[1/(1 \otimes \varpi')]$ such that:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item $C_s$ is finite as an $(A \otimes_O O')$-module;
+  \item $C_s$ is the integral closure of $A \otimes_O O'$ in $L_z$;
+  \item the canonical inclusion $\iota_T\colon T_s \to C_s$ is an \'etale $O'$-algebra homomorphism.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First check that $\theta\colon P_s \to T_s$ is well-defined: by Lemma~\ref{lem:congruence-lattice}(b), $\sum_{i=1}^r a'_i \varepsilon_i = M q_0$, so in $T_s$ we have the single-branch identity $\prod_{i=1}^r (\chi^{\varepsilon_i})^{a'_i} = (\chi^{q_0})^M = (\varpi')^M$. Raising to the $d$-th power gives $\prod_{i=1}^r (\chi^{\varepsilon_i})^{d a'_i} = (\varpi')^{dM} = (\varpi')^m = \varpi$, so $\theta$ kills $\prod X_i^{d a'_i} - \varpi$.
+
+Write $\iota_T\colon T_s \to C_s$ and $\iota_A\colon A_s \to C_s$ for the tensor-product inclusions, so $\iota_T \circ \theta = \iota_A \circ \varphi$, i.e.\ $\iota_T(\chi^{\varepsilon_i}) = \iota_A(v_i x_i)$ and $\iota_T(Z_j) = \iota_A(y_j)$. Since $\varphi\colon P_s \to A_s$ is \'etale, its base change $\iota_T\colon T_s \to C_s = T_s \otimes_{P_s} A_s$ is immediately \'etale, establishing~(3). Define $\alpha\colon A \otimes_O O' \to C_s$ by $\alpha(a \otimes o') := \iota_A(a) \cdot \iota_T(o')$ (well-defined over $O$ since $\iota_A$ and $\iota_T$ agree on $O \to P_s$). Set $t_1 := \iota_T(\varpi') = \alpha(1 \otimes \varpi') \in C_s$.
+
+\emph{Step 1: The generic-fibre map $\beta\colon C_s \to L_z$ (\code{ChartGenericFiber.lean}).}
+Let $i_A\colon A \to L_z$ ($a \mapsto a \otimes 1$) and $i_{O'}\colon O' \to L_z$ ($o' \mapsto 1 \otimes o'$), and let $\varpi_L := i_{O'}(\varpi') \in L_z^\times$. From
+\[
+  \varpi_L^m = i_A(\varpi) = i_A(u) \prod_{i=1}^r i_A(x_i)^{d a'_i}
+\]
+and $d a'_i > 0$, each $x_{L,i} := i_A(x_i)$ is a unit in $L_z^\times$. Set $X_L := \prod_{i=1}^r x_{L,i}^{a'_i} \in L_z^\times$ and
+\[
+  \tau := \varpi_L^M X_L^{-1} \in L_z^\times.
+\]
+Then $\tau^d = \varpi_L^{dM} X_L^{-d} = \varpi_L^m X_L^{-d} = i_A(u)$! Therefore $i_A$ extends to $b_A\colon A_s = A[T]/(T^d - u) \to L_z$ with $b_A(\ol{T}) = \tau$. Put $w_{L,i} := b_A(v_i) x_{L,i} \in L_z^\times$. Since $\prod_i v_i^{a'_i} = \ol{T}$, we obtain
+\[
+  \prod_{i=1}^r w_{L,i}^{a'_i} = b_A(\ol{T}) X_L = \tau X_L = \varpi_L^M.
+\]
+Using $J$ and $K_i$ from Lemma~\ref{lem:congruence-lattice}(c), define the monoid homomorphism $g_U\colon Q \to L_z^\times$ by
+\[
+  g_U(q) := \varpi_L^{J(q)} \prod_{k=1}^r w_{L,k}^{K_k(q)}.
+\]
+By Lemma~\ref{lem:congruence-lattice}(c), $g_U(q_0) = \varpi_L^1 \prod_k w_{L,k}^0 = \varpi_L$, and for every $i \in \{1,\dots,r\}$,
+\[
+  g_U(\varepsilon_i) = \varpi_L^{c_i M} \prod_{k=1}^r w_{L,k}^{\delta_{ki} - c_i a'_k} = \varpi_L^{c_i M} \cdot w_{L,i} \cdot \Bigl(\prod_{k=1}^r w_{L,k}^{a'_k}\Bigr)^{-c_i} = \varpi_L^{c_i M} w_{L,i} (\varpi_L^M)^{-c_i} = w_{L,i}.
+\]
+Because $g_U(q_0) = \varpi_L = i_{O'}(\varpi')$, $g_U$ and $i_{O'}$ define $b_T\colon T_s \to L_z$ sending $\chi^q \mapsto g_U(q)$ and $Z_j \mapsto i_A(y_j)$. Then $b_T(\theta(X_i)) = g_U(\varepsilon_i) = w_{L,i} = b_A(\varphi(X_i))$ and $b_T(\theta(Y_j)) = i_A(y_j) = b_A(\varphi(Y_j))$, so $b_T \circ \theta = b_A \circ \varphi$. The universal property of the tensor product yields $\beta\colon C_s \to L_z$ satisfying $\beta \circ \alpha = \mathrm{algebraMap}_{A \otimes_O O' \to L_z}$.
+
+\emph{Step 2: Universal $t_1$-admissibility (\code{AdmissibleElements.lean}).}
+The set of $t_1$-admissible elements $\{z \in C_s \mid \exists N \in \NN,\, a \in A \otimes_O O',\, t_1^N z = \alpha(a)\}$ is clearly a subring of $C_s$ containing $\im(\alpha)$ and closed under dividing by $t_1^N$.
+\begin{itemize}[nosep]
+  \item For $\iota_A(\ol{T})$: applying $\iota_T$ to $\prod_i (\chi^{\varepsilon_i})^{a'_i} = (\varpi')^M$ and using $\iota_T(\chi^{\varepsilon_i}) = \iota_A(v_i x_i)$ and $\prod_i v_i^{a'_i} = \ol{T}$ yields the fundamental identity
+  \[
+    \iota_A(\ol{T}) \cdot \iota_A\Bigl(\prod_{i=1}^r x_i^{a'_i}\Bigr) = t_1^M.
+  \]
+  Multiplying both sides by $\iota_A\bigl(u (\prod_i x_i^{a'_i})^{d-1}\bigr)$ and using $\varpi = u \prod_i x_i^{d a'_i} = (\prod_i x_i^{a'_i}) \cdot u (\prod_i x_i^{a'_i})^{d-1}$ together with $t_1^m = \iota_A(\varpi)$ gives
+  \[
+    t_1^m \cdot \iota_A(\ol{T}) = \iota_A\Bigl(u \Bigl(\prod_{i=1}^r x_i^{a'_i}\Bigr)^{d-1}\Bigr) \cdot t_1^M = \alpha\Bigl(\Bigl(u \Bigl(\prod_{i=1}^r x_i^{a'_i}\Bigr)^{d-1}\Bigr) \otimes (\varpi')^M\Bigr).
+  \]
+  Hence $\iota_A(\ol{T})$ is admissible, and since $A_s = A[\ol{T}]$, all of $\iota_A(A_s)$ is admissible.
+  \item For $\iota_T(\chi^q)$ ($q \in Q$): Lemma~\ref{lem:congruence-lattice}(d) gives $q + N q_0 = j q_0 + \sum_i k_i \varepsilon_i$ with $N, j, k_i \in \NN$, hence
+  \[
+    t_1^N \iota_T(\chi^q) = t_1^j \prod_{i=1}^r \iota_A(v_i x_i)^{k_i},
+  \]
+  whose right-hand side is admissible; hence $\iota_T(\chi^q)$ is admissible. Since $\iota_T(Z_j) = \iota_A(y_j)$ is also admissible, all of $\iota_T(T_s)$ is admissible, and therefore every $z \in C_s = T_s \otimes_{P_s} A_s$ is $t_1$-admissible.
+\end{itemize}
+
+\emph{Step 3: Finiteness over $A \otimes_O O'$ (\code{BoxGenerators.lean}).}
+Let $\mathcal{G} := \{\iota_T(\chi^\beta)\iota_A(\ol{T}^k) \mid \beta \in B_{\mathrm{box}},\, 0 \le k < d\} \subseteq C_s$, which is finite by Lemma~\ref{lem:congruence-lattice}(e). Let $M_0$ be the $(A \otimes_O O')$-submodule of $C_s$ generated by $\mathcal{G}$. Every $b \in A_s$ is an $A$-linear combination of $\{1,\ol{T},\dots,\ol{T}^{d-1}\}$, so $\iota_T(\chi^\beta) \iota_A(b) \in M_0$ for all $\beta \in B_{\mathrm{box}}$ and $b \in A_s$. For any $q \in Q$, Lemma~\ref{lem:congruence-lattice}(e) writes $q = \beta + \sum_i k_i \varepsilon_i$ with $\beta \in B_{\mathrm{box}}$, so $\iota_T(\chi^q) \iota_A(b) = \iota_T(\chi^\beta) \iota_A\bigl((\prod_i (v_i x_i)^{k_i}) b\bigr) \in M_0$. Similarly, $\iota_T(Z_j) = \iota_A(y_j)$ absorbs into $\iota_A(b)$, and $O'$ acts via $\alpha(1 \otimes O') = \iota_T(O')$. By induction on $T_s$ and tensors, $M_0 = C_s$, proving~(1).
+
+\emph{Step 4: Integral closure conclusion.}
+By Lemma~\ref{lem:toric-ic-away}, $\varpi'$ is a nonzerodivisor in $T_s$ and $T_s$ is integrally closed in $T_s[1/\varpi']$. Combining~(1), (3), Step~1, and Step~2 in Lemma~\ref{lem:ic-etale-transfer} yields~(2).
+\end{proof}
+
+\subsection{Global gluing, generic-fibre charts, and local properties of toric models}
+
+Fix $f\colon X \to \Spec O$, $\pi\colon W \to X$, and a finite DVR extension $O \to O'$ with $\varpi = (\varpi')^m$. Write $W_{O'} := W \times_{\Spec O} \Spec O'$, $p\colon W_{O'} \to \Spec O'$ for the second projection, $G := W_{O'} \setminus p^{-1}(s_{O'})$, and $\eta\colon W_{O'}[1/\varpi'] := W_{O'} \times_{\Spec O'} \Spec O'[1/\varpi'] \to W_{O'}$. Define $V'$ as the relative normalization of $\eta$, with structure map $\nu\colon V' \to W_{O'}$ (\code{awayNormalization}, \code{fromAwayNormalization}).
+
+\begin{proposition}[Gluing normalizations, generic-fibre charts, and finiteness of $\nu$]
+\label{prop:generic-charts}
+\mbox{}
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textnormal{(\code{normalizationLocallyIntegralClosure})} For every affine open $U \subseteq W$, if $C$ is a finite $(\Gamma(W,U) \otimes_O O')$-algebra realizing the integral closure of $\Gamma(W,U) \otimes_O O'$ in $(\Gamma(W,U) \otimes_O O')[1/(1 \otimes \varpi')]$, then putting $U' := \mathrm{pr}_1^{-1}(U) \subseteq W_{O'}$ and $V_o := \nu^{-1}(U') \subseteq V'$, there is an $O'$-isomorphism $V_o \cong \Spec C$ compatible with $U' \cong \Spec(\Gamma(W,U) \otimes_O O')$, and $\nu|_{U'}\colon V_o \to U'$ is finite.
+  \item \textnormal{(\code{genericCharts_exist})} Assuming $X_{\Frac(O)} \to \Spec \Frac(O)$ is smooth and $\pi$ is a blowup along $J$ with $\supp(J) \subseteq X_s$: $\nu|_G\colon \nu^{-1}(G) \to G$ is an isomorphism, and every point $v \in V'$ with $(p \circ \nu)(v) \ne s_{O'}$ admits a toric chart over $O'$.
+  \item \textnormal{(\code{special_link}, \code{finite_link})} Under the hypotheses of Theorem~\ref{thm:C} with $m$ from Proposition~\ref{prop:mult-bound} and $O'$ from Proposition~\ref{prop:eisenstein}, $p \circ \nu\colon V' \to \Spec O'$ is locally toric and $\nu\colon V' \to W_{O'}$ is finite.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Because $\mathrm{pr}_1\colon W_{O'} \to W$ is affine (base change of $\Spec O' \to \Spec O$), $U' = \mathrm{pr}_1^{-1}(U)$ is affine with $\Gamma(W_{O'}, U') \cong \Gamma(W,U) \otimes_O O'$, and $\eta^{-1}(U')$ is affine with ring of sections $\Gamma(W_{O'}[1/\varpi'], \eta^{-1}(U')) \cong (\Gamma(W,U) \otimes_O O')[1/(1 \otimes \varpi')]$ (base change of open/affine morphisms). By definition of the relative normalization of an affine morphism $\eta$, $\nu^{-1}(U') \cong \Spec \widetilde{\Gamma(W_{O'}, U')}^{\Gamma(\eta^{-1}(U'))} \cong \Spec C$ compatibly with the structure maps to $\Spec O'$, and $\nu|_{U'}$ corresponds to the finite ring homomorphism $\Gamma(W,U) \otimes_O O' \to C$, hence is finite.
+
+(b) In the DVR $O'$, $\Frac(O') \cong O'[1/\varpi']$, and $\operatorname{range}(\Spec O'[1/\varpi'] \to \Spec O') = \Spec O' \setminus \{s_{O'}\}$. Thus $\eta\colon W_{O'}[1/\varpi'] \to W_{O'}$ is an open immersion with image $G$. Pulling $\eta$ back along the open immersion $G \hookrightarrow W_{O'}$ yields an open immersion with full image, hence an isomorphism; the normalization of an isomorphism is an isomorphism, and relative normalization commutes with open base change, so $\nu|_G\colon \nu^{-1}(G) \xrightarrow{\sim} G$ is an isomorphism.
+
+Because $\varpi = (\varpi')^m \ne 0$, $O \to O'$ is injective. Since $\pi$ is a blowup along $J$ with $\supp(J) \subseteq X_s$, $\pi$ is an isomorphism over $X_{\Frac(O)}$; hence $W_{\Frac(O)} \to \Spec \Frac(O)$ is smooth, and its base change $G \cong W_{O'} \times_{\Spec O'} \Spec \Frac(O') \to \Spec \Frac(O')$ is smooth. Composing with the open immersion $\Spec \Frac(O') \hookrightarrow \Spec O'$ and the isomorphism $\nu|_G$, the open subscheme $\nu^{-1}(G) \subseteq V'$ is smooth over $\Spec O'$.
+
+Now let $v \in \nu^{-1}(G)$. By the local structure of smooth morphisms, there exist affine opens $U_{\mathrm{base}} \subseteq \Spec O'$ and $V_1 \subseteq \nu^{-1}(G)$ ($v \in V_1$) and an \'etale $\Gamma(\Spec O', U_{\mathrm{base}})$-algebra map $\Gamma(\Spec O', U_{\mathrm{base}})[T_1,\dots,T_s] \to \Gamma(V', V_1)$. Because $O' \to \Gamma(\Spec O', U_{\mathrm{base}})$ is \'etale (open immersion of affines), base change makes $O'[T_1,\dots,T_s] \to \Gamma(V', V_1)$ \'etale. Finally, take the rank-one cone $n = k = 1$, $\mathrm{nr}_1 = \id_\ZZ\colon \ZZ \to \ZZ$ (sharp), $q_0 = 1$ ($\mathrm{nr}_1(1) = 1$, $Q = \NN$): evaluation $\chi^j \mapsto (\varpi')^j$ gives an $O'$-isomorphism $O'[\NN]/(\chi^1 - \varpi') \cong O'$ (\code{RankOneCone.lean}), hence $\Toric(O', Q, q_0, s, \varpi') \cong O'[T_1,\dots,T_s]$. This yields an \'etale toric chart at $v$.
+
+(c) Let $v \in V'$. If $(p \circ \nu)(v) \ne s_{O'}$, part~(b) gives a toric chart at $v$. If $(p \circ \nu)(v) = s_{O'}$, set $w := \mathrm{pr}_1(\nu(v)) \in W$. Because $O \to O'$ is finite (hence integral), $\frakm_{O'} \cap O = \frakm_O$, so $(\pi \circ f)(w) = s_O$. Applying Proposition~\ref{prop:local-chart} at $w$ gives an affine $U \ni w$ with \code{ChartData}; Theorem~\ref{thm:toric-chart-loc} gives the finite integral closure $C$ with an \'etale $O'$-map $\psi\colon \Toric \to C$; and part~(a) gives an open $V_o \ni v$ with $V_o \cong \Spec C$, so $V_o \xrightarrow{\sim} \Spec C \xrightarrow{\Spec \psi} \Spec \Toric$ is a toric chart at $v$. Thus $p \circ \nu$ is locally toric.
+
+For finiteness of $\nu$: finiteness is Zariski-local on the target $W_{O'}$. Cover $W_{O'}$ by $G$ (on which $\nu|_G$ is an isomorphism by~(b), hence finite) together with the opens $\mathrm{pr}_1^{-1}(U)$ over points $y \in p^{-1}(s_{O'})$ (for each of which $w = \mathrm{pr}_1(y)$ has $(\pi \circ f)(w) = s_O$, so Proposition~\ref{prop:local-chart}, Theorem~\ref{thm:toric-chart-loc}, and part~(a) show $\nu|_{\mathrm{pr}_1^{-1}(U)}$ is finite).
+\end{proof}
+
+\begin{proposition}[Flatness, reduced special fibre, and normality of locally toric models]
+\label{prop:toric-local-props}
+Let $O'$ be a DVR and let $g\colon V \to \Spec O'$ be locally toric (\code{IsLocallyToric}). Then:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textnormal{(\code{toricModel_flat})} $g$ is flat.
+  \item \textnormal{(\code{toricModel_reduced})} The special fibre $V \times_{\Spec O'} \Spec \kappa(O')$ is reduced.
+  \item \textnormal{(\code{isNormal_of_isToric})} Every stalk $\calO_{V,v}$ ($v \in V$) is an integrally closed integral domain.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Fix a toric chart $h\colon U \to \Spec T$ at $v \in V$, where $T = \Toric(O', Q(\mathrm{nr}), q_0, s, \varpi)$ with sharp $\mathrm{nr}\colon \ZZ^n \to \ZZ^k$, $\mathrm{nr}_i(q_0) = 1$, and uniformizer $\varpi \in O'$.
+
+(a) By Lemma~\ref{lem:toric-ic-away}(a), $\varpi$ is a nonzerodivisor on $R := O'[Q]/(\chi^{q_0}-\varpi)$. Since every nonzero element of the DVR $O'$ is a unit times a power of $\varpi$, $R$ is torsion-free over the DVR (hence Bézout domain) $O'$, therefore flat over $O'$. Hence $T = R[Z_1,\dots,Z_s]$ is flat over $O'$, and $U \xrightarrow{h} \Spec T \to \Spec O'$ is a composition of an \'etale (hence flat) morphism and a flat morphism. Since flatness is Zariski-local on the source, $g$ is flat.
+
+(b) We first verify that $T \otimes_{O'} \kappa(O') \cong T/(\varpi)$ is reduced and Noetherian. Reducedness is Lemma~\ref{lem:toric-ic-away}(b). For Noetherianness, consider the additive map $\Lambda\colon Q \to \NN^k$, $a \mapsto (\mathrm{nr}_1(a),\dots,\mathrm{nr}_k(a))$. By sharpness of $\mathrm{nr}$, $\Lambda$ is injective, and its image $\Lambda(Q) \subseteq \NN^k$ is a \emph{subtractive} submonoid (if $\Lambda(a) + y = \Lambda(b)$, then $b - a \in Q$ and $\Lambda(b - a) = y$). By Gordan's lemma for subtractive submonoids of $\NN^k$ (\code{AddSubmonoid.fg_of_subtractive}), $Q$ is finitely generated, so $T$ is finite type over $O'$ and $T \otimes_{O'} \kappa(O')$ is finite type over the field $\kappa(O')$, hence Noetherian. Because $h\colon U \to \Spec T$ is \'etale, it is flat with geometrically reduced fibres (any \'etale algebra over a field is reduced), so its base change $U_s \to \Spec(T \otimes_{O'} \kappa(O'))$ is flat with geometrically reduced fibres over a reduced locally Noetherian base, whence $U_s$ is reduced (Stacks Project, Tag~\texttt{033B}). Since the opens $U_s$ cover $V_s$, $V_s$ is reduced.
+
+(c) First, $k > 0$: if $k = 0$, sharpness ($\forall a,\, (\forall i \in \emptyset,\, \mathrm{nr}_i(a) = 0) \implies a = 0$) forces $q_0 = 0$; then $\chi^0 - \varpi = 1 - \varpi \in (O')^\times$ (as $O'$ is local and $\varpi \in \frakm_{O'}$), so $T = 0$, contradicting the existence of $h(v) \in \Spec T$. Fix $i_0 \in \{1,\dots,k\}$ and set $H := \ker(\mathrm{nr}_{i_0}) \le \ZZ^n$. Because $\mathrm{nr}_{i_0}(q_0) = 1$, $\ZZ^n = H \oplus \ZZ q_0$ via the projection $\mathrm{pr}(a) := a - \mathrm{nr}_{i_0}(a) q_0 \in H$. We construct an explicit ring isomorphism (\code{ToricHyperplaneMonomial.lean}):
+\[
+  R[1/\varpi] \xrightarrow{\;\sim\;} O'[1/\varpi][H],
+\]
+sending $\chi^a \mapsto \varpi^{\mathrm{nr}_{i_0}(a)} \chi^{\mathrm{pr}(a)}$ (which kills $\chi^{q_0} - \varpi$ since $\mathrm{nr}_{i_0}(q_0) = 1$ and $\mathrm{pr}(q_0) = 0$). Its inverse sends $\chi^x$ ($x \in H$) to $\chi^{x + J(x) q_0} / \varpi^{J(x)}$ where $J(x) := \sum_{i=1}^k |\mathrm{nr}_i(x)|$ ensures $x + J(x) q_0 \in Q$ (independent of the shift $j \ge J(x)$ because $\chi^{q_0} = \varpi$). Since $H \le \ZZ^n$ is free of finite rank $r'$, $O'[1/\varpi][H] \cong O'[1/\varpi][X_1^{\pm 1},\dots,X_{r'}^{\pm 1}]$ is a localization of a polynomial ring over the integrally closed domain $O'[1/\varpi]$, hence an integrally closed domain. Since $\varpi$ is a nonzerodivisor on $R$ (Lemma~\ref{lem:toric-ic-away}(a)), $R \hookrightarrow R[1/\varpi]$ is injective, so $R$ is a domain; combining integral closedness of $R$ in $R[1/\varpi]$ (Lemma~\ref{lem:toric-ic-away}(c)) with integral closedness of $R[1/\varpi]$ shows $R$ is an integrally closed domain, and hence $T = R[Z_1,\dots,Z_s]$ is an integrally closed domain.
+
+Finally, we show that for any \'etale ring map $T \to C$ with $T$ an integrally closed domain and any $P \in \Spec C$, the local ring $D := C_P$ is an integrally closed domain (\code{etale_localization_normal}; cf.\ Stacks Project, Tag~\texttt{033C}):
+Set $K := \Frac(T)$, $F := C \otimes_T K$, and $E := D \otimes_C F$. Because $T \to C$ is \'etale (smooth) and $C \to D$ is a localization, $C$ is integrally closed in $F$ and $D$ is integrally closed in $E$; flatness gives injections $C \hookrightarrow F$ and $D \hookrightarrow E$. Since $K \to F$ is finite and formally unramified over the field $K$, $F$ and its localization $E$ are reduced Artinian rings, hence semisimple. Every idempotent $e \in E$ satisfies $e^2 - e = 0$, so $e$ is integral over $D$ and therefore lies in the local ring $D$, forcing $e \in \{0, 1\}$. For any nonzero $x \in D$, its image in the semisimple ring $E$ generates an ideal $(x) = (e)$ for an idempotent $e \in E$; since $D \hookrightarrow E$ is injective, $x \ne 0 \implies e \ne 0 \implies e = 1$, so $x \in E^\times$. Thus $D$ is a domain, $D \hookrightarrow E$ extends to an injection $\Frac(D) \hookrightarrow E$, and any element of $\Frac(D)$ integral over $D$ maps into $E$ and hence lies in $D$. Applying this on an affine open $W_0 \subseteq U$ containing $v$ shows $\calO_{V,v} \cong \Gamma(V, W_0)_P$ is an integrally closed domain.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+Given $O$ with $\operatorname{char}(\kappa(O)) = 0$, a flat model $f\colon X \to \Spec O$ with smooth generic fibre, and a strict log resolution $\pi\colon W \to X$ of $X_s$ along $J$: choose a uniformizer $\varpi \in O$, obtain $m > 0$ from Proposition~\ref{prop:mult-bound}, and construct the finite DVR extension $O \to O'$ with $\varpi = (\varpi')^m$ via Proposition~\ref{prop:eisenstein}. Let $V'$ be the relative normalization of $W_{O'}[1/\varpi'] \hookrightarrow W_{O'}$ with $\nu\colon V' \to W_{O'}$. By Proposition~\ref{prop:generic-charts}(b)--(c), $\nu$ is finite, restricts to an isomorphism away from the special fibre, and $p \circ \nu\colon V' \to \Spec O'$ is locally toric. By Proposition~\ref{prop:toric-local-props}, $p \circ \nu$ is flat, has reduced special fibre, and every stalk of $V'$ is an integrally closed domain. This verifies every clause of \code{IsToricKummerModel}.
+\end{proof}
+
+\section{From Model Spaces to Glued Schemes and Normalized Blowups}
+\label{sec:model-to-scheme}
+
+We now turn to Theorem~\ref{thm:D} (\code{goodModel}), covering \code{SemistableReduction/GoodModels/} and \code{GroundFieldChange/StrataComplex/CoordinateLift.lean}. In this section we establish the scheme-theoretic bridge: gluing a Zariski--Riemann separated variety over a DVR into a flat separated scheme, verifying smoothness of its generic fibre, base-changing along a finite DVR extension $O \to O'$, and identifying the finite normal scheme $V'$ of a toric Kummer model with the model-space normalized blowup.
+
+\subsection{Gluing a separated model-space variety into a scheme}
+
+\begin{proposition}[Glued scheme of a separated variety]
+\label{prop:glued-scheme}
+\textnormal{(\code{exists_flat_separated_model_of_charts})}
+Let $k$ be a field with rank-one valuation $v_k$, let $O$ be a DVR with ring isomorphism $\kappa\colon O \xrightarrow{\sim} \calO_k$, let $K_s/k$ be a field extension, and let $\calX \in \mathrm{ModelSpace}(v_k, K_s)$ be a separated variety (\code{IsSeparatedVariety}). Then there exist an integral scheme $X_0$, a morphism $f\colon X_0 \to \Spec O$, and a \code{ValuedFunctionFieldModel} $M$ of $X_0$ in $(v_k, K_s)$ such that:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item $M.\mathrm{stalkSpace} = \calX$ and $M.\mathrm{baseFunction}(f)(y) = \kappa(y)$ in $K_s$ for all $y \in O$;
+  \item $f$ is separated, locally of finite type, quasi-compact, and flat.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $\calX = \bigcup_{A \in \mathcal{A}} \mathrm{spec}(A)$ where $\mathcal{A}$ is a finite nonempty set of normal affine charts in $K_s$. Let $\mathrm{Idx}$ be the poset of nonempty subsets $T \subseteq \mathcal{A}$, ordered by reverse inclusion ($T \le T' \iff T' \subseteq T$). For each $T \in \mathrm{Idx}$, let $C_T := \bigvee_{A \in T} A \subseteq K_s$ be the $\calO_k$-subalgebra generated by $\bigcup_{A \in T} A$. Because $T$ is finite nonempty and each $A \in T$ is finitely generated over $\calO_k$ with $\Frac(A) = K_s$, each $C_T$ is finitely generated over $\calO_k$ with $\Frac(C_T) = K_s$.
+
+\emph{Step 1: Separatedness implies localizations of composita lie in every chart (\code{localizationAt_iSup_mem_spec}).}
+Let $T \in \mathrm{Idx}$, let $\frakq \in \Spec C_T$, and let $A \in T$. We claim that $S := (C_T)_\frakq \in \mathrm{spec}(A)$ and $S = A_{\frakq \cap A}$. Choose a valuation subalgebra $V \subseteq K_s$ dominating the local subalgebra $S$. For every $B \in T$, we have $B \subseteq C_T \subseteq S$, so setting $\frakp_B := \frakm^{\mathrm{nu}}_S \cap B \in \Spec B$ yields $R_B := B_{\frakp_B} \in \mathrm{spec}(B) \subseteq \calX$ dominated by $S$, hence dominated by $V$. By the valuative separatedness axiom of $\calX$, $R_B = R_A$ for all $B \in T$. Hence $B \subseteq R_A$ for all $B \in T$, so $C_T = \bigvee_{B \in T} B \subseteq R_A$. Furthermore, every $b \in C_T \setminus \frakq$ is a unit in $R_A$: if $b \in \frakm^{\mathrm{nu}}_{R_A}$, domination $S \succ R_A$ would give $b \in \frakm^{\mathrm{nu}}_S$, contradicting $b \in S^\times_{\mathrm{in}}$. Therefore $S = (C_T)_\frakq \subseteq R_A \subseteq S$, so $S = R_A \in \mathrm{spec}(A)$; contracting $\frakm^{\mathrm{nu}}_S$ to $A$ identifies $\frakp_A = \frakq \cap A$, giving $(C_T)_\frakq = A_{\frakq \cap A}$. By the same argument, for any $T' \subseteq T$ and $\frakq \in \Spec C_T$, $(C_{T'})_{\frakq \cap C_{T'}} = (C_T)_\frakq$.
+
+\emph{Step 2: Open immersion transition maps and locally directed diagram (\code{SpecMapInclusion.lean}, \code{ChartCompositum.lean}).}
+Define the functor $\mathcal{D}\colon \mathrm{Idx} \to \mathbf{Sch}$ by $T \mapsto \Spec C_T$, sending $T \le T'$ ($T' \subseteq T$) to $\Spec(C_{T'} \hookrightarrow C_T)$. We show every transition map $\Spec C_T \to \Spec C_{T'}$ is an open immersion:
+\begin{itemize}[nosep]
+  \item \emph{Injectivity on points:} If $\frakq_1, \frakq_2 \in \Spec C_T$ have the same contraction to $C_{T'}$, then $(C_T)_{\frakq_1} = (C_{T'})_{\frakq_1 \cap C_{T'}} = (C_{T'})_{\frakq_2 \cap C_{T'}} = (C_T)_{\frakq_2}$, which forces $\frakq_1 = \frakq_2$ (since $\frakq = C_T \cap \frakm^{\mathrm{nu}}_{(C_T)_\frakq}$).
+  \item \emph{Local open immersion:} For any $\frakq \in \Spec C_T$, we have $C_T \subseteq (C_T)_\frakq = (C_{T'})_{\frakq \cap C_{T'}}$. Clearing finitely many denominators of a finite generating set of $C_T$ over $\calO_k$ yields $s \in C_{T'} \setminus (\frakq \cap C_{T'})$ such that $C_{T'} \subseteq C_T \subseteq (C_{T'})_s$, whence $(C_T)_s = (C_{T'})_s$. Thus $\Spec((C_T)_s) \to \Spec C_T$ and $\Spec((C_T)_s) \to \Spec C_{T'}$ are both open immersions covering $\frakq \in D(s)$.
+\end{itemize}
+Moreover, the diagram $\mathcal{D}$ is \emph{locally directed}: if $\frakq_1 \in \Spec C_{T_1}$ and $\frakq_2 \in \Spec C_{T_2}$ map to the same prime in $\Spec C_{T_3}$ ($T_3 \subseteq T_1 \cap T_2$), then $(C_{T_1})_{\frakq_1} = (C_{T_3})_{\frakq_1 \cap C_{T_3}} = (C_{T_2})_{\frakq_2}$ contains both $C_{T_1}$ and $C_{T_2}$, hence contains $C_{T_1 \cup T_2}$; setting $\frakq := C_{T_1 \cup T_2} \cap \frakm^{\mathrm{nu}}_{(C_{T_1})_{\frakq_1}}$ produces the unique point of $\Spec C_{T_1 \cup T_2}$ mapping to $\frakq_1$ and $\frakq_2$.
+
+\emph{Step 3: The colimit scheme $X_0$, integrality, function field, and properties of $f$.}
+Set $X_0 := \varinjlim_{T \in \mathrm{Idx}} \Spec C_T$ (\code{gluedScheme}). Because $\mathcal{D}$ is a locally directed diagram of open immersions, each canonical map $\iota_T\colon \Spec C_T \to X_0$ is an open immersion, its image $U_T := \iota_T(\Spec C_T)$ is affine with $\Gamma(X_0, U_T) \cong C_T$, and the $O$-structures $\Spec C_T \to \Spec \calO_k \xrightarrow{\Spec \kappa} \Spec O$ glue to a morphism $f\colon X_0 \to \Spec O$.
+\begin{itemize}[nosep]
+  \item \emph{Integrality and $M$ (\code{GluedGenericPoint.lean}, \code{GluedFunctionField.lean}):} Every ring inclusion $C_{T'} \hookrightarrow C_T$ is injective, so all generic points $(0) \in \Spec C_T$ identify to a single point $\eta_{X_0} \in X_0$ specializing to every point of $X_0$, making $X_0$ irreducible. Each $U_T \cong \Spec C_T$ is reduced (as $C_T \subseteq K_s$ is a domain), so $X_0$ is integral. Fixing one base index $T_0$, $\Gamma(X_0, U_{T_0}) \cong C_{T_0}$ induces an isomorphism $\varphi\colon \kappa(\eta_{X_0}) \xrightarrow{\sim} \Frac(C_{T_0}) = K_s$ whose restriction to every $U_T$ agrees with $\Gamma(X_0, U_T) \cong C_T \hookrightarrow K_s$ (checked on $U_{T \cup T_0}$ where both maps agree on $C_{T_0}$ and hence on $K_s = \Frac(C_{T_0})$). This defines $M\colon \mathrm{ValuedFunctionFieldModel}(X_0, v_k, K_s)$ with $M.\mathrm{baseFunction}(f)(y) = \kappa(y)$.
+  \item \emph{Stalk space (\code{GluedModel.lean}):} For every $x \in X_0$, pick $T$ with $x \in U_T$; then $M.\mathrm{stalkSubalgebra}(x) \in \mathrm{spec}(C_T) \subseteq \mathrm{spec}(A) \subseteq \calX$ (for any $A \in T$) by Step~1. Conversely, any $R \in \mathrm{spec}(A)$ ($A \in \mathcal{A}$) is realized as $M.\mathrm{stalkSubalgebra}(x)$ for a point $x \in U_{\{A\}}$. Thus $M.\mathrm{stalkSpace} = \calX$.
+  \item \emph{Separatedness (\code{GluedSeparated.lean}):} Cover $X_0 \times_{\Spec O} X_0$ by the affine opens $U_T \times_{\Spec O} U_{T'}$ ($T, T' \in \mathrm{Idx}$). By local directedness, the preimage of $\Delta(X_0)$ in $U_T \times_{\Spec O} U_{T'}$ equals the image of the canonical morphism $g_{T,T'}\colon \Spec C_{T \cup T'} \to \Spec C_T \times_{\Spec O} \Spec C_{T'}$. The corresponding ring map $C_T \otimes_O C_{T'} \to C_{T \cup T'}$ hits both $C_T$ and $C_{T'}$, hence is surjective since $C_{T \cup T'} = C_T \vee C_{T'}$. Thus $g_{T,T'}$ is a closed immersion, so the preimmersion $\Delta\colon X_0 \to X_0 \times_{\Spec O} X_0$ has closed image locally on the target and is therefore a closed immersion.
+  \item \emph{Finite type, flatness, and quasi-compactness (\code{GluedStructureMorphism.lean}):} Each $C_T$ is finitely generated over $O \cong \calO_k$ (so $f$ is locally of finite type) and is a subring of the field $K_s$, hence torsion-free over the DVR $O$, hence flat over $O$ (so $f$ is flat). Finally, $X_0 = \bigcup_{A \in \mathcal{A}} U_{\{A\}}$ is a finite union of quasi-compact affines, so $X_0$ is quasi-compact, hence $f$ is quasi-compact. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Smoothness of the generic fibre from non-vertical log coordinates}
+
+\begin{proposition}[Smooth generic fibre of a form model; \code{smooth_genericFiber}]
+\label{prop:smooth-generic}
+Let $g$ be a rank-one base over an algebraically closed field $\bar{k}$ of characteristic $0$, let $K/\ol{F}$ be a function field, let $\calX \in \mathrm{ModelSpace}(v_{\ol{F}}, K)$ be a separated variety having log coordinates relative to $\pi_g$ at every non-vertical point, and let $s\colon \mathrm{FormModel}(L, \calX)$ be a form model over a function field form $L$. Let $f\colon X_0 \to \Spec O$ be a separated, locally finite-type integral scheme over $O \cong \calO_L$ with $M.\mathrm{stalkSpace} = s.\calX$ and compatible $M.\mathrm{baseFunction}(f)$. Then the generic fibre $X_{0, \Frac(O)} \to \Spec \Frac(O)$ is smooth.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: Smoothness of $\ol{F}[A]$ over $\ol{F}$ for each affine chart $A$ of $\calX$ (\code{SmoothGenericFiberEtaleChart.lean}).}
+Let $A$ be an affine chart of $\calX$ defined over $L$, and put $B_{\ol{F}} := \ol{F}[A] \subseteq K$. Let $M_{\max} \subset B_{\ol{F}}$ be any maximal ideal, and set $\frakp := M_{\max} \cap A \in \Spec A$. Because $\pi \in \ol{F}^\times$ is invertible in $B_{\ol{F}}$, $\pi \notin \frakp$, so $R := A_\frakp \in \calX$ is non-vertical. By hypothesis $R$ carries a log coordinate system $C = (r,c,d,m,e,t,y,W)$ relative to $\pi_g(R)$. We must have $m = 0$: if $m > 0$, then $(\pi, 0) \in Q_t$ (as $v_{\ol{F}}(\pi) < 1$) while $(\pi^{-1}, 0) \notin Q_t$ (as $v_{\ol{F}}(\pi^{-1}) > 1$), forcing $\pi = \mu_e(\pi, 0) \in \frakm^{\mathrm{nu}}_R$ by~(maxl), contradicting non-verticality. By axiom~(hor), $m = 0$ forces $r = 0$ and $\ol{F} \subseteq R$. Applying the chart-extraction lemma near a log-smooth point (\code{logChartNearGoodPoint_of_rankOneBase}, an external helper from the frame framework) yields $s \in A \setminus \frakp$ such that $A_s$ is \'etale over $\ol{F}[y_1,\dots,y_c, W_1,\dots,W_d]$ (since $m = r = 0$ trivializes the monoid part), hence smooth over $\ol{F}$. Because no maximal ideal $M_{\max} \subset B_{\ol{F}}$ contains all such elements $s$, they generate the unit ideal in $B_{\ol{F}}$, and Zariski-local smoothness implies that $B_{\ol{F}}$ is smooth over $\ol{F}$.
+
+\emph{Step 2: Faithfully flat descent to $L.E$ (\code{SmoothGenericFiberDescent.lean}).}
+Set $B_L := L.E[A|_L] \subseteq K_L$, which is finitely generated over $L.E$. Since $A$ is defined over $L$, linear disjointness of the form $L$ gives an isomorphism $\ol{F} \otimes_{L.E} B_L \xrightarrow{\sim} \ol{F}[A] = B_{\ol{F}}$ of $\ol{F}$-algebras. Because $L.E \hookrightarrow \ol{F}$ is a field extension (faithfully flat), smoothness descends along it: $B_L$ is smooth over $L.E$.
+
+\emph{Step 3: Formal smoothness at generic-fibre stalks and globalization (\code{NonunitsIdeal.lean}, \code{SmoothGenericFiber.lean}).}
+Let $x \in X_0$ lie over $\eta_O = (0) \in \Spec O$. Then $\calO_{\Spec O, \eta_O} \cong \Frac(O) \xrightarrow{\sim} L.E$ (extending $\kappa$) and $\calO_{X_0, x} \cong S := M.\mathrm{stalkSubalgebra}(x) \in s.\calX$, so $L.E \subseteq S$. Write $S = R|_L$ with $R \in \mathrm{spec}(A)$ for an affine chart $A$ in the form cover $s.\mathrm{cov}$ of $\calX$. Putting $\frakq := \frakm^{\mathrm{nu}}_S \cap A|_L \in \Spec(A|_L)$, the localization $(A|_L)_\frakq \in s.\calX$ is dominated by $S$; choosing a valuation subalgebra dominating $S$, valuative separatedness of $s.\calX$ forces $S = (A|_L)_\frakq$. Since $L.E \subseteq S$, $S$ is a localization of $B_L = L.E[A|_L]$ at the multiplicative set of units of $S$ in $B_L$. Therefore $L.E \to B_L \to S$ is a composition of a smooth map and a localization, hence formally smooth. Thus $\calO_{\Spec O, f(x)} \to \calO_{X_0, x}$ is formally smooth for every $x \in X_0$ with $f(x) = \eta_O$. Because $\Spec \Frac(O) \cong \Spec O[1/\varpi] \hookrightarrow \Spec O$ is an open immersion, its base change $\mathrm{pr}_1\colon X_{0, \Frac(O)} \to X_0$ is an open immersion preserving stalks, and $X_{0, \Frac(O)} \to \Spec \Frac(O)$ is locally of finite type with formally smooth stalks at every point, hence smooth.
+\end{proof}
+
+\subsection{Form extensions, base-change models, and normalized blowup identification}
+
+We now assemble the eight scheme-to-model bridges (`h1`--`h8` of \code{kummerSpace_of_flat_blowup} in \code{GoodModels/KummerBaseChange.lean}).
+
+\begin{proposition}[Extending forms and base-changing models along finite DVR extensions]
+\label{prop:form-bc}
+Let $g$ be a rank-one base over an algebraically closed field $\bar{k}$ of characteristic $0$, $K/\ol{F}$ a function field, $\calX \in \mathrm{ModelSpace}(v_{\ol{F}}, K)$ a separated variety, $L$ a function field form with $s\colon \mathrm{FormModel}(L, \calX)$, $O$ a DVR with $\kappa\colon O \xrightarrow{\sim} \calO_L$, and $O \to O'$ a finite extension of DVRs with uniformizer $\varpi' \in O'$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textnormal{(\code{extension_of_dvr})} There exist a function field form $L' \ge L$ and a ring isomorphism $\kappa'\colon O' \xrightarrow{\sim} \calO_{L'}$ compatible with $O \to O'$ and $\kappa$ such that $\kappa'(\varpi') = \varpi_{L'}$ and $\operatorname{char}(\kappa(O')) = 0$.
+  \item \textnormal{(\code{tensorProduct_injective_and_isFractionField_of_le})} For any $O$-algebra $A$ with an injective $O$-embedding $\theta\colon A \hookrightarrow K_L$ (compatible with $\kappa$), the induced map $\Theta\colon A \otimes_O O' \to K_{L'}$ sending $a \otimes 1 \mapsto \theta(a)$ and $1 \otimes y \mapsto \kappa'(y)$ is injective; moreover, if $\Frac(\theta(A)) = K_L$, then $\Frac(\Theta(A \otimes_O O')) = K_{L'}$.
+  \item \textnormal{(\code{baseModel_of_pullbackModel})} Given a flat model $f\colon X_0 \to \Spec O$ with smooth generic fibre and $M.\mathrm{stalkSpace} = s.\calX$, let $Z := X_0 \times_{\Spec O} \Spec O'$ with $p_Z := \mathrm{pr}_2\colon Z \to \Spec O'$, and let $s'\colon \mathrm{FormModel}(L', \calX)$ be the form model over $L' \ge L$. Then $Z$ is integral, $p_Z$ is separated, locally of finite type, quasi-compact, and flat, and there exists a \code{ValuedFunctionFieldModel} $M'$ of $Z$ in $(v_{L'}, K_{L'})$ with $M'.\mathrm{stalkSpace} = s'.\calX$ and $M'.\mathrm{baseFunction}(p_Z)(y) = \kappa'(y)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $\ker(O \to O') \ne (0)$, then $\ker = \frakm_O$, so $O/\ker$ would be a field and the finite (integral) extension $O'$ would be a field, contradicting that $O'$ is a DVR. Thus $O \hookrightarrow O'$ is injective. Since $\ol{F}$ is algebraically closed and $O \hookrightarrow O'$ is integral over a domain, the embedding $\iota\colon O \xrightarrow{\kappa} \calO_L \hookrightarrow \ol{F}$ extends to a ring homomorphism $\sigma\colon O' \to \ol{F}$. Every $y \in O'$ is integral over $O$, so $\sigma(y)$ is integral over $\calO_{\ol{F}}$ (which is integrally closed), giving $v_{\ol{F}}(\sigma(y)) \le 1$, and $v_{\ol{F}}(\sigma(u)) = 1$ for $u \in (O')^\times$. Since $\varpi \in \frakm_O$ has $v_{\ol{F}}(\iota(\varpi)) < 1$, its image in $O'$ is a nonunit, so $\varpi = w (\varpi')^e$ ($w \in (O')^\times$, $e \ge 1$); hence $0 < v_{\ol{F}}(\sigma(\varpi')) < 1$, every nonunit of $O'$ maps to $\{v_{\ol{F}} < 1\}$, and $\sigma$ is injective (factor any nonzero $y = w (\varpi')^n$). Set $E' := \Frac(\sigma(O')) \subseteq \ol{F}$. For any $\sigma(a)/\sigma(b) \in E'$ with $v_{\ol{F}} \le 1$, we have $v_{\varpi'}(a) \ge v_{\varpi'}(b)$, so $a/b \in O'$ and $\calO_{E'} = \sigma(O')$. Since $O \subseteq O'$, $L.E \subseteq E'$; adjoining a finite $O$-generating set of $O'$ shows $E'$ is finitely generated over $E_0$, with uniformizer $\sigma(\varpi')$. Taking the compositum $L'$ of the form $L$ with the discrete subfield $E'$ gives $L' \ge L$ and $\kappa'\colon O' \xrightarrow{\sim} \calO_{L'}$ sending $\varpi' \mapsto \varpi_{L'}$; finally $\rho \circ \sigma\colon O' \to \bar{k}$ vanishes on $\frakm_{O'}$, giving $\kappa(O') \hookrightarrow \bar{k}$, so $\operatorname{char}(\kappa(O')) = 0$.
+
+(b) Because $O'$ is finite and torsion-free over the PID $O$, $O'$ is free over $O$ with a finite basis $b_1,\dots,b_m \in O'$. We claim that $\{\kappa'(b_j)\}_{j=1}^m$ is $L.E$-linearly independent in $\ol{F}$: given a nontrivial $L.E$-linear relation $\sum_j c_j \kappa'(b_j) = 0$, pick $j_0$ maximizing $v_{\ol{F}}(c_j)$ (so $c_{j_0} \ne 0$); then $c_j / c_{j_0} \in \calO_L = \kappa(O)$ with $c_{j_0}/c_{j_0} = 1$, yielding a nontrivial $O$-linear relation among $b_1,\dots,b_m$, contradiction. By linear disjointness of the form $L$ from $\ol{F}$ over $L.E$, $\{\kappa'(b_j)\}$ remains $K_L$-linearly independent inside $K$. Since $\{1 \otimes b_j\}$ is an $A$-basis of $A \otimes_O O'$, any $x = \sum_j a_j \otimes b_j \in \ker \Theta$ satisfies $\sum_j \kappa'(b_j) \theta(a_j) = 0$ in $K$, forcing $\theta(a_j) = 0$ and hence $a_j = 0$ by injectivity of $\theta$. Thus $\Theta$ is injective. For the fraction field, every $z \in K_{L'}$ lies in $L'.E \cdot K_L$; every element of $L'.E$ is a quotient of elements in $\calO_{L'} = \kappa'(O')$ (in $\Theta(1 \otimes O')$), and every element of $K_L = \Frac(\theta(A))$ is a quotient of elements in $\Theta(A \otimes 1)$, so $\Frac(\Theta(A \otimes_O O')) = K_{L'}$.
+
+(c) Separatedness, local finite type, quasi-compactness, and flatness of $p_Z$ hold by base-change stability, and $\mathrm{pr}_1\colon Z \to X_0$ is affine. For every affine open $U \subseteq X_0$, $\mathrm{pr}_1^{-1}(U)$ is affine with $\Gamma(Z, \mathrm{pr}_1^{-1}(U)) \cong \Gamma(X_0, U) \otimes_O O'$. Applying~(b) to $\Gamma(X_0, U) \hookrightarrow K_L$ shows $\Gamma(Z, \mathrm{pr}_1^{-1}(U))$ embeds into $K_{L'}$ with fraction field $K_{L'}$ and image $\calO_{L'}[\Gamma(X_0, U)]$. In particular, every $\Gamma(Z, \mathrm{pr}_1^{-1}(U))$ is a domain, and intersecting affine opens around $\eta_{X_0}$ shows $Z$ has a unique generic point specializing to every point and reduced stalks, so $Z$ is integral with $\kappa(\eta_Z) \xrightarrow{\sim} K_{L'}$ compatibly on every $\mathrm{pr}_1^{-1}(U)$, yielding $M'$.
+
+For each affine open $U \subseteq X_0$, let $A_U \subseteq K_L$ be the image of $\Gamma(X_0, U)$. Since $X_0$ is locally of finite type over $O$ and has normal stalks ($M.\mathrm{stalkSpace} = s.\calX$ is a separated variety), $A_U$ is an affine chart of $s.\calX$; its base change $B_U := \calO_{\ol{F}}[A_U]$ is an affine chart of $\calX$ defined over $L$ (hence over $L'$), and one checks $(B_U)|_{L'} = \calO_{L'}[A_U] = \mathrm{im}(\Gamma(Z, \mathrm{pr}_1^{-1}(U)))$ (\code{coe_descend_ascend_eq_adjoin}). Because $B_U$ is defined over $L'$, $\mathrm{spec}((B_U)|_{L'}) = (\mathrm{spec}(B_U))|_{L'}$ (\code{chartSpecDescends_of_adjoin_of_localization}). For any $z \in Z$, choosing affine $U \ni \mathrm{pr}_1(z)$ places $M'.\mathrm{stalkSubalgebra}(z) \in \mathrm{spec}((B_U)|_{L'}) = (\mathrm{spec}(B_U))|_{L'} \subseteq s'.\calX$. Conversely, for any $R \in \calX$, $R|_L \in s.\calX$ corresponds to $x \in U \subseteq X_0$; then $R|_L \in \mathrm{spec}(A_U)$ implies $R \in \mathrm{spec}(B_U)$ (by valuative separatedness of $\calX$, \code{mem_spec_ascend}), so $R|_{L'} \in \mathrm{spec}((B_U)|_{L'})$ is realized by a point $z \in \mathrm{pr}_1^{-1}(U)$. Hence $M'.\mathrm{stalkSpace} = s'.\calX$.
+\end{proof}
+
+\begin{proposition}[Flat base change of blowups, coherence, normalized blowup identification, radicality, and affine toric charts]
+\label{prop:blowup-ident}
+Let $O \to O'$ be a homomorphism of DVRs with uniformizers $\varpi \in O$, $\varpi' \in O'$ and $\varpi = (\varpi')^m$ ($m > 0$). Let $Z \xrightarrow{p_Z} \Spec O'$ be an integral separated, locally finite-type, quasi-compact, flat scheme with $M_Z\colon \mathrm{ValuedFunctionFieldModel}(Z, v_k, K_s)$ satisfying $M_Z.\mathrm{baseFunction}(p_Z)(y) = \kappa'(y)$ and \code{IsSeparatedVariety} on $M_Z.\mathrm{stalkSpace}$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textnormal{(\code{flat_over_dvr}, \code{blowupBaseChange})} $O \to O'$ is flat. Hence, for any blowup $\pi\colon W \to X_0$ along an ideal sheaf $J$ supported in $f^{-1}(s_O)$, the base change $b\colon W' := W_{O'} \to Z := X_{0,O'}$ is the blowup along $I := \mathrm{pr}_1^* J$, whose support lies in $p_Z^{-1}(s_{O'})$ (Stacks Project, Tag~\texttt{0805}).
+  \item \textnormal{(\code{ideal_of_idealSheaf})} For any ideal sheaf $I$ on $Z$ with $\supp(I) \subseteq p_Z^{-1}(s_{O'})$, the model-space ideal sheaf $\frakJ := M_Z.\mathrm{idealOfIdealSheaf}(I)$ is coherent on $M_Z.\mathrm{stalkSpace}$ and cosupported in $(\kappa'\varpi')$.
+  \item \textnormal{(\code{normalModel})} Let $b\colon W' \to Z$ be the blowup along $I$ (with $\supp(I) \subseteq p_Z^{-1}(s_{O'})$), let $p_W := p_Z \circ b$, and let $\nu\colon V' \to W'$ be finite such that $p_W \circ \nu$ is flat, every stalk of $V'$ is an integrally closed domain, and $\nu$ is an isomorphism over $U := p_W^{-1}(\Spec O' \setminus \{s_{O'}\})$. Then $V'$ is integral and carries $M'\colon \mathrm{ValuedFunctionFieldModel}(V', v_k, K_s)$ with
+  \[
+    M'.\mathrm{stalkSpace} = \widetilde{\Bl}_{\frakJ}(M_Z.\mathrm{stalkSpace})
+    \qquad \text{and} \qquad
+    M'.\mathrm{baseFunction}(p_W \circ \nu)(y) = \kappa'(y).
+  \]
+  \item \textnormal{(\code{radical_of_reduced})} If the special fibre $V' \times_{\Spec O'} \Spec \kappa(O')$ is reduced, then for every $S \in M'.\mathrm{stalkSpace}$, the ideal $(\kappa'\varpi') S$ is radical in $S$.
+  \item \textnormal{(\code{chart_of_toric})} If $p_W \circ \nu\colon V' \to \Spec O'$ is locally toric and every stalk of $V'$ is integrally closed, then for every $v \in V'$ there exist an affine chart $A \subseteq K_s$ with $M'.\mathrm{stalkSubalgebra}(v) \in \mathrm{spec}(A)$, sharp $\mathrm{nr}\colon \ZZ^n \to \ZZ^{k'}$, $q_0$ with $\mathrm{nr}_i(q_0) = 1$, uniformizer $\varpi_2 \in O'$, and an \'etale ring map $\varphi\colon \Toric(O', Q(\mathrm{nr}), q_0, s_1, \varpi_2) \to A$ compatible with $\kappa'$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Since $\varpi = (\varpi')^m \ne 0$ in $O'$, $\ker(O \to O')$ cannot be $\frakm_O = (\varpi)$, so $O \to O'$ is injective; a torsion-free module over a DVR is flat. Pulling back the effective Cartier divisor $\pi^* J$ along the flat map $W_{O'} \to W$ yields an effective Cartier divisor, and the universal property of blowups commutes with flat base change (\code{blowupFlatBaseChange}). If $x \in \supp(\mathrm{pr}_1^* J)$, then $\mathrm{pr}_1(x) \in \supp(J) \subseteq f^{-1}(s_O)$, so $p_Z(x)$ maps to $s_O$ under $\Spec O' \to \Spec O$, forcing $p_Z(x) = s_{O'}$ (since $\varpi \ne 0$ in $O'$).
+
+(b) Notice first that $p_Z(\eta_Z) \ne s_{O'}$ (\code{genericPoint_model}): otherwise $\varpi'$ would vanish in $\kappa(\eta_Z) = \calO_{Z,\eta_Z}$, contradicting $M_Z.\mathrm{baseFunction}(p_Z)(\varpi') = \kappa'(\varpi') \ne 0$. Since $Z$ is separated over $\Spec O'$, $M_Z.\mathrm{stalkSubalgebra}$ is injective on points of $Z$. On any affine open $U \subseteq Z$, $\Gamma(Z, U)$ is finite type over the Noetherian ring $O'$, hence Noetherian, so $I(U)$ has a finite generating set $G$; moreover, for any prime $\frakp \supseteq I(U)$, the corresponding point $y \in U$ lies in $\supp(I) \subseteq p_Z^{-1}(s_{O'})$, so $\varpi'|_U \in \frakp$, giving $\varpi'|_U \in \sqrt{I(U)}$. By normality of stalks on $M_Z.\mathrm{stalkSpace}$, the image $A_U$ of $\Gamma(Z, U)$ in $K_s$ is an affine chart with $\mathrm{spec}(A_U) = \{M_Z.\mathrm{stalkSubalgebra}(y) \mid y \in U\}$, and $\frakJ(M_Z.\mathrm{stalkSubalgebra}(y))$ is generated by the image of $G$ for all $y \in U$ (\code{idealOfIdealSheaf_point_eq_span}). The image of $G$ contains a nonzero element (else $I(U) = 0$, placing $\eta_Z \in \supp(I) \subseteq p_Z^{-1}(s_{O'})$, contradiction), proving coherence. Finally, $(\varpi'|_U)^N \in I(U)$ gives $(\kappa'\varpi')^N \in \frakJ(S)$ at every $S$, proving cosupport in $(\kappa'\varpi')$.
+
+(c) Since $\eta_Z \notin \supp(I)$, $b\colon W' \to Z$ is a proper birational morphism of integral schemes, isomorphic over a dense open $U_0 \ni \eta_Z$, and the induced model $M_W$ satisfies $M_W.\mathrm{stalkSpace} = \Bl_\frakJ(M_Z.\mathrm{stalkSpace})$ (the unnormalized blowup model space, \code{BlowupStalkSpace.lean}). Since $\eta_{W'} \in U = p_W^{-1}(\Spec O' \setminus \{s_{O'}\})$, $U$ is dense in $W'$.
+
+We next prove $V'$ is integral (\code{integralModel}): $V'$ is reduced because every stalk is a domain, and $\nu^{-1}(U) \cong U$ is irreducible. To show $\nu^{-1}(U)$ is \emph{dense} in $V'$, suppose a nonempty open $A \subseteq V'$ were disjoint from $\nu^{-1}(U)$. Letting $s \in \Gamma(V', V')$ be the pullback of $\varpi' \in O'$, we have $D(s) \subseteq \nu^{-1}(U)$, so $D(s|_A) = \emptyset$; since $V'$ is reduced, $s|_A = 0$. Pick $v \in A$; then the stalk map $\calO_{\Spec O', (p_W \circ \nu)(v)} \to \calO_{V', v}$ sends the nonzero germ of $\varpi'$ to $0$. Because $p_W \circ \nu$ is flat, this stalk map is flat (hence torsion-free), forcing $1 = 0$ in $\calO_{V', v}$, contradiction! Thus $\nu^{-1}(U)$ is dense and irreducible, so $V'$ is integral.
+
+Since $\nu\colon V' \to W'$ is isomorphic over the dense open $U$, $V'$ inherits a compatible model $M'$ with $M'.\mathrm{baseFunction}(p_W \circ \nu)(y) = \kappa'(y)$. We claim $M'.\mathrm{stalkSpace} = \mathrm{normalizationSpace}(M_W.\mathrm{stalkSpace})$ (\code{finite_normalization}):
+\begin{itemize}[nosep]
+  \item[$(\subseteq)$] Let $x' \in V'$, pick an affine open $U_1 \ni \nu(x')$ in $W'$, and put $W_1 := \nu^{-1}(U_1)$ (affine as $\nu$ is finite). Since $\Gamma(W', U_1) \to \Gamma(V', W_1)$ is finite, $\Gamma(V', W_1)$ is integral over $\Gamma(W', U_1)$ and integrally closed (as every stalk of $V'$ is integrally closed). Any $z \in K_s$ integral over $R := M_W.\mathrm{stalkSubalgebra}(\nu(x'))$ admits a denominator $m \in \Gamma(W', U_1)$ that is a unit at $\nu(x')$ with $m z$ integral over $\Gamma(W', U_1)$, hence $m z \in \Gamma(V', W_1)$, so $z \in M'.\mathrm{stalkSubalgebra}(x')$. Conversely every element of $M'.\mathrm{stalkSubalgebra}(x')$ is a fraction of elements of $\Gamma(V', W_1) \subseteq \widetilde{R}$ with denominator a unit at $x'$. Thus $M'.\mathrm{stalkSubalgebra}(x') \in \mathrm{spec}(\widetilde{R})$ and dominates $R$.
+  \item[$(\supseteq)$] Conversely, let $R' \in \mathrm{spec}(\widetilde{R})$ dominate $R = M_W.\mathrm{stalkSubalgebra}(x)$, and pick affine $U_1 \ni x$ with $W_1 = \nu^{-1}(U_1)$. Since $\Gamma(V', W_1)$ is integral over $\Gamma(W', U_1) \subseteq R$, $\Gamma(V', W_1) \subseteq \widetilde{R} \subseteq R'$; contracting $\frakm^{\mathrm{nu}}_{R'}$ yields a prime $\frakp$ of $\Gamma(V', W_1)$ corresponding to $x' \in W_1$. An element of $\Gamma(V', W_1)$ is a unit at $x'$ iff it is a unit in $R'$, giving $M'.\mathrm{stalkSubalgebra}(x') \subseteq R'$; clearing denominators of $c/d \in R'$ ($c, d \in \widetilde{R}$, $d \in (R')^\times_{\mathrm{in}}$) by units $m_1, m_2 \in \Gamma(W', U_1)$ at $x$ gives $c/d = (b_1 m_2)/(b_2 m_1) \in M'.\mathrm{stalkSubalgebra}(x')$.
+\end{itemize}
+Finally, for any model space $\calW$ and ideal sheaf $\frakJ$, $\mathrm{normalizationSpace}(\Bl_\frakJ(\calW)) = \widetilde{\Bl}_\frakJ(\calW)$ (\code{normalModel_eq_space}), because localizations of $\widetilde{B}$ (for $B = R[\frakJ(R)/j]$) biject with localizations of $\widetilde{B_\frakq}$ ($\frakq \in \Spec B$) by clearing denominators of integral elements.
+
+(d) For any affine open $U \subseteq V'$, the special fibre over $U$ is $\Spec(\Gamma(V', U) \otimes_{O'} \kappa(O')) \cong \Spec(\Gamma(V', U)/(\varpi'))$, which is open in the reduced special fibre of $V'$, hence reduced; thus $(\varpi')$ is radical in $\Gamma(V', U)$. Localization commutes with taking radicals, so $(\varpi')$ is radical in $\calO_{V', v} \cong M'.\mathrm{stalkSubalgebra}(v)$ for every $v \in V'$.
+
+(e) Given $v \in V'$, choose a toric chart $h\colon U \to \Spec \Toric(O', Q(\mathrm{nr}), q_0, s_1, \varpi_2)$ around $v$, and shrink $U$ to an affine open $W_0 \ni v$ ($W_0 \subseteq U$). Then $W_0 \to \Spec \Toric$ is \'etale between affines, giving an \'etale ring map $\psi_T\colon \Toric \to \Gamma(V', W_0)$. By Gordan's lemma (\code{monomialCone_fg}), $Q(\mathrm{nr})$ is finitely generated, so $\Toric$ is finite type over $O'$; composing with the \'etale (hence finite-type) map $\psi_T$ shows $\Gamma(V', W_0)$ is finite type over $O'$. Since every stalk of $V'$ is integrally closed, the image $A$ of $\Gamma(V', W_0)$ in $K_s$ is an affine chart with $M'.\mathrm{stalkSubalgebra}(v) \in \mathrm{spec}(A)$, and transporting $\psi_T$ along $\Gamma(V', W_0) \xrightarrow{\sim} A$ gives $\varphi\colon \Toric \to A$.
+\end{proof}
+
+\section{From \'Etale Toric Charts to Log Coordinates and Assembly of \code{goodModel}}
+\label{sec:logcoords-assembly}
+
+We now prove the core extraction theorem converting an \'etale toric chart into explicit \code{LogCoordinates} over a discrete form $L'$ (Section~\ref{subsec:toric-to-log}), the coordinate-lifting theorem from $L'$ to $\calO_{\ol{F}}$ (Section~\ref{subsec:coord-lift}), and the final assembly of Theorem~\ref{thm:D} (Section~\ref{subsec:assembly-D}).
+
+\subsection{\'Etale toric charts yield log coordinates}
+\label{subsec:toric-to-log}
+
+\begin{theorem}[Log coordinates from an \'etale toric chart]
+\label{thm:toric-to-log}
+\textnormal{(\code{exists_logCoordinates_of_etale_toricChart})}
+Let $(k, v_k)$ be a discretely valued field with DVR $O' \xrightarrow{\kappa'} \calO_k$ having $\operatorname{char}(\kappa(O')) = 0$, and let $K_s/k$ be a field extension. Let $A \subseteq K_s$ be an affine chart, let $\mathrm{nr}\colon \ZZ^n \to \ZZ^{k'}$ and $q_0 \in \ZZ^n$ satisfy $\mathrm{nr}_i(q_0) = 1$ for all $i$, let $\varpi, \varpi_1 \in O'$ be uniformizers, and let $\varphi\colon T := \Toric(O', Q(\mathrm{nr}), q_0, s, \varpi) \to A$ be an \'etale ring homomorphism satisfying $\varphi(y) = \kappa'(y)$ in $K_s$ for all $y \in O'$. Then for every $S = A_\frakp \in \mathrm{spec}(A)$ with $\kappa'(\varpi_1) \in \frakm^{\mathrm{nu}}_S$, there exists a log coordinate system $C\colon \mathrm{LogCoordinates}(S, S\cdot\{\kappa'(\varpi_1)\})$ with $C.m > 0$.
+\end{theorem}
+
+\begin{proof}
+Because $\varpi$ and $\varpi_1$ are uniformizers of the DVR $O'$, they are associates in $O'$, so $\kappa'(\varpi_1) \in \frakm^{\mathrm{nu}}_S$ implies $\kappa'(\varpi) \in \frakm^{\mathrm{nu}}_S$. Since $\varphi(\chi^{q_0}) = \kappa'(\varpi)$ in $A$, we have $\varphi(\chi^{q_0}) \in \frakp$.
+
+\emph{Step 1: Lattice monomials and nonempty active face set $I$ (\code{LatticeMonomial.lean}).}
+For any $a \in \ZZ^n$, set $N(a) := \sum_{i=1}^{k'} \max(0, -\mathrm{nr}_i(a)) \in \NN$, so $a + N(a) q_0 \in Q := Q(\mathrm{nr})$. Define
+\[
+  \varepsilon(a) := \varphi(\chi^{a + N(a) q_0}) \cdot \kappa'(\varpi)^{-N(a)} \in K_s^\times.
+\]
+Using $\varphi(\chi^{q_0}) = \kappa'(\varpi)$, $\varepsilon(a)$ is independent of any shift $N \ge N(a)$ with $a + N q_0 \in Q$, so $\varepsilon\colon \ZZ^n \to K_s^\times$ is a group homomorphism satisfying $\varepsilon(a) = \varphi(\chi^a)$ for $a \in Q$ and $\varepsilon(q_0) = \kappa'(\varpi)$.
+
+Define the set of \emph{active face indices} at $\frakp$:
+\[
+  I := \bigl\{i \in \{1,\dots,k'\} \;\big|\; \forall a \in Q,\; \varphi(\chi^a) \notin \frakp \implies \mathrm{nr}_i(a) = 0\bigr\}.
+\]
+For each $i \notin I$, pick $w_i \in Q$ with $\varphi(\chi^{w_i}) \notin \frakp$ and $\mathrm{nr}_i(w_i) > 0$, and put $f_0 := \sum_{i \notin I} w_i \in Q$. By primality of $\frakp$, $\varphi(\chi^{f_0}) \notin \frakp$, while $\mathrm{nr}_i(f_0) = 0$ for $i \in I$ and $\mathrm{nr}_i(f_0) > 0$ for $i \notin I$. In particular, $I$ is \emph{nonempty}: if $I = \emptyset$, then $\mathrm{nr}_i(f_0) \ge 1$ for all $i$, so $f_0 - q_0 \in Q$ and $\varphi(\chi^{f_0}) = \varphi(\chi^{f_0 - q_0})\varphi(\chi^{q_0}) \in \frakp$, contradiction! Hence $m := |I| > 0$ (and $k' > 0$).
+
+For any $w \in \ZZ^n$ with $\mathrm{nr}_i(w) \ge 0$ for all $i \in I$, choosing $N \in \NN$ large enough ensures $w + N f_0 \in Q$, while $\varphi(\chi^{N f_0}) \notin \frakp$ is a unit in $S = A_\frakp$; therefore $\varepsilon(w) = \varphi(\chi^{w + N f_0}) / \varphi(\chi^{N f_0}) \in S$. Moreover:
+\begin{itemize}[nosep]
+  \item if $\mathrm{nr}_i(w) = 0$ for all $i \in I$, the same holds for $-w$, so $\varepsilon(w) \in S^\times_{\mathrm{in}}$;
+  \item if $\mathrm{nr}_i(w) \ge 0$ for all $i \in I$ and $\mathrm{nr}_{i_1}(w) > 0$ for some $i_1 \in I$, then $\mathrm{nr}_{i_1}(w + N f_0) = \mathrm{nr}_{i_1}(w) > 0$ forces $\varphi(\chi^{w + N f_0}) \in \frakp$ (by definition of $I$), so $\varepsilon(w) \in \frakm^{\mathrm{nu}}_S$.
+\end{itemize}
+
+\emph{Step 2: Adapted lattice basis $(l, q_0, b)$ (\code{CommonKernelLattice.lean}).}
+Set $L_I := \{a \in \ZZ^n \mid \forall i \in I,\, \mathrm{nr}_i(a) = 0\}$ and $N_I := L_I + \ZZ q_0 \le \ZZ^n$. Fix $i_0 \in I$. We claim $\ZZ^n / N_I$ is torsion-free: if $d_0 y = l + \beta q_0$ ($d_0 \in \ZZ \setminus \{0\}$, $l \in L_I$, $\beta \in \ZZ$), evaluating $\mathrm{nr}_{i_0}$ gives $d_0 \mathrm{nr}_{i_0}(y) = \beta$, so $d_0(y - \mathrm{nr}_{i_0}(y) q_0) = l \in L_I$, hence $y - \mathrm{nr}_{i_0}(y) q_0 \in L_I$ (as $\ZZ$ is torsion-free) and $y \in N_I$. Choosing a $\ZZ$-basis $l = (l_1,\dots,l_\ell)$ of $L_I$ and lifting a $\ZZ$-basis of the free quotient $\ZZ^n / N_I$ to $b = (b_1,\dots,b_r)$ yields a $\ZZ$-basis $(l_1,\dots,l_\ell, q_0, b_1,\dots,b_r)$ of $\ZZ^n$ (with $\ell + r + 1 = n$).
+
+\emph{Step 3: Units $e$, polytope constants $t$, sharpness, and monomial ideal (\code{LogCoordinateUnits.lean}).}
+Enumerate $I = \{i_1,\dots,i_m\}$, and set
+\[
+  e_j := \varepsilon(b_j) \in K_s^\times \quad (1 \le j \le r), \qquad
+  t_{\alpha, j} := \kappa'(\varpi)^{\mathrm{nr}_{i_\alpha}(b_j)} \in k^\times \quad (1 \le \alpha \le m,\; 1 \le j \le r).
+\]
+Every nonzero $a \in k$ writes as $a = u \cdot \kappa'(\varpi)^v$ with $v_k(u) = 1$ and $v \in \ZZ$. Because $0 < v_k(\kappa'(\varpi)) < 1$, we have $v_k(\kappa'(\varpi)^z) \le 1 \iff z \ge 0$. Hence, for $q = (a, \gamma) \in k^\times \times \ZZ^r$ with $a = u \kappa'(\varpi)^v$ and $w(q) := v q_0 + \sum_{j=1}^r \gamma_j b_j \in \ZZ^n$,
+\[
+  q \in Q_t \iff \forall \alpha \in \{1,\dots,m\},\; v + \mathrm{nr}_{i_\alpha}\Bigl(\sum_{j=1}^r \gamma_j b_j\Bigr) \ge 0
+  \iff \forall i \in I,\; \mathrm{nr}_i(w(q)) \ge 0,
+\]
+and $\mu_e(q) = u \cdot \varepsilon(w(q))$. From this dictionary we read off three facts immediately:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \emph{Sharpness \textnormal{(sharp)}:} If both $q$ and $(a^{-1}, -\gamma)$ lie in $Q_t$, then $\mathrm{nr}_i(w(q)) = 0$ for all $i \in I$, so $w(q) = v q_0 + \sum_j \gamma_j b_j \in L_I = \operatorname{span}_\ZZ(l_1,\dots,l_\ell)$. Uniqueness of coordinates in the $\ZZ$-basis $(l, q_0, b)$ forces $\gamma = 0$.
+  \item \emph{Non-invertible monomials lie in $\frakm^{\mathrm{nu}}_S$:} If $q \in Q_t$ ($a \ne 0$) and $(a^{-1}, -\gamma) \notin Q_t$, then $\mathrm{nr}_i(w(q)) \ge 0$ for all $i \in I$ with strict inequality for some $i \in I$, so $\mu_e(q) = u \varepsilon(w(q)) \in \frakm^{\mathrm{nu}}_S$ by Step~1.
+  \item \emph{Reverse containment for lattice monomials:} Conversely, write $T_0 := \{\mu_e(q) \mid q \in Q_t,\, a \ne 0,\, (a^{-1}, -\gamma) \notin Q_t\}$ and let $\fraka \subseteq S$ be the $S$-span of $\{\varepsilon(w) \mid \forall i \in I,\, \mathrm{nr}_i(w) \ge 0;\; \exists i \in I,\, \mathrm{nr}_i(w) > 0\}$. Expanding any such $w = \sum_j \alpha_j l_j + \beta q_0 + \sum_j \gamma_j b_j$ gives $\varepsilon(w) = \varepsilon(\sum \alpha_j l_j) \cdot \mu_e(\kappa'(\varpi)^\beta, \gamma)$, where $\varepsilon(\sum \alpha_j l_j) \in S^\times_{\mathrm{in}}$ and $(\kappa'(\varpi)^\beta, \gamma)$ is a non-invertible element of $Q_t$. Hence $\fraka \subseteq S \cdot T_0$.
+\end{enumerate}
+
+\emph{Step 4: Polynomial chart map, residue basis $W$, and maximal ideal generation (\code{LocalizationAlgebra.lean}, \code{MonomialIdealLocalization.lean}, \code{LatticeMonomialIdealSpan.lean}).}
+Because $\varphi\colon T \to A$ is \'etale and $S = A_\frakp$, putting $R_0 := T_{\frakp \cap T}$, the local map $R_0 \to S$ is formally unramified and essentially of finite type. Consequently:
+\begin{equation}
+\label{eq:etale-maxl-res}
+  \frakm^{\mathrm{nu}}_S = S \cdot \varphi(\frakp \cap T)
+  \qquad \text{and} \qquad
+  \kappa(S) \text{ is algebraic over } \kappa(R_0).
+\end{equation}
+Define the $O'$-algebra homomorphism $\Theta\colon O'[U_1,\dots,U_\ell, Z_1,\dots,Z_s] \to S$ sending $U_j \mapsto \varepsilon(l_j) \in S^\times_{\mathrm{in}}$ and $Z_j \mapsto \varphi(Z_j)$, and set $U_{\mathrm{prod}} := \prod_{j=1}^\ell \varepsilon(l_j) \in S^\times_{\mathrm{in}}$. Every monomial $\chi^a$ ($a \in Q$) either has $\mathrm{nr}_i(a) > 0$ for some $i \in I$ (so $\varphi(\chi^a) = \varepsilon(a) \in \fraka$) or lies in $L_I = \operatorname{span}_\ZZ(l_1,\dots,l_\ell)$, in which case multiplying by a power $U_{\mathrm{prod}}^N$ clears negative exponents in the $l$-basis. Hence for every $t_0 \in T$, there exist $G \in O'[U_1,\dots,U_\ell, Z_1,\dots,Z_s]$ and $N \in \NN$ such that
+\begin{equation}
+\label{eq:theta-approx}
+  \varphi(t_0) \cdot U_{\mathrm{prod}}^N - \Theta(G) \in \fraka.
+\end{equation}
+Moreover, if $E \in O'[U, Z]$ reduces to $0$ modulo $\frakm_{O'} = (\varpi)$, then every coefficient of $E$ is divisible by $\varpi$, and since $\kappa'(\varpi) = \varepsilon(q_0) \in \fraka$ (as $I \ne \emptyset$ and $\mathrm{nr}_i(q_0) = 1$), we have $\Theta(E) \in \fraka$.
+
+Write $x = (x_1,\dots,x_{\ell+s}) \in \kappa(S)^{\ell+s}$ for the residues of the generators $\bigl(\varepsilon(l_1),\dots,\varepsilon(l_\ell),\allowbreak \varphi(Z_1),\dots,\varphi(Z_s)\bigr)$ in $\kappa(S)$. By~\eqref{eq:etale-maxl-res} and~\eqref{eq:theta-approx} (noting $\fraka \subseteq \frakm^{\mathrm{nu}}_S$), $\kappa(R_0)$ is contained in the subfield $\kappa(O')(x) \subseteq \kappa(S)$, so $\kappa(S)$ is algebraic over $\kappa(O')(x)$. Choose a maximal $\kappa(O')$-algebraically independent subset $J \subseteq \{1,\dots,\ell+s\}$ of cardinality $d := |J|$, and put $c_0 := \ell + s - d$.
+
+We construct $c_0$ polynomials $g_1,\dots,g_{c_0} \in \ker(\mathrm{ev}_x\colon \kappa(O')[U, Z] \to \kappa(S))$ that generate $\ker(\mathrm{ev}_x)$ \emph{generically} (\code{GenericRelationGenerators.lean}): setting $D_0 := \kappa(O')[X_j : j \in J]$, the prime $\frakq_0 := \ker(\mathrm{ev}_x)$ in $D_0[X_i : i \notin J]$ is disjoint from $D_0 \setminus \{0\}$ and every variable $X_i$ ($i \notin J$) is algebraic over $\Frac(D_0)$. Proceeding by induction on $c_0 = |\{i \notin J\}|$, pick a nonzero polynomial $f_1 \in \frakq_0 \cap D_0[X_{i_1}]$ of minimal degree in $X_{i_1}$; by pseudo-division over $D_0$ by $f_1$, every element of $\frakq_0 \cap D_0[X_{i_1}]$ becomes a multiple of $f_1$ after multiplying by a power of the leading coefficient $\delta \in D_0 \setminus \{0\}$, and passing to $D_1 := D_0[X_{i_1}]/(\frakq_0 \cap D_0[X_{i_1}])$ inductively produces $g_1,\dots,g_{c_0} \in \ker(\mathrm{ev}_x)$ such that for every $f \in \ker(\mathrm{ev}_x)$ there exists $h \notin \ker(\mathrm{ev}_x)$ with $h f \in (g_1,\dots,g_{c_0})$.
+
+Lift each $g_j$ to $\widetilde{G}_j \in O'[U, Z]$, so $\Theta(\widetilde{G}_j) \in \frakm^{\mathrm{nu}}_S$. For any $t_0 \in \frakp \cap T$, take $G, N$ as in~\eqref{eq:theta-approx}; then $\Theta(G) \in \frakm^{\mathrm{nu}}_S$, so the generic generation lifts to $h \in O'[U, Z]$ with $\Theta(h) \in S^\times_{\mathrm{in}}$ and polynomials $q_1,\dots,q_{c_0}$ such that $E := h G - \sum_{j=1}^{c_0} q_j \widetilde{G}_j$ vanishes modulo $\frakm_{O'}$, whence $\Theta(E) \in \fraka \subseteq S \cdot T_0$. Dividing by the units $U_{\mathrm{prod}}^N$ and $\Theta(h)$ writes $\varphi(t_0)$ as an $S$-linear combination of $T_0$ and $\{\Theta(\widetilde{G}_1),\dots,\Theta(\widetilde{G}_{c_0})\}$. By~\eqref{eq:etale-maxl-res},
+\[
+  \frakm^{\mathrm{nu}}_S = S \cdot \bigl(T_0 \cup \{\Theta(\widetilde{G}_1),\dots,\Theta(\widetilde{G}_{c_0})\}\bigr).
+\]
+
+\emph{Step 5: Residue basis $W$ and separability \textnormal{(res)}, \textnormal{(sep)} (\code{ResidueBasisSeparatingPolynomial.lean}).}
+Define $W = (W_1,\dots,W_d) \in S^d$ to be the generators indexed by $J$. Their residues $\ol{W}_1,\dots,\ol{W}_d$ are algebraically independent over $\kappa(O')$, so every $v_k$-primitive polynomial in $k[X_1,\dots,X_d]$ has nonzero reduction over $\kappa(O')$, hence evaluates to a unit in $S$. Moreover, every $f \in S$ has residue $\ol{f} \in \kappa(S)$ algebraic over $E_J := \kappa(O')(\ol{W}_1,\dots,\ol{W}_d)$. Because $\operatorname{char}(\kappa(O')) = 0$, the minimal polynomial of $\ol{f}$ over $E_J$ is \emph{separable} (nonzero derivative at $\ol{f}$). Clearing denominators by a nonzero polynomial in $\kappa(O')[\ol{W}]$ yields $Q \in \kappa(O')[X_0, X_1,\dots,X_d]$ with $Q(\ol{f}, \ol{W}) = 0$ and $(\partial Q / \partial X_0)(\ol{f}, \ol{W}) \ne 0$. Lifting $Q$ to $Q' \in O'[X_0, X_1,\dots,X_d]$ and pushing forward along $\kappa'\colon O' \hookrightarrow k$ yields a $v_k$-primitive polynomial with $Q'(f, W) \in \frakm^{\mathrm{nu}}_S$ and $(\partial Q'/\partial X_0)(f, W) \in S^\times_{\mathrm{in}}$, verifying both~(res) and~(sep).
+
+\emph{Step 6: Transcendence degree lower bound and zero-padding for $y$ (\code{EtaleTranscendenceBound.lean}).}
+Because $A$ is finitely generated over $\calO_k$ with $\Frac(A) = K_s$, $D := \trdeg_k(K_s)$ is finite. By Proposition~\ref{prop:toric-local-props}(c), $T$ is a domain; since $\varphi\colon T \to A \subseteq K_s$ is \'etale (hence flat), $\varphi$ is injective. Shift the $\ell + r$ lattice vectors $l_1,\dots,l_\ell, b_1,\dots,b_r$ into $Q$ by adding $N_j q_0$ to form $v_1,\dots,v_{\ell+r} \in Q$. Because $(q_0, v_1,\dots,v_{\ell+r})$ is $\ZZ$-linearly independent, the shear embedding $T[1/\varpi] \hookrightarrow \Frac(O')[\ker \mathrm{nr}_{i_0}][Z_1,\dots,Z_s]$ shows that the $\ell + r + s$ elements $\{\varphi(\chi^{v_1}),\dots,\varphi(\chi^{v_{\ell+r}}), \varphi(Z_1),\dots,\varphi(Z_s)\}$ are algebraically independent over $k$ inside $K_s$ (\code{card_le_trdeg}), whence $\ell + r + s \le D$.
+
+Since $c_0 + d = \ell + s$, we have $c_0 \le c := D - r - d$. Define $y = (y_1,\dots,y_c) \in K_s^c$ by setting $y_j := \Theta(\widetilde{G}_j)$ for $1 \le j \le c_0$ and $y_j := 0 \in \frakm^{\mathrm{nu}}_S$ for $c_0 < j \le c$. Then $r + c + d = D = \trdeg_k(K_s)$ (verifying~(dim)), adding $0$ does not change $S \cdot (T_0 \cup \{y_1,\dots,y_c\}) = \frakm^{\mathrm{nu}}_S$ (verifying~(maxl)), axiom~(hor) is vacuous because $m = |I| > 0$, and~(bdry) holds with $\kappa'(\varpi_1)$.
+\end{proof}
+
+\subsection{Lifting log coordinates from a discrete form to \texorpdfstring{$\calO_{\ol{F}}$}{O\_Fbar}}
+\label{subsec:coord-lift}
+
+\begin{proposition}[Coordinate lift from a form to $\calO_{\ol{F}}$; \code{coordinateLift}]
+\label{prop:coord-lift}
+Let $g$ be a rank-one base over an algebraically closed field $\bar{k}$ of characteristic $0$, let $K/\ol{F}$ be a function field, let $L$ be a function field form of $K/\ol{F}$, and let $R \subseteq K$ be a vertical $\calO_{\ol{F}}$-subalgebra defined over $L$ (meaning $R$ is the localization of $\calO_{\ol{F}}[R|_L]$ at the ideal generated by $\frakm^{\mathrm{nu}}_{R|_L}$ and $\{c \in \ol{F} \mid v_{\ol{F}}(c) < 1\}$) whose nonunits $\frakm^{\mathrm{nu}}_R$ form an $R$-submodule of $K$. Suppose $R|_L$ carries a log coordinate system $C' = (r, c, d, m, e', t', y', W')$ relative to $R|_L \cdot \{\varpi_L\}$ with $m > 0$. Then $R$ carries a log coordinate system $C$ relative to $\pi_g(R)$ having the exact same data $(r, c, d, m, \iota_L(e'), t', \iota_L(y'), \iota_L(W'))$.
+\end{proposition}
+
+\begin{proof}
+Write $S := R|_L$ and $\mathcal{S}_{\mathrm{sm}} := \{c \in \ol{F} \mid v_{\ol{F}}(c) < 1\}$. Since $R$ is vertical ($\pi \in \frakm^{\mathrm{nu}}_R$), every $c \in \mathcal{S}_{\mathrm{sm}}$ satisfies $c^N / \pi \in \calO_{\ol{F}} \subseteq R$ for large $N$, so $c \in \frakm^{\mathrm{nu}}_R$, and hence $R \cdot \mathcal{S}_{\mathrm{sm}} \subseteq \frakm^{\mathrm{nu}}_R$.
+
+\emph{Step 1: Small-constant approximation (\code{BaseChangeSubalgebraApproximation.lean}).}
+Because $E_0 \subseteq L.E$ surjects onto $\bar{k}$, every $c \in \calO_{\ol{F}}$ decomposes as $c = c_0 + \delta$ with $c_0 \in \calO_L$ and $v_{\ol{F}}(\delta) < 1$. Consequently, every element of $\calO_{\ol{F}}[S]$ has the form $s_0 + \sum_i \delta_i s_i$ with $s_0, s_i \in S$ and $\delta_i \in \mathcal{S}_{\mathrm{sm}}$. If $b = s_0 + \eta$ ($\eta \in \calO_{\ol{F}}[S] \cdot \mathcal{S}_{\mathrm{sm}}$) lies outside the extended maximal ideal of $\calO_{\ol{F}}[S]$, then $s_0 \in S^\times_{\mathrm{in}}$, and $b^{-1} - s_0^{-1} = -b^{-1} s_0^{-1} \eta \in R \cdot \mathcal{S}_{\mathrm{sm}}$. By induction on generators of the localization $R$, every $x \in R$ admits $x_0 \in S$ with $x - x_0 \in R \cdot \mathcal{S}_{\mathrm{sm}} \subseteq \frakm^{\mathrm{nu}}_R$; moreover, if $x \in \frakm^{\mathrm{nu}}_R$, then $x_0 \in \frakm^{\mathrm{nu}}_S$.
+
+\emph{Step 2: Polytope monoid domination (\code{PolytopeMonoidRestriction.lean}).}
+Let $Q_{t'}^{(L)} \subseteq L.E \times \ZZ^r$ and $Q_{t'}^{(\ol{F})} \subseteq \ol{F} \times \ZZ^r$ be the polytope monoids over $L.E$ and $\ol{F}$. Because $m > 0$, for any $a \in \ZZ^r$ we may choose $s_1 \in \{1,\dots,m\}$ maximizing $v_L(\prod_i (t'_{s,i})^{a_i})$ and put $c_0 := (\prod_i (t'_{s_1,i})^{a_i})^{-1} \in L.E^\times$. Then $(c_0, a) \in Q_{t'}^{(L)}$, and every $c \in \ol{F}$ with $(c, a) \in Q_{t'}^{(\ol{F})}$ satisfies $v_{\ol{F}}(c / c_0) \le 1$. Furthermore, if $(c^{-1}, b) \in Q_{t'}^{(\ol{F})}$ and $v_{\ol{F}}(c / c_0) \le 1$, then $(c_0^{-1}, b) \in Q_{t'}^{(L)}$.
+
+\emph{Step 3: Verification of all seven axioms for $C$.}
+\begin{itemize}[nosep]
+  \item \textnormal{(hor):} Vacuous because $m > 0$.
+  \item \textnormal{(sharp):} If $(c, a)$ and $(c^{-1}, -a)$ lie in $Q_{t'}^{(\ol{F})}$ ($c \ne 0$), Step~2 gives $(c_0, a), (c_0^{-1}, -a) \in Q_{t'}^{(L)}$, so sharpness of $C'$ forces $a = 0$.
+  \item \textnormal{(maxl):} For $x \in \frakm^{\mathrm{nu}}_R$, Step~1 writes $x = (x - x_0) + x_0$ with $x_0 \in \frakm^{\mathrm{nu}}_S$ and $x - x_0 \in R \cdot \mathcal{S}_{\mathrm{sm}}$. Every nonzero $\delta \in \mathcal{S}_{\mathrm{sm}}$ is $\mu_e(\delta, 0)$ for the non-invertible element $(\delta, 0) \in Q_{t'}^{(\ol{F})}$ (since $m > 0$ and $v_{\ol{F}}(\delta^{-1}) > 1$), while $x_0$ lies in the $S$-span of $C'$'s generators. Conversely, for any non-invertible $(c, a) \in Q_{t'}^{(\ol{F})}$ ($c \ne 0$), pick $c_0 \in L.E^\times$ dominating $a$: if $(c_0^{-1}, -a) \in Q_{t'}^{(L)}$, then sharpness of $C'$ forces $a = 0$, so non-invertibility gives $v_{\ol{F}}(c) < 1$ and $\mu_e(c,0) = c \in \mathcal{S}_{\mathrm{sm}} \subseteq \frakm^{\mathrm{nu}}_R$; otherwise $(c_0, a)$ is non-invertible in $Q_{t'}^{(L)}$, so $\mu_e(c, a) = (c/c_0) \mu_{e'}(c_0, a) \in \calO_{\ol{F}} \cdot \frakm^{\mathrm{nu}}_S \subseteq \frakm^{\mathrm{nu}}_R$.
+  \item \textnormal{(res) and (sep):} Any $v_{\ol{F}}$-primitive polynomial $P \in \ol{F}[X_1,\dots,X_d]$ is congruent modulo $\mathcal{S}_{\mathrm{sm}}$ to a $v_L$-primitive polynomial $P_0 \in L.E[X_1,\dots,X_d]$ (using $E_0 \twoheadrightarrow \bar{k}$), so $P(W') - P_0(W') \in \frakm^{\mathrm{nu}}_R$ while $P_0(W') \in S^\times_{\mathrm{in}} \subseteq R^\times_{\mathrm{in}}$, whence $P(W') \in R^\times_{\mathrm{in}}$. Given $f \in R$, approximate $f - f_0 \in R \cdot \mathcal{S}_{\mathrm{sm}}$ ($f_0 \in S$); applying (res) and (sep) of $C'$ to $f_0$ yields polynomials $q_0$ over $L.E$ whose evaluations at $(f, W')$ and $(\partial q_0 / \partial X_0)(f, W')$ differ from those at $(f_0, W')$ by elements of the submodule $\frakm^{\mathrm{nu}}_R$, preserving membership in $\frakm^{\mathrm{nu}}_R$ and $R^\times_{\mathrm{in}}$.
+  \item \textnormal{(dim):} Since $\ol{F}/L.E$ is algebraic and $K = \ol{F} \cdot K_L$, $K/K_L$ is algebraic; additivity of transcendence degree in the two towers $L.E \subseteq \ol{F} \subseteq K$ and $L.E \subseteq K_L \subseteq K$ gives $\trdeg_{\ol{F}}(K) = \trdeg_{L.E}(K_L) = r + c + d$ (\code{trdeg_formField_eq_trdeg_valuedField}).
+  \item \textnormal{(bdry):} $\rad_R(\pi_g(R)) = \rad_R(\{\pi\})$ holds tautologically with $\pi \in \ol{F}^\times$, $v_{\ol{F}}(\pi) < 1$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Assembly of Theorem~\texorpdfstring{\ref{thm:D}}{D} (\code{goodModel})}
+\label{subsec:assembly-D}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+We assemble \code{kummerSpace_of_flat_blowup} (\code{KummerBaseChange.lean:136--173}) and \code{goodModel_of_scheme} (\code{GoodModelOfScheme.lean:85--108}):
+\begin{enumerate}[label=\arabic*.,nosep]
+  \item \emph{Form model and residue-char-$0$ DVR (\code{HorizontalVerticalDescent.lean}):} Given a separated variety $\calX \in \mathrm{ModelSpace}(v_{\ol{F}}, K)$ with log coordinates at all non-vertical points, directedness of forms yields a function field form $L$ covering $\calX$ and a form model $s\colon \mathrm{FormModel}(L, \calX)$ (\code{extension_of_variety}). Put $O := \calO_L$ ($\kappa = \id$); $O$ is a DVR, and $g.\rho|_{\calO_L}$ induces $\kappa(O) \hookrightarrow \bar{k}$, giving $\operatorname{char}(\kappa(O)) = 0$ (\code{extension_ring}).
+  \item \emph{Glued scheme and toric Kummer model:} Proposition~\ref{prop:glued-scheme} glues $s.\calX$ to an integral flat, separated, locally finite-type, quasi-compact scheme $f\colon X_0 \to \Spec O$ with $M.\mathrm{stalkSpace} = s.\calX$, and Proposition~\ref{prop:smooth-generic} proves $X_{0, \Frac(O)} \to \Spec \Frac(O)$ is smooth. Applying \code{ExistsLocallyToricModelSchemeForm} to $f$ yields a strict log resolution $\pi\colon W \to X_0$ of $B = X_{0,s}$ along $J$ and a toric Kummer model $(m, O', \varpi, \varpi', V', \nu)$.
+  \item \emph{Normalized blowup and vertical log coordinates over $L'$:} By Proposition~\ref{prop:form-bc}(a)--(c), $O \to O'$ is realized by $L' \ge L$ with $\kappa'\colon O' \xrightarrow{\sim} \calO_{L'}$, $\kappa'(\varpi') = \varpi_{L'}$, $\operatorname{char}(\kappa(O')) = 0$, and $Z := X_{0,O'}$ is an integral flat model with $M_Z.\mathrm{stalkSpace} = s'.\calX$. By Proposition~\ref{prop:blowup-ident}(a)--(c), $W' = W_{O'} \to Z$ is the blowup along $I = \mathrm{pr}_1^* J$, $\frakJ := M_Z.\mathrm{idealOfIdealSheaf}(I)$ is coherent and cosupported in $(\varpi_{L'})$, and $V'$ realizes $M'.\mathrm{stalkSpace} = \widetilde{\Bl}_\frakJ(s'.\calX)$. By Proposition~\ref{prop:blowup-ident}(d), $(\varpi_{L'})$ is radical in every $S' \in \widetilde{\Bl}_\frakJ(s'.\calX)$. By Proposition~\ref{prop:blowup-ident}(e) and Theorem~\ref{thm:toric-to-log}, every $S' \in \widetilde{\Bl}_\frakJ(s'.\calX)$ with $\varpi_{L'} \in \frakm^{\mathrm{nu}}_{S'}$ admits a log coordinate system $C'$ relative to $S' \cdot \{\varpi_{L'}\}$ with $C'.m > 0$.
+  \item \emph{Lifting back to $\calX$ over $\calO_{\ol{F}}$:} Lift the coherent cosupported ideal $\frakJ$ on $s'.\calX$ to a coherent ideal sheaf $J'$ on $\calX$ cosupported in $\pi_g$ (\code{existsIdealOfIdealForm}). Because $(\varpi_{L'})$ is radical in every stalk of $\widetilde{\Bl}_\frakJ(s'.\calX)$, the normalized blowup $\widetilde{\Bl}_{J'}(\calX)$ is defined over $L'$ via a form model $s''$ with $s''.\calX = \widetilde{\Bl}_\frakJ(s'.\calX)$ (\code{normalizedBlowup_isChartDefinedOverForm}), and is a separated variety (\code{isVariety_normalizedBlowup}: valuative separatedness is inherited from $\calX$, and nonemptiness of the affine cover follows from $s''.\calX \ne \emptyset$).
+  \item \emph{Log coordinates at every $R \in \widetilde{\Bl}_{J'}(\calX)$:}
+  \begin{itemize}[nosep]
+    \item If $R$ is \emph{vertical} ($\pi \in \frakm^{\mathrm{nu}}_R$): then $R$ is defined over $L'$ (\code{formModelPoints}), its nonunits $\frakm^{\mathrm{nu}}_R$ form an $R$-submodule of $K$ (\code{nonUnits_sub}), and $\varpi_{L'} \in \frakm^{\mathrm{nu}}_{R|_{L'}}$ (\code{vertical_descent}: if $\varpi_{L'}$ were a unit in $R$, choosing $N$ with $v_{\ol{F}}(\varpi_{L'})^N < v_{\ol{F}}(\pi)$ would place $\pi^{-1} = (\varpi_{L'}^N / \pi)(\varpi_{L'}^{-1})^N \in R$, contradiction). Step~3 gives $C'$ on $R|_{L'} \in \widetilde{\Bl}_\frakJ(s'.\calX)$ with $C'.m > 0$, and Proposition~\ref{prop:coord-lift} lifts $C'$ to a log coordinate system $C$ on $R$ relative to $\pi_g(R)$.
+    \item If $R$ is \emph{non-vertical}: because $J'$ is cosupported in $\pi_g$, $R \in \calX$ (\code{horizontal_normalizedBlowup}), where $R$ already carries log coordinates by hypothesis.
+  \end{itemize}
+\end{enumerate}
+This completes the proof of Theorem~\ref{thm:D} (\code{goodModel}).
+\end{proof}
+
+\section{Human Literature Provenance and External Interfaces}
+\label{sec:provenance}
+
+To maintain strict separation between published human sources, direct reconstructions from the anonymous Lean~4 formalization, and external formal inputs, we record the exact scope of each category:
+
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textbf{Published human literature (live-verified):}
+  \begin{itemize}[nosep]
+    \item G.~Kempf, F.~Knudsen, D.~Mumford, and B.~Saint-Donat, \emph{Toroidal Embeddings~I}, Lecture Notes in Mathematics~339, Springer-Verlag, 1973: Chapters~I, II, and~IV establish the classical characteristic-$0$ route from strict log resolution via Kummer base change and normalization to toroidal embeddings over a curve/DVR, as well as Gordan's lemma for rational polyhedral cones. As noted in Remark~\ref{rem:findings}(i), the formalization's direct \'etale-base-change normalization $C_s = T_s \otimes_{P_s} A_s$ is structurally cleaner than Galois descent on the Kummer cover.
+    \item The Stacks Project (\url{https://stacks.math.columbia.edu}): Lemma~10.106.2 (Tag~\texttt{00NN}: regular local rings are domains), Proposition~10.144.4 (Tag~\texttt{00UE}: \'etale $\implies$ locally standard \'etale), Proposition~10.152.1 (Tag~\texttt{0395}: unramified $\implies$ locally a surjection from a standard \'etale algebra), Lemma~10.163.7 (Tag~\texttt{033B}: smooth over reduced is reduced), Lemma~10.163.9 (Tag~\texttt{033C}: smooth over normal is normal), Lemma~31.33.3 (Tag~\texttt{0805}: blowing up commutes with flat base change), and Theorem~41.14.1 (Tag~\texttt{025G}: open immersion criteria).
+    \item A.~J.~Engler and A.~Prestel, \emph{Valued Fields}, Springer Monographs in Mathematics, 2005: classical Ostrowski theorem and defectlessness of residue-characteristic-$0$ valued fields. Theorem~\ref{thm:B} gives a completely self-contained direct proof of module-finiteness of the integral closure of Gauss rings without invoking Ostrowski's theorem or the Dedekind discriminant.
+  \end{itemize}
+  \item \textbf{External formal interfaces retained at their exact scope:}
+  Theorem~\ref{thm:A}--\ref{thm:D} close row \texttt{OV-D17} completely inside \code{strongSemistableReductionResidueCharZero_of_strictLogResolution} (\code{SemistableReductionOfStrictLogResolution.lean:11--14}). The external inputs supplied by other sections of the formalization remain explicit hypotheses at their exact formal scopes: \code{NoetherianQuasiExcellentOfResidueCharZero} (Section~2 quasi-excellence), \code{StrictLogResolutionTheorem} (Section~2 root~\texttt{R3}), the polynomial-ring / Noether-normalization bridge from \code{GaussRingIntegralClosureFinite} to \code{NormalizationIsFG} (\code{groundConditionOfResidueCharZero_of_noDefect}, part of \texttt{OV-D14}), the frame chart-extraction helper \code{logChartNearGoodPoint_of_rankOneBase} and form-lifting helpers (\code{existsIdealOfIdealForm}, \code{normalizedBlowup_isChartDefinedOverForm}, \code{formModelPoints}) used in Propositions~\ref{prop:smooth-generic} and Theorem~\ref{thm:D}, and the downstream shared pipeline \code{S2}/\code{S5}/\code{S6}/\code{S7} (\code{SemistableReductionTransfer.lean:15--24}, rows \texttt{OV-D15}--\texttt{OV-D16}).
+  \item \textbf{Lean~4 formal anchor verification:} Every theorem, proposition, lemma, and definition in Sections~\ref{sec:setup}--\ref{sec:logcoords-assembly} is mapped with exact \code{file:line} verification against the unpacked Lean~4 source tree in the accompanying machine-verified manifest \code{STEPS.tsv}.
+\end{enumerate}
+
+\end{document}

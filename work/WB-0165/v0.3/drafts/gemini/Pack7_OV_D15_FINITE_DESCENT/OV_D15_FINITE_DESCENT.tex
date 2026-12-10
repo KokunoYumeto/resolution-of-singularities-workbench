@@ -1,0 +1,1289 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=green!45!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Interface Input}
+\newtheorem{convention}[theorem]{Convention}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{edgecase}[theorem]{Boundary Case}
+
+\DeclareRobustCommand{\code}[1]{\texorpdfstring{\ifmmode\text{\normalfont\ttfamily\small\nolinkurl{#1}}\else{\normalfont\ttfamily\small\nolinkurl{#1}}\fi}{#1}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\edim}{\operatorname{edim}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Away}{\operatorname{away}}
+\newcommand{\NBlow}{\operatorname{NBlow}}
+\newcommand{\Norm}{\operatorname{Norm}}
+\newcommand{\Res}{\operatorname{res}}
+\newcommand{\BC}{\operatorname{bc}}
+\newcommand{\Comp}{\operatorname{comp}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\NNR}{\mathbb{R}_{\ge 0}}
+\newcommand{\Oint}{\mathcal{O}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fq}{\mathfrak{q}}
+\newcommand{\fn}{\mathfrak{n}}
+\newcommand{\ft}{\mathfrak{t}}
+\newcommand{\fs}{\mathfrak{s}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cS}{\mathcal{S}}
+
+\title{\textbf{Step S6 (\code{OV-D15}): Descent of Semistable Blowups with Log Charts to a Finite Field Level}\\[0.4em]
+\large Lean-Exact Proof Pack for \code{RES_HUMAN_1_C3}}
+\author{Reconstructed from the anonymous 6 December 2026 Lean~4 repository\\
+by Gemini 4 Neon (Google), extra high effort}
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{quote}
+\small
+\textbf{Provenance, Attribution, and Verification Status.}
+This proof pack reconstructs row \code{OV-D15} (Step~S6, \emph{Descent to a finite field level}, proving \code{semistableBlowupWithLogChartsDescends}) from the anonymous 6~December~2026 Lean~4 formalization of resolution of singularities and semistable reduction (posted by Bhargav Bhatt and J\'anos Koll\'ar at \url{https://www.math.ias.edu/~bhatt/resolutions/index.html}; Bhatt and Koll\'ar posted the link and are not the authors).
+Every theorem statement, proof step, and Lean file/line anchor in this document and in the accompanying \code{STEPS.tsv} has been verified directly against the unpacked Lean~4 source tree (\code{Resolution/Desingularization/}).
+Standard commutative-algebra and scheme-theoretic results from Mathlib are cross-referenced to live-verified Stacks Project tags.
+\emph{No human has checked this paper.}
+All text and diagrams in this pack are dedicated to the public domain under \textbf{CC0~1.0 Universal}.
+\end{quote}
+
+\tableofcontents
+\bigskip
+
+%======================================================================
+\section{Overview, Architecture, and Exact Boundary Contracts}
+\label{sec:overview}
+%======================================================================
+
+\subsection{Role of \code{OV-D15} in the Section~8 Pipeline}
+\label{subsec:role}
+
+In the Section~8 semistable reduction pipeline over a complete rank-one valued field $(E_b, v_E)$ with algebraically closed residue field $k_0$ of characteristic $p > 0$ (encoded by a \code{RankOneBase} $g$ containing both a small discretely valued base subfield $F_0 = g.\code{F}_0 \le E_b$ and the larger base subfield $E_0 = g.\code{E}_0 \le E_b$ with $F_0 \le E_0$), the upstream steps \code{OV-D10}--\code{OV-D13} construct a semistable normalized blowup over some discretely valued intermediate field $L_0 \le E_b$ containing $E_0$ (a \code{DiscreteSubfield} $g$, i.e.\ \code{DiscreteSubfieldOver} $g$ $E_0$).
+At that stage:
+\begin{enumerate}[label=(\roman*)]
+\item Each component function field $K_i/E_b$ ($i \in \operatorname{Fin} h$) has a form $L_i$ over $L_0$, an affine-covered separated model $X_i$ over $\Oint_{E_b}$ defined over $L_i$, and a coherent ideal sheaf $\ft_i$ on $X_i$ cosupported in the special fibre $(\pi)$ such that at every vertical point $R \in \NBlow(X_i, \ft_i)$ the restricted local ring $L_i.\Res(R)$ is semistable, while horizontal points carry log coordinates over $E_b$.
+\item However, $L_0$ is only finitely generated over the large field $E_0$, whereas the downstream step \code{OV-D16} (\code{semistableReductionWithLogCharts_of_etaleOverStandard}, delivered in \code{RES_HUMAN_1_C3_in_004}) requires models and coherent ideals defined over a single discrete subfield $F_0'$ that is \emph{finitely generated over $F_0 = g.\code{F}_0$} (a \code{DiscreteSubfieldOverFracField} $g$, i.e.\ \code{DiscreteSubfieldOver} $g$ $F_0$), together with explicit \'etale log-chart covers (semistable or generic-fibre) and regularity/strict semistability of every local ring on the descended normalized blowup $\NBlow(F_i.\code{formSpace}(X_i), \fs_i)$.
+\end{enumerate}
+
+Row \code{OV-D15} bridges this exact gap. Its master theorem \code{semistableBlowupWithLogChartsDescends} (\code{FormDescent/LogChartBlowups/SemistableReductionWithLogCharts.lean:483--490}) turns \code{ExistsSemistableBlowupForm}~$g$ into \code{ExistsSemistableBlowupWithLogCharts}~$g$ by assembling seven modular pillars (\code{h0}--\code{h6}) through \code{semistableBlowupWithLogChartsDescends_of_chartDescent} (\code{FormDescent/LogChartBlowups/SemistableBlowupDescent.lean:14--43}) and \code{semistableBlowupDescendsToFracField_of_chartDescents} (\code{FormDescent/ChartFormDescent/ChartFormDescent.lean:72--74}).
+
+\begin{remark}[Characteristic-Independence and Equal-Characteristic Horizontal Descent]
+\label{rem:char-independence}
+Every core descent file in \code{ResidueCharP/ChartFormDescent/RegularSemistableLocalRings/} is completely characteristic-free (and is also reused in residue characteristic~$0$, row \code{OV-D17}).
+One subtlety deserves explicit emphasis because of an older mixed-characteristic module in the repository:
+the file \code{ResidueCharP/ChartFormDescent/RegularSemistableLocalRings/SemistableChartCover.lean} proves horizontal chart covering only under an extra hypothesis \code{CharZero}~$g.E_b$ (using separability of $E_b/L.E$).
+By contrast, the theorem actually wired into \code{semistableBlowupWithLogChartsDescends} is \code{chartCoveredBySemistableOrGenericFiberCharts} (\code{FormDescent/Toroidalization/BlowupDescentViaCharts.lean:117--119}), which calls \code{exists_finite_cover_semistable_or_genericFiber} (\code{ResidueCharP/EqualCharacteristic/FiniteSemistableCover.lean:172--177}).
+At horizontal points, \code{FiniteSemistableCover.lean} invokes \code{existsEtaleLevelChartAtHorizontalPoint} (\code{ResidueCharP/EqualCharacteristic/HorizontalEtaleLevelChart.lean:11--13}), which bypasses inseparable log-coordinate descent entirely by descending \emph{smoothness} of the generic fibre along the field extension $L.E \hookrightarrow E_b$ (Stacks~\href{https://stacks.math.columbia.edu/tag/02VL}{02VL}) and extracting a Zariski-local \'etale map to affine space over $L.E$ (Stacks~\href{https://stacks.math.columbia.edu/tag/054L}{054L}).
+Consequently, the entire \code{OV-D15} proof works uniformly in \emph{both} mixed characteristic $(0,p)$ and equal characteristic $(p,p)$, with no \code{CharZero}~$g.E_b$ assumption anywhere.
+\end{remark}
+
+\subsection{Notation, Objects, and Upstream Interface (\code{OV-D14})}
+\label{subsec:notation}
+
+Fix a prime $p$, an algebraically closed field $k_0$ of characteristic $p$, and a \code{RankOneBase} $g$ over $k_0$: a valued field $(E_b, v_E)$ with valuation $v_E : E_b \to \NNR$, distinguished element $\pi = g.\pi \in E_b^\times$ with $v_E(\pi) < 1$, and base subfields $F_0 = g.\code{F}_0 \le E_0 = g.\code{E}_0 \le E_b$ with $\pi \in F_0$.
+Write $\Oint_{E_b} = g.\code{vE.integer} = \{c \in E_b \mid v_E(c) \le 1\}$.
+
+For any subfield $B \le E_b$:
+\begin{itemize}[leftmargin=1.8em]
+\item A \emph{discrete subfield over $B$}, $M : \code{DiscreteSubfieldOver}~g~B$, consists of a subfield $M.E \le E_b$ containing $B$ and finitely generated as a field extension of $B$ ($M.\code{fin}$), together with a uniformizer $M.\varpi \in M.E \setminus \{0\}$ with $v_E(M.\varpi) < 1$ generating the maximal ideal of $\Oint_{M.E} = M.\val.\code{integer}$ (so every $x \in M.E$ with $v_E(x) < 1$ satisfies $x = M.\varpi \cdot y$ with $y \in M.E$, $v_E(y) \le 1$).
+We specialize to \code{DiscreteSubfield}~$g := \code{DiscreteSubfieldOver}~g~E_0$ (large levels) and \code{DiscreteSubfieldOverFracField}~$g := \code{DiscreteSubfieldOver}~g~F_0$ (small/finite levels).
+\item Given a function field $K/E_b$, a \emph{function field form over $B$}, $M$ of type \code{FunctionFieldFormOver}~$g~B~K$, extends $M.\code{toDiscreteSubfieldOver}$ by a field $M.\code{FormField}$ equipped with a compatible embedding $M.\code{incl} : M.\code{FormField} \hookrightarrow K$ ($M.\code{compat}$) such that $M.\code{FormField}/M.E$ is finitely generated ($M.\code{fg}$), $M.\code{incl}(M.\code{FormField})$ and $E_b$ are linearly disjoint over $M.E$ ($M.\code{ld}$: every nontrivial $E_b$-linear relation among elements of $M.\code{FormField}$ yields a nontrivial $M.E$-linear relation), and $K$ is spanned over $E_b$ by $M.\code{incl}(M.\code{FormField})$ ($M.\code{gen}$).
+Write $\varpi_M := M.\code{subfieldUniformizer} = \langle M.\varpi, M.\code{mem}\rangle \in M.E$ and $\varpi_{M,\mathrm{form}} := M.\code{uniformizerForm}$, the image of $\varpi_M$ in $M.\code{FormField}$.
+\item For any subalgebra $A \le K$ over $\Oint_{E_b}$ and any subalgebra $A' \le M.\code{FormField}$ over $\Oint_{M.E}$:
+\[
+M.\Res(A) \;:=\; M.\code{incl}^{-1}(A) \le M.\code{FormField},
+\qquad
+M.\BC(A') \;:=\; \Oint_{E_b}[M.\code{incl}(A')] \le K.
+\]
+We say $A$ is \emph{defined over $M$} (\code{IsChartDefinedOverForm}~$M~A$) if $A = M.\BC(M.\Res(A))$.
+For a model space $X \subseteq \operatorname{LocalSubalgebras}(\Oint_{E_b}, K)$, its \emph{form space} is $M.\code{formSpace}(X) := M.\Res(X) = \{M.\Res(R) \mid R \in X\}$.
+For two forms $F$ over $B'$ and $L$ over $B$, write $\code{FormLE}~F~L$ for $F.E \le L.E \wedge \operatorname{range}(F.\code{incl}) \le \operatorname{range}(L.\code{incl})$, and when $B' = B$ write $F \le L$.
+\item An $\Oint_{E_b}$-subalgebra $A \le K$ is an \emph{affine chart} (\code{IsAffineChart}~$A$) if $A$ is finitely generated over $\Oint_{E_b}$, $\Frac(A) = K$, and $A$ is integrally closed in $K$.
+Its spectrum $\Spec(A)$ is the set of localizations $A_\fp \le K$ at prime ideals $\fp \subset A$.
+\end{itemize}
+
+\begin{hypothesis}[Exact Interface Consumed from \code{OV-D14}]
+\label{hyp:ov-d14}
+Row \code{OV-D15} consumes the following ten proved statements from \code{OV-D14} (\code{ResidueCharP/FunctionFieldForms/}) and treats them as exact black-box inputs:
+\begin{enumerate}[label=\textup{(D14-\arabic*)},leftmargin=3.6em]
+\item \code{integersSplitOverLevelIntegersOverSubfield}: for any $M : \code{DiscreteSubfieldOver}~g~B$ and finite tuple $c : \operatorname{Fin} n \to \Oint_{E_b}$, there exist $m \in \mathbb{N}$, $e : \operatorname{Fin}(m+1) \to \Oint_{E_b}$ with $e_0 = 1$ linearly independent over $M.E$, and $a_{ij} \in \Oint_{M.E}$ such that $c_i = \sum_j a_{ij} e_j$.
+\item \code{linearIndepOverFieldFormOverSubfield}: if $e : \operatorname{Fin} m \to E_b$ is $M.E$-linearly independent and $z : \operatorname{Fin} m \to M.\code{FormField}$ satisfies $\sum_j e_j M.\code{incl}(z_j) = 0$ in $K$, then $z_j = 0$ for all $j$.
+\item \code{adjoinHasFormOverSubfield}: for any finite subset $s \subset M.\code{FormField}$, the subalgebra $A = \Oint_{E_b}[M.\code{incl}(s)]$ satisfies \code{IsChartDefinedOverForm}~$M~A$ and $M.\Res(A) = \Oint_{M.E}[s]$.
+\item \code{formOfLocalizationEqOverSubfield}: if \code{IsChartDefinedOverForm}~$M~A$ and $\fp \subset A$ is prime, then $M.\Res(A_\fp) = (M.\Res(A))_{\fp \cap M.\Res(A)}$.
+\item \code{existsPrimeLyingOverOverSubfield}: if \code{IsChartDefinedOverForm}~$M~A$ and $\fq \subset M.\Res(A)$ is prime, then there exists a prime $\fp \subset A$ with $\fp \cap M.\Res(A) = \fq$.
+\item \code{formNormalOfNormalChartOverSubfield}: used inside \code{existsFormModelOfDefinedOverForm_of} to prove that $M.\code{formSpace}(X)$ is a separated variety whenever $X$ is a separated variety covered by $M$-defined charts.
+\item \code{formOfNormalizationEqIntegralClosureOverSubfield}: if \code{IsChartDefinedOverForm}~$M~C$ and $C$ is the normalization of $B_0$ where $B_0 = M.\BC(B_0')$, then $M.\Res(C)$ equals the integral closure of $B_0'$ in $M.\code{FormField}$.
+\item \code{existsFormModelOfDefinedOverForm_of}: builds a separated variety model for the space $M.\code{formSpace}(X)$ from \code{IsCoveredByFormCharts} $M~X$.
+\item \code{isCoherentAtChartsAndPoints_valuation}: coherence at charts and points over $(E_b, v_E)$ under \code{NormalizationIsFG} $g.\code{vE}$.
+\item \code{isCoherentAtChartsAndPoints_atAllLevels}: coherence at charts and points over $(M.E, M.\val)$ for every $M : \code{DiscreteSubfieldOver}~g~B$.
+\end{enumerate}
+In addition, inside \code{h0}, \code{chartCoveredBySemistableOrGenericFiberCharts} invokes \code{levelProperties_hold_of_discrete} (\code{EqualCharacteristic/DiscreteLevelProperties.lean}) to obtain \code{LogChartNearGoodPoint}~$L.\val$, and \code{SmoothGenericFiberEtaleChart.lean} invokes \code{exists_away_isEtaleChartOverPolynomial} (\code{FunctionFieldForms/ExtendedMaximalIdeals/EtaleChartOverPolynomial.lean}) at horizontal points over $E_b$.
+\end{hypothesis}
+
+\subsection{The Seven-Pillar Architecture of \code{OV-D15}}
+\label{subsec:architecture}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, inner sep=4.5pt, minimum height=1.25cm},
+  arr/.style={-{Stealth[length=5pt]}, semithick}
+]
+\node[box, fill=blue!6, text width=3.8cm] (h0) at (0, 5.2) {\textbf{Pillar \code{h0} (\S\ref{sec:h0})}\\Finite semistable /\\generic-fibre cover\\over $L_i$ (all char.)};
+\node[box, fill=blue!6, text width=3.8cm] (h1) at (4.9, 5.2) {\textbf{Pillar \code{h1} (\S\ref{sec:h1})}\\Lift $F_{1,i}$ to $L_{1,i}$\\+ discrete subfields\\\& compositums};
+\node[box, fill=blue!6, text width=3.8cm] (h2) at (9.8, 5.2) {\textbf{Pillar \code{h2} (\S\ref{sec:h2})}\\Descend $X_i, \ft_i$, log charts\\to one $F_0'$ with\\$F_0'.\varpi = L_0.\varpi$};
+
+\node[box, fill=green!7, text width=8.6cm, minimum height=1.0cm] (mid) at (4.9, 3.0) {\textbf{Intermediate Reduction:}\\\code{SemistableReductionChartForm}~$g~F_0$\\(\code{chartFormOverBaseSubfield_of_levelLift_of_chartDescent})};
+
+\node[box, fill=orange!7, text width=4.35cm] (h3) at (-0.15, 0.25) {\textbf{Pillar \code{h3} (\S\ref{sec:h3h4})}\\$\NBlow(F_i.\code{formSpace}(X_i),\fs_i)$\\$= F_i.\code{formSpace}(\NBlow(X_i,\ft_i))$\\and $(F_i.\varpi)^N \in \fs_i$};
+\node[box, fill=orange!7, text width=3.6cm] (h4) at (5.05, 0.25) {\textbf{Pillar \code{h4} (\S\ref{sec:h3h4})}\\Chart $\Spec$ descent:\\$\Spec(A_M) = M.\Res(\Spec A)$\\\& affine chart descent};
+\node[box, fill=orange!7, text width=3.8cm] (h56) at (9.85, 0.25) {\textbf{Pillars \code{h5}, \code{h6} (\S\ref{sec:h5h6})}\\Standard model regularity,\\strict semistability, \&\\\'etale transfer (no exc.)};
+
+\node[box, fill=red!6, text width=11.0cm, minimum height=1.15cm] (out) at (4.9, -2.35) {\textbf{Master Theorem~\ref{thm:ov-d15-master} (\S\ref{sec:assembly}):}\\
+\code{semistableBlowupWithLogChartsDescends}\\
+$\code{ExistsSemistableBlowupForm}~g \;\Longrightarrow\; \code{ExistsSemistableBlowupWithLogCharts}~g$ (to \code{OV-D16})};
+
+\draw[arr] (h0.south) |- (mid.west);
+\draw[arr] (h1.south) -- (mid.north);
+\draw[arr] (h2.south) |- (mid.east);
+\draw[arr] (mid.south -| 2.65, 0) -- (out.north -| 2.65, 0);
+\draw[arr] (h3.south) -- (out.north -| h3.south);
+\draw[arr] (h4.south) -- (out.north -| h4.south);
+\draw[arr] (h56.south) -- (out.north -| h56.south);
+\end{tikzpicture}
+\caption{Seven-pillar architecture of \code{OV-D15}, proving \code{semistableBlowupWithLogChartsDescends}.}
+\label{fig:ov-d15-dag}
+\end{figure}
+
+%======================================================================
+\section{Pillar \code{h0}: Finite Covers by Semistable and Generic-Fibre Log Charts}
+\label{sec:h0}
+%======================================================================
+
+\subsection{Semistable and Generic-Fibre Log Charts}
+\label{subsec:log-chart-defs}
+
+\begin{definition}[Standard simplex monoid and chart classes]
+\label{def:semistable-generic-charts}
+\emph{Lean: \code{SemistableChartForm.lean:7--27}.}
+Let $(k, v_k)$ be a valued field, $\varpi \in k$, and $r \in \mathbb{N}$.
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{standard simplex monoid} is
+\[
+\Delta(v_k, \varpi, r) \;:=\; \bigl\{(c, a) \in k \times \mathbb{Z}^r \;\big|\; v_k(c) \le 1 \text{ and } \forall i \in \operatorname{Fin} r,\; v_k(c\,\varpi^{a_i}) \le 1\bigr\}.
+\]
+\item For a form $M : \code{FunctionFieldFormOver}~g~B~K$ and a subalgebra $A' \le M.\code{FormField}$ over $\Oint_{M.E}$, write $\varpi_M := M.\code{subfieldUniformizer} \in M.E$ and $\pi_M := M.\code{uniformizerIdeal}$ (the ideal sheaf $S \mapsto \Span_S\{M.\code{uniformizerForm}\}$).
+\begin{itemize}
+\item $A'$ is a \emph{semistable log chart at $M$} (\code{IsSemistableLogChartAt}~$M~A'$) if there exist $r, c, d \in \mathbb{N}$, $e : \operatorname{Fin} r \to (M.\code{FormField})^\times$, $y : \operatorname{Fin} c \to M.\code{FormField}$, $W : \operatorname{Fin} d \to M.\code{FormField}$ satisfying
+\[
+\code{IsLogChart}\;\pi_M\;A'\;e\;\Delta(M.\val, \varpi_M, r)\;y\;W\;(\varpi_M, 0).
+\]
+\item $A'$ is a \emph{generic-fibre chart at $M$} (\code{IsGenericFiberChartAt}~$M~A'$) if there exist $c, d \in \mathbb{N}$, $y : \operatorname{Fin} c \to M.\code{FormField}$, $W : \operatorname{Fin} d \to M.\code{FormField}$ satisfying
+\[
+\code{IsLogChart}\;\pi_M\;A'\;\emptyset\;\mathrm{univ}\;y\;W\;(1, 0)
+\qquad (r = 0,\; Q = M.E \times \mathbb{Z}^0).
+\]
+\end{itemize}
+\item A model space $V$ over $\Oint_{E_b}$ admits a \emph{semistable log-chart cover over $M$} (\code{HasSemistableLogChartCover}~$M~V$) if $V = \bigcup_{A \in s} \Spec(A)$ for a finite set $s$ of affine charts $A$ such that every $A \in s$ satisfies \code{IsChartDefinedOverForm}~$M~A$ and either \code{IsSemistableLogChartAt}~$M~(M.\Res(A))$ or \code{IsGenericFiberChartAt}~$M~(M.\Res(A))$.
+\item A triple $(M, X, \ft)$ carries \code{SemistableChartData}~$M~X~\ft$ if $X$ is covered by $M$-defined affine charts (\code{IsCoveredByFormCharts}~$M~X$), $\ft$ has $M$-defined generators on every $M$-defined chart of $X$ (\code{IdealHasFormOnCharts}~$M~X~\ft$), and \code{HasSemistableLogChartCover}~$M~(\NBlow(X, \ft))$ holds.
+\end{enumerate}
+\end{definition}
+
+\subsection{Vertical Points: Order-Unit Re-Centering}
+\label{subsec:vertical-recentering}
+
+\begin{lemma}[Order-unit re-centering at vertical points]
+\label{lem:vertical-recentering}
+\emph{Lean: \code{FiniteSemistableCover.lean:16--125}.}
+Let $L$ be a \code{FunctionFieldFormOver}~$g~B~K$ satisfying \code{LogChartNearGoodPoint}~$L.\val$, let $A' \le L.\code{FormField}$ be an affine chart, and let $S \in \Spec(A')$ carry log coordinates $C$ of type \code{LogCoordinates}~$S~(\pi_L(S))$ such that either $C.m = 0$ or $C.\code{monoid} = \Delta(L.\val, \varpi_L, C.r)$.
+Then there exists $s \in A'$ with $s \in S^\times$ such that $\Away(A', s)$ satisfies either \code{IsSemistableLogChartAt}~$L~(\Away(A', s))$ or \code{IsGenericFiberChartAt}~$L~(\Away(A', s))$.
+\end{lemma}
+
+\begin{proof}
+Since $\pi_L(S)$ is generated globally on $A'$ by the singleton $\{L.\code{uniformizerForm}\} \subset A'$, \code{LogChartNearGoodPoint}~$L.\val$ produces $s \in A'$ with $s \in S^\times$ and an order unit $a_0 \in C.\code{monoid}$ such that $\Away(A', s)$ satisfies \code{IsLogChart} with monoid $C.\code{monoid}$ and order unit $a_0$.
+Note that changing only the order unit $a_0$ to a new element $a_1 \in Q$ preserves \code{IsLogChart} provided $a_1 \in Q$, $a_1^{(1)} \ne 0$, every $q \in Q$ with $q^{(1)} \ne 0$ admits $n \in \mathbb{N}$ with $((a_1^{(1)})^n / q^{(1)}, n a_1^{(2)} - q^{(2)}) \in Q$, and $\rad_R(\pi_L(R)) = \rad_R(\{\operatorname{monomialTerm}_e(a_1)\})$ for all $R \in \Spec(\Away(A',s))$ (\code{isLogChart_of_change_orderUnit}, \code{FiniteSemistableCover.lean:16--20}).
+
+\textbf{Case 1 ($C.m = 0$).}
+By definition of \code{LogCoordinates}, $C.m = 0$ forces $C.r = 0$ (\code{C.hor}) and $C.\code{monoid} = \code{polytopeMonoid}_{t} = \mathrm{univ}$ (\code{polytopeMonoid_eq_univ_of_no_vertices}, line~52).
+We replace $a_0$ by $a_1 = (1, 0) \in \mathrm{univ}$ (\code{isLogChart_one_zero_of_rank_zero}, lines~57--91): the divisibility clause holds trivially with $n = 0$.
+For any $R \in \Spec(\Away(A', s))$, the monoid-term subalgebra contains $\operatorname{monomialTerm}_\emptyset(\varpi_L^{-1}, 0) = \operatorname{algebraMap}(\varpi_L^{-1}) \in \Away(A', s) \le R$.
+Hence $\operatorname{algebraMap}(\varpi_L)$ is a unit in $R$, so $\rad_R(\pi_L(R)) = R = \rad_R(\{1\}) = \rad_R(\{\operatorname{monomialTerm}_\emptyset(1,0)\})$.
+Thus \code{IsGenericFiberChartAt}~$L~(\Away(A', s))$ holds.
+
+\textbf{Case 2 ($C.\code{monoid} = \Delta(L.\val, \varpi_L, C.r)$).}
+We replace $a_0$ by $a_1 = (\varpi_L, 0)$.
+Clearly $(\varpi_L, 0) \in \Delta(L.\val, \varpi_L, C.r)$ since $v_L(\varpi_L) < 1$ (\code{uniformizer_zero_mem_standardSimplexMonoid}, line~48).
+For any $q = (q_1, q_2) \in \Delta$ with $q_1 \ne 0$, pick $N_0 \in \mathbb{N}$ with $v_L(\varpi_L^{N_0} q_1^{-1}) \le 1$ and, for each $i \in \operatorname{Fin}(C.r)$, pick $N_i \in \mathbb{N}$ with $v_L(\varpi_L^{N_i} q_1^{-1} \varpi_L^{-q_2(i)}) \le 1$.
+Setting $n := N_0 + \sup_{i} N_i$, monotonicity of $k \mapsto v_L(\varpi_L^k c)$ gives $v_L(\varpi_L^n / q_1) \le 1$ and $v_L((\varpi_L^n / q_1)\varpi_L^{-q_2(i)}) \le 1$ for all $i$, so $(\varpi_L^n / q_1, n\cdot 0 - q_2) \in \Delta$ (\code{exists_pow_uniformizer_div_mem_standardSimplexMonoid}, lines~29--46).
+Finally, $\operatorname{monomialTerm}_e(\varpi_L, 0) = L.\code{uniformizerForm}$, so $\rad_R(\pi_L(R)) = \rad_R(\{L.\code{uniformizerForm}\})$ holds identically for every $R$.
+Thus \code{IsSemistableLogChartAt}~$L~(\Away(A', s))$ holds.
+\end{proof}
+
+\subsection{Horizontal Points in Arbitrary Characteristic via Generic-Fibre Smoothness}
+\label{subsec:horizontal-etale}
+
+To handle horizontal points ($\pi \in R^\times$) without assuming $\operatorname{char}(E_b) = 0$, the repository proves \code{ExistsEtaleLevelChartAtHorizontalPoint} (\code{EqualCharacteristic/HorizontalEtaleLevelChart.lean:11--13}) in three modular propositions (\code{HorizontalEtaleLevelChartDefs.lean:8--26}).
+
+\begin{proposition}[Smoothness of the generic fibre over $E_b$]
+\label{prop:smooth-generic-fiber}
+\emph{Lean: \code{EqualCharacteristic/SmoothGenericFiberEtaleChart.lean:68--162}.}
+Let $A \le K$ be an affine chart over $\Oint_{E_b}$ such that every horizontal point $R \in \Spec(A)$ ($\neg \code{IsVertical}~g~R$) satisfies \code{HasLogCoordinates}~$(\pi)~R$.
+Then $B_t := E_b[A] \le K$ is smooth over $E_b$ (\code{Algebra.Smooth}~$E_b~B_t$).
+\end{proposition}
+
+\begin{proof}
+Consider the subset $S \subset B_t$ consisting of elements $b \in A \setminus \{0\}$ for which $\Away(A, b)$ admits an \'etale chart over a polynomial ring $E_b[y_1,\dots,y_c, W_1,\dots,W_d]$ (\code{IsEtaleChartOverPolynomial}).
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{$S$ generates the unit ideal of $B_t$.}
+Suppose for contradiction that $\Span_{B_t}(S) \ne B_t$, and choose a maximal ideal $\fm \subset B_t$ containing $S$.
+Let $\fp := \fm \cap A \in \Spec(A)$.
+Since $\pi^{-1} \in E_b \subseteq B_t$, we have $1 = \pi^{-1}\pi \in B_t$, so $\pi \notin \fp$ (otherwise $1 \in \fm$).
+Hence $R := A_\fp \in \Spec(A)$ has $\pi \in R^\times$, i.e.\ $R$ is horizontal.
+By hypothesis, $R$ has log coordinates for $(\pi)$, so \code{exists_away_isEtaleChartOverPolynomial} yields $s \in A$ with $s \in R^\times$ such that $\Away(A, s)$ has \code{IsEtaleChartOverPolynomial}.
+Then $s \in S \subseteq \fm$, so $s \in \fp$, contradicting $s \in A_\fp^\times$ (lines~98--126).
+\item \emph{Localizations at $b \in S$ are smooth over $E_b$.}
+For any $b \in S$, the polynomial subalgebra $E_b[y, W]$ lies in $\Away(A, b)$, hence $E_b \subseteq \Away(A, b)$ and $B_t \subseteq \Away(A, b)$.
+Since every element of $\Away(A, b)$ is killed into $A \subseteq B_t$ by a power of $b$ and $b \in \Away(A,b)^\times$, the inclusion $B_t \hookrightarrow \Away(A, b)$ identifies $\Away(A, b) \cong (B_t)_b$ (lines~142--157).
+By linear independence of the monomials in $(y, W)$ over $E_b$, the evaluation map $E_b[Y_1,\dots,Y_c, Z_1,\dots,Z_d] \to E_b[y, W]$ is an isomorphism (\code{evalCoordinates_injective}, lines~48--63).
+Since $E_b \to E_b[Y, Z]$ is smooth and $E_b[y, W] \hookrightarrow \Away(A, b)$ is \'etale (hence smooth), their composite $E_b \to \Away(A, b) \cong (B_t)_b$ is smooth (\code{smooth_of_genericFiberEtaleChart}, lines~68--85).
+\item \emph{Zariski locality of smoothness.}
+Since $\Span_{B_t}(S) = B_t$ and every localization $(B_t)_b$ ($b \in S$) is smooth over $E_b$, Zariski locality on the target (\code{RingHom.Smooth.ofLocalizationSpanTarget}) yields \code{Algebra.Smooth}~$E_b~B_t$ (lines~127--162). \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Descent of generic-fibre smoothness to $L.E$]
+\label{prop:smooth-descent}
+\emph{Lean: \code{EqualCharacteristic/SmoothGenericFiberDescent.lean:12--171}, \code{PerfectFieldNormalization/SmoothDescent.lean:6--9}.}
+Let $L : \code{FunctionFieldForm}~g~K$ and $A \le K$ be an affine chart satisfying \code{IsChartDefinedOverForm}~$L~A$.
+Write $B_s := L.E[L.\Res(A)] \le L.\code{FormField}$ and $B_t := E_b[A] \le K$.
+If $B_t$ is smooth over $E_b$, then $B_s$ is smooth over $L.E$.
+\end{proposition}
+
+\begin{proof}
+We establish three facts in sequence.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Clearing denominators for $L.E$-linear splitting (\code{exists_linearIndep_family_one_mem_span}, lines~12--36).}
+Given any finite tuple $c : \operatorname{Fin} n \to E_b$, choose $M = \sum_i N_i \in \mathbb{N}$ such that $v_E(L.\varpi^M c_i) \le 1$ for all $i$.
+Applying Interface Input~\ref{hyp:ov-d14}\,(D14-1) to $L.\varpi^M c_i \in \Oint_{E_b}$ yields an $L.E$-linearly independent family $e : \operatorname{Fin}(m+1) \to E_b$ with $e_0 = 1$ and $a_{ij} \in \Oint_{L.E}$ such that $L.\varpi^M c_i = \sum_j a_{ij} e_j$.
+Multiplying by $(L.\varpi^M)^{-1} \in L.E$ expresses $c_i = \sum_j \tilde a_{ij} e_j$ with $\tilde a_{ij} \in L.E$.
+
+\item \emph{Finite type of $B_s$ over $L.E$ (\code{adjoin_restrictSubalgebra_fg}, lines~78--131).}
+Pick a finite generating set $t \subset A$ over $\Oint_{E_b}$.
+Since $A = L.\BC(L.\Res(A)) \subseteq E_b[L.\code{incl}(B_s)]$, every $z \in t$ is a finite sum $z = \sum_i c_{z,i} L.\code{incl}(b_{z,i})$ with $c_{z,i} \in E_b$ and $b_{z,i} \in B_s$ (\code{exists_sum_of_mem_adjoin_image_inclusion}, lines~38--53).
+Let $S := \{b_{z,i}\}$ (finite) and $C := L.E[S] \le B_s$, so $A \subseteq T := E_b[L.\code{incl}(C)]$, hence $L.\code{incl}(B_s) \subseteq B_t \subseteq T$.
+For any $y \in B_s$, expand $L.\code{incl}(y) = \sum_{i=1}^k c'_i L.\code{incl}(w_i)$ with $c'_i \in E_b$ and $w_i \in C$.
+By~(1), write $c'_i = \sum_{j=0}^m a_{ij} e_j$ with $e_0 = 1$, $a_{ij} \in L.E$, and $(e_j)$ linearly independent over $L.E$.
+Setting $z_j := \sum_i a_{ij} w_i - \delta_{j,0}\, y \in L.\code{FormField}$ gives $\sum_j e_j L.\code{incl}(z_j) = 0$.
+By Interface Input~\ref{hyp:ov-d14}\,(D14-2), $z_0 = 0$, so $y = \sum_i a_{i0} w_i \in C$.
+Thus $B_s = C$ is finitely generated over $L.E$.
+
+\item \emph{Tensor-product pushout and faithfully flat descent (lines~138--171).}
+By~(1), $L.\code{incl}(B_s)$ spans $B_t$ over $E_b$ and every finite family in $E_b$ splits over an $L.E$-linearly independent family, while Interface Input~\ref{hyp:ov-d14}\,(D14-2) guarantees no nontrivial relations in $B_t$.
+By Lemma~\ref{lem:pushout-criterion} below (\code{isPushout_of_linearIndependent_decomposition}), the canonical map $E_b \otimes_{L.E} B_s \xrightarrow{\sim} B_t$ is an $E_b$-algebra isomorphism.
+Since $E_b \otimes_{L.E} B_s \cong B_t$ is smooth over $E_b$ and the field extension $L.E \hookrightarrow E_b$ is faithfully flat, \code{Algebra.Smooth.of_smooth_tensorProduct_of_faithfullyFlat} (Stacks~\href{https://stacks.math.columbia.edu/tag/02VL}{02VL}, \code{SmoothDescent.lean:6--9}) implies that $B_s$ is smooth over $L.E$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Generic-fibre \'etale chart from smoothness over $L.E$]
+\label{prop:etale-from-smooth}
+\emph{Lean: \code{EqualCharacteristic/EtaleLevelChartOfSmooth.lean:38--320}, \code{PerfectFieldNormalization/SmoothLocallyEtale.lean:6--13}.}
+In the setting of Proposition~\ref{prop:smooth-descent}, assume $B_s = L.E[L.\Res(A)]$ is smooth over $L.E$, and let $R \in \Spec(A)$ be horizontal ($\neg\code{IsVertical}~g~R$).
+Then there exists an affine chart $A' \le K$ defined over $L$ such that $R \in \Spec(A') \subseteq \Spec(A)$ and \code{IsGenericFiberChartAt}~$L~(L.\Res(A'))$ holds.
+\end{proposition}
+
+\begin{proof}
+Since $R$ is horizontal, $\pi \in R^\times$, so every element of $E_b$ lies in $R$ (clearing denominators by powers of $\pi$, \code{algebraMap_valuedField_mem_of_isUnitIn_uniformizer}, lines~27--34).
+In particular $L.\code{incl}(L.\code{uniformizerForm}) \in R^\times$.
+Since every $b \in B_s$ satisfies $L.\code{uniformizerForm}^M b \in L.\Res(A)$ for some $M \in \mathbb{N}$ and $A \le R$, we get $L.\code{incl}(B_s) \subseteq R$, defining a ring homomorphism $\psi : B_s \to R$ and a prime ideal $\fp := \fm_R \cap B_s \subset B_s$ (lines~273--294).
+
+Because $B_s$ is smooth (and hence finitely presented) over the field $L.E$, the local structure theorem for smooth morphisms (\code{Algebra.IsSmoothAt.exists_notMem_isStandardSmooth} and \code{RingHom.IsStandardSmooth.exists_etale_mvPolynomial}, Stacks~\href{https://stacks.math.columbia.edu/tag/054L}{054L}, \code{SmoothLocallyEtale.lean:6--13}) produces $f \in B_s \setminus \fp$, $n \in \mathbb{N}$, and an \'etale $L.E$-algebra homomorphism
+\[
+\varphi : L.E[X_1,\dots,X_n] \longrightarrow (B_s)_f.
+\]
+Since $f \notin \fp$, we have $\psi(f) = L.\code{incl}(f) \in R^\times$, hence $f \ne 0$.
+Write $\varpi_L^* := L.\code{uniformizerForm}$, choose $N \in \mathbb{N}$ such that $(\varpi_L^*)^N f \in C := L.\Res(A)$, and set
+\[
+s \;:=\; (\varpi_L^*)^{N+1}\, f \;\in\; C \setminus \{0\}.
+\]
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Identification $(B_s)_f \cong \Away(C, s)$ (\code{inv_uniformizerForm_mem_and_away_equiv_localization}, lines~53--131).}
+First, $(\varpi_L^*)^{-1} = ((\varpi_L^*)^N f)\cdot s^{-1} \in \Away(C, s)$.
+The canonical lift $j : (B_s)_f \to L.\code{FormField}$ is injective.
+For any $z = b/f^k \in (B_s)_f$, pick $M$ with $(\varpi_L^*)^M b \in C$; then
+\[
+s^{k+M} j(z) \;=\; \bigl((\varpi_L^*)^{N+1}\bigr)^k \bigl((\varpi_L^*)^N f\bigr)^M \bigl((\varpi_L^*)^M b\bigr) \;\in\; C,
+\]
+so $j(z) \in \Away(C, s)$.
+Conversely, if $x \in \Away(C, s)$ satisfies $s^m x \in C$, then $b := s^m x \cdot ((\varpi_L^*)^{-(N+1)})^m \in B_s$ satisfies $j(b/f^m) = x$.
+Thus $j$ restricts to a ring isomorphism $\chi : (B_s)_f \xrightarrow{\sim} \Away(C, s)$ compatible with $B_s$.
+\item \emph{Generic-fibre chart verification (\code{isGenericFiberChartAt_away_uniformizerForm_pow_mul}, lines~133--255).}
+The composite $\Theta := \chi \circ \varphi : L.E[X_1,\dots,X_n] \to \Away(C, s)$ is \'etale.
+Because $L.E[X_1,\dots,X_n]$ is an integral domain and $\Away(C, s)$ is nontrivial, flatness of $\varphi$ makes every nonzero polynomial a non-zero-divisor on $(B_s)_f$, so $\varphi$ and $\Theta$ are injective (\code{injective_of_etale_of_isDomain}, lines~38--51).
+Setting $y_i := \Theta(X_i) \in L.\code{FormField}$ ($i \in \operatorname{Fin} n$) and $W := \emptyset$ ($d = 0$), $\Theta$ identifies $L.E[X_1,\dots,X_n]$ bijectively with the rank-$0$ monoid-term subalgebra $P = L.E[y_1,\dots,y_n] \le \Away(C, s)$.
+Hence $P \hookrightarrow \Away(C, s)$ is \'etale, the monomials in $y$ are $L.E$-linearly independent, and since $L.\code{uniformizerForm}^{-1} \in \Away(C, s) \le S'$ for every $S' \in \Spec(\Away(C, s))$, we have $\rad_{S'}(\pi_L(S')) = S' = \rad_{S'}(\{1\})$.
+\item \emph{Lifting back to $A'$ over $\Oint_{E_b}$ (lines~306--320).}
+Set $A' := \Away(A, L.\code{incl}(s))$.
+Then $A'$ is an affine chart with $\Spec(A') \subseteq \Spec(A)$, $R \in \Spec(A')$ (because both $L.\code{incl}(L.\code{uniformizerForm})$ and $L.\code{incl}(f)$ are units in $R$), \code{IsChartDefinedOverForm}~$L~A'$ (\code{isChartDefinedOverForm_away}), and $L.\Res(A') = \Away(C, s)$ (\code{restrictSubalgebra_away_inclusion}).
+By Theorem~\ref{thm:chart-spec-descends} (Pillar~\code{h4}), $\Away(C, s)$ is an affine chart, completing the proof of \code{IsGenericFiberChartAt}~$L~(L.\Res(A'))$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Pillar \code{h0}: finite semistable/generic-fibre log-chart covers]
+\label{thm:h0-chart-cover}
+\emph{Lean: \code{EqualCharacteristic/FiniteSemistableCover.lean:129--177}, \code{FormDescent/Toroidalization/BlowupDescentViaCharts.lean:117--119}, \code{FormDescent/ChartFormDescent/ChartCover.lean:24--48}.}
+Let $L : \code{FunctionFieldForm}~g~K$ satisfy \code{LogChartNearGoodPoint}~$L.\val$, and let $A \le K$ be an affine chart defined over $L$ such that every vertical point $R \in \Spec(A)$ satisfies \code{IsSemistableForm}~$L~(L.\Res(R))$ and every horizontal point $R \in \Spec(A)$ satisfies \code{HasLogCoordinates}~$(\pi)~R$.
+Then there is a finite set $t$ of $L$-defined affine charts with $\Spec(A) = \bigcup_{A' \in t} \Spec(A')$ such that each $A' \in t$ satisfies either \code{IsSemistableLogChartAt}~$L~(L.\Res(A'))$ or \code{IsGenericFiberChartAt}~$L~(L.\Res(A'))$.
+
+Consequently, \code{chartFormOverDiscreteSubfield_of_chartCovered} upgrades \code{ExistsSemistableBlowupForm}~$g$ to \code{SemistableReductionChartForm}~$g~E_0$.
+\end{theorem}
+
+\begin{proof}
+For each $R \in \Spec(A)$, distinguish two cases:
+\begin{itemize}
+\item If $R$ is vertical, then $L.\Res(R) \in \Spec(L.\Res(A))$ by Pillar~\code{h4} (Theorem~\ref{thm:chart-spec-descends}), and Lemma~\ref{lem:vertical-recentering} gives $s \in L.\Res(A) \cap L.\Res(R)^\times$ such that $A' := \Away(A, L.\code{incl}(s))$ is an $L$-defined affine chart containing $R$ with $L.\Res(A') = \Away(L.\Res(A), s)$ satisfying \code{IsSemistableLogChartAt} or \code{IsGenericFiberChartAt}.
+\item If $R$ is horizontal, Propositions~\ref{prop:smooth-generic-fiber}, \ref{prop:smooth-descent}, and~\ref{prop:etale-from-smooth} combine (\code{existsEtaleLevelChartAtHorizontalPoint}) to produce an $L$-defined affine chart $A'$ with $R \in \Spec(A') \subseteq \Spec(A)$ and \code{IsGenericFiberChartAt}~$L~(L.\Res(A'))$.
+\end{itemize}
+Since $\Spec(A)$ is quasi-compact (\code{VarietyProperties.subcover} using Interface Input~\ref{hyp:ov-d14}\,(D14-9)), finitely many of these charts $A'$ cover $\Spec(A)$.
+In \code{ChartCover.lean:24--48}, applying this chart-by-chart to a finite $L_i$-defined affine cover of $\NBlow(X_i, \ft_i)$ (where \code{LogChartNearGoodPoint}~$L_i.\val$ comes from \code{levelProperties_hold_of_discrete}) and taking the finite union produces \code{HasSemistableLogChartCover}~$L_i~(\NBlow(X_i, \ft_i))$ for each $i$, yielding \code{SemistableReductionChartForm}~$g~E_0$.
+\end{proof}
+
+%======================================================================
+\section{Pillar \code{h1} and Finite Discrete Subfield Machinery}
+\label{sec:h1}
+%======================================================================
+
+Before descending data from a large level $L_0$ (finitely generated over $E_0$) down to a small level $F_0'$ (finitely generated over $F_0$), we establish three algebraic tools:
+(1)~discreteness of valuations is preserved under finite algebraic extensions inside $E_b$;
+(2)~forming the compositum of a function field form with a larger constant subfield preserves linear disjointness and finite generation; and
+(3)~small forms under a fixed $L$ are directed and can be synchronized across $h$ components onto a \emph{single} discrete subfield $F_0'$ with \emph{exact uniformizer equality} $F_0'.\varpi = L_0.\varpi$.
+
+\subsection{Discrete Subfields under Algebraic Adjunction}
+\label{subsec:discrete-subfield}
+
+\begin{lemma}[Discreteness under simple algebraic adjunction]
+\label{lem:adjoin-algebraic}
+\emph{Lean: \code{DiscreteSubfield.lean:27--157}.}
+Assume every element of $E_b$ is algebraic over $B$ ($\forall x \in E_b,\; \code{IsAlgebraic}~B~x$).
+Let $L : \code{DiscreteSubfieldOver}~g~B$ with uniformizer $\varpi = L.\varpi \in L.E$, and let $c \in E_b$.
+Then there exists $L' : \code{DiscreteSubfieldOver}~g~B$ with $L.E \le L'.E$ and $c \in L'.E$ (\code{SubfieldCompositum.exists_discreteSubfieldOver_ge_and_mem}).
+\end{lemma}
+
+\begin{proof}
+Write $L.E = \operatorname{Subfield.closure}(B \cup s)$ for a finite subset $s \subset E_b$, and define the subfield $E' := \operatorname{Subfield.closure}(B \cup \{c\} \cup s) \le E_b$.
+Since $c$ is algebraic over $B \le L.E$, the simple intermediate field $F := L.E(c) \le E_b$ is finite-dimensional over $L.E$ of degree $d := [F : L.E] \ge 1$, and $E' \le F$.
+Set $M := d! \ge 1$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Every nonzero $x \in L.E$ with $v_E(x) \le 1$ has $v_E(x) = v_E(\varpi)^k$ for some $k \in \mathbb{N}$} (\code{exists_valuation_eq_uniformizer_pow}, lines~27--46):
+pick $N \in \mathbb{N}$ with $v_E(\varpi)^N < v_E(x)$ and induct on $N$, dividing by $\varpi$ whenever $v_E(x) < 1$.
+\item \emph{Every nonzero $x \in E'$ with $v_E(x) \le 1$ satisfies $v_E(x)^M = v_E(\varpi)^k$ for some $k \in \mathbb{N}$} (\code{exists_valuation_pow_eq_uniformizer_pow_of_aeval_eq_zero}, lines~48--95, and \code{hval}, lines~131--140):
+Let $P := \operatorname{minpoly}_{L.E}(x) \ne 0$, of degree $m := \deg(P) \le d$, and put $f_i := P_i x^i$ for $0 \le i \le m$.
+Since $\sum_{i=0}^m f_i = 0$ and $v_E(f_m) \ne 0$, the ultrametric maximum-term principle (\code{Valuation.map_sum_eq_of_lt}) forces two distinct indices $0 \le i < j \le m$ to share the maximal valuation $v_E(f_i) = v_E(f_j) > 0$.
+Hence $P_i, P_j \in L.E \setminus \{0\}$ satisfy $v_E(P_i / P_j) = v_E(x)^{j-i} \le 1$.
+By~(1), $v_E(x)^{j-i} = v_E(\varpi)^{k'}$ for some $k' \in \mathbb{N}$.
+Since $1 \le j - i \le m \le d$, we have $(j - i) \mid d! = M$; raising both sides to the power $q := M/(j-i)$ gives $v_E(x)^M = v_E(\varpi)^{k' q}$.
+\item \emph{Minimal-exponent uniformizer in $E'$ (lines~141--157):}
+The existential predicate $\exists x \in E',\; x \ne 0 \wedge v_E(x) < 1 \wedge v_E(x)^M = v_E(\varpi)^k$ holds at $k = M$ (witnessed by $x = \varpi \in L.E \le E'$).
+Let $k_0 := \code{Nat.find}$ be its smallest witness, achieved by $x_0 \in E' \setminus \{0\}$ with $v_E(x_0) < 1$ and $v_E(x_0)^M = v_E(\varpi)^{k_0}$.
+For any $x \in E' \setminus \{0\}$ with $v_E(x) < 1$, part~(2) gives $k \in \mathbb{N}$ with $v_E(x)^M = v_E(\varpi)^k$; minimality gives $k_0 \le k$, hence $v_E(x)^M = v_E(\varpi)^k \le v_E(\varpi)^{k_0} = v_E(x_0)^M$ (as $v_E(\varpi) < 1$), so $v_E(x) \le v_E(x_0)$.
+Setting $y := x_0^{-1} x \in E'$ gives $v_E(y) \le 1$ and $x = x_0 y$.
+\end{enumerate}
+Thus $L'$ with underlying field $E'$ and uniformizer $x_0$ is a \code{DiscreteSubfieldOver}~$g~B$ containing $L.E$ and $c$.
+\end{proof}
+
+\begin{corollary}[Lifting any discrete subfield over $F_0$ into a discrete subfield over $E_0$]
+\label{cor:discrete-ge-finite}
+\emph{Lean: \code{DiscreteSubfield.lean:159--180}.}
+Because every element of $E_b$ is algebraic over $E_0$ (\code{g.isAlgebraic_discreteSubfield}), iterating Lemma~\ref{lem:adjoin-algebraic} over any finite set $t \subset E_b$ starting from $\code{DiscreteSubfield.bot}~g$ produces a discrete subfield $M : \code{DiscreteSubfield}~g$ with $t \subseteq M.E$ (\code{exists_discreteSubfieldOver_ge_and_forall_mem_finset}, lines~159--170).
+In particular, for every $F : \code{DiscreteSubfieldOver}~g~F_0$, taking $t$ to be a finite generating set of $F.E$ over $F_0$ yields $M : \code{DiscreteSubfield}~g$ with $F.E \le M.E$ (\code{exists_discreteSubfield_ge}, lines~172--180).
+\end{corollary}
+
+\begin{remark}
+While $E_b/E_0$ is algebraic (\code{g.isAlgebraic_discreteSubfield}), $E_b/F_0$ need not be algebraic.
+Over $F_0$, we never adjoin arbitrary elements of $E_b$; instead, we restrict an existing discrete subfield $L$ to a finitely generated subfield $M.E \le L.E$ containing $L.\varpi$ via \code{SubfieldCompositum.restrictToSubfield} (\code{DiscreteSubfield.lean:9--25}), which automatically inherits discreteness with the \emph{exact same} uniformizer $M.\varpi = L.\varpi$ (Lemma~\ref{lem:restrict-uniformizer-eq}\,(c) below).
+\end{remark}
+
+\subsection{Compositum of a Form with a Larger Constant Subfield}
+\label{subsec:compositum}
+
+\begin{definition}[Subfield compositum]
+\label{def:compositum}
+\emph{Lean: \code{Compositum.lean:7--22}.}
+Given $F$ of type \code{FunctionFieldFormOver}~$g~B'~K$ and a subfield $E' \le E_b$, define
+\[
+\Comp(F, E') \;:=\; \operatorname{Subfield.closure}\bigl(\operatorname{range}(F.\code{incl}) \cup \operatorname{algebraMap}_{E_b \to K}(E')\bigr) \le K.
+\]
+\end{definition}
+
+\begin{proposition}[Linear disjointness and form structure of $\Comp(F, E')$]
+\label{prop:compositum-form}
+\emph{Lean: \code{Compositum.lean:24--190}.}
+Let $F$ be a \code{FunctionFieldFormOver}~$g~B'~K$ and let $M$ be a \code{DiscreteSubfieldOver}~$g~B$ satisfying $F.E \le M.E$.
+Then there exists $N$ of type \code{FunctionFieldFormOver}~$g~B~K$ with $N.\code{toDiscreteSubfieldOver} = M$ and $\operatorname{range}(N.\code{incl}) = \Comp(F, M.E)$.
+\end{proposition}
+
+\begin{proof}
+Set $E' := M.E$. We verify the three form axioms for $\Comp(F, E')$ over $E'$:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Spanning $K$ over $E_b$:} immediate from $F.\code{gen}$ since $\operatorname{range}(F.\code{incl}) \subseteq \Comp(F, E')$.
+\item \emph{Finite generation over $E'$ (\code{compositum_fg}, lines~150--179):} if $s_K \subset F.\code{FormField}$ generates $F.\code{FormField}$ over $F.E$, then $F.\code{incl}(s_K)$ generates $\Comp(F, E')$ over $E'$ because $F.E \le E'$.
+\item \emph{Linear disjointness over $E'$ (\code{exists_nontrivial_relation_with_coeffs_in_subfield}, lines~89--145):}
+Let $f_1,\dots,f_n \in \Comp(F, E')$ and $c_1,\dots,c_n \in E_b$ satisfy $\sum_i c_i f_i = 0$ with $c_{i_0} \ne 0$.
+Choose an $E'$-linear functional $\varphi : E_b \to E'$ with $\varphi(c_{i_0}) \ne 0$, and let $l : E_b \to E_b$ be $\varphi$ followed by $E' \hookrightarrow E_b$.
+Pick an $F.E$-vector-space basis $(b_j)_{j \in \iota}$ of $F.\code{FormField}$.
+By $F.\code{ld}$ and $F.\code{gen}$, the family $(F.\code{incl}(b_j))_{j \in \iota}$ is an $E_b$-basis of $K$ (\code{linearIndependent_inclusion_basis}, \code{top_le_span_inclusion_basis}, lines~31--65).
+Applying $l$ coordinatewise in this basis produces an additive map $\Lambda : K \to K$ satisfying
+\[
+\Lambda\bigl(x \cdot F.\code{incl}(y)\bigr) \;=\; l(x)\cdot F.\code{incl}(y)
+\qquad (\forall x \in E_b,\; \forall y \in F.\code{FormField})
+\]
+(\code{exists_addMonoidHom_extend_of_linear}, lines~67--87), because $l$ is $F.E$-linear (as $F.E \le E'$).
+Consider the set of $\Lambda$-multipliers $S := \{t \in K \mid \forall z \in K,\; \Lambda(tz) = t\Lambda(z)\}$.
+One checks directly that $S$ is a subfield of $K$ (for $a \in S \setminus \{0\}$, applying $a \in S$ to $a^{-1}z$ gives $\Lambda(z) = a\Lambda(a^{-1}z)$, so $\Lambda(a^{-1}z) = a^{-1}\Lambda(z)$).
+Moreover, by $F.\code{gen}$, $t \in S$ holds as soon as $\Lambda(t \cdot x F.\code{incl}(y)) = t \Lambda(x F.\code{incl}(y))$ for all $x \in E_b$, $y \in F.\code{FormField}$.
+This holds for every $t = F.\code{incl}(y')$ (by $F.\code{incl}(y') F.\code{incl}(y) = F.\code{incl}(y'y)$) and for every $t = \operatorname{algebraMap}(a)$ with $a \in E'$ (by $E'$-linearity of $l$).
+Hence $\Comp(F, E') \le S$.
+Applying $\Lambda$ to $\sum_i c_i f_i = 0$ therefore yields $\sum_i l(c_i) f_i = 0$, a nontrivial relation with coefficients $l(c_i) \in E'$ and $l(c_{i_0}) \ne 0$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Elimination into the compositum and exact uniformizer preservation]
+\label{lem:restrict-uniformizer-eq}
+\emph{Lean: \code{CompositumSubfield.lean:12--125}.}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(\code{inclusion_mem_compositum_subfield_of_formLE}, lines~12--66).}
+If $\code{FormLE}~F~L$, then $\operatorname{range}(L.\code{incl}) \le \Comp(F, L.E)$, i.e.\ $\Comp(F, L.E) = \operatorname{range}(L.\code{incl})$.
+\item \emph{(\code{exists_finset_mem_compositum_of_mem}, lines~72--94).}
+For any $x \in \Comp(F, E')$, there exists a finite subset $t \subset E'$ such that $x \in \Comp(F, E'')$ for every subfield $E'' \le E_b$ containing $t$.
+\item \emph{(\code{exists_discreteSubfield_le_with_uniformizer_eq}, lines~111--124).}
+For any $L$ of type \code{DiscreteSubfieldOver}~$g~B$ with $F_0 \le L.E$ and any finite set $S \subset L.E$, there exists $M$ of type \code{DiscreteSubfieldOverFracField}~$g$ with $M.E \le L.E$, $S \subseteq M.E$, and \textbf{$M.\varpi = L.\varpi$}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), given $y \in L.\code{FormField}$, $F.\code{gen}$ writes $L.\code{incl}(y) = \sum_{i=1}^n c_i F.\code{incl}(f_i)$ with $c_i \in E_b$, $f_i \in F.\code{FormField}$.
+We induct on $n$.
+For $n = 0$, $L.\code{incl}(y) = 0 \in \Comp(F, L.E)$.
+For $n \ge 1$, since $\operatorname{range}(F.\code{incl}) \le \operatorname{range}(L.\code{incl})$, lift each $F.\code{incl}(f_i)$ to $z_i \in L.\code{FormField}$, giving a nontrivial $E_b$-linear relation $(-1)L.\code{incl}(y) + \sum_{i=1}^n c_i L.\code{incl}(z_i) = 0$.
+By $L.\code{ld}$, there is a nontrivial $L.E$-linear relation $e_0 L.\code{incl}(y) + \sum_{i=1}^n e_i F.\code{incl}(f_i) = 0$.
+If $e_0 \ne 0$, solve immediately for $L.\code{incl}(y) = -e_0^{-1} \sum_i e_i F.\code{incl}(f_i) \in \Comp(F, L.E)$.
+If $e_0 = 0$, pick $j$ with $e_j \ne 0$, solve for $F.\code{incl}(f_j) = -e_j^{-1}\sum_{i \ne j} e_i F.\code{incl}(f_i)$, substitute into the original $n$-term sum to eliminate $F.\code{incl}(f_j)$, and invoke the induction hypothesis for $n - 1$.
+
+Part (b) is an immediate structural induction on $\operatorname{Subfield.closure}$ (taking unions of finite sets on $+$ and $\times$).
+
+For (c), set $E' := \operatorname{Subfield.closure}(F_0 \cup (\{L.\varpi\} \cup S)) \le L.E$.
+Clearly $E'$ is finitely generated over $F_0$, contains $\pi \in F_0$, contains $L.\varpi$, and contains $S$.
+To verify that $L.\varpi$ is still a uniformizer of $E'$ (\code{restrictToSubfield}, \code{DiscreteSubfield.lean:9--25}): if $x \in E'$ has $v_E(x) < 1$, then $x \in L.E$ gives $x = L.\varpi \cdot y$ with $y \in L.E$, $v_E(y) \le 1$; but $y = x / L.\varpi \in E'$ because both $x$ and $L.\varpi$ lie in the subfield $E'$!
+Thus $M$ is a \code{DiscreteSubfieldOverFracField}~$g$ with $M.\varpi = L.\varpi$.
+\end{proof}
+
+\subsection{Pillar \code{h1}, Directedness, and Common Small Levels}
+\label{subsec:small-level-forms}
+
+\begin{theorem}[Small-level form lifting, directedness, and common level synchronization]
+\label{thm:h1-small-levels}
+\emph{Lean: \code{SmallLevelForms.lean:8--74}.}
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Pillar \code{h1} (\code{existsLevelFormAboveSmallForm}, lines~8--16):}
+For any $F$ of type \code{FunctionFieldFormOverFracField}~$g~K$, there exists $L$ of type \code{FunctionFieldForm}~$g~K$ (over $E_0$) with \code{FormLE}~$F~L$.
+\item \textbf{Directedness (\code{smallFormsUnderDirected}, lines~18--52):}
+If $F, F'$ of type \code{FunctionFieldFormOverFracField}~$g~K$ satisfy \code{FormLE}~$F~L$ and \code{FormLE}~$F'~L$ for a fixed $L$ of type \code{FunctionFieldForm}~$g~K$, then there exists $F''$ of type \code{FunctionFieldFormOverFracField}~$g~K$ with $F \le F''$, $F' \le F''$, and \code{FormLE}~$F''~L$.
+\item \textbf{Common small level with uniformizer preservation (\code{existsCommonSmallLevelUnder}, lines~54--74):}
+Let $h \in \mathbb{N}$, $K_i/E_b$ ($i \in \operatorname{Fin} h$), $L_0$ of type \code{DiscreteSubfield}~$g$, $L_i$ of type \code{FunctionFieldForm}~$g~K_i$ with $(L_i).\code{toDiscreteSubfieldOver} = L_0$, and $F_{2,i}$ of type \code{FunctionFieldFormOverFracField}~$g~K_i$ with \code{FormLE}~$F_{2,i}~L_i$.
+Then there exist a \emph{single} $F_0'$ of type \code{DiscreteSubfieldOverFracField}~$g$ and forms $F_i$ of type \code{FunctionFieldFormOverFracField}~$g~K_i$ such that for all $i \in \operatorname{Fin} h$:
+\begin{align*}
+F_{2,i} \le F_i, \qquad &(F_i).\code{toDiscreteSubfieldOver} = F_0',\\
+\code{FormLE}~F_i~L_i, \qquad &\text{and}\qquad F_0'.\varpi = L_0.\varpi.
+\end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), let $s \subset F.E$ be a finite generating set over $F_0$.
+By Corollary~\ref{cor:discrete-ge-finite}, pick $M$ of type \code{DiscreteSubfield}~$g$ with $s \subseteq M.E$; since $F_0 \le E_0 \le M.E$, we have $F.E \le M.E$.
+Proposition~\ref{prop:compositum-form} then yields $L$ of type \code{FunctionFieldForm}~$g~K$ over $M$ with $\operatorname{range}(L.\code{incl}) = \Comp(F, M.E) \ge \operatorname{range}(F.\code{incl})$, so \code{FormLE}~$F~L$.
+
+For (b), pick finite generating sets $s, s' \subset L.E$ of $F.E, F'.E$ over $F_0$, and a finite generating set $s_K' \subset F'.\code{FormField}$ over $F'.E$.
+By Lemma~\ref{lem:restrict-uniformizer-eq}\,(a)--(b), each $F'.\code{incl}(x)$ ($x \in s_K'$) lies in $\Comp(F, L.E)$, hence lies in $\Comp(F, E'')$ as soon as $E''$ contains a finite subset $t_x \subset L.E$.
+Set $S := s \cup s' \cup \bigcup_{x \in s_K'} t_x \subset L.E$ (finite).
+By Lemma~\ref{lem:restrict-uniformizer-eq}\,(c), pick $M$ of type \code{DiscreteSubfieldOverFracField}~$g$ with $S \subseteq M.E \le L.E$, and apply Proposition~\ref{prop:compositum-form} to $F$ and $M$ to obtain $F''$ with $\operatorname{range}(F''.\code{incl}) = \Comp(F, M.E)$.
+Then $F.E, F'.E \le M.E \le L.E$, $\operatorname{range}(F.\code{incl}) \le \Comp(F, M.E) \le \operatorname{range}(L.\code{incl})$, and $\operatorname{range}(F'.\code{incl}) \le \Comp(F, M.E)$ because all generators $F'.E$ and $F'.\code{incl}(s_K')$ lie in $\Comp(F, M.E)$ (\code{fieldRange_le_of_generators_mem}).
+
+For (c), for each $i \in \operatorname{Fin} h$, pick a finite generating set $s_i \subset L_0.E$ of $F_{2,i}.E$ over $F_0$.
+Let $S := \bigcup_{i \in \operatorname{Fin} h} s_i \subset L_0.E$ (finite; if $h = 0$, $S = \emptyset$, and Lemma~\ref{lem:restrict-uniformizer-eq}\,(c) still applies to $L_0$!).
+Lemma~\ref{lem:restrict-uniformizer-eq}\,(c) yields $F_0' : \code{DiscreteSubfieldOverFracField}~g$ with $S \subseteq F_0'.E \le L_0.E$ and $F_0'.\varpi = L_0.\varpi$.
+Since $F_{2,i}.E \le F_0'.E$ for every $i$, Proposition~\ref{prop:compositum-form} produces $F_i$ over $F_0'$ with $\operatorname{range}(F_i.\code{incl}) = \Comp(F_{2,i}, F_0'.E)$, satisfying $F_{2,i} \le F_i$, $(F_i).\code{toDiscreteSubfieldOver} = F_0'$, and $\code{FormLE}~F_i~L_i$ (using \code{compositum_le_fieldRange}).
+\end{proof}
+
+%======================================================================
+\section{Pillar \code{h2}: Descending Varieties, Ideals, and Log Charts to a Common Finite Level}
+\label{sec:h2}
+%======================================================================
+
+\subsection{The Eventuality Filter Among Small Forms}
+\label{subsec:eventuality}
+
+\begin{definition}[Eventuality among small forms]
+\label{def:eventually}
+\emph{Lean: \code{SmallLevelDescent.lean:6--61}.}
+Given $L : \code{FunctionFieldForm}~g~K$, $F_1 : \code{FunctionFieldFormOverFracField}~g~K$, and a predicate $P$ on \code{FunctionFieldFormOverFracField}~$g~K$, define \code{EventuallyAmongSmallFormsUnder}~$L~F_1~P$ to mean:
+\[
+\exists F_2,\quad F_1 \le F_2 \;\wedge\; \code{FormLE}~F_2~L \;\wedge\;
+\bigl(\forall F,\; F_2 \le F \to \code{FormLE}~F~L \to F.\varpi = L.\varpi \to P(F)\bigr).
+\]
+\end{definition}
+
+Observe the crucial hypothesis $F.\varpi = L.\varpi$ built into the quantifier!
+By Theorem~\ref{thm:h1-small-levels}\,(b) (\code{smallFormsUnderDirected}), \code{EventuallyAmongSmallFormsUnder}~$L~F_1$ is closed under binary conjunction (\code{EventuallyAmongSmallFormsUnder.and}, lines~35--40) and finite intersections (\code{forall_mem_of_finite}, lines~42--52).
+Moreover, by Lemma~\ref{lem:restrict-uniformizer-eq}\,(a)--(c), every element $y \in L.\code{FormField}$ belongs to $\operatorname{range}(F.\code{incl})$ for some small form $F$ with $F_1 \le F$ and $\code{FormLE}~F~L$ (\code{formIsUnionOfFiniteLevelForms}, \code{VarietyLevelDescent.lean:86--107}), whence any finite subset $Y \subset \operatorname{range}(L.\code{incl})$ is eventually contained in $\operatorname{range}(F.\code{incl})$ (\code{eventually_subset_range_of_finite}, lines~62--69).
+
+\subsection{Variety and Ideal Level Descent}
+\label{subsec:variety-ideal-descent}
+
+\begin{proposition}[Variety level descent]
+\label{prop:variety-descent}
+\emph{Lean: \code{VarietyLevelDescent.lean:44--109}.}
+If $X$ is covered by $L$-defined affine charts (\code{IsCoveredByFormCharts}~$L~X$) and $\code{FormLE}~F_1~L$, then \code{EventuallyAmongSmallFormsUnder}~$L~F_1~(\lambda F.\,\code{IsCoveredByFormCharts}~F~X)$.
+\end{proposition}
+
+\begin{proof}
+Let $X = \bigcup_{A \in s} \Spec(A)$ with $s$ finite and each $A \in s$ an $L$-defined affine chart.
+Since $A$ is finitely generated over $\Oint_{E_b}$ and $A = \Oint_{E_b}[L.\code{incl}(L.\Res(A))]$, there is a finite subset $T_A \subset \operatorname{range}(L.\code{incl})$ with $A = \Oint_{E_b}[T_A]$ (\code{exists_finite_generators_of_isChartDefinedOverForm}, lines~44--50).
+Taking $Y := \bigcup_{A \in s} T_A$ (finite), \code{eventually_subset_range_of_finite} gives $F_2 \ge F_1$ under $L$ such that for all $F \ge F_2$ under $L$, $Y \subseteq \operatorname{range}(F.\code{incl})$.
+For each $A \in s$, Interface Input~\ref{hyp:ov-d14}\,(D14-3) (\code{isChartDefinedOverForm_adjoin_of_finite}, lines~52--60) then gives \code{IsChartDefinedOverForm}~$F~(\Oint_{E_b}[T_A]) = \code{IsChartDefinedOverForm}~F~A$.
+\end{proof}
+
+\begin{proposition}[Ideal level descent]
+\label{prop:ideal-descent}
+\emph{Lean: \code{IdealLevelDescent.lean:12--177}.}
+Let $X$ be a separated variety, $\ft$ a coherent ideal sheaf on $X$, and assume \code{IsCoveredByFormCharts}~$L~X$ and \code{IdealHasFormOnCharts}~$L~X~\ft$.
+Then \code{EventuallyAmongSmallFormsUnder}~$L~F_1~(\lambda F.\,\code{IdealHasFormOnCharts}~F~X~\ft)$.
+\end{proposition}
+
+\begin{proof}
+Take a finite cover $X = \bigcup_{A' \in s} \Spec(A')$ by $L$-defined affine charts.
+For each $A' \in s$, pick finite subsets $G_{A'}, S_{A'} \subset \operatorname{range}(L.\code{incl})$ such that $A' = \Oint_{E_b}[G_{A'}]$ and $\ft(R) = \Span_R(S_{A'})$ for all $R \in \Spec(A')$.
+By \code{eventually_subset_range_of_finite}, pick $F_2 \ge F_1$ under $L$ so that for every $F \ge F_2$ under $L$, $\bigcup_{A' \in s}(G_{A'} \cup S_{A'}) \subseteq \operatorname{range}(F.\code{incl})$.
+
+It remains to show (\code{idealHasFormOnCharts_of_cover_generated_over_form}, lines~102--153) that for \emph{every} $F$-defined affine chart $A$ with $\Spec(A) \subseteq X$, $\ft$ is generated on $\Spec(A)$ by a finite subset of $F.\code{incl}(F.\Res(A))$.
+By coherence of $\ft$, pick a finite subset $S \subset A$ with $\ft(R) = \Span_R(S)$ on $\Spec(A)$, and set
+\[
+J \;:=\; \bigl\{x \in \Span_A(S) \;\big|\; x \in \operatorname{range}(F.\code{incl})\bigr\}.
+\]
+We prove $\Span_A(S) = \Span_A(J)$ by checking at every local ring $R = A_\fp \in \Spec(A)$ (\code{mem_span_iff_forall_mem_spec}):
+\begin{enumerate}[label=(\arabic*)]
+\item Since $A_\fp \in X$, choose $A' \in s$ with $A_\fp \in \Spec(A')$; then $G_{A'} \subseteq A' \le A_\fp$.
+Because $F.\Res(A_\fp) = (F.\Res(A))_{\fp \cap F.\Res(A)}$ by Interface Input~\ref{hyp:ov-d14}\,(D14-4), clearing the finitely many denominators of $G_{A'} \subset \operatorname{range}(F.\code{incl})$ produces a single element $b \in F.\Res(A)$ with $F.\code{incl}(b) \notin \fp$ (hence $F.\code{incl}(b) \in A_\fp^\times$) such that $F.\code{incl}(b) \cdot \gamma \in A$ for all $\gamma \in G_{A'}$ (\code{exists_restrictSubalgebra_mul_mem_of_mem_localizationAt}, lines~77--100).
+\item Consequently, for any $R' \in \Spec(A)$ in which $h := F.\code{incl}(b)$ is a unit, every element of $A' = \Oint_{E_b}[G_{A'}]$ is multiplied into $A \le R'$ by a power of $h$, so $A' \le R'$ (\code{exists_pow_mul_mem_of_mem_adjoin}, lines~33--49).
+By separatedness of $X$, $A' \le R'$ and $R' \in X$ force $R' \in \Spec(A')$ (\code{mem_spec_of_le_of_isLocalSubalgebra}, lines~26--31), so $\Span_{R'}(S) = \ft(R') = \Span_{R'}(S_{A'})$.
+\item For each $\sigma \in S_{A'}$, the colon ideal $I := \{a \in A \mid a\sigma \in \Span_A(S)\}$ satisfies $h \in \sqrt{I}$ (if $h \notin \fq$ for a prime $\fq \supseteq I$, then $h \in A_\fq^\times$, so $\sigma \in \Span_{A_\fq}(S)$, giving $c \in A \setminus \fq$ with $c\sigma \in \Span_A(S)$, i.e.\ $c \in I \subseteq \fq$, contradiction; \code{exists_pow_mul_mem_span_of_isUnitIn}, lines~51--70).
+Thus $h^N \sigma \in \Span_A(S)$ for some $N \in \mathbb{N}$.
+Since $h, \sigma \in \operatorname{range}(F.\code{incl})$, we have $h^N \sigma \in J$, and since $h \in A_\fp^\times$, $\sigma = h^{-N}(h^N \sigma) \in \Span_{A_\fp}(J)$.
+\item Since $f \in S \implies f \in \ft(A_\fp) = \Span_{A_\fp}(S_{A'}) \subseteq \Span_{A_\fp}(J)$, we obtain $S \subseteq \Span_A(J)$, hence $\Span_A(S) = \Span_A(J)$.
+\end{enumerate}
+Since $\Span_A(S)$ is finitely generated, choose a finite subset $T \subseteq J$ with $\Span_A(T) = \Span_A(J) = \Span_A(S)$.
+Its preimage $F.\code{incl}^{-1}(T) \subset F.\Res(A)$ is finite and generates $\ft(R) = \Span_R(S) = \Span_R(T)$ for all $R \in \Spec(A)$.
+\end{proof}
+
+\subsection{Faithfully Flat Descent of \'Etale Inclusions and Log Charts}
+\label{subsec:log-chart-descent}
+
+\begin{lemma}[Pushout criterion and faithfully flat descent of \'etale maps]
+\label{lem:pushout-criterion}
+\emph{Lean: \code{EtaleFaithfullyFlatDescent.lean:7--119}.}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(\code{isPushout_of_linearIndependent_decomposition}, lines~7--52).}
+Let $R \to S$ and $R \to A$ be ring maps into a commutative $S$- and $A$-algebra $B$ (compatible over $R$), and let $\mathcal{I}$ be a family of finite tuples in $S$ such that:
+(i)~every finite tuple $c : \operatorname{Fin} n \to S$ can be written $c_i = \sum_j \alpha_{ij} d_j$ for some $d \in \mathcal{I}$ and $\alpha_{ij} \in R$;
+(ii)~$B$ is spanned as an $S$-module by the image of $A$; and
+(iii)~for every $d \in \mathcal{I}$ and $b_j \in A$, $\sum_j d_j b_j = 0$ in $B$ implies $b_j = 0$ for all $j$.
+Then $S \otimes_R A \xrightarrow{\sim} B$ is an isomorphism (\code{Algebra.IsPushout}~$R~A~S~B$).
+\item \emph{(\code{ringHom_etale_of_faithfullyFlat_baseChange}, lines~54--107).}
+Consider a commutative square of ring homomorphisms
+\[
+\begin{tikzcd}[column sep=large, row sep=small]
+A_1 \arrow[r, "\varphi"] \arrow[d, "g_1"'] & A_2 \arrow[d, "g_2"] \\
+B_1 \arrow[r, "\psi"'] & B_2
+\end{tikzcd}
+\]
+lying over a faithfully flat base ring homomorphism $R \to S$.
+If both $(R, A_1, S, B_1)$ and $(R, A_2, S, B_2)$ satisfy the pushout hypotheses of~(a), and $\psi : B_1 \to B_2$ is \'etale, then $\varphi : A_1 \to A_2$ is \'etale (Stacks~\href{https://stacks.math.columbia.edu/tag/02VN}{02VN}).
+\item \emph{(\code{exists_linearIndependent_combination_of_isPrincipalIdealRing}, lines~109--119).}
+If $O$ is a principal ideal domain and $O \to O'$ is an injective ring map into a domain (so $O'$ is torsion-free over $O$), then every finite tuple $c : \operatorname{Fin} n \to O'$ lies in a finitely generated (hence free!) $O$-submodule of $O'$, so $c_i = \sum_j \alpha_{ij} d_j$ for an $O$-linearly independent tuple $(d_j)$ in $O'$ and $\alpha_{ij} \in O$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), surjectivity of $\mu : S \otimes_R A \to B$ is immediate from~(ii).
+For injectivity, write any $x \in \ker(\mu)$ as $\sum_{i=1}^n c_i \otimes a_i$.
+By~(i), substitute $c_i = \sum_{j=1}^m \alpha_{ij} d_j$ with $d \in \mathcal{I}$ and $\alpha_{ij} \in R$, regrouping $x = \sum_{j=1}^m d_j \otimes b_j$ where $b_j := \sum_{i=1}^n \alpha_{ij} a_i \in A$.
+Then $0 = \mu(x) = \sum_j d_j b_j$ in $B$, so~(iii) forces $b_j = 0$ for all $j$, hence $x = 0$.
+
+For (b), part~(a) gives $S \otimes_R A_1 \cong B_1$ and $S \otimes_R A_2 \cong B_2$, which by base-change pasting gives a pushout $B_1 \otimes_{A_1} A_2 \cong B_2$.
+Since $R \to S$ is faithfully flat, so is $A_1 \to B_1 \cong S \otimes_R A_1$.
+Hence \code{Algebra.Etale.of_etale_tensorProduct_of_faithfullyFlat} (\code{etale_of_isPushout_of_faithfullyFlat}, lines~54--65) descends \'etaleness of $\psi$ to $\varphi$.
+
+For (c), $M := \Span_O\{c_1,\dots,c_n\} \subseteq O'$ is a finitely generated torsion-free module over the PID $O$, hence free with a finite basis $(d_1,\dots,d_m)$.
+\end{proof}
+
+Now fix two forms $F : \code{FunctionFieldFormOver}~g~B'~K$ and $L : \code{FunctionFieldFormOver}~g~B~K$ with $\code{FormLE}~F~L$.
+In \code{FunctionFieldMap.lean:11--174}, define the canonical embeddings:
+\[
+\iota_E : F.E \hookrightarrow L.E, \qquad
+\iota_{\Oint} : \Oint_{F.E} \hookrightarrow \Oint_{L.E}, \qquad
+\iota_K : F.\code{FormField} \hookrightarrow L.\code{FormField}
+\]
+satisfying $L.\code{incl} \circ \iota_K = F.\code{incl}$.
+Since $\Oint_{F.E}$ and $\Oint_{L.E}$ are DVRs (Theorem~\ref{thm:dvr-integer} below), $\iota_{\Oint}$ is injective (hence torsion-free, hence flat) and preserves valuations (hence is a local homomorphism), so $\iota_{\Oint}$ is \emph{faithfully flat} (\code{faithfullyFlat_integerRingMap}, \code{FunctionFieldMap.lean:71--80}).
+Moreover, by Lemma~\ref{lem:pushout-criterion}\,(c) and clearing denominators by a single power of $F.\varpi$, any finite tuple $c : \operatorname{Fin} n \to \Oint_{L.E}$ splits over an $\Oint_{F.E}$-linearly independent (hence $F.E$-linearly independent!) tuple $d : \operatorname{Fin} m \to \Oint_{L.E}$ (\code{exists_linearIndependent_decomposition_integer}, lines~85--111).
+
+\begin{lemma}[Descent of membership, finite generation, fraction fields, and \'etaleness along $\iota_K$]
+\label{lem:functionfieldmap-descent}
+\emph{Lean: \code{FunctionFieldMap.lean:113--174}, \code{FunctionFieldMapLogChart.lean:10--145}, \code{FunctionFieldMapRelations.lean:10--142}.}
+Assume $\code{FormLE}~F~L$.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Membership descent (\code{mem_of_functionFieldMap_mem_adjoin}, \code{FunctionFieldMapRelations.lean:40--84}):}
+If $B_F \le F.\code{FormField}$ is an $\Oint_{F.E}$-subalgebra and $x \in F.\code{FormField}$ satisfies $\iota_K(x) \in \Oint_{L.E}[\iota_K(B_F)]$, then $x \in B_F$.
+\item \textbf{Affine chart descent along $\iota_K$ (\code{FunctionFieldMapRelations.lean:86--142}):}
+If $A \le K$ is an affine chart defined over $L$, $L.\Res(A) = \Oint_{L.E}[S]$ for a finite subset $S \subset \operatorname{range}(\iota_K)$, then \code{IsChartDefinedOverForm}~$F~A$ holds, $L.\Res(A) = \Oint_{L.E}[\iota_K(F.\Res(A))]$, and $F.\Res(A)$ is an affine chart (finitely generated over $\Oint_{F.E}$, with fraction field $F.\code{FormField}$, and integrally closed in $F.\code{FormField}$).
+\item \textbf{\'Etale inclusion descent (\code{isEtaleInclusion_of_adjoin_functionFieldMap}, \code{FunctionFieldMap.lean:142--174}):}
+If $P_F \le A_F$ (over $\Oint_{F.E}$) and $P_L \le A_L$ (over $\Oint_{L.E}$) satisfy $P_L = \Oint_{L.E}[\iota_K(P_F)]$, $A_L = \Oint_{L.E}[\iota_K(A_F)]$, and $P_L \hookrightarrow A_L$ is \'etale, then $P_F \hookrightarrow A_F$ is \'etale.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), write $\iota_K(x) = \sum_{i=1}^n c_i \iota_K(b_i)$ with $c_i \in \Oint_{L.E}$, $b_i \in B_F$, giving a relation $1 \cdot \iota_K(-x) + \sum_{i=1}^n c_i \iota_K(b_i) = 0$.
+Apply \code{exists_linearIndependent_decomposition_integer} to $(1, c_1, \dots, c_n)$ to obtain $d_1, \dots, d_m \in \Oint_{L.E}$ linearly independent over $F.E$ and $\alpha_{ij} \in \Oint_{F.E}$ such that $1 = \sum_{j=1}^m \iota_{\Oint}(\alpha_{0,j}) d_j$ and $c_i = \sum_{j=1}^m \iota_{\Oint}(\alpha_{i,j}) d_j$.
+By Interface Input~\ref{hyp:ov-d14}\,(D14-2) (\code{eq_zero_of_sum_functionFieldMap_eq_zero}), for every $j$ we have
+\[
+-\alpha_{0,j} x + \sum_{i=1}^n \alpha_{i,j} b_i \;=\; 0 \quad \text{in } F.\code{FormField}.
+\]
+Because $v_L(1) = 1$, the ultrametric inequality on $1 = \sum_j \iota_{\Oint}(\alpha_{0,j}) d_j$ with $v_L(d_j) \le 1$ forces some index $j$ to satisfy $v_F(\alpha_{0,j}) = 1$, i.e.\ $\alpha_{0,j} \in \Oint_{F.E}^\times$!
+Multiplying by $\alpha_{0,j}^{-1} \in \Oint_{F.E}$ expresses $x = \alpha_{0,j}^{-1} \sum_i \alpha_{i,j} b_i \in B_F$.
+
+For (b), setting $T := \iota_K^{-1}(S)$ (finite), $\Oint_{F.E}[T] \le F.\Res(A)$ holds trivially and the reverse inclusion follows from~(a), proving finite generation (\code{fg_restrictSubalgebra_of_adjoin_finset}).
+For the fraction field (\code{exists_eq_div_restrictSubalgebra_of_formLE}, lines~99--138), given $x \in F.\code{FormField}$, write $\iota_K(x) = a/b$ with $a, b \in L.\Res(A)$, $b \ne 0$, expand $a = \sum c_{1,i} \iota_K(a_{1,i})$ and $b = \sum c_{2,i} \iota_K(b_{2,i})$, split $(c_2, c_1)$ over $(d_j)$, and pick an index $j$ where the coefficient $B_j := \sum_i \alpha_{i,j} b_{2,i} \in F.\Res(A)$ is nonzero (which must exist because $b = \sum_j d_j \iota_K(B_j) \ne 0$); then $B_j x = A_j \in F.\Res(A)$, so $x = A_j/B_j$.
+Integrality is immediate since $A$ is integrally closed in $K$ (\code{mem_restrictSubalgebra_of_isIntegral}), and \code{isChartDefinedOverForm_of_adjoin_eq} (\code{FunctionFieldMapLogChart.lean:37--76}) gives \code{IsChartDefinedOverForm}~$F~A$ and $L.\Res(A) = \Oint_{L.E}[\iota_K(F.\Res(A))]$.
+
+For (c), apply Lemma~\ref{lem:pushout-criterion}\,(b) to the square with base map $\iota_{\Oint} : \Oint_{F.E} \to \Oint_{L.E}$ (faithfully flat), using \code{exists_linearIndependent_decomposition_integer}, \code{exists_sum_of_mem_adjoin_image}, and Interface Input~\ref{hyp:ov-d14}\,(D14-2).
+\end{proof}
+
+\begin{theorem}[Semistable and generic-fibre log-chart descent --- exact uniformizer mechanism]
+\label{thm:log-chart-descent}
+\emph{Lean: \code{SemistableLogChartDescent.lean:9--190}.}
+Let $A \le K$ be an $L$-defined affine chart such that $L.\Res(A)$ satisfies either \code{IsSemistableLogChartAt}~$L~(L.\Res(A))$ or \code{IsGenericFiberChartAt}~$L~(L.\Res(A))$.
+Then \code{EventuallyAmongSmallFormsUnder}~$L~F_1$ holds for the predicate
+\begin{align*}
+P(F) \;:=\;\; &\code{IsChartDefinedOverForm}~F~A\\
+&\wedge\; \bigl(\code{IsSemistableLogChartAt}~F~(F.\Res(A)) \;\vee\; \code{IsGenericFiberChartAt}~F~(F.\Res(A))\bigr).
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+Since $L.\Res(A)$ is finitely generated over $\Oint_{L.E}$, pick a finite generating set $S \subset L.\Res(A)$.
+Let $Y \subset \operatorname{range}(L.\code{incl})$ be the finite set consisting of $L.\code{incl}(S)$ together with the images under $L.\code{incl}$ of all chart coordinates: $e_i, e_i^{-1}, y_j, W_l$ (in the semistable case) or $y_j, W_l$ (in the generic-fibre case).
+By \code{eventually_subset_range_of_finite}, pick $F_2 \ge F_1$ under $L$ so that for every small form $F \ge F_2$ with $\code{FormLE}~F~L$ and \textbf{$F.\varpi = L.\varpi$}, $Y \subseteq \operatorname{range}(F.\code{incl})$.
+
+Then $S$ and the coordinates $(e, y, W)$ pull back along $\iota_K$ to $S' \subset F.\Res(A)$ and $(e', y', W')$ in $F.\code{FormField}$, so Lemma~\ref{lem:functionfieldmap-descent}\,(b) gives \code{IsChartDefinedOverForm}~$F~A$, $L.\Res(A) = \Oint_{L.E}[\iota_K(F.\Res(A))]$, and \code{IsAffineChart}~$(F.\Res(A))$.
+We now apply \code{isLogChart_of_functionFieldMap} (\code{FunctionFieldMapLogChart.lean:78--145}), whose core requirement is that the monoid $Q_L$ over $L.E$ is generated over $\Oint_{L.E}$ by the image of $Q_F$ over $F.E$:
+\[
+\forall q \in Q_L,\;\; \exists c' \in \Oint_{L.E},\;\; \exists q' \in Q_F,\;\; q = (c' \cdot \iota_E(q'_1),\; q'_2).
+\]
+\begin{itemize}
+\item \textbf{Semistable case ($Q_L = \Delta(L.\val, \varpi_L, r)$, $Q_F = \Delta(F.\val, \varpi_F, r)$):}
+Here the exact uniformizer equality \textbf{$F.\varpi = L.\varpi$} is load-bearing (\code{exists_integer_mul_of_mem_standardSimplexMonoid}, \code{SemistableLogChartDescent.lean:64--95})!
+Given $q = (c, a) \in \Delta(L.\val, \varpi_L, r)$, define the nonnegative integer $k := \sup_{i \in \operatorname{Fin} r} (-a_i)^+ \in \mathbb{N}$ (where $n^+ = \max(n, 0)$).
+For each $i$, if $a_i < 0$ then $v_L(c\,\varpi_L^{a_i}) \le 1$ gives $v_L(c) \le v_L(\varpi_L)^{-a_i}$; together with $v_L(c) \le 1$, this yields $v_L(c) \le v_L(\varpi_L)^k$.
+Hence $c' := c / \varpi_L^k \in \Oint_{L.E}$.
+On the other hand, since $F.\varpi = L.\varpi$, set $q' := (\varpi_F^k, a) \in F.E \times \mathbb{Z}^r$.
+Then $v_F(\varpi_F^k) \le 1$ and, for every $i$, $k + a_i \ge 0$, so $v_F(\varpi_F^k \cdot \varpi_F^{a_i}) = v_F(\varpi_F^{k + a_i}) \le 1$, whence $q' \in \Delta(F.\val, \varpi_F, r)$ and $q = (c' \cdot \iota_E(\varpi_F^k), a)$!
+Furthermore, $\Delta(F.\val, \varpi_F, r)$ is a polytope monoid with $r+1$ vertices $(1,\dots,1)$ and $(1,\dots,\varpi_F,\dots,1)$ (\code{isPolytopeMonoid_standardSimplexMonoid}, lines~9--42), and the order-unit radical condition $\rad_R(\pi_F(R)) = \rad_R(\{\operatorname{monomialTerm}_{e'}(\varpi_F, 0)\})$ holds identically.
+\item \textbf{Generic-fibre case ($r = 0$, $Q_L = \mathrm{univ}$, $Q_F = \mathrm{univ}$, $a_0 = (1, 0)$):}
+For any $q = (c, 0) \in L.E \times \mathbb{Z}^0$, pick $N \in \mathbb{N}$ with $v_L(\varpi_L^N c) \le 1$.
+Since $F.\varpi = L.\varpi$, setting $c' := \varpi_L^N c \in \Oint_{L.E}$ and $q' := (\varpi_F^{-N}, 0) \in \mathrm{univ}$ gives $q = (c' \cdot \iota_E(\varpi_F^{-N}), 0)$ (\code{exists_integer_mul_of_rank_zero}, lines~97--103).
+And since $F.\code{uniformizerForm}^{-1} \in \operatorname{monoidTermAlgebra}_{F} \le F.\Res(A)$, $\rad_R(\pi_F(R)) = R = \rad_R(\{1\})$ for every $R \in \Spec(F.\Res(A))$ (\code{radical_uniformizerIdeal_eq_of_uniformizerForm_inv_mem}, lines~114--127).
+\end{itemize}
+In both cases, \code{isLogChart_of_functionFieldMap} applies Lemma~\ref{lem:functionfieldmap-descent}\,(c) to descend \'etaleness of $\operatorname{monoidTermAlgebra} \hookrightarrow F.\Res(A)$, and pulls back monomial linear independence directly along the field embedding $\iota_K$, yielding \code{IsSemistableLogChartAt} or \code{IsGenericFiberChartAt} over $F$.
+\end{proof}
+
+\begin{corollary}[Pillar \code{h2} and descent of \code{SemistableReductionChartForm}]
+\label{cor:h2-common-descent}
+\emph{Lean: \code{FormDescent/ChartFormDescent/SemistableChartDataDescent.lean:9--21}, \code{NormalizedBlowupDescent/SemistableBlowupDescent.lean:46--48}, \code{ChartFormDescent.lean:42--48}.}
+Combining Propositions~\ref{prop:variety-descent} and~\ref{prop:ideal-descent} with Theorem~\ref{thm:log-chart-descent} via \code{EventuallyAmongSmallFormsUnder.and} yields, for each component $i \in \operatorname{Fin} h$, a small form $F_{2,i}$ above $F_{1,i}$ and below $L_i$ beyond which \code{SemistableChartData}~$F~X_i~\ft_i$ holds whenever $F.\varpi = L_0.\varpi$.
+Applying Theorem~\ref{thm:h1-small-levels}\,(c) (\code{existsCommonSmallLevelUnder}) produces a single $F_0'$ with $F_0'.\varpi = L_0.\varpi$ and forms $F_i \ge F_{2,i}$ over $F_0'$ satisfying \code{SemistableChartData}~$F_i~X_i~\ft_i$ for all $i$ (\code{semistableChartDataDescendsToCommonSubfield_of_overSubfield}).
+Combining Pillars \code{h0}, \code{h1}, and \code{h2} via \code{chartFormOverBaseSubfield_of_levelLift_of_chartDescent} upgrades \code{ExistsSemistableBlowupForm}~$g$ to \code{SemistableReductionChartForm}~$g~F_0$.
+\end{corollary}
+
+%======================================================================
+\section{Pillars \code{h3} and \code{h4}: Chart \texorpdfstring{$\Spec$}{Spec} Descent and Commutation of Normalized Blowups}
+\label{sec:h3h4}
+%======================================================================
+
+\subsection{Pillar \code{h4}: Chart \texorpdfstring{$\Spec$}{Spec} Descent}
+\label{subsec:chart-spec-descends}
+
+\begin{theorem}[Pillar \code{h4}: affine chart and spectrum descent]
+\label{thm:chart-spec-descends}
+\emph{Lean: \code{ChartSpecDescent.lean:8--130}.}
+Let $M : \code{FunctionFieldFormOver}~g~B~K$ and let $A \le K$ be an affine chart over $\Oint_{E_b}$ satisfying \code{IsChartDefinedOverForm}~$M~A$.
+Then $M.\Res(A) \le M.\code{FormField}$ is an affine chart over $\Oint_{M.E}$, and
+\[
+M.\Res\bigl(\Spec(A)\bigr) \;=\; \Spec\bigl(M.\Res(A)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+We verify the three affine-chart axioms for $M.\Res(A)$ and the equality of spectra:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Finite generation (\code{restrictSubalgebra_fg}, lines~76--90):}
+Let $t \subset A$ be a finite generating set over $\Oint_{E_b}$.
+Because $A = \Oint_{E_b}[M.\code{incl}(M.\Res(A))]$, each $x \in t$ lies in $\Oint_{E_b}[M.\code{incl}(s_x)]$ for a finite subset $s_x \subset M.\Res(A)$ (\code{exists_finset_forall_mem_adjoin_image}, lines~59--71).
+Setting $s := \bigcup_{x \in t} s_x$ (finite) yields $A = \Oint_{E_b}[M.\code{incl}(s)]$, whence Interface Input~\ref{hyp:ov-d14}\,(D14-3) gives $M.\Res(A) = \Oint_{M.E}[s]$.
+\item \emph{Fraction field (\code{exists_eq_div_restrictSubalgebra}, lines~92--107):}
+For any $x \in M.\code{FormField}$, since $\Frac(A) = K$, we have $M.\code{incl}(x) = a/b$ with $a, b \in A$, $b \ne 0$, so $M.\code{incl}(x) \in A_{(0)}$.
+By Interface Input~\ref{hyp:ov-d14}\,(D14-4) at the zero prime $\fp = (0) \subset A$,
+\[
+x \in M.\Res(A_{(0)}) \;=\; \bigl(M.\Res(A)\bigr)_{(0) \cap M.\Res(A)},
+\]
+so $x = a'/b'$ with $a', b' \in M.\Res(A)$, $b' \ne 0$ (\code{exists_eq_div_of_mem_localizationAt}, lines~12--33).
+\item \emph{Normality (\code{mem_restrictSubalgebra_of_isIntegral}, lines~109--116):}
+If $y \in M.\code{FormField}$ is integral over $M.\Res(A)$, mapping a monic annihilating polynomial via $M.\Res(A) \hookrightarrow A$ shows $M.\code{incl}(y)$ is integral over $A$; since $A$ is normal, $M.\code{incl}(y) \in A$, so $y \in M.\Res(A)$.
+\item \emph{Spectrum equality (lines~123--130):}
+For any prime $\fp \subset A$, Interface Input~\ref{hyp:ov-d14}\,(D14-4) gives $M.\Res(A_\fp) = (M.\Res(A))_{\fp \cap M.\Res(A)} \in \Spec(M.\Res(A))$.
+Conversely, for any prime $\fq \subset M.\Res(A)$, Interface Input~\ref{hyp:ov-d14}\,(D14-5) produces a prime $\fp \subset A$ with $\fp \cap M.\Res(A) = \fq$, so $(M.\Res(A))_\fq = M.\Res(A_\fp) \in M.\Res(\Spec(A))$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Finite Intersections, Span Restriction, and Base-Changed Charts}
+\label{subsec:restrict-span-bc}
+
+\begin{lemma}[Intersection stability, span restriction, and chart base change]
+\label{lem:restrict-span-bc}
+\emph{Lean: \code{RestrictSubalgebraSpan.lean:13--200}, \code{BaseChangeSubalgebra.lean:10--115}.}
+Let $M$ be a \code{FunctionFieldFormOver}~$g~B~K$.
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Finite nonempty intersections (\code{isChartDefinedOverForm_sInf}, \code{RestrictSubalgebraSpan.lean:69--101}):}
+If $G, G' \le K$ satisfy \code{IsChartDefinedOverForm}~$M~G$ and \code{IsChartDefinedOverForm}~$M~G'$, then \code{IsChartDefinedOverForm}~$M~(G \cap G')$.
+By induction, any finite \emph{nonempty} intersection $\bigcap_{G \in s} G$ of $M$-defined subalgebras is $M$-defined.
+\item \textbf{Span restriction (\code{restrictSet_span_eq_span_restrictSubalgebra}, \code{RestrictSubalgebraSpan.lean:136--200}):}
+Let \code{IsChartDefinedOverForm}~$M~A$, $R \in \Spec(A)$, and $T \subseteq M.\Res(A)$. Then
+\[
+M.\code{incl}^{-1}\!\bigl(\Span_R(M.\code{incl}(T))\bigr) \;=\; \Span_{M.\Res(R)}(T).
+\]
+\item \textbf{Base change of an affine chart on $M.\code{formSpace}(X)$ (\code{isAffineChart_baseChangeSubalgebra_of_spec_subset}, \code{BaseChangeSubalgebra.lean:86--115}):}
+Assume \code{IsCoveredByFormCharts}~$M~X$, and let $A' \le M.\code{FormField}$ be an affine chart over $\Oint_{M.E}$ with $\Spec(A') \subseteq M.\code{formSpace}(X)$.
+Then $M.\BC(A')$ is an affine chart over $\Oint_{E_b}$ satisfying \code{IsChartDefinedOverForm}~$M~(M.\BC(A'))$, $M.\Res(M.\BC(A')) = A'$, and $\Spec(M.\BC(A')) \subseteq X$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), let $z \in G \cap G'$, and write
+\[
+G \;=\; \Span_{\Oint_{E_b}}\bigl(M.\code{incl}(M.\Res(G))\bigr),
+\qquad
+G' \;=\; \Span_{\Oint_{E_b}}\bigl(M.\code{incl}(M.\Res(G'))\bigr).
+\]
+Applying Interface Input~\ref{hyp:ov-d14}\,(D14-1) simultaneously to the coefficients of both expansions (via \code{exists_sum_algebraMap_mul_inclusion_of_mem_span}, lines~13--50) yields an $M.E$-linearly independent family $e_0,\dots,e_m \in \Oint_{E_b}$ and elements $h_{0,j} \in M.\Res(G)$, $h_{1,j} \in M.\Res(G')$ with
+\[
+z \;=\; \sum_{j=0}^m e_j M.\code{incl}(h_{0,j}) \;=\; \sum_{j=0}^m e_j M.\code{incl}(h_{1,j}).
+\]
+By Interface Input~\ref{hyp:ov-d14}\,(D14-2), $h_{0,j} = h_{1,j}$ for all $j$, so every $h_{0,j} \in M.\Res(G) \cap M.\Res(G') = M.\Res(G \cap G')$, hence $z \in M.\BC(M.\Res(G \cap G'))$.
+
+For (b), the inclusion $\supseteq$ is immediate.
+For $\subseteq$, let $x \in M.\code{FormField}$ satisfy $M.\code{incl}(x) \in \Span_R(M.\code{incl}(T))$.
+Since $M.\Res(R) \in \Spec(M.\Res(A))$, write $x = u/w$ with $u, w \in M.\Res(A)$ and $w \in M.\Res(R)^\times$.
+Then $M.\code{incl}(u) \in \Span_R(M.\code{incl}(T))$, so by localization there exists $b \in A \cap R^\times$ with $b\cdot M.\code{incl}(u) \in \Span_A(M.\code{incl}(T))$.
+Since $A = \Span_{\Oint_{E_b}}(M.\code{incl}(M.\Res(A)))$, we also have $\Span_A(M.\code{incl}(T)) \subseteq \Span_{\Oint_{E_b}}(M.\code{incl}(\Span_{M.\Res(A)}(T)))$ (\code{mem_span_inclusion_span_restrictSubalgebra}, lines~103--121).
+Applying \code{exists_sum_algebraMap_mul_inclusion_of_mem_span} simultaneously to $b$ and $b\cdot M.\code{incl}(u)$ gives an $M.E$-linearly independent tuple $e_j \in \Oint_{E_b}$ with
+\[
+b \;=\; \sum_j e_j M.\code{incl}(h_{0,j}), \qquad b\cdot M.\code{incl}(u) \;=\; \sum_j e_j M.\code{incl}(h_{1,j}),
+\]
+where $h_{0,j} \in M.\Res(A)$ and $h_{1,j} \in \Span_{M.\Res(A)}(T)$.
+By Interface Input~\ref{hyp:ov-d14}\,(D14-2), $h_{0,j}\,u = h_{1,j}$ for all $j$.
+If no $M.\code{incl}(h_{0,j})$ were a unit in the local ring $R$, then every term $e_j M.\code{incl}(h_{0,j})$ would lie in the maximal ideal $\fm_R$, forcing $b \in \fm_R$, contradicting $b \in R^\times$.
+Picking $j$ with $M.\code{incl}(h_{0,j}) \in R^\times$ gives $h_{0,j} \in M.\Res(R)^\times$, and hence $x = (h_{0,j}^{-1} w^{-1})\, h_{1,j} \in \Span_{M.\Res(R)}(T)$.
+
+For (c), set $B := M.\BC(A')$.
+Interface Input~\ref{hyp:ov-d14}\,(D14-3) gives \code{IsChartDefinedOverForm} $M~B$, $M.\Res(B) = A'$, and finite generation of $B$, while $\Frac(B) = K$ follows from $M.\code{gen}$ (\code{exists_eq_div_baseChangeSubalgebra}, lines~54--84).
+To check $\Spec(B) \subseteq X$ and normality of $B$, let $R_P \in \Spec(B)$.
+Then $S := M.\Res(R_P) \in \Spec(A') \subseteq M.\code{formSpace}(X)$, so $S = M.\Res(R)$ for some $R \in X$, hence $R \in \Spec(A_0)$ for some $M$-defined chart $A_0$ of $X$.
+Then $A_0 = M.\BC(M.\Res(A_0)) \le R_P$, so there is a unique $R_1 \in \Spec(A_0)$ dominated by $R_P$.
+Now $S = M.\Res(R_P)$ dominates $M.\Res(R_1)$ inside $\Spec(M.\Res(A_0))$, forcing $M.\Res(R_P) = M.\Res(R_1)$ (\code{eq_of_mem_spec_of_dominates}), whence $B \le R_1$ and again $R_P = R_1 \in \Spec(A_0) \subseteq X$.
+Since every $R_P \in \Spec(B)$ lies in $\Spec(A_0)$ for a normal chart $A_0$, each $R_P$ is normal, so $B = \bigcap_{R_P} R_P$ is integrally closed in $K$.
+\end{proof}
+
+\subsection{Descended Coherent Ideal Sheaf and Uniform Uniformizer Exponent}
+\label{subsec:descended-ideal}
+
+\begin{definition}[Descended ideal sheaf]
+\label{def:descended-ideal}
+\emph{Lean: \code{DescendedIdeal.lean:11--12}.}
+Given $M : \code{FunctionFieldFormOver}~g~B~K$, a model space $X$, and an ideal sheaf $\ft$ on $X$, define the \emph{descended ideal sheaf} $\fs := \code{descendedIdeal}~M~X~\ft$ on $M.\code{formSpace}(X)$ by
+\[
+\fs(S) \;:=\; \bigl\{x \in M.\code{FormField} \;\big|\; \exists R \in X,\; M.\Res(R) = S \;\wedge\; M.\code{incl}(x) \in \ft(R)\bigr\}.
+\]
+\end{definition}
+
+\begin{proposition}[Coherence, local generation, and uniform uniformizer power for $\code{descendedIdeal}$]
+\label{prop:ideal-descends}
+\emph{Lean: \code{DescendedIdeal.lean:14--118}.}
+Let $X$ be a separated variety, $\ft$ a coherent ideal sheaf on $X$ cosupported in $(\pi)$, and assume \code{IsCoveredByFormCharts}~$M~X$ and \code{IdealHasFormOnCharts}~$M~X~\ft$ (under coherence at charts and points over both $E_b$ and $M.E$).
+Then $\fs := \code{descendedIdeal}~M~X~\ft$ satisfies:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Generating agreement} (lines~14--31, \code{descendedIdeal_eq_span_of_isLevelChartGeneratingIdeal}):
+For every $M$-defined affine chart $A$ with $\Spec(A) \subseteq X$ and finite subset $T \subset M.\Res(A)$ such that $\ft(R) = \Span_R(M.\code{incl}(T))$ on $\Spec(A)$, we have $\fs(S) = \Span_S(T)$ for all $S \in \Spec(M.\Res(A))$.
+\item \emph{Coherence on $M.\code{formSpace}(X)$ (lines~85--102):}
+$\fs$ is a coherent ideal sheaf on $M.\code{formSpace}(X)$ (in particular nonzero on every chart $A'$ with $\Spec(A') \subseteq M.\code{formSpace}(X)$).
+\item \emph{Uniform uniformizer power inclusion (lines~33--62, 73--84, 103--118):}
+There exists $N_0 \in \mathbb{N}$ (explicitly $N_0 = e \cdot N$) such that for every $n \ge N_0$ and every $S \in M.\code{formSpace}(X)$,
+\[
+\bigl(M.\code{uniformizerForm}\bigr)^n \;\in\; \fs(S).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), let $S \in \Spec(M.\Res(A))$, so by Pillar~\code{h4} $S = M.\Res(R_0)$ for some $R_0 \in \Spec(A)$.
+If $x \in \fs(S)$, pick $R \in X$ with $M.\Res(R) = S$ and $M.\code{incl}(x) \in \ft(R)$.
+Then $A = M.\BC(M.\Res(A)) \le M.\BC(S) \le R$, so by separatedness of $X$ (\code{VarietyProperties.chart_mem}), $R \in \Spec(A)$.
+Hence $M.\code{incl}(x) \in \Span_R(M.\code{incl}(T))$, and Lemma~\ref{lem:restrict-span-bc}\,(b) gives $x \in \Span_{M.\Res(R)}(T) = \Span_S(T)$.
+The reverse inclusion is immediate from $R_0 \in \Spec(A) \subseteq X$ and Lemma~\ref{lem:restrict-span-bc}\,(b).
+
+For (b), given any affine chart $A'$ with $\Spec(A') \subseteq M.\code{formSpace}(X)$, Lemma~\ref{lem:restrict-span-bc}\,(c) turns $A := M.\BC(A')$ into an $M$-defined affine chart on $X$ with $M.\Res(A) = A'$.
+By \code{IdealHasFormOnCharts}~$M~X~\ft$, pick finite $T \subset A'$ generating $\ft$ on $\Spec(A)$; part~(a) gives $\fs(S) = \Span_S(T)$ on $\Spec(A')$.
+Non-vanishing ($T$ contains a nonzero element) is checked at the generic point $\top \in \Spec(A)$: coherence of $\ft$ gives a nonzero element $f' \in \ft(\top) = \Span_\top(M.\code{incl}(T))$, so not every element of $T$ can vanish (lines~90--102).
+
+For (c), take a finite $M$-defined affine cover $X = \bigcup_{A \in s} \Spec(A)$.
+On each $A \in s$, pick finite $T_A \subset M.\Res(A)$ generating $\ft$ on $\Spec(A)$.
+Let $I := \Span_A(M.\code{incl}(T_A)) \cap A \trianglelefteq A$.
+For every prime $\fp \supseteq I$, we must have $\pi \in \fp$: otherwise $\pi \in A_\fp^\times$, and cosupport of $\ft$ in $(\pi)$ forces $\pi^k \in \Span_{A_\fp}(M.\code{incl}(T_A))$, hence $b\pi^k \in I \subseteq \fp$ for some $b \in A \setminus \fp$, contradiction (\code{exists_uniformizer_pow_mem_span}, lines~33--54).
+Thus $\pi \in \sqrt{I}$, giving an exponent $f(A) \in \mathbb{N}$ with $\pi^{f(A)} \in \Span_A(M.\code{incl}(T_A))$, hence $\pi^{f(A)} c \in \ft(R)$ for all $R \in \Spec(A)$ and all $c \in \Oint_{E_b}$.
+Let $N := \sup_{A \in s} f(A)$ (finite maximum!).
+Since $v_E(M.\varpi) < 1$ and $v_E(\pi) > 0$, choose $e \in \mathbb{N}$ with $v_E(M.\varpi)^e \le v_E(\pi)$, so $M.\varpi^e = \pi \cdot y$ with $y := \pi^{-1} M.\varpi^e \in \Oint_{E_b}$ (\code{exists_uniformizer_pow_eq_mul}, lines~56--62).
+Then for every $n \ge eN$ and every $S = M.\Res(R)$ with $R \in \Spec(A) \subseteq X$,
+\[
+M.\code{incl}\bigl((M.\code{uniformizerForm})^n\bigr) \;=\; \pi^{f(A)} \cdot \bigl(\pi^{N - f(A)}\, y^N\, M.\varpi^{n - eN}\bigr) \;\in\; \ft(R)
+\]
+because the parenthesized factor has valuation $\le 1$.
+Hence $(M.\code{uniformizerForm})^n \in \fs(S)$ for all $n \ge eN$.
+\end{proof}
+
+\subsection{Pillar \code{h3}: Blowup Chart Descent and Commutation of Normalized Blowups}
+\label{subsec:blowup-descent}
+
+The deepest algebraic step in Pillar~\code{h3} is proving that each normalized blowup chart $C = \Norm(A[M.\code{incl}(T)/M.\code{incl}(t)])$ is itself defined over $M$ (\code{IsChartDefinedOverForm}~$M~C$) \emph{without} assuming a priori that normalization commutes with base change!
+The Lean proof (\code{BlowupChartDescent.lean:42--178}) resolves this via a striking Noetherian conductor/intersection trick.
+
+\begin{lemma}[Non-circular descent of normalized blowup charts]
+\label{lem:blowup-chart-descends}
+\emph{Lean: \code{BlowupChartDescent.lean:10--178}.}
+Assume $X$ and $V := \NBlow(X, \ft)$ are separated varieties, \code{IsCoveredByFormCharts}~$M~V$ holds, $A$ is an $M$-defined affine chart on $X$, $T \subset M.\Res(A)$ is finite generating $\ft$ on $\Spec(A)$, and $t \in T \setminus \{0\}$.
+Let
+\[
+B_0 := A\bigl[M.\code{incl}(T)/M.\code{incl}(t)\bigr] \le K, \qquad
+B_0' := M.\Res(A)\bigl[T/t\bigr] \le M.\code{FormField},
+\]
+and let $C := \Norm(B_0)$ and $C' := \Norm(B_0')$ be their integral closures in $K$ and $M.\code{FormField}$.
+Then \code{IsChartDefinedOverForm}~$M~C$ holds and $M.\Res(C) = C'$.
+\end{lemma}
+
+\begin{proof}
+First, $B_0 = M.\BC(B_0')$ and \code{IsChartDefinedOverForm}~$M~B_0$ hold by \code{isChartDefinedOverForm_adjoin_union} (lines~20--40, using Interface Input~\ref{hyp:ov-d14}\,(D14-3)).
+Once we prove \code{IsChartDefinedOverForm}~$M~C$, Interface Input~\ref{hyp:ov-d14}\,(D14-7) (\code{formOfNormalizationEqIntegralClosureOverSubfield}) immediately gives $M.\Res(C) = \Norm(M.\Res(B_0)) = \Norm(B_0') = C'$!
+
+To prove \code{IsChartDefinedOverForm}~$M~C$, we represent $C$ as a \emph{finite nonempty intersection} of $M$-defined normal localizations (\code{exists_finite_normal_charts_cover}, lines~42--118) and invoke Lemma~\ref{lem:restrict-span-bc}\,(a):
+\begin{enumerate}[label=(\arabic*)]
+\item Let $V = \bigcup_{A' \in s} \Spec(A')$ be a finite cover of $V = \NBlow(X, \ft)$ by $M$-defined affine charts.
+Observe that $\Spec(C) \subseteq V$ (normalized blowup charts are open in $\NBlow(X, \ft)$).
+\item For each $A' \in s$, consider the $M$-defined normal subalgebra $A'_M := M.\Res(A')$ and the finitely generated $\Oint_{M.E}$-subalgebra $B_0' = \Oint_{M.E}[G']$ (where $G' \subset M.\code{FormField}$ is a finite generating set of $B_0'$).
+Define the ideal
+\[
+I_{A'} \;:=\; \bigl\{a \in A'_M \;\big|\; \forall g' \in G',\; a \cdot g' \in A'_M\bigr\} \;\trianglelefteq\; A'_M.
+\]
+Because $A'_M$ is a finitely generated $\Oint_{M.E}$-algebra and $\Oint_{M.E}$ is a DVR (hence Noetherian!), $A'_M$ is Noetherian, so $I_{A'}$ is generated by a finite set $u_{A'} \subset I_{A'}$.
+\item For every $a \in u_{A'}$ with $a \ne 0$:
+\begin{itemize}
+\item Every $g' \in G'$ satisfies $a g' \in A'_M$, hence $g' \in \Away(A'_M, a)$ and therefore $B_0' \le \Away(A'_M, a)$ and $B_0 \le \Away(A', M.\code{incl}(a))$.
+\item Because $A'$ is normal, $\Away(A', M.\code{incl}(a))$ is also normal, whence $C = \Norm(B_0) \le \Away(A', M.\code{incl}(a))$.
+\item Moreover, $\Away(A', M.\code{incl}(a))$ is $M$-defined (\code{isChartDefinedOverForm_away}).
+\end{itemize}
+\item Let $\mathcal{U} := \{\Away(A', M.\code{incl}(a)) \mid A' \in s,\; a \in u_{A'} \setminus \{0\}\}$.
+Clearly $\mathcal{U}$ is finite, every $D \in \mathcal{U}$ is $M$-defined and satisfies $C \le D$, so $C \le \bigcap_{D \in \mathcal{U}} D$.
+\item Conversely, let $R \in \Spec(C) \subseteq V$.
+Pick $A' \in s$ with $R \in \Spec(A')$; then $B_0 \le C \le R$, so $M.\code{incl}(G') \subseteq R$, hence $G' \subseteq M.\Res(R) = (A'_M)_{\fq}$ where $\fq := \fp_R \cap A'_M$ (by Interface Input~\ref{hyp:ov-d14}\,(D14-4)).
+Clearing the finitely many denominators of $G'$ yields a single $b \in A'_M \setminus \fq$ with $b \cdot g' \in A'_M$ for all $g' \in G'$, i.e.\ $b \in I_{A'} \setminus \fq$.
+Since $I_{A'} = \Span_{A'_M}(u_{A'})$, some generator $a \in u_{A'}$ satisfies $a \notin \fq$, so $a \ne 0$ and $M.\code{incl}(a) \in R^\times$.
+Thus $D := \Away(A', M.\code{incl}(a)) \in \mathcal{U}$ satisfies $D \le R$!
+\item In particular, taking $R = \top \in \Spec(C)$ shows $\mathcal{U}$ is \emph{nonempty}.
+And since every $x \in \bigcap_{D \in \mathcal{U}} D$ lies in every $R \in \Spec(C)$, we get $\bigcap_{D \in \mathcal{U}} D \le \bigcap_{R \in \Spec(C)} R = C$ (lines~155--171).
+\end{enumerate}
+Hence $C = \bigcap_{D \in \mathcal{U}} D$ is a finite nonempty intersection of $M$-defined subalgebras, so Lemma~\ref{lem:restrict-span-bc}\,(a) yields \code{IsChartDefinedOverForm}~$M~C$, and Interface Input~\ref{hyp:ov-d14}\,(D14-7) yields $M.\Res(C) = C'$.
+\end{proof}
+
+\begin{theorem}[Pillar \code{h3}: normalized blowups commute with form descent]
+\label{thm:h3-blowup-commutes}
+\emph{Lean: \code{BlowupDescent.lean:7--54}, \code{FormDescent/ChartFormDescent/NormalizedBlowupDescent/ChartPointCoherence.lean:19--34}, \code{NormalizedBlowupDescent.lean:18--20}.}
+Under the hypotheses of Proposition~\ref{prop:ideal-descends} together with \code{IsSeparatedVariety}~$(\NBlow(X, \ft))$ and \code{IsCoveredByFormCharts}~$M~(\NBlow(X, \ft))$:
+\begin{enumerate}[label=(\arabic*)]
+\item $M.\code{formSpace}(X)$ and $M.\code{formSpace}(\NBlow(X, \ft))$ are separated varieties (via Interface Input~\ref{hyp:ov-d14}\,(D14-8)).
+\item $\fs := \code{descendedIdeal}~M~X~\ft$ is a coherent ideal sheaf on $M.\code{formSpace}(X)$ with an explicit $N \in \mathbb{N}$ such that $(M.\code{uniformizerForm})^n \in \fs(S)$ for all $n \ge N$ and all $S \in M.\code{formSpace}(X)$.
+\item There is an exact equality of model spaces over $\Oint_{M.E}$:
+\[
+\NBlow\bigl(M.\code{formSpace}(X),\; \fs\bigr) \;=\; M.\code{formSpace}\bigl(\NBlow(X, \ft)\bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1) and~(2) follow immediately from Interface Input~\ref{hyp:ov-d14}\,(D14-8) and Proposition~\ref{prop:ideal-descends}.
+For~(3) (\code{blowupCommutesWithDescent}, \code{BlowupDescent.lean:7--54}), fix a finite $M$-defined affine cover $X = \bigcup_{A \in s} \Spec(A)$ with finite generating sets $T_A \subset M.\Res(A)$ for $\ft$ (and hence by Proposition~\ref{prop:ideal-descends}\,(a) for $\fs$ on $\Spec(M.\Res(A))$).
+\begin{itemize}
+\item[($\subseteq$)] Let $S' \in \NBlow(M.\code{formSpace}(X), \fs)$.
+By definition of normalized blowup, $S'$ dominates some $S = M.\Res(R) \in M.\code{formSpace}(X)$ with $R \in \Spec(A)$ for some $A \in s$.
+Then $M.\Res(A) \le S \le S'$, so by the chart characterization of normalized blowups (\code{mem_normalizedBlowup_le_iff_of_isGeneratedOn}), $S' \in \Spec(C'_t)$ for some $t \in T_A \setminus \{0\}$, where $C'_t = \Norm(M.\Res(A)[T_A/t])$.
+By Lemma~\ref{lem:blowup-chart-descends} and Pillar~\code{h4}, $\Spec(C'_t) = \Spec(M.\Res(C_t)) = M.\Res(\Spec(C_t))$ where $C_t = \Norm(A[M.\code{incl}(T_A)/M.\code{incl}(t)])$.
+Hence $S' = M.\Res(R')$ for some $R' \in \Spec(C_t) \subseteq \NBlow(X, \ft)$.
+\item[($\supseteq$)] Conversely, let $S' = M.\Res(R')$ with $R' \in \NBlow(X, \ft)$.
+Then $R'$ dominates some $R \in \Spec(A)$ ($A \in s$), so $A \le R'$ and hence $R' \in \Spec(C_t)$ for some $t \in T_A \setminus \{0\}$.
+By Lemma~\ref{lem:blowup-chart-descends} and Pillar~\code{h4}, $S' = M.\Res(R') \in \Spec(M.\Res(C_t)) = \Spec(C'_t) \subseteq \NBlow(M.\code{formSpace}(X), \fs)$. \qedhere
+\end{itemize}
+\end{proof}
+
+%======================================================================
+\section{Pillars \code{h5} and \code{h6}: Regularity and Strict Semistability Without Excellence}
+\label{sec:h5h6}
+%======================================================================
+
+\subsection{DVR Integer Rings and Standard Model Isomorphisms}
+\label{subsec:standard-model-iso}
+
+\begin{theorem}[DVR structure of discrete base integer rings]
+\label{thm:dvr-integer}
+\emph{Lean: \code{DiscreteValuationRingInteger.lean:7--21}.}
+Let $(k, v_k)$ be a field carrying a \code{DiscretelyValuedBaseSubfield} instance with $E_0 = \top$ and uniformizer $\varpi_0 \in k^\times$.
+Then $\Oint_k = v_k.\code{integer}$ is a discrete valuation ring and $\varpi_0 \in \Oint_k$ is irreducible (generating the maximal ideal of $\Oint_k$).
+\end{theorem}
+
+\begin{definition}[Standard semistable polynomial ring]
+\label{def:std-semistable-ring}
+For any commutative ring $O$, integers $r, c, d \in \mathbb{N}$, and $\varpi \in O$, let
+\[
+\code{StandardSemistableRing}(O, r, \varpi) \;:=\; O[X_0,\dots,X_r]\big/\bigl(X_0 X_1 \cdots X_r - \varpi\bigr),
+\]
+and
+\begin{align*}
+&\code{SemistablePolynomialRing}(O, r, c, d, \varpi)\\
+&\qquad :=\; \bigl(\code{StandardSemistableRing}(O, r, \varpi)\bigr)[Y_1,\dots,Y_c, W_1,\dots,W_d].
+\end{align*}
+\end{definition}
+
+\begin{proposition}[Laurent embedding and isomorphism with the monoid-term subalgebra]
+\label{prop:laurent-model-iso}
+\emph{Lean: \code{LaurentModel.lean:9--257}, \code{LogChartStandardModel.lean:12--132}, \code{GenericFiberPolynomialRing.lean:6--74}.}
+Let $(k, v_k)$ satisfy the hypotheses of Theorem~\ref{thm:dvr-integer}, let $K/k$ be a field extension, and let $e : \operatorname{Fin} r \to K^\times$, $y : \operatorname{Fin} c \to K$, $W : \operatorname{Fin} d \to K$ satisfy \code{LogMonomialsLinearIndependent} over $k$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Semistable standard model (\code{logChartRingIsoStandardModel}, \code{LogChartStandardModel.lean:119--132}):}
+Sending $X_0 \mapsto \varpi_0 \prod_{i=1}^r e_i^{-1}$, $X_i \mapsto e_i$ ($1 \le i \le r$), $Y_j \mapsto y_j$, and $W_l \mapsto W_l$ defines an $\Oint_k$-algebra isomorphism
+\[
+\code{SemistablePolynomialRing}(\Oint_k, r, c, d, \varpi_0) \;\xrightarrow{\;\sim\;}\; \operatorname{monoidTermAlgebra}\bigl(e, \Delta(v_k, \varpi_0, r), y, W\bigr).
+\]
+\item \emph{Generic-fibre polynomial ring (\code{genericFiberChartRingIsMvPolynomial}, \code{GenericFiberPolynomialRing.lean:23--74}):}
+When $r = 0$ and $Q = \mathrm{univ}$, evaluating $Y_j \mapsto y_j$, $W_l \mapsto W_l$ defines a ring isomorphism
+\[
+k[Z_1,\dots,Z_{c+d}] \;\xrightarrow{\;\sim\;}\; \operatorname{monoidTermAlgebra}\bigl(\emptyset, \mathrm{univ}, y, W\bigr),
+\]
+whose image contains $\operatorname{algebraMap}_{k \to K}(k)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), define the $O$-algebra homomorphism (\code{LaurentModel.lean:11--158})
+\begin{align*}
+\Phi : \code{StandardSemistableRing}(O, r, \varpi) &\longrightarrow k[\mathbb{Z}^r],\\
+X_0 \longmapsto \varpi\, t^{(-1,\dots,-1)}, \qquad &X_i \longmapsto t^{\mathbf{e}_i}\;\;(1 \le i \le r),
+\end{align*}
+which vanishes on $\prod_{j=0}^r X_j - \varpi$ since $\sum_{i=1}^r \mathbf{e}_i + (-1,\dots,-1) = 0$.
+To prove $\Phi$ is \emph{injective} whenever $O \hookrightarrow k$ is injective and $\varpi \ne 0$ (\code{modelToLaurent_injective}, lines~163--175):
+\begin{enumerate}[label=(\arabic*)]
+\item For any polynomial $F \in O[X_0,\dots,X_r]$, repeatedly replacing $X_0 \cdots X_r$ by $\varpi$ (by induction on the exponent $b_0$ of $X_0$) yields $G \in O[X_0,\dots,X_r]$ with $F - G \in (\prod X_j - \varpi)$ such that every monomial $X^b$ in the support of $G$ has $\exists j \in \operatorname{Fin}(r+1)$ with $b_j = 0$ (\code{exists_sub_mem_modelIdeal_support_exists_eq_zero}, lines~80--119).
+\item Under $\Phi$, the monomial $c X^b$ maps to $(c \varpi^{b_0})\cdot t^{\mu(b)}$, where $\mu(b)_i := b_i - b_0$ (\code{monomialExponent}).
+If two exponent vectors $b, b' \in \mathbb{N}^{r+1}$ each have a zero entry and satisfy $b_i - b_0 = b'_i - b'_0$ for all $i$, then $b_0 = \max_j(b_0 - b_j) = \max_j(b'_0 - b'_j) = b'_0$ (because the zero entries attain the maximum!), whence $b = b'$ (\code{monomialExponent_inj_of_exists_eq_zero}, lines~121--134).
+\item Hence distinct monomials in the support of $G$ land on distinct Laurent exponents in $\mathbb{Z}^r$, and since $O \hookrightarrow k$ is injective and $\varpi \ne 0$, $\Phi(G) = 0 \implies G = 0$ (\code{eq_zero_of_mvPolynomialToLaurent_eq_zero}, lines~136--154).
+\end{enumerate}
+Extending $\Phi$ by polynomial evaluation in $(y, W)$ and composing with the Laurent evaluation $k[\mathbb{Z}^r] \to K$, $t^a \mapsto \prod_i e_i^{a_i}$ yields \code{extendedModelToField}, which is injective by \code{LogMonomialsLinearIndependent} (\code{extendedModelToField_injective}, lines~252--257).
+Its image lies in $\operatorname{monoidTermAlgebra}(e, \Delta(v_k, \varpi_0, r), y, W)$ since $(\varpi_0, (-1,\dots,-1))$ and $(1, \mathbf{e}_i)$ lie in $\Delta$ (\code{laurentEval_X_mem_monoidTermAlgebra}, \code{LogChartStandardModel.lean:16--30}).
+Conversely, for any $q = (c_0, a) \in \Delta(v_k, \varpi_0, r)$, set $n := \sup_{i \in \operatorname{Fin} r} (-a_i)^+ \in \mathbb{N}$.
+As in Theorem~\ref{thm:log-chart-descent}, $v_k(c_0) \le v_k(\varpi_0)^n$, so $c' := c_0 / \varpi_0^n \in \Oint_k$; setting $b_0 := n$ and $b_i := a_i + n \ge 0$ ($1 \le i \le r$) gives $\operatorname{monomialExponent}(b) = a$ and $c' \varpi_0^{b_0} = c_0$, so $c' X^b$ maps to $\operatorname{monomialTerm}_e(q)$ (\code{exists_extendedModelToField_eq_monomialTerm}, lines~55--94).
+Thus \code{extendedModelToField} is bijective onto $\operatorname{monoidTermAlgebra}$.
+
+Part (b) is direct: with $r = 0$ and $Q = \mathrm{univ}$, the generators $(c, 0)$ supply all of $k$ and \code{LogMonomialsLinearIndependent} implies injectivity of $k[Z_1,\dots,Z_{c+d}] \to K$.
+\end{proof}
+
+\subsection{Regularity and Strict Semistability of \code{SemistablePolynomialRing}}
+\label{subsec:std-model-regular}
+
+\begin{definition}[Regular semistable local ring]
+\label{def:reg-semistable-local}
+\emph{Lean: \code{RegularSemistable.lean:6--9}.}
+For a commutative ring $S$ and $\varpi \in S$, \code{IsRegularSemistableLocalRing}~$S~\varpi$ asserts that $S$ is a regular local ring and, if $\varpi \notin S^\times$, there exist $m \in \mathbb{N}$, a regular system of parameters $z : \operatorname{Fin} m \to S$ ($\Span_S(\operatorname{range} z) = \fm_S$ and $\dim S = m$), a nonempty subset $I \subseteq \operatorname{Fin} m$, and a unit $e \in S^\times$ such that
+\[
+\varpi \;=\; e \cdot \prod_{i \in I} z_i.
+\]
+\end{definition}
+
+\begin{theorem}[Regularity and strict semistability of every localization of the standard model]
+\label{thm:std-model-regular}
+\emph{Lean: \code{RegularSemistableLocalRing.lean:7--152}, \code{StandardModelRegular.lean:10--184}.}
+Let $O$ be a DVR with irreducible uniformizer $\varpi \in O$, let $r, c, s \in \mathbb{N}$, and let $\fp$ be any prime ideal of $A := \code{SemistablePolynomialRing}(O, r, c, s, \varpi)$.
+Then the local ring $S := A_\fp$ satisfies \code{IsRegularSemistableLocalRing}~$S~\varpi$.
+\end{theorem}
+
+\begin{proof}
+Write $P := O[(Y_1,\dots,Y_c, W_1,\dots,W_s), X_0,\dots,X_r]$ and let $\psi : P \twoheadrightarrow A$ be the canonical surjection with kernel generated by the single equation
+\[
+t \;:=\; \prod_{i=0}^r X_i - \varpi \;\in\; P
+\]
+(\code{ker_polynomialToModel}, \code{StandardModelRegular.lean:22--30}).
+Let $\fn := \psi^{-1}(\fp) \in \Spec(P)$, and set $R_0 := P_\fn$.
+Since $O$ is a DVR (hence regular) and $P$ is a polynomial ring over $O$, $R_0$ is a Noetherian regular local domain; $\psi$ induces a surjection $\psi_T : R_0 \twoheadrightarrow S = A_\fp$ with $\ker(\psi_T) = (t)_{R_0}$ (\code{exists_surjective_localization_map_of_comap_eq}, \code{RegularSemistableLocalRing.lean:7--27}), and $t \in \fn$.
+
+\textbf{Case 1: $\varpi \notin \fn$ (generic fibre, \code{StandardModelRegular.lean:90--104}).}
+Then $\varpi$ is a unit in $S$, so we need only prove $S$ is a regular local ring.
+Observe that $\partial t / \partial X_0 = \prod_{i=1}^r X_i$ (\code{pderiv_modelEquation}, lines~35--42).
+If $\partial t / \partial X_0 \in \fn$, then $\varpi = X_0 \prod_{i=1}^r X_i - t \in \fn$, contradiction!
+Hence $\partial t / \partial X_0 \notin \fn$.
+Since $\partial/\partial X_0$ maps $\fn^2$ into $\fn$ (\code{pderiv_mem_of_mem_sq}, lines~46--52), clearing denominators in $R_0 = P_\fn$ shows $t \notin \fm_{R_0}^2$ (\code{algebraMap_not_mem_maximalIdeal_sq_of_pderiv}, lines~54--73).
+Because $R_0$ is regular and $t \in \fm_{R_0} \setminus \fm_{R_0}^2$, the quotient $S \cong R_0/(t)$ is a regular local ring (Stacks~\href{https://stacks.math.columbia.edu/tag/00NQ}{00NQ}; \code{isRegularLocalRing_of_ker_eq_span_not_mem_sq}, \code{RegularSemistableLocalRing.lean:134--138}).
+
+\textbf{Case 2: $\varpi \in \fn$ (special fibre, \code{StandardModelRegular.lean:105--183}).}
+Let $\kappa := O/(\varpi)$ be the residue field of $O$, let $\pi_B : P \twoheadrightarrow \kappa[\underline{Y}, \underline{W}, \underline{X}]$ be reduction modulo $\varpi$ (with $\ker(\pi_B) = (\varpi)$), let $\fn' := \pi_B(\fn) \in \Spec(\kappa[\underline{Y}, \underline{W}, \underline{X}])$, and set $R' := (\kappa[\underline{Y}, \underline{W}, \underline{X}])_{\fn'}$.
+Then $\pi_B$ induces a surjection $\psi_B : R_0 \twoheadrightarrow R'$ with $\ker(\psi_B) = (\varpi)_{R_0}$, and $R'$ is a regular local ring (localization of a polynomial ring over the field $\kappa$).
+
+Since $\prod_{i=0}^r X_i = t + \varpi \in \fn$ and $\fn$ is prime, the index set
+\[
+I \;:=\; \bigl\{i \in \operatorname{Fin}(r+1) \;\big|\; X_i \in \fn\bigr\}
+\]
+is \emph{nonempty}.
+In $R'$, the elements $\{X_j\}_{j \in I}$ lie in $\fm_{R'}$, and their Jacobian matrix with respect to the variables $\{X_i\}_{i \in I}$ is the identity matrix $I_{|I|}$, whose determinant is $1 \notin \fn'$ (lines~128--139).
+By \code{mem_maximalIdeal_of_sum_mul_mem_sq_of_det_notMem}, whenever $\sum_{j \in I} a_j X_j \in \fm_{R'}^2$ in $R'$, every $a_j \in \fm_{R'}$; that is, the classes of $\{X_j\}_{j \in I}$ are linearly independent in the cotangent space $\fm_{R'}/\fm_{R'}^2$.
+Choosing a complementary subspace of dimension $d$ in $\fm_{R'}/\fm_{R'}^2$ and lifting a basis produces $w'_1,\dots,w'_d \in R'$ such that (\code{exists_extend_to_regular_system_of_parameters}, \code{RegularSemistableLocalRing.lean:38--78}):
+\[
+\fm_{R'} \;=\; \bigl(\{X_j\}_{j \in I},\; w'_1,\dots,w'_d\bigr)_{R'}
+\qquad \text{and}\qquad
+\dim R' \;=\; |I| + d.
+\]
+Lift $w'_1,\dots,w'_d$ to $w_1,\dots,w_d \in R_0$ along $\psi_B$.
+Since $\ker(\psi_B) = (\varpi)$, pulling back $\fm_{R'}$ gives $\fm_{R_0} = (\{X_j\}_{j \in I}, w_1,\dots,w_d, \varpi)_{R_0}$.
+Now push forward along $\psi_T : R_0 \twoheadrightarrow S$: in $S$, we have
+\[
+\varpi \;=\; e \cdot \prod_{j \in I} X_j, \qquad \text{where}\quad e \;:=\; \prod_{i \notin I} X_i \;\in\; S^\times
+\]
+(lines~152--171).
+Since $I \ne \emptyset$, $\varpi \in (\{X_j\}_{j \in I})_S$, so $\varpi$ becomes redundant in $\fm_S = \psi_T(\fm_{R_0})$!
+Hence
+\[
+\fm_S \;=\; \bigl(\{X_j\}_{j \in I},\; \psi_T(w_1),\dots,\psi_T(w_d)\bigr)_S,
+\qquad \text{so}\qquad \edim(S) \;\le\; |I| + d.
+\]
+Finally, the Krull dimension squeeze (Stacks~\href{https://stacks.math.columbia.edu/tag/00KW}{00KW}; \code{isRegularLocalRing_quotient_of_uniformizer_mem_span}, \code{RegularSemistableLocalRing.lean:80--132}) closes the proof:
+\begin{itemize}
+\item Since $R_0$ is a Noetherian local domain and $\varpi \ne 0$, $\dim R' + 1 = \dim(R_0/(\varpi)) + 1 \le \dim R_0$.
+\item Since $S \cong R_0/(t)$ is a quotient by one element $t \in \fm_{R_0}$, $\dim R_0 \le \dim S + 1$.
+\end{itemize}
+Chaining these inequalities gives
+\[
+|I| + d + 1 \;=\; \dim R' + 1 \;\le\; \dim R_0 \;\le\; \dim S + 1 \;\le\; \edim(S) + 1 \;\le\; |I| + d + 1.
+\]
+Every inequality is therefore an equality: $\dim S = \edim(S) = |I| + d$, proving that $S$ is a regular local ring with regular system of parameters $\{X_j\}_{j \in I} \cup \{\psi_T(w_k)\}_{k=1}^d$ and $\varpi = e \prod_{j \in I} X_j$ (\code{isRegularSemistableLocalRing_of_eq_unit_mul_prod}, lines~140--152).
+\end{proof}
+
+\subsection{Forward \'Etale Transfer Without Excellence and Pillars \code{h5}, \code{h6}}
+\label{subsec:etale-transfer}
+
+\begin{theorem}[Forward \'etale transfer of regularity and strict semistability]
+\label{thm:etale-transfer}
+\emph{Lean: \code{RegularSemistableEtale.lean:11--81}.}
+Let $A$ be a Noetherian commutative ring, $\varphi : A \to B$ an \'etale ring homomorphism, $\fq \subset B$ a prime ideal, $\fp := \varphi^{-1}(\fq) \subset A$, and $\varpi \in A$.
+If $A_\fp$ satisfies \code{IsRegularSemistableLocalRing}~$A_\fp~\varpi$, then $B_\fq$ satisfies \code{IsRegularSemistableLocalRing}~$B_\fq~\varphi(\varpi)$ (Stacks~\href{https://stacks.math.columbia.edu/tag/025N}{025N}).
+\end{theorem}
+
+\begin{proof}
+Let $\psi : R := A_\fp \to S := B_\fq$ be the induced local homomorphism; note $S$ is Noetherian because $B$ is finite type over the Noetherian ring $A$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Maximal ideal preservation (\code{map_maximalIdeal_localRingHom_eq_of_unramified}, lines~11--21):}
+Since $\varphi$ is \'etale, $\psi$ is unramified (Stacks~\href{https://stacks.math.columbia.edu/tag/024M}{024M}, \href{https://stacks.math.columbia.edu/tag/0258}{0258}), so $\fm_R S = \fm_S$.
+Consequently, any generating set $z_1,\dots,z_m$ of $\fm_R$ pushes forward to a generating set $\psi(z_1),\dots,\psi(z_m)$ of $\fm_S$, giving $\edim(S) \le \edim(R) = \dim R$.
+\item \emph{Dimension lower bound by flatness (\code{ringKrullDim_localization_le_of_flat}, lines~23--28):}
+Since $\varphi$ is flat, $\psi : R \to S$ is a flat local homomorphism, hence satisfies going-down (\code{Algebra.HasGoingDown}).
+Thus any chain of primes in $R$ lifts to a chain of primes in $S$ of the same length, giving $\dim R \le \dim S$.
+\item \emph{Conclusion (lines~30--72):}
+Combining~(1) and~(2) yields $\dim R \le \dim S \le \edim(S) \le \dim R$, so $\dim S = \edim(S) = \dim R$ and $S$ is a regular local ring.
+If $\psi(\varpi) \notin S^\times$, then $\varpi \notin R^\times$ (since $\psi$ is a local homomorphism); hence $R$ provides a regular system of parameters $z_1,\dots,z_m$, a nonempty $I \subseteq \operatorname{Fin} m$, and $e \in R^\times$ with $\varpi = e \prod_{i \in I} z_i$.
+Pushing forward along $\psi$ yields $\psi(z_1),\dots,\psi(z_m)$ generating $\fm_S = \fm_R S$ with $\dim S = m$, unit $\psi(e) \in S^\times$, and $\psi(\varpi) = \psi(e) \prod_{i \in I} \psi(z_i)$.
+\end{enumerate}
+Note that no excellence or formal-fibre hypothesis is needed anywhere in this argument.
+\end{proof}
+
+\begin{corollary}[Pillars \code{h5} and \code{h6}]
+\label{cor:h5-h6}
+\emph{Lean: \code{RegularSemistableLocalization.lean:9--89}, \code{ChartLocalizationRegular.lean:5--11}, \code{RegularSemistable.lean:43--90}, \code{RegularSemistableLogChart.lean:12--16}.}
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Pillar \code{h5} (\code{regularSemistableOfSemistableLogChart}):}
+For every semistable log chart $A$ over a discrete valued field $(k, v_k)$ with $E_0 = \top$ and every $S \in \Spec(A)$, $S$ satisfies \code{IsRegularAndSemistableAt}~$\varpi_0~S$.
+\item \textbf{Pillar \code{h6} (\code{regularOfGenericFiberChart}):}
+For every generic-fibre chart $A$ over $(k, v_k)$ and every $S \in \Spec(A)$, $S$ is a regular local ring in which every nonzero element of $k$ is a unit.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+In both cases, $S = \code{localizationAt}~A~\fq$ is canonically ring-isomorphic to \code{Localization.AtPrime}~$\fq$ (\code{exists_ringEquiv_localization_atPrime_localizationAt}, \code{RegularSemistableLocalization.lean:45--61}), which transports \code{IsRegularSemistableLocalRing} to \code{IsRegularAndSemistableAt} (\code{regularSemistableOfLocalizationAtPrime}, lines~63--89).
+For (a), combine Theorem~\ref{thm:dvr-integer}, Proposition~\ref{prop:laurent-model-iso}\,(a), Theorem~\ref{thm:std-model-regular}, and Theorem~\ref{thm:etale-transfer} along the \'etale composite
+\[
+\code{SemistablePolynomialRing}(\Oint_k, r, c, d, \varpi_0) \;\xrightarrow{\;\sim\;}\; P \;\hookrightarrow\; A.
+\]
+For (b), combine Proposition~\ref{prop:laurent-model-iso}\,(b), regularity of $k[Z_1,\dots,Z_{c+d}]_\fp$ (\code{mvPolynomialIsRegularAtPrime}), and Theorem~\ref{thm:etale-transfer} (with $\varpi = 1$, which is a unit) along the \'etale composite $k[Z_1,\dots,Z_{c+d}] \xrightarrow{\sim} P \hookrightarrow A$; every nonzero $a \in k$ has $a, a^{-1} \in P \le A \le S$, hence is a unit in $S$.
+\end{proof}
+
+%======================================================================
+\section{Final Assembly of \code{OV-D15}, Boundary Cases, and Handoff to \code{OV-D16}}
+\label{sec:assembly}
+%======================================================================
+
+\begin{theorem}[Master Theorem of \code{OV-D15}: \code{semistableBlowupWithLogChartsDescends}]
+\label{thm:ov-d15-master}
+\emph{Lean: \code{FormDescent/ChartFormDescent/ChartFormDescent.lean:50--74}, \code{FormDescent/LogChartBlowups/SemistableBlowupDescent.lean:14--43}, \code{FormDescent/LogChartBlowups/SemistableReductionWithLogCharts.lean:483--490}.}
+Let $p$ be a prime, $k_0$ an algebraically closed field of characteristic $p$, $g : \code{RankOneBase}~k_0$ satisfying \code{NormalizationIsFG}~$g.\code{vE}$, and assume \code{ExistsSemistableBlowupForm}~$g$.
+Then \code{ExistsSemistableBlowupWithLogCharts}~$g$ (and \code{ExistsRegularSemistableBlowupOverFracField}~$g$) holds:
+for every $h \in \mathbb{N}$, function fields $K_i/E_b$, separated varieties $X_i$ over $\Oint_{E_b}$ whose horizontal points carry log coordinates for $(\pi)$, and initial small forms $F_{1,i} : \code{FunctionFieldFormOverFracField}~g~K_i$ ($i \in \operatorname{Fin} h$), there exist:
+\begin{enumerate}[label=(\roman*)]
+\item a \emph{single} discrete subfield $F_0'$ of type \code{DiscreteSubfieldOverFracField}~$g$ finitely generated over $F_0$;
+\item function field forms $F_i$ of type \code{FunctionFieldFormOverFracField}~$g~K_i$ with $F_{1,i} \le F_i$ and $(F_i).\code{toDiscreteSubfieldOver} = F_0'$;
+\item coherent ideal sheaves $\fs_i$ on the separated varieties $F_i.\code{formSpace}(X_i)$ and a \emph{single} uniform exponent $N_{\max} \in \mathbb{N}$ such that $(F_i.\code{uniformizerForm})^{N_{\max}} \in \fs_i(S)$ for all $i \in \operatorname{Fin} h$ and all $S \in F_i.\code{formSpace}(X_i)$;
+\end{enumerate}
+such that for every $i \in \operatorname{Fin} h$:
+\begin{enumerate}[label=(\alph*)]
+\item $X_i$ is covered by $F_i$-defined affine charts (\code{IsCoveredByFormCharts}~$F_i~X_i$);
+\item $V_i' := \NBlow(F_i.\code{formSpace}(X_i), \fs_i)$ is a separated variety over $\Oint_{F_0'.E}$;
+\item every $S \in V_i'$ satisfies \code{IsRegularAndSemistableAt}~$(F_i.\code{uniformizerForm})~S$; and
+\item $V_i'$ admits a finite cover by affine charts $B$ over $\Oint_{F_0'.E}$ each satisfying either \code{IsSemistableLogChartAt}~$F_i~B$ or \code{IsGenericFiberChartAt}~$F_i~B$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We trace the exact assembly in \code{SemistableBlowupDescent.lean:14--43} and \code{ChartFormDescent.lean:50--74}:
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=4.2em]
+\item \emph{Upgrade over $E_0$ (Pillar~\code{h0}, Theorem~\ref{thm:h0-chart-cover}):}
+From \code{ExistsSemistableBlowupForm}~$g$, \code{chartFormOverDiscreteSubfield_of_chartCovered} produces \code{SemistableReductionChartForm}~$g~E_0$.
+\item \emph{Lift initial forms and descend to a common small level (Pillars~\code{h1} \& \code{h2}, Theorem~\ref{thm:h1-small-levels}\,(a) and Corollary~\ref{cor:h2-common-descent}):}
+Lift each $F_{1,i}$ to $L_{1,i}$ over $E_0$, apply Step~1 to obtain $(L_0, L_i, \ft_i)$ with \code{SemistableChartData}~$L_i~X_i~\ft_i$, and descend to a common $F_0'$ (with $F_0'.\varpi = L_0.\varpi$) and $F_i \ge F_{1,i}$ satisfying \code{SemistableChartData}~$F_i~X_i~\ft_i$ for every $i \in \operatorname{Fin} h$.
+\item \emph{Descend the normalized blowups (Pillar~\code{h3}, Theorem~\ref{thm:h3-blowup-commutes}):}
+For each $i \in \operatorname{Fin} h$, Pillar~\code{h3} produces $\fs_i := \code{descendedIdeal}~F_i~X_i~\ft_i$ and an exponent $N_i \in \mathbb{N}$ such that $F_i.\code{formSpace}(X_i)$ and $V_i' := \NBlow(F_i.\code{formSpace}(X_i), \fs_i) = F_i.\code{formSpace}(\NBlow(X_i, \ft_i))$ are separated varieties and $(F_i.\code{uniformizerForm})^n \in \fs_i(S)$ for all $n \ge N_i$.
+Set $N_{\max} := \sup_{i \in \operatorname{Fin} h} N_i \in \mathbb{N}$ (if $h = 0$, $N_{\max} = 0$).
+Then $(F_i.\code{uniformizerForm})^{N_{\max}} \in \fs_i(S)$ holds for all $i$ and all $S \in F_i.\code{formSpace}(X_i)$!
+\item \emph{Push forward the log-chart covers (Pillar~\code{h4}, Theorem~\ref{thm:chart-spec-descends}):}
+For each $i$, \code{HasSemistableLogChartCover}~$F_i~(\NBlow(X_i, \ft_i))$ supplies a finite cover $\NBlow(X_i, \ft_i) = \bigcup_{A \in s_i} \Spec(A)$ by $F_i$-defined affine charts with $F_i.\Res(A)$ semistable or generic-fibre.
+Applying $F_i.\Res$ and Pillar~\code{h4} gives
+\[
+V_i' \;=\; F_i.\code{formSpace}\bigl(\NBlow(X_i, \ft_i)\bigr)
+\;=\; \bigcup_{A \in s_i} F_i.\Res\bigl(\Spec(A)\bigr)
+\;=\; \bigcup_{A \in s_i} \Spec\bigl(F_i.\Res(A)\bigr),
+\]
+so $\{F_i.\Res(A) \mid A \in s_i\}$ is a finite cover of $V_i'$ by semistable or generic-fibre affine charts (\code{SemistableBlowupDescent.lean:28--38}).
+\item \emph{Verify pointwise regularity and strict semistability (Pillars~\code{h5} \& \code{h6}, Corollary~\ref{cor:h5-h6}):}
+For any $S \in V_i'$, pick $A \in s_i$ with $S \in \Spec(F_i.\Res(A))$.
+If $F_i.\Res(A)$ is a semistable log chart, Pillar~\code{h5} directly yields \code{IsRegularAndSemistableAt}~$(F_i.\code{uniformizerForm})~S$.
+If $F_i.\Res(A)$ is a generic-fibre chart, Pillar~\code{h6} yields that $S$ is regular and $F_i.\code{uniformizerForm} \in S^\times$, so the vertical-point clause of \code{IsRegularAndSemistableAt} holds vacuously! \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{edgecase}[Verification of All Boundary and Degenerate Cases]
+\label{edge:boundaries}
+Every degenerate parameter regime is checked explicitly in the Lean code without hidden nonemptiness assumptions:
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{$h = 0$ (empty family of components):}
+In Theorem~\ref{thm:h1-small-levels}\,(c), the union $S = \bigcup_{i \in \operatorname{Fin} 0} s_i$ is $\emptyset$, yet Lemma~\ref{lem:restrict-uniformizer-eq}\,(c) still constructs $F_0' = F_0(L_0.\varpi)$ over $L_0$ with $F_0'.\varpi = L_0.\varpi$; in Theorem~\ref{thm:ov-d15-master}, $N_{\max} = \sup_{\emptyset} N = 0$ and all component quantifiers hold vacuously.
+\item \textbf{$r = 0$ (smooth vertical chart or generic-fibre chart):}
+In Proposition~\ref{prop:laurent-model-iso}\,(a), for $r = 0$, $\code{StandardSemistableRing}(O, 0, \varpi) = O[X_0]/(X_0 - \varpi) \cong O$, $\Delta(v_k, \varpi_0, 0) = \{(c, \emptyset) \mid v_k(c) \le 1\} \cong \Oint_k$, and $I = \{0\}$ in Theorem~\ref{thm:std-model-regular} Case~2 gives $\varpi = 1 \cdot X_0$ with $e = 1$.
+For generic-fibre charts ($r = 0, Q = \mathrm{univ}$), $a_0 = (1, 0)$ and $\varpi_0^{-1} \in A$ makes every $S \in \Spec(A)$ horizontal.
+\item \textbf{$c = 0$ or $d = 0$ (no extra polynomial variables):}
+Both $\operatorname{Fin} 0 \oplus \operatorname{Fin} d$ and $\operatorname{Fin} c \oplus \operatorname{Fin} 0$ are handled uniformly by \code{MvPolynomial} over sum types; in Proposition~\ref{prop:etale-from-smooth}, generic-fibre charts constructed from smoothness specifically take $d = 0$ and $c = n$ (\code{EtaleLevelChartOfSmooth.lean:154--155}).
+\item \textbf{Nonempty intersection guard in Lemma~\ref{lem:blowup-chart-descends}:}
+Lemma~\ref{lem:restrict-span-bc}\,(a) requires the finite family $\mathcal{U}$ to be \emph{nonempty} (since $\bigcap \emptyset = \top$ is not necessarily $M$-defined unless $K = M.\BC(M.\code{FormField})$).
+In Lemma~\ref{lem:blowup-chart-descends}, nonemptiness of $\mathcal{U}$ is witnessed explicitly at the generic point $\top \in \Spec(C) \subseteq V$ (\code{BlowupChartDescent.lean:143--153}).
+\end{enumerate}
+\end{edgecase}
+
+\begin{remark}[Exact Handoff to \code{OV-D16}]
+\label{rem:handoff-ov-d16}
+The output \code{ExistsSemistableBlowupWithLogCharts}~$g$ of Theorem~\ref{thm:ov-d15-master} is the exact input type of \code{SemistableReductionOfSemistableBlowupWithLogCharts} (\code{OV-D16}, Step~S7, proved in \code{RES_HUMAN_1_C3_in_004}).
+In particular, \code{OV-D16} immediately receives:
+(i)~the single finite discrete subfield $F_0'$ (whose valuation ring $\Oint_{F_0'.E}$ is a DVR by Theorem~\ref{thm:dvr-integer});
+(ii)~the synchronized function field forms $F_i \ge F_{1,i}$ over $F_0'$;
+(iii)~the coherent ideal sheaves $\fs_i$ on $F_i.\code{formSpace}(X_i)$ containing a common uniformizer power $(F_i.\code{uniformizerForm})^{N_{\max}}$; and
+(iv)~the finite covers of $V_i' = \NBlow(F_i.\code{formSpace}(X_i), \fs_i)$ by semistable and generic-fibre log charts whose local rings are regular and strictly semistable.
+\end{remark}
+
+%======================================================================
+\begin{thebibliography}{99}
+%======================================================================
+
+\bibitem[Matsumura]{Matsumura1989}
+H.~Matsumura, \emph{Commutative Ring Theory}, Cambridge Studies in Advanced Mathematics~\textbf{8}, Cambridge University Press, 1989.
+
+\bibitem[SP-00KW]{SP00KW}
+The Stacks Project Authors, \emph{Stacks Project}, Lemma~10.60.13 (Tag~\code{00KW}): Krull dimension inequality for quotients by a principal ideal, \url{https://stacks.math.columbia.edu/tag/00KW}.
+
+\bibitem[SP-00NQ]{SP00NQ}
+The Stacks Project Authors, \emph{Stacks Project}, Lemma~10.106.3 (Tag~\code{00NQ}): Quotients of regular local rings by part of a regular system of parameters are regular, \url{https://stacks.math.columbia.edu/tag/00NQ}.
+
+\bibitem[SP-00NU]{SP00NU}
+The Stacks Project Authors, \emph{Stacks Project}, Lemma~10.106.7 (Tag~\code{00NU}): Regularity of a local ring from regularity of a quotient by a regular sequence, \url{https://stacks.math.columbia.edu/tag/00NU}.
+
+\bibitem[SP-024M]{SP024M}
+The Stacks Project Authors, \emph{Stacks Project}, Definition~41.3.1 (Tag~\code{024M}): Unramified homomorphisms of local rings ($\fm_A B = \fm_B$), \url{https://stacks.math.columbia.edu/tag/024M}.
+
+\bibitem[SP-0258]{SP0258}
+The Stacks Project Authors, \emph{Stacks Project}, Definition~41.11.1 (Tag~\code{0258}): \'Etale homomorphisms of local rings, \url{https://stacks.math.columbia.edu/tag/0258}.
+
+\bibitem[SP-025N]{SP025N}
+The Stacks Project Authors, \emph{Stacks Project}, Proposition~41.19.4 (Tag~\code{025N}): Regularity under \'etale homomorphisms of Noetherian local rings, \url{https://stacks.math.columbia.edu/tag/025N}.
+
+\bibitem[SP-02VL]{SP02VL}
+The Stacks Project Authors, \emph{Stacks Project}, Lemma~35.23.29 (Tag~\code{02VL}): Smoothness is fpqc-local on the base, \url{https://stacks.math.columbia.edu/tag/02VL}.
+
+\bibitem[SP-02VN]{SP02VN}
+The Stacks Project Authors, \emph{Stacks Project}, Lemma~35.23.31 (Tag~\code{02VN}): \'Etale morphisms are fpqc-local on the base, \url{https://stacks.math.columbia.edu/tag/02VN}.
+
+\bibitem[SP-054L]{SP054L}
+The Stacks Project Authors, \emph{Stacks Project}, Lemma~29.37.21 (Tag~\code{054L}): Smooth morphisms are Zariski-locally \'etale over affine space, \url{https://stacks.math.columbia.edu/tag/054L}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1011 @@
+\chapter{Passing to a radicial tower}
+\begingroup
+\section{The identity quotient}
+
+We write \(\mathcal B_j(P)\) for formal series in \(j\) variables with bounded coefficient norm and \(\mathcal O_j(P)\) for those whose coefficients have norm at most one. A zero-constant integral tuple \(w\) is a quotient polydisc in the source sense if its Jacobian has nonzero dominating constant coefficient, the bounded-series algebra has a finite integral module basis over substitution by \(w\), the coordinates in that basis have norm bounded by the represented series, and some uniform Frobenius power of every integral series can be approximated through \(w\) with error at most a fixed \(c<1\). These are the exact four clauses of CompleteValuedFields/GaussField.lean:21–27.
+
+For a tangent model \(S\) of dimension \(n\), level \(j\leq n\), and virtual-coordinate map \(\Phi:M\to P[[X_1,\ldots,X_n]]\), let
+\[
+ \beta_l(X_1,\ldots,X_j)
+ =\Phi(t_l)(X_1,\ldots,X_j,0,\ldots,0)
+ \quad(1\leq l\leq j).
+\]
+The tangent-model base condition ensures that \(\Phi(t_l)\) uses only the first \(j\) variables. Its coefficient bound makes \(\beta_l\) bounded.
+
+The source's top quotient relation on open-unit points is equality of those points. Quotient coordinates consist of a quotient polydisc \(w\), a finite Artin–Schreier tower representation for \(w\), bounded \(\beta'\) with \(\beta=\beta'\circ w\), and equivalence between equal \(w\)-values and the selected relation, including after every permitted coefficient extension. A tower of length zero is simply an integral origin-fixing tuple with unit Jacobian.
+
+\begin{lemma}[The identity is a quotient polydisc]
+\label{PFF-IDENTITY-QUOTIENT-POLYDISC}
+Let \(P\) be a normed field, let \(j\geq0\), and let \(p\) be any nonnegative integer. The tuple \(w=(X_1,\ldots,X_j)\) is a quotient polydisc and a length-zero Artin–Schreier tower. In its finite-module clause we can take the one-element basis \(1\), and in its approximation clause we can take \(e=0\) and \(c=0\).
+\end{lemma}
+\begin{proof}
+Each coordinate has zero constant coefficient and integral coefficients. Its derivative matrix is the identity, so its Jacobian is \(1\), with nonzero constant coefficient dominating every other coefficient. Substitution by \(w\) fixes every formal series coefficientwise. Consequently every bounded \(f\) has the unique representation \(f=f(w)\cdot1\), and the coefficient norm of the sole module coordinate is exactly \(\|f\|\). For integral \(f\), set \(g=f\). Since \(p^0=1\),
+\[
+ \|f^{p^0}-g(w)\|=0\leq0<1.
+\]
+The same tuple is an origin-fixing polydisc automorphism and hence supplies the base constructor of the tower with length zero. This also covers \(j=0\): the empty determinant is \(1\), and the formal-series ring is \(P\). No completeness, valuation nontriviality, cardinal bound or perfectness is used.
+\end{proof}
+
+
+\begin{theorem}[Top quotient coordinates exist at every tangent level]
+\label{PFF-NORMAL-FORM-EVERYWHERE}
+Let \(k\subset K\), let \(P\) be a normed \(k\)-field, and let \(S\) be any tangent model at level \(j\leq n\) in the sense above. Then
+\[
+ w_l=X_l,\qquad \beta'_l=\beta_l
+\]
+satisfy every clause of IsQuotientCoordinates for the top quotient relation. Thus the exact HasNormalFormEverywhere consumer is proved, without needing its enclosing largeness or small-domain hypotheses.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{PFF-IDENTITY-QUOTIENT-POLYDISC} gives the quotient-polydisc and tower clauses. Boundedness of \(\beta'_l\) follows directly from the virtual-coordinate coefficient bound for \(\Phi(t_l)\). Identity substitution gives \(\beta=\beta'\circ w\).
+
+For open-unit points \(a,a'\), the equality \(w_l(a)=w_l(a')\) for every \(l\) is precisely \(a=a'\), since evaluation of \(X_l\) is \(a_l\). This is the source's top relation, including its already assumed open-unit condition. Under any coefficient homomorphism, \(X_l\) still maps to \(X_l\), so the same coordinatewise argument proves the required extension clause. The proof uses none of the richer block-norm or invariant-quotient relations. This completes the exact interface.
+\end{proof}
+
+
+\section{One root at a time}
+
+We write \(\mathcal B_m(P)\) for bounded formal series and use the exact fibre-system definitions of Theorem~\ref{PFF-FIBER-VOLUME}. In particular a fibre system is a contracting \(k\)-algebra homomorphism, constant on the indicated base, with nonzero Jacobian and the integral zero-constant substitution property after every isometric coefficient embedding and for every finite target variable set.
+
+Theorem~\ref{PFF-ROOT} constructs an integral coordinate automorphism \(u\), with integral inverse \(d\), whenever a bounded \(F\) has a nonzero first coefficient \(\kappa=[X_i]F\) dominating all derivative coefficients. It gives
+\[
+ F(u(X))=\kappa X_i+H(X)^p
+ \tag{1}
+\]
+with \(H\) bounded, and both coordinate tuples have zero constants and unit Jacobian. This stronger formula is part of the existing proved statement. The reviewed Theorem~\ref{PFF-OPEN-FIBRE-HOMOGENEITY} supplies, at every open point \(a\), a leading-term-preserving isometry \(g\) and a polydisc automorphism \(\tau\) with \(\tau(0)=a\) and \(\Psi(h)\circ\tau=g_*\Psi(h)\).
+
+For a tuple \(c\), the source IsRadicialSubst requires coefficientwise norm detection, integral coordinates with zero constants, exact inclusion of some uniform Frobenius power of every integral series in the substitution image, and a finite integral module basis with norm-controlled coordinates. We prove all these clauses, not just injectivity of substitution.
+
+\begin{lemma}[A homogeneous series has a uniform derivative bound]
+\label{PFF-HOMOGENEOUS-DERIVATIVE-BOUND}
+Let \(P\) be algebraically closed, spherically complete and nonarchimedean. Let \(F\in\mathcal B_m(P)\). Suppose that for every open-unit point \(a\) there are an isometric field automorphism \(g\) and an integral tuple \(\tau\) such that
+\[
+ \tau(0)=a,\quad |\det D\tau(0)|=1,\quad F\circ\tau=g_*F.
+\]
+Put \(C=\max_l|[X_l]F|\). Assume \(C>0\). Then
+\[
+ |[X^I]\partial_lF|\leq C
+ \quad\text{for every }l,I.
+ \tag{2}
+\]
+\end{lemma}
+\begin{proof}
+Fix an open point \(a\). The chain rule for bounded series at a strictly open substitution is justified by the coefficientwise summability estimates already proved in Lemma~\ref{PFF-BOUNDED-OPEN-TRANSLATION}. It gives
+\[
+ \nabla F(a)\,D\tau(0)=g(\nabla F(0)).
+\]
+The matrix \(D\tau(0)\) has integral entries and determinant of norm one. The adjugate formula therefore gives an integral inverse: every cofactor is a finite sum of integral products. Multiplication by this inverse shows \(|\partial_lF(a)|\leq C\).
+
+Each derivative is bounded. In the nontrivially valued case choose \(0<|\pi|<1\) and \(n\)-th roots \(\pi_n\), whose norms approach one. The series \(\partial_lF(\pi_n Z)\) is restricted, and its values at closed-unit points are bounded by \(C\). Bosch's maximum principle yields \(|[X^I]\partial_lF|\,|\pi_n|^{|I|}\leq C\). Let \(n\) tend to infinity. In the trivially valued case, positivity gives \(C=1\), and every coefficient already has norm at most one. This proves the lemma.
+
+\par\smallskip\noindent\textit{The zero bound.}\enspace
+
+The positive-bound hypothesis is used in the trivial-valuation branch. An unrestricted zero-bound assertion would be false: over a trivially valued algebraically closed field, \(F=X^2\) in characteristic different from \(2\) has zero linear coefficient, satisfies the displayed condition at the only open point \(0\) with identity maps, and has nonzero derivative. This exact control identifies the necessary qualification before any use.
+\end{proof}
+
+
+\begin{lemma}[One power variable after an integral automorphism]
+\label{PFF-ONE-POWER-RADICIAL-SUBSTITUTION}
+Let \(P\) be a nonarchimedean field of characteristic \(p>0\), let \(u\) be a zero-constant integral formal automorphism with zero-constant integral inverse \(d\), and fix \(i\). Let
+\[
+ S_i(X)=(X_1,\ldots,X_i^p,\ldots,X_m),\qquad c=u\circ S_i.
+\]
+Then \(c\) satisfies IsRadicialSubst, with exponent \(e=1\), module rank \(p\), and integral basis \(1,X_i,\ldots,X_i^{p-1}\). In particular
+\[
+ \left\|\sum_{a=0}^{p-1} A_a(c)\,X_i^a\right\|
+ =\max_a\|A_a\|
+ \tag{3}
+\]
+for bounded \(A_a\).
+\end{lemma}
+\begin{proof}
+Both \(u\) and \(d\) induce contractive substitutions on bounded series; as inverses, they preserve the coefficient supremum. Substitution by \(S_i\) changes the exponent \(I_i\) to \(pI_i\), without changing a coefficient. Consequently substitution by \(c\) is isometric.
+
+The coefficientwise conclusion is slightly stronger than this supremum identity and does not require the supremum to be attained. For a fixed coefficient \(F_I\), write \(F=(F\circ u)\circ d\). Its coefficient at \(I\) is a finite sum of products of integral coefficients of \(d\) and finitely many coefficients of \(F\circ u\). At least one of those coefficients has norm at least \(|F_I|\). Substitution by \(S_i\) preserves it at the scaled exponent. The zero coefficient case is immediate. This proves the exact coefficientwise norm-detection clause.
+
+Group any bounded \(F\) by the residue of its \(X_i\)-exponent:
+\[
+ F=\sum_{a=0}^{p-1} B_a(S_i(X))X_i^a,
+ \qquad
+ (B_a)_I=F_{I+(p-1)I_i e_i+a e_i}.
+\]
+Each \(B_a\) is bounded. Set \(A_a=B_a\circ d\). Since \(u\) and \(d\) are inverse, \(A_a(c)=B_a(S_i)\). Distinct residues of the exponent cannot cancel. Their coefficient suprema therefore give (3), including uniqueness and the required coordinate-norm inequality.
+
+For integral \(F\), every monomial of \(F^p\) has \(X_i\)-exponent divisible by \(p\). There is an integral \(H_0\) with \(F^p=H_0(S_i)\), obtained by reading those coefficients. Then \(G=H_0\circ d\) is integral and \(F^p=G(c)\). The coordinates of \(c\) are integral and have zero constants. This verifies every source clause.
+\end{proof}
+
+
+\begin{theorem}[Fibre systems pass through one nontrivial p-th-root extension]
+\label{PFF-SIMPLE-RADICIAL-FIBRATION}
+Let \(k\) be perfect of characteristic \(p>0\), and let \(B=k(t_1,\ldots,t_l)\subset M\), where \((t,y_1,\ldots,y_m)\) is a finite absolute \(p\)-basis of \(M\). Let \(M'=M(z)\) with \(z^p=f\in M\). Assume there is a \(k\)-derivation \(D:M\to M\), vanishing on \(B\), with \(D(f)\ne0\).
+
+Let \(P\) be an algebraically closed, spherically complete real-valued nonarchimedean \(k\)-field, let \(\eta:M'\to P\) be a \(k\)-embedding, and let
+\[
+ \Psi:M\longrightarrow P[[X_1,\ldots,X_m]]
+\]
+be a fibre system over \(B\), centred at \(\eta|_M\). Then there exist an index \(a\), a tuple \(y'\) obtained by replacing \(y_a\) with \(z\), a fibre system \(\Psi'\) for \(M'\) over \(B\), centred at \(\eta\), and a radicial substitution \(c\) such that
+\[
+ \Psi'(h)=\Psi(h)(c)\quad(h\in M).
+ \tag{4}
+\]
+Moreover every bounded series \(A\) has an expression
+\[
+ A=\sum_{b=0}^{p-1} A_b(c)\,\Psi'(z)^b
+ \tag{5}
+\]
+with all \(A_b\) bounded. The tuple \((t,y')\) is a \(p\)-basis of \(M'\). No residue-cardinality or full-real-value hypothesis is needed beyond the displayed ambient assumptions.
+\end{theorem}
+\begin{proof}
+\par\smallskip\noindent\textit{1. Choosing a nonzero relative differential.}\enspace
+
+The finite \(p\)-basis expansion gives dual derivations \(\partial_{y_a}\) and expresses every \(B\)-derivation as its values on \(y_a\) times those derivations. Therefore \(D(f)\ne0\) gives some \(a\) with \(\partial_{y_a}f\ne0\).
+
+Let \(\delta_l(h)=[X_l]\Psi(h)\). These are derivations with scalar action through \(\eta\); their matrix on \(y\) is the invertible Jacobian of \(\Psi\). The chain rule in the same finite \(p\)-basis expansion shows that the vector \((\delta_l f)_l\) is nonzero. Thus, for \(F=\Psi(f)\), we can choose \(i\) with
+\[
+ 0<|\kappa|=|[X_i]F|=\max_l|[X_l]F|.
+\]
+Fibre homogeneity applies to \(F\), so the positive-bound case of Lemma~\ref{PFF-HOMOGENEOUS-DERIVATIVE-BOUND} gives the derivative bounds needed for Theorem~\ref{PFF-ROOT}. The previously proved root chart gives (1), an integral inverse \(d\), and a bounded \(H\).
+
+Since \(D(f)\ne0\), \(f\notin M^p\). The polynomial \(T^p-f\) is irreducible: a proper monic factor over \(M\), in a splitting field, would be \((T-z)^d\) with \(0<d<p\), whose coefficient \(-dz\) would put \(z\) in \(M\). Hence \([M':M]=p\).
+
+\par\smallskip\noindent\textit{2. Updating the relative \(p\)-basis.}\enspace
+
+We credit the equivalence between \(p\)-bases and differential bases to the Stacks Project, Lemma 15.47.2, tag 07P2, pages 117–118. Replacing \(dy_a\) by \(df\) in the differential basis of \(M/\mathbf F_p\) gives a nonzero determinant \(\partial_{y_a}f\). Thus \((t,y_{b\ne a},f)\) is a \(p\)-basis of \(M\).
+
+There is also a direct finite-degree check for adjoining the root. Put \(N=l+m\). We have \([M:M^p]=p^N\), \((M')^p=M^p(f)\), and \([M^p(f):M^p]=p\). Thus
+\[
+ [M':(M')^p]
+ =\frac{[M':M][M:M^p]}{[(M')^p:M^p]}
+ =p^N.
+\]
+The tuple \((t,y_{b\ne a},z)\) generates \(M'\) over \((M')^p\), because \(M=M^p(t,y_{b\ne a},f)\) and \(f=z^p\). Its \(p^N\) monomials span a vector space of degree \(p^N\), so they form a basis. As \(k\) is perfect, it is contained in \((M')^p\); the unchanged \(t\)-tuple still presents \(B\). This proves the required relative-basis assertion.
+
+\par\smallskip\noindent\textit{3. Extending the homomorphism and its norm bounds.}\enspace
+
+Choose \(r\in P\) with \(r^p=\kappa\); it is nonzero. Put
+\[
+ c=u\circ S_i,\qquad G=rX_i+H(S_i(X)).
+\]
+Equation (1) gives \(G^p=F(c)\). The homomorphism \(h\mapsto\Psi(h)(c)\) sends the defining relation \(z^p=f\) to zero. Since \(M[T]/(T^p-f)\) is a field, it extends uniquely to a \(k\)-homomorphism \(\Psi':M'\to P[[X]]\) with \(\Psi'(z)=G\). A unital map from this field is injective.
+
+Every \(x\in M'\) has \(x^p\in M\). The constant coefficient of \(\Psi'(x)\), raised to the \(p\)-th power, equals \(\eta(x)^p\); Frobenius is injective on \(P\), so its constant is \(\eta(x)\). Integral zero-constant substitution is contractive, whence
+\[
+ |[X^{pI}]\Psi'(x)^p|
+ =|[X^I]\Psi'(x)|^p
+ \leq|\eta(x^p)|=|\eta(x)|^p.
+\]
+Taking \(p\)-th roots gives the contracting bounds. Constancy on \(B\) follows from (4). Lemma~\ref{PFF-ONE-POWER-RADICIAL-SUBSTITUTION} gives the full radicial-substitution property.
+
+\par\smallskip\noindent\textit{4. The new Jacobian is nonzero.}\enspace
+
+Suppose a nonzero vector \(v=(v_l)\in P^m\) annihilates all first derivatives of \(\Psi'(y'_b)\). Define
+\[
+ \Delta(x)=\sum_l v_l[X_l]\Psi'(x).
+\]
+This is a derivation on \(M'\), with scalar action through \(\eta\), vanishing on \(B\) and every \(y'_b\). Its restriction to \(M\) kills all \(y_b\) except possibly \(y_a\). It also kills \(f=z^p\). The coefficient \(\partial_{y_a}f\ne0\) forces \(\Delta(y_a)=0\), so the \(p\)-basis derivation formula gives \(\Delta|_M=0\).
+
+By (4), the old invertible Jacobian then gives \(Dc(0)v=0\). Since \(Dc(0)=Du(0)DS_i(0)\), and \(Du(0)\) is invertible, all \(v_l\) with \(l\ne i\) vanish. But \([X_i]G=r\ne0\), because the \(X_i\)-exponents of \(H(S_i)\) are divisible by \(p\). The equality \(\Delta(z)=0\) now forces \(v_i=0\), a contradiction. Thus the new Jacobian is invertible.
+
+\par\smallskip\noindent\textit{5. The full universal substitution lifts.}\enspace
+
+Let \(q:P\to Q\) be any isometric \(k\)-embedding, and let \(\Psi''\) be any contracting polydisc of \(M'\) over \(B\), centred at \(q\eta\), in any finite set of variables \(Z\). Restriction to \(M\) and the old universal property give an integral zero-constant tuple \(\tau_0\) with
+\[
+ \Psi''(h)=q_*\Psi(h)(\tau_0)\quad(h\in M).
+\]
+Let \(s=q_*d(\tau_0)\), which is integral with zero constants, and put \(W=\Psi''(z)\). Substituting (1) yields
+\[
+ W^p=q(\kappa)s_i+\bigl(q_*H(s)\bigr)^p.
+\]
+Define
+\[
+ \tau_l=s_l\ (l\ne i),\qquad
+ \tau_i=\frac{W-q_*H(s)}{q(r)}.
+\]
+Then \(\tau_i^p=s_i\). Frobenius coefficient formulas show that \(\tau_i\) has integral coefficients and zero constant term. Thus \(\tau\) is an allowed substitution, and
+\[
+ S_i(\tau)=s,\qquad q_*c(\tau)=q_*u(s)=\tau_0,\qquad
+ q_*G(\tau)=W.
+\]
+The two homomorphisms \(\Psi''\) and \(q_*\Psi'(\tau)\) agree on \(M\) and on \(z\), hence on \(M'\). This proves universality with no completeness or largeness requirement on \(Q\). Together with the preceding sections, \(\Psi'\) is a fibre system.
+
+\par\smallskip\noindent\textit{6. Bounded series are generated by the new field image.}\enspace
+
+Lemma~\ref{PFF-ONE-POWER-RADICIAL-SUBSTITUTION} gives \(A=\sum_b A_b(c)X_i^b\) for bounded \(A_b\). Let \(H_1=H\circ d\), which is bounded. Then
+\[
+ G=rX_i+H_1(c),\qquad X_i=r^{-1}(G-H_1(c)).
+\]
+Substitute this formula into the finite sum and expand each power by the binomial theorem. All resulting coefficient series are finite sums of products of bounded series and scalar constants, so they are bounded. This gives (5) with exponents below \(p\), as required. No bound of one is claimed for these new module coefficients.
+\end{proof}
+
+
+\section{Composition along the tower}
+
+Let \(k\) be perfect of characteristic \(p>0\). A relative \(p\)-basis \(y\) of a field \(L\) over an intermediate field \(B\) means that there is a finite tuple \(t\), with \(B=k(t)\), for which \((t,y)\) is an absolute \(p\)-basis of \(L\). We write \(\mathcal B_m(P)\) for bounded formal series with coefficient-supremum norm. All coordinate substitutions below are integral and have zero constant terms.
+
+A radicial substitution \(c\) has all four properties proved in Lemma~\ref{PFF-ONE-POWER-RADICIAL-SUBSTITUTION}: coefficientwise norm detection; inclusion of one uniform Frobenius power of every integral series in the substitution image; finite generation by an integral basis; and an upper bound for each module-coordinate norm by the norm of the represented series.
+
+\begin{lemma}[Radicial substitutions and field-image generation compose]
+\label{PFF-RADICIAL-SUBSTITUTION-COMPOSITION}
+Let \(c_1,c_2\) be radicial substitutions in \(m\) variables over a nonarchimedean field \(P\) of characteristic \(p\). If their Frobenius exponents are \(e_1,e_2\), and their integral module bases have ranks \(d_1,d_2\), then
+\[
+ c=c_1\circ c_2
+\]
+is radicial with exponent \(e_1+e_2\) and an integral module basis of rank \(d_1d_2\).
+
+Moreover, suppose \(L_1\subset L_2\), and field homomorphisms \(\Psi_i:L_i\to\mathcal B_m(P)\) satisfy
+\[
+ \Psi_2(h)=\Psi_1(h)(c_2)\quad(h\in L_1).
+\]
+If every bounded series is a finite sum of terms \(A(c_1)\Psi_1(h)\), and also a finite sum of terms \(B(c_2)\Psi_2(g)\), then every bounded series is a finite sum of terms \(C(c)\Psi_2(w)\), with all coefficient series bounded.
+\end{lemma}
+\begin{proof}
+Integral zero-constant substitutions preserve bounded series and are contractive: every fixed coefficient after substitution is a finite sum of original coefficients multiplied by integral scalars. The composite has the same properties. Coefficientwise detection composes by applying the detecting inequality for \(c_1\), then that for \(c_2\), to the selected coefficient.
+
+For integral \(F\), choose integral \(G_2,G_1\) with
+\[
+ F^{p^{e_2}}=G_2(c_2),\qquad G_2^{p^{e_1}}=G_1(c_1).
+\]
+The substitution homomorphism commutes with powers, and hence
+\[
+ F^{p^{e_1+e_2}}=G_1(c_1(c_2)).
+\]
+This proves the required integral Frobenius-power inclusion.
+
+Let \(b_i\) and \(d_j\) be the two given module bases. Set
+\[
+ e_{ij}=b_i(c_2)d_j.
+\]
+These series are integral. Expand a bounded \(F\) first over \(c_2\), and then expand its finitely many coefficient series over \(c_1\). This gives an expansion over \(c\) with basis \(e_{ij}\). For arbitrary bounded \(A_{ij}\), put
+\[
+ T_j=\sum_i A_{ij}(c_1)b_i,\qquad
+ F=\sum_j T_j(c_2)d_j
+   =\sum_{i,j}A_{ij}(c)e_{ij}.
+\]
+The given coordinate bounds imply
+\[
+ \|A_{ij}\|\leq\|T_j\|\leq\|F\|.
+\]
+Conversely integrality of the \(e_{ij}\) and contractivity of substitution give
+\(\|F\|\leq\max_{i,j}\|A_{ij}\|\). In particular the displayed family is linearly independent over the substitution image and supplies the full source norm-control clause.
+
+For the field-image assertion, write
+\[
+ F=\sum_j B_j(c_2)\Psi_2(g_j),\qquad
+ B_j=\sum_i A_{ij}(c_1)\Psi_1(h_{ij}).
+\]
+Substitute the second expression into the first. Associativity of zero-constant formal substitution and the compatibility of the field maps give
+\[
+ F=\sum_{i,j}A_{ij}(c)\Psi_2(h_{ij}g_j).
+\]
+All sums are finite and all coefficient series remain bounded.
+\end{proof}
+
+
+\begin{lemma}[Finite \(p\)-bases control intermediate fields and missing roots]
+\label{PFF-RADICIAL-RELATIVE-FIELD-STEP}
+Let \(L\) be a characteristic-\(p\) field with an absolute \(p\)-basis of size \(n\), and let \(N\subset L\) contain \(L^{p^a}\) for some integer \(a\geq0\). Then \(L/N\) is finite and \(N\) has \(p\)-degree \(n\).
+
+If \(u_1,\ldots,u_j\in N\) are part of a \(p\)-basis of \(L\), they extend to a \(p\)-basis of \(N\) with exactly \(n-j\) further elements.
+
+Finally, suppose \(k\) is perfect, \(B\subset N\subset L\), and both \(N\) and \(L\) have a relative \(p\)-basis over \(B\). If \(z\in L\setminus N\) and \(z^p=f\in N\), then there is a \(k\)-derivation \(D:N\to N\), vanishing on \(B\), with \(D(f)\ne0\).
+\end{lemma}
+\begin{proof}
+\par\smallskip\noindent\textit{1. Finiteness and \(p\)-degree.}\enspace
+
+Let \(\tau\) be an absolute \(p\)-basis of \(L\). The \(p\)-basis expansion, iterated \(a\) times, shows
+\[
+ L=L^{p^a}(\tau).
+\]
+For completeness, if all \(p^{r+1}\)-th powers lie in a subfield containing \(\tau\), write \(x=\sum_I\tau^I b_I^p\), raise to \(p^r\), and see that \(x^{p^r}\) lies there as well. Descend from \(r=a-1\) to \(0\). Consequently \(L=N(\tau)\), and every \(\tau_i\) satisfies \(T^{p^a}-\tau_i^{p^a}\in N[T]\). This proves
+\[
+ [L:N]\leq p^{an}<\infty.
+\]
+
+Put \(d=[L:N]\). Frobenius identifies the extensions \(L/N\) and \(L^p/N^p\), so \([L^p:N^p]=d\). Since \([L:L^p]=p^n\), the tower through \(L^p\) shows that \([L:N^p]=p^n d\), in particular it is finite. The tower through \(N\) then yields
+\[
+ d[N:N^p]=p^n d,\qquad [N:N^p]=p^n.
+\]
+This cancellation involves positive finite integers.
+
+The given \(u_i\) remain p-independent in \(N\), because a relation with coefficients in \(N^p\) would also be a relation over \(L^p\). Thus
+\([N^p(u):N^p]=p^j\). If this subfield is not \(N\), adjoin an element outside it. Its p-th power already lies in \(N^p\); its minimal polynomial therefore has degree \(p\). Repeat. The degree bound \(p^n\) forces the process to stop after exactly \(n-j\) steps. The resulting monomials form a basis, proving the extension assertion.
+
+\par\smallskip\noindent\textit{2. A missing root cannot have zero relative differential.}\enspace
+
+Choose a presentation \(B=k(t)\) from a relative \(p\)-basis \((t,y)\) of the terminal field \(L\). We first prove
+\[
+ z\notin N,\ z^p\in N
+ \quad\Longrightarrow\quad z^p\notin BN^p.
+ \tag{1}
+\]
+Here \(BN^p\) is the compositum inside \(N\). The \(B\)-span of the p-th powers of \(N\) is already a field: it is closed under products, and for nonzero \(x\) in that span,
+\[
+ x^{-1}=x^{p-1}(x^{-1})^p
+\]
+lies in it as well. Thus an element of \(BN^p\) is a finite sum \(\sum_i b_i x_i^p\), with \(b_i\in B\) and \(x_i\in N\).
+
+Because \(k\) is perfect and \(B=k(t)\), we have \(B=B^p(t)\). Expand each \(b_i\) uniquely as
+\[
+ b_i=\sum_{0\leq I_l<p}t^I\beta_{iI}^p,\qquad \beta_{iI}\in B.
+\]
+If \(z^p=\sum_i b_i x_i^p\), then
+\[
+ z^p=\sum_I t^I\left(\sum_i\beta_{iI}x_i\right)^p.
+\]
+The monomials \(t^I\) are linearly independent over \(L^p\), since they are part of an absolute \(p\)-basis expansion of \(L\). Comparing with \(z^p\cdot1\) forces
+\[
+ z^p=\left(\sum_i\beta_{i0}x_i\right)^p.
+\]
+Frobenius is injective, so \(z=\sum_i\beta_{i0}x_i\in N\), a contradiction. This proves (1).
+
+Now choose a relative \(p\)-basis \((t',y')\) for \(N\) over \(B\). The common kernel of the \(p\)-basis dual derivations \(\partial_{y'_r}\) is \(N^p(t')=BN^p\). Indeed, differentiate the unique expansion in the monomials \((t')^I(y')^J\): for a fixed \(r\), the nonzero exponents \(1,\ldots,p-1\) remain nonzero scalars after differentiation, and the shifted monomials stay linearly independent. Thus all \(y'\)-exponents vanish exactly for elements of \(N^p(t')\). By (1), at least one of these derivations is nonzero on \(f\). It vanishes on \(B\), and therefore on \(k\), as required.
+\end{proof}
+
+
+\begin{theorem}[Fibre systems pass through every finite radicial tower]
+\label{PFF-FINITE-RADICIAL-FIBRATION}
+Let \(k\) be perfect of characteristic \(p>0\), let \(M\subset M'\) be field extensions of \(k\), and let \(B\subset M\). Suppose that \(M'\) has a finite absolute \(p\)-basis, that
+\[
+ (M')^{p^a}\subset M
+\]
+for some \(a\geq0\), and that \(y,y'\), each of length \(m\), are relative \(p\)-bases of \(M,M'\) over \(B\), respectively.
+
+Let \(P\) be an algebraically closed, spherically complete real-valued nonarchimedean \(k\)-field, let \(\eta:M'\to P\) be a \(k\)-embedding, and let \(\Psi:M\to\mathcal B_m(P)\) be a fibre system over \(B\), centred at \(\eta|_M\). Then there are a fibre system \(\Psi':M'\to\mathcal B_m(P)\), centred at \(\eta\) and using the prescribed relative basis \(y'\), and a radicial substitution \(c\), such that
+\[
+ \Psi'(h)=\Psi(h)(c)\quad(h\in M).
+ \tag{2}
+\]
+Every bounded series is a finite sum
+\[
+ \sum_\nu A_\nu(c)\Psi'(h_\nu),
+ \qquad A_\nu\in\mathcal B_m(P),\quad h_\nu\in M'.
+ \tag{3}
+\]
+If \([M':M]=p^r\), the construction permits Frobenius exponent \(r\) and integral module rank \(p^r\) for \(c\).
+\end{theorem}
+\begin{proof}
+Lemma~\ref{PFF-RADICIAL-RELATIVE-FIELD-STEP} shows that \(M'/M\) is finite. Begin with \(N=M\), the given fibre system, the identity substitution, and the identity field-image expansion. Suppose that \(N\ne M'\). Choose \(w\in M'\setminus N\), and let \(b\geq1\) be the least integer such that \(w^{p^b}\in N\). Such \(b\) exists because \((M')^{p^a}\subset M\subset N\). Set
+\[
+ z=w^{p^{b-1}},\qquad f=z^p.
+\]
+Then \(z\notin N\) and \(f\in N\). Lemma~\ref{PFF-RADICIAL-RELATIVE-FIELD-STEP} supplies a \(B\)-derivation of \(N\) that is nonzero on \(f\). Its hypotheses hold because the current fibre construction retains a relative \(p\)-basis for \(N/B\), while the given \(y'\) supplies one for \(M'/B\).
+
+Apply Theorem~\ref{PFF-SIMPLE-RADICIAL-FIBRATION} to \(N\subset N(z)\). This yields a new relative basis of length \(m\), a new fibre system, a one-step radicial substitution, and bounded-series generation. Compose with the accumulated substitution using Lemma~\ref{PFF-RADICIAL-SUBSTITUTION-COMPOSITION}. Every maintained clause is preserved.
+
+The polynomial \(T^p-f\) is irreducible since \(z\notin N\), so \([N(z):N]=p\). Hence \([M':N]\) strictly decreases. After exactly \(r\) steps the process reaches \(M'\). The accumulated substitution has exponent \(r\), module rank \(p^r\), compatibility (2), and generation (3).
+
+The terminal fibre system is initially expressed using a possibly different relative basis \(y''\). This does not alter its contracting or universal clauses. Its first-coefficient map is a \(B\)-derivation of \(M'\), with values in \(P^m\) through \(\eta\). The differentials \(dy''_i\) and \(dy'_i\) are both bases of the relative differential space; this also follows directly by differentiating their finite relative \(p\)-basis expansions. Their change-of-basis matrix is invertible over \(M'\), and its image under the embedding \(\eta\) is invertible over \(P\). The Jacobian on \(y'\) is therefore invertible. This proves that the same map is a fibre system for the prescribed basis.
+\end{proof}
+
+
+\section{Tangent fibres and strict contraction}
+
+Let \(k\) be perfect of characteristic \(p>0\). We write \(v(h)=|\eta(h)|\) for the multiplicative valuation of a field embedded by \(\eta\) in a nonarchimedean field \(P\). The definition of a fibre system, including all isometric coefficient extensions and all finite target variable sets, is Theorem~\ref{PFF-FIBER-VOLUME}. The definition of virtual coordinates includes the near-one finite-span approximations from that same document.
+
+A tuple \(x=(x_1,\ldots,x_m)\) is a norm-detecting integral tuple in a \(P\)-linear space \(V\subset\mathcal B_m(P)\) if each \(x_i\) is integral and lies in \(V\), and for every polynomial \(G\in P[T_1,\ldots,T_m]\) and every coefficient \(G_J\), there is a coefficient of \(G(x)\) with norm at least \(|G_J|\). This is the exact coefficientwise condition, without an assumption that a supremum is attained.
+
+\begin{lemma}[Restricting virtual coordinates along the base coordinates]
+\label{PFF-VERTICAL-VIRTUAL-FIBRE}
+Let \((b_1,\ldots,b_j,y_1,\ldots,y_m)\) be an absolute \(p\)-basis of a \(k\)-field \(L\). Let
+\[
+ \Phi:L\longrightarrow P[[U_1,\ldots,U_j,V_1,\ldots,V_m]]
+\]
+be a \(k\)-algebra homomorphism giving virtual coordinates at \(\eta\). Assume that each \(\Phi(b_i)\) involves only the variables \(U\). Put \(B=k(b_1,\ldots,b_j)\). Then
+\[
+ \Psi_0(h)=\Phi(h)(0,V)
+\]
+is a fibre system of \(L\) over \(B\), with relative basis \(y\), centred at \(\eta\). No completeness, algebraic closedness, spherical completeness or cardinality assumption on \(P\) is needed.
+\end{lemma}
+\begin{proof}
+Setting \(U=0\) is a formal algebra homomorphism. It preserves the given constant terms and coefficient bounds. The base-only hypothesis gives \(\Psi_0(b_i)=\eta(b_i)\); the two field homomorphisms \(\Psi_0\) and \(h\mapsto\eta(h)\) therefore agree on \(B=k(b)\).
+
+The finite-span virtual-coordinate approximations for a vertical variable survive this restriction. Specifically, for every degree cutoff \(D\), coordinate \(V_l\), and \(c>1\), there is a finite sum \(\sum_s a_s\Psi_0(h_s)\) such that
+\[
+ V_l-\sum_s a_s\Psi_0(h_s)\in(V)^D,\qquad
+ |a_s||\eta(h_s)|\leq c.
+ \tag{1}
+\]
+Indeed, choose the original p-power box large enough to contain all monomials of total degree below \(D\), then set \(U=0\). All surviving coefficients retain their bounds.
+
+If the Jacobian on \(y\) were singular, a nonzero vector \(w\in P^m\) would define a twisted derivation
+\[
+ D_w(h)=\sum_l w_l[V_l]\Psi_0(h)
+\]
+vanishing on \(y\). It vanishes on \(B\) and on p-th powers. The absolute \(p\)-basis expansion in \((b,y)\) gives \(D_w=0\). But taking linear coefficients in (1) expresses each coordinate row as a finite combination of those derivative rows. Thus every \(w_l=0\), a contradiction. The Jacobian is invertible.
+
+Given any contracting polydisc \(\Psi'\) over \(B\) after an isometric coefficient embedding, formal inversion of the tuple \(\Psi_0(y)-\eta(y)\) gives a zero-constant tuple \(\rho\) matching the values on \(y\). The two field homomorphisms also agree on \(b\) and on constant terms. The already proved finite \(p\)-basis uniqueness argument Lemma~\ref{PFF-FORMAL-PBASIS} therefore gives their equality on \(L\).
+
+It remains to check integrality of \(\rho\), rather than assume it. Apply the coefficient-bound argument of Lemma~\ref{PFF-FORMAL-PBASIS} to (1): at any chosen output coefficient, take \(D\) larger than its degree. A zero-constant substitution preserves order even before its coefficients are bounded. The matching of the two homomorphisms expresses that coefficient of \(\rho_l\) as a finite sum of coefficients of the contracting \(\Psi'(h_s)\), with bound \(c\). This holds for every \(c>1\), so its norm is at most one. This proves the full universal substitution property.
+\end{proof}
+
+
+\begin{lemma}[A graded \(p\)-basis forces strict higher-coefficient contraction]
+\label{PFF-GRADED-STRICT-CONTRACTION}
+Let \(K\) be a characteristic-\(p\) valued field, and let \(t_1,\ldots,t_s\in K^\times\) satisfy the following two conditions. For every tuple \(a=(a_I)\), indexed by \(0\leq I_l<p\),
+\[
+ v(t^J a_J^p)\leq v\!\left(\sum_I t^I a_I^p\right)
+ \quad\text{for every }J,
+ \tag{2}
+\]
+and for every nonzero \(h\in K\) there is such a tuple with
+\[
+ v\!\left(h-\sum_I t^I a_I^p\right)<v(h).
+ \tag{3}
+\]
+Let \(B\subset K\) contain all \(t_l\), and let
+\(\Psi:K\to P[[Z]]\) be a contracting field homomorphism over \(B\), centred at an isometric embedding \(\eta\). Then
+\[
+ |[Z^I]\Psi(h)|<|\eta(h)|
+ \quad\text{for every }h\ne0,\ I\ne0.
+ \tag{4}
+\]
+The finite target variable set \(Z\) is arbitrary.
+\end{lemma}
+\begin{proof}
+We first show that for every integer \(N\geq0\) and \(h\ne0\), there is a finite expression
+\[
+ h=\sum_\nu u_\nu q_\nu^{p^N}+r,\qquad
+ u_\nu\in B,\qquad
+ v(u_\nu q_\nu^{p^N})\leq v(h),\qquad v(r)<v(h).
+ \tag{5}
+\]
+For \(N=0\), use \(u=1,q=h,r=0\).
+
+Suppose (5) holds at \(N\). For each nonzero \(q_\nu\), use (3) to write
+\[
+ q_\nu=S_\nu+\epsilon_\nu,\qquad
+ S_\nu=\sum_Jt^J a_{\nu J}^p,\qquad
+ v(\epsilon_\nu)<v(q_\nu).
+\]
+The ultrametric inequality gives \(v(S_\nu)=v(q_\nu)\), and (2) bounds each term of \(S_\nu\) by this norm. For \(q_\nu=0\), choose the zero sum and zero error.
+
+In characteristic \(p\),
+\[
+ u_\nu q_\nu^{p^N}
+ =
+ \sum_Ju_\nu(t^J)^{p^N}a_{\nu J}^{p^{N+1}}
+ +u_\nu\epsilon_\nu^{p^N}.
+\]
+The new coefficients \(u_\nu(t^J)^{p^N}\) lie in \(B\); every new main term has norm at most \(v(h)\). Each nonzero error term has norm strictly smaller than the corresponding old bound, hence strictly smaller than \(v(h)\). A finite sum of such terms, together with \(r\), still has norm strictly smaller than \(v(h)\). This proves (5) by induction.
+
+Fix a nonzero multi-index \(I\). Choose \(N\) so that one positive entry of \(I\) is smaller than \(p^N\). Apply \(\Psi\) to (5). Since it is constant on \(B\), each main term has the form
+\[
+ \eta(u_\nu)\Psi(q_\nu)^{p^N}.
+\]
+Every exponent occurring in a \(p^N\)-th power is coordinatewise divisible by \(p^N\). Its coefficient at \(I\) is therefore zero. Hence
+\[
+ [Z^I]\Psi(h)=[Z^I]\Psi(r),
+\]
+whose norm is at most \(v(r)<v(h)\). This proves (4). No finite \(p\)-basis, ambient completeness or homogeneity is used in this lemma.
+\end{proof}
+
+
+\begin{lemma}[Frobenius descent of an integral norm-detecting tuple]
+\label{PFF-FROBENIUS-NORM-DETECTION-DESCENT}
+Let \(P\) be a perfect nonarchimedean field of characteristic \(p\), let \(q=p^a\), and let \(c,\tau\) be integral zero-constant substitutions in \(m\) variables, each with coefficientwise norm detection on bounded series. Let \(S_0\subset\mathcal B_m(P)\), and let \(x\) be an integral norm-detecting tuple. Suppose there are \(x'_l\in\operatorname{span}_P(S_0)\) such that
+\[
+ x_l^q=x'_l(c)(\tau)\quad\text{for all }l.
+ \tag{6}
+\]
+Then \(x'\) is an integral norm-detecting tuple in \(\operatorname{span}_P(S_0)\).
+\end{lemma}
+\begin{proof}
+Each \(x'_l\) is bounded because it is a finite linear combination of elements of \(S_0\). A coefficient of \(x'_l\) is bounded above by a coefficient of \(x'_l(c)\), then by a coefficient of \(x'_l(c)(\tau)=x_l^q\). The latter coefficients are integral. Thus \(x'_l\) is integral.
+
+Fix a polynomial \(G\) and one of its coefficients \(G_J\). Since \(P\) is perfect, let \(\widetilde G\) be the polynomial obtained by taking the unique \(q\)-th root of each coefficient. Norm detection by \(x\) gives a coefficient \(\alpha\) of \(\widetilde G(x)\) with
+\[
+ |\alpha|\geq |G_J|^{1/q}.
+\]
+Its Frobenius power occurs at the corresponding exponent multiplied by \(q\). The characteristic-\(p\) identity gives
+\[
+ \widetilde G(x)^q=G(x_1^q,\ldots,x_m^q)
+                 =G(x')(c)(\tau).
+\]
+Thus one coefficient of the last series has norm at least \(|G_J|\).
+
+For any integral zero-constant substitution, a fixed output coefficient is a finite sum of input coefficients multiplied by integral scalars. At least one of those input coefficients has norm at least the output norm; when that norm is zero any coefficient suffices. Apply this fact first to \(\tau\) and then to \(c\). We obtain a coefficient of \(G(x')\) with norm at least \(|G_J|\). This is exactly the required polynomial norm-detection property.
+\end{proof}
+
+
+\begin{theorem}[Every tangent-model fibre has the complete universal-polydisc interface]
+\label{PFF-TANGENT-FIBRE-UNIVERSAL-POLYDISC}
+Let \(k\) be perfect of characteristic \(p>0\), let \(K\) have absolute \(p\)-basis \(t_1,\ldots,t_n\), and let \(\eta:K\to P\) be an isometric \(k\)-embedding into an algebraically closed, spherically complete real-valued nonarchimedean field. Fix integers \(0\leq s\leq j\leq n\), and suppose \(t_1,\ldots,t_s\) satisfy (2)–(3).
+
+Let \(M\subset K\) contain \(K^{p^a}\) and \(t_1,\ldots,t_j\). Let
+\[
+ \Phi:M\longrightarrow P[[X_1,\ldots,X_n]]
+\]
+give virtual coordinates at \(\eta|_M\), and suppose \(\Phi(t_i)\) uses only \(X_1,\ldots,X_j\) for \(i\leq j\). Put \(B=k(t_1,\ldots,t_j)\), \(m=n-j\), and identify the remaining variables with \(V_1,\ldots,V_m\).
+
+There are fibre systems
+\[
+ \Psi_0:M\to\mathcal B_m(P),\qquad
+ \Psi:K\to\mathcal B_m(P)
+\]
+over \(B\), and a radicial substitution \(c\), such that
+\[
+ \Psi_0(h)=\Phi(h)(0,V),\qquad
+ \Psi(h)=\Psi_0(h)(c)\quad(h\in M).
+ \tag{7}
+\]
+Each has the complete source IsUniversalPolydisc property: the stated centre and contraction bounds, constancy on \(B\), a relative \(p\)-basis whose Jacobian has nonzero constant coefficient dominating every coefficient, and factorization of every competing contracting polydisc after every isometric coefficient extension through an integral zero-constant tuple.
+
+Both systems are strict contractions in every nonzero coefficient:
+\[
+ |[V^I]\Psi_0(h)|<|\eta(h)|,\qquad
+ |[V^I]\Psi(g)|<|\eta(g)|
+ \quad(h\ne0,\ g\ne0,\ I\ne0).
+ \tag{8}
+\]
+If the vertical restriction of \(\Phi\) admits an integral norm-detecting tuple in the span of its field image, then both \(\Psi_0\) and \(\Psi\) admit such a tuple. These are all the clauses of FiberIsPolydisc.
+\end{theorem}
+\begin{proof}
+\par\smallskip\noindent\textit{1. Constructing the two fibre systems.}\enspace
+
+Lemma~\ref{PFF-RADICIAL-RELATIVE-FIELD-STEP} gives a \(p\)-basis of \(M\) consisting of \(t_1,\ldots,t_j\) followed by \(m\) elements \(y_M\). Lemma~\ref{PFF-VERTICAL-VIRTUAL-FIBRE} makes the exact restriction in (7) a fibre system over \(B\).
+
+The tuple \(t_{j+1},\ldots,t_n\) is a relative \(p\)-basis of \(K\) over \(B\). Theorem~\ref{PFF-FINITE-RADICIAL-FIBRATION} applied to \(M\subset K\) gives \(\Psi\) and \(c\), including the exact second equality of (7).
+
+The centre, bounds, base constancy and universal factorization are fibre-system axioms. The proved Theorem~\ref{PFF-OPEN-FIBRE-HOMOGENEITY} gives the remaining Jacobian statement: its constant coefficient is nonzero and dominates every coefficient. This supplies the full source IsUniversalPolydisc property for each map. In particular we have not replaced that property by existence of a nonsingular Jacobian only.
+
+\par\smallskip\noindent\textit{2. Strictness on the large field and its descent.}\enspace
+
+Because \(s\leq j\), the base \(B\) contains the entire graded prefix. Lemma~\ref{PFF-GRADED-STRICT-CONTRACTION} therefore gives (8) for \(\Psi\).
+
+For \(h\in M^\times\), apply coefficientwise detection for \(c\) to the bounded series
+\[
+ F_h=\Psi_0(h)-\eta(h).
+\]
+For each nonzero index \(I\), it supplies an index \(I'\) such that
+\[
+ |[V^I]\Psi_0(h)|
+ \leq |[V^{I'}](\Psi(h)-\eta(h))|.
+\]
+If \(I'=0\), the right side is zero, strictly smaller than \(|\eta(h)|\). Otherwise strictness of \(\Psi\) gives the desired bound. This proves (8) for \(\Psi_0\). Subtracting the constant before applying detection is essential.
+
+\par\smallskip\noindent\textit{3. Preservation of norm detection.}\enspace
+
+Under the stated hypothesis, the given tuple \(x\) for the vertical restriction is already a norm-detecting integral tuple in the span of \(\Psi_0(M)\), because the first identity in (7) is exact.
+
+Put \(x'_l=x_l(c)\). It is integral, and the second identity in (7) shows that it lies in the span of \(\Psi(K)\). For a polynomial \(G\), substitution commutes with polynomial evaluation:
+\[
+ G(x')=G(x)(c).
+\]
+First detect the chosen coefficient \(G_J\) in \(G(x)\), then use coefficientwise detection for \(c\). This gives a coefficient of \(G(x')\) with norm at least \(|G_J|\). Thus the second tuple also has the required property, proving the last clause of FiberIsPolydisc.
+\end{proof}
+
+
+\begin{corollary}[Norm detection descends from any large-field fibre system]
+\label{PFF-TANGENT-NORM-DETECTION-DESCENT}
+Keep the field, tangent-model and ambient hypotheses of Theorem~\ref{PFF-TANGENT-FIBRE-UNIVERSAL-POLYDISC}, but do not assume (2)–(3) or \(s\leq j\). Suppose there is a fibre system \(\Psi_g:K\to\mathcal B_m(P)\) over \(B\), centred at \(\eta\), for any relative basis of length \(m\), whose field-image span contains an integral norm-detecting tuple. Then the vertical restriction \(\Psi_0(h)=\Phi(h)(0,V)\) has such a tuple.
+\end{corollary}
+\begin{proof}
+The construction in part 1 of Theorem~\ref{PFF-TANGENT-FIBRE-UNIVERSAL-POLYDISC} did not use the graded assumptions; it still gives \(\Psi_0,\Psi,c\). The universal properties of \(\Psi\) and \(\Psi_g\) give integral zero-constant tuples \(\tau,\tau'\) with
+\[
+ \Psi_g(h)=\Psi(h)(\tau),\qquad
+ \Psi(h)=\Psi_g(h)(\tau').
+ \tag{9}
+\]
+After composition, the tuple \(\tau(\tau')\) fixes the values of a relative basis under \(\Psi\). Subtract their constants and use the invertible Jacobian to invert the resulting formal coordinate tuple. Thus the composite is the identity. The other composite is the identity by the same argument. In particular substitution by \(\tau\) has coefficientwise norm detection: recover any given original coefficient by the finite coefficient formula for substitution by its integral inverse \(\tau'\).
+
+Write a given norm-detecting tuple as
+\[
+ x_l=\sum_\nu a_{l\nu}\Psi_g(h_{l\nu}).
+\]
+Let \(q=p^a\), so \(h_{l\nu}^q\in M\), and define
+\[
+ x'_l=\sum_\nu a_{l\nu}^{q}\Psi_0(h_{l\nu}^{q}).
+\]
+Characteristic \(p\), (7) and (9) give
+\[
+ x_l^q=x'_l(c)(\tau).
+\]
+The elements \(x'_l\) lie in the bounded span of \(\Psi_0(M)\), and both substitutions have coefficientwise detection. Lemma~\ref{PFF-FROBENIUS-NORM-DETECTION-DESCENT} applies and proves the assertion. This argument uses perfectness of \(P\), supplied by its algebraic closedness, for the coefficient-root step of that lemma.
+\end{proof}
+
+
+\section{The field of coefficients of a normal form}
+
+All valued fields have real-valued nonarchimedean norms. In characteristic \(p>0\), an \textbf{orthonormal \(p\)-basis} \(u=(u_1,\ldots,u_j)\) means that every element has an expansion
+\[
+ x=\sum_{0\leq I_l<p}u^I a_I^p
+\]
+and, for every coefficient tuple,
+\[
+ \left|\sum_Iu^I a_I^p\right|=\max_I|a_I|^p.
+ \tag{1}
+\]
+The coordinates \(u_i\) are integral. Conversely, the lower coefficient inequalities together with their integrality imply equality in (1). Taking a tuple with only the coefficient of \(u_i\) nonzero shows \(|u_i|=1\). The empty tuple is allowed.
+
+An isometric extension \(C\subset M\) is \textbf{immediate} here in the exact approximation form
+\[
+ x\ne0\quad\Longrightarrow\quad
+ \exists c\in C:\ |x-c|<|x|.
+ \tag{2}
+\]
+We do not replace this by a density assertion.
+
+For the third theorem we use these inspected primary passages:
+
+\par\smallskip\noindent\textbullet\enspace Brian Conrad, Some basics concerning absolute values, Lemma 6.1, printed page 10, and Theorem 6.4, printed page 11, \url{https://math.stanford.edu/~conrad/154Page/handouts/ostrowski.pdf}. The theorem supplies extension of a nontrivial absolute value from a complete field to an algebraic extension; the lemma supplies uniqueness, also in the trivial case. For a trivially valued complete field, the trivial extension itself supplies existence.
+\par\smallskip\noindent\textbullet\enspace Itaï Ben Yaacov, Tensor products of valued fields, arXiv:1302.1381v3, Theorem 9, printed page 3, with Definition 6 and Lemmas 7–8, printed pages 2–3, \url{https://math.univ-lyon1.fr/~begnac/articles/ValuedTensorProduct.pdf}. Its conclusion uses the fraction field of the tensor product modulo the kernel of its multiplicative seminorm. We retain that quotient.
+\par\smallskip\noindent\textbullet\enspace Jérôme Poineau, Les espaces de Berkovich sont angéliques, Bulletin de la Société Mathématique de France 141 (2013), 267–297, arXiv:1105.0250, Corollary 3.14, printed page 282, with Definition 3.2, printed page 279, \url{https://www.numdam.org/article/BSMF_2013__141_2_267_0.pdf}. We credit the earlier universal-multiplicativity result identified explicitly by Ben Yaacov.
+
+\begin{theorem}[The four orthonormal \(p\)-basis stability operations]
+\label{PFF-ORTHONORMAL-PBASIS-STABILITY}
+The following assertions hold in characteristic \(p>0\).
+
+\par\smallskip\noindent(1)\enspace If \(u\) is an orthonormal \(p\)-basis of a valued field \(E\), its residues form a \(p\)-basis of the residue field \(\widetilde E\).
+
+\par\smallskip\noindent(2)\enspace Let \(K\subset K_1\subset N\) be valued subfields, and suppose \(u\in K^j\) is an orthonormal \(p\)-basis of both \(K\) and \(N\). If \(K_1/K\) is algebraic, then \(u\) is an orthonormal \(p\)-basis of \(K_1\).
+
+\par\smallskip\noindent(3)\enspace Let \(K''\subset N\), let \(u\) be an orthonormal \(p\)-basis of \(K''\), and suppose \((u,s)\), with \(s=(s_1,\ldots,s_e)\), is an orthonormal \(p\)-basis of \(N\). Then the same tuple is an orthonormal \(p\)-basis of
+\[
+ K_c=\overline{K''(s)}\subset N.
+\]
+For every polynomial \(G\in K''[T_1,\ldots,T_e]\),
+\[
+ \max_J|G_J|=|G(s)|.
+ \tag{3}
+\]
+No completeness of \(N\) is needed in this assertion.
+
+\par\smallskip\noindent(4)\enspace If \(C\subset M\) is isometric and immediate, \(M\) is spherically complete, and \(u\) is an orthonormal \(p\)-basis of \(C\), then \(u\) is an orthonormal \(p\)-basis of \(M\).
+
+These four assertions imply the complete source predicate OrthonormalPBasisStability. Assertion 2 only needs algebraicity, while the source supplies separability; assertion 3 does not use the completeness included in the enclosing source predicate.
+\end{theorem}
+\begin{proof}
+\par\smallskip\noindent\textit{1. Residues.}\enspace
+
+For any integral \(x\in E\), write its \(p\)-basis expansion. Equation (1) shows that all \(a_I\) are integral. Reducing the expansion proves spanning in \(\widetilde E\).
+
+For independence, lift a relation \(\sum_I\bar u^I\bar a_I^p=0\) to integral coefficients. The lifted sum has norm less than one. Equation (1) forces every \(|a_I|<1\), so every residue coefficient vanishes. This proves p-independence. Existence and uniqueness of the p-expansion are therefore both preserved.
+
+\par\smallskip\noindent\textit{2. Algebraic intermediate extensions.}\enspace
+
+It suffices to work in a finite subextension \(L/K\) of \(K_1/K\). Put \(d=[L:K]\). Frobenius identifies \(L/K\) with \(L^p/K^p\), so
+\([L^p:K^p]=d\). Since \([K:K^p]=p^j\), the tower through \(K\) has degree \(dp^j\). The tower through \(L^p\) gives
+\[
+ [L:L^p]=p^j.
+\]
+The monomials \(u^I\) remain linearly independent over \(L^p\), because a relation would be a relation over \(N^p\), contrary to (1) in \(N\). There are exactly \(p^j\) of them, so they form an \(L^p\)-basis of \(L\). The norm equality in \(N\) applies to their coefficients in \(L\), hence gives the same equality in \(L\). Every element of \(K_1\) lies in such an \(L\), proving the claim. Separability is not used in this argument.
+
+\par\smallskip\noindent\textit{3. Rational adjunction, closure and polynomial norms.}\enspace
+
+Put \(F=K''(s)\) and \(w=(u,s)\). The p-expansions in \(K''\) show that \(K''\subset F^p(u)\). Since \(s\) is also included, \(F=F^p(w)\). Equivalently, the finite span of the monomials \(w^I\) over \(F^p\) contains the generators of \(F\) and is a field: inverses can be written using \(x^{-1}=x^{p-1}(x^{-1})^p\). Independence and the exact norm equality follow from the corresponding facts in \(N\).
+
+Let \(x\in K_c\), and choose \(x_r\in F\) with \(x_r\to x\). Expand \(x\) in the ambient field \(N\), with coefficients \(a_I\in N\), and expand \(x_r\) with coefficients \(a_{rI}\in F\). The difference identity and (1) give
+\[
+ |a_I-a_{rI}|^p\leq|x-x_r|\longrightarrow0.
+\]
+Thus every \(a_I\) lies in \(\overline F=K_c\). This proves existence of the expansion in \(K_c\); uniqueness, integrality of the basis and norm equality are inherited from \(N\). The coefficients of the limit already exist in \(N\), so no completeness assumption is hidden here.
+
+Iterating the expansion (1) gives, for every \(r\geq0\),
+\[
+ x=\sum_{0\leq I_l<p^r}w^I a_I^{p^r},\qquad
+ |x|=\max_I|a_I|^{p^r}.
+ \tag{4}
+\]
+To see this directly, expand each coefficient once more. Write the new exponent as \(I+pJ\); these pairs give distinct base-\(p\) digits, so their ranges partition the next exponent box. Repeated use of (1) gives (4).
+
+Choose \(r\) large enough that every exponent in \(G\) is smaller than \(p^r\) coordinatewise. Expand each \(G_J\in K''\) in \(u\) to this precision:
+\[
+ G_J=\sum_Iu^I a_{IJ}^{p^r},\qquad a_{IJ}\in K''.
+\]
+Then
+\[
+ G(s)=\sum_{I,J}u^Is^J a_{IJ}^{p^r}.
+\]
+The pairs \((I,J)\) are distinct exponent vectors in the p-power box for \(w\). Equation (4) gives
+\(|a_{IJ}|^{p^r}\leq|G(s)|\). The expansion of each \(G_J\), with \(|u_i|=1\), gives
+\(|G_J|\leq|G(s)|\). The reverse inequality in (3) follows from \(|s_l|=1\) and the ultrametric inequality. This proves (3).
+
+\par\smallskip\noindent\textit{4. Immediate extension and spherical completeness.}\enspace
+
+We first preserve the coefficient lower bounds without assuming spherical completeness. Let \((a_I)\) be a finite coefficient tuple in \(M\). If all entries vanish, the claim is immediate. Otherwise choose \(J\) with maximal \(|a_J|>0\), and set \(b_I=a_I/a_J\). Thus \(|b_I|\leq1\) and \(b_J=1\).
+
+By immediacy, choose \(c_I\in C\) with \(|b_I-c_I|<1\), taking \(c_J=1\) exactly and \(c_I=0\) when \(b_I=0\). The norm equality in \(C\) gives
+\[
+ \left|\sum_Iu^I c_I^p\right|=1.
+\]
+The difference from \(\sum_Iu^I b_I^p\) has norm less than one, because it is a finite sum of integral \(u^I\) times \((b_I-c_I)^p\). Thus the latter sum also has norm one. Multiplying back by \(a_J^p\) proves
+\[
+ \left|\sum_Iu^I a_I^p\right|=\max_I|a_I|^p.
+ \tag{5}
+\]
+
+It remains to prove existence of an expansion for arbitrary \(x\in M\). Define
+\[
+ \Lambda(a)=\sum_Iu^I a_I^p,\qquad
+ r(a)=|x-\Lambda(a)|.
+\]
+For any tuples \(a,b\), equation (5) gives
+\[
+ |a_I-b_I|^p
+ \leq |\Lambda(a)-\Lambda(b)|
+ \leq\max(r(a),r(b)).
+ \tag{6}
+\]
+For each fixed \(I\), the closed balls centred at \(a_I\), of radius \(r(a)^{1/p}\), are pairwise intersecting: (6) and comparison of the radii show that the smaller ball lies in the larger. Spherical completeness supplies \(y_I\) in all of them. There are finitely many indices, so we obtain a tuple \(y\) with
+\[
+ |y_I-a_I|^p\leq r(a)\quad\text{for all }a,I.
+\]
+The upper norm bound in (5), followed by the ultrametric inequality, yields \(r(y)\leq r(a)\) for every \(a\).
+
+If \(r(y)>0\), immediacy gives \(c\in C\) such that
+\[
+ |x-\Lambda(y)-c|<r(y).
+\]
+Expand \(c=\sum_Iu^I e_I^p\) in \(C\). Additivity of Frobenius yields
+\(\Lambda(y+e)=\Lambda(y)+c\), contradicting the minimality of \(r(y)\). Thus \(r(y)=0\), as required. Together with (5), this proves the fourth assertion and the theorem.
+\end{proof}
+
+
+\begin{theorem}[The completed bounded-series field has the expected orthonormal \(p\)-basis]
+\label{PFF-COMPLETED-BOUNDED-SERIES-FIELD}
+Let \(N\) be a nonarchimedean field of characteristic \(p>0\) with a finite orthonormal \(p\)-basis \(u\). For any finite variable set \(X=(X_1,\ldots,X_m)\), let
+\[
+ \mathcal B=\{F\in N[[X]]:\sup_I|F_I|<\infty\}.
+\]
+Then the coefficient-supremum norm on \(\mathcal B\) is multiplicative. It extends to its fraction field, whose completion \(H\) is a complete valued field. The canonical embedding
+\(\zeta:\mathcal B\to H\) is isometric, fractions \(\zeta(F)/\zeta(G)\), \(G\ne0\), are dense in \(H\), and
+\[
+ \bigl(\zeta(u_1),\ldots,\zeta(u_j),
+       \zeta(X_1),\ldots,\zeta(X_m)\bigr)
+\]
+is an orthonormal \(p\)-basis of \(H\). No completeness of \(N\) is assumed.
+\end{theorem}
+\begin{proof}
+\par\smallskip\noindent\textit{1. Multiplicativity and the field completion.}\enspace
+
+For \(0<\rho<1\), put
+\[
+ \|F\|_\rho=\max_I |F_I|\rho^{|I|}.
+\]
+For nonzero bounded \(F\), this maximum is attained: the displayed terms tend to zero as total degree tends to infinity, and only finitely many multi-indices have bounded degree.
+
+These weighted norms are multiplicative. Choose the lexicographically least multi-index at which each factor attains its maximum. In the coefficient at the sum of those two indices, their product is the unique contribution with maximum weighted norm. Indeed, any other maximizing pair has each index lexicographically at least its selected index, and equality of their sums forces both to be the selected indices. Any remaining term has strictly smaller weighted norm. The ultrametric inequality therefore makes the chosen output coefficient attain the product norm; the reverse inequality holds coefficientwise.
+
+As \(\rho\) increases to one, \(\|F\|_\rho\) increases to \(\|F\|_\infty\). The upper bound is immediate, and the limit bounds every individual coefficient by taking its fixed exponent to the limit. Taking limits in weighted multiplicativity gives
+\[
+ \|FG\|_\infty=\|F\|_\infty\|G\|_\infty.
+ \tag{7}
+\]
+This positive multiplicative norm extends to fractions by the quotient formula. The metric completion of a valued field is a valued field: a Cauchy sequence tending to a nonzero element has eventually constant positive norm, so its inverses are Cauchy by
+\(|a^{-1}-b^{-1}|=|a-b|/(|a||b|)\). This proves the claimed field structure and the isometric embedding. Density of the fraction field is the definition of its completion.
+
+\par\smallskip\noindent\textit{2. Splitting coefficients and exponent digits.}\enspace
+
+For bounded \(F\), expand each coefficient in the orthonormal \(p\)-basis of \(N\):
+\[
+ F_\alpha=\sum_Iu^I a_{I,\alpha}^p,\qquad
+ |a_{I,\alpha}|^p\leq|F_\alpha|.
+\]
+Write \(\alpha=p\beta+J\), where \(0\leq J_l<p\), and define
+\[
+ F_{IJ}(X)=\sum_\beta a_{I,p\beta+J}X^\beta.
+\]
+Each series is bounded. Comparing coefficients gives
+\[
+ F=\sum_{I,J}u^I X^J F_{IJ}^p.
+ \tag{8}
+\]
+More generally, for arbitrary bounded \(A_{IJ}\), the distinct residue classes \(J\) separate the output exponents, and equation (1) in \(N\) acts on each coefficient. Therefore
+\[
+ \left\|\sum_{I,J}u^IX^J A_{IJ}^p\right\|_\infty
+ =\max_{I,J}\|A_{IJ}\|_\infty^p.
+ \tag{9}
+\]
+This argument takes suprema of coefficient inequalities, without assuming that any unweighted supremum is attained.
+
+\par\smallskip\noindent\textit{3. Fractions and completion.}\enspace
+
+For a fraction \(F/G\), expand \(FG^{p-1}\) by (8), and divide each p-th-root coefficient by \(G\). This proves existence of the p-expansion in \(\operatorname{Frac}(\mathcal B)\). The norm equality (9) holds for tuples of fractions by putting them over one common nonzero denominator, multiplying by its p-th power and using (7).
+
+The same equality extends to tuples in \(H\) by approximating their finitely many entries by fractions and passing to the limit; the expression is a finite sum of products and p-th powers, so it is continuous.
+
+Finally let \(x\in H\), and choose fractions \(x_r\to x\). Write their p-expansions with coefficients \(a_{r,IJ}\) in the fraction field. The norm equality for differences gives
+\[
+ |a_{r,IJ}-a_{r',IJ}|^p\leq|x_r-x_{r'}|.
+\]
+Each coefficient sequence is Cauchy and therefore has a limit in \(H\). Passing to the finite expansion gives a p-expansion of \(x\). The norm equality proves uniqueness and orthonormality; all basis entries are integral. This verifies every clause of CompletedBoundedSeriesFieldExists.
+\end{proof}
+
+
+\begin{theorem}[Spherically complete finite orthonormal amalgamation]
+\label{PFF-FINITE-ORTHONORMAL-AMALGAMATION}
+Let \(C\subset E\) and \(C\subset N\) be isometric field extensions of characteristic \(p>0\). Suppose \(N\) is spherically complete and immediate over \(C\). Suppose \(E\) has a finite orthonormal \(C\)-basis \(b_1,\ldots,b_d\), meaning
+\[
+ E=\sum_i Cb_i,\qquad |b_i|\leq1,\qquad
+ \left|\sum_i c_i b_i\right|=\max_i|c_i|
+ \quad(c_i\in C).
+ \tag{10}
+\]
+Let \(u\) be a finite orthonormal \(p\)-basis of \(E\). Then there is a valued field \(H\) containing compatible isometric copies of \(E\) and \(N\), such that:
+
+\par\smallskip\noindent\textbullet\enspace \(H=\sum_iNb_i\), and the displayed basis remains orthonormal over \(N\);
+\par\smallskip\noindent\textbullet\enspace \(H\) is spherically complete and immediate over \(E\);
+\par\smallskip\noindent\textbullet\enspace \(u\) is an orthonormal \(p\)-basis of \(H\).
+
+This is the full source AmalgamationOrthonormalBasis interface.
+\end{theorem}
+\begin{proof}
+\par\smallskip\noindent\textit{1. A common valued overfield, with the human input explicit.}\enspace
+
+We first construct a valued amalgam over the arbitrary base \(C\). Complete \(C,E,N\); the completions of the two larger fields contain compatible isometric copies of \(\widehat C\). Choose algebraic closures of these complete fields and extend their norms. Conrad's Theorem 6.4 supplies the extension in the nontrivial case; the trivial extension handles a trivially valued complete field. Embed one algebraic closure \(\overline{\widehat C}\) into each of the two algebraically closed overfields. Conrad's Lemma 6.1 says that both induced norms on it agree, so these embeddings are isometric.
+
+We now apply Ben Yaacov's Theorem 9 over the algebraically closed valued field \(\overline{\widehat C}\). Its multiplicative tensor seminorm, followed by quotienting its kernel and taking the fraction field, gives a real-valued common overfield \(S\). The canonical embeddings are isometric because the tensor seminorm has the correct norm on pure tensors, by his Lemma 7(iii). Restrict these embeddings to \(E\) and \(N\). This uses the general published theorem and Poineau's earlier universal-multiplicativity result, not an unproved extension of our earlier tensor argument for spherically complete bases.
+
+We identify \(E,N,C\) with their compatible images in \(S\).
+
+\par\smallskip\noindent\textit{2. The basis remains orthonormal.}\enspace
+
+Take coefficients \(n_i\in N\), and put \(R=\max_i|n_i|\). If \(R=0\), the assertion is immediate. Otherwise choose \(i_0\) with \(|n_{i_0}|=R\). By immediacy choose \(c_i\in C\) such that
+\[
+ |n_i-c_i|<R.
+\]
+For coefficients of norm less than \(R\), taking \(c_i=0\) is allowed. At \(i_0\), the strict approximation gives \(|c_{i_0}|=R\); all other \(|c_i|\leq R\). Equation (10) yields
+\[
+ \left|\sum_i c_i b_i\right|=R.
+\]
+The difference from \(\sum_i n_i b_i\) has norm strictly smaller than \(R\), because \(|b_i|\leq1\) and the sum is finite. Thus
+\[
+ \left|\sum_i n_i b_i\right|=\max_i|n_i|.
+ \tag{11}
+\]
+
+Let \(H=\sum_iNb_i\subset S\). It contains \(1,E,N\) and is closed under multiplication, since products of basis elements expand over \(C\). It is a finite-dimensional \(N\)-algebra inside a field. For any nonzero \(h\in H\), multiplication by \(h\) is an injective \(N\)-linear map \(H\to H\), hence surjective. A preimage of \(1\) gives \(h^{-1}\in H\). Thus \(H\) is a field, and (11) gives the desired basis.
+
+\par\smallskip\noindent\textit{3. Spherical completeness, immediacy and the \(p\)-basis.}\enspace
+
+Equation (11) identifies \(H\), as a metric \(N\)-space, with the finite product \(N^d\) with maximum norm. A closed ball is the product of the coordinate closed balls of the same radius. A nested nonempty family of balls in \(H\) induces a nested nonempty family in each coordinate of \(N\). Choose a common point in each coordinate by spherical completeness. The resulting tuple lies in every original ball, proving spherical completeness of \(H\).
+
+For a nonzero \(h=\sum_i n_i b_i\), the construction in part 2 supplies \(e=\sum_i c_i b_i\in E\) with
+\[
+ |h-e|<\max_i|n_i|=|h|.
+\]
+Hence \(H/E\) is immediate in the exact sense (2). Theorem~\ref{PFF-ORTHONORMAL-PBASIS-STABILITY}, assertion 4, now transports the orthonormal \(p\)-basis \(u\) from \(E\) to \(H\). This completes the proof.
+\end{proof}
+
+
+\subsection*{Three details about the field and series arguments}
+
+\paragraph{The parameter in the tensor estimate.}
+In applying Ita\"i Ben Yaacov,
+\href{https://arxiv.org/pdf/1302.1381v3}{\emph{Tensor products
+of valued fields}}, version 3, Lemmas 4 and 8 and Theorem 9,
+pp.~1--3, we spell out the choice in the proof of (2) on p.~3.
+Let \(K,L\) be extensions of an algebraically closed field \(k\)
+with nontrivial real-valued absolute value. Fix \(a\in k\) with
+\(|a|>1\). Take \(\gamma=|a|^{1/n}\), a rational power of one
+fixed value. It is the absolute value of a parameter in \(k\),
+by algebraic closedness. This is all that is needed for transfer
+in Lemma 4(i). The embedding of the value group into the positive
+reals need not have any rational numbers greater than one in its
+image.
+
+For clarity we keep the length bound uniform even when \(k\) is
+incomplete. Write \(z=\sum_{i=1}^m x_i\otimes y_i\) in
+\(K\otimes_k L\), and fix \(\epsilon>0\).
+Work backwards from \(m\) to \(1\). Put
+\(V_i=\sum_{j<i}k x_j\). At step \(i\) the earlier first factors
+are unchanged, and \(y_i\) denotes the current second factor.
+Write \(x_i=x'_i+v_i\), with \(v_i\in V_i\), adding the
+contribution of \(v_i\otimes y_i\) to the earlier second factors.
+If \(d_i=\inf_{v\in V_i}|x_i-v|>0\), choose
+\(|x'_i|\leq\gamma d_i\). If \(d_i=0\), take
+\(|x'_i||y_i|<\epsilon\) and omit that remainder.
+The resulting tensor \(z'\) differs from \(z\) by less than
+\(\epsilon\) in the tensor seminorm. For each retained index the
+earlier retained first factors still belong to \(V_i\).
+Consequently \(|x'_i|\leq\gamma|x'_i+v|\) for every \(v\) in
+their span.
+
+Let \(\iota\) be the homomorphism to the ultrapower in that proof
+and put \(s(z)=\operatorname{st}|\iota(z)|\), where
+\(\operatorname{st}\) takes the standard part.
+The elementary upper estimate \(s\leq\|\cdot\|\) follows from
+each tensor presentation. The preceding comparison transfers to
+the enlarged scalar field. Hence Lemma 8(i) gives
+\[
+ \|z'\|\leq\max_i |x'_i||y_i|
+      \leq\gamma^m s(z'),\qquad
+ \|z\|\leq\gamma^m\max\{s(z),\epsilon\}.
+\]
+An empty sum has norm zero. Letting \(\epsilon\) decrease to zero
+and then \(n\) tend to infinity gives (2) with the original
+length bound, and the required equality of seminorms. This treats
+the nontrivial base case. For a trivially valued base the separate
+argument with leading terms on p.~3 applies.
+
+\paragraph{The polynomial in the basis criterion.}
+In the Stacks Project, \emph{More on Algebra}, version
+\texttt{ed88ff78}, pp.~117--118,
+\href{https://stacks.math.columbia.edu/tag/07P2}{Lemma 15.47.2},
+take a maximal \(p\)-independent family in a field extension
+\(K/k\) of characteristic \(p>0\), and let \(L\) be the subfield
+it generates over \(kK^p\). At the step with \(x\in K\setminus L\)
+the relation printed as \(z^p-x\) must read \(z^p-x^p\).
+Indeed \(x^p\in L\), and over an algebraic closure the only monic
+proper nonconstant factors are \((z-x)^j\) for \(0<j<p\).
+Their second coefficients \(-jx\) lie outside \(L\). Hence
+\(L(x)=L[z]/(z^p-x^p)\) has degree \(p\). Multiplying the old
+basis monomials by \(1,x,\ldots,x^{p-1}\) shows that the family
+remains \(p\)-independent after adjoining \(x\), contradicting maximality.
+
+\paragraph{Order of formal inversion.}
+For the inverse of a tuple of series with zero constant terms
+and invertible linear part, compare Benjamin Sambale,
+\href{https://doi.org/10.1365/s13291-022-00256-6}{\emph{An
+Invitation to Formal Power Series}}, Theorem 9.7, pp.~60--61,
+and the \href{https://sambale.be/pdfs/fopose.pdf}{author's
+revision of 27 September 2026}, pp.~51--52. We use the order
+specified in the revision, first total degree, then lexicographic
+order within each degree. The distinction matters. After
+normalizing the linear part to the identity, the substitution
+\(X\mapsto X+Y^2,\ Y\mapsto Y\) sends the monomial \(X\) to an
+expression whose second monomial can precede \(X\) in pure
+lexicographic order. By total degree, correcting the degree
+\(d\) term changes only that term and terms of higher degree.
+For integral coefficients and determinant of norm one the
+linear normalization is integral by cofactors, and the successive
+corrections stay integral.
+
+% Insert after exchange/HISTORICAL_NOTES.tex.
+\paragraph{Why the two changes of proof are needed.}
+The approximation in the tensor argument can be indispensable even
+for valued fields. In the notation of Ben Yaacov, Theorem~9, p.~3
+of \href{https://arxiv.org/pdf/1302.1381v3}{version 3}, let \(k\)
+be an algebraic closure of \(\mathbf F_p(t)\) with an extension of the
+\(t\)-adic absolute value, \(0<|t|<1\). Such an extension is obtained by
+taking the relative algebraic closure inside an algebraic closure of
+\(\mathbf F_p((t))\) with its extended absolute value.
+Take \(K=L=\widehat k\). The field \(k\) is countable, whereas \(K\)
+contains all the distinct sums
+\(\sum_{i\geq0}a_it^i\) with \(a_i\in\{0,1\}\), distinguished by the
+first differing digit. Choose \(x\in K\setminus k\). In the algebraic
+tensor product the element
+\[
+ z=x\otimes1-1\otimes x
+\]
+is nonzero. Indeed its contraction by a \(k\)-linear functional on
+the first factor sending \(x\) to \(1\) and \(1\) to \(0\) is \(1\).
+Yet \(z=(x-c)\otimes1-1\otimes(x-c)\) for each \(c\in k\), so its
+tensor seminorm vanishes.
+
+In any exact presentation of \(z\), discard zero summands. There
+must be at least two terms, since a nonzero simple tensor has positive
+seminorm by Lemma~7(iii). Write \(u,v\) for the first factors of the first two terms. Since \(u\ne0\), it
+has dense span \(ku\subset K\). Thus \(v\)
+cannot satisfy \(|v|\leq\gamma|v+cu|\) for all \(c\in k\) with any
+fixed finite \(\gamma\). This disproves the exact presentation step
+just before (2) in the indicated generality. The approximation by
+\(z'\) above is sufficient for the multiplicativity theorem.
+In the separate trivial-value argument, the final paragraph on p.~3
+uses the decomposition \(z'=z'_0+z'_1\), with the second subscript
+printed as \(0\).
+
+For the lexicographic ordering used on p.~60 of the journal version
+of \href{https://doi.org/10.1365/s13291-022-00256-6}{Sambale's
+Theorem~9.7}, a sequence of corrections can even converge to the wrong
+answer. Work over \(\mathbf F_2\) with
+\[
+ \alpha=(X+XY+Y^2,\ Y+Y^2),\qquad D\alpha(0)=1_2 .
+\]
+Start the first inverse component at \(\beta_{1,1}=X\).
+Its substitution error \(\beta_{1,1}(\alpha)-X\) is \(XY+Y^2\).
+Whenever the error is \(XY+Y^{2^n}\), with \(n\geq1\), the least
+exponent pair in pure lexicographic order is \((0,2^n)\).
+Adding \(Y^{2^n}\) to the proposed inverse component leaves the new
+error
+\[
+ XY+Y^{2^n}+(Y+Y^2)^{2^n}=XY+Y^{2^{n+1}} .
+\]
+The limit therefore still has error \(XY\). Ordering by total degree
+first, as in the author's revision, precludes this infinite delay at
+a fixed degree. For the final linear change on journal p.~61, the
+component formula for \(\widetilde\alpha_i\circ\beta\) reads
+\(\sum_j s_{ij}\alpha_j(\beta)\), with \(j\) on the inner component.
+These corrections concern the construction of the inverse. The
+inverse exists under the stated hypothesis, as in
+Lemma~\ref{PFF-FORMAL-PBASIS}.
+\endgroup

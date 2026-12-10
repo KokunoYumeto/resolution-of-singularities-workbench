@@ -1,0 +1,89 @@
+\chapter{Compatibility of the chart maps}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section*{Context for compatible tower maps}
+
+Use the complete atlas, centered-point and action-extension definitions in ../pivoted\_tower/CONTEXT.tex. They are part of the statements below. A point on \(R_i\) is extendable to \(R_j\) if it is the restriction of a centered point on \(R_j\). The inherited identity theorem is sc\_proof\_cp33/provenance\_successor/chart\_extension, Theorem 2.1: on a normal domain with a prime ideal, a henselian function vanishing at one injective admissible point vanishes at every admissible point. Henselian functions and their residue representatives are defined by finite square implicit presentations. Pulling such a presentation back along a ring map which carries the ideal into the new ideal preserves the same property. Polynomial rings over the normal chart rings are normal; the coefficientwise strictly-small ideals are prime, since the chart ring maps to the residue field of the valuation.
+
+For a finite chart sequence \(j_0\preceq\cdots\preceq j_L\), the source IsInducedPointMap predicate for an action \(\ell\), a radius \(\rho\), and maps \(m_s\) on points of \(R_{j_0}\) requires at each level \(l<L\) a full action extension \(T_l\) from \(j_l\) to \(j_{l+1}\) at a norm-seen scale \(\nu_l\), with \(\rho v(\nu_l)\le1\), such that for every centered \(\pi:R_{j_{l+1}}\to F\) and \(|s_i|\le\rho\),
+\[
+ m_s(\pi|_{R_{j_0}})=
+ \left.T_l\bigl(\operatorname{ev}_{\pi,\pi(\nu_l)s}\bigr)\right|_{R_{j_0}}.
+\]
+The maps \(m_s\) are defined for all points and parameters; only this specified locus carries compatibility requirements. The target source is TowerActionMaps.lean:13--29 and ChartAtlas.lean:IsInducedPointMap.
+
+
+\section*{Statements}
+\begin{lemma}[Uniqueness of centered chart lifts]\label{lem:sc-centered-lift-unique}
+If \(i\preceq j\), two centered points on \(R_j\) having the same restriction to \(R_i\) are equal. Consequently every point extendable from \(i\) to \(j\) has exactly one centered lift.
+\end{lemma}
+
+\begin{lemma}[Comparison of rescaled action extensions]\label{lem:sc-rescaled-extension-comparison}
+Let \(i_0\preceq i_1\preceq j\), and let \(i_0\preceq i'\preceq j\). Suppose \(T_0\) is a full extension of \(\ell\) from \(i_0\) to \(i_1\) at a nonzero scale \(\nu_0\), and \(T\) is a full extension of the same action from \(i'\) to \(j\) at a nonzero scale \(\nu\). Assume
+\[
+ \nu_0/\nu\in R_j,\qquad v(\nu_0/\nu)\le1.
+\]
+Then, on every admissible polynomial point \(\alpha:R_j[Z_1,\ldots,Z_e]\to F\), the restriction of \(T(\alpha)\) to \(R_{i_0}\) equals the value of \(T_0\) after the coefficient restriction \(R_{i_1}\to R_j\) and variable substitution \(Z_i\mapsto(\nu_0/\nu)Z_i\). All original residue and centered-output conditions of both extensions are retained.
+\end{lemma}
+
+\begin{theorem}[One set of maps for every level of a finite tower]\label{thm:sc-compatible-induced-maps}
+Let \(L\ge1\), and let a pivoted tower of length \(L\) be given as in ../pivoted\_tower/CONTEXT.tex. Let \(r_m\) bound the values of all its chosen scales. Then, for each action \(\ell_a\), there are maps \(m_{a,s}\) on points of \(R_{j_0}\), defined for all \(s\), such that simultaneously for every \(\rho\ge0\) with \(\rho r_m\le1\), every level \(l<L\), every centered point \(\pi\) on \(R_{j_{l+1}}\), and every \(|s_i|\le\rho\),
+\[
+ m_{a,s}(\pi|_{R_{j_0}})
+ =\left.T_{l,a}\bigl(\operatorname{ev}_{\pi,\pi(\nu_{l,a})s}\bigr)\right|_{R_{j_0}}
+\]
+for every full action extension \(T_{l,a}\) at the indicated scale, not merely one selected extension. Taking the common \(\rho>1\) from the finite pivoted-tower theorem gives every clause of IsInducedPointMap at all levels. In particular \(m_{a,s}\) sends a point extendable to level \(l+1\) to a point extendable to level \(l\).
+\end{theorem}
+
+
+\section*{Proofs}
+\begin{proof}[Proof of Lemma~\ref{lem:sc-centered-lift-unique}]
+For \(f\in R_j\), the monomial-denominator axiom gives \(b\in R_i\), monomial on \(j\), with \(bf\in R_i\). The monomial \(b\) is nonzero. Any centered point \(\pi\) on \(R_j\) has \(|\pi(b)|=v(b)>0\), by the unit and boundary norm calculation in the pivoted-tower proof. Hence
+\[
+ \pi(f)=\frac{\pi(bf)}{\pi(b)}.
+\]
+Both numerator and denominator are fixed by the restriction to \(R_i\). This proves uniqueness for every \(f\); existence is exactly the definition of extendability.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-rescaled-extension-comparison}]
+Write \(r=\nu_0/\nu\). The coefficient inclusion and substitution \(Z_i\mapsto rZ_i\) define a ring map
+\[
+ R_{i_1}[Z]\longrightarrow R_j[Z].
+\]
+It carries the coefficientwise small ideal into the corresponding small ideal: every coefficient originally small remains small after inclusion and multiplication by powers of the bounded element \(r\). Pulling back a finite implicit presentation along this map shows that, for each \(b\in R_{i_0}\), the resulting value of \(T_0\) is henselian on \(R_j[Z]\). The value of \(T\) on the same \(b\) is also henselian; their difference is henselian by the accepted finite-operation closure proof.
+
+Choose an isometric field point \(P_0\) and a unit Gauss tuple \(s_0\) over it. Evaluate the polynomial variables of \(R_j[Z]\) at \(P_0(\nu)s_0\). This is an injective admissible point. Admissibility follows from \(v(\nu)\le1\). Injectivity follows because multiplying each variable of a nonzero polynomial by the nonzero scalar \(P_0(\nu)\) preserves its being nonzero, and the Gauss tuple has no polynomial relation over \(P_0(K)\). At this point the substituted variables for \(T_0\) are exactly \(P_0(\nu_0)s_0\). Both action-agreement clauses therefore give \(\ell(P_0,s_0)b\). The difference vanishes there.
+
+The ring \(R_j[Z]\) is normal and its coefficientwise small ideal is prime. The inherited henselian identity theorem now makes the difference vanish at every admissible point. This holds for every \(b\in R_{i_0}\), so the output homomorphisms agree as claimed. Only finite-presentation pullback and the full given extension clauses were used; no radius restriction was added to the statement.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-compatible-induced-maps}]
+For each action choose one extension \(T_{0,a}\) at the first scale \(\nu_{0,a}\). A point \(Q\) of \(R_{j_0}\) extendable to \(j_1\) has a unique centered lift \(\widetilde Q\) by Lemma~\ref{lem:sc-centered-lift-unique}. Define
+\[
+ m_{a,s}(Q)=T_{0,a}
+ \bigl(\operatorname{ev}_{\widetilde Q,\widetilde Q(\nu_{0,a})s}\bigr)
+\]
+on this locus, and define \(m_{a,s}(Q)=Q\) elsewhere. The original extension is a map to ring homomorphisms on every polynomial point, so this defines a ring-homomorphism-valued map for every \(Q\) and every \(s\), without a prior radius choice.
+
+Fix \(\rho r_m\le1\), a level \(l\), a centered point \(\pi\) on \(R_{j_{l+1}}\), and parameters bounded by \(\rho\). Its restriction to \(R_{j_1}\) is centered, and is the unique lift of \(Q=\pi|_{R_{j_0}}\). Every norm-seen scale has
+\[
+ |\pi(\nu_{l,a})s_i|\le v(\nu_{l,a})\rho\le r_m\rho\le1.
+\]
+Thus the polynomial point with these parameters is admissible.
+
+If \(l=0\), apply the comparison lemma with identical scales and the ratio \(1\). It compares the chosen \(T_{0,a}\) with any other full extension at that scale. If \(l>0\), the older scale \(\nu_{0,a}\) belongs to the set of preceding scales \(B_l\). The pivoted-level conditions therefore give
+\[
+ \nu_{0,a}/\nu_{l,a}\in R_{j_{l+1}},\qquad
+ v(\nu_{0,a}/\nu_{l,a})<1.
+\]
+Apply the comparison lemma with \(i_0=j_0\), \(i_1=j_1\), \(i'=j_l\), \(j=j_{l+1}\). Evaluating its substituted polynomial point gives exactly \(\pi(\nu_{0,a})s\) on the first extension. The asserted equality follows from the definition of \(m_{a,s}\).
+
+The full induced-point-map record now uses the given extension at each level, its norm-seen scale, the verified radius inequality, and this equality. Its output on a point extendable to \(j_{l+1}\) is the restriction of the centered output of that level's extension on \(R_{j_l}\), hence is extendable to \(j_l\). The construction of \(m\) preceded \(\rho\), which proves the stated simultaneous quantifier order.
+\end{proof}
+\endgroup

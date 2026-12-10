@@ -1,0 +1,1277 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{tikz-cd}
+\usepackage{enumitem}
+\usepackage{booktabs,longtable,array}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=green!45!black,urlcolor=blue!65!black]{hyperref}
+
+\emergencystretch=2.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{setup}[theorem]{Standing Setup}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\Bl}{Bl}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\krull}{dim}
+
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\calJ}{\mathcal{J}}
+\newcommand{\calI}{\mathcal{I}}
+\newcommand{\frakm}{\mathfrak{m}}
+\newcommand{\frakp}{\mathfrak{p}}
+\newcommand{\frakq}{\mathfrak{q}}
+\newcommand{\fraks}{\mathfrak{s}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\Rnn}{\mathbb{R}_{\ge 0}}
+\newcommand{\ol}[1]{\overline{#1}}
+\newcommand{\wt}[1]{\widetilde{#1}}
+\newcommand{\bigsqcap}{\mathop{\mathchoice%
+  {\vcenter{\hbox{\rotatebox[origin=c]{180}{$\displaystyle\bigsqcup$}}}}%
+  {\vcenter{\hbox{\rotatebox[origin=c]{180}{$\textstyle\bigsqcup$}}}}%
+  {\vcenter{\hbox{\rotatebox[origin=c]{180}{$\scriptstyle\bigsqcup$}}}}%
+  {\vcenter{\hbox{\rotatebox[origin=c]{180}{$\scriptscriptstyle\bigsqcup$}}}}}}
+\newcommand{\code}[1]{\texorpdfstring{\nolinkurl{#1}}{#1}}
+\newcommand{\anchor}[1]{\par\noindent{\footnotesize\textit{Lean anchor:} \code{#1}}\par\smallskip}
+
+\title{\bfseries Normalized Blowups as a Single Scheme Blowup\\
+with Locally Standard Semistable Charts (OV-D16 / Step~S7)}
+\author{Verification Proof Pack for \code{RES_HUMAN_1_C3}\\
+Prepared by Gemini 4 Neon (Google) at extra high effort}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.94\linewidth}{\small\raggedright
+\textbf{Attribution, Scope, and License.}
+The underlying formal proof is due to the anonymous author of the 6~December~2026 Lean~4 formalization of resolution of singularities and semistable reduction, posted by Bhargav Bhatt and J\'anos Koll\'ar (\url{https://www.math.ias.edu/~bhatt/resolutions/index.html}).
+This pack reconstructs row \code{OV-D16} (Step~S7; \code{overview.tex} SourcePages~68, 69, 71; original row \code{OV8-ACTUAL-BLOWUP}) directly from the Lean~4 source files under \code{Desingularization/SemistableReduction/}, preserving all quantifiers, hypotheses, and edge cases.
+External interfaces proved in \code{OV-D14} (\code{DiscreteFormAlgebraHypotheses} and the eight \code{FormsOverSubfield} descent predicates) and \code{OV-D15} (\code{ExistsSemistableBlowupWithLogCharts}) are retained explicitly and never smuggled in.
+Written by Gemini~4~Neon (Google) at extra high effort.
+\textbf{No human has checked this paper.}
+Dedicated to the public domain under CC0~1.0 Universal.
+}}
+\end{center}
+
+\begin{abstract}
+We give complete, Lean-exact proofs of every component of Step~S7 (\code{OV-D16}) in the semistable-reduction pipeline: converting componentwise normalized blowups of valuation-space form models into a \emph{single} scheme-theoretic blowup $\pi\colon W \to X_{O'} := X_0 \times_{\Spec O} \Spec O'$ supported over the closed point of a finite DVR extension $O \to O'$, which is proper, an isomorphism over the generic fibre, strictly semistable, and \'etale-locally standard over $O'[X_0,\dots,X_r]/(\prod X_i - \varpi')[Y_1,\dots,Y_s]$.
+The proof assembles all eleven modular inputs of \code{semistableReductionWithLogCharts_of_componentModels}:
+(1)~realizing the valuation ring of any discrete subfield $L_0$ as a localization of the integral closure of $O$ at a maximal ideal (\code{formValuationRingIsDVR});
+(2)~decomposing the base change $X_{O'}$ into integral components $Z_i = V(q_i)$ whose intersections lie in the special fibre and whose stalks off the special fibre are normal (\code{existsNormalizedComponentModels});
+(3)~proving finiteness of scheme normalization on each component without assuming $O'$ is Nagata or excellent (\code{normalizationIsFinite}) and realizing coherent valuation-space ideal sheaves as honest scheme ideal sheaves (\code{existsIdealSheafOfCoherentIdeal});
+(4)~constructing a single ideal sheaf $b \le e$ on each component via $b = \nu_*((g)^s \cdot \ol{J_n^d})$ whose ordinary scheme blowup realizes the normalized blowup (\code{exists_idealBlowup_eq_normalizedBlowup}), together with stalk-to-scheme strict semistability (\code{isStrictSemistable_of_regularSemistableStalks}) and base-function compatibility (\code{baseFunctionEq_of_compatible});
+(5)~identifying semistable and generic-fibre log charts as \'etale over standard semistable polynomial rings (\code{logChartEtaleOverStandardModel}) and spreading \'etaleness from a stalk to an affine basic open $D(f_0)$ (\code{existsEtaleOpenOfEtaleOverStandardModel}); and
+(6)~gluing componentwise blowups into one global blowup $\coprod W_i \to X_{O'}$ along the extension-by-zero ideal sheaf $a = \bigsqcup_j ((\iota_j)_* b_j \sqcap \bigsqcap_{k\ne j} q_k)$ (\code{componentwiseSemistableImpliesSemistableBlowup}), including the edge cases $m=0$, $m=1$, and empty special fibre.
+\end{abstract}
+
+\tableofcontents
+
+% ==============================================================================
+\section{Overview, Standing Definitions, and Exact Architecture}
+\label{sec:d16-overview}
+% ==============================================================================
+
+\subsection{Exact formal targets and eleven-input assembly}
+
+Throughout this pack, all Lean paths are relative to
+\code{Desingularization/SemistableReduction/} unless otherwise stated.
+Row \code{OV-D16} bridges the descended valuation-space semistable blowup with log charts (\code{OV-D15}, \code{ExistsSemistableBlowupWithLogCharts}) and the final scheme-level theorem \code{SemistableReductionEtaleLocallyStandard}~$O$ (and hence \code{SemistableReductionOfResidueCharP}).
+The top-level assembly in \code{FormDescent/LogChartBlowups/ComponentwiseSemistableBlowup.lean:57-59} and \code{FormDescent/LogChartBlowups/SemistableReductionWithLogCharts.lean:497-500} wires eleven named modular inputs into \code{SemistableReductionOfSemistableBlowupWithLogCharts}:
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}[row sep=1.9em, column sep=1.0em]
+  \fbox{\parbox{3.8cm}{\centering\footnotesize \textbf{Sec.~\ref{sec:d16-comp}} (\code{hS})\\
+    Component decomposition\\
+    $Z_i = V(q_i) \hookrightarrow X_{O'}$\\
+    normal off special fibre}}
+    \arrow[dr]
+  & \fbox{\parbox{4.0cm}{\centering\footnotesize \textbf{External \code{OV-D14}} (\code{hB})\\
+    Discrete form algebra\\
+    hypotheses\\
+    (integral closure \& finite norm.)}}
+    \arrow[d]
+  & \fbox{\parbox{3.9cm}{\centering\footnotesize \textbf{External \code{OV-D15}}\\
+    Descended semistable\\
+    blowup with log charts\\
+    $(L_0, F_i, \fraks_i, N)$}}
+    \arrow[dl]
+  \\
+  \fbox{\parbox{3.8cm}{\centering\footnotesize \textbf{Sec.~\ref{sec:d16-norm}} (\code{hN}, \code{hC})\\
+    Finite normalization\\
+    $\nu\colon Z_n \to Z$\\
+    and ideal sheaf $J_n$ for $\fraks$}}
+    \arrow[r]
+  & \fbox{\parbox{4.0cm}{\centering\footnotesize \textbf{Sec.~\ref{sec:d16-blowup}--\ref{sec:d16-etale}}\\
+    (\code{hO}, \code{hSt}, \code{hF}, \code{p1}, \code{p2})\\
+    Per-component blowup\\
+    $\pi_i\colon W_i \to Z_i$ along $b_i \le e_i$}}
+    \arrow[d]
+  & \fbox{\parbox{3.9cm}{\centering\footnotesize \textbf{Sec.~\ref{sec:d16-dvr}} (\code{hB1})\\
+    Form valuation ring is DVR\\
+    $O' = (\wt{O}^{L_0.E})_M$\\
+    with $[L_0.E : \Frac(O)] < \infty$}}
+    \arrow[dl]
+  \\
+  & \fbox{\parbox{5.4cm}{\centering\footnotesize \textbf{Sec.~\ref{sec:d16-gluing}} (\code{p3})\\
+    Global extension-by-zero gluing\\
+    $a = \bigsqcup_j ((\iota_j)_* b_j \sqcap \bigsqcap_{k\ne j} q_k)$\\
+    $\coprod W_i \to X_{O'}$ single semistable blowup}}
+  &
+\end{tikzcd}
+\caption{The eleven-input assembly of \code{OV-D16} (\code{semistableReductionWithLogCharts_of_componentModels}) and its explicit external boundaries with \code{OV-D14} and \code{OV-D15}.}
+\label{fig:d16-arch}
+\end{figure}
+
+We record the exact definitions consumed across Sections~\ref{sec:d16-dvr}--\ref{sec:d16-gluing}.
+
+\begin{definition}[Blowup universal property]
+\label{def:d16-blowup}
+Let $X$ be a scheme and $I \in X.\mathrm{IdealSheafData}$ a quasi-coherent ideal sheaf on $X$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $I$ is \emph{locally generated by a non-zero-divisor} (\code{IsLocallyGeneratedByNonZeroDivisor}~$I$) if for every $x \in X$ there exist an affine open $U \ni x$ and $f \in \Gamma(X, U)$ such that $f$ is a non-zero-divisor in $\Gamma(X, U)$ and $I(U) = (f)$.
+  \item A morphism $\pi\colon X' \to X$ is a \emph{blowup along $I$} (\code{IsBlowupAlongIdealSheaf}~$\pi~I$, definitionally identical to \code{IsBlowupAlong}~$\pi~I$) if $I.\mathrm{comap}\,\pi$ is locally generated by a non-zero-divisor and for every scheme $W$ and morphism $g\colon W \to X$ such that $I.\mathrm{comap}\,g$ is locally generated by a non-zero-divisor, there exists a unique morphism $h\colon W \to X'$ with $h \circ \pi = g$ (written $h \gg \pi = g$ in diagrammatic Lean order).
+\end{enumerate}
+\end{definition}
+\anchor{HironakaResolution/BlowupUniversalProperty.lean:13-20; ResolutionByOneBlowup/ResolutionByOneBlowup.lean:13-16}
+
+\begin{definition}[Discrete-subfield valuation rings and valued function-field models]
+\label{def:d16-models}
+Let $k$ be a field with rank-one valuation $v_k\colon k \to \Rnn$, integer ring $v_k.\mathrm{integer} = \{a \in k \mid v_k(a) \le 1\}$, and field extension $K_s / k$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item For a rank-one base $g = (E_b, v_E, F_0, \dots)$ over a field $kk$, a DVR $O$ with injective $\iota\colon O \to E_b$ satisfying \code{IsRankOneBaseFor}~$O~g~\iota$ ($\im(\iota) \subseteq F_0$, $F_0 = \Frac(\im\iota)$, $v_E(\iota(a)) \le 1$, and $v_E(\iota(a)) < 1 \iff a \in \frakm_O$), and a discrete subfield $L_0$ over $F_0$ (\code{DiscreteSubfieldOverFracField}~$g$, so $L_0.E = F_0(s)$ for a finite set $s \subseteq E_b$ and $L_0.\varpi \in L_0.E^\times$ satisfies $0 < v_E(L_0.\varpi) < 1$ and divides every element of $L_0.E$ of valuation $< 1$), an $O$-algebra $O'$ with $j\colon O' \to E_b$ satisfies \code{IsValuationRingOfDiscreteSubfield}~$g~\iota~L_0~O'~j$ if $j$ is injective, $j \circ \mathrm{algebraMap}_{O \to O'} = \iota$, and $\im(j) = \{x \in L_0.E \mid v_E(x) \le 1\}$.
+  \item For an integral scheme $S$, a \code{ValuedFunctionFieldModel}~$S~v_k~K_s$ $M$ consists of a ring isomorphism $M.\varphi\colon K(S) \xrightarrow{\sim} K_s$ such that for every $x \in S$, the image $M.\mathrm{stalkSubalgebra}\,x \subseteq K_s$ of $\calO_{S,x} \hookrightarrow K(S) \xrightarrow{M.\varphi} K_s$ contains $v_k.\mathrm{integer}$.
+  Its model space is $M.\mathrm{stalkSpace} := \{M.\mathrm{stalkSubalgebra}\,x \mid x \in S\}$.
+  For a morphism $p_S\colon S \to \Spec O'$, the map $M.\mathrm{baseFunction}\,p_S\colon O' \to K_s$ sends $y \in O'$ to $M.\varphi(\mathrm{germ}_{\eta_S}(p_S^\#(y)))$.
+  A morphism $f\colon S' \to S$ of integral schemes is \emph{compatible} with models $M$ on $S$ and $M'$ on $S'$ (\code{IsCompatibleModels}~$M~M'~f$) if $M'.\mathrm{stalkToField}_x \circ f_x^\# = M.\mathrm{stalkToField}_{f(x)}$ for every $x \in S'$.
+  \item For an ideal sheaf $I \in S.\mathrm{IdealSheafData}$, the associated valuation-space ideal sheaf $M.\mathrm{idealOfIdealSheaf}\,I$ sends $R = M.\mathrm{stalkSubalgebra}\,x$ to the image of $I_x \subseteq \calO_{S,x}$ in $K_s$.
+  \item A $v_k.\mathrm{integer}$-subalgebra $A \le K_s$ satisfies \code{NormalizationFiniteIn}~$v_k~K_s$ if whenever $A$ is finitely generated over $v_k.\mathrm{integer}$ with fraction field $K_s$, its integral closure $\mathrm{normalization}(A)$ in $K_s$ is an affine chart (finitely generated, fraction subalgebra, normal) and equals $\mathrm{span}_A(T)$ for a finite set $T \subseteq K_s$.
+  \item \code{LevelIdeals.IntegralClosureProperties}~$v_k~K_s$ bundles:
+  \begin{itemize}[nosep]
+    \item \code{base}\,$:$\,\code{SpecLocalizationProperties}~$v_k$ (localization characterization of $\mathrm{spec}$, prime-ideal centers, local membership criterion \code{mem_local}, span localization \code{span_loc}, valuation domination \code{val_ex}, finite-set valuation generator \code{val}, valuative normality \code{normal_val}, principal localization \code{mem_away});
+    \item \code{iclVal}: $f \in \ol{I}_R \iff \forall V\text{ valuation subalgebra} \ge R,\; f \in I V$;
+    \item \code{iclSpan}: $\mathrm{span}_R(\ol{I}_R) = \ol{I}_R$, $\ol{\mathrm{span}_R I}_R = \ol{I}_R$, $\mathrm{span}_R I \subseteq \ol{I}_R$, and $\ol{\ol{I}_R}_R = \ol{I}_R$;
+    \item \code{iclLoc}: if $R$ is a localization of $A$, then $\ol{I}_R = \mathrm{span}_R(\ol{I}_A)$;
+    \item \code{nf}\,$:$\,\code{NormalizationFiniteIn}~$v_k~K_s$.
+  \end{itemize}
+\end{enumerate}
+\end{definition}
+\anchor{ResidueCharP/SemistableBlowups/DiscreteSubfieldReduction.lean:8-20; ResidueCharP/SemistableBlowups/BaseChangeComponents.lean:29-44}
+
+\begin{definition}[Standard semistable rings, log charts, and componentwise blowups]
+\label{def:d16-standard}
+\leavevmode
+\begin{enumerate}[label=(\alph*),nosep]
+  \item For a commutative ring $O$, $r, c, s \in \NN$, and $\pi \in O$:
+  \[
+    \mathrm{StandardSemistableRing}(O, r, \pi) := O[X_0,\dots,X_r] \big/ (X_0 X_1 \cdots X_r - \pi),
+  \]
+  \begin{align*}
+    \mathrm{SemistablePolynomialRing}&(O, r, c, s, \pi) \\
+    &:= \mathrm{StandardSemistableRing}(O, r, \pi)[Y_1,\dots,Y_c, W_1,\dots,W_s].
+  \end{align*}
+  Note the index range $\mathrm{Fin}(r+1)$: when $r = 0$, $\mathrm{StandardSemistableRing}(O, 0, \pi) = O[X_0]/(X_0 - \pi) \cong O$.
+  \item A $v_k.\mathrm{integer}$-subalgebra $A' \le K$ satisfies \code{IsEtaleOverStandardSemistableModel}~$v_k~\varpi~A'$ if there exist $r, s \in \NN$ and an \'etale $v_k.\mathrm{integer}$-algebra homomorphism
+  \[
+    \varphi\colon \mathrm{SemistablePolynomialRing}(v_k.\mathrm{integer}, r, 0, s, \varpi) \longrightarrow A'.
+  \]
+  A scheme morphism $g\colon W \to \Spec O'$ is \emph{locally \'etale over standard semistable models} (\code{IsLocallyEtaleOverStandardSemistableModel}~$O'~g$) if every $w \in W$ admits an open neighborhood $V \ni w$, integers $r, s \in \NN$, an irreducible $\varpi \in O'$, and an \'etale $O'$-morphism $h\colon V \to \Spec(\mathrm{SemistablePolynomialRing}(O', r, 0, s, \varpi))$.
+  \item Over a discretely valued base subfield $(k, v_k)$ with uniformizer $\varpi_0$, a subalgebra $A' \le K$ satisfies \code{IsSemistableLogChart}~$v_k~K~A'$ if it is a log chart (\code{IsLogChart}) of one of two types:
+  \begin{itemize}[nosep]
+    \item \emph{Special-fibre semistable log chart}: $A'$ is an affine chart (in particular finitely generated over $v_k.\mathrm{integer}$), \'etale over the monomial algebra $P = \mathrm{monoidTermAlgebra}(e, Q, y, W)$ where $Q = \mathrm{standardSimplexMonoid}(v_k, \varpi_0, r) := \{(a, q) \in k \times \ZZ^r \mid v_k(a) \le 1 \text{ and } \forall i,\, v_k(a \varpi_0^{q_i}) \le 1\}$, and the log monomials are $k$-linearly independent; or
+    \item \emph{Generic-fibre chart}: $r = 0$, $Q = k \times (\mathrm{Fin}\,0 \to \ZZ) = \mathrm{Set.univ}$, $a_0 = (1, 0)$, with $A'$ an affine chart \'etale over $\mathrm{monoidTermAlgebra}(\mathrm{elim}_0, \mathrm{Set.univ}, y, W)$ and $k$-linearly independent monomials.
+  \end{itemize}
+  \item A morphism $g\colon W \to \Spec O'$ is \emph{strictly semistable} (\code{IsStrictlySemistable}~$g$) if for every $w \in W$, $\calO_{W,w}$ is a regular local ring and for every irreducible $\varpi \in \calO_{\Spec O', g(w)}$ there exist $m \in \NN$, a regular system of parameters $z_1,\dots,z_m$ of $\calO_{W,w}$ (so $(z_1,\dots,z_m) = \frakm_{W,w}$ and $\krull \calO_{W,w} = m$), a nonempty $I \subseteq \{1,\dots,m\}$, and a unit $e \in \calO_{W,w}^\times$ with $g_w^\#(\varpi) = e \prod_{i \in I} z_i$.
+  \item For $f\colon X_0 \to \Spec O$ and DVR $O'$ over $O$, let $X_{O'} := X_0 \times_{\Spec O} \Spec O'$ with second projection $p_2\colon X_{O'} \to \Spec O'$.
+  \code{ComponentwiseSemistableBlowup}~$O'~f$ requires $X_{O'}$ locally Noetherian together with $m \in \NN$, ideal sheaves $q_i \in X_{O'}.\mathrm{IdealSheafData}$ ($i \in \mathrm{Fin}\,m$) with $\bigsqcap_i q_i = \bot$, ideal sheaves $b_i$ on $Z_i := V(q_i)$ satisfying $b_i \le (\bigsqcap_{l \ne i} q_l).\mathrm{comap}\,\iota_i$, and blowups $\pi_i\colon W_i \to Z_i$ along $b_i$ such that $\supp(b_i) \subseteq (\iota_i \gg p_2)^{-1}(\frakm_{O'})$, and each $\pi_i \gg \iota_i \gg p_2$ is strictly semistable and locally \'etale over standard semistable models.
+  \code{SemistableBlowupOverExtension}~$O'~f$ asks for a single ideal sheaf $a$ on $X_{O'}$ supported over $\frakm_{O'}$ and a proper blowup $\pi\colon W \to X_{O'}$ along $a$ that is an isomorphism over $U := p_2^{-1}(\{\frakm_{O'}\}^c)$, strictly semistable, and locally \'etale over standard semistable models.
+\end{enumerate}
+\end{definition}
+\anchor{LocalUniformization/PosCharLocalUniformization.lean:7-25; ResidueCharP/LogChartBlowups/SemistableLogCharts.lean:22-37; ResidueCharP/LogChartBlowups/ReductionFromLogCharts.lean:7-32; StrictSemistability/StrictlySemistableModels.lean:11-17}
+
+% ==============================================================================
+\section{Discrete-Subfield Valuation Rings as Localizations of Integral Closures}
+\label{sec:d16-dvr}
+% ==============================================================================
+
+We prove \code{formValuationRingIsDVR}, which supplies input \code{hB1}\,$:$\,\code{DiscreteSubfieldRingIsLocalizationOfIntegralClosure} in Figure~\ref{fig:d16-arch}: given any discrete subfield $L_0$ over $F_0 = \Frac(\iota(O))$ inside $g.E_b$, the valuation ring $\{x \in L_0.E \mid g.v_E(x) \le 1\}$ is realized as the localization of the integral closure $\wt{O}^{L_0.E}$ at a maximal ideal $M$, with $L_0.E / \Frac(O)$ finite-dimensional.
+
+\begin{lemma}[Finite dimensionality of $L_0.E$ over $\Frac(O)$]
+\label{lem:d16-fin-dim}
+Let $O$ be an integral domain, $E_b$ a field, $\iota\colon O \hookrightarrow E_b$ an injective ring homomorphism, $E_0 \le E \le E_b$ subfields with $E_0 = \{\iota(a)/\iota(b) \mid a, b \in O,\, b \ne 0\}$, every element of $E_b$ algebraic over $E_0$, and $E = \mathrm{Subfield.closure}(E_0 \cup s)$ for a finite set $s \subseteq E_b$.
+Equip $E$ with the canonical $\Frac(O)$-algebra structure extending $\iota$.
+Then every $x \in E$ is algebraic over $\Frac(O)$, the intermediate field $\Frac(O)(E \cap s)$ equals $E$, and $[E : \Frac(O)] < \infty$.
+\end{lemma}
+\anchor{ResidueCharP/NormalizedBlowups/FormValuationRing.lean:20-79}
+
+\begin{proof}
+Since $\iota$ is injective with image inside $E_0$, the universal property of the fraction field produces a field isomorphism $f\colon \Frac(O) \xrightarrow{\sim} E_0$ satisfying $f(a/b) = \iota(a)/\iota(b)$.
+Because the composite $\Frac(O) \xrightarrow{f} E_0 \hookrightarrow E_b$ agrees with $\Frac(O) \to E \hookrightarrow E_b$ on $O$, localization uniqueness identifies the two maps.
+Since $E \hookrightarrow E_b$ is injective and every $x \in E_b$ is algebraic over $E_0 = \im(f)$, every $x \in E$ is algebraic over $\Frac(O)$ (\code{isAlgebraic_fractionRing}).
+
+Next, let $K := \Frac(O)(\{x \in E \mid x \in s\}) \le E$.
+Every element of $E_0$ has the form $\iota(a)/\iota(b)$ and hence belongs to $\im(\Frac(O) \to E) \subseteq K$; every element of $s$ belongs to $K$ by definition.
+Since $K$ is closed under $1, +, -, \cdot, (\cdot)^{-1}$, structural induction on $\mathrm{Subfield.closure}(E_0 \cup s)$ yields $K = E$ (\code{adjoin_eq_top_of_eq_closure}).
+Because $s$ is finite and $E \hookrightarrow E_b$ is injective, $\{x \in E \mid x \in s\}$ is finite and consists of elements integral over $\Frac(O)$; hence $E = K$ is finite-dimensional over $\Frac(O)$ (\code{finiteDimensional_fractionRing_of_eq_closure}).
+\end{proof}
+
+\begin{lemma}[Polynomial degree drop and integral-closure denominators]
+\label{lem:d16-poly-drop}
+Let $O$ be a DVR, $L$ a field with an injective ring map $O \hookrightarrow L$, and $v\colon L \to \Rnn$ a valuation satisfying $v(a) \le 1$ for all $a \in O$.
+Write $A := \mathrm{integralClosure}(O, L) \subseteq L$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item For every $c \in A$, $v(c) \le 1$.
+  \item For every $n \in \NN$, every $p \in A[T]$ of degree $\le n$, and every $x \in L$ with $p(x) = 0$, $v(x) \le 1$, and $\exists i,\, v(p_i) = 1$, there exist $a, b \in A$ such that $v(b) = 1$ and $x \cdot b = a$.
+  \item Consequently, for every $x \in L$ algebraic over $O$ with $v(x) \le 1$, there exist $a, b \in A$ with $v(b) = 1$ and $x \cdot b = a$.
+\end{enumerate}
+\end{lemma}
+\anchor{LevelModels/BaseChangeComponents/IntegralElementValuation.lean:4-168}
+
+\begin{proof}
+(a) Suppose $c \in A$ has $v(c) > 1$, and let $f(T) = T^d + \sum_{i < d} a_i T^i \in O[T]$ be a monic polynomial with $f(c) = 0$ ($d \ge 1$).
+Then $c^d = -\sum_{i < d} a_i c^i$.
+By the ultrametric inequality and $v(a_i) \le 1$,
+\[
+  v(c)^d = v\!\Bigl(-\sum_{i < d} a_i c^i\Bigr) \le \max_{i < d} v(a_i) v(c)^i \le v(c)^{d-1},
+\]
+contradicting $v(c) > 1$ (\code{valuation_le_one_of_isIntegral}).
+
+(b) Note first that for any $q \in A[T]$ with $q(x) = 0$, the element $c := \mathrm{lc}(q) \cdot x$ is integral over $A$ (multiplying $q(x) = 0$ by $\mathrm{lc}(q)^{\deg q - 1}$ gives a monic equation for $\mathrm{lc}(q) x$ over $A$), hence lies in $A$ by transitivity of integrality.
+We induct on $n$.
+Fix $p \in A[T]$ with $\deg p \le n$, $p(x) = 0$, and $v(p_i) = 1$.
+If $v(\mathrm{lc}(p)) = 1$, take $b := \mathrm{lc}(p) \in A$ and $a := \mathrm{lc}(p) x \in A$; then $v(b) = 1$ and $x b = a$.
+Otherwise $v(\mathrm{lc}(p)) \ne 1$, so by (a) we have $v(\mathrm{lc}(p)) < 1$.
+Since $v(p_i) = 1 \ne 0$, we must have $i \le \deg p$ and $i \ne \deg p$, forcing $d := \deg p > 0$ (which already resolves the base case $n = 0$).
+Set $c := \mathrm{lc}(p) \cdot x \in A$; since $v(x) \le 1$, $v(c) = v(\mathrm{lc}(p)) v(x) < 1$.
+Define
+\[
+  r(T) := p_{\mathrm{eraseLead}}(T) + c \, T^{d - 1} \in A[T].
+\]
+Then $\deg r \le d - 1 \le n - 1$, and
+\[
+  r(x) = p_{\mathrm{eraseLead}}(x) + (\mathrm{lc}(p) x) x^{d-1} = p_{\mathrm{eraseLead}}(x) + \mathrm{lc}(p) x^d = p(x) = 0.
+\]
+Moreover, $r$ still has a coefficient of valuation~$1$: if $i < d - 1$, then $r_i = p_i$ has $v(r_i) = 1$; if $i = d - 1$, then $r_{d-1} = p_{d-1} + c$ with $v(p_{d-1}) = 1 > v(c)$, so the strict ultrametric triangle inequality gives $v(r_{d-1}) = v(p_{d-1}) = 1$.
+The induction hypothesis applied to $r$ produces $a, b \in A$ with $v(b) = 1$ and $x b = a$ (\code{exists_mul_eq_of_aeval_eq_zero_of_natDegree_le}).
+
+(c) Let $\varpi \in O$ be a uniformizer.
+Given a nonzero $q \in O[T]$ with $q(x) = 0$, we claim by well-founded induction on $\mathrm{lc}(q) \in O$ under proper divisibility (\code{wellFounded_dvdNotUnit}) that there exists $r \in O[T]$ with $r(x) = 0$ and some coefficient $r_i \in O^\times$.
+If no coefficient of $q$ is a unit, every coefficient lies in $\frakm_O = (\varpi)$, so $q = \varpi q_1$ with $q_1 \in O[T]$ nonzero, $\mathrm{lc}(q_1)$ strictly dividing $\mathrm{lc}(q)$ (since $\varpi$ is a non-unit and $\mathrm{lc}(q_1) \ne 0$), and $q_1(x) = 0$ (since $O \hookrightarrow L$ is injective so $\varpi \ne 0$ in $L$).
+By induction we obtain $r \in O[T]$ with $r(x) = 0$ and $r_i \in O^\times$.
+For any unit $u \in O^\times$, $v(u) v(u^{-1}) = 1$ with $v(u), v(u^{-1}) \le 1$ forces $v(u) = 1$.
+Pushing $r$ to $p \in A[T]$ yields $p(x) = 0$ and $v(p_i) = 1$, so part~(b) completes the proof (\code{exists_mul_eq_of_isAlgebraic}).
+\end{proof}
+
+\begin{theorem}[Valuation ring of a discrete subfield as a localization of the integral closure]
+\label{thm:d16-form-dvr}
+Let $O$ be a DVR, $kk$ a field, $g$ a rank-one base over $kk$, and $\iota\colon O \hookrightarrow g.E_b$ satisfying \code{IsRankOneBaseFor}~$O~g~\iota$.
+For every discrete subfield $L_0$ over $F_0 = \Frac(\iota(O))$, setting $E' := L_0.E$, $A := \mathrm{integralClosure}(O, E')$, $v := g.v_E|_{E'}$, and
+\[
+  M := \{b \in A \mid v(b) < 1\},
+\]
+we have:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $[E' : \Frac(O)] < \infty$;
+  \item $M$ is a maximal ideal of $A$;
+  \item the localization $O' := A_M$ is a DVR; and
+  \item the canonical ring homomorphism $j\colon A_M \to E' \hookrightarrow g.E_b$ satisfies \code{IsValuationRingOfDiscreteSubfield}~$g~\iota~L_0~A_M~j$.
+\end{enumerate}
+\end{theorem}
+\anchor{ResidueCharP/NormalizedBlowups/FormValuationRing.lean:87-122; LevelModels/BaseChangeComponents/CenterOfIntegralClosure.lean:7-90; LevelModels/BaseChangeComponents/DvrOfUniformizer.lean:23-69}
+
+\begin{proof}
+(a) Immediate from Lemma~\ref{lem:d16-fin-dim}, since \code{IsRankOneBaseFor} gives $g.F_0 = \{\iota(a)/\iota(b)\}$, $g.\mathrm{algc}$ says $g.E_b$ is algebraic over $g.F_0$, and $L_0.\mathrm{fin}$ writes $L_0.E = \mathrm{Subfield.closure}(g.F_0 \cup s)$ for finite $s$.
+
+(b) By Lemma~\ref{lem:d16-poly-drop}(a), $v(c) \le 1$ for all $c \in A$, so $M = \{b \in A \mid v(b) < 1\}$ is a proper ideal of $A$; multiplicativity of $v$ makes $M$ prime.
+Its contraction $M \cap O$ is $\{a \in O \mid v(\iota(a)) < 1\} = \frakm_O$, which is maximal in $O$.
+Because $O \hookrightarrow A$ is integral, $M$ is maximal in $A$ (\code{centerIntegralClosure_isMaximal}).
+
+(c)--(d) Every $s \in A \setminus M$ satisfies $v(s) = 1$, hence $s \ne 0$ in $E'$.
+Thus $A \hookrightarrow E'$ lifts to an injective ring map $\lambda\colon A_M \hookrightarrow E'$ (\code{localizationCenterToField}).
+We claim $\im(\lambda) = \{x \in E' \mid v(x) \le 1\}$ (\code{exists_localizationCenterToField_eq_iff}):
+if $z = a/s$ with $a \in A$ and $s \in A \setminus M$, then $v(a) \le 1$ and $v(s) = 1$, so $v(\lambda(z)) \le 1$; conversely, if $x \in E'$ has $v(x) \le 1$, then $x$ is algebraic over $O$ (by Lemma~\ref{lem:d16-fin-dim}), so Lemma~\ref{lem:d16-poly-drop}(c) yields $a, b \in A$ with $v(b) = 1$ (hence $b \notin M$) and $x b = a$, giving $\lambda(a/b) = x$.
+
+Composing $\lambda$ with $E' \hookrightarrow g.E_b$ yields an injective ring homomorphism $j\colon A_M \hookrightarrow g.E_b$ extending $\iota$ with $\im(j) = \{x \in L_0.E \mid g.v_E(x) \le 1\}$.
+In particular, $A_M$ is an integral domain.
+Let $p \in A_M$ be the unique preimage of the uniformizer $L_0.\varpi \in L_0.E$ (which has $0 < g.v_E(L_0.\varpi) < 1$).
+Every element $u \in A_M$ with $g.v_E(j(u)) = 1$ has $j(u)^{-1} \in L_0.E$ of valuation $1 \le 1$, hence is a unit in $A_M$.
+Conversely, every non-unit $y \in A_M$ satisfies $g.v_E(j(y)) < 1$, so the uniformizer property $L_0.\mathrm{unif}$ gives $j(y)/L_0.\varpi \in L_0.E$ of valuation $\le 1$, hence $p \mid y$ in $A_M$.
+In particular $p$ is irreducible: $p$ is nonzero and non-unit (since $g.v_E(L_0.\varpi) < 1$), and if $p = xy$ with neither a unit, then $g.v_E(j(x)), g.v_E(j(y)) < 1$ implies $p \mid x$ and $p \mid y$, whence $g.v_E(L_0.\varpi) = g.v_E(j(p)) \le g.v_E(L_0.\varpi)^2$, contradicting $0 < g.v_E(L_0.\varpi) < 1$.
+Finally, for any nonzero $y \in A_M$, Archimedeanness of $\Rnn$ gives $n \in \NN$ with $g.v_E(L_0.\varpi)^n < g.v_E(j(y))$, so well-founded division by $p$ terminates and writes $y = u p^m$ for a unit $u \in A_M^\times$ and $m \in \NN$.
+Thus $A_M$ is a DVR (\code{isDiscreteValuationRing_of_uniformizer}).
+\end{proof}
+
+% ==============================================================================
+\section{Base-Change Component Models and Normality off the Special Fibre}
+\label{sec:d16-comp}
+% ==============================================================================
+
+We prove \code{existsNormalizedComponentModels} (input \code{hS} of Figure~\ref{fig:d16-arch}), decomposing the base change $X_{O'} = X_0 \times_{\Spec O} \Spec O'$ into integral components $Z_i = V(q_i)$ whose ambient normalizations lie inside separated varieties $X_i$ over $g.E_b$, whose pairwise intersections lie in the special fibre, and whose stalks off the special fibre are normal.
+
+\begin{proposition}[Generic-fibre disjoint union and horizontal log-regularity]
+\label{prop:d16-generic-union}
+Let $f\colon X_0 \to \Spec O$ be separated, locally of finite type, quasi-compact, and flat over a DVR $O$, with smooth generic fibre $X_0 \times_{\Spec O} \Spec \Frac(O)$, and let $\iota\colon O \hookrightarrow g.E_b$ satisfy \code{IsRankOneBaseFor}~$O~g~\iota$.
+Let $Y := X_0 \times_{\Spec O} \Spec(g.E_b)$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $Y$ is smooth over $g.E_b$ and Noetherian, and every stalk $\calO_{Y,y}$ is a regular local ring (hence an integrally closed domain).
+  \item The irreducible components of $Y$ are finite in number, pairwise disjoint, and clopen.
+  Denoting them by open subschemes $\gamma_i\colon G_i \hookrightarrow Y$ ($i \in \mathrm{Fin}\,h$), each $G_i$ is an integral scheme with function field $K_i / g.E_b$ (\code{FunctionFieldModel} $M_{g,i}$), $\coprod_{i=1}^h \gamma_i\colon \coprod_{i=1}^h G_i \xrightarrow{\sim} Y$ is an isomorphism, and every stalk $(M_{g,i}).\mathrm{stalkSubalgebra}(x)$ is integrally closed and admits log coordinates for the unit ideal sheaf $(1)$ over $g.E_b$.
+  \item Every $g.v_E.\mathrm{integer}$-subalgebra $R \le K_i$ whose underlying set coincides with a $g.E_b$-subalgebra $R'$ admitting log coordinates for $(1)$ admits log coordinates for the ground-constant ideal sheaf $(g.\pi)$ over $g.v_E.\mathrm{integer}$.
+\end{enumerate}
+\end{proposition}
+\anchor{ResidueCharP/NormalizedBlowups/GenericFiberRegularModels.lean:10-48; LevelModels/BaseChangeComponents/IrreducibleComponentDecomposition.lean:28-73; LevelModels/SemistableReductionCriteria/GenericFiberRegularEverywhere.lean:26-33; ResidueCharP/NormalizedBlowups/HorizontalGood.lean:8-44; LevelModels/BaseChangeComponents/PrimitivePolynomialUnits.lean:37-108}
+
+\begin{proof}
+(a) Factor $\iota\colon O \to \Frac(O) \to g.E_b$.
+By base-change stability of smoothness, $Y \cong (X_0 \times_{\Spec O} \Spec \Frac(O)) \times_{\Spec \Frac(O)} \Spec(g.E_b)$ is smooth over $g.E_b$.
+Since $f$ is locally of finite type and quasi-compact, $Y \to \Spec(g.E_b)$ is finite type over a field, hence $Y$ is Noetherian.
+Smoothness over a field implies every stalk $\calO_{Y,y}$ is a regular local ring, hence an integrally closed domain.
+
+(b) Let $x \in Y$.
+Because $\calO_{Y,x}$ is a domain, $(0) \subset \calO_{Y,x}$ is the unique minimal prime of $\calO_{Y,x}$.
+For any irreducible component $Z \subseteq Y$ containing $x$, $Z$ corresponds to a minimal prime of $\calO_{Y,x}$, so $Z$ equals the closure of the image of $(0)$ under $\Spec \calO_{Y,x} \to Y$.
+Thus $x$ belongs to a unique irreducible component, so distinct irreducible components are disjoint.
+Since $Y$ is Noetherian, it has finitely many irreducible components $Z_1,\dots,Z_h$; each $Z_i = Y \setminus \bigcup_{j \ne i} Z_j$ is clopen, hence an integral open (and closed) subscheme $G_i \hookrightarrow Y$ with $\coprod_i G_i \xrightarrow{\sim} Y$ (\code{exists_isIso_sigmaDesc_integral_opens}).
+Every stalk of $G_i$ is a regular local ring over the algebraically closed field $g.E_b$, hence integrally closed and log-regular for the unit ideal $(1)$ (\code{isIntegrallyClosed_and_good_of_isRegularLocalRing}).
+
+(c) Let $C$ be a log coordinate system on $R'$ for $(1)$.
+Since $1 \in \rad_{R'}(e^{a_0})$ and $e^{a_0} \in R'$, $e^{a_0}$ is a unit in $R'$; sharpness of the polytope monoid $C.Q$ with interior element $a_0$ then forces $C.Q = \{0\}$ (\code{forall_mem_monoid_eq_zero_of_unit_ideal}), hence lattice rank $C.r = 0$.
+Setting $r = 0$, $m = 0$, $c = C.c$, $d = C.d$, $y = C.y$, $W = C.W$ gives a log coordinate system on $R$ for $(g.\pi)$: any nonzero polynomial $q \in g.E_b[X]$ witnessing residue or separability conditions is rescaled by $c^{-1}$ (where $c$ is a coefficient of maximal $v_E$-valuation) into a $v_E$-primitive polynomial over $g.v_E.\mathrm{integer}$ (\code{exists_ne_zero_isPrimitive_C_mul}), and since $g.\pi \in g.E_b^\times \subseteq R^\times$, the boundary ideal $(g.\pi)$ equals $R$ (\code{isGoodOfHorizontalGood}).
+\end{proof}
+
+\begin{proposition}[Ambient normalized-closure variety $X_i$]
+\label{prop:d16-ambient-Xi}
+In the setting of Proposition~\ref{prop:d16-generic-union}, assume \code{NormalizationIsFG}~$g.v_E$.
+For each $i \in \mathrm{Fin}\,h$, set $\psi_i := \gamma_i \gg \mathrm{fst}\colon G_i \to X_0$.
+For each affine open $U \subseteq X_0$ containing $\psi_i(\eta_{G_i})$, define the $g.v_E.\mathrm{integer}$-subalgebra
+\[
+  \mathrm{chart}_i(U) := g.v_E.\mathrm{integer}\bigl[\,\mathrm{sectionToField}_{\psi_i, M_{g,i}.\varphi, U}(\Gamma(X_0, U))\,\bigr] \le K_i,
+\]
+and set
+\[
+  X_i := \bigcup_{\substack{U \subseteq X_0\text{ affine}\\ \psi_i(\eta_{G_i}) \in U}} \mathrm{spec}\bigl(\mathrm{normalization}(\mathrm{chart}_i(U))\bigr).
+\]
+Then:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item Every $\mathrm{chart}_i(U)$ is finitely generated over $g.v_E.\mathrm{integer}$ and has fraction field $K_i$.
+  \item $X_i$ is a separated variety (\code{IsSeparatedVariety}~$X_i$): it is covered by finitely many affine charts $\mathrm{normalization}(\mathrm{chart}_i(U))$ ($U$ running over a finite affine open cover of $X_0$), and any two points of $X_i$ dominated by a common valuation subalgebra of $K_i$ coincide.
+  \item Every non-vertical point $R \in X_i$ has the same underlying set as $(M_{g,i}).\mathrm{stalkSubalgebra}(x)$ for some $x \in G_i$, and hence admits log coordinates for $(g.\pi)$.
+  \item Assuming the eight \code{OV-D14} form-descent predicates in \code{FormsOverSubfield} together with \code{essFiniteTypeOfFG}, for any finite set of affine charts $A$ with fraction field $K_i$, there exists a form $L_{1,i}$ such that for every $L \ge L_{1,i}$, every $T$ in $\mathrm{normalizationSpace}\bigl(\mathrm{spec}(L.\mathrm{restrictSubalgebra}\,A)\bigr)$ lies in
+  \[
+    L.\mathrm{formSpace}\bigl(\mathrm{spec}(\mathrm{normalization}\,A)\bigr).
+  \]
+\end{enumerate}
+\end{proposition}
+\anchor{ResidueCharP/NormalizedBlowups/ChartFiniteGeneration.lean:14-117; ResidueCharP/NormalizedBlowups/CenterOfValuation.lean:91-142; ResidueCharP/NormalizedBlowups/NormalizationChart.lean:119-134; ResidueCharP/NormalizedBlowups/NormalizedClosureSeparated.lean:12-46; ResidueCharP/NormalizedBlowups/NormalizationSpecDescent.lean:11-60; FormDescent/NormalizedBlowups/ComponentModelCharts.lean:81-83}
+
+\begin{proof}
+(a) Because $f\colon X_0 \to \Spec O$ is locally of finite type, $\Gamma(X_0, U)$ is a finitely generated $O$-algebra.
+Since $g.v_E(\iota(c)) \le 1$ for all $c \in O$, the images of finite $O$-generators of $\Gamma(X_0, U)$ generate $\mathrm{chart}_i(U)$ as a $g.v_E.\mathrm{integer}$-algebra (\code{chart_fg_of_locallyOfFiniteType}).
+Because $\gamma_i$ is a closed immersion (as a summand of $\coprod G_j \xrightarrow{\sim} Y$) and $\mathrm{fst}\colon Y \to X_0$ is affine (base change of $\Spec(g.E_b) \to \Spec O$), $\psi_i^{-1}(U)$ is affine in $G_i$.
+Its section ring $C := \mathrm{sectionsSubalgebra}(M_{g,i}, \psi_i^{-1} U)$ is an affine chart over $g.E_b$, hence has fraction field $K_i$, and every $y \in C$ satisfies $d y \in \mathrm{chart}_i(U)$ for some nonzero $d \in g.v_E.\mathrm{integer}$ (clearing denominators in $g.E_b$); therefore $\mathrm{chart}_i(U)$ has fraction field $K_i$ (\code{hasFractionField_chart}).
+
+(b) Cover the quasi-compact scheme $X_0$ by finitely many affine opens $t$.
+By \code{NormalizationIsFG}~$g.v_E$ and part~(a), each $\mathrm{normalization}(\mathrm{chart}_i(U))$ is an affine chart.
+If $R \in \mathrm{spec}(\mathrm{normalization}(\mathrm{chart}_i(U)))$ for an arbitrary affine open $U \ni \psi_i(\eta_{G_i})$, the composite $\Gamma(X_0, U) \to \mathrm{chart}_i(U) \to R$ induces a center $y \in U$ lying in some $U' \in t$.
+Picking a common basic open $D(s) = D(s') \subseteq U \cap U'$ containing $y$ (with $s \in \Gamma(X_0, U)$, $s' \in \Gamma(X_0, U')$), $s$ and $s'$ become units in $R$, transferring $R$ into $\mathrm{spec}(\mathrm{normalization}(\mathrm{chart}_i(U')))$ (\code{mem_spec_normalization_chart_of_basicOpen_eq}).
+Thus $X_i$ is covered by the finite family $\{\mathrm{spec}(\mathrm{normalization}(\mathrm{chart}_i(U))) \mid U \in t,\, \psi_i(\eta_{G_i}) \in U\}$.
+
+For separatedness, suppose a valuation subalgebra $V \le K_i$ dominates both $R \in \mathrm{spec}(\mathrm{normalization}(\mathrm{chart}_i(U)))$ and $R' \in \mathrm{spec}(\mathrm{normalization}(\mathrm{chart}_i(U')))$.
+The composites $\Gamma(X_0, U) \to R \hookrightarrow V$ and $\Gamma(X_0, U') \to R' \hookrightarrow V$ induce two morphisms $\Spec V \to X_0$ agreeing on the generic point $\Spec K_i \to G_i \to X_0$.
+By the valuative criterion of separatedness for $X_0$ (\cite[Tag~01KY]{StacksProject}; \code{morphismFromSpecValuationSubring_eq_of_isSeparated}), these two morphisms are equal, so $R$ and $R'$ share the same center $y \in U \cap U'$.
+Passing to a common basic open $D(s) = D(s') \subseteq U \cap U'$ around $y$ puts both $R$ and $R'$ in $\mathrm{spec}(\mathrm{normalization}(\mathrm{chart}_i(U)))$ dominated by $V$, forcing $R = R'$ by uniqueness of the center of $V$ on an affine chart (\code{eq_of_dominates_of_mem_spec_normalization_chart}, \code{isSeparatedVariety_normalizedClosure}).
+
+(c) Let $R \in \mathrm{spec}(\mathrm{normalization}(\mathrm{chart}_i(U)))$ be non-vertical.
+Then $g.\pi \notin \frakm_R$, so $g.\pi$ is a unit in $R$; since every element of $g.E_b$ is a power of $g.\pi$ times an element of $g.v_E.\mathrm{integer}$, we have $g.E_b \subseteq R$.
+Write $R'$ for $R$ regarded as a $g.E_b$-subalgebra.
+Clearing denominators via part~(a) shows $C := \mathrm{sectionsSubalgebra}(M_{g,i}, \psi_i^{-1} U) \le R'$, while normality of $C$ (as every stalk of $G_i$ is integrally closed) implies $\mathrm{normalization}(\mathrm{chart}_i(U)) \le C$.
+Hence $R' \in \mathrm{spec}(C)$, so $R' = (M_{g,i}).\mathrm{stalkSubalgebra}(x)$ for some $x \in \psi_i^{-1}(U) \subseteq G_i$ (\code{exists_eq_stalkSubalgebra_of_not_isVertical}).
+Applying Proposition~\ref{prop:d16-generic-union}(b)--(c) yields log coordinates on $R$ for $(g.\pi)$.
+
+(d) By \code{essFiniteTypeOfFG} together with \code{FieldFormExistsOverSubfield}, \code{FieldFormsDirectedOverSubfield}, \code{AdjoinHasFormOverSubfield}, and \code{HasFormMonotoneOverSubfield} (explicit \code{OV-D14} inputs), there exists $L_{1,i}$ such that for every $L \ge L_{1,i}$, both $A$ and $\mathrm{normalization}(A)$ are defined over $L$.
+Given $T \in \mathrm{normalizationSpace}(\mathrm{spec}(L.\mathrm{restrictSubalgebra}\,A))$, we have $T \in \mathrm{spec}(\mathrm{normalization}(L.\mathrm{restrictSubalgebra}\,A))$ (\code{mem_spec_normalization_of_mem_spec_normalization_point}), which equals $\mathrm{spec}(L.\mathrm{restrictSubalgebra}(\mathrm{normalization}\,A))$ by \code{FormOfNormalizationEqIntegralClosureOverSubfield}.
+By \code{ExistsPrimeLyingOverOverSubfield} and \code{FormOfLocalizationEqOverSubfield}, there exists $R \in \mathrm{spec}(\mathrm{normalization}\,A)$ with $T = L.\mathrm{restrictSubalgebra}\,R \in L.\mathrm{formSpace}(\mathrm{spec}(\mathrm{normalization}\,A))$.
+\end{proof}
+
+The next algebraic lemma is the engine ensuring that distinct base-change components over $O'$ cannot meet outside the special fibre.
+
+\begin{lemma}[Linear-dependence elimination for base-change kernels]
+\label{lem:d16-linear-elim}
+Let $L$ be a \code{FunctionFieldFormOverFracField}~$g~K$, $O'$ a commutative ring, $j\colon O' \to g.E_b$ a ring map whose image contains $\{x \in L.E \mid g.v_E(x) \le 1\}$, $B, R$ commutative rings, $\kappa\colon O' \to B$, $\varphi\colon B \to K$, $\beta_s\colon B \to R$, and $s\colon g.E_b \to R$ ring homomorphisms satisfying $\varphi(\kappa(y)) = \mathrm{algebraMap}_{g.E_b \to K}(j(y))$, $\beta_s(\kappa(y)) = s(j(y))$, and $\varphi(B) \subseteq \im(L.\mathrm{incl})$.
+Then for every $n \in \NN$, $c\colon \mathrm{Fin}\,n \to g.E_b$, and $b\colon \mathrm{Fin}\,n \to B$:
+\[
+  \sum_{i=1}^n c_i \cdot \varphi(b_i) = 0 \text{ in } K
+  \implies
+  \sum_{i=1}^n s(c_i) \cdot \beta_s(b_i) \in (\ker\varphi) \cdot R.
+\]
+\end{lemma}
+\anchor{ResidueCharP/NormalizedBlowups/SubringClosureKernel.lean:12-69}
+
+\begin{proof}
+We induct on $n$.
+The case $n = 0$ is trivial.
+For $n + 1$, if $c_i = 0$ for all $i$, the sum is $0 \in (\ker\varphi) R$.
+Otherwise, choose $f_i \in L.\mathrm{FormField}$ with $L.\mathrm{incl}(f_i) = \varphi(b_i)$.
+By the linear-disjointness axiom $L.\mathrm{ld}$, the nontrivial $g.E_b$-linear relation $\sum c_i L.\mathrm{incl}(f_i) = 0$ produces a nonzero tuple $e\colon \mathrm{Fin}(n+1) \to L.E$ such that $\sum_i e_i \varphi(b_i) = 0$.
+Pick an index $i_0$ maximizing $g.v_E(e_i)$; since some $e_{i_1} \ne 0$, we have $g.v_E(e_{i_0}) > 0$ and $e_{i_0} \ne 0$.
+For each $i$, $e_i / e_{i_0} \in L.E$ has valuation $\le 1$, so by hypothesis there exists $y_i \in O'$ with $j(y_i) = e_i / e_{i_0}$; in particular $j(y_{i_0}) = 1$.
+Set $t := \sum_i \kappa(y_i) b_i \in B$.
+Then
+\[
+  \varphi(t) = \sum_i \frac{e_i}{e_{i_0}} \varphi(b_i) = e_{i_0}^{-1} \sum_i e_i \varphi(b_i) = 0,
+\]
+so $t \in \ker\varphi$.
+Using $j(y_{i_0}) = 1$, the elementary elimination identity (\code{sum_mul_eq_add_sum_succAbove}) yields, simultaneously in $K$ and in $R$,
+\[
+  \sum_{i} s(c_i) \beta_s(b_i)
+  = s(c_{i_0}) \beta_s(t) + \sum_{l \ne i_0} s\bigl(c_l - c_{i_0} j(y_l)\bigr) \beta_s(b_l),
+\]
+and the corresponding $n$-term sum in $K$ vanishes because $\sum c_i \varphi(b_i) = 0$ and $\varphi(t) = 0$.
+The first term $s(c_{i_0}) \beta_s(t)$ lies in $(\ker\varphi) R$, and the remaining $n$-term sum lies in $(\ker\varphi) R$ by the induction hypothesis.
+\end{proof}
+
+\begin{theorem}[Base-change component decomposition and normality off the special fibre]
+\label{thm:d16-comp-models}
+Assuming the eight \code{OV-D14} form-descent predicates in \code{FormsOverSubfield} and \code{essFiniteTypeOfFG}, \code{ExistsNormalizedComponentModels} holds.
+Specifically, in the setting of Propositions~\ref{prop:d16-generic-union}--\ref{prop:d16-ambient-Xi}, there exist initial forms $F_{1,i}$ for $K_i$ such that for every discrete subfield $L_0$, every family of forms $F_i \ge F_{1,i}$ over $L_0$, and every DVR $(O', j)$ satisfying \code{IsValuationRingOfDiscreteSubfield}~$g~\iota~L_0~O'~j$, on $X' := X_0 \times_{\Spec O} \Spec O'$ (with projection $p'\colon X' \to \Spec O'$ and base-change map $\beta\colon Y \to X'$):
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $X'$ is locally Noetherian;
+  \item defining $q_i := (\gamma_i \gg \beta).\ker$ and $Z_i := V(q_i) \xrightarrow{\iota_i} X'$, each $Z_i$ is integral with a \code{ValuedFunctionFieldModel} $M_i$ for $(F_i.\mathrm{valuation}, F_i.\mathrm{FormField})$ and a ring isomorphism $\kappa_i\colon O' \xrightarrow{\sim} F_i.\mathrm{valuation}.\mathrm{integer}$ compatible with $j$ and $M_i.\mathrm{baseFunction}$, and $\varpi' := j^{-1}(L_0.\varpi)$ is irreducible in $O'$ with $M_i.\mathrm{baseFunction}(\iota_i \gg p', \varpi') = F_i.\mathrm{uniformizerForm}$;
+  \item $\bigsqcap_{i=1}^h q_i = \bot$;
+  \item for every $i$ and every $y \in \supp\bigl((\bigsqcap_{l \ne i} q_l).\mathrm{comap}\,\iota_i\bigr)$, $p'(\iota_i(y)) = \frakm_{O'}$;
+  \item for every $i$ and every $x \in Z_i$ with $p'(\iota_i(x)) \ne \frakm_{O'}$, $M_i.\mathrm{stalkSubalgebra}(x)$ is integrally closed;
+  \item for every $i$, $\mathrm{normalizationSpace}(M_i.\mathrm{stalkSpace}) \subseteq F_i.\mathrm{formSpace}(X_i)$.
+\end{enumerate}
+\end{theorem}
+\anchor{FormDescent/LogChartBlowups/SemistableReductionWithLogCharts.lean:492-495; FormDescent/Toroidalization/GenericFiberDisjointUnion.lean:34-41; ResidueCharP/NormalizedBlowups/ComponentToBaseChange.lean:51-148; ResidueCharP/NormalizedBlowups/BaseChangeKernelRange.lean:27-138; ResidueCharP/NormalizedBlowups/SupportClosedPoint.lean:37-117; LevelModels/BaseChangeComponents/FaithfullyFlatIntegrallyClosed.lean:7-112; LevelModels/BaseChangeComponents/BaseChangeComponentsNormal.lean:83-95}
+
+\begin{proof}
+Pick a finite affine open cover $t$ of $X_0$.
+Using Proposition~\ref{prop:d16-ambient-Xi}(d) and the \code{OV-D14} form-descent predicates, choose $F_{1,i}$ large enough that for every $F_i \ge F_{1,i}$ and every $U \in t$ containing $\psi_i(\eta_{G_i})$: (i)~$\mathrm{sectionToField}(\Gamma(X_0, U)) \subseteq \im(F_i.\mathrm{incl})$, (ii)~$\mathrm{chart}_i(U)$ and $\mathrm{normalization}(\mathrm{chart}_i(U))$ are defined over $F_i$, and (iii)~$\mathrm{normalizationSpace}\bigl(\mathrm{spec}(F_i.\mathrm{restrictSubalgebra}(\mathrm{chart}_i(U)))\bigr) \subseteq F_i.\mathrm{formSpace}(X_i)$.
+
+Now fix $L_0$, $F_i \ge F_{1,i}$ over $L_0$, and $(O', j)$ of $L_0$.
+Since $f\colon X_0 \to \Spec O$ is locally of finite type, $p'\colon X' \to \Spec O'$ is locally of finite type over the Noetherian ring $O'$, giving (a).
+
+For (b)--(c), let $\zeta_i := \gamma_i \gg \beta\colon G_i \to X'$, $q_i := \zeta_i.\ker$, and $Z_i := V(q_i) = \zeta_i.\mathrm{image}$.
+Since $G_i$ is integral, its scheme-theoretic image $Z_i$ is integral.
+Because $\coprod_i \gamma_i\colon \coprod_i G_i \xrightarrow{\sim} Y$ is an isomorphism, $\bigsqcap_i q_i = \beta.\ker$.
+Since $j\colon O' \hookrightarrow g.E_b$ is injective and $p'\colon X' \to \Spec O'$ is flat (base change of flat $f$), tensoring $0 \to O' \to g.E_b$ with $\Gamma(X', V)$ stays injective on every affine open $V \subseteq X'$; hence $\beta.\ker = \bot$, proving (c).
+On any affine open $U \in t$ containing $\psi_i(\eta_{G_i})$, the sections of $Z_i$ over $\mathrm{fst}^{-1}(U)$ embed into the subring of $K_i$ generated by $\mathrm{sectionToField}(\Gamma(X_0, U))$ and $j(O')$, which lands inside $\im(F_i.\mathrm{incl})$; conversely, $\im(K(Z_i))$ contains $F_i.E$ (every element of $F_i.E$ or its inverse lies in $j(O')$) and $\mathrm{chart}_i(U)$ (whose fraction field is $K_i$), forcing an isomorphism $K(Z_i) \xrightarrow{\sim} F_i.\mathrm{FormField}$ and supplying $M_i$, $\kappa_i$, and irreducible $\varpi' = j^{-1}(L_0.\varpi)$ as in (b).
+Moreover, on each affine open $\iota_i^{-1}\mathrm{fst}^{-1}(U)$ ($U \in t$), the section image equals $F_i.\mathrm{restrictSubalgebra}(\mathrm{chart}_i(U))$, so every stalk of $M_i$ lies in $\mathrm{spec}(F_i.\mathrm{restrictSubalgebra}(\mathrm{chart}_i(U)))$, which gives (f) by choice of $F_{1,i}$.
+
+For (d), suppose $x \in X'$ satisfies $p'(x) \ne \frakm_{O'}$.
+Since $O'$ is a DVR, $p'(x) = (0) = (\Spec j)(\eta_{g.E_b})$, so by pullback $x = \beta(y)$ for some $y \in Y$ (\code{mem_range_of_ne_closedPoint}).
+On any affine open $V \ni x$ in $X'$, $\beta^{-1}(V)$ is affine with section ring generated over $\beta_s(\Gamma(X', V))$ by $s(g.E_b)$ (\code{exists_eq_sum_mul_of_subring_closure_eq_top}).
+Applying Lemma~\ref{lem:d16-linear-elim} with $B = \Gamma(X', V)$, $R = \Gamma(Y, \beta^{-1}(V))$, and $\varphi\colon B \to K_m$ proves
+\[
+  (\gamma_m.\ker)(\beta^{-1}(V)) \;\le\; \bigl((\gamma_m \gg \beta).\ker(V)\bigr) \cdot \Gamma(Y, \beta^{-1}(V))
+\]
+(\code{ker_ideal_le_map_ker_ideal}).
+Therefore, if $x = \beta(y) \in \supp(q_m)$, then $y \in \supp(\gamma_m.\ker) = \mathrm{range}(\gamma_m)$ (since $\gamma_m$ is a closed immersion; \code{mem_range_of_mem_support_ker}).
+Because $\coprod_l \gamma_l\colon \coprod_l G_l \xrightarrow{\sim} Y$ is an isomorphism, $\mathrm{range}(\gamma_i) \cap \mathrm{range}(\gamma_l) = \emptyset$ for $l \ne i$ (\code{false_of_mem_range_of_isIso_sigmaDesc}).
+Hence no point $x$ with $p'(x) \ne \frakm_{O'}$ can lie in $\supp(q_i) \cap \supp(q_l)$ ($l \ne i$).
+Since any $z \in \supp((\bigsqcap_{l \ne i} q_l).\mathrm{comap}\,\iota_i)$ has $\iota_i(z) \in \supp(q_i) \cap \supp(q_l)$ for some $l \ne i$, we must have $p'(\iota_i(z)) = \frakm_{O'}$ (\code{map_eq_closedPoint_of_mem_support_comap_iInf_baseChange}), proving (d).
+
+For (e), take $x \in Z_i$ with $p'(\iota_i(x)) \ne \frakm_{O'}$.
+As above, $\iota_i(x) = \beta(y')$ for some $y' \in Y$.
+Since $O'$ is a DVR and $j\colon O' \hookrightarrow g.E_b$ is torsion-free, $j$ is flat, so its base change $\beta$ is flat.
+Thus the local ring homomorphism $\calO_{X', \beta(y')} \to \calO_{Y, y'}$ is flat, hence faithfully flat.
+Because $\calO_{Y, y'}$ is an integrally closed domain (Proposition~\ref{prop:d16-generic-union}(a)), faithfully flat descent of normality (\cite[Tag~033G]{StacksProject}; \code{isIntegrallyClosed_of_faithfullyFlat}) implies that $\calO_{X', \iota_i(x)}$ is integrally closed (\code{isIntegrallyClosed_stalk_of_ne_closedPoint}).
+Furthermore, by (d), $\iota_i(x) \notin \supp(q_l)$ for every $l \ne i$.
+On the open neighborhood $V := X' \setminus \bigcup_{l \ne i} \supp(q_l)$ of $\iota_i(x)$, each $q_l|_V = \top$ ($l \ne i$), so $\bigsqcap_l q_l = \bot$ forces $q_i|_V = \bot$.
+Consequently $\iota_{i,x}^\#\colon \calO_{X', \iota_i(x)} \xrightarrow{\sim} \calO_{Z_i, x}$ is an isomorphism (\code{stalkMap_bijective_of_forall_ne_notMem_support}).
+Transporting normality along $\calO_{Z_i, x} \xrightarrow{\sim} M_i.\mathrm{stalkSubalgebra}(x)$ proves (e).
+\end{proof}
+
+% ==============================================================================
+\section{Finite Normalization and Coherent Ideal Sheaf Realization}
+\label{sec:d16-norm}
+% ==============================================================================
+
+A subtle feature of Step~S7 is that the base DVR $O'$ is \emph{not} assumed to be excellent or Nagata: finite normalization on every affine open of an integral model $Z \to \Spec O'$ is deduced solely from the \code{OV-D14} interface \code{hK.nf}\,$:$\,\code{NormalizationFiniteIn}~$v_k~K_s$.
+
+\begin{theorem}[Finite scheme normalization without excellence]
+\label{thm:d16-norm-finite}
+Let $O'$ be a DVR with $\kappa\colon O' \xrightarrow{\sim} v_k.\mathrm{integer}$, let $p_Z\colon Z \to \Spec O'$ be separated, locally of finite type, and quasi-compact with $Z$ integral, and let $M$ be a \code{ValuedFunctionFieldModel}~$Z~v_k~K_s$ satisfying $M.\mathrm{baseFunction}(p_Z, y) = \mathrm{algebraMap}_{k \to K_s}(\kappa(y))$ for all $y \in O'$.
+Assume \code{hK}\,$:$\,\code{IntegralClosureProperties}~$v_k~K_s$ (only \code{hK.nf} is used).
+Then there exist an integral scheme $Z_n$, a finite morphism $\nu\colon Z_n \to Z$, and a compatible model $M_n$ on $Z_n$ such that:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $M_n.\mathrm{stalkSpace} = \mathrm{normalizationSpace}(M.\mathrm{stalkSpace})$;
+  \item $M_n.\mathrm{stalkSubalgebra}(x')$ is integrally closed for every $x' \in Z_n$;
+  \item for every open $V \subseteq Z$ such that $M.\mathrm{stalkSubalgebra}(x)$ is integrally closed for all $x \in V$, the restriction $\nu|_V\colon \nu^{-1}(V) \to V$ is an isomorphism.
+\end{enumerate}
+\end{theorem}
+\anchor{ResidueCharP/NormalizedBlowups/Normalization/NormalizationFiniteType.lean:8-78; FiniteNormalization.lean:39-101; Normalization.lean:25-124; NormalizationModel.lean:12-117; NormalizationModelDomination.lean:11-93; NormalizationIntegrallyClosed.lean:13-128}
+
+\begin{proof}
+Since $p_Z$ is separated (hence quasi-separated) over the affine scheme $\Spec O'$, $Z$ is quasi-separated.
+Thus the relative normalization $\nu\colon Z_n := \mathrm{normalization}(Z) \to Z$ of the generic-point morphism $\Spec K(Z) \to Z$ exists as an integral morphism with $Z_n$ integral and $K(Z_n) \cong K(Z) \xrightarrow{\sim} K_s$ (\cite[Tags~0BAK, 035I, 035E]{StacksProject}; \code{Normalization.lean:25-120}).
+
+\emph{Step 1: Finiteness on affine opens.}
+Let $U \subseteq Z$ be an affine open.
+If $\eta_Z \notin U$, then since $Z$ is integral and $\eta_Z$ lies in every nonempty open, $U = \emptyset$, so $\Gamma(Z_n, \nu^{-1}(U)) = 0$ is trivially finite over $\Gamma(Z, U) = 0$.
+Assume now that $\eta_Z \in U$.
+The restriction-to-$\eta_Z$ map composed with $M.\varphi$ gives an injective ring homomorphism $\rho_U\colon \Gamma(Z, U) \hookrightarrow K_s$ whose image $A := \im(\rho_U)$ is a $v_k.\mathrm{integer}$-subalgebra of $K_s$ (via $\kappa$ and the base-function identity).
+Because $p_Z$ is locally of finite type, $\Gamma(Z, U)$ is finitely generated over $O'$, so $A$ is finitely generated over $v_k.\mathrm{integer}$ and has fraction field $K_s$ (\code{exists_fg_isFractionSubalgebra_sections}).
+Applying \code{hK.nf} to $A$ yields a finite set $T \subseteq K_s$ such that $\mathrm{normalization}(A) = \mathrm{span}_A(T)$.
+Since $\Gamma(Z, U) \xrightarrow{\sim} A$, the integral closure of $\Gamma(Z, U)$ in $K_s$ equals $\mathrm{span}_{\Gamma(Z, U)}(T)$ and is therefore a finite $\Gamma(Z, U)$-module (\code{integralClosureFiniteOnAffine_of_locallyOfFiniteType}).
+Identifying $\Gamma(Z_n, \nu^{-1}(U))$ with the integral closure of $\Gamma(Z, U)$ in $K(Z) \cong K_s$ proves that $\nu$ is finite (\code{finite_fromNormalization_app}, \code{isFinite_fromNormalization}).
+
+\emph{Step 2: Stalk space and normality.}
+For every $x' \in Z_n$ over $x = \nu(x')$, pick an affine open $U \ni x$.
+Every element of $\Gamma(Z_n, \nu^{-1}(U))$ is integral over $\Gamma(Z, U) \le M.\mathrm{stalkSubalgebra}(x)$, hence lies in $\mathrm{normalization}(M.\mathrm{stalkSubalgebra}(x))$.
+Every element $z \in K_s$ integral over $M.\mathrm{stalkSubalgebra}(x)$ admits a unit $u \in \calO_{Z, x}^\times$ (in $\Gamma(Z, U)$) such that $u z$ is integral over $\Gamma(Z, U)$ and hence lies in $\Gamma(Z_n, \nu^{-1}(U)) \le M_n.\mathrm{stalkSubalgebra}(x')$.
+It follows that
+\[
+  M_n.\mathrm{stalkSubalgebra}(x') \in \mathrm{spec}\bigl(\mathrm{normalization}(M.\mathrm{stalkSubalgebra}(x))\bigr)
+\]
+(\code{normalizationModel_stalkSubalgebra_mem_spec_normalization}) and that this stalk subalgebra is integrally closed (\code{isIntegrallyClosed_normalizationModel_stalkSubalgebra}), giving (b) and the inclusion $\subseteq$ in (a).
+
+Conversely, let $R' \in \mathrm{normalizationSpace}(M.\mathrm{stalkSpace})$. Then there exists $x \in Z$ such that $R'$ dominates $R_x := M.\mathrm{stalkSubalgebra}(x)$ and $R' \in \mathrm{spec}(\mathrm{normalization}(R_x))$.
+Pick an affine open $U \ni x$.
+Since $\Gamma(Z_n, \nu^{-1}(U))$ is integral over $\Gamma(Z, U) \le R_x$, we have $\Gamma(Z_n, \nu^{-1}(U)) \le \mathrm{normalization}(R_x) \le R'$, inducing a ring homomorphism $\psi\colon \Gamma(Z_n, \nu^{-1}(U)) \to R'$.
+Let $\frakp := \psi^{-1}(\frakm_{R'})$ and let $x' \in \nu^{-1}(U)$ be the point corresponding to $\frakp$ on the affine open $\nu^{-1}(U)$.
+Then $M_n.\mathrm{stalkSubalgebra}(x') = R'$ (\code{exists_normalizationModel_stalkSubalgebra_eq_of_mem}), completing (a).
+
+\emph{Step 3: Isomorphism over the normal locus.}
+Let $V \subseteq Z$ be an open on which every stalk $M.\mathrm{stalkSubalgebra}(x)$ is integrally closed.
+On any affine open $U \subseteq V$, if $U = \emptyset$ then $\nu^{-1}(U) = \emptyset$; if $\eta_Z \in U$, then every localization of $\Gamma(Z, U)$ at a maximal ideal is a stalk $\calO_{Z,x} \cong M.\mathrm{stalkSubalgebra}(x)$, hence integrally closed, so $\Gamma(Z, U)$ is integrally closed.
+Thus $\Gamma(Z, U) \to \Gamma(Z_n, \nu^{-1}(U))$ is bijective (\code{fromNormalization_app_bijective_of_isIntegrallyClosed}), so $\nu|_V$ is an isomorphism (\code{isIso_fromNormalization_restrict_of_isIntegrallyClosed}).
+\end{proof}
+
+\begin{theorem}[Realizing a coherent valuation-space ideal sheaf on a normal model]
+\label{thm:d16-coherent-ideal}
+Let $p_n\colon Z_n \to \Spec O'$ be separated, locally of finite type, and quasi-compact with $Z_n$ integral, $\kappa\colon O' \xrightarrow{\sim} v_k.\mathrm{integer}$, and $M_n$ a model on $Z_n$ compatible with $\kappa$ such that $M_n.\mathrm{stalkSubalgebra}(x)$ is integrally closed for every $x \in Z_n$.
+Let $\calX$ be a separated variety in $K_s / v_k.\mathrm{integer}$, let $\fraks$ be a coherent ideal sheaf on $\calX$, and assume $M_n.\mathrm{stalkSubalgebra}(x) \in \calX$ for all $x \in Z_n$.
+Then there exists a quasi-coherent ideal sheaf $J_n \in Z_n.\mathrm{IdealSheafData}$ such that
+\[
+  M_n.\mathrm{idealOfIdealSheaf}(J_n)(M_n.\mathrm{stalkSubalgebra}(x)) = \fraks(M_n.\mathrm{stalkSubalgebra}(x))
+  \qquad \forall x \in Z_n.
+\]
+\end{theorem}
+\anchor{ResidueCharP/NormalizedBlowups/IdealSheafOfCoherentIdeal.lean:10-50; SeparatedModels/SectionsToFunctionField.lean:105-145; SeparatedModels/LocallyFinitelyGeneratedIdeal.lean:65-87; SeparatedModels/IdealSheafOfGenerators.lean:31-96}
+
+\begin{proof}
+Upgrade $M_n$ to a \code{SeparatedModel} $M$ on $Z_n$.
+We first observe a local-to-global submodule criterion (\code{mem_span_sectionsImage_of_forall}): for any affine open $U \ni \eta_{Z_n}$ with section image $A := \mathrm{sectionsImage}(M, U) \cong \Gamma(Z_n, U)$, any subset $T \subseteq K_s$, and any $r \in K_s$, if $r \in \mathrm{span}_{M.\mathrm{stalkSubalgebra}(x)}(T)$ for every $x \in U$, then $r \in \mathrm{span}_A(T)$.
+Indeed, the conductor ideal $C := \{b \in \Gamma(Z_n, U) \mid \rho_U(b) \cdot r \in \mathrm{span}_A(T)\}$ cannot be contained in any maximal ideal $\frakm \subset \Gamma(Z_n, U)$ (clearing denominators in $r \in \mathrm{span}_{\Gamma(Z_n, U)_\frakm}(T)$ produces $b \in C \setminus \frakm$), so $1 \in C$.
+
+Applying this criterion with $T = \{1\}$ shows that for every affine open $U \ni \eta_{Z_n}$, the subalgebra $A = \mathrm{sectionsImage}(M, U)$ is normal: any $r \in K_s$ integral over $A$ is integral over each stalk $M.\mathrm{stalkSubalgebra}(x)$ ($x \in U$), hence lies in each stalk by normality of $Z_n$, hence lies in $A$ (\code{mem_sectionsImage_of_forall_mem_stalkSubalgebra}).
+Together with \code{exists_fg_isFractionSubalgebra_sections} from Theorem~\ref{thm:d16-norm-finite}, $A$ is an affine chart (\code{isAffineChart_sectionsImage}).
+
+Because $\mathrm{spec}(A) = \{M.\mathrm{stalkSubalgebra}(x) \mid x \in U\} \subseteq \calX$, coherence of $\fraks$ provides a finite set $T \subseteq A$ containing a nonzero element such that $\fraks(M.\mathrm{stalkSubalgebra}(x)) = \mathrm{span}_{M.\mathrm{stalkSubalgebra}(x)}(T)$ for every $x \in U$.
+Now define, on every open $U \subseteq Z_n$,
+\[
+  I(U) := \{a \in \Gamma(Z_n, U) \mid \forall x \in U,\; \mathrm{stalkToField}_x(a_x) \in \fraks(M.\mathrm{stalkSubalgebra}(x))\}.
+\]
+On any affine open $U \ni \eta_{Z_n}$ with local generators $T \subseteq A$, the local-to-global criterion and injectivity of $\rho_U$ yield $I(U) = \mathrm{Ideal.span}(\rho_U^{-1}(T))$ (\code{sectionsIdeal_eq_span_preimage}).
+Consequently, for any $f \in \Gamma(Z_n, U)$, $I(D(f)) = I(U) \cdot \Gamma(Z_n, D(f))$ (\code{sectionsIdeal_map_basicOpen}: when $\eta_{Z_n} \in D(f)$, the same finite set $T$ generates on $D(f)$; when $\eta_{Z_n} \notin D(f)$, $D(f) = \emptyset$ and both ideals equal the whole zero ring).
+This defines $J_n \in Z_n.\mathrm{IdealSheafData}$ whose stalk image at every $x \in Z_n$ equals $\mathrm{span}_{M.\mathrm{stalkSubalgebra}(x)}(T) = \fraks(M.\mathrm{stalkSubalgebra}(x))$ (\code{idealOfIdealSheaf_idealSheaf}).
+\end{proof}
+
+% ==============================================================================
+\section{Normalized Blowups as One Ordinary Scheme Blowup}
+\label{sec:d16-blowup}
+% ==============================================================================
+
+We now prove the central geometric engine of Step~S7: \code{exists_idealBlowup_eq_normalizedBlowup} (input \code{hO} of Figure~\ref{fig:d16-arch}), together with \code{isStrictSemistable_of_regularSemistableStalks} (\code{hSt}) and \code{baseFunctionEq_of_compatible} (\code{hF}).
+Rather than forming the normalization $Z_n \to Z$, blowing up $J_n$ on $Z_n$, and normalizing again, the proof constructs a \emph{single} ideal sheaf $b \le e$ on $Z$ of the form $b = \nu_*((g)^s \cdot \ol{J_n^d})$ whose ordinary blowup $\Bl_b(Z) \to Z$ simultaneously absorbs normalization, forces $b \le e$, keeps $\supp(b)$ in the special fibre, and lands every stalk inside the normalized blowup of $(Z_n, J_n)$.
+
+\subsection{Five algebraic pillars on integral closure of powers and conductors}
+
+Fix a discretely valued base subfield $(k, v_k)$, a field extension $K/k$, and \code{hK}\,$:$\,\code{LevelIdeals.IntegralClosureProperties}~$v_k~K$, with underlying $B := \mathrm{hK.base}$, \code{hI} the three-field projection (\code{iclVal}, \code{iclSpan}, \code{iclLoc}), and $\mathrm{hNF} := \mathrm{hK.nf}$.
+For subalgebras $O \le A \le K$ over $v_k.\mathrm{integer}$, $c \subseteq O$, $S \subseteq A$, and $s, d \in \NN$, write
+\[
+  \mathrm{integralClosureSpanPow}(A, S, d) := \ol{\mathrm{span}_A(S)^d}_A,
+\]
+\begin{align*}
+  \mathcal{P}(O, A, c, S, s, d)
+  &:= \mathrm{spanPowMulIntegralClosureSpanPow}(O, A, c, S, s, d) \\
+  &\phantom{:}= \bigl\{x \cdot h \;\big|\; x \in \mathrm{span}_O(c)^s,\; h \in \ol{\mathrm{span}_A(S)^d}_A\bigr\}.
+\end{align*}
+
+\begin{lemma}[Conductor contains a power of the non-normal locus]
+\label{lem:d16-conductor}
+Let $O \le K$ be a finitely generated $v_k.\mathrm{integer}$-subalgebra with fraction field $K$, and let $c \subseteq O$ be a finite subset such that every $R \in \mathrm{spec}(O)$ in which some $g \in c$ is a unit is integrally closed in $K$.
+Then there exists $s_0 \in \NN$ such that for every $s \ge s_0$,
+\[
+  \mathrm{span}_O(c)^s \cdot \mathrm{normalization}(O) \subseteq O.
+\]
+\end{lemma}
+\anchor{ResidueCharP/NormalizedBlowups/IntegralClosureOfIdeals/Conductor.lean:9-121}
+
+\begin{proof}
+By \code{hNF}, $\mathrm{normalization}(O) = \mathrm{span}_O(T)$ for a finite subset $T \subseteq K$.
+Fix $g \in c$ and $t \in T$.
+We claim that $g^n t \in O$ for some $n \in \NN$ (\code{exists_pow_mul_mem_of_mem_normalization}).
+If $g = 0$, take $n = 1$.
+Otherwise $g \ne 0$, and we verify $t \in \mathrm{away}(O, g) = O[g^{-1}]$ using the local criterion \code{B.mem_local}: for any $R \in \mathrm{spec}(O[g^{-1}])$, we have $R \in \mathrm{spec}(O)$ and $g \in R^\times$ (\code{mem_spec_and_isUnitIn_of_mem_spec_away}), so $R$ is integrally closed by hypothesis.
+For every valuation subalgebra $V \ge R \ge O$, every element integral over $O$ lies in $V$ (\code{B.normal_val}), so $\mathrm{normalization}(O) \le V$ and hence $t \in V$; applying \code{B.normal_val} again shows $t$ is integral over $R$, hence $t \in R$.
+Thus $t \in O[g^{-1}]$, so $g^n t \in O$ for some $n$ by \code{B.mem_away}.
+
+Because $T$ is finite, taking $M(g) := \max_{t \in T} n(g, t)$ gives $g^{M(g)} T \subseteq O$ for every $g \in c$.
+Define the conductor ideal $Q := \{a \in O \mid \forall t \in T,\, a t \in O\} \trianglelefteq O$ and the finitely generated ideal $J := (c) \trianglelefteq O$.
+Then $J \subseteq \sqrt{Q}$.
+Because $J$ is finitely generated (note: Noetherianity of $O$ is not needed!), there exists $s_0 \in \NN$ such that $J^{s_0} \subseteq Q$.
+Hence for every $s \ge s_0$, $J^s \subseteq Q$, and since $\mathrm{normalization}(O) = \mathrm{span}_O(T)$, we obtain $\mathrm{span}_O(c)^s \cdot \mathrm{normalization}(O) \subseteq O$ (\code{conductorContainsPowOfNormalLocus_of_normalizationFiniteIn}).
+\end{proof}
+
+\begin{lemma}[Normalized blowup charts as integral closures of high powers]
+\label{lem:d16-eventually-chart}
+Let $A \le K$ be an affine chart and $S \subseteq A$ a finite subset.
+Then there exists $d_0 \in \NN$ such that for every $d \ge d_0$ and every nonzero $a \in S$,
+\[
+  \mathrm{normalizedBlowupChart}(A, S, a)
+  = A\bigl[\,a^{-d} \cdot \ol{\mathrm{span}_A(S)^d}_A\,\bigr].
+\]
+\end{lemma}
+\anchor{ResidueCharP/NormalizedBlowups/IntegralClosureOfIdeals/MulPowMemSpanPow.lean:38-153; BlowupChartAdjoinIntegralClosure.lean:29-114}
+
+\begin{proof}
+Fix a nonzero $a \in S$ and set $A_1 := A[S/a]$, so $\mathrm{normalizedBlowupChart}(A, S, a) = \mathrm{normalization}(A_1)$.
+
+\emph{Inclusion $\supseteq$ (for all $d \ge 0$).}
+Clearly $A \le \mathrm{normalization}(A_1)$.
+For any $h \in \ol{\mathrm{span}_A(S)^d}_A$, we show $h / a^d$ is integral over $A_1$ using \code{B.normal_val}: let $V \le K$ be any valuation subalgebra containing $A_1$.
+Since $S/a \subseteq A_1 \subseteq V$, every $s \in S$ satisfies $s \in a V$, so induction on $d$ gives $\mathrm{span}_A(S)^d V \subseteq a^d V$ (\code{exists_eq_pow_mul_of_mem_span_pow}).
+By \code{hI.val}, $h \in \mathrm{span}_A(S)^d V \subseteq a^d V$, so $h / a^d \in V$.
+Hence $h / a^d \in \mathrm{normalization}(A_1)$ (\code{adjoin_div_pow_le_normalizedBlowupChart}).
+
+\emph{Inclusion $\subseteq$ (for $d \gg 0$).}
+Since $A$ is finitely generated with fraction field $K$ and $S$ is finite, $A_1 = A[S/a]$ is finitely generated with fraction field $K$.
+By \code{hNF}, $\mathrm{normalization}(A_1) = \mathrm{span}_{A_1}(T_a)$ for a finite set $T_a \subseteq K$.
+Consider the subalgebra $E(a) := \{c \in K \mid \exists e \in \NN,\, \forall d \ge e,\, c \cdot a^d \in \mathrm{span}_A(S)^d\}$ (\code{eventuallyMulPowMemSpanPowSubalgebra}).
+It contains $A$ (with $e = 0$, as $a^d \in \mathrm{span}_A(S)^d$) and every $s/a$ ($s \in S$, with $e = 1$, as $(s/a) a^d = s a^{d-1} \in \mathrm{span}_A(S)^d$), so $A_1 \le E(a)$ (\code{mem_eventuallyMulPowMemSpanPow_of_mem_adjoin_div}).
+
+Now fix $z \in T_a$.
+Since $z$ is integral over $A_1$, choose a monic polynomial $P(X) = X^n + \sum_{j=1}^n c_j X^{n-j} \in A_1[X]$ ($n \ge 1$) with $P(z) = 0$.
+Since each $c_j \in A_1 \le E(a)$, there exists $e(z) \in \NN$ such that for all $d \ge e(z)$ and all $1 \le j \le n$, $c_j a^{d j} \in (\mathrm{span}_A(S)^d)^j$.
+Multiplying $P(z) = 0$ by $a^{n d}$ produces the integral dependence equation
+\[
+  (z a^d)^n + \sum_{j=1}^n (c_j a^{d j}) (z a^d)^{n-j} = 0
+\]
+with coefficients $c_j a^{d j} \in (\mathrm{span}_A(S)^d)^j$, witnessing $z a^d \in \ol{\mathrm{span}_A(S)^d}_A$ for all $d \ge e(z)$ (\code{exists_mul_pow_mem_integralClosureIdeal_of_isIntegral}; compare~\cite[Ch.~5]{SwansonHuneke2006}).
+
+Set $e(a) := \max\bigl(1, \max_{z \in T_a} e(z)\bigr)$, and let $d \ge e(a)$ and $B := A[a^{-d} \ol{\mathrm{span}_A(S)^d}_A]$.
+For every $s \in S$, since $d \ge 1$, $s/a = (s a^{d-1})/a^d \in B$, so $A_1 \le B$.
+For every $z \in T_a$, $z = (z a^d)/a^d \in B$.
+Hence $\mathrm{normalization}(A_1) = \mathrm{span}_{A_1}(T_a) \le B$ (\code{eventually_normalizedBlowupChart_le_adjoin_div_pow}).
+Finally, taking $d_0 := \max_{a \in S \setminus \{0\}} e(a)$ yields the uniform bound (\code{eventuallyBlowupChartEqAdjoinIntegralClosurePow_of_normalizationFiniteIn}).
+\end{proof}
+
+\begin{lemma}[Local-to-global blowup charts and local stalk identification]
+\label{lem:d16-local-charts}
+\leavevmode
+\begin{enumerate}[label=(\alph*),nosep]
+  \item If $R \in \mathrm{spec}(O)$, $E \subseteq O$, $j \in \mathrm{span}_R(E) \setminus \{0\}$, and $T \in \mathrm{spec}(R[E/j])$, then there exists $j' \in \mathrm{span}_O(E) \setminus \{0\}$ such that $T \in \mathrm{spec}(O[E/j'])$.
+  \item If $O \le A \le K$, $R' \in \mathrm{spec}(A)$, $c \subseteq O$, $S \subseteq A$, and ideal sheaves $I, J$ satisfy $I(R') = \mathrm{span}_{R'}(c)$ and $J(R') = \mathrm{span}_{R'}(S)$, then
+  \[
+    \bigl(I(R')^s \cdot \ol{J(R')^d}_{R'}\bigr)
+    = \mathrm{span}_{R'}\bigl(\mathrm{spanPowMulIntegralClosureSpanPow}(O, A, c, S, s, d)\bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+\anchor{ResidueCharP/NormalizedBlowups/IntegralClosureOfIdeals/LocalSpanPowIntegralClosure.lean:27-156}
+
+\begin{proof}
+(a) By \code{B.span_loc}, there exists $b \in O$ which is a unit in $R$ such that $j' := b j \in \mathrm{span}_O(E)$ (nonzero since $b$ is a unit and $j \ne 0$).
+Then $B := O[E/j'] \le C := R[E/j]$ (since $f/j' = b^{-1}(f/j)$ and $b^{-1} \in R \le C$).
+Conversely, every element of $C$ is a finite sum of products of elements of $R$ and quotients $f/j = b(f/j')$ ($f \in E$), so clearing denominators in $R$ yields $u \in O \cap R^\times \subseteq T^\times$ with $u y \in B$.
+Since $T \in \mathrm{spec}(C)$ is a localization of $C$ and every $y \in C$ is a fraction over $B$ with denominator in $O \cap T^\times$, it follows that $T \in \mathrm{spec}(B)$ (\code{exists_mem_spec_adjoin_div_of_mem_spec}).
+
+(b) Because $R' \in \mathrm{spec}(A)$ is a localization of $A$, \code{hI.loc} gives $\ol{\mathrm{span}_{R'}(S)^d}_{R'} = \mathrm{span}_{R'}(\ol{\mathrm{span}_A(S)^d}_A)$.
+Multiplying by $\mathrm{span}_{R'}(c)^s = \mathrm{span}_{R'}(\mathrm{span}_O(c)^s)$ and using \code{hI.span} identifies the product with $\mathrm{span}_{R'}(\mathcal{P}(O, A, c, S, s, d))$ (\code{idealMul_idealPow_integralClosureIdeal_eq_span}).
+\end{proof}
+
+\begin{proposition}[Ordinary blowup points of $c^s \cdot \ol{S^d}$ land in the normalized blowup]
+\label{prop:d16-absorption}
+Let $O \le A \le K$ be $v_k.\mathrm{integer}$-subalgebras, $S \subseteq A$ finite, $c \subseteq O$, $d > 0$, $s \in \NN$, and set $I_c := \ol{\mathrm{span}_A(S)^d}_A$, $\mathcal{P} := \mathcal{P}(O, A, c, S, s, d)$, and $P := \mathrm{span}_O(\mathcal{P})$.
+Assume:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item for every nonzero $a \in S$, $C_a := \mathrm{normalizedBlowupChart}(A, S, a) = A[a^{-d} I_c]$;
+  \item $\mathcal{P} \subseteq O$;
+  \item (\emph{principalization of $c$}) for every nonzero $a \in S$ and every $T' \in \mathrm{spec}(C_a)$, there exists $g \in c \setminus \{0\}$ with $\mathrm{span}_{T'}(c) = \mathrm{span}_{T'}(\{g\})$.
+\end{enumerate}
+Then for every nonzero $j \in P$ and every $T \in \mathrm{spec}(O[P/j])$, there exists a nonzero $a \in S$ such that
+\[
+  T \in \mathrm{spec}\bigl(\mathrm{normalizedBlowupChart}(A, S, a)\bigr).
+\]
+\end{proposition}
+\anchor{ResidueCharP/NormalizedBlowups/IntegralClosureOfIdeals/BlowupLocalRingChart.lean:31-166}
+
+\begin{proof}
+Let $B := O[P/j] \le T$.
+
+\emph{Step 1: $A \le T$ (absorption of normalization).}
+By \code{hI.span.1}, $I_c$ is an $A$-submodule of $K$.
+Therefore $P$ is closed under multiplication by $A$: for $\alpha \in A$ and $x' h \in \mathcal{P}$, we have $\alpha (x' h) = x'(\alpha h)$ with $\alpha h \in I_c$.
+In particular, for every $\alpha \in A$, $\alpha j \in P$, hence $\alpha = (\alpha j)/j \in B \le T$.
+Thus $O \le A \le T$.
+
+\emph{Step 2: Selecting dominant generators $a \in S \setminus \{0\}$ and $x \in \mathrm{span}_O(c)^s \setminus \{0\}$ with $j / (x a^d) \in T$.}
+Choose a finite subset $F \subseteq \mathcal{P}$ such that $j \in \mathrm{span}_O(F)$.
+Since $j \ne 0$, $F$ is nonempty.
+By \code{B.val_ex}, choose a valuation subalgebra $V \le K$ dominating the local subalgebra $T$ (so $O \le A \le T \le V$ and $\frakm_T \subseteq \frakm_V$).
+By \code{B.val}, $F V = f_0 V$ for some $f_0 \in F$, so $j = y f_0$ for some $y \in V$.
+Write $f_0 = x h$ with $x \in \mathrm{span}_O(c)^s$ and $h \in I_c$.
+By \code{hI.val}, $h \in \mathrm{span}_A(S)^d V$.
+Notice that $S$ must be nonempty: if $S = \emptyset$, then $d > 0$ implies $h = 0$ (by \code{exists_eq_pow_mul_of_mem_span_pow} with $b = 0$), contradicting $j = y x h \ne 0$.
+Applying \code{B.val} to the finite nonempty set $S$, pick $a \in S$ with $S V = a V$; then $h = a^d y'$ for some $y' \in V$.
+Thus
+\[
+  j = (x a^d)(y y') \qquad \text{with } y y' \in V.
+\]
+Since $j \ne 0$, both $x \ne 0$ and $a \ne 0$.
+Moreover $x a^d \in P$ (because $a^d \in \mathrm{span}_A(S)^d \subseteq I_c$), so $(x a^d)/j \in B \le T \le V$.
+Its inverse $j / (x a^d) = y y'$ lies in $V$, so $(x a^d)/j$ is a unit in $V$.
+Since $V$ dominates $T$, $(x a^d)/j$ cannot be a non-unit in $T$, so $j/(x a^d) \in T$.
+
+\emph{Step 3: $C_a := \mathrm{normalizedBlowupChart}(A, S, a) \le T$.}
+By hypothesis~(i), $C_a = A[a^{-d} I_c]$.
+We already have $A \le T$ from Step~1.
+For any $h \in I_c$, we have $x h \in P$, hence $(xh)/j \in T$, and multiplying by $j/(x a^d) \in T$ gives
+\[
+  \frac{h}{a^d} = \frac{x h}{j} \cdot \frac{j}{x a^d} \in T.
+\]
+Hence $C_a \le T$.
+
+\emph{Step 4: Identification $T = T' \in \mathrm{spec}(C_a)$.}
+Let $T' \in \mathrm{spec}(C_a)$ be the center of $T$ on $C_a$ (\code{B.centre}), so $C_a \le T' \le T$ and $T$ dominates $T'$.
+By hypothesis~(iii), there exists $g \in c \setminus \{0\}$ such that $c T' = g T'$.
+Set $j' := g^s a^d \in P$ (nonzero since $g, a \ne 0$).
+For every generator $x' h \in \mathcal{P}$, we have $x' = g^s y''$ for some $y'' \in T'$ (via \code{exists_eq_pow_mul_of_mem_span_pow}) and $h / a^d \in C_a \le T'$, so $(x' h)/j' = y'' (h / a^d) \in T'$.
+By $O$-linearity ($O \le A \le C_a \le T'$), $P / j' \subseteq T'$; in particular $j / j' \in T'$.
+On the other hand, $j' \in P$ gives $j' / j \in B \le T$.
+Since $T$ dominates $T'$, $j/j' \in T'$ cannot be a non-unit of $T'$ (else it would be a non-unit of $T$, contradicting $(j/j')(j'/j) = 1$ in $T$).
+Hence $j'/j \in T'$, so for every $p \in P$, $p/j = (p/j')(j'/j) \in T'$.
+Thus $B = O[P/j] \le T'$.
+Finally, since $T \in \mathrm{spec}(B)$, every $z \in T$ has the form $p/q$ with $p, q \in B \le T'$ and $q \in T^\times$; dominance $T \ge_{\mathrm{loc}} T'$ forces $q \in (T')^\times$, so $z \in T'$.
+Hence $T \le T' \le T$, i.e.\ $T = T' \in \mathrm{spec}(C_a)$ (\code{blowupLocalRingMemSpecChart_of_integralClosureProperties}).
+\end{proof}
+
+\subsection{Global ideal construction and scheme-blowup realization}
+
+\begin{theorem}[Realizing a normalized blowup as one scheme blowup]
+\label{thm:d16-ideal-blowup}
+Let $O'$ be a DVR with $\kappa\colon O' \xrightarrow{\sim} v_k.\mathrm{integer}$ and uniformizer $\varpi' \in O'$, let $p_Z\colon Z \to \Spec O'$ be separated, locally of finite type, and quasi-compact with $Z$ integral, and let $M$ be a model on $Z$ compatible with $\kappa$ such that $g := M.\mathrm{baseFunction}(p_Z, \varpi') \ne 0$.
+Assume \code{hK}\,$:$\,\code{IntegralClosureProperties}~$v_k~K_s$, let $\nu\colon Z_n \to Z$ be a finite compatible normalization with normal integral model $M_n$ ($M_n.\mathrm{stalkSpace} = \mathrm{normalizationSpace}(M.\mathrm{stalkSpace})$), and let $J_n \in Z_n.\mathrm{IdealSheafData}$ satisfy $g^N \in M_n.\mathrm{idealOfIdealSheaf}(J_n)(M_n.\mathrm{stalkSubalgebra}(x'))$ for all $x' \in Z_n$.
+Assume further that $Z$ is normal off the special fibre ($p_Z(x) \ne \frakm_{O'} \implies M.\mathrm{stalkSubalgebra}(x)$ is integrally closed) and that $e \in Z.\mathrm{IdealSheafData}$ satisfies $\supp(e) \subseteq p_Z^{-1}(\frakm_{O'})$.
+Then there exist $b \in Z.\mathrm{IdealSheafData}$, an integral scheme $W$, a morphism $\pi\colon W \to Z$, and a compatible model $M_W$ on $W$ such that:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $b \le e$;
+  \item \code{IsBlowupAlong}~$\pi~b$;
+  \item $\supp(b) \subseteq p_Z^{-1}(\frakm_{O'})$;
+  \item for every $w \in W$,
+  \begin{align*}
+    M_W.\mathrm{stalkSubalgebra}(w)
+    &\in \mathrm{normalizedBlowup}\bigl(M_n.\mathrm{stalkSpace}, \\
+    &\phantom{{}\in \mathrm{normalizedBlowup}\bigl(} M_n.\mathrm{idealOfIdealSheaf}(J_n)\bigr).
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+\anchor{ResidueCharP/NormalizedBlowups/SeparatedModels/NormalizedBlowupAsBlowup.lean:7-61; NormalizedBlowupChart.lean:346-526; BlowupStalkSpace.lean:15-36}
+
+\begin{proof}
+Upgrade $M$ and $M_n$ to \code{SeparatedModel}s $M_F, M_{nF}$.
+Since $p_Z$ is locally of finite type and quasi-compact over Noetherian $O'$ and $\nu$ is finite, $Z$ and $Z_n$ are locally Noetherian and $Z$ is quasi-compact.
+Note that for every $y \in Z$, $g$ is a unit in $M_F.\mathrm{stalkSubalgebra}(y)$ if and only if $p_Z(y) \ne \frakm_{O'}$ (\code{isUnitIn_baseFunction_uniformizer_iff_ne_closedPoint}).
+
+\emph{Step 1: Local chart data and uniform global exponents.}
+For each $y \in Z$, pick an affine open $U \ni y$ in $Z$.
+Set $A_0 := \mathrm{sectionsImage}(M_F, U) \cong \Gamma(Z, U)$ and $A := \mathrm{normalization}(A_0)$.
+Since $\nu$ is finite and $Z_n$ is normal, $\nu^{-1}(U)$ is affine with $\mathrm{sectionsImage}(M_{nF}, \nu^{-1}(U)) = A$.
+We extract four local data on $U$ (\code{exists_chart_mem_affineOpen}):
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item a finite set $S \subseteq A$ generating $J_n$ on $\nu^{-1}(U)$ (using Noetherianity of $A$); by the local-to-global criterion and $g^N \in J_{n, x'}$, we have $g^N \in \mathrm{span}_A(S)$;
+  \item a conductor exponent $s_0 \in \NN$ from Lemma~\ref{lem:d16-conductor} (with $c = \{g\}$, whose non-vanishing locus is off the special fibre, where $Z$ is normal by hypothesis) such that $(A_0 \cdot g)^s \cdot A \subseteq A_0$ for all $s \ge s_0$;
+  \item a blowup-power exponent $d_0 \in \NN$ from Lemma~\ref{lem:d16-eventually-chart} such that for all $d \ge d_0$ and all $a \in S \setminus \{0\}$, $\mathrm{normalizedBlowupChart}(A, S, a)$ equals $A[a^{-d} \ol{\mathrm{span}_A(S)^d}_A]$;
+  \item a boundary exponent $m \in \NN$ such that $g^m \in e(U)$: any prime $\frakp \subset \Gamma(Z, U)$ containing $e(U)$ corresponds to $x \in U \cap \supp(e)$, so $p_Z(x) = \frakm_{O'}$, forcing $g|_U \in \frakp$; hence $g|_U \in \sqrt{e(U)}$ (\code{exists_pow_uniformizer_mem_ideal}).
+\end{enumerate}
+By quasi-compactness of $Z$, extract a finite cover $\{\mathrm{ch}_i\}_{i \in t}$ of $Z$ and define global exponents (\code{exists_uniform_bounds_of_forall_exists_chart}):
+\[
+  s := \max_{i \in t} (\mathrm{ch}_i.s_0 + \mathrm{ch}_i.m), \qquad
+  d := \max\!\bigl(1, \max_{i \in t} \mathrm{ch}_i.d_0\bigr) > 0.
+\]
+
+\emph{Step 2: Constructing the global ideal sheaf $b$ on $Z$.}
+On $Z_n$, define the valuation-space ideal sheaf
+\[
+  J_b := (g)^s \cdot \ol{(M_{nF}.\mathrm{idealOfIdealSheaf}\,J_n)^d}.
+\]
+By Lemma~\ref{lem:d16-local-charts}(b), on any affine open $V \subseteq Z_n$ with section image $A_V$, $J_b$ is generated by $(A_V \cdot g)^s \cdot \ol{(A_V \cdot S')^d} \subseteq A_V$, which is finitely generated by Noetherianity of $A_V$ and contains the nonzero element $g^s (g^N)^d$.
+Thus $J_b$ is locally finitely generated on $Z_n$ (\code{isLocallyFinitelyGenerated_principalPowMulIntegralClosurePow}), so by Theorem~\ref{thm:d16-coherent-ideal} it defines an honest quasi-coherent ideal sheaf $\calJ_b := \mathrm{SectionsImage.idealSheaf}(M_{nF}, hJ_b)$ on $Z_n$.
+Define
+\[
+  b := \calJ_b.\mathrm{map}\,\nu \in Z.\mathrm{IdealSheafData}
+\]
+(i.e.\ $b(U) = \calJ_b(\nu^{-1}(U)) \cap \Gamma(Z, U)$ on every affine open $U \subseteq Z$).
+
+On any chart $\mathrm{ch}$ with $s \ge \mathrm{ch}.s_0$, set $E := \mathrm{ch}.\mathrm{centerPowMulClosurePow}(s, d) := (A_0 \cdot g)^s \cdot \ol{\mathrm{span}_A(S)^d}_A$.
+Because $s \ge \mathrm{ch}.s_0$ and $\ol{\mathrm{span}_A(S)^d}_A \subseteq A$, the conductor bound gives $E \subseteq A_0$ (\code{centerPowMulClosurePow_subset_sectionsImage}).
+Because $\ol{\mathrm{span}_A(S)^d}_A$ is an $A$-module, $A \cdot E \subseteq E$ (\code{mul_mem_centerPowMulClosurePow_of_mem_normalization}).
+Hence every $a \in b(U) = \calJ_b(\nu^{-1}(U)) \cap A_0$ lies in $\mathrm{span}_A(E) = \mathrm{span}_{A_0}(E)$ (by the local-to-global criterion on $\nu^{-1}(U)$), while conversely $E \subseteq A_0 \cap \calJ_b(\nu^{-1}(U)) = b(U)$.
+Therefore, for every $y \in \mathrm{ch}.U$,
+\[
+  M_F.\mathrm{idealOfIdealSheaf}(b)(M_F.\mathrm{stalkSubalgebra}(y)) = \mathrm{span}_{M_F.\mathrm{stalkSubalgebra}(y)}(E)
+\]
+(\code{idealOfIdealSheaf_map_eq_chart_span}).
+
+\emph{Step 3: Support in special fibre and containment $b \le e$.}
+If $y \in Z$ satisfies $p_Z(y) \ne \frakm_{O'}$, then $g \in M_F.\mathrm{stalkSubalgebra}(y)^\times$.
+Since $g^s (g^N)^d \in E \subseteq b_y$, its inverse lies in $M_F.\mathrm{stalkSubalgebra}(y)$, putting $1 \in b_y$ (\code{one_mem_span_centerPowMulClosurePow_of_isUnitIn}), so $y \notin \supp(b)$.
+This proves (c).
+
+For (a), fix $y \in Z$ and take a chart $\mathrm{ch} \ni y$ with $\mathrm{ch}.s_0 + \mathrm{ch}.m \le s$.
+Any generator $f = (r g^s) h \in E$ ($r \in A_0$, $h \in \ol{\mathrm{span}_A(S)^d}_A \subseteq A$) factors as
+\[
+  f = g^{\mathrm{ch}.m} \cdot \bigl(r g^{s - \mathrm{ch}.m} h\bigr).
+\]
+Since $s - \mathrm{ch}.m \ge \mathrm{ch}.s_0$, the conductor bound gives $a := r g^{s - \mathrm{ch}.m} h \in A_0$ (\code{exists_eq_pow_exceptionalExponent_mul_of_mem}), while $g^{\mathrm{ch}.m} \in e(U)$, so $f \in e(U) \cdot A_0 \subseteq e(U)$.
+Thus $b_y \subseteq e_y$ for every $y \in Z$, which implies $b \le e$ (\code{le_of_idealOfIdealSheaf_subset}).
+
+\emph{Step 4: Blowing up $b$ and landing in the normalized blowup.}
+Because $g \ne 0$ is a unit in $K_s = M_F.\mathrm{stalkSubalgebra}(\eta_Z)$, $p_Z(\eta_Z) \ne \frakm_{O'}$, so $\eta_Z \notin \supp(b)$ and $\supp(b) \ne Z$.
+Let $\pi\colon W := \Bl_b(Z) \to Z$ be the scheme blowup of $Z$ along $b$ (\code{isBlowupAlongIdealSheaf_proj}, giving~(b)).
+Since $Z$ is integral and $\supp(b) \ne Z$, $W$ is integral and $\pi$ restricts to an isomorphism over a dense open $U_0 \subseteq Z$ (\code{isIntegral_and_exists_dense_isIso_restrict}), inducing a compatible birational model $M_W$ on $W$.
+
+Now take any $w \in W$, and set $y := \pi(w) \in Z$, $R_y := M_F.\mathrm{stalkSubalgebra}(y)$, and $T := M_W.\mathrm{stalkSubalgebra}(w)$.
+By \code{birationalModel_stalkSpace_subset_blowup}, the pullback $b \cdot \calO_{W,w}$ is generated by a single nonzero element $j \in b_y$, so $R_y[b_y/j] \le T$.
+Let $R_0 \in \mathrm{spec}(R_y[b_y/j])$ be the center dominated by $T$.
+Because $b \cdot R_0 = j R_0$ is generated by a non-zero-divisor, the universal property of $\pi\colon W \to Z$ (\cite[Tag~0806]{StacksProject}) lifts $\Spec R_0 \to Z$ to $\Spec R_0 \to W$, producing a point $w' \in W$ dominated by $R_0$.
+Separatedness of $W$ forces $w' = w$, and hence $T \in \mathrm{spec}(R_y[b_y/j])$.
+Choose a chart $\mathrm{ch} \ni y$ with $\mathrm{ch}.s_0 \le s$ and $\mathrm{ch}.d_0 \le d$.
+Since $b_y = \mathrm{span}_{M_F.\mathrm{stalkSubalgebra}(y)}(E)$, Lemma~\ref{lem:d16-local-charts}(a) yields a nonzero $j' \in \mathrm{span}_{A_0}(E)$ such that $T \in \mathrm{spec}(A_0[E/j'])$.
+Applying Proposition~\ref{prop:d16-absorption} with $O = A_0$, $A = \mathrm{normalization}(A_0)$, $c = \{g\}$ (for which the principalization hypothesis~(iii) is tautological since $c$ is a singleton $\{g\}$ with $g \ne 0$!), $S = \mathrm{ch}.S$, and exponents $s, d > 0$ yields $a \in \mathrm{ch}.S \setminus \{0\}$ such that
+\begin{align*}
+  T &\in \mathrm{spec}\bigl(\mathrm{normalizedBlowupChart}(A, \mathrm{ch}.S, a)\bigr) \\
+    &\subseteq \mathrm{normalizedBlowup}\bigl(M_n.\mathrm{stalkSpace},\, M_n.\mathrm{idealOfIdealSheaf}(J_n)\bigr)
+\end{align*}
+(\code{mem_normalizedBlowup_of_mem_spec_adjoin}), completing the proof of~(d).
+\end{proof}
+
+\begin{proposition}[Strict semistability from stalks and base-function compatibility]
+\label{prop:d16-stalk-ss}
+\leavevmode
+\begin{enumerate}[label=(\alph*),nosep]
+  \item (\code{baseFunctionEq_of_compatible}) If $f\colon S' \to S$ is compatible with models $M$ on $S$ and $M'$ on $S'$ and $p_S\colon S \to \Spec O'$, then $M'.\mathrm{baseFunction}(f \gg p_S, y) = M.\mathrm{baseFunction}(p_S, y)$ for all $y \in O'$.
+  \item (\code{isStrictSemistable_of_regularSemistableStalks}) Let $O'$ be a DVR, $p_W\colon W \to \Spec O'$ a morphism from an integral scheme $W$ with model $M_W$, and $\varpi_s \in K_s$ such that $\varpi_s = M_W.\mathrm{baseFunction}(p_W, \varpi')$ for some irreducible $\varpi' \in O'$.
+  If every stalk subalgebra $M_W.\mathrm{stalkSubalgebra}(w)$ satisfies \code{IsRegularAndSemistableAt}~$\varpi_s$ (it is a regular local ring containing $\varpi_s$, and whenever $\varpi_s$ is a non-unit, $\varpi_s = e \prod_{i \in I} z_i$ for a regular system of parameters $z_1,\dots,z_m$, nonempty $I$, and unit $e$), then \code{IsStrictlySemistable}~$p_W$ holds.
+\end{enumerate}
+\end{proposition}
+\anchor{ResidueCharP/NormalizedBlowups/StalkSubalgebra.lean:24-166}
+
+\begin{proof}
+(a) Set $t := p_S^\#(y) \in \Gamma(S, \top)$.
+Applying compatibility at $\eta_{S'}$ to the germ of $t$ at $f(\eta_{S'})$ and using naturality of \code{germ} and \code{stalkMap} immediately identifies $M'.\mathrm{baseFunction}(f \gg p_S, y)$ with $M.\mathrm{baseFunction}(p_S, y)$.
+
+(b) Fix $w \in W$.
+Injectivity of $\mathrm{stalkToField}_w$ gives a ring isomorphism $\rho\colon \calO_{W,w} \xrightarrow{\sim} M_W.\mathrm{stalkSubalgebra}(w)$ (\code{stalkEquivStalkSubalgebra}), transporting regularity to $\calO_{W,w}$.
+Let $\varpi \in \calO_{\Spec O', p_W(w)}$ be any irreducible element, and let $T\colon O' \to \calO_{\Spec O', p_W(w)}$ be the localization map.
+Write $\varpi \cdot T(s) = T(a)$ with $T(s)$ a unit and $a \in O'$ nonzero (since $\varpi \ne 0$).
+Because $O'$ is a DVR with irreducible $\varpi'$, $a$ is associate to $(\varpi')^n$ for some $n \in \NN$, hence $\varpi$ is associate to $T(\varpi')^n$ in $\calO_{\Spec O', p_W(w)}$.
+Irreducibility of $\varpi$ excludes $n = 0$ (unit) and $n \ge 2$ (which would force $T(\varpi')$, hence $T(\varpi')^n$, to be a unit), forcing $n = 1$.
+Thus $\varpi \cdot c = T(\varpi')$ for a unit $c \in \calO_{\Spec O', p_W(w)}^\times$.
+By naturality of \code{germ} and \code{stalkMap}, $\mathrm{stalkToField}_w((p_W)_w^\#(T(\varpi'))) = M_W.\mathrm{baseFunction}(p_W, \varpi') = \varpi_s$.
+Because $T(\varpi')$ is irreducible (hence non-unit) and $(p_W)_w^\#$ is a local homomorphism, $\varpi_s$ is a non-unit in $M_W.\mathrm{stalkSubalgebra}(w)$.
+Applying \code{IsRegularAndSemistableAt} produces a regular system of parameters $z_1,\dots,z_m$, nonempty $I$, and unit $e$ with $\varpi_s = e \prod_{i \in I} z_i$.
+Pulling back along $\rho^{-1}$ (which preserves maximal ideals, Krull dimension, and units) and dividing by the unit $c_S := (p_W)_w^\#(c)$ yields $(p_W)_w^\#(\varpi) = (e_S c_S^{-1}) \prod_{i \in I} \rho^{-1}(z_i)$.
+\end{proof}
+
+% ==============================================================================
+\section{Standard Semistable Models and Spreading \'Etaleness to an Open}
+\label{sec:d16-etale}
+% ==============================================================================
+
+We prove inputs \code{p1}\,$:$\,\code{LogChartEtaleOverStandardModel} and \code{p2}\,$:$\,\code{ExistsEtaleOpenOfEtaleOverStandardModel}, together with their assembly into \code{integralSemistableBlowupOfLogCharts_of_etaleStandardModel}.
+
+\begin{theorem}[Every semistable or generic-fibre log chart is \'etale over a standard model]
+\label{thm:d16-log-etale}
+Let $(k, v_k)$ be a discretely valued base subfield with $E_0(v_k) = \top$ and uniformizer $\varpi_0$ ($v_k(\varpi_0) \le 1$), let $K/k$ be a field extension, and let $A' \le K$ satisfy \code{IsSemistableLogChart}~$v_k~K~A'$.
+Then \code{IsEtaleOverStandardSemistableModel}~$v_k~\langle\varpi_0, h\rangle~A'$ holds: there exist $r, s \in \NN$ and an \'etale $v_k.\mathrm{integer}$-algebra homomorphism
+\[
+  \mathrm{SemistablePolynomialRing}(v_k.\mathrm{integer}, r, 0, s, \varpi_0) \longrightarrow A'.
+\]
+\end{theorem}
+\anchor{ResidueCharP/LogChartBlowups/StandardSemistableRing.lean:10-208; ChartFormDescent/RegularSemistableLocalRings/LogChartStandardModel.lean:119-133}
+
+\begin{proof}
+We split on the two disjuncts of Definition~\ref{def:d16-standard}(c).
+
+\emph{Case 1: Special-fibre semistable log chart.}
+Here $A'$ is \'etale over the monomial algebra $P$ with $k$-linearly independent log monomials, where
+\[
+  Q := \mathrm{standardSimplexMonoid}(v_k, \varpi_0, r), \qquad
+  P := \mathrm{monoidTermAlgebra}(e, Q, y, W).
+\]
+By \code{logChartRingIsoStandardModel}, there is a $v_k.\mathrm{integer}$-algebra isomorphism
+\[
+  f\colon \mathrm{SemistablePolynomialRing}(v_k.\mathrm{integer}, r, c, d, \varpi_0) \xrightarrow{\;\sim\;} P
+\]
+sending $X_0 \mapsto \varpi_0 \prod_{i=1}^r e_i^{-1}$, $X_{i+1} \mapsto e_i$ (so $X_0 \cdots X_r \mapsto \varpi_0$), $Y_j \mapsto y_j$, and $W_l \mapsto W_l$.
+(Injectivity reduces every polynomial modulo $(X_0 \cdots X_r - \varpi_0)$ to a normal form in which each surviving monomial omits at least one $X_j$, where the Laurent exponent map is injective, and invokes $k$-linear independence; surjectivity expresses any $(c_0, a) \in \mathrm{standardSimplexMonoid}$ using $n := \max(0, \max_i(-a_i))$, noting $v_k(c_0/\varpi_0^n) \le 1$, as the image of $(c_0/\varpi_0^n) X_0^n \prod_{i=1}^r X_{i+1}^{a_i + n}$.)
+Precomposing with the variable-renaming isomorphism $\rho$ induced by $\mathrm{Fin}\,0 \oplus \mathrm{Fin}(c + d) \simeq \mathrm{Fin}\,c \oplus \mathrm{Fin}\,d$ and postcomposing with the \'etale inclusion $P \hookrightarrow A'$ gives an \'etale homomorphism $\mathrm{SemistablePolynomialRing}(v_k.\mathrm{integer}, r, 0, c+d, \varpi_0) \to A'$ (\cite[Tag~02GH]{StacksProject}).
+
+\emph{Case 2: Generic-fibre chart ($r = 0$, $Q = \mathrm{Set.univ}$, $a_0 = (1, 0)$).}
+Because $Q = \mathrm{Set.univ}$ contains $(a, \mathrm{elim}_0)$ for \emph{all} $a \in k$, the algebra $P = \mathrm{monoidTermAlgebra}(\mathrm{elim}_0, \mathrm{Set.univ}, y, W)$ contains the entire field $k$, not merely $v_k.\mathrm{integer}$.
+Using $E_0(v_k) = \top$, $v_k.\mathrm{integer}$ is a DVR with irreducible uniformizer $\varpi_0$ (\code{isDiscreteValuationRingIntegerOfDiscrete}).
+We compose five ring homomorphisms:
+\begin{align*}
+  \mathrm{SemistablePolynomialRing}&(v_k.\mathrm{integer}, 0, 0, c+d, \varpi_0)
+  \xrightarrow{\;\psi_0\;} v_k.\mathrm{integer}[T_1,\dots,T_{c+d}] \\
+  &\xrightarrow{\;\psi_1\;} k[T_1,\dots,T_{c+d}]
+  \xrightarrow{\;\psi_2\;} k[Y_1,\dots,Y_c, W_1,\dots,W_d]
+  \xrightarrow{\;\psi_3\;} P
+  \hookrightarrow A'.
+\end{align*}
+\begin{itemize}[nosep]
+  \item $\psi_0$ is induced by the inverse of the bijection $v_k.\mathrm{integer} \xrightarrow{\sim} v_k.\mathrm{integer}[X_0]/(X_0 - \varpi_0)$ (\code{bijective_algebraMap_standardSemistableRing_zero}: left inverse via evaluation at $\varpi_0$, surjectivity via polynomial induction), hence bijective and \'etale.
+  \item $\psi_1 = \mathrm{MvPolynomial.map}(v_k.\mathrm{integer} \hookrightarrow k)$ is \emph{\'etale} (\code{mvPolynomial_map_algebraMap_etale}): because $v_k.\mathrm{integer}$ is a DVR with irreducible $\varpi_0$, every $z \in k$ with $v_k(z) > 1$ has $z^{-1} \in v_k.\mathrm{integer}$ associate to $\varpi_0^n$, so $k = (v_k.\mathrm{integer})_{\varpi_0}$ (\code{isLocalizationAway_of_irreducible}); hence $k[T]$ is the principal localization of $v_k.\mathrm{integer}[T]$ away from $\varpi_0$, which is standard \'etale (\cite[Tag~00UC]{StacksProject}).
+  \item $\psi_2$ is the variable-renaming bijection $\mathrm{Fin}\,0 \oplus \mathrm{Fin}(c+d) \simeq \mathrm{Fin}\,c \oplus \mathrm{Fin}\,d$, hence \'etale.
+  \item $\psi_3$ sends $Y_j \mapsto y_j$, $W_l \mapsto W_l$, and $a \in k$ to $\mathrm{algebraMap}_{k \to K}(a)$, which is bijective by $k$-linear independence of monomials (\code{exists_bijective_mvPolynomial_monoidTermAlgebra}), hence \'etale.
+  \item $P \hookrightarrow A'$ is \'etale by hypothesis.
+\end{itemize}
+By stability of \'etale ring maps under composition (\cite[Tag~02GH]{StacksProject}), the composite $\Phi$ is an \'etale $v_k.\mathrm{integer}$-algebra homomorphism with $(r, s) = (0, c + d)$.
+\end{proof}
+
+\begin{lemma}[Common principal localization in a field]
+\label{lem:d16-common-loc}
+Let $L$ be a field, $R_1, R_2 \le L$ subrings, $t \in R_1 \setminus \{0\}$, and $s \in R_2 \setminus \{0\}$.
+Write $\mathrm{away}(R, u) := \mathrm{Subring.closure}(R \cup \{u^{-1}\}) \subseteq L$.
+If $R_2 \le \mathrm{away}(R_1, t)$ and $R_1 \le \mathrm{away}(R_2, s)$, then there exist $d \in R_1$, $a \in R_2$, and $m, n \in \NN$ such that $d = s t^m$, $a = t s^n$, and
+\[
+  \mathrm{away}(R_1, t d) = \mathrm{away}(R_2, s a).
+\]
+\end{lemma}
+\anchor{ResidueCharP/LogChartBlowups/StandardModelLocalization.lean:8-74}
+
+\begin{proof}
+Since $s \in R_2 \le \mathrm{away}(R_1, t)$, there exists $m \in \NN$ with $d := s t^m \in R_1$.
+Symmetrically, since $t \in R_1 \le \mathrm{away}(R_2, s)$, there exists $n \in \NN$ with $a := t s^n \in R_2$.
+Notice that $t d = s t^{m+1}$ and $s a = t s^{n+1}$ are both nonzero.
+In $\mathrm{away}(R_2, s a)$, we have $s^{-1} = a (s a)^{-1} \in \mathrm{away}(R_2, s a)$, hence $t^{-1} = s^n a^{-1} = s^{n+1} (s a)^{-1} \in \mathrm{away}(R_2, s a)$, and therefore $(t d)^{-1} = s^{-1} (t^{-1})^{m+1} \in \mathrm{away}(R_2, s a)$.
+Since also $R_1 \le \mathrm{away}(R_2, s) \le \mathrm{away}(R_2, s a)$, we get $\mathrm{away}(R_1, t d) \le \mathrm{away}(R_2, s a)$.
+By symmetry, $\mathrm{away}(R_2, s a) \le \mathrm{away}(R_1, t d)$ (\code{exists_away_mul_eq_away_mul}).
+\end{proof}
+
+\begin{theorem}[Spreading \'etaleness over a standard model to an affine basic open]
+\label{thm:d16-etale-open}
+Let $O'$ be a DVR with $\kappa\colon O' \xrightarrow{\sim} v_k.\mathrm{integer}$, let $p_W\colon W \to \Spec O'$ be locally of finite type with $W$ integral, and let $M_W$ be a model on $W$ compatible with $\kappa$.
+Fix $w \in W$, $\varpi' \in O'$, and a finitely generated $v_k.\mathrm{integer}$-subalgebra $A' \le K_s$ which is \'etale over $\mathrm{SemistablePolynomialRing}(v_k.\mathrm{integer}, r, 0, s, \kappa(\varpi'))$ and satisfies $M_W.\mathrm{stalkSubalgebra}(w) \in \mathrm{spec}(A')$.
+Then there exist an open neighborhood $V \ni w$ in $W$ and an \'etale $O'$-morphism
+\[
+  h\colon V \longrightarrow \Spec\bigl(\mathrm{SemistablePolynomialRing}(O', r, 0, s, \varpi')\bigr).
+\]
+\end{theorem}
+\anchor{ResidueCharP/LogChartBlowups/EtaleOpenNeighborhood.lean:117-246; StandardModelLocalization.lean:76-140}
+
+\begin{proof}
+Pick an affine open $U \ni w$ in $W$.
+Because $W$ is integral, $\eta_W \in U$, and $\psi := \mathrm{sectionsFunctionFieldMap}(M_W, U)\colon \Gamma(W, U) \hookrightarrow K_s$ is injective with image $B := \im(\psi) \subseteq M_W.\mathrm{stalkSubalgebra}(w) =: \calO_w$.
+Let $S(\calO_w, R) := \{x \in R \setminus \{0\} \mid x^{-1} \in \calO_w\}$ (\code{invMemSubmonoid}).
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item Since $A' \le \calO_w$ is finitely generated over $v_k.\mathrm{integer} \subseteq B$ and $\calO_w$ is the localization of $B$ at the prime corresponding to $w$, each generator of $A'$ has the form $a/b$ with $a \in B$ and $b \in S(\calO_w, B)$; taking the finite product $t \in S(\calO_w, B)$ of these denominators gives $A' \le \mathrm{away}(B, t)$ (\code{exists_invMem_subalgebra_le_away_sections}).
+  \item Since $p_W$ is locally of finite type, $\Gamma(W, U)$ is finitely generated over $O'$, so $B$ is finitely generated over $v_k.\mathrm{integer} \subseteq A'$.
+  Since $\calO_w = \mathrm{localizationAt}(A', \frakq)$ for a prime $\frakq \subset A'$, each generator of $B$ has the form $c/b$ with $c \in A'$ and $b \in A' \setminus \frakq \subseteq S(\calO_w, A')$; multiplying denominators gives $\sigma \in S(\calO_w, A')$ with $B \le \mathrm{away}(A', \sigma)$ (\code{exists_invMem_sections_le_away_subalgebra}).
+\end{enumerate}
+Applying Lemma~\ref{lem:d16-common-loc} to $(B, t)$ and $(A', \sigma)$ produces $d = \sigma t^m \in B$ and $a = t \sigma^n \in A'$ with
+\[
+  C := \mathrm{away}(B, t d) = \mathrm{away}(A', \sigma a).
+\]
+Write $t = \psi(t_0)$, $d = \psi(d_0)$ for $t_0, d_0 \in \Gamma(W, U)$, and set $f_0 := t_0 d_0 \in \Gamma(W, U)$ and $u := \sigma a \in A' \setminus \{0\}$.
+Crucially, $\psi(f_0)^{-1} = t^{-(m+1)} \sigma^{-1} \in \calO_w$, so $(f_0)_w$ is a \emph{unit} in $\calO_{W, w}$ (\code{isUnit_germ_of_inv_mem_stalkSubalgebra}, \code{exists_affine_away_sections_eq_away_subalgebra}).
+
+Take the affine basic open $V := W.\mathrm{basicOpen}(f_0) \ni w$.
+Then $\Gamma(W, V) \cong \Gamma(W, U)_{f_0} \xrightarrow{\sim} C$ (via $e_A$), while $C = \mathrm{away}(A', u)$ is the principal localization $A'_u$ (\code{isLocalization_away_of_injective}), so $A' \to C$ is \'etale.
+Composing the four \'etale ring homomorphisms
+\begin{align*}
+  \theta\colon &\mathrm{SemistablePolynomialRing}(O', r, 0, s, \varpi') \\
+  &\xrightarrow{\;\sim\;} \mathrm{SemistablePolynomialRing}(v_k.\mathrm{integer}, r, 0, s, \kappa(\varpi'))
+  \xrightarrow{\;\varphi\;} A'
+  \longrightarrow C
+  \xrightarrow{\;e_A^{-1}\;} \Gamma(W, V)
+\end{align*}
+produces an \'etale morphism $h := \mathrm{isoSpec}_V \gg \Spec(\theta)$ from $V$ to $\Spec(R_{\mathrm{std}})$, where $R_{\mathrm{std}} := \mathrm{SemistablePolynomialRing}(O', r, 0, s, \varpi')$.
+Commutativity over $\Spec O'$ is verified on rings using injectivity of the section map $\mathrm{sectionsFunctionFieldMap}(M_W, V)$ (\code{existsEtaleOpenOfEtaleOverStandardModel}).
+\end{proof}
+
+\begin{corollary}[Per-component integral semistable blowup with locally standard charts]
+\label{cor:d16-integral-comp}
+Combining Theorems~\ref{thm:d16-norm-finite}, \ref{thm:d16-coherent-ideal}, \ref{thm:d16-ideal-blowup}, \ref{thm:d16-log-etale}, \ref{thm:d16-etale-open}, and Proposition~\ref{prop:d16-stalk-ss} proves \code{IntegralSemistableBlowupOfLogCharts}:
+for every integral separated locally-finite-type quasi-compact $p_Z\colon Z \to \Spec O'$ with model $M$, \code{IntegralClosureProperties}~$v_k~K_s$, separated variety $\calX \supseteq \mathrm{normalizationSpace}(M.\mathrm{stalkSpace})$, coherent ideal $\fraks$ on $\calX$ containing $\varpi_s^N$ such that $\mathrm{normalizedBlowup}(\calX, \fraks)$ has strictly semistable regular stalks and is covered by semistable/generic-fibre log charts, $Z$ normal off the special fibre, and $e$ supported in the special fibre, there exist $b \le e$ supported in the special fibre and a blowup $\pi\colon W \to Z$ along $b$ such that $\pi \gg p_Z$ is strictly semistable and locally \'etale over standard semistable models.
+\end{corollary}
+\anchor{ResidueCharP/LogChartBlowups/SemistableLogCharts.lean:84-110}
+
+\begin{proof}
+Theorem~\ref{thm:d16-norm-finite} gives the finite compatible normalization $\nu\colon Z_n \to Z$ with $M_n.\mathrm{stalkSpace} = \mathrm{normalizationSpace}(M.\mathrm{stalkSpace}) \subseteq \calX$.
+Proposition~\ref{prop:d16-stalk-ss}(a) transfers compatibility with $\kappa$ to $M_n$, and Theorem~\ref{thm:d16-coherent-ideal} realizes $\fraks$ as $J_n \in Z_n.\mathrm{IdealSheafData}$ containing $\varpi_s^N$.
+Theorem~\ref{thm:d16-ideal-blowup} produces $b \le e$ supported in the special fibre, an integral blowup $\pi\colon W \to Z$ along $b$, and compatible $M_W$ whose every stalk lies in $\mathrm{normalizedBlowup}(M_n.\mathrm{stalkSpace}, J_n) \subseteq \mathrm{normalizedBlowup}(\calX, \fraks)$.
+Proposition~\ref{prop:d16-stalk-ss}(a)--(b) yields \code{IsStrictlySemistable}~$(\pi \gg p_Z)$.
+Since $Z$ is locally Noetherian (finite type over $O'$), $\pi$ is proper (\code{isProper_of_isBlowupAlongIdealSheaf}), hence $\pi \gg p_Z$ is locally of finite type.
+Injectivity of $k \hookrightarrow K_s$ gives $\kappa(\varpi') = \varpi_0$.
+For each $w \in W$, selecting a covering log chart $A'$ with $M_W.\mathrm{stalkSubalgebra}(w) \in \mathrm{spec}(A')$ and applying Theorems~\ref{thm:d16-log-etale} and~\ref{thm:d16-etale-open} gives an open neighborhood $V \ni w$ \'etale over $\Spec(\mathrm{SemistablePolynomialRing}(O', r, 0, s, \varpi'))$ over $\Spec O'$.
+\end{proof}
+
+% ==============================================================================
+\section{Extension-by-Zero Gluing of Componentwise Blowups and Final Assembly}
+\label{sec:d16-gluing}
+% ==============================================================================
+
+We now prove input \code{p3}\,$:$\,\code{ComponentwiseSemistableImpliesSemistableBlowup} and wire all eleven inputs together.
+Notably, the first three results (Lemmas~\ref{lem:d16-ext-zero}, \ref{lem:d16-cartier-splits}, and Proposition~\ref{prop:d16-sigma-blowup}) hold for \emph{arbitrary} schemes $X$ without assuming local Noetherianity.
+
+\subsection{Extension by zero and clopen splitting of Cartier pullbacks}
+
+\begin{lemma}[Extension-by-zero glued ideal sheaf]
+\label{lem:d16-ext-zero}
+Let $X$ be any scheme, $m \in \NN$, $q\colon \mathrm{Fin}\,m \to X.\mathrm{IdealSheafData}$, and for each $i \in \mathrm{Fin}\,m$ let $\iota_i := (q_i).\mathrm{subscheme}\iota\colon V(q_i) \hookrightarrow X$ and $b_i \in V(q_i).\mathrm{IdealSheafData}$ satisfy
+\[
+  b_i \le \Bigl(\bigsqcap_{\substack{l \in \mathrm{Fin}\,m \\ l \ne i}} q_l\Bigr).\mathrm{comap}\,\iota_i.
+\]
+Define the global ideal sheaf
+\[
+  a := \bigsqcup_{j \in \mathrm{Fin}\,m} \Bigl((b_j).\mathrm{map}\,\iota_j \;\sqcap\; \bigsqcap_{\substack{k \in \mathrm{Fin}\,m \\ k \ne j}} q_k\Bigr) \in X.\mathrm{IdealSheafData}.
+\]
+Then:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item (\emph{Restriction recovery}) for every $i \in \mathrm{Fin}\,m$, $a.\mathrm{comap}\,\iota_i = b_i$;
+  \item (\emph{Splitting identity}) $a = \bigsqcup_{i \in \mathrm{Fin}\,m} \bigl(a \sqcap \bigsqcap_{k \ne i} q_k\bigr)$.
+\end{enumerate}
+\end{lemma}
+\anchor{ComponentBlowups/ExtensionByZero.lean:12-73}
+
+\begin{proof}
+We establish three lattice identities for quasi-coherent ideal sheaves on $X$:
+\begin{itemize}[nosep]
+  \item \emph{Modular law} (\code{inf_sup_assoc_of_le}): if $C \le A$, then $(A \sqcap B) \sqcup C = A \sqcap (B \sqcup C)$, checked pointwise on each affine open $U \subseteq X$ in the modular lattice of ideals of $\Gamma(X, U)$.
+  \item \emph{Closed-immersion pushforward-pullback} (\code{map_comap_subscheme}$\iota$\code{_of_le}): if $q \le I$, then $(I.\mathrm{comap}\,q.\mathrm{subscheme}\iota).\mathrm{map}\,q.\mathrm{subscheme}\iota = I$, since $I.\mathrm{subscheme}\iota$ factors through $q.\mathrm{subscheme}\iota$ via a closed immersion $u$ with $I = u.\ker.\mathrm{map}\,q.\mathrm{subscheme}\iota$, and pulling back then pushing forward along a closed immersion recovers $u.\ker$ (\code{comap_map_of_isClosedImmersion}).
+  \item \emph{Single-component restriction} (\code{comap_map_inf_eq_of_le_comap}): for any $q, J \in X.\mathrm{IdealSheafData}$ and $b \in V(q).\mathrm{IdealSheafData}$ with $b \le J.\mathrm{comap}\,\iota$ ($\iota := q.\mathrm{subscheme}\iota$), set $B := b.\mathrm{map}\,\iota$.
+  Since $q.\mathrm{comap}\,\iota = \bot \le b$, adjunction gives $q \le B$.
+  Moreover, $b \le J.\mathrm{comap}\,\iota \le (J \sqcup q).\mathrm{comap}\,\iota$ implies
+  \[
+    B = b.\mathrm{map}\,\iota \le \bigl((J \sqcup q).\mathrm{comap}\,\iota\bigr).\mathrm{map}\,\iota = J \sqcup q
+  \]
+  by the previous identity (as $q \le J \sqcup q$).
+  By the modular law with $q \le B$, $(B \sqcap J) \sqcup q = B \sqcap (J \sqcup q) = B$.
+  Applying $(-).\mathrm{comap}\,\iota$ (which preserves $\sqcup$ and sends $q$ to $\bot$) gives
+  \[
+    (B \sqcap J).\mathrm{comap}\,\iota = (B \sqcap J).\mathrm{comap}\,\iota \sqcup q.\mathrm{comap}\,\iota = \bigl((B \sqcap J) \sqcup q\bigr).\mathrm{comap}\,\iota = B.\mathrm{comap}\,\iota = b.
+  \]
+\end{itemize}
+
+For~(a), let $J_j := \bigsqcap_{k \ne j} q_k$.
+Pulling back $a = \bigsqcup_j ((b_j).\mathrm{map}\,\iota_j \sqcap J_j)$ along $\iota_i$: the $j = i$ summand pulls back to $b_i$ by single-component restriction (using the essential hypothesis $b_i \le J_i.\mathrm{comap}\,\iota_i$), while every $j \ne i$ summand is $\le J_j \le q_i$, whose pullback along $\iota_i$ is $\bot \le b_i$.
+Hence $a.\mathrm{comap}\,\iota_i = b_i$.
+
+For~(b), the inequality $\ge$ is immediate because $a \sqcap J_i \le a$ for all $i$.
+Conversely, each $j$-th summand $(b_j).\mathrm{map}\,\iota_j \sqcap J_j$ of $a$ is $\le a$ and $\le J_j$, hence $\le a \sqcap J_j \le \bigsqcup_i (a \sqcap J_i)$ (\code{extensionByZero}).
+\end{proof}
+
+\begin{lemma}[Clopen splitting of effective Cartier pullbacks]
+\label{lem:d16-cartier-splits}
+Let $X$ be a scheme, $m \in \NN$, $q\colon \mathrm{Fin}\,m \to X.\mathrm{IdealSheafData}$ with $\bigsqcap_{i=1}^m q_i = \bot$, and $a \in X.\mathrm{IdealSheafData}$ satisfying $a = \bigsqcup_{i=1}^m (a \sqcap \bigsqcap_{k \ne i} q_k)$.
+For every scheme $T$ and morphism $g\colon T \to X$ such that $a.\mathrm{comap}\,g$ is locally generated by a non-zero-divisor, there exist opens $V\colon \mathrm{Fin}\,m \to T.\mathrm{Opens}$ such that:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item (\emph{Cover}) for every $t \in T$, there exists $i \in \mathrm{Fin}\,m$ with $t \in V_i$;
+  \item (\emph{Pairwise disjointness}) $V_i \sqcap V_j = \bot$ for all $i \ne j$ (so each $V_i$ is clopen);
+  \item (\emph{Factorization through $V(q_i)$}) $q_i \le (V_i.\iota \gg g).\ker$ for every $i$;
+  \item (\emph{Maximality}) for every $i$ and every open $V' \subseteq T$, if $q_i \le (V'.\iota \gg g).\ker$, then $V' \le V_i$.
+\end{enumerate}
+\end{lemma}
+\anchor{ComponentBlowups/EffectiveCartierPullbackSplits.lean:8-198}
+
+\begin{proof}
+We first record the key commutative-algebra lemma (\code{exists_not_mem_mul_eq_zero_of_iSup_eq_span}): if $A$ is a commutative ring, $P \subset A$ is a prime ideal, $f \in A$ is a non-zero-divisor, and families of ideals $\beta_i, \kappa_i \trianglelefteq A$ satisfy $\bigsqcup_i \beta_i = (f)$ and $\beta_i \cdot \kappa_i = 0$ for all $i$, then there exist $i$ and $c \notin P$ such that $c \cdot \kappa_i = 0$.
+Indeed, suppose otherwise.
+For any $i$ and any $y \in \beta_i \subseteq (f)$, write $y = z f$.
+If $z \notin P$, our assumption yields $x \in \kappa_i$ with $z x \ne 0$, contradicting $(z f) x \in \beta_i \kappa_i = 0$ and the fact that $f$ is a non-zero-divisor.
+Thus $z \in P$, so $\beta_i \subseteq (f) P$ for all $i$.
+Taking $\bigsqcup_i$ yields $f \in (f) P$, so $f = f p$ for some $p \in P$; canceling the non-zero-divisor $f$ gives $1 = p \in P$, contradicting that $P$ is proper.
+
+For any ideal sheaf $I$ on $T$ and open $W \subseteq T$, write $\mathrm{VanishesOn}(I, W)$ if $I(U) = \bot$ for every affine open $U \subseteq W$.
+By the sheaf axiom on the affine basis, $\mathrm{VanishesOn}(I, -)$ is closed under arbitrary unions (\code{vanishesOn_sSup}).
+Moreover, $q_i \le (W.\iota \gg g).\ker \iff (q_i.\mathrm{comap}\,g).\mathrm{comap}\,W.\iota = \bot \iff \mathrm{VanishesOn}(q_i.\mathrm{comap}\,g, W)$ (\code{vanishesOn_of_comap_eq_bot}, \code{comap_eq_bot_of_vanishesOn}, \code{le_ker_iff_comap_le_bot}).
+If $c \in \Gamma(T, U_0)$ annihilates $I(U_0)$ on an affine open $U_0$, then $\mathrm{VanishesOn}(I, D(c))$ (\code{vanishesOn_basicOpen_of_mul_eq_zero}).
+Conversely, if an ideal sheaf $A$ satisfies $A(U_0) = (f)$ with $f$ a non-zero-divisor and $t \in U_0 \cap D(h)$, then $A(D(h)) \ne \bot$: otherwise $f$ maps to $0$ in $\Gamma(T, U_0)_h$, so $h^n f = 0$, forcing $h^n = 0$ and contradicting that $h_t$ is a unit (\code{ideal_affineBasicOpen_ne_bot_of_span_nonZeroDivisor}).
+
+Now set $b'_i := a \sqcap \bigsqcap_{k \ne i} q_k$, $Q_i := q_i.\mathrm{comap}\,g$, and $B_i := b'_i.\mathrm{comap}\,g$.
+Then $a.\mathrm{comap}\,g = \bigsqcup_i B_i$, $b'_j \le q_i$ implies $B_j \le Q_i$ for $j \ne i$, and $b'_i \cdot q_i \le b'_i \sqcap q_i \le \bigsqcap_k q_k = \bot$ implies $B_i \cdot Q_i = \bot$.
+Define the maximal vanishing open
+\[
+  V_i := \bigsqcup \bigl\{W \in T.\mathrm{Opens} \;\big|\; \mathrm{VanishesOn}(Q_i, W)\bigr\}.
+\]
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item \emph{Cover:} Given $t \in T$, pick an affine open $U_0 \ni t$ with $(a.\mathrm{comap}\,g)(U_0) = (f)$ ($f$ a non-zero-divisor), and set $P := (\mathrm{germ}_{U_0, t})^{-1}(\frakm_{T, t})$.
+  Applying the algebraic lemma to $\beta_i = B_i(U_0)$ and $\kappa_i = Q_i(U_0)$ gives $i$ and $c \notin P$ annihilating $Q_i(U_0)$.
+  Then $t \in D(c) \le V_i$.
+  \item \emph{Disjointness:} Suppose $t \in V_i \sqcap V_j$ with $i \ne j$.
+  Pick opens $W, W' \ni t$ with $\mathrm{VanishesOn}(Q_i, W)$ and $\mathrm{VanishesOn}(Q_j, W')$, an affine open $U_0 \ni t$ with $(a.\mathrm{comap}\,g)(U_0) = (f)$ ($f$ a non-zero-divisor), and a basic open $D(h) \subseteq U_0 \cap W \cap W'$ containing $t$.
+  On $D(h)$, for $k = i$ we have $B_i(D(h)) \le Q_j(D(h)) = \bot$, and for $k \ne i$ we have $B_k(D(h)) \le Q_i(D(h)) = \bot$; thus $(a.\mathrm{comap}\,g)(D(h)) = \bigsqcup_k B_k(D(h)) = \bot$, contradicting \code{ideal_affineBasicOpen_ne_bot_of_span_nonZeroDivisor}.
+  \item \emph{Kernel \& (4)~Maximality:} By \code{vanishesOn_sSup}, $\mathrm{VanishesOn}(Q_i, V_i)$ holds, giving $q_i \le (V_i.\iota \gg g).\ker$; conversely, any $V'$ with $q_i \le (V'.\iota \gg g).\ker$ satisfies $\mathrm{VanishesOn}(Q_i, V')$ and hence $V' \le V_i$ (\code{effectiveCartierPullbackSplits}).
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Disjoint union of component blowups is a single blowup]
+\label{prop:d16-sigma-blowup}
+In the setting of Lemma~\ref{lem:d16-cartier-splits}, suppose $\pi_i\colon W_i \to V(q_i)$ is a blowup along $a.\mathrm{comap}\,\iota_i$ for every $i \in \mathrm{Fin}\,m$.
+Then the coproduct morphism
+\[
+  \Pi := \coprod_{i=1}^m (\pi_i \gg \iota_i)\colon \coprod_{i=1}^m W_i \longrightarrow X
+\]
+satisfies \code{IsBlowupAlongIdealSheaf}~$\Pi~a$.
+\end{proposition}
+\anchor{ComponentBlowups/BlowupSigmaOfComponents.lean:19-121}
+
+\begin{proof}
+\emph{Cartier pullback:} Pulling back $a$ along the open-immersion cover $\Sigma.\iota_i\colon W_i \hookrightarrow \coprod W_j$ gives $a.\mathrm{comap}(\pi_i \gg \iota_i) = (a.\mathrm{comap}\,\iota_i).\mathrm{comap}\,\pi_i$, which is locally generated by a non-zero-divisor since $\pi_i$ is a blowup along $a.\mathrm{comap}\,\iota_i$.
+
+\emph{Existence of lift:} Let $g\colon T \to X$ satisfy that $a.\mathrm{comap}\,g$ is locally generated by a non-zero-divisor.
+Lemma~\ref{lem:d16-cartier-splits} produces pairwise disjoint covering opens $V_i \subseteq T$ with $q_i \le (V_i.\iota \gg g).\ker$.
+Each $V_i.\iota \gg g$ lifts uniquely across the closed immersion $\iota_i$ to $l_i\colon V_i \to V(q_i)$ (\code{liftToSubscheme}).
+Since $(a.\mathrm{comap}\,\iota_i).\mathrm{comap}\,l_i = (a.\mathrm{comap}\,g).\mathrm{comap}\,V_i.\iota$ is locally generated by a non-zero-divisor, the universal property of $\pi_i$ gives a unique $h_i\colon V_i \to W_i$ with $h_i \gg \pi_i = l_i$.
+Because the $V_i$ form a pairwise disjoint open cover of $T$ (so $V_i \times_T V_j = \emptyset$ for $i \ne j$), the morphisms $h_i \gg \Sigma.\iota_i\colon V_i \to \coprod W_k$ glue to a morphism $\varphi\colon T \to \coprod W_k$ satisfying $\varphi \gg \Pi = g$.
+
+\emph{Uniqueness of lift (crucial use of maximality):} Let $y\colon T \to \coprod W_k$ be any morphism with $y \gg \Pi = g$.
+For any $j \in \mathrm{Fin}\,m$, let $O_j := y^{-1}(\mathrm{opensRange}(\Sigma.\iota_j)) \subseteq T$.
+Then $O_j.\iota \gg y$ factors through $W_j$, so $O_j.\iota \gg g = O_j.\iota \gg y \gg \Pi$ factors through $\iota_j$, giving $q_j \le (O_j.\iota \gg g).\ker$.
+By maximality (Lemma~\ref{lem:d16-cartier-splits}(4)), $O_j \le V_j$.
+Now for any $i$ and any $t \in V_i$, the point $y(t) \in \coprod W_k$ lies in $\mathrm{range}(\Sigma.\iota_j)$ for some $j$, so $t \in O_j \le V_j$; pairwise disjointness of the $V_k$ forces $j = i$.
+Hence $V_i.\iota \gg y$ maps into $\mathrm{range}(\Sigma.\iota_i)$ and lifts to $y_i\colon V_i \to W_i$ with $y_i \gg \Sigma.\iota_i = V_i.\iota \gg y$.
+Canceling the monomorphism $\iota_i$ from $y_i \gg \pi_i \gg \iota_i = V_i.\iota \gg g = l_i \gg \iota_i$ gives $y_i \gg \pi_i = l_i$, so uniqueness for $\pi_i$ forces $y_i = h_i$.
+Gluing uniqueness on the open cover $\{V_i\}$ yields $y = \varphi$ (\code{blowupSigmaOfComponents_of_effectiveCartierPullbackSplits}).
+\end{proof}
+
+\subsection{Global semistable gluing, edge cases, and top-level assembly}
+
+\begin{theorem}[Componentwise semistable blowups glue to one global semistable blowup]
+\label{thm:d16-componentwise-glue}
+\code{ComponentwiseSemistableImpliesSemistableBlowup} holds: for any commutative ring $O$, DVR $O'$ over $O$, and $f\colon X_0 \to \Spec O$, if \code{ComponentwiseSemistableBlowup}~$O'~f$ holds, then \code{SemistableBlowupOverExtension}~$O'~f$ holds.
+\end{theorem}
+\anchor{ResidueCharP/LogChartBlowups/ComponentwiseGluing.lean:7-61}
+
+\begin{proof}
+Unpack \code{ComponentwiseSemistableBlowup}~$O'~f$: $X_{O'}$ is locally Noetherian, with $q_i, b_i, W_i, \pi_i$ ($i \in \mathrm{Fin}\,m$) satisfying $\bigsqcap_i q_i = \bot$, $b_i \le (\bigsqcap_{l \ne i} q_l).\mathrm{comap}\,\iota_i$, \code{IsBlowupAlong}~$\pi_i~b_i$, $\supp(b_i) \subseteq (\iota_i \gg p_2)^{-1}(\frakm_{O'})$, and each $\pi_i \gg \iota_i \gg p_2$ strictly semistable and locally \'etale over standard semistable models.
+
+Form the extension-by-zero ideal sheaf $a := \bigsqcup_j ((b_j).\mathrm{map}\,\iota_j \sqcap \bigsqcap_{k \ne j} q_k)$ on $X_{O'}$.
+By Lemma~\ref{lem:d16-ext-zero} and Proposition~\ref{prop:d16-sigma-blowup}, $\Pi := \coprod_i (\pi_i \gg \iota_i)\colon \coprod_i W_i \to X_{O'}$ satisfies \code{IsBlowupAlongIdealSheaf}~$\Pi~a$.
+Let $U := p_2^{-1}(\{\frakm_{O'}\}^c)$ be the generic-fibre open.
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item \emph{Support in special fibre:} If $x \in \supp(a)$, then $\bigsqcap_i q_i = \bot$ forces $x \in \supp(q_i) = \mathrm{range}(\iota_i)$ for some $i$ (\code{exists_mem_support_of_iInf_eq_bot}).
+  Writing $x = \iota_i(y)$, we get $y \in \supp(a.\mathrm{comap}\,\iota_i) = \supp(b_i)$, so $p_2(x) = p_2(\iota_i(y)) = \frakm_{O'}$, i.e.\ $x \notin U$.
+  \item \emph{Properness:} Since $X_{O'}$ is locally Noetherian and $\Pi$ is a blowup along $a$, $\Pi$ is proper (\code{isProper_of_isBlowupAlongIdealSheaf}; \cite[Tag~080J]{StacksProject}).
+  \emph{Note:} This is the sole step in Theorem~\ref{thm:d16-componentwise-glue} where local Noetherianity of $X_{O'}$ is used.
+  \item \emph{Isomorphism over $U$:} Since $\supp(a) \cap U = \emptyset$, $a.\mathrm{comap}\,U.\iota = \top$; restricting the blowup universal property to $U$ yields that $\Pi|_U$ is a blowup along $\top$, hence an isomorphism (\code{isIso_of_top}).
+  \item \emph{Strict semistability and locally standard charts:} Every $w \in \coprod W_i$ lies in the open subscheme $\Sigma.\iota_i(W_i)$ for some $i$.
+  Since $\Sigma.\iota_i$ is an open immersion with $\Sigma.\iota_i \gg \Pi = \pi_i \gg \iota_i$, strict semistability at $w$ follows immediately from strict semistability of $\pi_i \gg \iota_i \gg p_2$ (\code{isStrictSemistableAt_of_isOpenImmersion_comp}), and pushing the \'etale standard chart $h\colon V \to \Spec(\mathrm{SemistablePolynomialRing}(O', r, 0, s, \varpi))$ forward across the open immersion $\Sigma.\iota_i$ onto $(\Sigma.\iota_i)(V)$ (\code{exists_etale_standardChart_map_of_isOpenImmersion}) yields \code{IsLocallyEtaleOverStandardSemistableModel}~$O'~(\Pi \gg p_2)$.
+\end{enumerate}
+\end{proof}
+
+\begin{remark}[Explicit edge cases of Theorem~\ref{thm:d16-componentwise-glue}]
+\label{rem:d16-edge-cases}
+Every proof in Section~\ref{sec:d16-gluing} holds uniformly without case splits:
+\begin{itemize}[nosep]
+  \item \emph{$m = 0$ (empty $X_{O'}$):} The empty infimum is $\top$, so $\bigsqcap_{i : \mathrm{Fin}\,0} q_i = \bot$ forces $\top = \bot$ in $X_{O'}.\mathrm{IdealSheafData}$, i.e.\ $X_{O'} = \emptyset$.
+  Then $a = \bot$, and for any $g\colon T \to X_{O'}$ pulling $a$ back to a Cartier divisor $(f)$, the algebraic lemma in Lemma~\ref{lem:d16-cartier-splits} yields $1 \in P$ at any point $t \in T$, forcing $T = \emptyset$; thus $\coprod_{\mathrm{Fin}\,0} W_i = \emptyset \to \emptyset$ satisfies all clauses vacuously.
+  \item \emph{$m = 1$ (single component):} The inner infimum $\bigsqcap_{k \ne 0} q_k$ is empty and equals $\top$, so $b_0 \le \top$ is vacuous, $q_0 = \bot$, $a = (b_0).\mathrm{map}\,\iota_0$, pairwise disjointness is vacuous, and $V_0 = \top$.
+  \item \emph{Empty special fibre / trivial centers ($b_i = \top$):} Here $\supp(b_i) = \emptyset$, $\supp(a) = \emptyset$, $U$ contains all of $X_{O'}$ where needed, $a.\mathrm{comap}\,U.\iota = \top$, and $\Pi|_U$ is an isomorphism.
+\end{itemize}
+\end{remark}
+
+\begin{theorem}[Complete Step~S7 / \code{OV-D16} Assembly]
+\label{thm:d16-main-assembly}
+Assuming the external \code{OV-D14} inputs (\code{DiscreteFormAlgebraHypotheses} and the eight \code{FormsOverSubfield} descent predicates plus \code{essFiniteTypeOfFG}) and the external \code{OV-D15} input (\code{ExistsSemistableBlowupWithLogCharts}), \code{SemistableReductionOfSemistableBlowupWithLogCharts} holds:
+for every prime $p$, algebraically closed field $kk$ of characteristic~$p$, DVR $O$, rank-one base $(g, \iota)$ for $O$ satisfying \code{NormalizationIsFG}~$g.v_E$ and \code{ExistsSemistableBlowupWithLogCharts}~$g$, and every separated, locally finite-type, quasi-compact, flat $f\colon X_0 \to \Spec O$ with smooth generic fibre, there exist a finite field extension $E'/\Frac(O)$, a maximal ideal $M$ of $\mathrm{integralClosure}(O, E')$ whose localization $O' := (\mathrm{integralClosure}(O, E'))_M$ is a DVR, an ideal sheaf $a$ on $X_{O'}$ supported over $\frakm_{O'}$, and a proper blowup $\pi\colon W \to X_{O'}$ along $a$ that is an isomorphism over the generic fibre, strictly semistable, and locally \'etale over standard semistable models.
+\end{theorem}
+\anchor{FormDescent/LogChartBlowups/ComponentwiseSemistableBlowup.lean:21-59; FormDescent/LogChartBlowups/SemistableReductionWithLogCharts.lean:497-500; FormDescent/LogChartBlowups/EtaleLocallyStandardReduction.lean:480-493; FormDescent/LogChartBlowups/ReductionInResidueCharacteristicP.lean:9-10; FormDescent/Toroidalization/EtaleLocallyStandardReduction.lean:8-10}
+
+\begin{proof}
+We trace the exact composition \code{semistableReductionWithLogCharts_of_componentModels} in \code{ComponentwiseSemistableBlowup.lean:21-59}:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item Apply Theorem~\ref{thm:d16-comp-models} (\code{existsNormalizedComponentModels}) to $f\colon X_0 \to \Spec O$ to obtain $(h, K_i, X_i, F_{1,i})$ with horizontal log-regularity and the universal base-change component decomposition property.
+  \item Feed $(h, K_i, X_i, F_{1,i})$ into the \code{OV-D15} hypothesis \code{ExistsSemistableBlowupWithLogCharts}~$g$ to obtain a common discrete subfield $L_0$, forms $F_i \ge F_{1,i}$ over $L_0$, coherent ideal sheaves $\fraks_i$ on $F_i.\mathrm{formSpace}(X_i)$, and a uniform $N \in \NN$ whose normalized blowups have strictly semistable regular stalks and are covered by semistable/generic-fibre log charts.
+  \item For any DVR $(O', j)$ satisfying \code{IsValuationRingOfDiscreteSubfield}~$g~\iota~L_0~O'~j$, Theorem~\ref{thm:d16-comp-models} produces the component decomposition $q_i$, integral components $Z_i = V(q_i)$, models $M_i$, $\kappa_i$, uniformizer $\varpi'$, normality off the special fibre, special-fibre support of $e_i := (\bigsqcap_{l \ne i} q_l).\mathrm{comap}\,\iota_i$, and $\mathrm{normalizationSpace}(M_i.\mathrm{stalkSpace}) \subseteq F_i.\mathrm{formSpace}(X_i)$.
+  \item For each $i \in \mathrm{Fin}\,h$, supply \code{IntegralClosureProperties}~$(F_i).\mathrm{valuation}~(F_i).\mathrm{FormField}$ from the \code{OV-D14} hypothesis \code{DiscreteFormAlgebraHypotheses} and apply Corollary~\ref{cor:d16-integral-comp} (\code{integralSemistableBlowupOfLogCharts_of_etaleStandardModel}) with $e := e_i$ (noting $E_0((F_i).\mathrm{valuation}) = \top$ and $(F_i).\mathrm{uniformizerForm} = \mathrm{algebraMap}(\varpi_0)$ hold by definition of \code{DiscreteSubfieldOver.instLevBase}) to obtain $(b_i, W_i, \pi_i)$ with $b_i \le e_i$, assembling \code{ComponentwiseSemistableBlowup}~$O'~f$ (\code{existsComponentwiseSemistableBlowup_of_integral}).
+  \item Theorem~\ref{thm:d16-form-dvr} (\code{formValuationRingIsDVR}) realizes $(O', j)$ as the localization $O' = A_M$ of $A := \mathrm{integralClosure}(O, E')$ for a finite extension $E'/\Frac(O)$ and maximal ideal $M$, and Theorem~\ref{thm:d16-componentwise-glue} (\code{componentwiseSemistableImpliesSemistableBlowup}) glues the component blowups into \code{SemistableBlowupOverExtension}~$O'~f$ via \code{semistableReductionWithLogCharts_of_componentwiseBlowup}.
+\end{enumerate}
+Upstream wiring in \code{EtaleLocallyStandardReduction.lean:480-493}, \code{ReductionInResidueCharacteristicP.lean:9-10}, and \code{FormDescent/Toroidalization/EtaleLocallyStandardReduction.lean:8-10} then feeds \code{semistableBlowupWithLogChartsDescends} (\code{OV-D15}), \code{localUniformizationMonomialDenominatorsResidueChar}, and \code{knudsenMumfordWaterman} into Theorem~\ref{thm:d16-main-assembly} to conclude \code{SemistableReductionEtaleLocallyStandardOfResidueCharP} and \code{SemistableReductionOfResidueCharP}.
+\end{proof}
+
+% ==============================================================================
+\section{External Interface Boundaries, Literature Concordance, and Status}
+\label{sec:d16-interfaces}
+% ==============================================================================
+
+\subsection{Exact boundaries with \code{OV-D14}, \code{OV-D15}, and shared infrastructure}
+
+Table~\ref{tab:d16-boundaries} records every external interface consumed by \code{OV-D16} without proof in this pack, together with its exact Lean source location and owning row.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+\textbf{Owning Row} & \textbf{Exact Formal Interface} & \textbf{Where Consumed in \code{OV-D16}} \\
+\midrule
+\code{OV-D14} & \code{DiscreteFormAlgebraHypotheses} (\code{IntegralClosureProperties}~$F.\mathrm{valuation}~F.\mathrm{FormField}$) & Input \code{hB} of \code{semistableReductionWithLogCharts_of_componentModels} (powers \code{normalizationIsFinite}, \code{existsIdealSheafOfCoherentIdeal}, and \code{exists_idealBlowup_eq_normalizedBlowup}) \\
+\addlinespace
+\code{OV-D14} & Eight \code{FormsOverSubfield} descent predicates (\code{fieldFormExists}, \code{fieldFormsDirected}, \code{adjoinHasForm}, \code{hasFormMonotone}, \code{formOfNormalizationEqIntegralClosure}, \code{formOfLocalizationEq}, \code{existsPrimeLyingOver}) + \code{essFiniteTypeOfFG} & Input to \code{existsNormalizedModels_of_subfieldForms} inside \code{existsNormalizedComponentModels} (Sec.~\ref{sec:d16-comp}) \\
+\addlinespace
+\code{OV-D15} & \code{ExistsSemistableBlowupWithLogCharts}~$g$ (proved by \code{semistableBlowupWithLogChartsDescends}) & Input \code{hK} of \code{ExistsComponentwiseSemistableBlowupOfLogCharts} (Theorem~\ref{thm:d16-main-assembly}) \\
+\addlinespace
+Shared Blowup Lib & \code{isProper_of_isBlowupAlongIdealSheaf}, \code{isIntegral_and_exists_dense_isIso_restrict}, \code{isBlowupAlongIdealSheaf_proj}, \code{comap_map_of_isClosedImmersion} & Theorems~\ref{thm:d16-ideal-blowup}, \ref{thm:d16-componentwise-glue}, Lemma~\ref{lem:d16-ext-zero}, Corollary~\ref{cor:d16-integral-comp} \\
+\addlinespace
+Chart Standard Model & \code{logChartRingIsoStandardModel}, \code{isDiscreteValuationRingIntegerOfDiscrete} & Theorem~\ref{thm:d16-log-etale} (Case~1 and Case~2) \\
+\bottomrule
+\end{tabular}
+\caption{External formal interfaces retained explicitly in \code{OV-D16}.}
+\label{tab:d16-boundaries}
+\end{table}
+
+\subsection{Published literature concordance and verification status}
+
+All Stacks Project tags cited in this pack were live-verified against the Stacks Project:
+universal property of blowing up (\cite[Tag~0806]{StacksProject}), properness and isomorphism away from center for admissible blowups (\cite[Tag~080J]{StacksProject}), integral morphisms and relative/absolute scheme normalization (\cite[Tags~01WG, 0BAK, 035I, 035E]{StacksProject}), faithfully flat descent of normality (\cite[Tag~033G]{StacksProject}), valuative criterion of separatedness (\cite[Tags~01KY, 01L0]{StacksProject}), and standard \'etale localizations and composition stability of \'etale maps (\cite[Tags~00UC, 02GH]{StacksProject}).
+The relationship between integral closures of powers of ideals $\ol{I^d}$, Rees algebras, and normalized blowups is classical in commutative algebra~\cite[Ch.~5]{SwansonHuneke2006}, while the non-excellent DVR conductor-times-integral-closure realization $b = \nu_*((g)^s \cdot \ol{J_n^d}) \le e$ and the extension-by-zero componentwise gluing are reconstructed directly from the anonymous 6~December~2026 Lean~4 formalization.
+
+Every declaration anchor cited in this pack is listed in the accompanying machine-verified \code{STEPS.tsv} (100\% exact \code{file:line} verification against the Lean~4 source tree).
+No human mathematician has checked this text.
+
+\begin{thebibliography}{9}
+
+\bibitem{StacksProject}
+The Stacks Project Authors,
+\emph{The Stacks Project},
+\url{https://stacks.math.columbia.edu/},
+Tags \code{00UC}, \code{01KY}, \code{01L0}, \code{01WG}, \code{02GH}, \code{033G}, \code{035E}, \code{035I}, \code{0806}, \code{080J}, \code{0BAK}.
+
+\bibitem{SwansonHuneke2006}
+I.~Swanson and C.~Huneke,
+\emph{Integral Closure of Ideals, Rings, and Modules},
+London Mathematical Society Lecture Note Series, vol.~336,
+Cambridge University Press, Cambridge, 2006.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,406 @@
+\chapter{Constructing an orthonormal frame}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\section{The complete orthonormal-frame extension producer}
+
+Let \(p\) be a prime and \(k\) a perfect field of characteristic
+\(p\). All the indicated embeddings are unital and respect the
+\(k\)-algebra structures. Let \(K/k\) be a field
+extension and \(P/k\) a nonarchimedean normed field extension, with a
+\(k\)-embedding \(\eta:K\hookrightarrow P\).
+
+\paragraph{The point and the full setting.}
+A ground \(G\) for a valuation \(v:K\to\mathbb R_{\geq0}\)
+consists of a subfield \(\kappa\subseteq K\), a finite absolute
+\(p\)-basis of \(\kappa\), finite generation of \(K\) over
+\(\kappa\), and triviality of \(v\) on \(\kappa^\times\).
+A finite family \(b_1,\ldots,b_d\in K\) is \(p\)-independent if
+\(\sum_i b_i a_i^p=0\) implies all \(a_i=0\).
+The valuation is thick when every such family admits a number
+\(c>0\) such that
+\[
+ c\,v(a_i)^p\leq v\!\left(\sum_jb_j a_j^p\right)
+ \qquad(a\in K^d,\ i\leq d).
+\]
+A small isometric point has a nontrivial thick \(v\), a ground
+\(G\), \(|\eta(g)|=v(g)\) for every \(g\in K\), and
+\[
+ |\eta(K)|<|\widetilde P|,\qquad
+ \aleph_0<|\widetilde P|,
+\]
+where \(\widetilde P\) is the residue field of the norm valuation.
+
+For all \(n,n',j,m\geq0\), retain the entire original
+\texttt{SettingWithHull} record \(T\) over \(\eta\), including its
+underlying \texttt{UltrametricSetting}, its ground approximation and
+all hull and cardinality clauses. The accompanying proof-free record
+file reproduces every field of these records, including
+\(P_0\subseteq N=T.K'\subseteq T.KK\subseteq P\), the maps
+\(\operatorname{tay},\Phi,\operatorname{st}\), the tuples
+\(u,\varepsilon,t\), the ground map and its bounds, the hull
+\(H\), its lift, the independent integral span, the specified
+\(p\)-bases and all algebraic finiteness clauses. The companion
+definitions of bounded coefficients, restricted series, Gauss variables,
+isometric extension and spherical completeness are unchanged.
+Set
+\[
+ \mathcal A=\overline{\langle N,\eta(K)\rangle_{\rm ring}}
+ \subseteq P,
+ \qquad \kappa_*=T.\operatorname{an}.\operatorname{kst}.
+\]
+
+\paragraph{Orthonormality over the unit ball.}
+The exact condition \(T.\operatorname{OrthonormalOverUnitBall}\)
+has the following quantifiers. Take any finite integral tuple
+\(y\in(T.KK)^d\) lying in \(\mathcal A\) and satisfying
+\[
+ |c_a|\leq\left|\sum_b c_b y_b\right|
+ \qquad(c\in N^d,\ a\leq d).
+\]
+For every big isometric extension \(i:P\hookrightarrow Q\) from the
+full source record, and every tuple of bounded coefficient series
+\(c_b\in Q[[Z_1,\ldots,Z_j]]\), one requires
+\[
+ \|c_a\|_{\rm G}\leq
+ \left\|\sum_b c_b(\operatorname{st}^{,i})\,
+                 \operatorname{tay}(y_b)^{,i}\right\|_{\rm G}
+ \qquad(a\leq d).
+\]
+Here superscript \(i\) acts on coefficients, substitution is the
+original formal substitution, and \(\|f\|_{\rm G}=\sup_I|f_I|\).
+No restriction to polynomial coefficients or to the original ambient
+field is made.
+
+\paragraph{The complete frame to be produced.}
+An orthonormal flag frame \(F\) contains the following data, with
+all fields retained literally in the companion record.
+\begin{enumerate}
+\item A positive length \(M\), a tuple \(h\in K^M\) starting
+with \(1\), and a lower triangular matrix \(A\) with entries in
+\(N\), nonzero diagonal entries in \(P_0\), and \(A_{00}=1\).
+The tuple \(x_a=\sum_bA_{ab}\eta(h_b)\) is integral and satisfies
+\(|c_a|\leq|\sum_b c_bx_b|\) for all \(c\in N^M\).
+\item Every \(z\in\mathcal A\) equals \(f(x)\) for a restricted
+series \(f\in N\langle Z_1,\ldots,Z_M\rangle\) with
+\(|f_I|\leq|z|\) for every coefficient.
+\item There is one integer \(D\) such that every integral
+\(G\in N[Z]\) with \(|G(x)|<1\) can be written modulo
+coefficientwise strictly small error as \(\sum_s H_sR_s\), where
+\(H_s,R_s\in N[Z]\) are integral, \(\deg R_s\leq D\), and
+\(|R_s(x)|<1\). The number of terms may depend on \(G\).
+\item A finite tuple \(h^1\) and a matrix \(a\) over \(N\)
+satisfy \(\eta(h^1_r)=\sum_ba_{rb}\eta(h_b)\). Every entry of
+\(T.\operatorname{tb}\) occurs in \(h^1\), and every entry of
+\(T.\operatorname{an}.\operatorname{ss}\) occurs in \(h\) or
+\(h^1\).
+\item The ring
+\(A_{\rm alg}=\langle\kappa_*,h,h^1\rangle_{\rm ring}\subseteq K\)
+has fraction field \(K\). There is a finite tuple \(v\) in this
+same ring such that \((T.\operatorname{tb},v)\) is an absolute
+\(p\)-basis of \(A_{\rm alg}\): every element has a unique
+\(p\)-monomial expansion with all coefficient roots in
+\(A_{\rm alg}\).
+\item A finite list of polynomials over \(\kappa_*\) generates
+exactly the kernel of evaluation at \((h,h^1)\). The source's
+additional field \texttt{gen} is \texttt{True} and is retained with
+precisely that content.
+\end{enumerate}
+
+\begin{theorem}[Complete orthonormal-frame extension]
+\label{thm:pff-orthonormal-frame-extension}
+For every prime \(p\) and perfect field \(k\) of characteristic
+\(p\), the entire predicate
+\texttt{OrthonormalFrameExtension k p} holds.
+Explicitly, for every small isometric point as above, every
+\(n,n',j,m\), and every full setting with hull \(T\),
+\(T.\operatorname{OrthonormalOverUnitBall}\) holds. Moreover, for
+every \(r\geq0\) and every tuple
+\(h^0=(h^0_0,\ldots,h^0_r)\in K^{r+1}\) with \(h^0_0=1\)
+whose images are linearly independent over \(N\), there is a
+complete orthonormal flag frame \(F\) satisfying all the fields
+above, with
+\[
+ r+1\leq F.M,\qquad F.h_s=h^0_s\quad(0\leq s\leq r).
+\]
+The entries remain in their prescribed order. No unresolved frame,
+enlargement or finite-pair producer is added as a hypothesis.
+\end{theorem}
+
+\paragraph{The six input theorems.}
+The six complete predicates available for this theorem are
+\path{ForallOrthonormal}, \path{ExistsOrthonormalFlagBasis},
+\path{FiniteOverHullOfLarge}, \path{TateSpanOfFlagBasis},
+\path{FrameExtendsIndependent}, and
+\path{RestrictionIsometricRingHom}. Their exact source definitions,
+full quantifier wrappers and acceptance identities accompany this
+statement packet. In particular, the existing antecedent in
+\path{FrameExtendsIndependent} is not silently discarded, and the
+two separate clauses of \path{IsLarge}, the whole
+\path{ReductionFinite} condition and the exact coefficient bounds
+in \path{HasTateSpan} are all retained.
+
+No conclusion about \path{FrameEnlargesToDatum} or
+\path{FinitePairsOfWound} is part of this theorem. Their exact
+two-input and fourteen-input producer obligations are recorded separately.
+
+
+
+\section{Proof of the complete frame extension}
+
+% BEGIN PROOF: thm:pff-orthonormal-frame-extension
+\begin{proof}[Proof of Theorem~\ref{thm:pff-orthonormal-frame-extension}]
+Fix all the quantified data and the entire setting \(T\). Write
+\(N=T.K'\), \(L=T.KK\), and
+\[
+ \mathcal H(g)=T.H.\operatorname{ex}(g)
+ \in P[[Z_1,\ldots,Z_m]]\qquad(g\in K),
+\]
+where the top intermediate field in the source is identified with
+\(K\). The six input predicates recalled after the theorem have
+already been proved at the required scopes. In particular,
+\texttt{ForallOrthonormal} applied to this \(T\) gives the entire
+first conclusion, \(T.\operatorname{OrthonormalOverUnitBall}\).
+Denote it by \(\mathcal O_T\).
+
+We first make explicit the scalar compatibility needed to use an
+orthonormal flag. The accepted restriction predicate supplies
+\[
+ R:L\longrightarrow P[[Z_1,\ldots,Z_m]],
+ \qquad R(z)=T.\operatorname{restrictTaylor}(z),
+\]
+which preserves addition and multiplication and satisfies
+\(R(c)=C(c)\) for every \(c\in N\). Here \(C(c)\) is the
+constant power series. In particular \(R(0)=0\), since
+\(R(0)=R(0)+R(0)\). For \(c\in N\) and \(z\in L\),
+\[
+ R(cz)=C(c)R(z)=cR(z).
+ \tag{1}
+\]
+Thus \(R\) is \(N\)-linear. This assertion is on the field
+\(L\); it does not apply the map outside its domain. The full
+record gives \(N\subseteq L\) and \(\eta(K)\subseteq L\), so
+the \(N\)-span of any finite subset of \(\eta(K)\) is contained
+in \(L\).
+
+The defining lift identity of the setting gives
+\[
+ R(\eta(g))=\mathcal H(g)\qquad(g\in K).
+ \tag{2}
+\]
+Consequently, if \(h=(h_1,\ldots,h_M)\) is any finite tuple and
+\(\eta(g)=\sum_a c_a\eta(h_a)\) with \(c_a\in N\), then
+\[
+ \mathcal H(g)=\sum_a c_a\mathcal H(h_a).
+ \tag{3}
+\]
+This follows by applying \(R\) to the finite equality inside
+\(L\), using (1) and (2). In particular
+\[
+ \eta(g)\in\operatorname{span}_N\{\eta(h_a)\}
+ \ \Longrightarrow\
+ \mathcal H(g)\in\operatorname{span}_N\{\mathcal H(h_a)\}.
+ \tag{4}
+\]
+No assertion of \(P\)-linearity is made or needed.
+
+We now verify, for every finite subset \(S\subseteq K\), the
+whole antecedent in the already proved
+\texttt{FrameExtendsIndependent}. The hull record supplies, for each
+\(1\leq l\leq m\), a finite expression
+\[
+ Z_l=\sum_{g\in C_l}\alpha_{l,g}\mathcal H(g),
+ \qquad C_l\subseteq K\text{ finite},\quad\alpha_{l,g}\in P.
+ \tag{5}
+\]
+Indeed its coordinate clause places \(Z_l\) in the \(P\)-linear
+span of all the hull values, and an algebraic span consists of finite
+linear combinations.
+
+The independent integral span clause of \(T\) supplies one tuple
+\(y_1,\ldots,y_m\) of power series such that
+\[
+ y_l=\sum_{g\in D_l}\beta_{l,g}\mathcal H(g),
+ \qquad D_l\subseteq K\text{ finite},\quad\beta_{l,g}\in N,
+ \qquad \|y_l\|_{\rm G}\leq1,
+ \tag{6}
+\]
+and, for every polynomial \(G\in P[T_1,\ldots,T_m]\) and every
+multi-index \(I\),
+\[
+ |G_I|\leq\|G(y_1,\ldots,y_m)\|_{\rm G}.
+ \tag{7}
+\]
+The integral assertion in (6) is coefficientwise, exactly as in the
+source clause. There is no change of the tuple in (6) or of the
+polynomials allowed in (7).
+
+Form the finite subset
+\[
+ S^+=S\ \cup\bigcup_{l=1}^{m}(C_l\cup D_l).
+ \tag{8}
+\]
+Use \texttt{ExistsOrthonormalFlagBasis} with the underlying complete
+base setting, the large valued field supplied by \(T.\operatorname{big}\),
+the empty prescribed independent family, and the finite set \(S^+\).
+It gives a length \(M\), a tuple \(h\in K^M\) and a matrix
+\(A\) satisfying all clauses of
+\texttt{IsOrthonormalFlagBasis}, together with
+\[
+ \eta(g)\in\operatorname{span}_N\{\eta(h_a):a<M\}
+ \qquad(g\in S^+).
+ \tag{9}
+\]
+An empty prescribed family is linearly independent, so this is within
+the exact accepted quantifiers. Let
+\(E=\operatorname{span}_N\{\mathcal H(h_a):a<M\}\).
+By (4) and (9), all \(\mathcal H(g)\) with \(g\in S^+\)
+belong to \(E\).
+
+Equations (5) now put each \(Z_l\) in the \(P\)-linear span of
+the \(\mathcal H(h_a)\): substitute the finite \(N\)-linear
+expressions just obtained and regard their coefficients as elements
+of \(P\). Equations (6) put every \(y_l\) in \(E\) itself,
+because their coefficients lie in \(N\). Their coefficient bounds
+and all the Gauss inequalities (7) remain exactly as supplied by
+\(T\). These are the two complete clauses of
+\(T.\operatorname{IsLarge}(h)\). Notice the different scalar fields:
+the coordinate span is over \(P\), and the independent integral
+span is over \(N\).
+
+Apply the accepted \texttt{FiniteOverHullOfLarge} to
+\(T,\mathcal O_T,h,A\), the full orthonormal-flag assertion and
+this full largeness assertion. We obtain
+\(T.\operatorname{ReductionFinite}(h,A)\), with all its integral
+coefficient bounds and its strictly small error. Next apply the accepted
+\texttt{TateSpanOfFlagBasis} to the same \(T,h,A\) and this
+reduction-finiteness assertion. For
+\[
+ x_a=\sum_bA_{ab}\eta(h_b)
+\]
+it gives the entire \(T.\operatorname{HasTateSpan}(m,x)\),
+including the Gauss tuple, one finite family of generators in
+\(\mathcal A\), and coefficient bounds by the exact norm of each
+element represented. Finally (9) holds for every \(g\in S\),
+since \(S\subseteq S^+\).
+
+We have therefore proved the following assertion for every finite
+\(S\subseteq K\), with no additional hypothesis: there are
+\(M,h,A\) forming an orthonormal flag, satisfying both
+\(T.\operatorname{IsLarge}(h)\) and the entire Tate-span condition,
+and spanning \(\eta(S)\) over \(N\). This is precisely the
+antecedent of \texttt{FrameExtendsIndependent}. That already accepted
+predicate now applies to any prescribed tuple \(h^0\) in the theorem.
+It produces the complete \texttt{OrthonormalFlagFrame} \(F\), an
+inequality \(r+1\leq F.M\), and
+\(F.h_s=h^0_s\) for each \(s\leq r\). Its conclusion includes
+every analytic representation, uniform relation-degree bound, auxiliary
+tuple, ring \(p\)-basis, polynomial-kernel and normalization field
+listed in the theorem. None of those fields is replaced by a weaker
+span condition here.
+
+Together with \(\mathcal O_T\), this proves both conjuncts of the
+desired predicate. If \(m=0\), the tuples and unions indexed by
+\(l\) are empty; (5)--(8) and the argument remain valid. The
+orthonormal flag used to satisfy the antecedent may have length zero
+when its spanning requirement permits it; the final frame extends a
+tuple of length \(r+1\geq1\), so its own length is positive.
+The nontriviality, thickness and residue-cardinality assumptions of the
+small point have remained among the quantified hypotheses throughout.
+The argument needs no additional consequence of them after the full
+setting and the six accepted predicates have been supplied.
+\end{proof}
+% END PROOF: thm:pff-orthonormal-frame-extension
+
+
+
+\section{Controls on the assembly}
+
+\paragraph{Fixing the coefficient field.}
+The scalar condition in (1) is essential for the span implication used
+in the proof. Let \(N=P=\mathbb F_5(t)\) and consider the unital
+ring map
+\[
+ R:N\longrightarrow P[[X]],\qquad t\longmapsto t+X.
+\]
+It is well-defined on rational functions because every nonzero
+polynomial in \(t+X\) has a nonzero constant coefficient in
+\(P\). The element \(t\) belongs to the \(N\)-span of \(1\),
+but \(R(t)=t+X\) does not belong to the \(N\)-span of
+\(R(1)=1\), which consists of constant series. Thus additivity and
+multiplicativity alone do not justify (4). The accepted restriction
+predicate contains exactly the additional assertion that \(N\) maps
+to constant series.
+
+\paragraph{The two finite-support families.}
+Spanning the originally requested finite set alone need not span the
+hull coordinates. In the vector space with basis \(1,X\), the
+family \(1\) spans the requested set \(\{1\}\), but does not
+span \(X\). The independent integral tuple has its own support
+requirement as well. These are failures of the corresponding truncated
+linear assertions; they are not counterexamples to the theorem with its
+full setting. The union (8) explicitly retains the coordinate supports
+and the independent integral supports before the flag is chosen.
+
+\paragraph{The scalar fields in largeness.}
+The first span clause in \texttt{IsLarge} is over \(P\), and must
+not be silently strengthened to a span over \(N\). For example take
+\(N=\mathbb F_5\), \(P=\mathbb F_{25}=\mathbb F_5(\theta)\)
+with \(\theta^2=2\). In the one-dimensional \(P\)-space with
+basis \(e\), the vector \(e\) belongs to
+\(\operatorname{span}_P\{\theta e\}\), since
+\(\theta^{-1}=3\theta\), but not to
+\(\operatorname{span}_N\{\theta e\}\). The proof uses
+\(N\)-linear transport followed by \(P\)-linear combinations
+only for the coordinate clause, and keeps \(N\) coefficients for
+the second clause.
+
+\paragraph{Integral bounds do not replace the Gauss inequalities.}
+The integral tuple \(y=0\) satisfies every coefficient bound by
+one, but the polynomial \(G(T)=T\) has a coefficient of norm one
+and \(\|G(y)\|_{\rm G}=0\). Thus boundedness alone cannot supply
+the second half of largeness. The proof retains the same entire tuple
+and all its polynomial inequalities from the source record.
+
+\paragraph{Finite diagnostics and degenerate cases.}
+The accompanying program performs 854 exact finite diagnostics:
+500 linear-transport calculations over four finite fields, 200 nested
+span calculations with the two distinct scalar fields
+\(\mathbb F_5\subset\mathbb F_{25}\), 150 support-union checks
+including zero hull dimension, and four checks of the step failures
+above. These test finite algebra and field distinctions, not the
+previously accepted analytic theorems. The proof itself handles the
+empty intermediate family and \(m=0\); the final prescribed family
+always has length \(r+1\geq1\). No finite computation is claimed
+to certify the general producer or the six earlier input proofs.
+
+
+
+\section{Ingredients of the frame construction}
+We use six facts.
+\begin{itemize}
+\item Taylor restriction is an isometric ring homomorphism,
+and an orthonormal flag basis exists.
+\item Orthonormality follows from Theorem~\ref{thm:pff-forall-orthonormal}.
+\item For finiteness over the hull use Theorem~\ref{thm:pff-finite-over-hull}.
+\item For Tate span use Theorem~\ref{thm:pff-tate-span-of-flag-basis}.
+\item For extension of an independent frame use Theorem~\ref{thm:pff-frame-extends}.
+\end{itemize}
+Each is used at its full original scope. The antecedent in the last
+predicate is proved here for every finite subset; it is not assumed as
+an additional unknown producer. The proof gives the required finite
+support construction and verifies both scalar fields and all largeness
+clauses before invoking the accepted reduction and Tate-span inputs.
+The next construction enlarges a frame to a datum
+(Theorem~\ref{thm:pff-frame-enlarges-to-datum}).
+The finiteness assertion for pairs concerns all points with
+the same base values, including points in different blocks.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p79-anonymous} Anonymous author, \emph{Resolution}, source commit
+\path{32627f6d12354ea639356e1ab151e8c55f4b5273}; the exact target,
+record and input-definition paths are recorded with this component.
+\end{thebibliography}\endgroup
+\endgroup

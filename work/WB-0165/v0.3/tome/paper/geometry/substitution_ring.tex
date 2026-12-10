@@ -1,0 +1,280 @@
+\section{Weierstrass division in the finite-parameter substitution ring}
+\label{sec:subst-ring}
+
+We translate the anonymous author's analytic ring before using its
+geometry in PFF. Let $\Omega$ be an algebraically closed complete
+nonarchimedean real-valued field, with nontrivial absolute value. Let
+$F\subset\Omega$ be a coefficient field: the absolute value is trivial
+on $F$, and every element of the valuation ring has the same residue as
+some element of $F$. Thus $F$ maps isomorphically to the residue field.
+It is infinite. Indeed a monic polynomial over $F$ has a root in
+$\Omega$ of absolute value at most one; replacing that root by its
+representative in $F$ makes the polynomial value have absolute value
+less than one. That value lies in $F$, so it is zero. Hence $F$ is
+algebraically closed, and in particular infinite.
+
+For $a\geq0$, let $S_a^\circ$ be the set of series of the form
+\[
+ f(X)=G(y,X),\qquad
+ G\in F[[Y_1,\ldots,Y_k,X_1,\ldots,X_a]],\qquad
+ y\in\Omega^k,\quad |y_i|<1,
+\]
+where $k$ is finite and substitution in $Y$ is performed coefficient
+by coefficient. Put $S_a=\Omega S_a^\circ$, meaning the set of scalar
+multiples of members of $S_a^\circ$. We write
+$\|f\|_{\mathrm G}=\sup_m|[X^m]f|$ when the coefficients are bounded.
+This ring is defined by a finite number of substitution parameters;
+we do not identify it with all bounded series on the open unit polydisc.
+
+\paragraph{Provenance.}
+The definitions are \texttt{MemIntegralSubstSeries} and
+\texttt{MemSubstSeries} in the anonymous source's
+\path{Desingularization/LogResolution/FFiniteResolution/WeierstrassDivision/SubstSeriesDefs.lean}.
+We follow the proofs in \path{WeierstrassDivision.lean},
+\path{LinearChangeOfVariables.lean} and \path{KrullDimension.lean}
+in that directory, with exact declarations listed below. The classical
+formal division theorem is cited to Hauser--Rond, \emph{Artin
+Approximation}, Appendix A, Theorem A.6(i) and Remark A.4, p.~58,
+version dated 11 March 2013, opened at the author's site. That statement
+credits Bourbaki, \emph{Alg\`ebre commutative}, Chapter VII. We use
+formal-power-series Noetherianity in the precise form of Stacks
+Lemma 10.31.2, Tag \href{https://stacks.math.columbia.edu/tag/0306}{0306}, pp.~63--64.
+The extra work here is passage through actual valued substitution,
+including the finite normalization parameters and uniqueness estimates.
+
+\begin{lemma}\label{lem:subst-basic}
+The sets $S_a^\circ$ and $S_a$ are subrings of $\Omega[[X]]$.
+The first contains every constant of absolute value at most one and
+every series over $F$; the second contains every constant in $\Omega$.
+Every member of $S_a$ converges at every point of the open unit
+polydisc, where evaluation is a ring homomorphism. If $f\in S_a^\circ$,
+then $\|f\|_{\mathrm G}\leq1$, and
+\[
+ |f(z)|\leq1,\qquad
+ |f(z')-f(z)|\leq\max_i|z'_i-z_i|
+\]
+for $z,z'$ in that polydisc.
+\end{lemma}
+\begin{proof}
+For a fixed finite parameter tuple choose $\rho<1$ bounding all
+$|y_i|$. Each summand defining a coefficient of $G(y,X)$ has absolute
+value at most $\rho^{|\nu|}$. There are finitely many multi-indices
+of any bounded total degree, so these coefficient sums converge and
+have absolute value at most one. Two substitutions can be represented
+using the union of their parameter tuples. Addition, multiplication and
+negation of their formal series then give those operations after
+substitution: the double sums in the product converge unconditionally
+by the same total-degree bound. This proves the integral ring assertion.
+
+If $|c|\leq1$, choose $\lambda\in F$ with $|c-\lambda|<1$. The formal
+polynomial $\lambda+Y$ evaluated at $Y=c-\lambda$ represents $c$.
+Series over $F$ use no parameters. To add $cf$ and $dg$ with integral
+$f,g$, suppose first that $c\ne0$ and $|d|\leq|c|$. The constant
+$d/c$ is integral, so $cf+dg=c(f+(d/c)g)$ belongs to $S_a$.
+Interchanging the summands handles the other case, and zero scalars
+cause no difficulty. Multiplication and negation are immediate. All
+constants are scalar multiples of the integral constant one.
+
+For an open-polydisc point $z$, choose $\sigma<1$ bounding its coordinate
+values. Each monomial term of an integral series has value at most
+$\sigma^{|m|}$, so evaluation converges. For a representation $G(y,X)$,
+the combined substitution converges by the bound
+$\max(\rho,\sigma)^{|\nu|+|m|}$. Regrouping proves the ring identities.
+On the closed unit polydisc a monomial satisfies
+$|z'^m-z^m|\leq\max_i|z_i'-z_i|$, by the difference-of-powers identity
+and a telescoping product. Apply the ultrametric inequality to partial
+sums and pass to their limits. This proves the Lipschitz bound and the
+evaluation bound; scalar multiples give convergence for every $S_a$.
+\end{proof}
+
+\begin{lemma}\label{lem:subst-uniform-reduction}
+If $f=G(y,X)\in S_a^\circ$ and $H(X)=G(0,X)\in F[[X]]$, then some
+$0\leq\rho<1$ satisfies
+\[
+ |[X^m](f-H)|\leq\rho\quad\hbox{for every }m.
+\]
+Thus coefficientwise reduction of an integral substitution series has
+a uniform gap below one.
+\end{lemma}
+\begin{proof}
+Take $\rho$ bounding the finitely many parameter values, with $\rho=0$
+for an empty tuple. The difference contains only terms of positive
+parameter degree. Each has value at most $\rho$, and the convergent
+sum has the same bound. The bound does not depend on $m$.
+\end{proof}
+
+\begin{lemma}\label{lem:subst-normalize}
+For every nonzero $f\in S_a$ there is $\mu\in\Omega^\times$ such that
+$f/\mu\in S_a^\circ$ has nonzero reduction in $F[[X]]$. In particular
+the coefficient norm of $f$ is attained and equals $|\mu|$.
+\end{lemma}
+\begin{proof}
+It suffices first to treat $f=G(y,X)$ integral, since an initial scalar
+can be included in $\mu$. Write
+$G(Y,X)=\sum_m g_m(Y)X^m$. The ideal generated by all $g_m$ in the
+Noetherian ring $F[[Y]]$ is generated by finitely many of them, say
+$g_{m_1},\ldots,g_{m_s}$. Choose formal series $b_{mj}(Y)$ with
+\[
+ g_m=\sum_{j=1}^s b_{mj}g_{m_j}.
+\]
+Evaluation at $y$ bounds every $|b_{mj}(y)|$ by one. Therefore the
+largest of the finitely many values $|g_{m_j}(y)|$ bounds every
+coefficient of $f$. It is positive because $f\ne0$. Let
+$\mu=g_{m_{j_0}}(y)$ attain this largest value, and put
+$u_j=g_{m_j}(y)/\mu$. Each $u_j$ is integral. Write
+$u_j=\lambda_j+w_j$ with $\lambda_j\in F$ and $|w_j|<1$.
+
+Consider the formal series in the original parameters and these finitely
+many new parameters,
+\[
+ G'(Y,W,X)=\sum_m\sum_{j=1}^s
+              b_{mj}(Y)(\lambda_j+W_j)X^m.
+\]
+This is a well-defined formal series: the sum in $j$ is finite and
+each coefficient of $X^m$ is a formal series in $(Y,W)$. Its value at
+$(y,w)$ is $f/\mu$, coefficient by coefficient. Thus $f/\mu$ is an
+integral substitution series. Its $m_{j_0}$-coefficient is one, so its
+reduction is nonzero. All its coefficients have value at most one.
+This proves both conclusions.
+\end{proof}
+
+\begin{lemma}\label{lem:subst-linear-prepare}
+For nonzero $f\in S_a$, $a>0$, there are $A\in\operatorname{GL}_a(F)$,
+$\mu\in\Omega^\times$ and $D\geq0$ such that
+$\mu^{-1}f(AX)$ is integral and its reduction $H$ satisfies
+\[
+ H(0,\ldots,0,X_a)=X_a^D U(X_a),\qquad U(0)\ne0.
+\]
+Linear substitutions by $\operatorname{GL}_a(F)$ preserve both rings
+and the open unit polydisc.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:subst-normalize}. In its nonzero reduction take
+the first nonzero homogeneous part $P$ of total degree $D$. Since
+$F$ is infinite, choose $v\in F^a$ with $P(v)\ne0$ and $v_a\ne0$;
+the nonzero polynomial $P(X)X_a$ cannot vanish at all $F$-points.
+Take $A$ to have its first $a-1$ columns the corresponding standard
+basis vectors and its last column $v$. Its determinant is $v_a\ne0$.
+The first nonzero coefficient of $H(AX)$ on the last coordinate axis
+is $P(v)$ in degree $D$, as required.
+
+Replacing the formal $X$ variables in a representation $G(Y,X)$ by
+$AX$ is legitimate because the substituted linear forms have zero
+constant term. It gives the same evaluated series. This proves
+preservation; the inverse matrix gives equality of the rings.
+All matrix entries, and all entries of its inverse, have absolute
+value at most one, so both maps preserve the open unit polydisc.
+\end{proof}
+
+\begin{proposition}\label{prop:subst-division}
+Let $f,g\in S_{a+1}^\circ$. Suppose the reduction $H$ of $f$ is regular
+in $X_{a+1}$ of order $D$, as in Lemma~\ref{lem:subst-linear-prepare}.
+There are unique $q\in S_{a+1}$ and $r\in S_a[X_{a+1}]$ with
+$\deg_{X_{a+1}}r<D$ such that $g=qf+r$. The constructed $q$ and the
+coefficients of $r$ belong to the integral substitution rings.
+\end{proposition}
+\begin{proof}
+Represent $f$ and $g$ with one combined finite parameter tuple $y$,
+by formal series $G_f(Y,X)$ and $G_g(Y,X)$ over $F$.
+Coefficientwise reduction identifies $G_f(0,X)$ with $H$: the
+difference of the two proposed $F$ coefficients has value less than
+one, hence is zero. Thus $G_f$, viewed as a series in $X_{a+1}$ over
+the complete local ring $F[[Y,X_1,\ldots,X_a]]$, is a formal
+Weierstrass divisor of order $D$. The classical formal division
+theorem gives
+\[
+ G_g=QG_f+R,\qquad
+ R\in F[[Y,X_1,\ldots,X_a]][X_{a+1}],\quad \deg R<D.
+\]
+Substituting $y$ gives the asserted integral $q$ and $r$.
+
+Uniqueness after substitution needs an estimate, since substitution
+itself need not be injective. Suppose $qf+r=0$, with $q\in S_{a+1}$
+and the prescribed degree bound on $r$. Write $f=H+h$, where all
+coefficients of $h$ have values at most some $\rho<1$ by
+Lemma~\ref{lem:subst-uniform-reduction}. Choose $C$ bounding the
+coefficients of $q$.
+
+We first record a coefficient fact. If all coefficients of $QH+R$
+have values at most $s$, and $\deg_{X_{a+1}}R<D$, then every
+coefficient of $Q$ has value at most $s$. Order a monomial by the
+pair consisting of its total degree in the first $a$ variables and
+then its degree in $X_{a+1}$. In the coefficient at
+$X^mX_{a+1}^D$ of $QH+R$, the desired coefficient $Q_m$ is
+multiplied by the nonzero degree-$D$ axis coefficient of $H$, whose
+value is one. Every other nonzero summand contains a coefficient of
+$Q$ earlier in this order: either the $H$ term has positive first
+degree, or it is an axis term of degree greater than $D$.
+The axis terms of degree less than $D$ vanish. The remainder makes
+no contribution. Induction and the ultrametric inequality therefore
+give $|Q_m|\leq s$. Each predecessor sum in a fixed coefficient is
+finite, so the induction is valid.
+
+Now $qH+r=-qh$. If the coefficients of $q$ are bounded by
+$C\rho^n$, those of the right side are bounded by $C\rho^{n+1}$.
+The coefficient fact improves the bound on $q$ to $C\rho^{n+1}$.
+Starting at $n=0$, we obtain this bound for all $n$, hence $q=0$.
+Then $r=0$. Subtracting two divisions proves uniqueness.
+\end{proof}
+
+\begin{theorem}\label{thm:subst-noetherian}
+The ring $S_a$ is Noetherian for every $a$. For each prime ideal
+$\mathfrak q\subset S_a$ there are $d\leq a$ and an invertible linear
+change of coordinates over $F$ such that the induced map
+$S_d\longrightarrow S_a/\mathfrak q$ is injective and finite.
+\end{theorem}
+\begin{proof}
+We induct on $a$. The ring $S_0$ is $\Omega$, so the assertions hold
+there. For nonzero $f\in S_{a+1}$, normalize and change coordinates
+as in Lemma~\ref{lem:subst-linear-prepare}. Division shows that
+$S_{a+1}/(f)$ is generated as an $S_a$-module by
+$1,X_{a+1},\ldots,X_{a+1}^{D-1}$ in those coordinates. Indeed any
+dividend can first be scaled to be integral, divided, and scaled
+back. The change of coordinates can then be reversed.
+
+Let $I$ be a nonzero ideal and choose $0\ne f\in I$. By induction
+$S_a$ is Noetherian, so the finite module $S_{a+1}/(f)$ is
+Noetherian over it. In particular $I/(f)$ has finitely many
+$S_a$-module generators. Lift them to $I$ and adjoin $f$; the
+resulting finite set generates $I$ as an $S_{a+1}$-ideal. The zero
+ideal is already finitely generated. This proves Noetherianity.
+
+For normalization, if $\mathfrak q=0$ use $d=a+1$ and the identity.
+Otherwise choose $0\ne f\in\mathfrak q$ and use the finite map
+just constructed. Contract $\mathfrak q$ to a prime $\mathfrak p$
+in the changed copy of $S_a$. By induction, after a linear change
+of its first $a$ coordinates there is an injective finite map
+$S_d\longrightarrow S_a/\mathfrak p$. The map
+$S_a/\mathfrak p\longrightarrow S_{a+1}/\mathfrak q$ is injective
+by the definition of contraction, and finite because its target is
+a quotient of the finite module $S_{a+1}/(f)$. Composition gives
+an injective finite map from $S_d$. Extending the first-coordinate
+change by the identity on the last coordinate and composing with
+the initial change gives one matrix in $\operatorname{GL}_{a+1}(F)$,
+exactly as the source's normalization predicate requires.
+\end{proof}
+
+\paragraph{From algebra to zero sets.}
+The following sections prove the maximal-ideal description, identify
+the normalization dimension with Krull dimension, establish integral
+closedness, and prove the non-isolation and boundary-growth assertions.
+Those arguments use the finite-parameter ring just constructed.
+
+\paragraph{Exact anonymous declarations followed.}
+In \path{LinearChangeOfVariables.lean}, we follow
+\path{SubstSeries.RegularInLastVariable.exists_smul_substInl_evalInlZero_ne_zero},
+\path{exists_isRegularInLastVar_linearChangeSeries}, and
+\path{weierstrassPreparation_of_isCoefficientField}.
+In \path{WeierstrassDivision.lean}, we follow
+\path{SubstSeries.WeierstrassDivision.exists_weierstrass_division},
+\path{weierstrassDivisionExists},
+\path{norm_coeff_le_of_norm_coeff_mul_add_le}, and
+\path{weierstrassDivisionUnique}.
+In \path{KrullDimension.lean}, we follow
+\path{SubstSeries.Dimension.exists_finite_generators_mod_of_ne_zero},
+\path{isNoetherianRing_substSeries}, and
+\path{exists_hasDimension_of_isPrime}.
+All are under the namespace
+\path{Desingularization.LogResolution.FFiniteRings.WeierstrassNoetherNormalization}.
+This reconstruction is source-exposed. Its separate targeted
+proof checks are recorded; no Lean-kernel check is asserted.

@@ -1,0 +1,380 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,left=18mm,right=18mm,top=19mm,bottom=19mm,headheight=19pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+  pdftitle={Structural and Editorial Reorganization Blueprint for RES\_HUMAN\_1},
+  pdfauthor={Gemini 4 Neon (Google), extra high effort}]{hyperref}
+
+\microtypesetup{protrusion=false}
+\linespread{1.03}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0.18em}
+
+% Restrained publication palette
+\definecolor{ink}{HTML}{134D58}
+\definecolor{inkbg}{HTML}{EEF6F7}
+\definecolor{inkrule}{HTML}{8CB9C1}
+\definecolor{amber}{HTML}{8A5000}
+\definecolor{amberbg}{HTML}{FDF6E7}
+\definecolor{emerald}{HTML}{135E38}
+\definecolor{emeraldbg}{HTML}{EAF7F0}
+\definecolor{coral}{HTML}{992921}
+\definecolor{coralbg}{HTML}{FDF0EE}
+\definecolor{slate}{HTML}{3F4B59}
+\definecolor{slatebg}{HTML}{F3F5F8}
+\definecolor{muted}{HTML}{596573}
+
+% Section typography
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection.}{0.5em}{}[\vspace{2pt}{\color{inkrule}\hrule height 0.5pt}]
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink!90!black}}{\thesubsection.}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{5.5pt plus 1.5pt minus 1.5pt}{2.5pt plus 1pt}
+
+% Running headers/footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}\textsc{Structural \& Editorial Blueprint for \texttt{RES\_HUMAN\_1}}}
+\fancyhead[R]{\footnotesize\color{muted}\textsc{WB-0165 / v0.3 (cp09, 225 Chapters)}}
+\fancyfoot[C]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{inkrule}\leaders\hrule height \headrulewidth\hfill}}
+
+% Semantic macros
+\newcommand{\code}[1]{\texorpdfstring{\nolinkurl{#1}}{#1}}
+\newcommand{\fname}[1]{\mbox{\texttt{#1}}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\ol}[1]{\overline{#1}}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Gm}{\mathbb{G}_m}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ==============================================================================
+% TITLE BLOCK & PROVENANCE BOX
+% ==============================================================================
+\noindent{\color{ink}\footnotesize\bfseries WB-0165 / VERSION 0.3 EDITORIAL ARCHITECTURE\hfill 10 DECEMBER 2026}\par
+\vspace{3pt}
+\noindent{\color{ink}\hrule height 1.1pt}\par
+\vspace{6pt}
+\noindent{\LARGE\bfseries\color{ink} Structural and Editorial Reorganization Blueprint for \texttt{RES\_HUMAN\_1}\par}
+\vspace{2.5pt}
+\noindent{\large\color{slate} Turning a 1,900-Page Chronological Working Volume into a Six-Book Logical Monograph Without Loss of Information\par}
+\vspace{6pt}
+
+\noindent
+\fcolorbox{inkrule}{inkbg}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\footnotesize
+\textbf{Provenance, Authorship, and Scope.}\quad
+The underlying formal mathematics belongs solely to the \textbf{anonymous author} of the 6~December 2026 Lean~4 repository \fname{Resolution} (posted without claim by Bhargav Bhatt and J\'anos Koll\'ar).
+The 1,900-page working reconstruction (\fname{TOME.pdf}, \fname{RES\_HUMAN\_1\_C3} checkpoint~09, 10~December 2026, 19:31~UTC, 225~chapters, 1,913~statements, 49/49 coarse rows proved) was produced by \textbf{GPT-6 Astra (OpenAI), ChatGPT Pro mode}, incorporating cross-model proof packs by \textbf{Gemini 4 Neon (Google) at extra high effort} and earlier contributions by \textbf{Claude Opus 5.5}.
+This blueprint was prepared by \textbf{Gemini 4 Neon (Google) at extra high effort} from a machine-verified chapter-by-chapter audit of checkpoint~09.
+\textbf{No human has checked this blueprint or the underlying working proof.}
+Dedicated to the public domain under \textbf{CC0 1.0 Universal}.
+\end{minipage}}
+
+\vspace{6pt}
+
+\noindent
+At checkpoint~09, the mathematical closure of the 49-row coarse register is complete at stated scope (49/49~proved with AI nonwriter checks, 0~open rows, 0~overfull boxes, 0~missing characters).
+The remaining editorial problem (recorded in \fname{GATES.md} items~6--8) is \emph{structural}: how to present 1,900--2,200~pages of technical algebraic geometry so that a human mathematician can read, navigate, and referee it efficiently \textbf{without removing any proofs, without condensing arguments into cliff notes, and without losing provenance or negative controls}.
+This blueprint diagnoses the exact chronological fragmentation of \fname{TOME.tex}, maps all 225~chapters unambiguously into a \textbf{Prologue + Six-Book Logical Monograph + Four Appendices}, distinguishes safe deduplications from distinct parallel proofs that should be preserved, and grounds all 49~mechanisms in the verified human mathematical literature.
+
+% ==============================================================================
+% SECTION 1: DIAGNOSIS OF CHECKPOINT 09
+% ==============================================================================
+\section{Quantitative Diagnosis of the 1,900-Page Working Volume}\label{sec:diagnosis}
+
+Machine inspection of \fname{TOME.tex} and \fname{TOME.toc} at checkpoint~09 reveals 1,913~registered statements across 225~chapters (1,007~lemmas, 633~theorems, 183~propositions, 64~corollaries, 33~definitions, 5~remarks; 7.14~MB of chapter \LaTeX{}).
+Because chapters were prepended as successive sessions closed open rows, \fname{TOME.tex} reads in \textbf{reverse chronological authoring order} across five strata (Table~\ref{tab:strata}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l r r l r >{\raggedright\arraybackslash}p{5.25cm}@{}}
+\toprule
+\textbf{Current Stratum} & \textbf{Pages} & \textbf{Ch.} & \textbf{Filename Prefix} & \textbf{Bytes} & \textbf{Mathematical Contents} \\
+\midrule
+Opening block (no \texttt{\textbackslash part}) & 14--684 & 50 & \code{01_tangent}..\code{50_gaussring} & 2,911,703 & Newest C3 closures (\code{PFF}/\code{PF}/\code{SC}/\code{SCF}, \code{MC-*}, \code{OV-I01..I08}, \code{OV-D01..D17}, \code{FF-14.14-B}, Packs 003--005) \\
+Parts I--IV & 685--947 & 34 & \code{earlier_01}..\code{35} & 979,630 & C2 components (\code{PFF}, \code{PF}, \code{SC}, \code{FF-*}, \code{OV-J01..J04}, embedding estimates) \\
+Parts V--XIV & 948--1713 & 121 & \code{prior_000}..\code{156} & 3,248,243 & C1 components (substitution rings, hulls, Taylor pairs, Henselian charts, moving ground, words, descent) \\
+Part XV & 1714--1752 & 9 & \code{prior_026}..\code{045} & 141,761 & \textbf{Historical / comparison drafts} (\emph{Comparison. \dots}) embedded inside the main chapter numbering \\
+Part XVI & 1753--1897 & 11 & \code{fields_01}..\code{11} & 475,009 & \textbf{Foundational early-field arguments} (91 recovered entries) placed at the very end of the volume \\
+\midrule
+\textbf{Total} & \textbf{1,900} & \textbf{225} & (4 prefixes + index) & \textbf{7,756,346} & (Including front matter pp.~1--13 and index pp.~1898--1900) \\
+\bottomrule
+\end{tabular}
+\caption{Chronological stratification of \fname{TOME.tex} at \fname{RES\_HUMAN\_1\_C3} checkpoint~09.}
+\label{tab:strata}
+\end{table}
+
+Four concrete structural defects arise directly from Table~\ref{tab:strata}:
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Inverted logical dependency.} Opening page~14 plunges immediately into the highest-level C3 closures (\emph{Moving a point inside its fibre}, \emph{Taylor layers and the normal form}), whereas the elementary valued-field, Hahn-series, and substitution-ring prerequisites sit 1,740~pages later in Part~XVI (Ch.~215--225) and Parts~V--VII (Ch.~85--105).
+\item \textbf{671-page unlabelled front block.} Chapters~1--50 cross five distinct subfields (characteristic-$p$ polynomial families, mixed-characteristic tilting, functorial jet resolution over $\ZZ$, semistable local uniformization, and global semistable reduction) without a single \texttt{\textbackslash part} header.
+\item \textbf{Multi-zone fragmentation of single mathematical subjects.}
+  \code{PFF}/\code{PF} spans six separated blocks (Ch.~1--6, 8; Part~I; Part~IV; Parts~VI--VII; Part~XI; Part~XVI);
+  \code{SC}/\code{SCF} spans five blocks (Ch.~7; Part~II; Parts~VIII--IX; Parts~XII--XIV);
+  \code{FF-14.14-B} is split across Ch.~48, 74, and~139;
+  \code{OV-D16} is split across Ch.~39 and~49;
+  \code{OV-D17} is split across Ch.~38 and~50;
+  and Section~7 (\code{OV-D01}--\code{OV-D09}, Ch.~27--34) prints the terminal transfer (Ch.~27) before the valuation-ring differentials (Ch.~32) and wild one-variable step (Ch.~33) that feed it.
+\item \textbf{Repeated local setup and unisolated historical comparisons.} Independent \code{earlier_*} and \code{prior_*} chapters repeat macro definitions and multi-page standing hypotheses (\fname{GATES.md} item~7), while Part~XV (Ch.~206--214) places nine explicitly superseded/comparison drafts directly inside the numbered proof spine.
+\end{enumerate}
+
+% ==============================================================================
+% SECTION 2: FOUR NON-NEGOTIABLE EDITORIAL PRINCIPLES
+% ==============================================================================
+\section{Guiding Editorial Principles}\label{sec:principles}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Zero proof deletion and zero cliff-notes condensation.} Every proved lemma, proposition, theorem, and corollary in \fname{TOME.tex} is retained with its full, line-by-line proof. Economy means removing navigational friction, repeated boilerplate hypotheses, and chronological fragmentation---never summarizing proofs away.
+\item \textbf{Strict bottom-up logical ordering across six modular Books.} Every Book depends only on the Prologue and earlier Books. A specialist in mixed characteristic (Book~IV), functorial resolution (Book~V), or semistable reduction (Book~VI) can enter directly using the Prologue's Standing-Definitions Registry as a black-box contract.
+\item \textbf{One canonical Standing-Definitions \& Notation Registry.} Recurring mathematical structures (frames, normalized links $\calL$, chains of formal flows, stable ideals, property~(R), thick/thin valuations, wound frames, Cohen bases, double charts, discrete forms, log charts) are defined \emph{once} in the Prologue and cited by tag throughout Books~I--VI.
+\item \textbf{Clean four-way separation of Canonical Spine vs.\ Appendices.}
+  Books~I--VI carry pure mathematical proofs grounded in human terminology and citations;
+  \textbf{Appendix~A} preserves Part~XV (Ch.~206--214) and negative controls verbatim;
+  \textbf{Appendix~B} consolidates the 244-row human bibliography and classical-input gates;
+  \textbf{Appendix~C} attaches \emph{Things the AIs Noticed That May Be Worth a Human Look};
+  and \textbf{Appendix~D} records the machine-verified Lean~4 \code{file:line} concordance without cluttering main-body prose.
+\end{enumerate}
+
+% ==============================================================================
+% SECTION 3: VISUAL REORGANIZATION DIAGRAM & 225-CHAPTER MAP
+% ==============================================================================
+\section{The Six-Book Logical Architecture (All 225 Chapters Accounted For)}\label{sec:sixbooks}
+
+Figure~\ref{fig:reorg} summarizes the lossless permutation from the current chronological strata of \fname{TOME.tex} into the six logical Books and four Appendices. Table~\ref{tab:sixbooks} gives the exact mapping of all 225~chapters (225/225 accounted for, 0~dropped).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  x=0.90cm, y=0.95cm,
+  >=Stealth,
+  src/.style={rectangle, rounded corners=2pt, draw=slate, fill=slatebg,
+    text width=4.25cm, align=left, font=\scriptsize, inner sep=3.0pt, minimum height=0.86cm},
+  warn/.style={rectangle, rounded corners=2pt, draw=coral, fill=coralbg,
+    text width=4.25cm, align=left, font=\scriptsize, inner sep=3.0pt, minimum height=0.86cm},
+  tgt/.style={rectangle, rounded corners=2pt, draw=ink, fill=inkbg,
+    text width=5.65cm, align=left, font=\scriptsize, inner sep=3.0pt, minimum height=0.86cm},
+  app/.style={rectangle, rounded corners=2pt, draw=amber, fill=amberbg,
+    text width=5.65cm, align=left, font=\scriptsize, inner sep=3.0pt, minimum height=0.86cm},
+  arr/.style={->, line width=0.6pt, draw=ink!80!black, rounded corners=2pt},
+  warr/.style={->, dashed, line width=0.65pt, draw=coral, rounded corners=2pt}
+]
+
+% Headers
+\node[font=\footnotesize\bfseries\color{slate}] at (2.35, 9.75) {Current \texttt{TOME.tex} (Reverse Chronological)};
+\node[font=\footnotesize\bfseries\color{ink}] at (13.35, 9.75) {Target Six-Book Monograph (Bottom-Up Logical)};
+
+% Left column: current strata
+\node[src] (s1) at (2.35, 8.65) {\textbf{Opening Block (Ch.\ 1--50, 671 pp.)}\\No \texttt{\textbackslash part}; C3 closures across 5 fields};
+\node[src] (s2) at (2.35, 7.25) {\textbf{Parts I--IV (Ch.\ 51--84, 263 pp.)}\\C2: \code{PFF}, \code{SC}, \code{FF-*}, \code{OV-J01..J04}};
+\node[src] (s3) at (2.35, 5.85) {\textbf{Parts V--VII, XI (Ch.\ 85--105, 141--147)}\\C1: Subst.\ rings, hulls, Taylor pairs};
+\node[src] (s4) at (2.35, 4.45) {\textbf{Parts VIII--X, XII--XIV (Ch.\ 106--140, 148--205)}\\C1: Hahn words, Henselian/moved charts};
+\node[warn] (s5) at (2.35, 3.05) {\textbf{Part XV (Ch.\ 206--214, 39 pp.)}\\Historical comparison / superseded drafts};
+\node[src] (s6) at (2.35, 1.65) {\textbf{Part XVI (Ch.\ 215--225, 145 pp.)}\\Foundational early-field arguments};
+
+% Right column: target Books + Appendices
+\node[tgt] (b0) at (13.35, 8.95) {\textbf{Prologue:} Reader's Guide v2, Theorems A--M, \textbf{Standing-Definitions Registry}};
+\node[tgt] (b1) at (13.35, 7.75) {\textbf{Book I (69 ch.):} Equal-Char-$p$ Valuation Theory \& Approx.\ Flows (\code{PF}, \code{PFF})};
+\node[tgt] (b2) at (13.35, 6.55) {\textbf{Book II (80 ch.):} Hahn Stable Charts \& $F$-Finite 1-Var.\ Step (\code{SC}, \code{SCF}, \code{FF-*})};
+\node[tgt] (b3) at (13.35, 5.35) {\textbf{Book III (4 ch.):} Weak Factorization in Char.\ $p$ (\code{OV-J04} $\to$ \code{J01..J03}, Thm.\ J)};
+\node[tgt] (b4) at (13.35, 4.15) {\textbf{Book IV (11 ch.):} Mixed-Char.\ Log Principalization (\code{MC-*} + \code{A-TEMKIN}, Thms.\ A--C)};
+\node[tgt] (b5) at (13.35, 2.95) {\textbf{Book V (8 ch.):} Functorial Resolution over $k$ and $\ZZ$ (\code{OV-I01..I08}, Thm.\ I)};
+\node[tgt] (b6) at (13.35, 1.75) {\textbf{Book VI (23 ch.\ + 8 exp.):} Semistable Reduction over Every DVR (\code{OV-D01..D17}, Thms.\ D--G)};
+\node[app] (ba) at (13.35, 0.55) {\textbf{Appendices A--D:} A: Part~XV Archive $\cdot$ B: Human Lit.\ $\cdot$ C: Human-Look Notes $\cdot$ D: Lean Map};
+
+% Clean orthogonal routing in the central channel x in [5.4, 9.7]
+\draw[arr] (s6.east) -- (5.45, 1.65) -- (5.45, 7.95) -- (b1.west |- 0,7.95);
+\draw[arr] (s3.east) -- (6.00, 5.85) -- (6.00, 7.60) -- (b1.west |- 0,7.60);
+\draw[arr] (s4.east |- 0,4.65) -- (6.55, 4.65) -- (6.55, 6.55) -- (b2.west);
+\draw[arr] (s4.east |- 0,4.25) -- (6.95, 4.25) -- (6.95, 4.00) -- (b4.west |- 0,4.00);
+\draw[arr] (s2.east |- 0,7.45) -- (b1.west |- 0,7.45);
+\draw[arr] (s2.east |- 0,7.25) -- (7.65, 7.25) -- (7.65, 6.35) -- (b2.west |- 0,6.35);
+\draw[arr] (s2.east |- 0,7.05) -- (8.00, 7.05) -- (8.00, 5.35) -- (b3.west);
+\draw[arr] (s1.east |- 0,8.95) -- (b0.west);
+\draw[arr] (s1.east |- 0,8.75) -- (8.45, 8.75) -- (8.45, 7.80) -- (b1.west |- 0,7.80);
+\draw[arr] (s1.east |- 0,8.60) -- (8.75, 8.60) -- (8.75, 6.75) -- (b2.west |- 0,6.75);
+\draw[arr] (s1.east |- 0,8.45) -- (9.05, 8.45) -- (9.05, 4.30) -- (b4.west |- 0,4.30);
+\draw[arr] (s1.east |- 0,8.30) -- (9.35, 8.30) -- (9.35, 2.95) -- (b5.west);
+\draw[arr] (s1.east |- 0,8.15) -- (9.65, 8.15) -- (9.65, 1.75) -- (b6.west);
+\draw[warr] (s5.east) -- (6.28, 3.05) -- (6.28, 0.55) -- (ba.west);
+
+\end{tikzpicture}
+\caption{Lossless reorganization of all 225 chapters of \fname{TOME.tex} from reverse-chronological authoring strata into the Prologue, Six Logical Books, and Appendices A--D. Note especially Part~XVI moving from the end to the start of Book~I and Part~XV moving out of the main numbered spine into Appendix~A.}
+\label{fig:reorg}
+\end{figure}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{longtable}{@{}l >{\raggedright\arraybackslash}p{4.35cm} r >{\raggedright\arraybackslash}p{4.65cm} >{\raggedright\arraybackslash}p{5.35cm}@{}}
+\caption{Complete lossless mapping of all 225 chapters of checkpoint~09 \fname{TOME.tex} into the Six-Book Monograph and Appendices (225/225 chapters accounted for, 0 dropped).}
+\label{tab:sixbooks}\\
+\toprule
+\textbf{Slot} & \textbf{Target Book / Part Title} & \textbf{Ch.} & \textbf{Current \texttt{TOME.tex} Chapters} & \textbf{Rows Covered \& Editorial Notes} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Slot} & \textbf{Target Book / Part Title} & \textbf{Ch.} & \textbf{Current \texttt{TOME.tex} Chapters} & \textbf{Rows Covered \& Editorial Notes} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\footnotesize\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+P & \textbf{Prologue:} Reader's Guide, Theorems A--M, Standing Definitions & --- & Front matter, \code{FINDINGS.tex}, \code{ADOPTED_HEADLINE_STATEMENTS.tex} & Single global definition registry eliminating repeated boilerplate across Books~I--VI. \\
+\midrule
+I.1 & Large valued fields, substitution rings, nearly orthogonal bases & 14 & Part~XVI (Ch.\ 215--225), Part~V (Ch.\ 85--86), Ch.\ 51 & Moves foundational early-field arguments (91 entries) from back to front; hosts \code{HISTORICAL_NOTES.tex}. \\
+I.2 & Ground frames, polynomial hulls \& pairs of Taylor maps & 24 & Part~VI (Ch.\ 87--95), Part~VII (Ch.\ 96--105), Part~IV (Ch.\ 80--84) & \code{PFF-OrthonormalFrameExtension}, \code{PFF-FrameEnlargesToDatum}, embedding stability. \\
+I.3 & Artin--Schreier towers, triangular actions \& terminal obstruction & 31 & Part~XI (Ch.\ 141--147), Part~I (Ch.\ 52--69), Ch.\ 1--6, Ch.\ 8 & \code{PFF-FinitePairsOfWound}, \code{PFF}, \code{PF} (\code{thm:c3-pff}, \code{cor:c3-pf}, \code{pff_implies_pf}). \\
+\midrule
+II.1 & Hahn fields, finite word systems \& Henselian stable charts & 34 & Part~XII (Ch.\ 148--166), Part~VIII (Ch.\ 106--120) & Word absorption calculus; fix pending heading on Ch.\ 107 (\code{lem:sc32-etale-presentation}). \\
+II.2 & Descent through finite charts \& moving ground fields & 41 & Part~XIII (Ch.\ 167--188), Part~XIV (Ch.\ 189--205), Part~IX (Ch.\ 121--137), Part~II (Ch.\ 70--73), Ch.\ 7 & \code{SC} (\code{thm:c3-ordinary-axes}) and \code{SCF} (\code{cor:c3-all-ground-stabilization}). \\
+II.3 & $F$-finite one-variable step, chart steps \& forward stability & 5 & Ch.\ 75, Ch.\ 74, Ch.\ 138, Ch.\ 139, Ch.\ 48 & \code{FF-14.5-CHART}, \code{FF-14.8-FACTORIZATION}, \code{FF-14.14-A}, \code{FF-14.14-B}; merge Ch.\ 48+139. \\
+\midrule
+III & Weak factorization \& birational cobordism in char.\ $p$ & 4 & Ch.\ 79, Ch.\ 76, Ch.\ 77, Ch.\ 78 & Put combinatorial base \code{OV-J04} (Ch.\ 79) first, then \code{OV-J01}, \code{OV-J02}, \code{OV-J03} (Theorem~J). \\
+\midrule
+IV & Mixed-characteristic local log principalization \& char.\ 0 bridge & 11 & Ch.\ 9--18, Ch.\ 140 & All 9 \code{MC-*} rows (already in exact dependency order) plus \code{A-TEMKIN} bridge (Ch.\ 140). \\
+\midrule
+V.1 & Functorial resolution over perfect fields (char.\ $p$) & 4 & Ch.\ 19, Ch.\ 20, Ch.\ 21, Ch.\ 22 & \code{OV-I04}, \code{OV-I01}, \code{OV-I02}, \code{OV-I03} (already in exact dependency order). \\
+V.2 & Functorial resolution over $\Spec\ZZ$ \& corollaries & 4 & Ch.\ 23, Ch.\ 24, Ch.\ 25, Ch.\ 26 & \code{OV-I05} (smooth equivariance, Grothendieck \S9.5), \code{OV-I06}, \code{OV-I07}, \code{OV-I08} (Theorem~I). \\
+\midrule
+VI.1 & Semistable local uniformization over valued fields (Theorem~F) & 8 & Ch.\ 32, 29, 28, 30, 31, 33, 34, 27 & Reordered strictly bottom-up: \code{D09} $\to$ \code{D03/04/05} $\to$ \code{D06/07} $\to$ \code{D02/08} $\to$ \code{D01}. \\
+VI.2 & Residue-char.-$p$ global pipeline over $\calO_{\ol{F}}$ (S0--S7) & 13 & Ch.\ 40 (D14), 35, 41, 45--46, 36, 42--44, 47, 37, 40 (D15), 39+49 & Ordered S1 $\to$ S3/S4 $\to$ S2 (\code{D18}) $\to$ S5 $\to$ S6--S7; merge Ch.\ 39+49; pair with Track~B expositions \code{OV_D10..D16}. \\
+VI.3 & Residue-char.-0 branch: Kummer covers \& Gauss rings & 2 & Ch.\ 38 + Ch.\ 50 & Merge Ch.\ 38 and Ch.\ 50 into one unified \code{OV-D17} chapter; pair with \code{OV_D17_HUMAN_EXPOSITION}. \\
+\midrule
+App.\ A & Historical formulations, comparisons \& negative controls & 9 & Part~XV (Ch.\ 206--214) & Relocated verbatim out of main numbered stream; zero counterexamples deleted. \\
+App.\ B & Human-literature grounding \& classical-input ledger & --- & \code{LITERATURE.tsv} (244 rows), \code{CLASSICAL_INPUT_GATES.tsv} & Consolidates all human citations and tracks sole open documentary gate \code{D18} (KKMS II.\S1). \\
+App.\ C & \emph{Things the AIs Noticed That May Be Worth a Human Look} & --- & \code{THINGS_FOR_HUMANS_TO_LOOK_AT.pdf} & Literature discrepancies, hidden proof mechanisms, open interfaces left to humans. \\
+App.\ D & Machine-verified Lean~4 concordance \& AI check ledger & --- & \code{CHECK_EVENTS.tsv}, \code{STEPS.tsv}, \code{PROVENANCE_PENDING.tsv} & Exact Lean \code{file:line} traceability separated cleanly from main-body mathematical prose. \\
+\end{longtable}
+\endgroup
+
+% ==============================================================================
+% SECTION 4: DEDUPLICATION VS PARALLEL-PROOF PRESERVATION RULES
+% ==============================================================================
+\section{What to Merge vs.\ What to Preserve Side-by-Side}\label{sec:dedup}
+
+Removing genuine redundancy must never destroy distinct mathematical proofs. Table~\ref{tab:merge} sets a sharp boundary between safe structural consolidation and parallel proofs that should remain explicitly intact.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.05cm} >{\raggedright\arraybackslash}p{2.95cm} >{\raggedright\arraybackslash}p{5.35cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Concrete Locations in cp09} & \textbf{Action} & \textbf{Rationale} \\
+\midrule
+Intake-split single proofs & Ch.\ 38 + Ch.\ 50 (\code{OV-D17}); Ch.\ 39 + Ch.\ 49 (\code{OV-D16}); Ch.\ 48 + Ch.\ 139 (\code{FF-14.14-B}); Ch.\ 40 (\code{D14}/\code{D15}) & \textbf{Merge / split} along mathematical seams & Ch.\ 49--50 were appended solely because Packs~003--004 arrived late; merging restores logical unity with zero dropped lemmas. \\
+Repeated boilerplate setup & Local macro \texttt{\textbackslash def} headers \& repeated standing hypotheses in \code{earlier_*} / \code{prior_*} & \textbf{Hoist to Prologue P.3} \& global preamble & Removes dozens of pages of duplicated definitions (\fname{GATES.md} item~7) while keeping every theorem hyperlinked to exact hypotheses. \\
+Historical / comparison drafts & Part~XV (Ch.\ 206--214, \code{prior_026}..\code{045}) & \textbf{Move to Appendix~A} (do not delete) & Prevents readers mistaking superseded/refuted relaxations for active spine steps while preserving full audit evidence. \\
+Distinct parallel proofs & (i)~\code{OV-D14}: Temkin reduced-fibre vs.\ Gauss-ring normalization; (ii)~\code{PFF}: elementary vs.\ Milne/Brion unipotent polynomiality; (iii)~Sec.~9 vs.\ Sec.~5 char-$p$ engines & \textbf{Keep both} with cross-references & Independent proofs have distinct hypothesis footprints (e.g., Gauss-ring defectlessness in \code{OV-D14}/\code{D17} avoids importing Temkin's relative-curves theorem). \\
+\bottomrule
+\end{tabular}
+\caption{Deduplication policy distinguishing safe structural merges from valuable alternative proofs.}
+\label{tab:merge}
+\end{table}
+
+% ==============================================================================
+% SECTION 5: HUMAN-LITERATURE GROUNDING MATRIX
+% ==============================================================================
+\section{Human-Literature Grounding Across All 49 Mechanisms}\label{sec:litmap}
+
+Table~\ref{tab:litmap} grounds all seven major proof blocks in the 244 verified bibliography rows of \fname{LITERATURE.tsv} and the live-verified Section~8 references, separating (1)~direct human theorems imported into the proof, (2)~nearest human literature compared or sharpened, and (3)~new mechanisms reconstructed from the anonymous Lean code.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.55cm} >{\raggedright\arraybackslash}p{4.55cm} >{\raggedright\arraybackslash}p{4.55cm} >{\raggedright\arraybackslash}p{4.85cm}@{}}
+\caption{Human-literature grounding across all 49 reconstructed mechanisms (checkpoint~09 \code{LITERATURE.tsv}, \code{D_GATES.md}, and \code{CLASSICAL_INPUT_GATES.tsv}).}
+\label{tab:litmap}\\
+\toprule
+\textbf{Book / Block} & \textbf{Direct Human Theorems Imported} & \textbf{Nearest Literature Compared / Generalized} & \textbf{New Mechanisms in the Anonymous Proof} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Book / Block} & \textbf{Direct Human Theorems Imported} & \textbf{Nearest Literature Compared / Generalized} & \textbf{New Mechanisms in the Anonymous Proof} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\footnotesize\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\textbf{Book I:} \code{PF}, \code{PFF} (\code{.001}, \code{.003}, \code{.047}--\code{.051}) &
+Poonen (1993) max.\ complete fields (Case~1b repaired); Bosch (2014) \S2.2 Tate algebras; Ben Yaacov (2014) Thm.~9 (incomplete-base repair); Boucksom--Eriksson (2021) Lem.~1.12; Conrad AV notes; Milne (2022) Thm.~17.64 \& Brion (\code{splitsolvable}); Sambale (2026) Thm.~9.7; Stacks \code{07P2} (fixed), \code{090W}. &
+Hasse \& F.~K.\ Schmidt (1937); Kiehl (1969) near-orthogonal $p$-bases; van der Put (1973) Prop.~7.3 (sharp $\alpha^{n(p-1)}$ bound); Matsumura (1982) \& Hoffmann--Kowalski (2014); Kuhlmann (2010, 2018); Kedlaya (2016); Poineau (2013); Scholze (2026); Ein--Lazarsfeld--Musta\c{t}\u{a} (2004); Lipshitz (2000). &
+Simultaneous universal deck action on Taylor fibres; 13-input descending induction on Taylor hulls; visible-line vs.\ formal-flow dichotomy; infinite-deck Artin--Schreier polynomial family; terminal Gauss obstruction; finite-parameter substitution-ring division. \\
+\midrule
+\textbf{Book II:} \code{SC}, \code{SCF}, \code{FF-*} (\code{.002}, \code{.004--008}) &
+Abramovich--Temkin (2017) Thm.~4.5.1 torification; Artin approximation / G-ring algebraization (Stacks); Bosch--G\"untzer--Remmert (1984) \S5.3.3; Kuhlmann (2010) Generalized Stability. &
+Knaf--Kuhlmann (2005) \& Cutkosky (2022) Abhyankar LU; Temkin (2013) inseparable LU; Cutkosky (2015) counterexamples; Elliott (2012); Sharifi. &
+Flow-letter word-absorption calculus over real Hahn fields $\kappa((t^\RR))$; pushed valuation \& Jacobian dropping corank; all-ground stabilization over moving $F$-finite grounds; forward-stable closure transport (\code{FF-14.14-B}) \& absolute Elkik--Tougeron algebraization. \\
+\midrule
+\textbf{Book III:} \code{OV-J01..J04} (\code{.026--029}) &
+W\l{}odarczyk (2003, 2020) $\Gm$-cobordism \& barycentric marking; Morelli-style $\pi$-desingularization (self-contained). &
+Abramovich--Karu--Matsuki--W\l{}odarczyk (2002); Nizio\l{} (2006) toroidal log blowups. &
+Char.-$p$ toroidalizing towers via log-monomial principalization; \code{SncSimplicial} global orthant embedding; model-to-scheme realization of normalized Rees blowups; circuit-exchange toric weak factorization. \\
+\midrule
+\textbf{Book IV:} \code{MC-*} (\code{.009--017}) &
+Scholze (2011) Prop.~3.8; Scholze--Weinstein (2020) Thm.~6.2.11; Bhatt--Morrow--Scholze (2019) Lem.~3.2--3.3; Abramovich--Temkin (2017) Thm.~4.5.1; Hochster--Jeffries (2024) Lem.~4.6--4.7; Temkin (2012, 2017) \code{A-TEMKIN}. &
+Dine--Ishizuka (2024) Thm.~3.5; Saito (2022) \& Takeuchi (2026) Frobenius--Witt differentials; Koll\'ar (2019) toroidal hulls; Nizio\l{} (2006); Fantini (2018); Temkin (2017) metric uniformization; Scholze MO~387531. &
+Zero-induction mixed-char.\ principalization importing all inductive strength from char.\ $p$ via over-base tilt frames, double charts, window dictionary W1--W4, polydisc sections, Schwarz-contraction interpolating ideals, and $p$-derivation chart towers. \\
+\midrule
+\textbf{Book V:} \code{OV-I01..I08} (\code{.018--025}) &
+Temkin (2017) Thm.~1.1.11 (\code{I09}); Temkin (2011) \S5.1 smooth-atlas lifting; Abramovich--Temkin (2017); W\l{}odarczyk (2020) \S\S4.3--4.5; Bell--Ghioca--Reichstein (2014); Kedlaya (2013/2015) Witt norms (Lem.~5.10 repaired); Grothendieck SGA~7~I \S9.5 (\code{Grot34}). &
+Bierstone--Milman (2007); Cossart--Jannsen--Saito (2013); Cossart--Piltant--Schober (2026); Denef--Loeser (1998) \& Ein--Musta\c{t}\u{a} (2008) jets; Brion (2026 \code{env.pdf}) nonsmooth obstruction; Mart\'inez-N\'u\~nez (2026). &
+Invariant-free strict-length ($\le \dim V$) functorial resolution via Frobenius-truncated jets, frame-groupoid quotients, noncommuting block frames, coloured Laurent boundary principalization, integer window ideals, first-order Witt lifts, and 54-step log descent over $\ZZ$. \\
+\midrule
+\textbf{Book VI.1:} \code{OV-D01..D09} (\code{.030--038}) &
+Scholze (2011) Lem.~3.4 \& Thm.~3.7; BMS (2019) Lem.~3.2--3.3; Bouis (2023) Cartier smoothness; Kuhlmann (2010) Generalized Stability; Marker (2018) (Lem.~3.22 char-$p$ norm repaired). &
+Temkin (2013) inseparable LU; Temkin (2017) $p$-alterations. &
+Semistable local uniformization (Theorem~F) over algebraically closed countably valued fields of residue char.\ $p$: thin/narrow vs.\ broad split, valued-ground additive flows, overconvergent models, Weierstrass slices, wild 1-var.\ potential, 5-stage untilting. \\
+\midrule
+\textbf{Book VI.2--3:} \code{OV-D10..D17} (\code{.039--046}) &
+Temkin (2010) Thm.~3.5.5 reduced-fibre normalization (\code{D14}); Abramovich--Temkin (2017) Thm.~4.5.1; Nagata (1966) \& Raynaud--Gruson (1971); Swanson--Huneke (2006) \S\S5.2, 6.8; Ambro (2015) Prop.~3.7 \& Thm.~3.8 (\code{D17}); KKMS (1973) Ch.~III (\code{D18}, Ch.~II \S1 Defs.~5--6 primary scan open); Stacks \code{02VL}, \code{02VN}, \code{03GE}, \code{054L}, \code{00NQ}, \code{025N}. &
+Temkin (2011) relative RZ spaces (Lem.~3.4.6 noted); Temkin (2016) altered LU; ALPT (2019) polystability (Thm.~5.2.11 noted); ALT (2019); Ulirsch (2016) Lem.~4.2; de Jong (1996) \S6; HPPS (2017) \& Liu (2021) triangulations; Qing Liu MO~83647. &
+Non-excellent DVR avoidance via conductor descent from $\calO_{\ol{F}}$; imperfect-base characteristic-free log-Hasse monomiality; rank-restricted high-rank open-tube strictness \& maximal $\QQ$-independent slice-down; $(4e\ell_k,3e\ell_k,2e,L_c)$-weighted vertical dilatations; Gauss-ring defectlessness \& direct \'etale Kummer models; componentwise ordinary blowups. \\
+\end{longtable}
+\endgroup
+
+% ==============================================================================
+% SECTION 6: ACTIONABLE EXECUTION ROADMAP FOR RES_HUMAN_1_C3
+% ==============================================================================
+\section{Actionable Execution Roadmap for \texttt{RES\_HUMAN\_1\_C3}}\label{sec:roadmap}
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Immediate zero-risk reordering (no re-proving required).}
+  Because every internal reference in \fname{TOME.tex} is symbolic (\texttt{\textbackslash label}/\texttt{\textbackslash ref}), reordering the \texttt{\textbackslash input\{chapters/...\}} lines in \fname{TOME.tex} into the Prologue + Six-Book sequence of Table~\ref{tab:sixbooks} and moving Part~XV (\code{prior_026}..\code{045}) after \texttt{\textbackslash appendix} preserves 100\% of cross-references while immediately fixing the inverted reading order and 671-page unlabelled front block.
+  At the same time, fold in the three minor text fixes already logged:
+  (a)~Ch.~107 heading (\code{lem:sc32-etale-presentation}: \emph{finite presentation}, not \emph{finite \'etale});
+  (b)~Rayner (1968) support-family repair in Ch.~8; and
+  (c)~Pack~12 (\code{in_010}) Theorem~\code{thm:d10-rank-restricted-fill} closing the \code{normal/D10_JOINS.md} rank-restricted caveat in Ch.~47.
+\item \textbf{Medium-term consolidation (closing \fname{GATES.md} items~6--8).}
+  Merge Ch.~38+50 (\code{OV-D17}), Ch.~39+49 (\code{OV-D16}), and Ch.~48+139 (\code{FF-14.14-B}); split Ch.~40 cleanly at the \code{OV-D14}/\code{OV-D15} seam; hoist repeated macro definitions and standing hypotheses from \code{earlier_*}/\code{prior_*} into the Prologue Standing-Definitions Registry (P.3).
+\item \textbf{Remaining open documentary and human-review gates.}
+  Close \code{D18} in \fname{CLASSICAL\_INPUT\_GATES.tsv} once a primary scan of KKMS~(1973) Ch.~II \S1 Definitions~5--6 is verified directly; continue whole-statement human provenance auditing (\fname{PROVENANCE\_PENDING.tsv}); and present the resulting six-book edition alongside \fname{READERS\_GUIDE\_V2.pdf} and \fname{THINGS\_FOR\_HUMANS\_TO\_LOOK\_AT.pdf} for human mathematical refereeing.
+\end{enumerate}
+
+\end{document}

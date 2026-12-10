@@ -1,0 +1,142 @@
+\chapter{A group law in the chosen charts}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section*{A witness to the group law}
+
+For a field \(\Omega\) with a multiplicative real-valued nonarchimedean valuation \(w\), and an intermediate field \(F\), write
+\[
+ \overline F^{\,w}=\{z\in\Omega:\ \forall\epsilon>0\ \exists f\in F,\ w(z-f)<\epsilon\},\qquad
+ F^h=\{z\in\overline F^{\,w}:z\text{ is separable algebraic over }F\}.
+\]
+This is the literal source definition, not an unproved identification with an abstract henselization: ResolutionAndUniformization.lean:68. Put
+\(d_F(T)=\inf_{f\in F}w(T-f)\). An extension \(E/F\) is immediate in the exact source sense if every nonzero \(e\in E\) has an \(f\in F\) with \(w(e-f)<w(e)\).
+
+For the remaining statements, \(\Omega\) is a nonarchimedean normed field over \(k\). A tuple \(a=(a_i)_{i<N}\) is a unit Gauss tuple over an isometric embedding \(\varphi:F\to\Omega\) if
+\[
+ \left|\sum_I\varphi(f_I)a^I\right|=\max_I|f_I|
+\]
+for every polynomial with coefficients in \(F\), including the zero polynomial with maximum zero. We abbreviate this to unit Gauss over \(F\) for the inclusion.
+
+The exact large-field record used below requires: the norm is trivial on \(k^\times\); every isometric \(k\)-embedding into \(\Omega\) of a finite-transcendence-degree intermediate field extends to an isometric \(k\)-automorphism of \(\Omega\); and over every such field \(F\), every finite tuple of positive prescribed radii admits a Gauss tuple in \(\Omega\). Only unit radii are used in this packet.
+
+An isometric family \(\Phi\) of \(K\) with parameter tuple \(a\) is an isometric \(k\)-automorphism \(g\) of \(\Omega\) fixing each \(a_i\), such that \(g(K(a)^h)=K(a)^h\). It moves a point \(P:K\to\Omega\) to \(Q\) at a tuple \(b\) if there is an isometric \(k\)-automorphism \(j\) of \(\Omega\) such that
+\[
+ j|_K=P,\qquad j(a)=b,\qquad Q=j\circ g|_K.
+\]
+The exact group-law predicate asserts the existence of \(c=(c_i)\in K^N\), with \(|c_i|\le1\), such that for any jointly unit Gauss \((a',a'')\) over \(K\), and any three moves
+\[
+ K\lhook\joinrel\longrightarrow\Omega\ \xrightarrow[\,a'\,]{\Phi}\ Q_1,
+ \qquad Q_1\xrightarrow[\,a''\,]{\Phi}Q_2,
+ \qquad K\lhook\joinrel\longrightarrow\Omega\ \xrightarrow[\,a'+a''+ca'a''\,]{\Phi}Q_3,
+\]
+there is a real \(\theta<1\) with
+\( |Q_3(f)-Q_2(f)|\le\theta|Q_2(f)|\) for every \(f\in K\). The point-nearness orientation is part of the specified group-law predicate.
+
+
+\section*{Statements}
+\begin{theorem}[The complete field-henselization closure predicate]\label{thm:sc-field-henselization}
+Let \(k\subset\Omega\) be any extension of fields and let \(w:\Omega\to\mathbb R_{\ge0}\) be a valuation. With the literal definition of \(F^h\) above, for every intermediate field \(F\):
+\begin{enumerate}
+\item \(F^h\) is an intermediate field containing \(F\).
+\item If \(L\) is an intermediate field contained in \(F^h\), then \(L^h\subset F^h\).
+\item The extension \(F^h/F\) is immediate, \((F^h)^h=F^h\), and \(d_{F^h}(T)=d_F(T)\) for every \(T\in\Omega\).
+\end{enumerate}
+Consequently all clauses of HenselizationIsImmediateIdempotent hold. In particular its original perfect-base, algebraically-closed-ambient, trivial-on-base producer is obtained without adding an input. These three extra source assumptions are not needed for this literal closure statement. Moreover \(j(F^h)=j(F)^h\) for any valuation-preserving automorphism \(j\) of \(\Omega\).
+\end{theorem}
+
+\begin{lemma}[Finite Gauss transport]\label{lem:sc-gauss-transport}
+Let \(a'\) and \(a''\) be finite tuples jointly unit Gauss over \(K\subset\Omega\).
+\begin{enumerate}
+\item The tuple \(a''\) is unit Gauss over \(K(a')\), and also over \(K(a')^h\).
+\item For \(c_i\in K\) with \(|c_i|\le1\), if the two tuples have the same length, then \(m_i=a'_i+a''_i+c_ia'_ia''_i\) is unit Gauss over \(K\).
+\item Suppose \(a\) is unit Gauss over \(F\), the field \(F(a)\) has finite transcendence degree over \(k\), \(\Omega\) is large over \(k\), and \(\varphi:F\to\Omega\) is an isometric \(k\)-embedding. If \(b\) is unit Gauss over \(\varphi\), there is an isometric \(k\)-automorphism \(j\) of \(\Omega\) with \(j|_F=\varphi\) and \(j(a_i)=b_i\).
+\end{enumerate}
+These assertions include empty tuples.
+\end{lemma}
+
+\begin{theorem}[Full group-law witnesses]\label{thm:sc-group-law-witnesses}
+Let \(\Omega\) be large over \(k\), let \(K\subset\Omega\) have finite transcendence degree over \(k\), let \(a\in\Omega^N\) be unit Gauss over \(K\), and suppose \(K(a)\) has finite transcendence degree over \(k\). Let \(\Phi\) be an isometric family with underlying automorphism \(g\), satisfying the exact group-law predicate above. Then there exist
+\[
+ c\in K^N,\quad a',a''\in\Omega^N,\quad Q_1,Q_2,Q_3:K\to\Omega,\quad
+ j',j'',j_m\in\operatorname{Aut}_k(\Omega),\quad\theta\in\mathbb R
+\]
+satisfying every clause below:
+\begin{enumerate}
+\item \(|c_i|\le1\), and \((a',a'')\) is jointly unit Gauss over \(K\).
+\item All three automorphisms preserve the norm. The maps \(j'\) and \(j_m\) fix \(K\) pointwise, while \(j''|_K=Q_1\).
+\item \(j'(a_i)=a'_i\), \(j''(a_i)=a''_i\), and \(j_m(a_i)=a'_i+a''_i+c_ia'_ia''_i\).
+\item \(Q_1=j'\circ g|_K\), \(Q_2=j''\circ g|_K\), and \(Q_3=j_m\circ g|_K\).
+\item \(\theta<1\) and \(|Q_3(f)-Q_2(f)|\le\theta|Q_2(f)|\) for every \(f\in K\).
+\item \(Q_2(K)\) and \(Q_3(K)\) are both contained in \(K(a',a'')^h\).
+\end{enumerate}
+This constructs the full GroupLawData record. It uses no unproved field-henselization producer: that producer is Theorem~\ref{thm:sc-field-henselization} above.
+\end{theorem}
+
+
+\section*{Proofs}
+\begin{proof}[Proof of Theorem~\ref{thm:sc-field-henselization}]
+The elements separable algebraic over \(F\) form a subfield. We recall the finite argument: if \(x,y\) are separable over \(F\), the finite tower \(F\subset F(x)\subset F(x,y)\) is separable, so all elements of \(F(x,y)\), including the sums, products and inverses in question, are separable over \(F\). The same finite-tower argument proves transitivity of separable algebraicity, even for infinite algebraic towers, by first retaining only the finitely many coefficients of a minimal polynomial.
+
+The closure \(\overline F^{\,w}\) is a subfield as well. Addition follows by approximating both summands within a prescribed positive error and applying the ultrametric inequality. For multiplication, approximate \(x\) by \(a\in F\) within \(\min(1,\epsilon/\max(1,w(y)))\). This bounds \(w(a)\) by \(\max(1,w(x))\). Approximate \(y\) by \(b\in F\) within \(\epsilon/\max(1,w(x))\). The identity
+\[
+ xy-ab=(x-a)y+a(y-b)
+\]
+then gives an error strictly below \(\epsilon\). If \(x\ne0\), choose \(a\in F\) with
+\[
+ w(x-a)<\min\{w(x),\epsilon w(x)^2\}.
+\]
+Then \(w(a)=w(x)>0\), and
+\(w(x^{-1}-a^{-1})=w(x-a)/w(x)^2<\epsilon\).
+Thus the intersection defining \(F^h\) is a field and contains \(F\).
+
+Suppose \(L\subset F^h\) and \(x\in L^h\). We do not assume \(F\subset L\). A separable polynomial over \(L\) annihilating \(x\) remains separable over \(F^h\); the minimal polynomial over \(F^h\) divides it. Thus \(x\) is separable algebraic over \(F^h\), and transitivity in the tower \(F\subset F^h\subset F^h(x)\) shows that \(x\) is separable algebraic over \(F\). Given \(\epsilon>0\), first choose \(l\in L\) with \(w(x-l)<\epsilon\), and then \(f\in F\) with \(w(l-f)<\epsilon\). Hence \(w(x-f)<\epsilon\), proving \(x\in F^h\). Taking \(L=F^h\) proves idempotence; the opposite inclusion is the already proved inclusion of every field in its closure.
+
+For any nonzero \(x\in F^h\), choose an approximant with error strictly below \(w(x)\). This is exactly immediacy in the source predicate.
+
+It remains to check the distance clause, which must not be discarded. Inclusion gives \(d_{F^h}(T)\le d_F(T)\). Fix \(x\in F^h\). If \(w(T-x)>0\), approximate \(x\) by \(f\in F\) with \(w(x-f)<w(T-x)\); then \(w(T-f)=w(T-x)\), so \(d_F(T)\le w(T-x)\). If \(w(T-x)=0\), approximation within every positive error gives \(d_F(T)=0\). Thus \(d_F(T)\) is a lower bound for all \(w(T-x)\) with \(x\in F^h\), proving the reverse inequality of infima.
+
+Finally, a valuation-preserving automorphism transports separable polynomial equations and arbitrary positive approximation bounds in both directions. It therefore takes precisely \(F^h\) onto \(j(F)^h\).
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-gauss-transport}]
+For (1), first write the finitely many coefficients of a polynomial in \(a''\) over \(K(a')\) over one nonzero polynomial denominator in \(a'\). Joint Gauss equality applied to the numerator, viewed successively as a polynomial in \(a''\) and \(a'\), gives exactly the maximum of the coefficient norms. Dividing by the common denominator proves the assertion over \(K(a')\).
+
+Now take a polynomial \(P=\sum_I f_I X^I\) with coefficients in \(K(a')^h\). If it is nonzero, put \(M=\max_I|f_I|>0\). Choose \(g_I\in K(a')\) with \(|f_I-g_I|<M\) for all coefficients. There are finitely many of them. At a coefficient attaining \(M\) we have \(|g_I|=M\), and all other \(|g_I|\le M\). Hence the Gauss equality just proved gives \(|\sum_Ig_I(a'')^I|=M\). Since every \(|a''_i|=1\), the difference from \(P(a'')\) has norm less than \(M\). The ultrametric inequality now gives \(|P(a'')|=M\). The zero polynomial requires no approximation.
+
+For (2), put \(F=K(a')\) and \(u_i=1+c_ia'_i\). The Gauss property of \(a'\) gives \(|u_i|=1\); in particular no \(u_i\) vanishes. The substitution
+\[
+ X_i\longmapsto a'_i+u_iX_i
+\]
+is an automorphism of the polynomial algebra over \(F\) preserving its unit Gauss norm. Indeed it and its inverse \(X_i\mapsto u_i^{-1}(X_i-a'_i)\) both have coefficients of norm at most one, so each gives one of the opposite norm inequalities. Evaluating at the unit Gauss tuple \(a''\) over \(F\) proves that \(m\) is unit Gauss over \(F\), and hence over \(K\).
+
+For (3), a unit Gauss tuple is algebraically independent. The assignment on coefficients given by \(\varphi\), together with \(a_i\mapsto b_i\), thus defines an injective homomorphism on the rational function field \(F(a)\). On polynomials it preserves the norm by the two Gauss identities; on quotients it does so by multiplicativity. Apply the automorphism-extension clause of the large-field record to this isometric embedding of \(F(a)\). All arguments remain valid for empty tuples, when the polynomial algebra is its coefficient field.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-group-law-witnesses}]
+Choose the coefficient tuple \(c\) supplied by the group-law predicate. The Gauss-existence clause of largeness supplies a jointly unit Gauss tuple \((a',a'')\) of length \(2N\) over \(K\). The transport lemma supplies \(j'\) fixing \(K\) and taking \(a\) to \(a'\). Define \(Q_1=j'\circ g|_K\). It is isometric.
+
+The family condition gives \(g(K)\subset K(a)^h\), because \(K\subset K(a)^h\). Covariance of the literal field henselization therefore gives
+\[
+ Q_1(K)\subset K(a')^h.
+\]
+By the first part of the transport lemma, \(a''\) is unit Gauss over this last field and therefore over the isometric image \(Q_1(K)\). Apply its third part to obtain \(j''\) with \(j''|_K=Q_1\) and \(j''(a)=a''\). Define \(Q_2=j''\circ g|_K\).
+
+The tuple \(m=a'+a''+ca'a''\) is unit Gauss over \(K\), by the second part of the lemma. The third part gives \(j_m\) fixing \(K\) and taking \(a\) to \(m\). Define \(Q_3=j_m\circ g|_K\). We have now produced the three moves required by the group-law predicate itself, not just maps with suggestive notation. Apply that predicate to obtain exactly the stated \(\theta<1\) and the near-point inequality in the required orientation.
+
+For the final record field put \(L=K(a',a'')\). Since \(K(a')\subset L\), the closure theorem gives \(K(a')^h\subset L^h\). Hence \(Q_1(K)\subset L^h\), and \(a''\subset L\subset L^h\). Consequently
+\[
+ Q_2(K)\subset \bigl(Q_1(K)(a'')\bigr)^h\subset (L^h)^h=L^h.
+\]
+The first inclusion follows by applying \(j''\) to \(g(K)\subset K(a)^h\); the second follows from the actual closure-under-subfields clause of the preceding theorem. Likewise
+\[
+ Q_3(K)\subset K(m)^h\subset L^h
+\]
+since \(m\subset L\). This verifies both henselian-membership clauses, and completes every field of GroupLawData.
+\end{proof}
+\endgroup

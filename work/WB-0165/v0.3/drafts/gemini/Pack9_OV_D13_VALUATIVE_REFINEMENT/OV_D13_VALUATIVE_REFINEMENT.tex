@@ -1,0 +1,626 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=green!45!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Interface Input}
+\newtheorem{convention}[theorem]{Convention}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{edgecase}[theorem]{Boundary Case}
+
+\DeclareRobustCommand{\code}[1]{\texorpdfstring{\ifmmode\text{\normalfont\ttfamily\small\nolinkurl{#1}}\else{\normalfont\ttfamily\small\nolinkurl{#1}}\fi}{#1}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\NBlow}{\operatorname{NBlow}}
+\newcommand{\Norm}{\operatorname{Norm}}
+\newcommand{\Res}{\operatorname{res}}
+\newcommand{\BC}{\operatorname{bc}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\NNR}{\mathbb{R}_{\ge 0}}
+\newcommand{\Oint}{\mathcal{O}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fq}{\mathfrak{q}}
+\newcommand{\fk}{\mathfrak{k}}
+\newcommand{\ft}{\mathfrak{t}}
+\newcommand{\fJ}{\mathfrak{J}}
+\newcommand{\cX}{\mathcal{X}}
+
+\title{\textbf{Row \code{OV-D13} (\code{OV8-VALUATIVE} + Steps S4--S5): Valuative Test, Global Log Model, Semistable Monomial Refinement, and Single-Ideal Blowup Composition}\\[0.4em]
+\large Lean-Exact Proof Pack for \code{RES_HUMAN_1_C3}}
+\author{Reconstructed from the anonymous 6 December 2026 Lean~4 repository\\
+by Gemini 4 Neon (Google), extra high effort}
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{quote}
+\small
+\textbf{Provenance, Attribution, and Verification Status.}
+This proof pack reconstructs row \code{OV-D13} (\code{OV8-VALUATIVE}: \code{LogBlowupProperties.valuativeTest} and \code{existsGoodNormalizedBlowup_of_formDescent}) together with the complete Step~S4--S5 bridge (\code{semistableRefinementOfMonomialization_of_levelProperties} and \code{existsSemistableBlowupForm_of_formDescent}, connecting directly into row \code{OV-D15}) from the anonymous 6~December~2026 Lean~4 formalization of resolution of singularities and semistable reduction (posted by Bhargav Bhatt and J\'anos Koll\'ar at \url{https://www.math.ias.edu/~bhatt/resolutions/index.html}; Bhatt and Koll\'ar posted the link and are not the authors).
+Every theorem statement, proof step, and Lean file/line anchor in this document and in the accompanying \code{STEPS.tsv} has been verified directly against the unpacked Lean~4 source tree (\code{Resolution/Desingularization/}).
+External combinatorial and commutative-algebra references are cross-checked against live-verified published sources and Stacks Project tags.
+\emph{No human has checked this paper.}
+All text and diagrams in this pack are dedicated to the public domain under \textbf{CC0~1.0 Universal}.
+\end{quote}
+
+\tableofcontents
+\bigskip
+
+%======================================================================
+\section{Overview, Pipeline Position (S3--S6), and Exact Contracts}
+\label{sec:overview}
+%======================================================================
+
+\subsection{Role of \code{OV-D13} and Elimination of Any S4--S5 Gap}
+\label{subsec:role}
+
+In the Section~8 semistable reduction pipeline (\code{FormDescent/LogChartBlowups/EtaleLocallyStandardReduction.lean:480--494} and \code{FormDescent/Toroidalization/SemistableReductionOfResolution.lean:19--31}), row \code{OV-D13} bridges the upstream relative-resolution engine (\code{OV-D10}--\code{OV-D12}, which delivers \code{RelativeExtensionForAllFrames}~$g$) directly into the finite-level descent pack \code{OV-D15} (\code{RES_HUMAN_1_C3_in_005}, which consumes \code{ExistsSemistableBlowupForm}~$g$).
+To ensure an unbroken chain from Step~S3 through Step~S7 without any missing bridge between \code{OV-D13} and \code{OV-D15}, this pack covers both halves of the transition:
+\begin{enumerate}[label=(\Alph*)]
+\item \textbf{Part~A (Core \code{OV8-VALUATIVE}, \S\S\ref{sec:valuative-test}--\ref{sec:good-model}):}
+Proves the rank-one valuative test \code{LogBlowupProperties.valuativeTest} over the non-Noetherian rank-one valuation base $\Oint_{E_b}$ (\code{LevelModels/LocalUniformization/DimensionFormula/ValuativeCriterion.lean:104}), packages a separated model $X$ with horizontal log coordinates into a rank-$0$ equivariant frame with trivial presentation chain (\code{TrivialGradingFrame.lean:14}), and applies \code{exists_normalizedBlowup_hasLogCoordinates} (\code{NormalizedBlowupLogCoordinates.lean:43}) to prove \code{existsGoodNormalizedBlowup_of_formDescent} (\code{ValuativeCriterion.lean:32}): there exists a coherent ideal sheaf $I$ on $X$ cosupported in $(\pi)$ such that \emph{every} point of $\NBlow(X, I)$ carries log coordinates (\code{ExistsGoodNormalizedBlowup}~$g$).
+\item \textbf{Part~B (Steps~S4--S5 Bridge to \code{OV-D15}, \S\S\ref{sec:semistable-refinement}--\ref{sec:blowup-composition}):}
+First proves \code{semistableRefinementOfMonomialization_of_levelProperties} (\code{FormDescent/ConcaveFunctionIdeals/LevelPropertiesOfDiscrete.lean:191}): starting from finitely many models $V_i$ whose points all carry log coordinates, spreads log coordinates to a common discrete subfield $L_{2,0}$, constructs the global conical polyhedral complex of vertical strata, applies the Knudsen--Mumford--Waterman triangulation theorem~\cite{KKMS1973} (\code{KnudsenMumfordWaterman}), extracts a $c$-th root of the uniformizer to form a ramified discrete level $L_0$, builds the coherent concave-function monomial ideal sheaf $\fk_i$, and verifies semistability and reduced special fibre on $\NBlow(V_i, \fk_i)$ (\code{ExistsSemistableMonomialRefinement}~$g$).
+Second proves \code{existsSemistableBlowupForm_of_formDescent} (\code{FormDescent/NormalizedBlowups/SemistableBlowupFormDescent.lean:26}): composes the two normalized blowups $\NBlow(\NBlow(X_i, I_i), \fk_i) = \NBlow(X_i, \ft_i)$ into a single coherent ideal sheaf $\ft_i$ on $X_i$ defined on charts over $L_i$ while leaving horizontal points unchanged, yielding \code{ExistsSemistableBlowupForm}~$g$---the exact input of \code{OV-D15}.
+\end{enumerate}
+
+\begin{remark}[Where Compactness Lives in the Lean Architecture]
+\label{rem:compactness-location}
+A key Lean-exact structural observation: Zariski--Riemann compactness and patching (\code{CompactSpace}, \code{ValuationSpaceCompact}, gluing and slicing on normalized tubes) are proved \emph{upstream} inside \code{OV-D12} to establish \code{t51 : RelativeExtensionForAllFrames}~$g$ (\code{ExtendsEquivalenceOnSector}).
+Inside \code{OV-D13} Part~A, \code{exists_normalizedBlowup_hasLogCoordinates} consumes \code{ExtendsEquivalenceOnSector}~$F~c$ directly by instantiating it on a \emph{vacuous} sector ($J = a = b = I_0 = F.\pi$, $x' = 1/3$, $x = 1/2$, where $e^{-1} \le \frac{1}{2} e^{-1}$ never holds), extracting a single coherent ideal sheaf $I$, and then applying \code{ValuativeTest.ex} plus separatedness center uniqueness (\code{hasCenter_unique}) at every vertical point of $\NBlow(F.X, I)$.
+Note also that there is no \code{IsGoodModel} predicate in the \code{ResidueCharP} pipeline; the ``good model'' output is literally $\forall R \in \NBlow(X, I),\, \code{HasLogCoordinates}~(\code{groundConstantIdealOnBase}~g~K)~R$.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=blue!45!black, rounded corners=3pt, fill=blue!4, align=center,
+              font=\scriptsize, inner sep=4pt, text width=4.05cm, minimum height=1.55cm},
+  extbox/.style={draw=black!65, dashed, rounded corners=3pt, fill=gray!8, align=center,
+                 font=\scriptsize, inner sep=4pt, text width=4.05cm, minimum height=1.55cm},
+  outbox/.style={draw=green!45!black, rounded corners=3pt, fill=green!6, align=center,
+                 font=\scriptsize, inner sep=4pt, text width=4.05cm, minimum height=1.45cm},
+  arr/.style={-{Stealth[length=2mm]}, semithick, draw=black!80}
+]
+  % Row 1 (y = 0): External inputs
+  \node[extbox] (rel) at (0, 0)
+    {\textbf{Upstream (\texttt{OV-D10--D12})}\\
+     \texttt{RelativeExtension}\\
+     (\texttt{ExtendsEquivalence})\\
+     + \texttt{FormDescentProperties}};
+  \node[extbox] (d14) at (5.2, 0)
+    {\textbf{Upstream (\texttt{OV-D14})}\\
+     \texttt{NormalizationIsFG} $g.\texttt{vE}$\\
+     \& \texttt{LevelPropertiesOfDiscrete}\\
+     (\texttt{coh}, \texttt{domRk1}, \texttt{levEx})};
+  \node[extbox] (kmw) at (10.4, 0)
+    {\textbf{Combinatorial Input}\\
+     \texttt{KnudsenMumfordWaterman}\\
+     (KKMS Ch.~III unimodular\\
+     concave triangulation)};
+
+  % Row 2 (y = -3.15): Part A & Part B core
+  \node[box] (vt) at (0, -3.15)
+    {\textbf{Valuative Test (\S\ref{sec:valuative-test})}\\
+     \texttt{LogBlowupProperties}\\
+     \texttt{.valuativeTest}\\
+     (rank-1 \texttt{SeminormPoint}s)};
+  \node[box] (good) at (5.2, -3.15)
+    {\textbf{Global Log Model (\S\ref{sec:good-model})}\\
+     \texttt{existsGoodNormalizedBlowup}\\
+     \texttt{\_of\_formDescent}\\
+     $\Longrightarrow$ \texttt{HasLogCoordinates} on $\NBlow(X,I)$};
+  \node[box] (ssr) at (10.4, -3.15)
+    {\textbf{Monomial Refinement (\S\ref{sec:semistable-refinement})}\\
+     strata complex + $c$-th root ramif.\\
+     + concave ideal $\fk$ + Farkas\\
+     $\Longrightarrow$ semistable monom.\ ref.};
+
+  % Row 3 (y = -6.25): Composition & Handoff to OV-D15
+  \node[box] (comp) at (5.2, -6.25)
+    {\textbf{Single-Ideal Composition (\S\ref{sec:blowup-composition})}\\
+     \texttt{existsSemistableBlowupForm}\\
+     $\NBlow(X,\ft_d) = \NBlow(\NBlow(X,I),\fk)$\\
+     + chart form descent + horiz. inv.};
+  \node[outbox] (ov15) at (10.4, -6.25)
+    {\textbf{Downstream \texttt{OV-D15}}\\
+     \texttt{ExistsSemistableBlowupForm}\\
+     $\longrightarrow$ \texttt{semistableBlowupWith}\\
+     \texttt{LogChartsDescends}};
+
+  % Arrows
+  \draw[arr] (rel.south) -- ++(0,-0.55) -| ([xshift=-0.9cm]good.north);
+  \draw[arr] (d14.south) -- ++(0,-0.40) -| (vt.north);
+  \draw[arr] (d14.south) -- (good.north);
+  \draw[arr] ([xshift=0.9cm]d14.south) -- ++(0,-0.55) -| ([xshift=-0.9cm]ssr.north);
+  \draw[arr] (kmw.south) -- (ssr.north);
+  \draw[arr] (vt.east) -- (good.west);
+  \draw[arr] (good.south) -- (comp.north);
+  \draw[arr] ([xshift=-0.8cm]ssr.south) -- ++(0,-0.55) -| ([xshift=1.0cm]comp.north);
+  \draw[arr] (comp.east) -- (ov15.west);
+\end{tikzpicture}
+\caption{End-to-end architecture of row \code{OV-D13} (\code{OV8-VALUATIVE} + Steps~S4--S5).
+Note that \code{ExistsSemistableMonomialRefinement} also feeds back upstream into Step~S3 (\code{toricResolutionOfToricRefinement_of_formDescent}), while its composition with \code{ExistsGoodNormalizedBlowup} feeds directly into \code{OV-D15}.}
+\label{fig:ov-d13-architecture}
+\end{figure}
+
+\subsection{Geometric and Valuative Vocabulary}
+\label{subsec:vocabulary}
+
+Fix a universe $u$, a prime $p$, an algebraically closed field $k_0$ of characteristic $p$, and a \code{RankOneBase} $g$ over $k_0$ (with valued field $(E_b, v_E)$, uniformizer $\pi = g.\pi$ normalized by $v_E(\pi) = e^{-1}$, and discrete algebraic subfields $F_0 \le E_0 \le E_b$).
+All paths below are relative to \code{Desingularization/SemistableReduction/} unless otherwise stated.
+
+\begin{definition}[Varieties, Log Coordinates, Equivariant Frames, and Seminorm Points]
+\label{def:ov13-vocab}
+For a discretely-valued-base field $(k, v_k)$ and function field $K/k$ (\code{LevelModels/LocalUniformization/EquivariantBlowups/EquivariantVarietiesWithBoundary.lean:8--131}):
+\begin{enumerate}[label=(\arabic*)]
+\item A \emph{model space} $W$ (\code{ModelSpace}~$v_k~K$) is a set of $\Oint_k$-subalgebras of $K$; an \emph{ideal sheaf} $J$ (\code{IdealSheaf}~$v_k~K$) assigns a subset $J(R) \subseteq K$ to each subalgebra $R \le K$.
+$W$ is a \emph{separated variety} (\code{IsSeparatedVariety}~$W$, L20--23) if it is a finite nonempty union of spectra of affine charts (\code{IsAffineChart}~$A$: finitely generated, $\Frac(A) = K$, normal) and every valuation subalgebra $O \le K$ dominates at most one point of $W$.
+\item The \emph{normalized blowup} of $W$ along $J$ (\code{normalizedBlowup}~$W~J$, L35--38) is the set of localizations $R' \in \Spec(\code{normalization}(R[J(R)/j]))$ dominating some $R \in W$ for some nonzero $j \in J(R)$.
+\item \code{LogCoordinates}~$R~\pi_R$ (L70--86; \code{HasLogCoordinates}~$\pi~R := \code{Nonempty}(\code{LogCoordinates}~R~(\pi R))$) records invariants $r, c, d, m \in \mathbb{N}$ with $\trdeg_k K = r + c + d$, units $e : \operatorname{Fin} r \to K^\times$, polytope vertices $t : \operatorname{Fin} m \to \operatorname{Fin} r \to k^\times$, regular parameters $y : \operatorname{Fin} c \to K$, a separable residue transcendence basis $W : \operatorname{Fin} d \to K$, sharpness, maximal-ideal generation by nonunit monomials and $y$, horizontal degeneration, and boundary radicality $\exists \varpi \ne 0,\, v_k(\varpi) < 1,\, \rad_R(\pi_R) = \rad_R(\{\varpi\})$.
+\item An \emph{equivariant variety with boundary} $F$ of type \code{EquivariantVarietyWithBoundary}~$v_k~K~j$ (L94--105) bundles a separated variety $F.X$, a rank-$j$ torus grading $F.G$ covering $F.X$ by homogeneous charts, a coherent homogeneous boundary ideal sheaf $F.\pi$ generated at every $R \in F.X$ by a single constant $F.\varpi \in k$ with $v_k(F.\varpi) = e^{-1}$, and horizontal regularity: $\forall R \in F.X,\, 1 \in F.\pi(R) \implies \code{HasLogCoordinates}~F.\pi~R$.
+\item A \emph{presentation chain} $c$ of type \code{PresentationChain}~$F~V$ (\code{PresentationFamilies.lean:105--120}) bundles a torus presentation $c.\code{tor}$, a list $c.M$ of commuting algebraic local presentation families stabilizing $\operatorname{pullback}_{F.X}(F.\pi)$, and a common field of definition $K_0$ (\code{IsFieldOfDefinition}~$v_k~K_0$).
+A \code{LocalizedFrame}~$v_k$ (\code{FramesAndCubes.lean:13--20}) packages $(K, j, F, c)$ together with \code{BoundaryIdealIsPrincipal}~$F$ ($\forall R \in F.X,\, F.\pi(R)$ is principal).
+\item A \emph{seminorm point} $w$ of type \code{SeminormPoint}~$v_k~K$ (L107--118) consists of a support subalgebra $w.R \le K$ and a multiplicative ultrametric seminorm $w.v : K \to \mathbb{R}$ vanishing outside $w.R$ and on $\code{nonunitsIn}(w.R)$, satisfying $w.\code{triv}$: either $\forall c \in k,\, w.v(c) = v_k(c)$ or $\forall c \in k^\times,\, w.v(c) = 1$.
+We write $w.\code{HasCenter}~R$ if $R \le w.R$ and $\forall f \in R,\, w.v(f) \le 1 \wedge (w.v(f) < 1 \iff \neg \code{IsUnitIn}~R~f)$.
+The \emph{normalized tube} is
+\[
+F.\code{normalizedTube} \;:=\; \bigl\{w \in F.\code{tube}(F.X) \;\big|\; \code{idealNorm}~F.X~F.\pi~w = e^{-1}\bigr\},
+\]
+where $\code{idealNorm}~W~J~w := \sup\{w.v(f) \mid \exists R \in W,\, w.\code{HasCenter}~R \wedge f \in J(R)\}$ (L119--124).
+\item A point $R \le K$ is \emph{vertical} (\code{IsVertical}~$g~R$, \code{FunctionFieldForms.lean:134}) if $\pi \in \code{nonunitsIn}(R)$, and $\code{groundConstantIdealOnBase}~g~K~R := \Span_R\{\pi\}$ (L137).
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Input and Output Contracts of \code{OV-D13}]
+\label{def:ov13-contracts}
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Upstream Input (\code{RelativeExtensionForAllFrames}~$g$, \code{SemistableReductionPropositions.lean:9}):}
+For every \code{LocalizedFrame}~$g.\code{vE}$ with data $(K, j, F, c)$, \code{ExtendsEquivalenceOnSector}~$F~c$ (\code{Patching/SemistableBlowupOverStrata.lean:19--24}) holds: given $c$-stable ideals $J, a, b, I_0$ on $F.X$ and $0 < x' < x$ such that every $w \in F.\code{normalizedTube}$ with $\code{idealNorm}~a~w \le x \cdot \code{idealNorm}~b~w$ has a normalized-tube neighborhood on which $I_0$ bounds $J, a, b$ (i.e.\ \code{ModelBoundsIdealAt}~$F~I_0~J~w'$, which in particular provides $R' \in \NBlow(F.X, I_0)$ with $w'.\code{HasCenter}~R'$ and \code{LogCoordinates} at $R'$), there exists a $c$-stable ideal $I$ on $F.X$ satisfying $\forall w \in F.\code{normalizedTube},\, \code{ModelBoundsIdealAt}~F~I~J~w$ and agreeing locally with $I_0$ on the smaller sector $\code{idealNorm}~a~w \le x' \cdot \code{idealNorm}~b~w$.
+\item \textbf{Part~A Output (\code{ExistsGoodNormalizedBlowup}~$g$, \code{SemistableBlowupDefs.lean:23--27}):}
+For every function field $K/E_b$ and separated variety $X$ over $\Oint_{E_b}$ whose non-vertical points carry log coordinates, there exists a coherent ideal sheaf $I$ on $X$ cosupported in $(\pi)$ such that $\NBlow(X, I)$ is a separated variety and every $R \in \NBlow(X, I)$ satisfies \code{HasLogCoordinates}~$(\code{groundConstantIdealOnBase}~g~K)~R$.
+\item \textbf{Part~B Intermediate (\code{ExistsSemistableMonomialRefinement}~$g$, \code{SemistableBlowupDefs.lean:29--40}):}
+For any finite family of separated varieties $V_i$ over $K_i/E_b$ ($i \in \operatorname{Fin} h$) whose points all carry log coordinates and any initial forms $L_{1,i}$, there exist a common discrete subfield $L_0$, forms $L_i \ge L_{1,i}$ over $L_0$, and coherent monomial ideal sheaves $\fk_i$ on $V_i$ cosupported in $(\pi)$ such that $V_i$, $\fk_i$, and $\NBlow(V_i, \fk_i)$ are covered by form charts over $L_i$, $\fk_i(R)$ is generated by level-$L_i$ monomials, and every vertical $R \in \NBlow(V_i, \fk_i)$ is defined over $L_i$ and satisfies \code{IsSemistableForm}~$L_i~(L_i.\Res(R))$.
+\item \textbf{Part~B Output / \code{OV-D15} Input (\code{ExistsSemistableBlowupForm}~$g$, \code{SemistableBlowupDefs.lean:42--52}):}
+For any finite family of separated varieties $X_i$ over $K_i/E_b$ whose horizontal points carry log coordinates and initial forms $L_{1,i}$, there exist $L_0$, $L_i \ge L_{1,i}$ over $L_0$, and coherent ideal sheaves $\ft_i$ on $X_i$ cosupported in $(\pi)$ such that $X_i$, $\ft_i$, and $\NBlow(X_i, \ft_i)$ are defined on form charts over $L_i$, horizontal points of $\NBlow(X_i, \ft_i)$ retain log coordinates, and every vertical $R \in \NBlow(X_i, \ft_i)$ is defined over $L_i$ and satisfies \code{IsSemistableForm}~$L_i~(L_i.\Res(R))$.
+\end{enumerate}
+\end{definition}
+
+%======================================================================
+\section{Part A.1: Rank-One Valuative Test over Non-Noetherian Valuation Bases}
+\label{sec:valuative-test}
+%======================================================================
+
+\subsection{Rank-One Valuations as Rescaled Seminorm Points}
+\label{subsec:rpow-seminorm}
+
+\begin{lemma}[Rank-One Valuation to Rescaled Seminorm Point]
+\label{lem:rank1-to-seminorm}
+{\normalfont\footnotesize[\code{LevelModels/SpreadingOut/RankOneValuationsAndDescent/RankOneValuation.lean:75--84}; \code{DimensionFormula/PointOfValuationRpow.lean:11--143}]}\ 
+Let $(k, v_k)$ have a discretely valued base subfield with uniformizer $\varpi_0$, and let $O \le K$ be a rank-one valuation subalgebra (\code{IsRankOneValuation}~$O$: $O$ is a proper valuation subalgebra of $K$ with no strictly intermediate valuation subalgebra $O < O' < K$).
+Then there exists $w$ of type \code{SeminormPoint}~$v_k~K$ with $w.R = \top$, $w.\code{HasCenter}~O$, and $\forall x \in K,\, x \in O \iff w.v(x) \le 1$.
+\end{lemma}
+
+\begin{proof}
+First (\code{RankOneValuation.lean:75--84}), maximality of $O$ forces that for every nonzero nonunit $t \in O$, the localization $\operatorname{away}(O, t) = O[t^{-1}]$ equals $K$ (otherwise it would be a proper strictly larger valuation subalgebra).
+Hence for any $x \in K$, some power $t^n x$ lies in $O$, making the value group of $O$ multiplicatively Archimedean (\code{mulArchimedean_valueGroup}).
+Mathlib's \code{Valuation.nonempty_rankOne_iff_mulArchimedean} therefore produces a real-valued valuation $w_0 : K \to \NNR$ satisfying $x \in O \iff w_0(x) \le 1$.
+
+Second (\code{PointOfValuationRpow.lean:11--143}), define \code{pointOfValuationRpow}~$w_0~t~h_t$ by $v(x) := w_0(x)^t$ for $t > 0$.
+Since $O$ is an $\Oint_k$-subalgebra, $w_0(\varpi_0) \le 1$.
+\begin{itemize}[leftmargin=1.8em]
+\item If $w_0(\varpi_0) = 1$, then every $c \in k^\times$ satisfies $w_0(c) = 1$ (since $\varpi_0$ is a uniformizer of the base subfield and $v_k$ is rank one); setting $t = 1$ satisfies the trivial-restriction branch of $w.\code{triv}$.
+\item If $w_0(\varpi_0) < 1$, choose $t := \log(v_k(\varpi_0)) / \log(w_0(\varpi_0)) > 0$, so $w_0(\varpi_0)^t = v_k(\varpi_0)$.
+For any $c \in k^\times$ and integers $m \in \mathbb{Z}$, $n \in \mathbb{N}_{>0}$, we have $c^n \varpi_0^{-m} \in O \iff c^n \varpi_0^{-m} \in \Oint_k$ (both rings have the same units and nonunits on $k$), which translates to $w_0(c)^n w_0(\varpi_0)^{-m} \le 1 \iff v_k(c)^n v_k(\varpi_0)^{-m} \le 1$.
+By Dedekind-cut comparison on rational slopes (\code{mul_eq_mul_of_forall_int_nat_le_zero_iff}, L34--58), $w_0(c)^t = v_k(c)$ for all $c \in k$, verifying the extending branch of $w.\code{triv}$ and $x \in O \iff w.v(x) \le 1$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Proof of \code{ValuativeTest} and How Non-Noetherianity Is Bypassed}
+\label{subsec:valuative-test-proof}
+
+\begin{theorem}[Rank-One Valuative Test for Points and Integral Closure of Ideals]
+\label{thm:valuative-test}
+{\normalfont\footnotesize[\code{LevelModels/LocalUniformization/DimensionFormula/ValuativeCriterion.lean:13--110}; \code{ChartAxioms/LogChartStructure.lean:178--179}]}\ 
+Given \code{hB : SpecLocalizationProperties}~$v_k$, \code{hI : IntegralClosureOfIdealProperties}~$v_k$, and \code{hO : ChartAlgebraHypotheses}~$v_k$ (in particular \code{hO.coh} and \code{hO.domRk1}), all five clauses of \code{ValuativeTest}~$v_k$ hold for every point $R$ (\code{IsPoint}~$R$):
+\begin{enumerate}[label=(\arabic*)]
+\item (\code{dvr}, L13--17) If $R \ne \top$, there exists a rank-one valuation subalgebra $O \le K$ dominating $R$.
+\item (\code{ofDvr}, L19--21) Every rank-one valuation subalgebra $O \le K$ is the unit ball of a \code{SeminormPoint} $w$ with $w.R = \top$ and $w.\code{HasCenter}~O$.
+\item (\code{ex}, L23--29) Every point $R$ admits $w$ of type \code{SeminormPoint}~$v_k~K$ with $w.R = \top$ and $w.\code{HasCenter}~R$.
+\item (\code{test}, L36--92) For any finite $T \subseteq K$ containing a nonzero element and any $f \in K$,
+\begin{multline*}
+f \in \code{integralClosureIdeal}~R~T
+\;\Longleftrightarrow\;
+\forall w \text{ of type } \code{SeminormPoint}~v_k~K,\\
+\bigl(w.R = \top \wedge w.\code{HasCenter}~R\bigr) \implies \exists g \in T,\, w.v(f) \le w.v(g).
+\end{multline*}
+\item (\code{mem}, L94--100) For any $f \in K$, $f \in R \iff \forall w$ with $w.R = \top$ and $w.\code{HasCenter}~R$, $w.v(f) \le 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}[label=(\arabic*)]
+\item Coherence \code{hO.coh} shows $R$ is local; Krull/Chevalley domination \code{hB.val_ex} (\code{LocalSubring.exists_le_valuationSubring}, Stacks~\href{https://stacks.math.columbia.edu/tag/00I8}{00I8}/\href{https://stacks.math.columbia.edu/tag/00I9}{00I9}) gives an arbitrary-rank valuation subalgebra $O$ dominating $R$; applying \code{hO.domRk1} with $S = \emptyset$ replaces $O$ by a rank-one valuation subalgebra $O'$ still dominating $R$.
+\item Immediate from Lemma~\ref{lem:rank1-to-seminorm}.
+\item If $R = \top$, take \code{trivialPoint} (\code{DvrDomination.lean:10--36}); if $R \ne \top$, compose (1) and (2) via \code{hasCenter_of_dominates}.
+\item ($\Rightarrow$) Maximize $w.v$ over the finite nonempty set $T$ at $g_0 \in T$ and apply \code{hI.norm} (\code{IntegralClosureIdealCoherence.lean:145--168}: an ultrametric contradiction on the monic integrality equation of $f$ over $T$).
+($\Leftarrow$) Suppose $f \notin \code{integralClosureIdeal}~R~T$.
+By the arbitrary-rank valuative criterion \code{hI.val_dom} (\code{IntegralClosureIdealValuativeCriterion.lean:66--74}, cf.\ Swanson--Huneke~\cite[Ch.~6]{SwansonHuneke2006}, proved via \code{adjoinDiv} $R[T/f]$ and \code{hB.val_ex}), there exists a valuation subalgebra $O \le K$ dominating $R$ with $f \notin \Span_O(T)$.
+Since $O$ is a valuation ring and $T$ is finite, $\Span_O(T) = \Span_O\{g_0\}$ for some $g_0 \in T \setminus \{0\}$; then $f/g_0 \notin O$, $R \ne \top$, and $t/f \in \code{nonunitsIn}(O)$ for every $t \in T$.
+Apply \textbf{\code{hO.domRk1}} to the finite set $S := \{t/f \mid t \in T\} \subseteq \code{nonunitsIn}(O)$ to obtain a \emph{rank-one} valuation subalgebra $O'$ dominating $R$ with $t/f \in \code{nonunitsIn}(O')$ for all $t \in T$.
+Convert $O'$ via~(2) into a \code{SeminormPoint} $w$ with $w.R = \top$ and $w.\code{HasCenter}~R$.
+Then $w.v(g/f) < 1$ for every $g \in T$, whence $w.v(g) = w.v(g/f) w.v(f) < w.v(f)$ (since $f \ne 0 \implies w.v(f) > 0$, L31--34), contradicting the right-hand side.
+\item Apply~(4) to $T = \{1\}$ and use normality of the point $R$ (\code{hI.princ}: \code{integralClosureIdeal}~$R~\{1\} = R$, \code{IntegralClosureIdealOperations.lean:22--118}; cf.\ Stacks~\href{https://stacks.math.columbia.edu/tag/090P}{090P}). \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Bypassing Non-Noetherianity of the Valuation Base]
+\label{thm:bypass-non-noeth}
+{\normalfont\footnotesize[\code{FormDescent/FunctionFieldForms/LevelBlowupCharts/RankOneDomination.lean:17--54}; \code{ArchimedeanDominationOfForm.lean:25--66}; \code{ResidueCharP/EqualCharacteristic/RankOneValuationDomination.lean:31--151}; \code{DimensionFormula/ReesAlgebra.lean:218--271}]}\ 
+Over the non-Noetherian base $\Oint_{E_b}$ of a \code{RankOneBase} $g$, the hypotheses feeding \code{LogBlowupProperties.valuativeTest}~$g.\code{vE}~hO$ and \code{StandingAxioms.normalizedBlowupProperties}~$g~hO$ (\code{ResidueCharP/SemistableBlowups/StandingHypotheses.lean:17--18}) are discharged from \code{NormalizationIsFG}~$g.\code{vE}$ (\code{OV-D14}) and \code{FormDescentProperties}~$g$ as follows:
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Rank-one domination \code{domRk1} (\code{RankOneDomination.lean:42--54}):}
+Given $R = A_\fp$ dominated by an arbitrary-rank valuation subalgebra $O$ with finite $S \subseteq \code{nonunitsIn}(O)$, split on \code{IsVertical}~$g~R$:
+\begin{itemize}[leftmargin=1.5em]
+\item If $\neg \code{IsVertical}~g~R$ (\code{ArchimedeanDomination.lean:32--102}), then $\pi \in R^\times \subseteq O^\times$, so the entire \emph{field} $E_b$ lies inside $O$.
+The $E_b$-subalgebra $A_0 := E_b[G_A \cup S]$ is finitely generated over a field, hence Noetherian, yielding a rank-one valuation ring dominating $R$ with $S \subseteq \fm_W$.
+\item If $\code{IsVertical}~g~R$ (\code{ArchimedeanDominationOfForm.lean:25--66}), descend $A$ and $S$ to a function-field form $L$ over $E_0$.
+Over the \emph{Noetherian} discrete base $\Oint_{L.E}$ (\code{OV-D14}), \code{existsRankOneValuationRingDominating_of_normalizationFinite} (\code{EqualCharacteristic/RankOneValuationDomination.lean:31--151}) adjoins $S_L$ to $A_L$ to get a Noetherian ring $A_1$, takes a finite generating set $T$ of $\fm_O \cap A_1$, picks a valuation-minimal $x_0 \in T'$, forms the normalized blowup chart $A_3 = \code{normalization}(A_1[T'/x_0])$ (using \code{NormalizationIsFG} via \code{normalizationFiniteAtForm}), localizes $A_3$ at a minimal prime $P$ over $(x_0)$ inside the center $R_3$ of $O$ (rank~$1$ by Krull's PIT and height-one rank-one), lifts $O' := (R_3)_P$ back to $W \le K$ (\code{ValuationRingExtension.lean:80--95}), and transfers Archimedeanity across the algebraic extension $E_b / L.E$ (\code{ArchimedeanRestriction.lean:43--68}).
+\end{itemize}
+\item \textbf{Coherence \code{coh} (\code{OV-D14}):} Supplied by \code{isCoherentAtChartsAndPoints_valuation}, feeding \code{SpecLocalizationProperties}~$g.\code{vE}$.
+\item \textbf{Coherence of integral closure of ideals (\code{ReesAlgebra.lean:218--271}):} Forms the finitely generated Rees algebra $A[S \cdot X] \le \operatorname{RatFunc} K$, applies \code{NormalizationIsFG}~$g.\code{vE}$ to get finite generators of $\code{normalization}(A[S \cdot X])$, and uses Vandermonde interpolation with unit-difference scalars in the algebraically closed field $E_b$ (\code{HomogeneousValuationCharacters.lean:49--81}) to extract finite degree-$1$ generators of \code{integralClosureIdeal}~$A~S$ (Stacks~\href{https://stacks.math.columbia.edu/tag/01OF}{01OF}, \cite[Ch.~9]{SwansonHuneke2006}).
+\end{enumerate}
+\end{theorem}
+
+%======================================================================
+\section{Part A.2: Producing the Global Log Model}
+\label{sec:good-model}
+%======================================================================
+
+\begin{lemma}[Trivial-Grading Frame Packaging]
+\label{lem:trivial-frame}
+{\normalfont\footnotesize[\code{FormDescent/NormalizedBlowups/TrivialGradingFrame.lean:14--35}; \code{LevelModels/CompleteValuedGrounds/TrivialTorusGrading.lean:10--41}; \code{TrivialPresentationChain.lean:29--41}]}\ 
+Let $K/E_b$ be a function field and $X$ a separated variety over $\Oint_{E_b}$ such that every non-vertical $R \in X$ satisfies \code{HasLogCoordinates}~$(\code{groundConstantIdealOnBase}~g~K)~R$.
+Then:
+\begin{enumerate}[label=(\arabic*)]
+\item Equipping $X$ with the rank-$0$ torus grading \code{trivialTorusGrading} ($\code{pc} \equiv \top$) and boundary ideal $\pi = \code{groundConstantIdealOnBase}~g~K$ produces $F$ of type \code{EquivariantVarietyWithBoundary}~$g.\code{vE}~K~0$ with $F.X = X$, $F.\varpi = g.\pi$, and \code{BoundaryIdealIsPrincipal}~$F$ (\code{existsTrivialGradingFrameOfVariety}).
+\item Using \code{FormDescentProperties.levEx} (\code{FieldOfDefinitionExistence.lean:6--9}, via \code{essFiniteType_of_isFunctionField}), $F$ carries the empty-list presentation chain $c := \code{trivialPresentationChain}~F$ with $c.M = []$ and $c.\code{tor} = \code{trivialLocalPresentation}$ ($N = 0$, $\tau = C$, $T = 1$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every affine chart $A$ in the finite cover of $X$ is trivially homogeneous for the rank-$0$ grading, the boundary ideal $(\pi)$ is generated by the single nonzero element $\pi \in A$, and if $1 \in \Span_R\{\pi\}$ then $\pi \in R^\times$, so $\neg \code{IsVertical}~g~R$ and the horizontal hypothesis supplies \code{HasLogCoordinates}.
+With $c.M = []$, all commutation, stability, and log-submersivity conditions on $c$ hold vacuously.
+\end{proof}
+
+\begin{lemma}[Vertical Center Lies in the Normalized Tube]
+\label{lem:vertical-in-tube}
+{\normalfont\footnotesize[\code{ResidueCharP/NormalizedBlowups/NormalizedBlowupLogCoordinates.lean:12--36}]}\ 
+Let $F$ be of type \code{EquivariantVarietyWithBoundary}~$v_k~K~j$, let $R$ dominate $R_0 \in F.X$ with $1 \notin \Span_R\{F.\varpi\}$, and let $z$ be of type \code{SeminormPoint}~$v_k~K$ with $z.R = \top$ and $z.\code{HasCenter}~R$.
+Then $z \in F.\code{normalizedTube}$ (\code{NormalizedTubeCenter.mem_normalizedTube_of_hasCenter}).
+\end{lemma}
+
+\begin{proof}
+By domination, $z.\code{HasCenter}~R_0$; also $z.R = \top \in F.X$ (\code{top_mem_of_isSeparatedVariety}) and $1 \in F.\pi(\top)$ since $F.\varpi \ne 0$.
+Because $1 \notin \Span_R\{F.\varpi\}$, $F.\varpi$ is a nonunit of $R$, so $z.v(F.\varpi) < 1$.
+By $z.\code{triv}$, $z.v$ cannot be trivial on $k^\times$; hence $z.v|_k = v_k$, giving $z.v(F.\varpi) = v_k(F.\varpi) = e^{-1}$.
+For any $R' \in F.X$ with $z.\code{HasCenter}~R'$ and any $f = a \cdot F.\varpi \in F.\pi(R')$ ($a \in R'$), multiplicativity of $z.v$ yields $z.v(f) = z.v(a) e^{-1} \le e^{-1}$, with equality attained at $(R_0, F.\varpi)$.
+Thus $\code{idealNorm}~F.X~F.\pi~z = e^{-1}$, so $z \in F.\code{normalizedTube}$.
+\end{proof}
+
+\begin{theorem}[Global Log Model via Vacuous-Sector Instantiation and Valuative Test]
+\label{thm:good-normalized-blowup}
+{\normalfont\footnotesize[\code{ResidueCharP/NormalizedBlowups/NormalizedBlowupLogCoordinates.lean:43--91}; \code{FormDescent/NormalizedBlowups/ValuativeCriterion.lean:26--36}]}\ 
+Assuming \code{FormDescentProperties} (\code{OV-D14}), \code{ExistsGoodNormalizedBlowupOfRelativeExtension} holds (\code{existsGoodNormalizedBlowup_of_formDescent}): given \code{NormalizationIsFG}~$g.\code{vE}$ and \code{RelativeExtensionForAllFrames}~$g$, every separated variety $X$ over $\Oint_{E_b}$ whose non-vertical points carry log coordinates admits a coherent ideal sheaf $I$ on $X$ cosupported in $(\pi)$ such that $W := \NBlow(X, I)$ is a separated variety and every $R \in W$ satisfies \code{HasLogCoordinates}~$(\code{groundConstantIdealOnBase}~g~K)~R$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:trivial-frame} to build $(F, c)$ with $F.X = X$, $F.\pi = \code{groundConstantIdealOnBase}~g~K$, $c.M = []$, and \code{BoundaryIdealIsPrincipal}~$F$.
+Specialize \code{RelativeExtensionForAllFrames}~$g$ to the localized frame $\langle K, 0, F, c, h_{pp}\rangle$ to obtain $h_E$ of type \code{ExtendsEquivalenceOnSector}~$F~c$.
+Let $h_O$ be the bundle \code{algebraFamilyMonoidHypotheses_of_isAlgClosed}~$g~\code{rft}~h$, supplying both $h_{\mathrm{VT}} = \code{valuativeTest}~g.\code{vE}~h_O$ (via \code{LogBlowupProperties.valuativeTest}, Theorem~\ref{thm:valuative-test}) and separatedness of normalized blowups $h_{\mathrm{NV}}$ (\code{StandingAxioms.normalizedBlowupProperties}~$g~h_O$).
+Now execute \code{exists_normalizedBlowup_hasLogCoordinates} (\code{NormalizedBlowupLogCoordinates.lean:43--91}):
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Vacuous-sector instantiation (L47--57):}
+Because $c.M = []$, $F.\pi$ is $c$-stable.
+Invoke $h_E$ with $J = a = b = I_0 = F.\pi$, $x' = 1/3$, and $x = 1/2$.
+For every $w \in F.\code{normalizedTube}$, the boundary norm equals $e^{-1} > 0$, so the sector inequality $\operatorname{idealNorm}_{F.X}(F.\pi, w) \le \tfrac{1}{2}\operatorname{idealNorm}_{F.X}(F.\pi, w)$ is impossible.
+Thus the sector hypothesis holds vacuously, and $h_E$ returns a single $c$-stable ideal sheaf $I$ on $X$ (hence coherent and cosupported in $(\pi)$) such that $W := \NBlow(X, I)$ is a separated variety (by $h_{\mathrm{NV}}$) and
+\[
+\forall w \in F.\code{normalizedTube},\qquad \code{ModelBoundsIdealAt}~F~I~F.\pi~w.
+\]
+\item \textbf{Pullback and unit-locus properties (L59--68):}
+Every $R \in W$ dominates some $R_0 \in X$, and $\operatorname{pullback}_X(F.\pi)(R) = \Span_R\{\pi\}$.
+Moreover, whenever $1 \in F.\pi(R_0)$, cosupport of $I$ in $F.\pi$ forces $1 \in I(R_0)$, whence $R_0 \in W$ (\code{mem_normalizedBlowup_of_one_mem}, \code{LogCoordinateBlowup.lean:29--48}).
+\item \textbf{Horizontal case: $1 \in \operatorname{pullback}_X(F.\pi)(R)$ (L73--80):}
+Then $1 \in F.\pi(R_0)$, so $R_0 \in W$.
+Since $R$ dominates both $R$ and $R_0$ in the separated variety $W$, uniqueness of domination (\code{eq_of_dominates_of_dominates}) forces $R = R_0$, and $F.\code{reg}$ immediately gives \code{HasLogCoordinates} at $R$.
+\item \textbf{Vertical case: $1 \notin \operatorname{pullback}_X(F.\pi)(R)$ (L81--87):}
+Because $W$ is a separated variety, $R$ is a point (\code{IsPoint}~$R$).
+Invoke the valuative test $h_{\mathrm{VT}}.\code{ex}$ (Theorem~\ref{thm:valuative-test}(3)) to produce a \code{SeminormPoint} $z$ with $z.R = \top$ and $z.\code{HasCenter}~R$.
+By Lemma~\ref{lem:vertical-in-tube}, $z \in F.\code{normalizedTube}$.
+Hence step~(1) gives $\code{ModelBoundsIdealAt}~F~I~F.\pi~z$, which supplies a point $R' \in W$ with $z.\code{HasCenter}~R'$ together with $C : \code{LogCoordinates}~R'~(\operatorname{pullback}_X(F.\pi)(R'))$.
+By uniqueness of center on the separated variety $W$ (\code{hasCenter_unique}, \code{ValuationCenters.lean:76--78}, via the valuation subalgebra \code{pointValuationSubalgebra}~$z$), we obtain $R = R'$, so $R$ carries \code{LogCoordinates} for $\operatorname{pullback}_X(F.\pi)(R) = \Span_R\{\pi\}$. \qedhere
+\end{enumerate}
+\end{proof}
+
+%======================================================================
+\section{Part B.1: Semistable Monomial Refinement via Strata Cone Complexes and KMW}
+\label{sec:semistable-refinement}
+%======================================================================
+
+Starting from \code{LevelPropertiesOfDiscreteForAllBases} (\code{OV-D14}, \code{FormDescent/ConcaveFunctionIdeals/LevelPropertiesOfDiscrete.lean:150}), the theorem \code{semistableRefinementOfMonomialization_of_levelProperties} (\code{L191--192}) upgrades \code{KnudsenMumfordWaterman}~\cite{KKMS1973} into \code{ExistsSemistableMonomialRefinement}~$g$ through twelve modular sub-theorems assembled in \code{LevelPropertiesOfDiscrete.lean:153--192}.
+
+\subsection{Log-Coordinate Descent, Ascent, and Spreading to a Common Discrete Level}
+\label{subsec:logcoord-descent}
+
+\begin{theorem}[Pointwise Descent, Ascent, and Common Discrete Level for Log Coordinates]
+\label{thm:logcoord-common-level}
+{\normalfont\footnotesize[\code{FormDescent/ConcaveFunctionIdeals/LogCoordinateDescentOfSplitting.lean:14}; \code{LogCoordinateAscent.lean:10}; \code{CommonLevelLogCoordinates.lean:133}; \code{LevelPropertiesOfDiscrete.lean:155,161}]}\ 
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{\code{logCoordDescends}:} Let $R \in V$ be a vertical point defined over a form $L$ over $E_0$, carrying log coordinates $C$ whose units $C.e$, regular parameters $C.y$, and residue transcendence basis $C.W$ lie in $\operatorname{range}(L.\code{incl})$ and whose vertices $C.t$ lie in $L.E$.
+Then $S := L.\Res(R)$ carries log coordinates $C'$ satisfying \code{SameLogCoord}~$L~C~C'$ (\code{ResidueCharP/ConcaveFunctionIdeals/LogCoordDescent.lean:7}).
+\item \textbf{\code{logCoordAscends}:} Conversely, log coordinates $C'$ on $S = L.\Res(R)$ with $0 < C'.m$ lift to log coordinates $C$ on $R = L.\code{baseChangePoint}(S)$ with \code{SameLogCoord}~$L~C~C'$ (\code{PolytopeMonoidRestriction.lean:66}).
+\item \textbf{\code{existsCommonLevelWithLogCoord_of_levelProperties}:} Given finitely many separated varieties $V_i$ over $K_i/E_b$ ($i \in \operatorname{Fin} h$) whose points all have log coordinates and initial forms $L_{1,i}$, there exist a \emph{single} discrete subfield $L_{2,0} : \code{DiscreteSubfield}~g$ and forms $L_{2,i} \ge L_{1,i}$ over $L_{2,0}$ such that every $V_i$ is covered by form charts over $L_{2,i}$ and every vertical $R \in V_i$ satisfies \code{HasLogCoordOfLevel}~$L_{2,i}~R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Outline]
+\begin{enumerate}[label=(\arabic*)]
+\item Maximal-ideal generation $C'.\code{maxl}$ descends via \code{IntegersSplitOverLevelIntegers} and \code{LinearIndepOverFieldFormOfLevelField} (\code{OV-D14}, \code{NonunitsSpanVertices.lean:93--141}); residue transcendence basis and separability descend by approximating $\Oint_{E_b}$-coefficients in $\Oint_{L.E}$ modulo valuation $< 1$ (\code{ResidueTranscendenceBasisDescent.lean:41--85}); transcendence degree is preserved (\code{TranscendenceDegreeFormField.lean:23}).
+\item Follows by base-change approximation modulo small constants (\code{PolytopeMonoidRestriction.lean:66--199}).
+\item For each $i$, pick a large form $L_b \ge L_{1,i}$ admitting a \code{FormModel} of $V_i$ covered by finitely many affine form charts $A$ (\code{existsFormModelForLargeForms}, \code{LevelPropertiesOfDiscrete.lean:159}).
+At each vertical $R \in \Spec A$, enlarge $L_b$ to $L_R$ capturing the coordinates of $C_R$ (\code{LogCoordinateMonotonicity.lean:65}), descend $C_R$ to $L_R$ by~(1), apply \code{logChartNearGoodPoint} at the Noetherian level $L_R$ to obtain a distinguished open $D(s_1)$ around $L_R.\Res(R)$ carrying an \'etale log chart, and lift via~(2) (\code{LogCoordinatesOfLevel.lean:58}) to obtain \code{HasLogCoordOfLevel}~$L_R~R'$ on all vertical points of $D(L_R.\code{incl}(s_1)) \subseteq \Spec A$ (\code{LogCoordinateMonotonicity.lean:82--106}).
+Quasicompactness of the vertical locus in $\Spec A$ (the ideal generated by $\pi$ and the open-cover elements equals $A$, \code{CommonLevelLogCoordinates.lean:50--100}) extracts a finite subcover, and directedness gives one form $L_{m,i}$ per component.
+Joining the finite generating sets of the discrete subfields $(L_{m,i}).E$ yields a common $L_{2,0}$, and \code{existsLevelFormExtension} (\code{LevelPropertiesOfDiscrete.lean:157}) lifts each $L_{m,i}$ to $L_{2,i}$ over $L_{2,0}$ (\code{CommonLevelLogCoordinates.lean:133--163}). \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Strata Conical Polyhedral Complex, KMW Invocation, and Base Ramification}
+\label{subsec:strata-complex-kmw}
+
+\begin{theorem}[Stratum Descent, Local Toricity, and Global Strata Cone Complex]
+\label{thm:strata-complex}
+{\normalfont\footnotesize[\code{FormDescent/ConcaveFunctionIdeals/StratumDescentOfLevelDescent.lean:38}; \code{NonunitMonomialIdeal.lean:90,253}; \code{VerticalLocalToricProperties.lean:25}; \code{EqualCharacteristic/ToricVerticalPoints/ConicalPolyhedralComplex.lean:40}; \code{ConeComplexStrata.lean:79,184}; \code{LevelPropertiesOfDiscrete.lean:164,167}]}\ 
+Assume \code{LevelPropertiesOfDiscreteForAllBases}.
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{\code{stratumDescendsOfVertical_of_levelProperties}:}
+For every vertical $R \in V$ with level-$L$ log coordinates, the level stratum ideal \code{levelStratumIdeal}~$L~R$ generated by nonunit level-$L$ monomials is prime (\code{NonunitMonomialIdeal.lean:90,253}, proved via \'etale radical preservation \code{EtaleReduced.map_isRadical_of_etale} and \code{FaceRadicalPrime}, \code{FaceIdeals/FaceRadicalPrime.lean:54,147}), and its localization $\eta := \code{levelStratum}~L~R \in \Spec(L.\Res(R))$ satisfies $\code{stratum}~g~R = L.\code{baseChangePoint}(\eta)$ and $L.\Res(\code{stratum}~g~R) = \eta$ (\code{StratumBaseChangePoint.lean:141}, \code{StratumDescentOfPrimeSpan.lean:56}).
+\item \textbf{Local toric stratification (\code{PullbackMonomialsLocallyToric}, \code{VerticalLocalToric.lean:19--42}):}
+At every discrete subfield $L$, the form model $\cX = s.\cX$ satisfies all seven axioms of local toricity (\code{VerticalLocalToricProperties.lean:25}, backed by \code{FaceIdeals/*}): additive boundary-component valuations $\ord_\xi$ along height-one DVRs (\code{OrderAlongComponents.lean:109}), finiteness of components through any point (\code{FiniteComponentsAndDivisibility.lean:8}), monomial divisibility via component orders (\code{MonomialFaceCutting.lean:118}), face-cutting monomials, face strata, uniqueness of strata by component sets (\code{StratumUniquenessAndFiniteness.lean:14}), and finiteness of vertical strata (\code{FinitenessOfStrata.lean:158,234}).
+\item \textbf{\code{strataComplexExists_of_levelProperties}:}
+Given $V_0, \dots, V_{h-1}$ as in Theorem~\ref{thm:logcoord-common-level}(3) with at least one vertical point, there exists a common discrete level $(L_{2,0}, L_{2,i})$ and a single conical polyhedral complex $(n, r, V_c, \ell, \le, g_m)$ satisfying \code{IsConicalPolyhedralComplex} (\code{StrictSemistability/KnudsenMumfordWaterman.lean:13--24}) and \code{IsStrataComplex} (\code{ResidueCharP/ConcaveFunctionIdeals/SemistableRefinement.lean:45--69}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Construction of the Strata Complex (Part~(3))]
+On each component's form model $\cX_i$ (\code{GoodLocus.lean:67}), \code{exists_isConicalPolyhedralComplex_strata} (\code{ConicalPolyhedralComplex.lean:40--136}) enumerates the finitely many vertical strata $\eta_j = st'_j$.
+Tropicalizing monomials by their orders along the finitely many boundary components through $\eta_j$ (\code{OrdTropicalization.lean:39}) produces a free finite-rank lattice $\code{monomialLattice}(\eta_j) \simeq \operatorname{Hom}(\mathbb{Z}^{r_j}, \mathbb{Z})$ (\code{LevelModels/RationalCones/LatticeForms.lean:5}), whose dual ray generators $w_j(\xi) \in \mathbb{Z}^{r_j}$ form the cone generators $V_c(j)$ of $\sigma_j$.
+The height functional $\ell_j := \code{monomialForm}(E_j, L_{2,i}.\code{uniformizerForm})$ is strictly positive on $V_c(j)$; the dual cone equals the monoid of monomials at $\eta_j$ (\code{MonomialForm.lean:23--126}); and specialization order $\eta_j \le \eta_{j'}$ induces saturated injective face maps $g_m(j', j) : \mathbb{Z}^{r_{j'}} \hookrightarrow \mathbb{Z}^{r_j}$ (\code{MonomialForm.lean:128--175}, \code{CellFaceGenerators.lean}).
+Lifting back to $V_i$ via \code{FormModelVerticalPointsBijective} and~(1) (\code{ConeComplexStrataOfVertical.lean:59--170}), and taking the disjoint union across $i \in \operatorname{Fin} h$ (\code{IsConeComplexIndexed.sigma}, \code{ConeComplexIndexing.lean:20,80}; \code{ConeComplexStrata.lean:79--189}) yields the single global complex.
+\end{proof}
+
+\begin{lemma}[KMW Invocation and $c$-th Root Base Ramification]
+\label{lem:kmw-ramification}
+{\normalfont\footnotesize[\code{StrictSemistability/KnudsenMumfordWaterman.lean:42--54}; \code{ResidueCharP/ConcaveFunctionIdeals/SemistableRefinement.lean:71,142}; \code{FormDescent/ConcaveFunctionIdeals/RamifiedLevels.lean:10}; \code{DiscreteSubfieldUniformizer.lean:39}; \code{FunctionFieldFormOfUniformizerPow.lean:7}]}\ 
+Given the global strata complex $(n, r, V_c, \ell, \le, g_m)$ of Theorem~\ref{thm:strata-complex}(3) and \code{hK : KnudsenMumfordWaterman}~\cite[Ch.~III]{KKMS1973}:
+\begin{enumerate}[label=(\arabic*)]
+\item \code{exists_isUnimodularConcaveTriangulation} (\code{SemistableRefinement.lean:142--149}) yields an integer dilation $c \ge 1$, compatible unimodular triangulations $T_j$ of each cone $\sigma_j$ at height $\ell_j(v) = c$, and compatible strictly concave piecewise-linear integer functions $\omega_j$ on $T_j$, with every maximal simplex spanning $\mathbb{Q}^{r_j}$ (\code{LevelModels/UnimodularSimplices/RationalConeSpan.lean:212}).
+\item \code{ramifiedLevelExists} (\code{RamifiedLevels.lean:10--15}) extracts a $c$-th root $\varpi_0$ of $L_{2,0}.\varpi$ inside the algebraically closed field $E_b$, producing a discrete subfield $L_0$ with $L_0.E = L_{2,0}.E(\varpi_0)$ and $L_0.\varpi^c = L_{2,0}.\varpi$ (\code{DiscreteSubfieldUniformizer.lean:39--85}, via \code{ValuationOfSums.lean:93}), and extends each form $L_{2,i}$ to $L_i$ over $L_0$ preserving linear disjointness (\code{FunctionFieldFormOfUniformizerPow.lean:7--116}), forming \code{IsRamifiedLevel}~$L_{2,0}~L_2~c~L_0~L$.
+\end{enumerate}
+\end{lemma}
+
+\subsection{Concave-Function Monomial Ideal, Coherence, Farkas Semistability, and Reduced Special Fibre}
+\label{subsec:concave-ideal-semistable}
+
+Shift $\omega$ by a constant $k \in \mathbb{N}$ so that $\omega_j(w) + k \ge 0$ for all vertices $w$ of all simplices in $T_j$ (\code{ConcaveFunctionIdealMonomial.lean:9--22}).
+Define the \emph{concave-function ideal sheaf} $\fk_i$ on $V_i$ (\code{ConcaveFunctionIdealCoherence.lean:11--17}) by $\fk_i(R) := R$ for horizontal $R$, and for vertical $R \in V_i$ by
+\begin{align*}
+\fk_i(R) \;:=\; \Span_R\Bigl\{&f \in \code{levelMonomials}(L_i, R) \;\Big|\;
+  \exists m \in \code{levelMonomials}(L_{2,i}, R),\; f^c / m \in R^\times,\\
+  &\forall s \in T_{\code{cellAt}_i(R)},\, \forall w \in s,\; c(\omega(w) + k) \le \operatorname{ev}(m)(w)\Bigr\}.
+\end{align*}
+
+\begin{theorem}[Cell Charts, Coherence, Semistability, and Reduced Special Fibre]
+\label{thm:concave-ideal-semistable}
+{\normalfont\footnotesize[\code{FormDescent/ConcaveFunctionIdeals/CellChartsOfLogCoordDescent.lean:145}; \code{CoherentLevelIdealOfLogCoordDescent.lean:135,226}; \code{GeneralizingStrata.lean:197,377}; \code{SubfieldUniformizerMonomials.lean:214,317}; \code{LevelSemistabilityOfConcaveIdeal.lean:52}; \code{UniformizerSpanRadical.lean:110,151}; \code{ChartSemistability.lean:23}; \code{SemistableRefinement.lean:26}; \code{LevelPropertiesOfDiscrete.lean:191}]}\ 
+Assume \code{LevelPropertiesOfDiscreteForAllBases} and \code{hK : KnudsenMumfordWaterman}.
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Cell charts (\code{cellChartExists_of_levelProperties}, \code{CellChartConstruction.lean:10--104}, \code{CellChart.lean:71--166}):}
+At every vertical $R \in V_i$ with level-$L_{2,i}$ log coordinates $C$, there is an additive isomorphism $E : \mathbb{Z}^{C.r+1} \xrightarrow{\sim} \operatorname{Hom}(\mathbb{Z}^{r_{\code{cellAt}(R)}}, \mathbb{Z})$ identifying the uniformizer basis vector with $\ell$ and \code{levelMonoid} with the dual cone $\{b \mid \forall v \in V_c,\, 0 \le E(b)(v)\}$.
+Under $c$-th root ramification, raising a level-$L_i$ monomial with exponent $a$ to the $c$-th power applies \code{powExponent}~$c~a$ (multiplying the first $C.r$ coordinates by $c$ and fixing the last), so $\fk_i(R)$ is the extension of the monomial ideal generated by
+\begin{align*}
+\code{idealExponents}~E~c~T~\omega~k \;:=\; \bigl\{&a \in \mathbb{Z}^{C.r+1} \;\big|\; \forall s \in T,\, \forall w \in s,\\
+&c(\omega(w)+k) \le E(\code{powExponent}~c~a)(w)\bigr\}.
+\end{align*}
+\item \textbf{Coherence via Dickson's Lemma and generalizing-strata charts (\code{existsCoherentLevelIdeal_of_levelProperties}, \code{concaveFunctionIdealCoherent_of_levelProperties}):}
+Embedding \code{idealExponents} into $\mathbb{N}^W$ via $a \mapsto (E(\code{powExponent}~c~a)(w) - c(\omega(w)+k))_{w \in W}$ and invoking Dickson's Lemma~\cite{Dickson1913} (\code{Set.isPWO_of_wellQuasiOrderedLE}, \code{IdealExponentsDualCone.lean:6--49}) produces a \emph{finite} generating subset $F \subseteq \code{idealExponents}$ over \code{dualConeMonoid}.
+Around each vertical $S = L_i.\Res(R)$, multiplying elements vanishing on all finitely many non-generalizing strata yields a distinguished open affine log chart $A$ on which every vertical $R_1$ satisfies $\code{stratum}~g~R \le \code{stratum}~g~R_1$ (\code{CoherentLevelIdealOfLogCoordDescent.lean:135--225}).
+Face lifting (\code{RationalCone.lean:34--70}) shifts any face-admissible exponent at $R_1$ by a multiple of the face-cutting unit functional into \code{idealExponents} at $R$ (\code{GeneralizingStrata.lean:197--429}), so the \emph{same} finite set $F$ generates the level ideal $\fJ_i$ everywhere on $\Spec A$.
+Hence $\fJ_i$ is coherent (\code{LocallyFiniteLevelIdeal.lean:101}) and lifts to $\fk_i$ coherent and \code{IdealHasFormOnCharts}~$L_i~V_i~\fk_i$ (\code{CoherentLevelIdeal.lean:47}).
+\item \textbf{Semistability via Farkas's Lemma and unimodular orthants (\code{levelSemistable_of_levelProperties}, \code{SubfieldUniformizerMonomials.lean:214--315}):}
+For each maximal unimodular simplex $s \in T_j$ of height $c$, strict concavity of $\omega$ selects a unique attaining exponent $b_s$, and unimodularity gives a lattice isomorphism $f_s : \mathbb{Z}^{C.r+1} \xrightarrow{\sim} \mathbb{Z}^{C.r+1}$ sending $e_{\mathrm{last}} \mapsto (1,\dots,1)$ (\code{UnimodularTriangulation.lean:50}, \code{PowExponent.lean:10}).
+By Farkas's Lemma~\cite{Farkas1902} (\code{MaximalConeForms.lean:16--126}, \code{DualConeMonoid.lean:111}), every $a \in \code{idealExponents}$ satisfies $(\sum w_s) a - \sum w_s b_s \in \code{dualConeMonoid}$ for weights $w_s \in \mathbb{N}$ (\textbf{H1}); moreover, the saturation of $\code{dualConeMonoid} \sqcup \operatorname{closure}(\code{idealExponents} - b_s)$ equals the standard orthant $\{x \mid \forall i,\, 0 \le f_s(x)_i\}$ (\code{DualConeMonoid.lean:120--183}, \textbf{H2}).
+At any vertical $S' \in \NBlow(\cX_i, \fJ_i)$ dominating $S$, \textbf{H1} picks an attaining $b_s$ with $\code{idealExponents} - b_s \subseteq \code{exponentSubmonoid}(S')$; normality of $S'$ plus \textbf{H2} puts the entire orthant into $S'$; \code{LogChartBaseChange} constructs an \'etale log chart $A'$ whose center equals $S'$ (by normality and valuative integrality); and the unimodular coordinate change \code{addEquivModDiagonal} (\code{SubfieldUniformizerMonomials.lean:84,129,302}) converts its monoid into \code{simplexOMonoid}, yielding semistable log coordinates at $S'$ (\code{LogCoordinatesSimplex.lean:11--177}).
+\item \textbf{Reduced special fibre and form-model blowup (\code{uniformizerSpanRadicalOfSemistable_of_levelProperties}, \code{chartsSemistable_of_levelProperties}):}
+At any vertical $S' \in \NBlow(\cX_i, \fJ_i)$ with semistable log coordinates, if $y^m \in \varpi_0 S'$, test $y / \varpi_0 \in S'$ at every height-one localization $\xi \in \Spec S'$ (\code{KrullDomainProperty}).
+Whenever $\varpi_0 \in \fm_\xi$, the dimension formula forces $C'.r = C'.c = 0$ at $\xi$ (\code{UniformizerSpanRadical.lean:32--148}), so $\varpi_0$ generates $\fm_\xi$, giving $y / \varpi_0 \in \xi$.
+Thus $(\varpi_0)$ is radical at every stalk, so \code{existsFormModelBlowupOfReducedSpecialFiber} (\code{FormModelNormalizedBlowup.lean:42--45}) identifies $\NBlow(\cX_i, \fJ_i)$ as a \code{FormModel} of $\NBlow(V_i, \fk_i)$ (\code{ChartSemistability.lean:23--77}).
+\item \textbf{Assembly (\code{semistableRefinementOfMonomialization_of_levelProperties}, \code{SemistableRefinement.lean:26--44}):}
+Combining Theorems~\ref{thm:strata-complex}, Lemma~\ref{lem:kmw-ramification}, and~(1)--(4) in the case with vertical points, and using the unit ideal sheaf $\fk_i(R) = R$ (whose blowup is $V_i$, \code{NormalizedBlowupLogCoordinates.lean:68--155}) in the no-vertical boundary case (\code{RefinementWithoutVertical.lean:23--47}), proves \code{SemistableRefinementOfMonomialization}.
+\end{enumerate}
+\end{theorem}
+
+%======================================================================
+\section{Part B.2: Single-Ideal Blowup Composition and Handoff to \code{OV-D15}}
+\label{sec:blowup-composition}
+%======================================================================
+
+Finally, we compose the global log blowup $I_i$ of Theorem~\ref{thm:good-normalized-blowup} (Part~A) with the semistable monomial refinement $\fk_i$ of Theorem~\ref{thm:concave-ideal-semistable} (Part~B.1) into a single coherent ideal sheaf $\ft_i$ on $X_i$ defined over $L_i$.
+
+\begin{theorem}[Single-Ideal Composition of Two Normalized Blowups]
+\label{thm:nblow-comp}
+{\normalfont\footnotesize[\code{LevelModels/LocalUniformization/DimensionFormula/NormalizedBlowupComp.lean:10--120}; \code{ExtensionByClosure.lean:10--17}]}\ 
+Let $X$ be a separated variety, $I$ a coherent ideal sheaf on $X$, $W := \NBlow(X, I)$, and $\fk$ a coherent ideal sheaf on $W$.
+For $d \in \mathbb{N}$, set $M_d := (\operatorname{pullback}_X I)^d \cdot \fk$ on $W$ and define its extension by closure to $X$ as $\ft_d := \code{extendFrom}~W~M_d$.
+Then there exists $d_0 \in \mathbb{N}$ such that for all $d \ge d_0 + 1$:
+\begin{enumerate}[label=(\arabic*)]
+\item $\ft_d$ is coherent on $X$, preserves special-fibre cosupport, and satisfies $\operatorname{pullback}_X(\ft_d) = M_d$ on $W$ (\code{eventually_pullback_extendFrom_idealMul_eq}, L10--58);
+\item $\NBlow(X, \ft_d) = \NBlow(\NBlow(X, I), \fk)$ (\code{normalizedBlowup_extendFrom_eq_normalizedBlowup_comp}, L71--106).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Using finite affine chart covers of $X$ and finite blowup-chart covers of $W$, choose $d_0$ sufficiently large so that for every chart generator $s \in S(A) \setminus \{0\}$ of $I$ and every generator $t \in T(A, s)$ of $\fk$ on the blowup chart over $s$, $s^d t \in \ft_d(R)$ for all $d \ge d_0$ and $R \in \Spec A$ (L29--40), proving~(1).
+For~(2), take $d \ge d_0 + 1$:
+\begin{enumerate}[label=(\roman*)]
+\item On the proper birational modification $W \to X$, both $\ft_d$ and $I \cdot \ft_{d-1}$ pull back to $M_d = (\operatorname{pullback}_X I)^d \cdot \fk$ (by~(1) at $d$ and $d - 1$).
+Testing integral closure on $W$ (\code{hN2.icl_test}) shows $\ft_d$ and $I \cdot \ft_{d-1}$ have the same integral closure at every point of $X$, whence $\NBlow(X, \ft_d) = \NBlow(X, I \cdot \ft_{d-1})$ (L86--100).
+\item By the product rule for normalized blowups (\code{hN2.mul}, L101--102),
+\begin{align*}
+\NBlow(X, I \cdot \ft_{d-1})
+&= \NBlow\bigl(W,\, \operatorname{pullback}_X(\ft_{d-1})\bigr)
+ = \NBlow\bigl(W,\, (\operatorname{pullback}_X I)^{d-1} \cdot \fk\bigr)\\
+&= \NBlow\bigl(\NBlow(W, \fk),\, \operatorname{pullback}_W((\operatorname{pullback}_X I)^{d-1})\bigr).
+\end{align*}
+\item Because $\operatorname{pullback}_X I$ is principal on $W = \NBlow(X, I)$, its $(d-1)$-th power pulls back to a principal ideal on $\NBlow(W, \fk)$ (\code{isPrincipalAt_pullback_idealPow_of_isOver}, L60--69), so the outer blowup is the identity (\code{normalizedBlowup_eq_self_of_isPrincipalAt}, L104--105), yielding $\NBlow(X, \ft_d) = \NBlow(W, \fk)$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Form Descent of Ideal Sections and Horizontal Invariance]
+\label{lem:form-sections-horizontal}
+{\normalfont\footnotesize[\code{FormDescent/NormalizedBlowups/FormsOnCharts.lean:20--59}; \code{ResidueCharP/NormalizedBlowups/FiniteChartCover.lean:77,118,153,179,200}; \code{ResidueCharP/NormalizedBlowups/FormDescent.lean:57,99}; \code{HorizontalNormalizedBlowup.lean:7--67}]}\ 
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{\code{existsFormWithVarietyAndIdealOnCharts}:} Given a separated variety $X$, coherent ideal $I$, and initial form $L_1$, there exists $L_2 \ge L_1$ such that every $L \ge L_2$ satisfies \code{IsCoveredByFormCharts}~$L~X$ and \code{IdealHasFormOnCharts}~$L~X~I$.
+\item \textbf{\code{exists_idealHasFormOnCharts_normalizedBlowup_eq}:} Under Theorem~\ref{thm:nblow-comp}, if $X$, $I$, $W = \NBlow(X, I)$, and $\fk$ are all defined on form charts over $L$, then $\ft_d = \code{extendFrom}~W~M_d$ satisfies \code{IdealHasFormOnCharts}~$L~X~\ft_d$.
+\item \textbf{\code{memOfHorizontalMemNormalizedBlowup}:} For any coherent ideal sheaf $\ft$ on $X$ cosupported in $(\pi)$, every horizontal point $R' \in \NBlow(X, \ft)$ already belongs to $X$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1) and~(2), \code{FiniteChartCover.lean:118--221} covers $\{R \in W \mid A \le R\}$ over any form chart $A$ of $X$ by finitely many distinguished form charts $D$ over $L$ (\code{exists_finite_away_cover}, \code{exists_finite_chart_cover_over}); finite intersection of form-defined ideals (\code{isIdealDefinedOverForm_finite_inter}, L77--101, using integer splitting and linear disjointness from \code{OV-D14}) shows that the global section ideal $\{f \in A \mid \forall R \in W,\, A \le R \implies f \in M_d(R)\}$ is defined over $L$, and finite generation over $A$ yields finite generators in $L.\code{FormField}$ (\code{exists_finite_generators_of_span_eq}, L200).
+For~(3) (\code{HorizontalNormalizedBlowup.lean:7--67}), let $R' \in \NBlow(X, \ft)$ dominate $R \in X$ with $\neg \code{IsVertical}~g~R'$.
+Then $\pi \in (R')^\times$, so by domination $\pi \in R^\times$.
+Cosupport of $\ft$ in $(\pi)$ gives $\pi^n \in \ft(R)$, whence $1 \in \ft(R)$.
+Therefore any blowup generator $j \in \ft(R)$ for $R'$ must be a unit in $R$ (otherwise $j^{-1} \in R[1/j] \le R'$ contradicts domination), forcing $R[\ft(R)/j] = R$ and $\code{normalization}(R) = R$ (since $R$ is normal).
+By uniqueness of dominated localization in $\Spec R$, $R' = R \in X$.
+\end{proof}
+
+\begin{theorem}[Assembly of \code{ExistsSemistableBlowupForm} --- Exact Handoff to \code{OV-D15}]
+\label{thm:semistable-blowup-form}
+{\normalfont\footnotesize[\code{FormDescent/Toroidalization/SingleIdealOfNormalizedBlowup.lean:26--39}; \code{FormDescent/NormalizedBlowups/SemistableBlowupFormDescent.lean:19--28}]}\ 
+Assuming \code{FormDescentProperties} (\code{OV-D14}), \code{ExistsSemistableBlowupFormOfGoodBlowup} holds (\code{existsSemistableBlowupForm_of_formDescent}): combining \code{ExistsGoodNormalizedBlowup}~$g$ (Theorem~\ref{thm:good-normalized-blowup}) and \code{ExistsSemistableMonomialRefinement}~$g$ (Theorem~\ref{thm:concave-ideal-semistable}) yields \code{ExistsSemistableBlowupForm}~$g$ (Definition~\ref{def:ov13-contracts}(4)), which feeds directly into \code{semistableBlowupWithLogChartsDescends} (\code{OV-D15}).
+\end{theorem}
+
+\begin{proof}
+Given separated varieties $X_i$ over $K_i/E_b$ ($i \in \operatorname{Fin} h$) with horizontal log coordinates and initial forms $L_{1,i}$ (\code{SingleIdealOfNormalizedBlowup.lean:26--39}):
+(i) apply Theorem~\ref{thm:good-normalized-blowup} to obtain coherent special-fibre-cosupported ideals $I_i$ on $X_i$ such that $V_i := \NBlow(X_i, I_i)$ has log coordinates at every point;
+(ii) apply Lemma~\ref{lem:form-sections-horizontal}(1) to get $L_{2,i} \ge L_{1,i}$ defining $(X_i, I_i)$ on form charts for all $L \ge L_{2,i}$;
+(iii) apply Theorem~\ref{thm:concave-ideal-semistable} to $(V_i, L_{2,i})$ to obtain a common discrete subfield $L_0$, forms $L_i \ge L_{2,i}$ over $L_0$, and coherent monomial ideals $\fk_i$ on $V_i$ yielding semistable vertical points on $\NBlow(V_i, \fk_i)$;
+(iv) apply Theorem~\ref{thm:nblow-comp} and Lemma~\ref{lem:form-sections-horizontal}(2) (\code{SemistableBlowupFormDescent.lean:19--24}) to obtain single coherent special-fibre-cosupported ideals $\ft_i$ on $X_i$ with $\NBlow(X_i, \ft_i) = \NBlow(V_i, \fk_i)$ and \code{IdealHasFormOnCharts}~$L_i~X_i~\ft_i$;
+(v) apply Lemma~\ref{lem:form-sections-horizontal}(3) to show every horizontal point of $\NBlow(X_i, \ft_i)$ lies in $X_i$ and therefore retains log coordinates, while vertical points inherit \code{IsPointDefinedOverForm} and \code{IsSemistableForm} from $\NBlow(V_i, \fk_i)$.
+\end{proof}
+
+%======================================================================
+\section{Summary of Principal Lean Anchors and References}
+\label{sec:summary}
+%======================================================================
+
+Table~\ref{tab:d13-anchors} lists the principal Lean~4 anchors verified for row \code{OV-D13}; the complete step-by-step concordance of all verified lemmas and definitions is provided in the accompanying file \code{STEPS.tsv}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{7.3cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Lean Declaration} & \textbf{File (\code{SemistableReduction/}\dots)} & \textbf{Section / Ref.} \\
+\midrule
+\code{valuativeTest} & \code{LevelModels/LocalUniformization/DimensionFormula/ValuativeCriterion.lean:104} & Thm.~\ref{thm:valuative-test} \\
+\code{exists_point_hasCenter_unitBall} & \code{LevelModels/LocalUniformization/DimensionFormula/PointOfValuationRpow.lean:65} & Lem.~\ref{lem:rank1-to-seminorm} \\
+\code{dominatedByRankOneValuation_of_...} & \code{FormDescent/FunctionFieldForms/LevelBlowupCharts/RankOneDomination.lean:42} & Thm.~\ref{thm:bypass-non-noeth} \\
+\code{existsTrivialGradingFrameOfVariety} & \code{FormDescent/NormalizedBlowups/TrivialGradingFrame.lean:14} & Lem.~\ref{lem:trivial-frame} \\
+\code{mem_normalizedTube_of_hasCenter} & \code{ResidueCharP/NormalizedBlowups/NormalizedBlowupLogCoordinates.lean:12} & Lem.~\ref{lem:vertical-in-tube} \\
+\code{exists_normalizedBlowup_hasLog...} & \code{ResidueCharP/NormalizedBlowups/NormalizedBlowupLogCoordinates.lean:43} & Thm.~\ref{thm:good-normalized-blowup} \\
+\code{existsGoodNormalizedBlowup_of_...} & \code{FormDescent/NormalizedBlowups/ValuativeCriterion.lean:32} & Thm.~\ref{thm:good-normalized-blowup} \\
+\code{logCoordDescends} & \code{FormDescent/ConcaveFunctionIdeals/LevelPropertiesOfDiscrete.lean:155} & Thm.~\ref{thm:logcoord-common-level} \\
+\code{existsCommonLevelWithLogCoord_...} & \code{FormDescent/ConcaveFunctionIdeals/LevelPropertiesOfDiscrete.lean:161} & Thm.~\ref{thm:logcoord-common-level} \\
+\code{strataComplexExists_of_...} & \code{FormDescent/ConcaveFunctionIdeals/LevelPropertiesOfDiscrete.lean:167} & Thm.~\ref{thm:strata-complex} \\
+\code{exists_isUnimodularConcave...} & \code{ResidueCharP/ConcaveFunctionIdeals/SemistableRefinement.lean:142} & Lem.~\ref{lem:kmw-ramification} \\
+\code{ramifiedLevelExists} & \code{FormDescent/ConcaveFunctionIdeals/RamifiedLevels.lean:10} & Lem.~\ref{lem:kmw-ramification} \\
+\code{semistableRefinementOfMonomial...} & \code{FormDescent/ConcaveFunctionIdeals/LevelPropertiesOfDiscrete.lean:191} & Thm.~\ref{thm:concave-ideal-semistable} \\
+\code{normalizedBlowup_extendFrom_eq_...} & \code{LevelModels/LocalUniformization/DimensionFormula/NormalizedBlowupComp.lean:71} & Thm.~\ref{thm:nblow-comp} \\
+\code{exists_idealHasFormOnCharts_...} & \code{ResidueCharP/NormalizedBlowups/FormDescent.lean:99} & Lem.~\ref{lem:form-sections-horizontal} \\
+\code{memOfHorizontalMemNormalizedBlowup} & \code{ResidueCharP/NormalizedBlowups/HorizontalNormalizedBlowup.lean:7} & Lem.~\ref{lem:form-sections-horizontal} \\
+\code{existsSemistableBlowupForm_of_...} & \code{FormDescent/NormalizedBlowups/SemistableBlowupFormDescent.lean:26} & Thm.~\ref{thm:semistable-blowup-form} \\
+\bottomrule
+\end{tabular}
+\caption{Principal verified Lean~4 anchors for row \code{OV-D13} (\code{OV8-VALUATIVE} + Steps~S4--S5).}
+\label{tab:d13-anchors}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Anon2026}
+Anonymous author,
+\emph{Resolution of Singularities and Semistable Reduction in Lean~4},
+released 6~December~2026; posted by B.~Bhatt and J.~Koll\'ar at
+\url{https://www.math.ias.edu/~bhatt/resolutions/index.html}.
+
+\bibitem{Dickson1913}
+L.~E.~Dickson,
+\emph{Finiteness of the odd perfect and primitive abundant numbers with $n$ distinct prime factors},
+Amer.\ J.\ Math.\ \textbf{35} (1913), 413--422.
+
+\bibitem{Farkas1902}
+G.~Farkas,
+\emph{Theorie der einfachen Ungleichungen},
+J.\ Reine Angew.\ Math.\ \textbf{124} (1902), 1--27.
+
+\bibitem{KKMS1973}
+G.~Kempf, F.~Knudsen, D.~Mumford, and B.~Saint-Donat,
+\emph{Toroidal Embeddings~I},
+Lecture Notes in Mathematics, vol.~339, Springer-Verlag, Berlin, 1973.
+
+\bibitem{SwansonHuneke2006}
+I.~Swanson and C.~Huneke,
+\emph{Integral Closure of Ideals, Rings, and Modules},
+London Mathematical Society Lecture Note Series, vol.~336, Cambridge University Press, 2006.
+
+\bibitem{Stacks}
+The Stacks Project Authors,
+\emph{Stacks Project}, \url{https://stacks.math.columbia.edu}:
+Tag~\href{https://stacks.math.columbia.edu/tag/00I8}{00I8} (Section~10.50, Valuation rings);
+Tag~\href{https://stacks.math.columbia.edu/tag/00I9}{00I9} (Definition~10.50.1, Valuation rings and domination);
+Tag~\href{https://stacks.math.columbia.edu/tag/01OF}{01OF} (Section~31.33, Blowing up);
+Tag~\href{https://stacks.math.columbia.edu/tag/090P}{090P} (Lemma~10.50.11, Normal domains as intersections of valuation rings).
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,109 @@
+\chapter{A unit among scaled coefficients}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section{SC monomial witness: statements only}
+
+
+Retain a field \(k\), a nonarchimedean normed \(k\)-field \(\Omega\),
+and the complete original \texttt{FormalFlow} and
+\texttt{MonomialChart} records. In particular a flow on
+\(L\subset\Omega\) has a \(k\)-algebra map
+\(\tau:L\to L[[T]]\) with constant coefficient the identity.
+A chart ring \(R\) is the localization of a bounded affine model at
+the elements of value one. Its boundary coordinates \(x_i\) are
+nonzero. A chart monomial has the exact form
+\(\eta\prod_i x_i^{n_i}\), where \(\eta\in R\), \(|\eta|=1\),
+and every \(n_i\) is an integer.
+
+\begin{theorem}[The literal SC unit-coefficient producer]
+\label{thm:res-human-sc-unit-scaled-coefficient}
+For every perfect \(k\), every intermediate field \(L\), full
+formal-flow record \(A\), full chart \(C\), and \(z\in\Omega\),
+assume \(\operatorname{ScaledCoeffsInChart}(A,C,z)\): every
+\(z^e A_e(g)\), \(g\in R\), lies in \(R\), and every
+\(z^e A_e(x_i)/x_i\) lies in \(R\). For any \(f\in L\) and
+integer \(e>0\), suppose that both \(f\) and \(z^e A_e(f)\)
+are chart monomials, and
+\[
+ |z^e A_e(f)|=|f|.
+\]
+Then \(\operatorname{HasUnitScaledCoeff}(A,C,z)\): there exist
+\(g\in L\) and an integer \(d>0\) such that either
+\(g\in R\) and \(|z^d A_d(g)|=1\), or \(g=x_i\) for some
+boundary coordinate and \(|z^d A_d(g)/x_i|=1\).
+\end{theorem}
+
+This is exactly \texttt{HasUnitScaledCoeffOfMonomialWitness} in
+\texttt{SemistableReduction/StableCharts/FormalFlows.lean:120--122}.
+No completeness, algebraic closedness, flow-radius condition, or
+henselization identification is added. Every unused field of the
+original flow and chart records is retained.
+
+
+\section{The coefficient of norm one}
+
+The chart's affine localization presentation puts \(R\) inside \(L\)
+and gives \(|r|\leq1\) for every \(r\in R\): write \(r=b/h\),
+where the affine model is bounded and \(|h|=1\).
+The boundary coordinates belong to \(L^\times\), since they lie in
+\(R\) and value independence explicitly requires them to be nonzero.
+
+Define the rescaled formal map with coefficients in the ambient field:
+\[
+ \Theta_z(f)=\sum_{d\geq0}z^d A_d(f)T^d\in\Omega[[T]].
+\]
+Embedding coefficients of \(\tau\) into \(\Omega\), then substituting
+\(zT\), gives a ring homomorphism even when \(z\notin L\).
+Its constant coefficient on \(f\) is \(f\). No convergence is involved.
+
+Suppose that the desired unit coefficient does not exist. By the
+scaled-coefficient hypothesis, all the relevant coefficients are in
+\(R\) and have norm at most one. Exclusion of value one therefore
+gives, for every \(d>0\),
+\[
+ |z^d A_d(g)|<1\quad(g\in R),\qquad
+ |z^d A_d(x_i)/x_i|<1\quad(\text{every }i).
+\]
+Call a formal series a principal unit here if its constant coefficient
+is one and every positive-degree coefficient has norm less than one.
+These series form a multiplicative group. Products have the property
+by the finite coefficient formula. For an inverse \(Q=1+\sum_{d>0}q_dT^d\),
+its coefficients are given recursively by
+\[
+ [T^n]Q^{-1}=-\sum_{d=1}^{n}q_d[T^{n-d}]Q^{-1}.
+\]
+Induction gives norm less than one for each positive-degree inverse
+coefficient. The argument uses only finite sums in each degree.
+
+Write the given monomial as
+\(f=\eta\prod_i x_i^{n_i}\), with \(\eta\in R\), \(|\eta|=1\),
+and \(n_i\in\mathbb Z\). All factors, hence \(f\), are nonzero.
+The normalized series \(\Theta_z(\eta)/\eta\) is a principal unit
+by the first coefficient estimate; each
+\(\Theta_z(x_i)/x_i\) is one by the second. Multiplicativity,
+including inverses in the field \(L\), gives
+\[
+ \frac{\Theta_z(f)}{f}
+   =\frac{\Theta_z(\eta)}{\eta}
+      \prod_i\left(\frac{\Theta_z(x_i)}{x_i}\right)^{n_i}.
+\]
+The right side is a principal unit, so every positive coefficient has
+norm less than one. Its degree-\(e\) coefficient is
+\(z^e A_e(f)/f\), whose norm is one by the displayed witness
+equality. This contradiction proves the precise desired existential
+alternative.
+
+The extra monomial condition on \(z^e A_e(f)\) is unused in this
+stronger elementary derivation, but remains in the unchanged target.
+Perfection of \(k\), the flow group law, and the other original record
+fields are likewise retained and unused; no analytic or henselian
+transfer is asserted. An empty boundary list gives the same proof with
+the empty product. If \(z=0\), the assumed positive-degree witness
+cannot occur, since a chart monomial \(f\) is nonzero.
+\endgroup

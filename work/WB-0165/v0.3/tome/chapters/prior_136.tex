@@ -1,0 +1,242 @@
+\chapter{The move system}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section{Complete system-of-families target}
+Let \(k\subset\kappa\) be fields, \(k\) of characteristic \(p>0\)
+with \(p\) prime, and \(\kappa\) algebraically closed of infinite
+transcendence degree over \(k\). Let \(K/k\) be finitely generated
+with \(\operatorname{trdeg}_kK\leq n\), and let \(v\) be any
+real-valued nonarchimedean absolute value on \(K\). Empty spaces of
+valued embeddings are allowed; no separate trivial-on-\(k\)
+hypothesis is imposed on \(v\).
+For every index \(i\in I\), let \(E_i\) be a nonarchimedean normed
+\(k\)-field, let \(\iota_i:K\to E_i\) induce \(v\), let
+\(a_i=(a_{ij})_{j<N}\) be a unit Gauss tuple over \(\iota_i(K)\),
+and let \(\Phi_i\) be an isometric \(k\)-automorphism of \(E_i\)
+fixing each \(a_{ij}\). Assume \(\iota_i(K)(a_i)\) is dense in
+\(E_i\). The fields \(E_i\) need not be complete.
+
+Put \(F=\kappa((t^{\mathbb R}))\), let \(\mathcal A\) be its
+isometric \(k\)-automorphisms, let \(Y\) be the uniform-nearness
+classes of valued \(k\)-embeddings \(K\to F\), and let \(\Xi\)
+be their same-graded quotient. Uniform nearness means one
+\(0\leq\theta<1\) bounds all relative differences; same-graded means
+each nonzero field element has strictly smaller difference separately.
+For \(P\) representing a class, let \(L_P\subset\kappa\) be the
+residue image of its valuation ring. These definitions are the same
+as in the actual-fiber target.
+
+\begin{theorem}[The complete Hahn system of Gauss families]
+\label{thm:sc-complete-system-of-families}
+There is a move system with \(r:\mathcal A\to\operatorname{Aut}_k\kappa\)
+the actual residue action, \(\xi:Y\to\Xi\) the actual quotient,
+\(L(\xi[P])=L_P\), and \(N\triangleleft\mathcal A\) precisely the
+globally leading-term-trivial automorphisms. Its move maps
+\(M_{i,\epsilon}(c):Y\to Y\), \(\epsilon\in\{1,-1\}\), are
+total, and have all the following record properties.
+\begin{enumerate}
+\item The quotient is equivariant; residue fields are transported by
+\(r(g)\); each has finite transcendence rank over \(k\); if an element
+of \(\mathcal A\) fixes a graded class, its residue action fixes that
+class's residue field pointwise.
+\item The subgroup \(N\) is normal, has trivial residue action, fixes
+all graded classes, and is transitive on each fiber of \(\xi\).
+The whole group \(\mathcal A\) is transitive on \(Y\). Every residue
+automorphism fixing \(L(\xi y)\) has an ambient lift fixing \(y\).
+\item A parameter tuple \(c\in\kappa^N\) is legal at \(y\) precisely
+when it is algebraically independent over \(L(\xi y)\).
+For legal parameters the moves are equivariant with residue-transported
+parameters, preserve legality of that tuple, and satisfy
+\[
+ L(\xi M_{i,\epsilon}(c)y)\subset L(\xi y)(c),\qquad
+ M_{i,-\epsilon}(c)M_{i,\epsilon}(c)y=y.
+\]
+\item For \(y_0,y\in Y\), any finite-rank support of \(y\) under
+\(\mathcal A_{y_0}\) acting on \(\kappa\) by residues can be replaced
+by a closed support of rank at most \(n\) in the geometry over
+\(L(\xi y_0)\). Here the given support has finite rank over \(k\).
+\item For each \(y_0\), every connected subgroup of its literal
+finite-rank-support permutation group is nilpotent. The permutation
+group and connectedness have exactly the definitions in
+\texttt{fiber\_nilpotence/STATEMENTS\_ONLY.tex}.
+\end{enumerate}
+Moreover, for every representative \(P\), every legal \(c\), every
+tuple \(b\in F^N\) with \(|b_j|\leq1\) and residue \(c_j\), and
+every signed letter, there is a unique isometric extension
+\(j:E_i\to F\) with \(j\iota_i=P\), \(j(a_{ij})=b_j\), and the
+move is the class of \(j\Phi_i^\epsilon\iota_i\).
+For every bounded \(z\in F\), the residue identity is the literal one
+\(r(g)(\operatorname{res}z)=\operatorname{res}(gz)\).
+Thus all conjuncts of the exact source predicate
+\texttt{ExistsSystemOfFamilies} hold.
+\end{theorem}
+
+For the additional composition property see
+Theorem~\ref{thm:sc-concrete-family-system-composition}.
+
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section{Construction of the move system}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-complete-system-of-families}]
+We use the actual valued embedding classes and the actual residue map.
+Whenever a valued \(k\)-embedding \(P:K\to F\) occurs, its restriction
+to \(k\) is the constant embedding in the Hahn field. Thus \(v\) is
+trivial on \(k\) in that case. If no such embedding exists, the point
+and graded spaces are empty and all assertions quantified over their
+members are vacuous. The constructions below require no chosen point
+of either space.
+
+\paragraph{Quotients, residue fields, and ambient actions.}
+Uniform nearness implies the pointwise strict leading-term relation.
+Both relations are equivalence relations: symmetry uses equality of the
+norms, and transitivity uses the ultrametric inequality, with the maximum
+of the two constants in the uniform case. Postcomposition by an ambient
+isometry preserves both relations. This defines the equivariant quotient
+\(\xi\) and the two actions.
+Pointwise strict difference makes the residues of all bounded field
+elements equal, so \(L_P\) depends only on the graded class.
+An isometry preserves the valuation ring and its maximal ideal, giving
+the residue automorphism \(r(g)\) and the identity
+\[
+ r(g)(\operatorname{res}z)=\operatorname{res}(gz)
+       \qquad(|z|\leq1).
+\]
+Composition and inverses show that \(r\) is a group homomorphism.
+The identity gives \(L_{gP}=r(g)L_P\); applying the inverse gives
+equality, not just inclusion. If \(gP\) has the same graded class
+as \(P\), this residue identity fixes every element of \(L_P\).
+
+Every finite algebraically independent tuple in \(L_P/k\) lifts to
+an algebraically independent tuple in \(K/k\): reducing a polynomial
+relation of bounded lifts would give that same relation among their
+residues. Nonzero constants have norm one. Hence
+\(\operatorname{trdeg}_kL_P\leq\operatorname{trdeg}_kK\leq n\),
+which proves the required finite-rank clause.
+
+The globally leading-term-trivial automorphisms form a subgroup:
+for composition the two errors have norms strictly below the original
+nonzero element's norm, and inversion follows by applying the forward
+inequality to the inverse image. Conjugating the inequality by an
+isometry proves normality. Such an automorphism acts identically on
+residues and on every graded class. Conversely, for two representatives
+with the same graded map, the induced isomorphism between their image
+fields has strict relative error everywhere. The checked strict
+leading-term extension theorem extends it to a globally leading-term-
+trivial ambient automorphism. Thus \(N\) is transitive on each fiber.
+
+For two arbitrary valued embeddings \(P,Q\), their residue fields
+are isomorphic over \(k\) via
+\(\operatorname{res}P(f)\mapsto\operatorname{res}Q(f)\).
+This is well defined because the norm of \(f-h\) is the same at both
+embeddings. Their transcendence degrees over \(k\) are finite.
+The checked small-subfield extension theorem extends this isomorphism
+to an automorphism of \(\kappa/k\). H-M1 then supplies an ambient
+isometry carrying \(P\) exactly to \(Q\), proving transitivity on
+\(Y\). H-M1 with \(P=Q\) also lifts every residue automorphism
+fixing \(L_P\), with a lift fixing \(P\) exactly and hence its class.
+All these statements are pointwise quantified, so cover empty spaces.
+
+\paragraph{The exact unit-Gauss criterion.}
+For a bounded tuple \(b\in F^N\), the unit Gauss norm formula over
+\(P(K)\) is equivalent to algebraic independence of its residue
+tuple \(c\) over \(L_P\). For sufficiency, take a nonzero polynomial
+with coefficients in \(P(K)\), divide by a coefficient of maximal
+norm, and reduce. All resulting coefficients are bounded and at least
+one has nonzero residue. Independence says that the residue polynomial
+has nonzero value at \(c\), so the normalized value has norm one.
+This is precisely the Gauss maximum formula. For necessity, a nonzero
+polynomial relation over \(L_P\) can be lifted coefficientwise to
+bounded elements of \(P(K)\), with at least one coefficient of norm
+one. Its value would have norm strictly below one, contradicting the
+Gauss formula. Finite polynomials and the empty tuple are included.
+
+For any legal residue tuple, its constant Hahn lifts are bounded and
+therefore Gauss by this criterion. Any other bounded lifts are Gauss
+as well. The two polynomial evaluation maps identify
+\(\iota_i(K)(a_i)\) isometrically with \(P(K)(b)\), since both
+norms are the maximum of coefficient norms. The dense-field extension
+from H-M3 gives the unique isometric \(k\)-embedding
+\(j:E_i\to F\) with the required values. Completeness is used only
+in the target Hahn field; the source \(E_i\) may be incomplete.
+
+\paragraph{Total move maps and their identities.}
+For legal \(c\), define the move to be the uniform-nearness class of
+\(Q=j\Phi_i^\epsilon\iota_i\). H-M3 proves independence of both
+the representative \(P\) and the bounded lifts \(b\); it provides
+one strict common nearness constant for the entire field, as needed
+for this quotient. On an illegal tuple set the move equal to the
+starting class. This gives a total function. Every asserted record
+identity for moves is only required on legal tuples.
+
+Postcomposition replaces \(j\) by \(gj\), the representative by
+\(gP\), and the lift tuple by \(gb\), whose residues are \(r(g)c\).
+Uniqueness of the dense extension shows that the resulting moved
+representative is \(gQ\), proving covariance with the exact transported
+parameters.
+The same tuple \(b\) is unit Gauss over \(Q(K)\). Indeed, apply
+the isometry \(j\Phi_i^\epsilon\) to the original Gauss formula in
+\(E_i\); \(\Phi_i\) fixes every parameter coordinate. The residue
+criterion therefore makes \(c\) legal at the output. The embedding
+\(j\Phi_i^\epsilon:E_i\to F\) is then the dense extension for
+the output representative with the same lift tuple. Applying the
+opposite signed letter gives
+\(j\Phi_i^\epsilon\Phi_i^{-\epsilon}\iota_i=P\), proving the
+inverse identity on classes.
+
+We check the required residue-field bound without an unproved assertion
+about completions. Let \(f\in K\) have bounded moved value and put
+\(u=\Phi_i^\epsilon\iota_i(f)\in E_i\). Choose a rational function
+\(R(a_i)\in\iota_i(K)(a_i)\) with \(|u-R(a_i)|<1\), using density.
+It is bounded because \(u\) is bounded. Write \(R=P_1/P_2\) and
+divide both polynomials by a coefficient of \(P_2\) of maximal norm.
+The denominator coefficients are then bounded and its Gauss value
+has norm one. Boundedness of \(R\) and the Gauss formula imply that
+the numerator coefficients are also bounded. After applying \(j\),
+the residue is a quotient of two polynomials in \(c\) with coefficients
+in \(L_P\), with nonzero denominator. The approximation error has
+norm less than one, so \(ju\) has that same residue. Thus every
+bounded moved field element has residue in \(L_P(c)\), and
+\[
+                         L_Q\subset L_P(c).
+\]
+The zero rational function is covered by numerator zero. This argument
+works at norm strictly below one as well; its residue is then zero.
+
+\paragraph{Support bound and connected nilpotence.}
+The record's support clause is exactly the actual residue-stabilizer
+point-support theorem, with its input support of finite rank over
+\(k\), and its output flat of rank at most \(n\) over the actual
+residue field. No assertion that every point has finite support is
+substituted for that conditional statement. The actual-fiber theorem
+proves connected nilpotence for precisely the record's finite-rank-
+support subgroup. If a fiber is being quantified over, a reference
+embedding exists and \(v\) is trivial on \(k\), as observed at the
+start, so its written trivial-base formulation applies. When the
+point space is empty, the connected-fiber quantifier is vacuous.
+
+We have now supplied every move-system field: the actual residue
+homomorphism, quotient, residue fields, leading-term subgroup, total
+moves, equivariance and finite rank, subgroup properties and
+transitivity, residue lifts, covariance, legality, residue-field
+containment, inverses, and the precise support bound. The additional
+\texttt{ExistsSystemOfFamilies} identities are the actual definitions
+already used. Its transformed-embedding clause is witnessed by the
+constructed \(j\) and \(Q\) for every bounded lift tuple, and its
+last conjunct is the actual-fiber connected-nilpotence theorem.
+This proves the complete predicate at all the stated quantifiers.
+\end{proof}
+
+\paragraph{Excluded separate property.}
+No composition law for two different parameter tuples of a special
+flow is asserted here. The exact \texttt{MovesCompose} predicate is
+an additional property of selected families, not a field of the move
+system. It must be checked separately before the balanced-word argument.
+\endgroup
