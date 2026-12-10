@@ -48,7 +48,7 @@ Let $k$ be a field.
 \begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=2pt]
 \item A \emph{rank-one valued base} over $k$ is a tuple $(E, \vE, \rho, F_0, E_0, \pi)$ consisting of:
   \begin{itemize}[leftmargin=1.6em, nosep]
-  \item an algebraically closed, countable field $E$ equipped with a nontrivial rank-one non-archimedean valuation $\vE \colon E \to \RR_{\ge 0}$, with valuation ring $\cO_E := \{x \in E : \vE(x) \le 1\}$ and maximal ideal $\fm_E := \{x \in E : \vE(x) < 1\}$;
+  \item an algebraically closed field $E$ equipped with a nontrivial rank-one non-archimedean valuation $\vE \colon E \to \RR_{\ge 0}$ whose \emph{range} $\vE(E) \subseteq \RR_{\ge 0}$ is countable, with valuation ring $\cO_E := \{x \in E : \vE(x) \le 1\}$ and maximal ideal $\fm_E := \{x \in E : \vE(x) < 1\}$ (note that $E$ itself need not be countable: for an uncountable algebraically closed field $k$ of positive characteristic, $E = \cl{k((t))}$ with $\log \vE(t) = -1$ is uncountable while $\vE(E) = \{0\} \cup e^{\QQ}$ is countable);
   \item a surjective residue ring homomorphism $\rho \colon \cO_E \twoheadrightarrow k$ with kernel $\fm_E$;
   \item subfields $F_0 \subseteq E_0 \subseteq E$ such that $E/F_0$ is algebraic (whence $E/E_0$ is also algebraic);
   \item a distinguished uniformizer $\pi \in F_0 \setminus \{0\}$ normalized by $\vE(\pi) = e^{-1} < 1$, satisfying:
@@ -62,7 +62,9 @@ Let $k$ be a field.
 \item A \emph{discrete subfield} of $(E, \vE, \dots, \pi)$ is a subfield $E_L$ with $E_0 \subseteq E_L \subseteq E$ that is finitely generated over $E_0$, equipped with the restricted valuation $v_L := \vE|_{E_L}$ and a uniformizer $\lvarpi_L \in E_L$ generating the maximal ideal of $\cO_L := \{x \in E_L : v_L(x) \le 1\}$.
   Since $E_L/E_0$ is finite (being finitely generated and algebraic), the value group of $v_L$ is discrete; hence $\cO_L$ is a discrete valuation ring and a principal ideal domain, and every finitely generated $\cO_L$-subalgebra and every localization of one is Noetherian.
 
-\item Given a field extension $K/E$, a \emph{function-field form} $L = (E_L, K_L, \iota_L)$ of $K$ consists of a discrete subfield $E_L$, a finitely generated field extension $K_L/E_L$, and a field homomorphism $\iota_L \colon K_L \hookrightarrow K$ extending $E_L \hookrightarrow E$ such that $K_L$ and $E$ are \emph{linearly disjoint} over $E_L$ and their compositum is all of $K$, so that $K \cong K_L \otimes_{E_L} E$.
+\item Given a field extension $K/E$, a \emph{function-field form} $L = (E_L, K_L, \iota_L)$ of $K$ consists of a discrete subfield $E_L$, a finitely generated field extension $K_L/E_L$, and a field homomorphism $\iota_L \colon K_L \hookrightarrow K$ extending $E_L \hookrightarrow E$ satisfying the independence and spanning conditions:
+  (i)~whenever $\sum_{i=1}^n c_i \iota_L(f_i) = 0$ with $f_i \in K_L$ and $c_i \in E$ not all zero, there exist $e_i \in E_L$ not all zero such that $\sum_{i=1}^n e_i \iota_L(f_i) = 0$ (linear disjointness of $K_L$ and $E$ over $E_L$); and
+  (ii)~every $x \in K$ is a finite $E$-linear combination $x = \sum_{i=1}^n c_i \iota_L(f_i)$ with $c_i \in E$ and $f_i \in K_L$ (so that $K \cong K_L \otimes_{E_L} E$).
   We write $L \le L'$ if $E_L \subseteq E_{L'}$ and $\iota_L(K_L) \subseteq \iota_{L'}(K_{L'})$.
 
 \item Let $L = (E_L, K_L, \iota_L)$ be a function-field form of $K$.
@@ -71,14 +73,14 @@ Let $k$ be a field.
     A|_L &:= \iota_L^{-1}(A) \subseteq K_L \quad\text{(restricted subalgebra)}, \\
     A'_E &:= \cO_E \cdot \iota_L(A') \subseteq K \quad\text{(base-change subalgebra)}.
   \end{align*}
-  For a local $\cO_L$-subalgebra $R' \subseteq K_L$, define its \emph{extended maximal ideal} and \emph{base-change local ring} by
+  For an $\cO_L$-subalgebra $R' \subseteq K_L$, define its \emph{extended maximal ideal} (accounting for both images of nonunits of $R'$ and small constants from $\fm_E$) and its \emph{base-change local ring} by
   \begin{align*}
-    \fm^{\ext}_{R'} &:= \bigl\{x \in R'_E \;\big|\; x \text{ is a nonunit modulo } \iota_L(\fm_{R'}) + \fm_E R'_E\bigr\}, \\
+    \fm^{\ext}_{R'} &:= \bigl\langle \iota_L(\fm_{R'}) \cup \fm_E \bigr\rangle_{R'_E} = \iota_L(\fm_{R'}) R'_E + \fm_E R'_E \subseteq R'_E, \\
     R'_{\mathrm{loc}} &:= (R'_E)_{\fm^{\ext}_{R'}} \subseteq K.
   \end{align*}
-  An affine chart $A \subseteq K$ is \emph{defined over $L$} if $A'|_L := A|_L$ is finitely generated over $\cO_L$ and $A = (A|_L)_E$.
-  A point (local ring) $R = A_\fp \subseteq K$ is \emph{defined over $L$} if its chart $A$ is defined over $L$ and $R$ is recovered from $R' := R|_L$ (meaning $R = R'_{\mathrm{loc}}$ when $R$ is vertical, or $R = R'_E$ when $R$ is horizontal).
-  An ideal $I \subseteq A$ is \emph{defined over $L$} if $I = A \cdot \iota_L(\iota_L^{-1}(I))$.
+  An $\cO_E$-subalgebra $A \subseteq K$ is \emph{defined over $L$} (as a chart) if the exact equality $A = (A|_L)_E$ holds (finite-type chart hypotheses on $A$ belong to the applications, where they make $A|_L$ finitely generated over $\cO_L$ and hence Noetherian).
+  An $\cO_E$-subalgebra $R \subseteq K$ is \emph{defined over $L$ as a point} if the exact equality $R = (R|_L)_{\mathrm{loc}}$ holds (which characterizes vertical points $R = A_\fp$ over forms defining $A$; for horizontal points $R = A_\fp$, enlarging $L$ yields instead the base-change identity $R = (R|_L)_E$).
+  An ideal $I \subseteq R$ is \emph{defined over $L$} if the exact equality $I = R \cdot \iota_L(\iota_L^{-1}(I))$ holds.
   Finally, a local ring $R \subseteq K$ is \emph{vertical} if $\pi \in \fm_R$ (i.e., $\pi \notin R^\times$), and \emph{horizontal} if $\pi \in R^\times$.
 \end{enumerate}
 \end{definition}
@@ -93,8 +95,8 @@ Let $p$ be a prime, let $k$ be an algebraically closed field of characteristic~$
   \item \emph{Open complements as zero loci:} the complement of any open subspace of a separated model is the zero locus of a coherent ideal sheaf.
   \item \emph{Single coefficient span:} for any formal power series $F \in K[[\sigma]]$ whose coefficients lie in $R \cap K_0$ for a field of definition $K_0$, the $R$-span of its coefficients is finitely generated.
   \item \emph{\'Etale flatness relation descent:} for any \'etale $A[\sigma]$-algebra $B \subseteq A[[\sigma]]$ defined over a field of definition, any relation $bx = c$ ($b, c \in B$, $b \neq 0$, $x \in A[[\sigma]]$ with coefficients in a field of definition) admits $a_l \in B$ and $y_l \in A[[\sigma]]$ with $\sum_l a_l y_l = 1$ and $x a_l \in B$.
-  \item \emph{Height-one valuation rings:} for every nonzero prime $P \subset R$ of height $\le 1$, the localization $R_P$ is a rank-one valuation ring of~$K$.
-  \item \emph{Krull's principal ideal theorem:} every minimal prime over a principal ideal $fR$ ($f \in R$) has height $\le 1$.
+  \item \emph{Height-one valuation rings:} for every normal point $R$ and every nonzero prime $P \subset R$ of height $\le 1$, the localization $R_P$ is a rank-one valuation ring of~$K$.
+  \item \emph{Krull's principal ideal theorem:} for every $f \in R \setminus \{0\}$, every minimal prime over the principal ideal $fR$ has height $\le 1$ (for $f = 0$ the unique minimal prime is $0$ of height~$0$).
   \item \emph{Height-one intersection:} every normal point satisfies $R = \bigcap_{\htp(P)=1} R_P$.
   \item \emph{Archimedean rank-one domination:} for any point $R \neq K$, any valuation ring $O$ of $K$ dominating $R$, and any finite subset $S \subset \fm_O$, there exists a rank-one (Archimedean) valuation ring $W$ of $K$ dominating $R$ with $S \subset \fm_W$.
   \item \emph{Vertical-point dimension formula:} every vertical point $R = A_\fp$ of $K/E$ satisfies the dimension identity $\dim(R/\fm_E R) + \trdeg_k(\kappa(R)) = \trdeg_E(K)$.
@@ -105,13 +107,14 @@ Let $p$ be a prime, let $k$ be an algebraically closed field of characteristic~$
   \item \emph{Monomiality of log-Taylor-stable ideals:} at every point $R$ equipped with logarithmic coordinates $C$ and log-Taylor homomorphism $\tau$, every $\tau$-stable ideal $I \subseteq R$ is generated by the polytope monomials it contains.
   \item \emph{Existence of fields of definition:} every essentially finite-type field extension $K/E$ admits a field of definition.
   \item \emph{Coherence of horizontal closures:} for every horizontal point $\xi \neq K$ of a model $W$, its closure ideal sheaf is coherent.
-  \item \emph{Residue maps preserve fields of definition:} for every point $\xi = A_\fp$ with surjective residue map $\xi \twoheadrightarrow K'$, sufficiently large fields of definition of $K$ map onto fields of definition of~$K'$.
+  \item \emph{Residue maps preserve fields of definition:} for every field extension $K'/E$ and every point $\xi = A_\fp$ equipped with a surjective $\cO_E$-algebra residue homomorphism $\bar{\rho} \colon \xi \twoheadrightarrow K'$ (respecting the constants $\cO_E \hookrightarrow E \hookrightarrow K'$), sufficiently large fields of definition of $K$ map onto fields of definition of~$K'$.
   \item \emph{Vertical contraction finiteness across charts:} for vertical points $z \le \xi$ (possibly on distinct charts) and a finitely generated ideal $I' \subseteq \xi$ containing a nonzero constant $c \in \cO_E$, the contraction $I' \cap z$ is finitely generated.
   \item \emph{\'Etale power series coefficients:} every element of an \'etale $A[\sigma]$-algebra $B \subseteq A[[\sigma]]$ has all coefficients in a single field of definition.
   \item \emph{Uniform nonunit valuation bound:} for any point $R$, valuation $\eta$ with $\eta \le 1$ on $R$ and $\eta < 1$ on $\fm_R$, and field of definition $K_0$, there exists $c < 1$ such that $\eta(f) \le c$ for all $f \in \fm_R \cap K_0$.
   \item \emph{Free logarithmic parameter primality:} at a good point with logarithmic coordinates, each free parameter $y_i$ generates a prime principal ideal in~$R$.
   \end{enumerate}
-  We emphasize that no characteristic-zero assumption is placed on $E$: the universal form-descent statement asserts that finiteness of integral closure of finitely generated $\cO_E$-subalgebras of function fields implies all twenty-one properties in both mixed characteristic $(0,p)$ and equal characteristic $(p,p)$.
+  We emphasize that no characteristic-zero assumption is placed on $E$ in this universal assembly: finiteness of integral closure of finitely generated $\cO_E$-subalgebras $A \subseteq K$ with $\Frac(A) = K$ (entering directly at Property~(8)) together with logarithmic-coordinate descent (entering directly at Property~(14)) implies all twenty-one properties in both mixed characteristic $(0,p)$ and equal characteristic $(p,p)$.
+  The separate mixed-characteristic interface carrying $\operatorname{char}(E) = 0$ remains attached strictly to its own mixed-characteristic application.
 
 \item The \emph{dimension-lowering package} asks, for every rank-one base $(E, \vE)$ with finite normalization and semistable monomial refinement, for five geometric and valuation-theoretic properties across all localized equivariant frames $A$:
   (1)~the initial codimension bound $\codim(A) \le d_0(A) + j(A)$;
@@ -162,7 +165,7 @@ Otherwise, write $c_k = \sum_{j=0}^m \lambda_j e_j$ with $\lambda_j \in E_L$.
 If $\max_{0 \le j \le m} \vE(\lambda_j) \le 1$, then every $\lambda_j \in \cO_L$ and $c_k$ already lies in the $\cO_L$-span.
 Suppose instead that $M := \max_{0 \le j \le m} \vE(\lambda_j) > 1$.
 Observe that $j = 0$ cannot be the \emph{unique} index attaining $M$: if $\vE(\lambda_0) = M > \vE(\lambda_j)$ for all $j \ge 1$, then since $e_j \in \cO_E$ we have $\vE(\lambda_j e_j) \le \vE(\lambda_j) < M = \vE(\lambda_0 \cdot 1)$ for all $j \ge 1$, whence the strict ultrametric inequality yields $\vE(c_k) = \vE(\lambda_0) = M > 1$, contradicting $c_k \in \cO_E$.
-Hence there exists an index $j_1 \in \{1, \dots, m\}$ with $\vE(\lambda_{j_1}) = M > 1$.
+Hence there exists a maximizing index $j_1 \in \{1, \dots, m\}$ with $\vE(\lambda_{j_1}) = M > 1$ (note that ties attaining $M$---including ties between $j = 0$ and $j_1 \ge 1$, as in $e_1 = 1 + \pi\sqrt{\pi}$ and $c_k = \sqrt{\pi} = -\pi^{-1} e_0 + \pi^{-1} e_1$ over a discrete subfield with uniformizer $\pi$, where both coefficients have norm $|\pi|^{-1} > 1$---are allowed and handled via the non-strict bound $\vE(\lambda_j \lambda_{j_1}^{-1}) \le 1$ below).
 Replace $e_{j_1}$ by $e'_{j_1} := c_k$, leaving $e'_j := e_j$ for all $j \neq j_1$.
 Then:
 \begin{enumerate}[label=(\roman*), leftmargin=2em, nosep]
@@ -314,8 +317,9 @@ We distinguish three cases:
   To see that $I \cap J$ and $(I : J)$ are defined over $L$, take any element $x \in I \cap J$ (writing $x = \sum c_i \iota_L(u_i) = \sum d_j \iota_L(w_j)$ with $c_i, d_j \in \cO_E$, $u_i \in I|_L$, $w_j \in J|_L$) or any $x \in (I : J)$ (writing $x = \sum c_r \iota_L(v_r)$ and $x \iota_L(t_k) = \sum d_{k,i} \iota_L(s_i)$).
   Refining all $\cO_E$-coefficients onto a common admissible basis $e_0, \dots, e_m \in \cO_E$ via Lemma~\ref{d10:lem:splitting}(a) and equating $e_j$-coordinates via Lemma~\ref{d10:lem:splitting}(b) places every $e_j$-coefficient of $x$ inside $I|_L \cap J|_L$ or $(I|_L : J|_L)$, proving that $I \cap J$ and $(I : J)$ are generated over $A$ by their contractions to $A'$.
 \item \emph{Horizontal point ($R = A_\fp$ with $\pi \in R^\times$):}
-  Construct a residue-quotient form $L_T$ of $\kappa(\fp)$ aligned with $L$ (as proved unconditionally in Property~(17) below, which uses only linear disjointness and no coherence).
-  Enlarging $L$ by finitely many constants so that non-vanishing elements modulo $\fp$ invert in the base-change ring (inverting units of the form $1 + \sum e_j z_j$ inside $(R')_E$) yields $R = (R')_E$ where $R' := (A')_{\fp \cap A'}$ is Noetherian; the exact admissible-basis argument above then shows that $I \cap J$ and $(I : J)$ are defined over~$L$.
+  Enlarge $L$ by finitely many constants from $E$ so that $L$ admits an aligned residue-quotient form $L_T$ of $\kappa(\fp)$ over the \emph{same} discrete subfield $E_{L_T} = E_L$ with $\iota_{L_T}(K_{L_T}) = \bar{\rho}(R|_L)$ (as proved unconditionally in Property~(17) below, which uses only linear disjointness and no coherence; note that enlarging the constants first is essential to select the chosen horizontal branch, since e.g.\ over $k((t))$ the irreducible polynomial $X^m - t$ with $m > 1$ prime to $\operatorname{char}(k)$ splits only after adjoining the chosen root).
+  For every $b \in A \setminus \fp$, lifting $\bar{\rho}(b)^{-1} \in \kappa(\fp) = E \cdot \iota_{L_T}(K_{L_T})$ to $b' \in (R|_L)_E$ puts $bb' - 1 \in \ker(\bar{\rho})$, and admissible-basis splitting together with linear disjointness of $L_T$ writes $bb' = 1 + \sum_j e_j \iota_L(z_j)$ with $z_j \in \fm_{R'}$, which inverts inside $(R')_E$ (where $R' := (A')_{\fp \cap A'}$ is Noetherian).
+  This yields $R = (R')_E$; the exact admissible-basis argument above then shows that $I \cap J$ and $(I : J)$ are defined over~$L$.
 \item \emph{Vertical point ($R = A_\fp$ with $\pi \in \fm_R$):}
   Here $R' := (A')_{\fp \cap A'}$ is Noetherian, and checking units modulo $\fm_{R'}$ and $\fm_E$ identifies $R$ with the base-change local ring $R'_{\mathrm{loc}} = (R'_E)_{\fm^{\ext}_{R'}}$.
   Clearing denominators $b \in R'_E \setminus \fm^{\ext}_{R'}$ in any membership relation for $I \cap J$ or $(I : J)$ reduces the relation to $R'_E$, where admissible-basis splitting and upgraded linear independence again show that $I \cap J$ and $(I : J)$ are defined over~$L$.
@@ -341,7 +345,9 @@ This yields Property~(13) and coherence of the extended ideal sheaf $\ext(V, J, 
 Let $z \le \xi$ be points (on the same chart in Property~(12), or possibly on distinct charts $A, A'$ in Property~(18) where $\xi$ is vertical), and let $I' = \Span_\xi(S) \subseteq \xi$ be finitely generated and contain a nonzero constant $c \in \cO_E$.
 In Property~(12), if $\xi$ is horizontal ($\pi \in \xi^\times$), pick $N \in \NN$ such that $\vE(\pi^N / c) \le 1$; then $c^{-1} = \pi^{-N}(\pi^N/c) \in \xi$, so $I' = \xi$ and $I' \cap z = \langle 1 \rangle$.
 When $\xi$ (and hence $z$) is vertical, choose a form $L$ defining the ambient chart(s) and containing $S$, and choose $n \in \NN$ such that $\vE(\lvarpi_L^n / c) \le 1$, so that $\lvarpi_L^n = (\lvarpi_L^n/c) \cdot c \in I'$.
-Because every element of $R'_{\mathrm{loc}}$ has denominator invertible modulo $\lvarpi_L^n$ once reduced by $\fm_E$-approximations (indeed $R'_{\mathrm{loc}} / (\lvarpi_L^n) \cong R'_E / (\lvarpi_L^n)$), clearing denominators modulo $\lvarpi_L^n$ and splitting over an admissible basis shows that $I' \cap z$ is defined over~$L$.
+Using the full-residue-field axiom and factoring out the largest-norm small constant, every denominator $b \in R'_E \setminus \fm^{\ext}_{R'}$ writes as $b = \iota_L(s) + c_0 w$ with $s \in (R')^\times$, $\vE(c_0) < 1$, and $w \in R'_E$.
+Because every small constant $c_0 \in \fm_E$ has strictly positive additive order, some positive power $c_0^N$ satisfies $\vE(c_0^N / \lvarpi_L^n) \le 1$ (so each small constant is \emph{nilpotent modulo $\lvarpi_L^n$}, without requiring the whole ideal $\fm_E$ to be generated by $\lvarpi_L$); thus $v := c_0 \iota_L(s^{-1}) w$ satisfies $v^N \in \lvarpi_L^n R'_E$, and the finite geometric series $\iota_L(s^{-1}) \sum_{r=0}^{N-1} (-v)^r$ inverts $b$ modulo $\lvarpi_L^n R'_E$, giving $R'_{\mathrm{loc}} / (\lvarpi_L^n) \cong R'_E / (\lvarpi_L^n)$.
+Clearing denominators modulo $\lvarpi_L^n$ and splitting over an admissible basis then shows that $I' \cap z$ is defined over~$L$.
 Since $z|_L$ is Noetherian, $I' \cap z$ is finitely generated over~$z$.
 
 \smallskip
@@ -349,7 +355,7 @@ Since $z|_L$ is Noetherian, $I' \cap z$ is finitely generated over~$z$.
 Let $\xi \neq K$ be a horizontal point of a model $W$ (some element of norm $e^{-1}$ is a unit in $\xi$, whence $\pi \in \xi^\times$).
 On any affine chart $A$ of $W$, if $A \not\le \xi$ then the closure ideal on $\Spec A$ is $\langle 1 \rangle$.
 If $A \le \xi$, then $\xi = A_\fp$ with $\pi \in (A_\fp)^\times$.
-Choose a form $L$ defining $A$ and an aligned residue-quotient form $L_T$ of $\kappa(\fp)$ (Property~(17)).
+Choose a form $L$ defining $A$, enlarged by finitely many constants so as to carry an aligned residue-quotient form $L_T$ of $\kappa(\fp)$ over $E_{L_T} = E_L$ specifying the chosen horizontal branch (Property~(17)).
 Writing $\fp = \ker(A \to \kappa(\fp))$ and splitting any $x \in \fp$ along an admissible basis over $L$ shows that $\fp$ is defined over $L$, so $\fp$ admits a finite generating set $T \subset A$ (with $T \neq \{0\}$ since $\xi \neq K$).
 At every localization $A_\fq$ of $A$, if $A_\fq \le A_\fp$ then $\fq \supseteq \fp$ and $A_\fq \cap \fm_{A_\fp} = \fp A_\fq = \Span_{A_\fq}(T)$, whereas if $A_\fq \not\le A_\fp$ then $\fp \not\subseteq \fq$ and $\Span_{A_\fq}(T) = A_\fq$.
 Hence the closure ideal sheaf of $\xi$ is coherent.
@@ -379,19 +385,19 @@ We exploit the flat Noetherian descent engine of Lemma~\ref{d10:lem:splitting}(c
 
 \smallskip
 \noindent\emph{Property (6): Krull's principal ideal theorem.}
-Let $f \in R$ and let $P \in \Min(fR)$.
+Let $f \in R$ and let $P \in \Min(fR)$; if $f = 0$ then $P = 0$ has height $0 \le 1$, so assume $f \neq 0$.
 Suppose for contradiction that $0 \subsetneq Q \subsetneq P$ is a strict chain of prime ideals in~$R$.
 Pick $0 \neq y \in Q$ and $z \in P \setminus Q$, and choose a form $L$ defining $A$ such that $f, y, z \in \iota_L(R')$, where $R' := R|_L = (A')_{\fp \cap A'}$, say $f = \iota_L(f')$, $y = \iota_L(y')$, $z = \iota_L(z')$.
 Set $P' := \iota_L^{-1}(P)$ and $Q' := \iota_L^{-1}(Q)$.
 We claim $P' \in \Min(f' R')$: if a prime $q' \subsetneq P'$ contained $f'$, then Going-Down for the flat map $R' \hookrightarrow R$~\cite[Tag~00HS]{StacksProject} would produce a prime $P_1 \subsetneq P$ lying over $q'$, hence containing $f = \iota_L(f')$, contradicting $P \in \Min(fR)$.
-By Krull's principal ideal theorem in the Noetherian ring $R'$~\cite[Tag~00KV]{StacksProject}, $\htp(P') \le 1$, contradicting the strict chain $0 \subsetneq Q' \subsetneq P'$ witnessed by $y' \in Q' \setminus \{0\}$ and $z' \in P' \setminus Q'$.
+By Krull's principal ideal theorem in the Noetherian ring $R'$~\cite[Tag~00KV, part~(1)]{StacksProject}, $\htp(P') \le 1$, contradicting the strict chain $0 \subsetneq Q' \subsetneq P'$ witnessed by $y' \in Q' \setminus \{0\}$ and $z' \in P' \setminus Q'$.
 
 \smallskip
 \noindent\emph{Property (5): Height-one localizations are rank-one valuation rings.}
-Let $R = A_\fp$ be normal and let $P \subset R$ be a nonzero prime with $\htp(P) \le 1$; fix $0 \neq y \in P$.
+Let $R = A_\fp$ be normal and let $P \subset R$ be a nonzero prime with $\htp(P) \le 1$ (note that $P \neq 0$ is essential, as localizing a domain at $0$ yields the field $K$); fix $0 \neq y \in P$.
 Given any $x \in K$, choose a form $L$ defining $A$ with $x, y \in \iota_L(K_L)$, say $x = \iota_L(x')$ and $y = \iota_L(y')$.
 By Going-Down for $R' \hookrightarrow R$, the contraction $q := \iota_L^{-1}(P) \subset R'$ is nonzero (containing $y'$) and satisfies $\htp(q) \le 1$ (any strict chain $0 \subsetneq q_1 \subsetneq q$ would lift via Going-Down to a strict chain below $P$).
-Since $R'$ is a normal Noetherian domain (Lemma~\ref{d10:lem:splitting}(c)), $(R')_q$ is a discrete valuation ring~\cite[Tag~031O]{StacksProject}, so either $x' \in (R')_q$ or $(x')^{-1} \in (R')_q$.
+Since $R'$ is a normal Noetherian domain (Lemma~\ref{d10:lem:splitting}(c)), it is regular in codimension one~\cite[Tag~031T]{StacksProject}, so $(R')_q$ is a regular local ring of dimension one, hence a discrete valuation ring~\cite[Tag~00PD]{StacksProject}; thus either $x' \in (R')_q$ or $(x')^{-1} \in (R')_q$.
 Pushing forward along $\iota_L \colon (R')_q \to R_P$ gives $x \in R_P$ or $x^{-1} \in R_P$, proving that $R_P$ is a valuation ring of~$K$.
 
 To prove that $R_P$ has rank one (i.e., is maximal among proper valuation rings of $K$), let $a \in R \setminus \{0\}$ and $w \in P$ be arbitrary, and consider the multiplicative set $S := (R \setminus P) \cdot \{w^n : n \ge 0\}$.
@@ -407,11 +413,11 @@ Let $R = A_\fp$ be normal and let $x \in \bigcap_{\htp(P)=1} R_P$.
 Choose a form $L$ defining $A$ with $x = \iota_L(x')$ for $x' \in K_L$, and set $R' := R|_L$.
 Let $q \subset R'$ be any height-one prime, and pick $0 \neq f' \in q$.
 Because $R' \hookrightarrow R$ is a local flat homomorphism (as $\fm_{R'} = \iota_L^{-1}(\fm_R)$), Going-Down from $\fm_R$ produces a prime $P_0 \subseteq \fm_R$ lying over $q$.
-Choose a minimal prime $P \in \Min(\iota_L(f') R)$ contained in $P_0$.
-Then $0 \neq f' \in \iota_L^{-1}(P) \subseteq \iota_L^{-1}(P_0) = q$, so $\htp(q) = 1$ forces $\iota_L^{-1}(P) = q$, while Property~(6) forces $\htp(P) = 1$.
+Choose a minimal prime $P \in \Min(\iota_L(f') R)$ \emph{contained in} $P_0$.
+Since $\iota_L(f') \neq 0$ lies in $P$, we have $P \neq 0$ (so $\htp(P) \ge 1$) and $0 \neq f' \in \iota_L^{-1}(P) \subseteq \iota_L^{-1}(P_0) = q$; thus $\htp(q) = 1$ forces $\iota_L^{-1}(P) = q$, while Property~(6) gives $\htp(P) \le 1$ and hence $\htp(P) = 1$.
 Since $x \in R_P$, writing $x' = u'/v'$ ($u', v' \in R'$, $v' \neq 0$) gives $(\iota_L(v') R :_R \iota_L(u')) \not\subseteq P$.
 By flatness of $R' \hookrightarrow R$, $(\iota_L(v') R :_R \iota_L(u')) = (v' R' :_{R'} u') R$, whence $(v' R' :_{R'} u') \not\subseteq q$ and therefore $x' \in (R')_q$.
-As this holds for every height-one prime $q$ of the normal Noetherian domain $R'$, Serre's normal-domain intersection theorem~\cite[Tag~031T]{StacksProject} yields $x' \in \bigcap_{\htp(q)=1} (R')_q = R'$, so $x = \iota_L(x') \in R$.
+As this holds for every height-one prime $q$ of the normal Noetherian domain $R'$, Serre's normal-domain intersection theorem~\cite[Tag~031T, part~(2)]{StacksProject} yields $x' \in \bigcap_{\htp(q)=1} (R')_q = R'$, so $x = \iota_L(x') \in R$.
 \end{proof}
 
 \begin{proposition}[Cluster II, Part 2: Vertical-point dimension formula]
@@ -454,7 +460,7 @@ Thus $\trdeg_k(\kappa(R)) = d$, and hence $\dim(R/\fm_E R) + \trdeg_k(\kappa(R))
 
 \begin{theorem}[Cluster II, Part 3: Archimedean rank-one valuation domination]
 \label{d10:thm:domrk1}
-Let $(E, \vE, \dots, \pi)$ be a rank-one valued base over $k$ satisfying finite normalization: for every finitely generated $\cO_E$-subalgebra $A$ of a function field $K/E$, its integral closure $\widetilde{A}$ in $K$ is finitely generated as an $A$-module.
+Let $(E, \vE, \dots, \pi)$ be a rank-one valued base over $k$ satisfying finite normalization: for every finitely generated $\cO_E$-subalgebra $A$ of a function field $K/E$ with $\Frac(A) = K$, its integral closure $\widetilde{A}$ in $K$ is finitely generated as an $\cO_E$-algebra (equivalently, as an $A$-module).
 Then Property~\textup{(8)} holds: for every point $R = A_\fp \neq K$, every valuation ring $O$ of $K$ dominating $R$, and every finite subset $S \subset \fm_O$, there exists a rank-one (Archimedean) valuation ring $W$ of $K$ dominating $R$ with $S \subset \fm_W$.
 \end{theorem}
 
@@ -465,7 +471,7 @@ We split into the horizontal and vertical cases.
 \noindent\emph{Horizontal case ($\pi \in R^\times$).}
 Since $\pi \in R^\times \subseteq O^\times$ and $O \supseteq \cO_E$, the valuation ring $O$ contains all of $E$.
 Adjoining $S$ to $A \cdot E$ yields a finitely generated $E$-subalgebra $A_0 \subseteq O$ over the algebraically closed field $E$.
-By the classical field-base Archimedean domination theorem over $E$ (blowing up the center ideal of $O$ on $A_0$, normalizing---which is finite over a field---and localizing at a minimal prime over the minimal-valuation generator), there exists an Archimedean valuation ring $W$ of $K$ dominating $R$ with $S \subset \fm_W$.
+By the classical field-base Archimedean domination theorem over $E$ (blowing up the center ideal of $O$ on $A_0$ along a nonzero generator of largest multiplicative $O$-value, equivalently least additive order, normalizing---which is finite over a field---and localizing at a minimal prime over that pivot generator), there exists an Archimedean valuation ring $W$ of $K$ dominating $R$ with $S \subset \fm_W$.
 Note that this branch does not use the finite-normalization hypothesis over $\cO_E$.
 
 \smallskip
@@ -477,17 +483,19 @@ We proceed in four steps.
 \item \emph{Conductor descent of finite normalization to $L$:}
   Let $B' \subseteq K_L$ be any finitely generated $\cO_L$-subalgebra with $\Frac(B') = K_L$.
   Then $B := B'_E = \cO_E \cdot \iota_L(B')$ is finitely generated over $\cO_E$ and satisfies $B|_L = B'$ (by Lemma~\ref{d10:lem:splitting}(a)--(b)).
-  By the finite-normalization hypothesis over $\cO_E$, the integral closure $\widetilde{B}$ is a finitely generated $B$-module, so clearing denominators of finitely many generators produces a nonzero conductor $c \in B$ such that $c \widetilde{B} \subseteq B$.
-  Write $c = \sum_{i=1}^r \alpha_i \iota_L(b_i)$ with $\alpha_i \in \cO_E$ and $b_i \in B'$.
-  Since $E/E_L$ is algebraic, $c$ is algebraic over $\iota_L(K_L)$; multiplying $c$ by a suitable nonzero conjugate product (clearing the algebraic constants over $E_L$ by taking the norm from $E_L(\alpha_1, \dots, \alpha_r)$ down to $E_L$ and multiplying by a uniformizer power to keep coefficients integral) produces a nonzero element $d \in B'$ such that $\iota_L(d) \in c B$ and hence $\iota_L(d) \widetilde{B} \subseteq B$.
-  Intersecting with $\iota_L(K_L)$ yields $d \widetilde{B'} \subseteq B'$, so $\widetilde{B'} \subseteq d^{-1} B'$ is a submodule of a finitely generated module over the Noetherian ring $B'$, hence is finitely generated over~$B'$.
+  Crucially, the fraction-field hypothesis $\Frac(B') = K_L$ lifts to $B$ via denominator clearing: for every $x \in K$, writing $x = \sum_{i=1}^t \beta_i \iota_L(f_i)$ with $\beta_i \in E$ and $f_i = a_i / b_i \in K_L$ ($a_i, b_i \in B'$, $b_i \neq 0$) and choosing $M_i \in \NN$ with $\vE(\beta_i \pi^{M_i}) \le 1$, the nonzero element $d_x := \prod_{i=1}^t (\pi^{M_i} b_i) \in B'$ satisfies $x \cdot \iota_L(d_x) \in B$, proving $\Frac(B) = K$ (without $\Frac(B) = K$, a common denominator inside the smaller ring can fail to exist: e.g.\ $x$ is integral over $\cO_E[x^2]$ in $E(x)$, yet parity of exponents precludes any nonzero $d \in \cO_E[x^2]$ with $dx \in \cO_E[x^2]$).
+  By the finite-normalization hypothesis over $\cO_E$, the integral closure $\widetilde{B}$ is a finitely generated $B$-module, so clearing denominators of finitely many generators in $\Frac(B) = K$ produces a nonzero conductor $c \in B$ such that $c \widetilde{B} \subseteq B$.
+  Applying the same denominator-clearing lemma to $x := c^{-1} \in K$ yields a nonzero element $d \in B'$ such that $c^{-1} \iota_L(d) \in B$ (with no separability assumption on $E/E_L$).
+  For every $y \in \widetilde{B'}$, the image $\iota_L(y)$ lies in $\widetilde{B}$, whence $\iota_L(d y) = (c^{-1} \iota_L(d))(c \iota_L(y)) \in B$, so $d y \in B|_L = B'$.
+  Thus $\widetilde{B'} \subseteq d^{-1} B'$ is a submodule of a finitely generated module over the Noetherian ring $B'$, hence is finitely generated over~$B'$.
 \item \emph{Discrete-base blowup, normalization, and rank-one localization:}
   Let $O_0 := \iota_L^{-1}(O)$ be the contracted valuation ring of $K_L$, set $A_1 := A'[S_L] \subseteq O_0$, and let $\fq := A_1 \cap \fm_{O_0}$.
-  Because $A_1$ is Noetherian, $\fq = \langle t_1, \dots, t_r \rangle$ is finitely generated (and nonzero since $\lvarpi_L \in \fq$).
-  Choose a generator $x_0 \in \{t_1, \dots, t_r\}$ of minimal $O_0$-valuation (i.e., $t_i/x_0 \in O_0$ for all~$i$), form the affine blowup chart $A_2 := A_1[t_1/x_0, \dots, t_r/x_0] \subseteq O_0$, and let $\widetilde{A_2}$ be its integral closure in $K_L$.
-  By Step~2, $\widetilde{A_2}$ is finitely generated over $A_2$ and hence Noetherian; let $R_3 := (\widetilde{A_2})_{\widetilde{A_2} \cap \fm_{O_0}}$ be the center of $O_0$ on $\widetilde{A_2}$.
+  Because $A_1$ is Noetherian, $\fq = \langle t_1, \dots, t_r \rangle$ is finitely generated, and nonzero since $\lvarpi_L \in \fq$ (indeed $R \neq K$ already forces a nonzero nonunit in $\fq$).
+  Choose a nonzero pivot generator $x_0 \in \{t_1, \dots, t_r\}$ of \emph{largest multiplicative $O_0$-value}---equivalently, \emph{least additive $O_0$-order}, generating the principal ideal $\langle t_1, \dots, t_r \rangle O_0$, so that $t_i/x_0 \in O_0$ for all~$i$ (for generators $(\pi, \pi^2)$, one chooses $x_0 = \pi$, whereas the reverse choice $\pi^2$ would require $\pi^{-1} \in O_0$).
+  Form the affine blowup chart $A_2 := A_1[t_1/x_0, \dots, t_r/x_0] \subseteq O_0$, and let $\widetilde{A_2}$ be its integral closure in $K_L$.
+  By Step~2 (since $\Frac(A_2) = K_L$), $\widetilde{A_2}$ is finitely generated over $A_2$ and hence Noetherian; let $R_3 := (\widetilde{A_2})_{\widetilde{A_2} \cap \fm_{O_0}}$ be the center of $O_0$ on $\widetilde{A_2}$.
   Let $P \in \Min(x_0 R_3)$ be a minimal prime over $x_0 R_3$ in the normal Noetherian local ring $R_3$.
-  By Krull's principal ideal theorem~\cite[Tag~00KV]{StacksProject} and the height-one DVR theorem~\cite[Tag~031O]{StacksProject}, $O' := (R_3)_P$ is a discrete (hence rank-one) valuation ring of $K_L$.
+  By Krull's principal ideal theorem~\cite[Tag~00KV, part~(1)]{StacksProject} and regularity in codimension one for normal Noetherian domains~\cite[Tags~031T, 00PD]{StacksProject}, $O' := (R_3)_P$ is a discrete (hence rank-one) valuation ring of $K_L$.
   Since $t_i = x_0 (t_i/x_0) \in x_0 A_2 \subseteq P R_3$ for all $i$, we have $\fq \subseteq \fm_{O'}$, so $O'$ dominates $R'$ and satisfies $S_L \subset \fm_{O'}$.
 \item \emph{Extension and algebraic Archimedean lift:}
   Extend $O'$ to a valuation subring $W \subseteq K$ contracting to $O'$ (taking a valuation ring dominating the localization of $\cO_E \cdot \iota_L(O')$ at a prime lying over $\fm_{O'}$).
@@ -505,16 +513,16 @@ For any rank-one valued base $(E, \vE, \dots, \pi)$ over $k$, Properties~\textup
 
 \begin{proof}
 \emph{Property (15): Existence of fields of definition.}
-Given an essentially finite-type presentation $K = \Frac(E[x_1, \dots, x_n] / \langle G_1, \dots, G_r \rangle)$, choose a discrete subfield $E_L \subseteq E$ containing all coefficients of $G_1, \dots, G_r$, and set $K_L := \Frac(E_L[x_1, \dots, x_n] / \langle G_1, \dots, G_r \rangle)$ (taking a minimal prime over $\langle G_1, \dots, G_r \rangle$ contracted from the kernel in $E[x]$).
-Then $K_L$ and $E$ are linearly disjoint over $E_L$ and generate $K$, producing a function-field form $L$ of $K$; conversely, the fields of definition of $K$ are precisely the images $\iota_L(K_L)$ of function-field forms.
+Given an essentially finite-type presentation $K = E(x_1, \dots, x_n)$ with relation kernel $\ker(E[X_1, \dots, X_n] \to K) = \langle G_1, \dots, G_r \rangle$ generated by finitely many polynomials $G_1, \dots, G_r \in E[X_1, \dots, X_n]$, choose a discrete subfield $E_L \subseteq E$ containing all coefficients of $G_1, \dots, G_r$, so that $G_j$ descend to $G'_j \in E_L[X_1, \dots, X_n]$, and set $K_L := E_L(x_1, \dots, x_n) \subseteq K$ (descending the images of the generators together with their defining relations; algebraic independence of the chosen generators is neither assumed nor required).
+Because $\ker(E[X] \to K)$ is generated over $E[X]$ by $G'_1, \dots, G'_r \in E_L[X]$, $K_L$ and $E$ are linearly disjoint over $E_L$ and span $K$, producing a function-field form $L$ of $K$; conversely, the fields of definition of $K$ are precisely the images $\iota_L(K_L)$ of function-field forms.
 
 \smallskip
 \noindent\emph{Property (3): Finite generation of a single coefficient span.}
 Let $F \in K[[\sigma]]$ have coefficients $c_d \in R \cap K_0$ where $R$ is a chart $A$ or point $A_\fp$ and $K_0 = \iota_{L_0}(K_{L_0})$.
 Enlarge $L_0 \le L$ so that $A$ is defined over $L$, and set $A' := A|_L$.
-Every coefficient $c_d \in R \cap \iota_L(K_L)$ writes as $c_d = u_d \cdot \iota_L(a_d)$ with $u_d \in R$ and $a_d \in A'$ (trivially with $u_d = 1$ on a chart $A$, and by clearing denominators in $R|_L = (A')_{\fp \cap A'}$ on a point $A_\fp$).
-The preimage ideal $J := \{a \in A' : \iota_L(a) \in \Span_R(\{c_d\})\} \subseteq A'$ is finitely generated because $A'$ is Noetherian.
-Expressing each of finitely many generators of $J$ as a finite $R$-linear combination of the $c_d$ extracts a finite subfamily of coefficients whose $R$-span contains $\iota_L(J)$ and hence all $c_d$.
+Every coefficient $c_d \in R \cap \iota_L(K_L)$ writes as $c_d = u_d \cdot \iota_L(a_d)$ with $a_d \in A'$ and a \emph{unit} $u_d \in R^\times$ (taking $u_d = 1$ on a chart $A$, and on a point $R = A_\fp$ clearing a denominator $v_d \in A' \setminus (\fp \cap A')$ outside the center $\fp$ inside $R|_L = (A')_{\fp \cap A'}$, so $u_d := \iota_L(v_d)^{-1} \in R^\times$ and $\iota_L(a_d) = \iota_L(v_d) c_d \in \Span_R(\{c_d\})$).
+The preimage ideal $J := \{a \in A' : \iota_L(a) \in \Span_R(\{c_d\})\} \subseteq A'$ is finitely generated because $A'$ is Noetherian, and contains every $a_d$ since $u_d \in R^\times$.
+Expressing each of finitely many generators of $J$ as a finite $R$-linear combination of the $c_d$ extracts a finite subfamily of coefficients whose $R$-span contains $\iota_L(J)$ and hence every $c_d = u_d \cdot \iota_L(a_d)$.
 
 \smallskip
 \noindent\emph{Property (11): Combined coefficient vector span.}
@@ -539,13 +547,15 @@ Specializing to the constant inclusion $\tau = \mathrm{const}$ immediately prove
 For Property~(4), suppose $b, c \in B$ ($b \neq 0$) and $x \in A[[\sigma]]$ (with coefficients in a field of definition) satisfy $bx = c$.
 Enlarge to a common form $L$ defining $A$, containing all coefficients of $x$ inside $\iota_L(A')$, and carrying the \'etale model $t' \colon A'[\sigma] \to B'$ with $b = \varphi(b')$ and $c = \varphi(c')$.
 Because $A'$ is Noetherian, the $(\sigma)$-adic completion map $A'[\sigma] \to A'[[\sigma]]$ is flat~\cite[Tags~00MB, 00MC]{StacksProject}.
-Twisting by the continuous linear automorphism of $A'[[\sigma]]$ induced by $\tau$ yields a \emph{flat} ring homomorphism $j \colon B' \to A'[[\sigma]]$ lifting $\varphi$ (since $t'$ is \'etale and $A'[\sigma] \to A'[[\sigma]]$ is flat, the induced map $B' \to A'[[\sigma]]$ factors through a flat localization/completion lift).
-Applying the equational criterion of flatness~\cite[Tag~00HK]{StacksProject} to the relation $b' x' - c' \cdot 1 = 0$ in $A'[[\sigma]]$ produces finitely many elements $a_l \in B'$ and $y_l \in A'[[\sigma]]$ such that $\sum_l j(a_l) y_l = 1$ and $x' j(a_l) \in j(B')$; pushing forward along $\iota_L$ gives $\sum_l \varphi(a_l) \iota_L(y_l) = 1$ and $x \varphi(a_l) \in B$.
+Let $j_0 \colon B' \to A'[[\sigma]]$ be the coefficient-wise lift of $\varphi$, and let $\theta \colon A'[[\sigma]] \xrightarrow{\sim} A'[[\sigma]]$ be the continuous ring automorphism induced by $\tau$ (sending $a' \mapsto \tau(\iota_L(a'))$ lifted to $A'[[\sigma]]$ and $X_i \mapsto X_i$).
+Untwisting gives $j' := \theta^{-1} \circ j_0 \colon B' \to A'[[\sigma]]$, whose composite $j' \circ t' \colon A'[\sigma] \to A'[[\sigma]]$ is the flat $(\sigma)$-adic completion map.
+Because $t' \colon A'[\sigma] \to B'$ is \'etale (in particular formally unramified), the induced section $B' \otimes_{A'[\sigma]} A'[[\sigma]] \to A'[[\sigma]]$ splits off $A'[[\sigma]]$ via an idempotent as the selected direct factor of the flat $B'$-algebra $B' \otimes_{A'[\sigma]} A'[[\sigma]]$; hence $j'$ is flat, and composing with the automorphism $\theta$ shows that $j := \theta \circ j' = j_0 \colon B' \to A'[[\sigma]]$ is a \emph{flat} lift of~$\varphi$.
+Applying the equational criterion of flatness~\cite[Tag~00HK]{StacksProject} to the common-level finite relation $b' x' - c' \cdot 1 = 0$ in $A'[[\sigma]]$ produces finitely many elements $a_l \in B'$ and $y_l \in A'[[\sigma]]$ such that $\sum_l j(a_l) y_l = 1$ and $x' j(a_l) \in j(B')$; pushing forward along $\iota_L$ gives $\sum_l \varphi(a_l) \iota_L(y_l) = 1$ and $x \varphi(a_l) \in B$.
 
 \smallskip
 \noindent\emph{Property (17): Residue maps preserve sufficiently large fields of definition.}
-Let $\xi = A_\fp$ be a point with surjective residue homomorphism $\bar{\rho} \colon \xi \twoheadrightarrow K'$ and let $K_0 = \iota_{L_0}(K_{L_0})$ be a field of definition of $K$.
-Choose a function-field form $L_T$ of $K'$ over some discrete subfield $E_{L_T}$, and enlarge $L_0$ by finitely many constants from $E$ to a form $L_1 \ge L_0$ with $E_{L_1} \supseteq E_{L_T}$ such that $\bar{\rho}(\xi \cap \iota_{L_1}(K_{L_1}))$ generates $K'$ over $E$ and lies inside the base extension of $L_T$ to $E_{L_1}$.
+Let $K'/E$ be a field extension, let $\xi = A_\fp$ be a point equipped with a surjective $\cO_E$-algebra residue homomorphism $\bar{\rho} \colon \xi \twoheadrightarrow K'$ (respecting the constants $\cO_E \hookrightarrow E \hookrightarrow K'$), and let $K_0 = \iota_{L_0}(K_{L_0})$ be a field of definition of~$K$.
+Choose a function-field form $L_T$ of $K'$ over some discrete subfield $E_{L_T}$, and enlarge $L_0$ by finitely many constants from $E$ to a form $L_1 \ge L_0$ with $E_{L_1} \supseteq E_{L_T}$ such that $\bar{\rho}(\xi \cap \iota_{L_1}(K_{L_1}))$ generates $K'$ over $E$ and lies inside the base extension of $L_T$ to $E_{L_1}$ (using $\cO_E$-linearity of $\bar{\rho}$ to identify the constants $E_{L_1} \cap \cO_E$ across the quotient).
 Because it is contained in a form of $K'$ over $E_{L_1}$, it inherits linear disjointness from $E$ over $E_{L_1}$, and since it spans $K'$ over $E$, it is a field of definition of~$K'$.
 \end{proof}
 
@@ -592,15 +602,17 @@ Because the formal power series $\prod_i (1 + X_i)^{q_i}$ remain linearly indepe
 \begin{theorem}[Unconditional logarithmic-coordinate descent]
 \label{d10:thm:logcoord-descends}
 Let $p$ be a prime, let $k$ be an algebraically closed field of characteristic~$p$, let $(E, \vE, \dots, \pi)$ be a rank-one valued base over $k$, let $L = (E_L, K_L, \iota_L)$ be a function-field form of $K/E$, and let $R \subseteq K$ be a vertical point defined over $L$.
-Suppose $C = (e, y, W, t)$ is a system of logarithmic coordinates on $R$ for the boundary ideal $(\pi)$ whose units $e_a$, free parameters $y_a$, and residue lifts $W_a$ lie in $\iota_L(K_L)$ and whose vertex monomials $t_{s,a}$ lie in $E_L$.
+Suppose $C = (e, y, W, t)$ is a system of logarithmic coordinates on $R$ for the boundary ideal $(\pi)$ whose nonzero field coordinates $e_a \in K^\times$ (which are nonzero elements of $K$ and need not belong to $R$ or $R^\times$: e.g.\ at the node $xy = \pi$, $x$ is a nonunit of $R$ and $x^{-1} \notin R$), free parameters $y_a \in \fm_R$, and residue lifts $W_a \in R$ lie in $\iota_L(K_L)$ and whose vertex coordinates $t_{s,a} \in E^\times$ lie in $E_L$.
 Then the pulled-back tuple $C' = (e', y', W', t')$ forms a system of logarithmic coordinates on the Noetherian local ring $R' := R|_L$ for the boundary ideal $(\lvarpi_L)$ pushing forward to~$C$.
 \end{theorem}
 
 \begin{proof}
-Because $\iota_L \colon K_L \hookrightarrow K$ and $E_L \hookrightarrow E$ are injective, the coordinates $e'_a, y'_a, W'_a \in R'$ and $t'_{s,a} \in E_L$ are uniquely determined as preimages of $e_a, y_a, W_a, t_{s,a}$.
-We verify all five axioms of logarithmic coordinates on $R'$:
+Because $\iota_L \colon K_L \hookrightarrow K$ and $E_L \hookrightarrow E$ are injective, the preimages $e'_a \in K_L^\times$, $y'_a \in K_L$, $W'_a \in K_L$, and $t'_{s,a} \in E_L^\times$ of $e_a, y_a, W_a, t_{s,a}$ are uniquely determined; note that $e'_a$ are nonzero elements of the field $K_L^\times$ (their membership in $R'$ or $(R')^\times$ is neither assumed nor required, as only polytope monomials need lie in $R'$), while $y'_a \in \fm_{R'}$ since $R' = R|_L$ and $y_a \in \fm_R$, and $W'_a \in R'$ is confirmed in item~3 below.
+We verify all axioms of logarithmic coordinates on $R'$:
 \begin{enumerate}[label=\arabic*., leftmargin=2em, itemsep=2pt]
-\item \emph{Sharpness of the polytope monoid:}
+\item \emph{Vertex positivity, boundary comparison, and sharpness of the polytope monoid:}
+  Because $R$ is vertical ($\pi \in \fm_R$), the horizontal clause of $C$ forces the vertex count to be strictly positive ($m > 0$), so the horizontal axiom on $C'$ is vacuous.
+  For the boundary comparison at the new discrete level $L$, the uniformizer $\lvarpi_L \in E_L^\times$ satisfies $v_L(\lvarpi_L) < 1$ and $\sqrt{\lvarpi_L R'} = \sqrt{\lvarpi_L R'}$ directly.
   The discrete polytope monoid over $E_L$ consists of pairs $(c_0, a)$ with $c_0 \in E_L^\times$ and $v_L(c_0 \prod_i (t'_{s,i})^{a_i}) \le 1$ for every vertex $s$.
   It is the exact restriction of the polytope monoid over $E$, hence inherits sharpness directly (if both $(c_0, a)$ and $(c_0^{-1}, -a)$ lie in the monoid, then $a = 0$ and $v_L(c_0) = 1$).
 
@@ -610,16 +622,17 @@ We verify all five axioms of logarithmic coordinates on $R'$:
 \item \emph{Residue transcendence basis and separable simple roots:}
   For any integral polynomial $q$ with coefficients in $\cO_E$, the full-residue-field axiom yields an integral polynomial $q_0$ with coefficients in $\cO_{E_0} \subseteq \cO_L$ such that every coefficient of $q - q_0$ lies in $\fm_E$.
   Since $R$ is vertical ($\fm_E \subseteq \fm_R$), evaluating $q - q_0$ and its partial derivatives at elements of $R$ lands in $\fm_R$.
-  Consequently, primitivity modulo $\fm_E$, vanishing modulo $\fm_R$, and invertibility of $\partial_T q$ in $R^\times$ all descend verbatim from $R$ to $R'$: the images of $W'_a$ form a transcendence basis of $\kappa(R')/k$, and every element $u \in R'$ is a simple root modulo $\fm_{R'}$ of an integral polynomial $q_0(T, W')$ over~$\cO_L$.
+  Consequently, primitivity modulo $\fm_E$, vanishing modulo $\fm_R$, and invertibility of $\partial_T q$ in $R^\times$ all descend verbatim from $R$ to $R'$: the images of $W'_a$ form a transcendence basis of $\kappa(R')/k$ (evaluating at the coordinate polynomial $X_a$ in particular confirms $W'_a \in R'$), and every element $u \in R'$ is a simple root modulo $\fm_{R'}$ of an integral polynomial $q_0(T, W')$ over~$\cO_L$.
 
 \item \emph{Maximal ideal generation (adapted-basis descent):}
   Let $J' \subseteq \fm_{R'}$ be the ideal of $R'$ generated by the free parameters $y'_a$ together with all non-invertible polytope monomials $c_0 \prod (e'_i)^{a_i}$ over $L$; note that $\lvarpi_L \in J'$ (corresponding to $a = 0$ and $v_L(\lvarpi_L) < 1$).
-  Consider any non-invertible polytope monomial $c \prod e_i^{a_i}$ over $E$ (meaning $\vE(c \prod t_{s,i}^{a_i}) \le 1$ for every vertex $s$, with strict inequality for at least one vertex, or $a = 0$ and $\vE(c) < 1$).
-  Let $s_0$ be a vertex maximizing $\vE(\prod t_{s,i}^{a_i})$, and set $c_0 := (\prod t_{s_0, i}^{a_i})^{-1} \in E_L^\times$.
-  We have a dichotomy:
+  Consider any non-invertible polytope monomial $c \prod e_i^{a_i}$ over $E$ (meaning $\vE(c \prod t_{s,i}^{a_i}) \le 1$ for every vertex $s$, while $(c^{-1}, -a)$ fails to lie in the polytope monoid).
+  Since $m > 0$, we may pick a vertex $s_0$ maximizing $\vE(\prod t_{s,i}^{a_i})$, and set $c_0 := (\prod t_{s_0, i}^{a_i})^{-1} \in E_L^\times$.
+  Then $(c_0, a)$ lies in the discrete polytope monoid over $L$ and $u := c/c_0 \in \cO_E$ satisfies $\vE(u) = \vE(c \prod t_{s_0, i}^{a_i}) \le 1$.
+  We have a clean dichotomy:
   \begin{itemize}[leftmargin=1.6em, nosep]
-  \item If $a \neq 0$, or if $c_0 \prod (e'_i)^{a_i}$ is already non-invertible (strict inequality at some vertex $s_1$), then $u := c/c_0 \in \cO_E$ satisfies $\vE(u) \le 1$, factoring $c \prod e_i^{a_i} = u \cdot \iota_L(c_0 \prod (e'_i)^{a_i}) \in \cO_E \cdot \iota_L(J')$.
-  \item Otherwise every vertex gives equality and $a = 0$, forcing $\vE(c) < 1$, i.e., $c \in \fm_E$.
+  \item If $a \neq 0$, then sharpness of the polytope monoid precludes $(c_0^{-1}, -a)$ from lying in the monoid, so $c_0 \prod (e'_i)^{a_i}$ is a non-invertible discrete polytope monomial (hence lies in $J'$) and $c \prod e_i^{a_i} = u \cdot \iota_L(c_0 \prod (e'_i)^{a_i}) \in \cO_E \cdot \iota_L(J')$.
+  \item If $a = 0$, then $c \prod e_i^{a_i} = c$ and non-invertibility of $(c, 0)$ (with $m > 0$) forces $\vE(c) < 1$, i.e., $c \in \fm_E$.
   \end{itemize}
   Since $\fm_R$ is generated by $y_a$ and all non-invertible polytope monomials over $E$, every element $x \in \fm_{R'}$ satisfies
   \[
@@ -675,7 +688,7 @@ Index the monomials
 \[
   m_p := \lvarpi_L^{p_0} \prod_i (e'_i)^{p_{e,i}} \prod_j (y'_j)^{p_{y,j}} \in R'
 \]
-by valid exponent pairs $p = (p_0, q)$ with $q = (p_e, p_y, 0) \in \ZZ^\sigma$, $p_y \ge 0$, and $(\lvarpi_L^{p_0}, p_e)$ lying in the discrete polytope monoid of~$C'$.
+by valid exponent pairs $p = (p_0, q)$ with $q = (p_e, p_y, 0) \in \ZZ^\sigma$, keeping the nonnegative free-parameter orders $p_y \ge 0$ separate from the integer character exponents $p_e$ (reversing a character $e'_i \mapsto (e'_i)^{-1}$ negates $p_{e,i}$, while membership $m_p \in R'$ is guaranteed by requiring $(\lvarpi_L^{p_0}, p_e)$ to lie in the discrete polytope monoid of~$C'$ relative to the new-level uniformizer $\lvarpi_L$, even though individual $e'_i \in K_L^\times$ need not belong to $R'$ or $(R')^\times$).
 We proceed in six steps.
 \begin{enumerate}[label=\arabic*., leftmargin=2em, itemsep=2pt]
 \item \emph{Inverse-$y$ rescaling and the log-Hasse eigenformula:}
@@ -713,11 +726,12 @@ We proceed in six steps.
   Hence $\partial_T q(l, W') \cdot D_N(l) \in \fm_{R'}^{n_0 - |N|}$, and since $\partial_T q(l, W') \in (R')^\times$ we obtain $D_N(l) \in \fm_{R'}^{n_0 - |N|}$.
 
 \item \emph{Unit-monomial expansions to arbitrary precision:}
-  Given $n \in \NN$ and any prescribed precision $n_0 \ge n$, induction on $n$ (using Step~2 to expand $\fm_{R'}^k/\fm_{R'}^{k+1}$ as a finite $\kappa(R')$-linear combination of monomials $m_p$ and Step~3 to lift each nonzero residue coefficient to an $n_0$-approximate constant unit $l_p \in (R')^\times$) expresses every $g \in R'$ as
+  Given $n \in \NN$ and any prescribed precision $n_0 \ge n$, induction on $n$ (using Step~2 to expand the remainder in $\fm_{R'}^k/\fm_{R'}^{k+1}$ as a finite $\kappa(R')$-linear combination of monomials $m_p \in \fm_{R'}^k \setminus \fm_{R'}^{k+1}$---automatically disjoint from $F_k' \subseteq F_k$---and Step~3 to lift each nonzero residue coefficient to an $n_0$-approximate constant unit $l_p \in (R')^\times$) expresses every $g \in R'$ as
   \[
     g \equiv \sum_{p \in F_n'} l_p m_p \pmod{\fm_{R'}^n},
   \]
-  where $F_n' \subseteq F_n$ is a finite subset of valid exponents and each $l_p \in (R')^\times$ is an $n_0$-approximate constant.
+  where $F_n' \subseteq F_n$ is a \emph{finite subset} of valid exponents and each $l_p \in (R')^\times$ is an $n_0$-approximate constant.
+  Crucially, permitting a proper subset $F_n' \subseteq F_n$ (rather than demanding a unit coefficient on every index of $F_n$) is essential: at $n = 1$, $F_1 = \{0\}$ and $g = 0$ cannot be represented modulo $\fm_{R'}$ by a single unit, whereas $F_1' = \emptyset$ represents every $g \in \fm_{R'}^n$ with the empty sum.
 
 \item \emph{Eigenvalue separation via Nakayama projectors:}
   Let $S_2 := \{q \in \ZZ^\sigma : \exists p_0,\; (p_0, q) \in F_n\}$ be the finite set of $(e', y')$-exponent vectors occurring in $F_n$.
@@ -725,34 +739,35 @@ We proceed in six steps.
 
   By linear duality over $\kappa(R')$, there exists a finite set $T$ of multi-indices $N$ (with $N_W = 0$) such that the vectors $\bigl(\overline{\binom{q}{N}}\bigr)_{q \in S_2}$ ($N \in T$) span $\kappa(R')^{S_2}$.
   By Nakayama's lemma over the local ring $R'$, the vectors $\bigl(\binom{q}{N}\bigr)_{q \in S_2}$ ($N \in T$) span the free module $(R')^{S_2}$ over $R'$.
-  Hence for each $q_0 \in S_2$ there exist scalars $c_N \in R'$ ($N \in T$) defining a finite operator $\cP_{q_0} := \sum_{N \in T} c_N \cL_N$ such that $\sum_{N \in T} c_N \binom{q}{N} = \delta_{q, q_0}$ for all $q \in S_2$.
+  Hence for each $q_0 \in S_2$ there exist scalars $c_N \in R'$ ($N \in T$) defining a finite separating operator $\cP_{q_0} := \sum_{N \in T} c_N \cL_N$ such that $\sum_{N \in T} c_N \binom{q}{N} = \delta_{q, q_0}$ for all $q \in S_2$.
 
-  Let $D_m := \max_{N \in T} |N|$, and expand any $g \in I_s$ by Step~4 modulo $\fm_{R'}^n$ with precision $n_0 := n + D_m$: $g = \sum_{p \in F_n'} l_p m_p + r$ with $r \in \fm_{R'}^n$.
+  Allowing for the maximum derivative order (precision loss) $D_m := \max_{N \in T} |N|$ of these pre-built separating operators, expand any $g \in I_s$ by Step~4 modulo $\fm_{R'}^n$ at the boosted precision $n_0 := n + D_m$: $g = \sum_{p \in F_n'} l_p m_p + r$ with $r \in \fm_{R'}^n$ and $F_n' \subseteq F_n$.
   For every $N \in T$, $\cL_N(r) = (y')^{N_y} D_N(r) \in (y')^{N_y} \fm_{R'}^{n - |N_y|} \subseteq \fm_{R'}^n$.
   For each term $l_p m_p$, the Leibniz rule for Hasse derivatives gives
   \[
     \cL_N(l_p m_p) = l_p \cL_N(m_p) + \sum_{\substack{N_1 + N_2 = N \\ N_1 \neq 0}} (y')^{(N_1)_y} D_{N_1}(l_p) \cdot \cL_{N_2}(m_p).
   \]
   Every error term with $N_1 \neq 0$ satisfies $D_{N_1}(l_p) \in \fm_{R'}^{n_0 - |N_1|} \subseteq \fm_{R'}^{n_0 - D_m} = \fm_{R'}^n$; since $(y')^{(N_1)_y} \in R'$ and $\cL_{N_2}(m_p) \in R'$, the entire Leibniz error falls into~$\fm_{R'}^n$.
-  Because $I_s$ is $\tau'$-stable, $\cP_{q_0}(g) \in I_s$, and therefore
+  Because $I_s$ is $\tau'$-stable, $\cP_{q_0}(g) \in I_s$, and grouping only the selected terms $p = (p_0, q_0) \in F_n'$ with second exponent $q_0$ gives
   \[
     \sum_{\substack{p = (p_0, q_0) \in F_n'}} l_p m_p \equiv \cP_{q_0}(g) \equiv 0 \pmod{I_s + \fm_{R'}^n}.
   \]
-  If this fiber is nonempty, pick $p_1 = (p_{1,0}, q_0)$ in the fiber with minimal $\lvarpi_L$-exponent $p_{1,0}$.
-  Factoring out $m_{p_1}$ yields
+  Empty fibers make no contribution to the expansion of $g$.
+  For each nonempty fiber, pick $p_1 = (p_{1,0}, q_0)$ in the fiber with minimal $\lvarpi_L$-exponent $p_{1,0}$, and factor out $m_{p_1}$:
   \[
     m_{p_1} \cdot \Bigl(l_{p_1} + \sum_{p_0 > p_{1,0}} l_{(p_0, q_0)} \lvarpi_L^{p_0 - p_{1,0}}\Bigr) \in I_s + \fm_{R'}^n.
   \]
-  Since $l_{p_1} \in (R')^\times$ and $\lvarpi_L \in \fm_{R'}$, the parenthesized factor is a unit in $R'$, forcing $m_{p_1} \in I_s + \fm_{R'}^n$, and hence every $m_p$ in the $q_0$-fiber belongs to $M_n := \langle m_p : m_p \in I_s + \fm_{R'}^n \rangle$.
-  Summing over all $q_0 \in S_2$ yields $g \in M_n + \fm_{R'}^n$, proving $I_s \subseteq M_n + \fm_{R'}^n$ for every $n \in \NN$.
+  Because $\lvarpi_L^{p_0 - p_{1,0}} \in \fm_{R'}$ for every $p_0 > p_{1,0}$, precisely the least term $l_{p_1} \in (R')^\times$ survives modulo $\fm_{R'}$ in the residue field $\kappa(R')$; hence the parenthesized residual coefficient is a unit in $R'$.
+  Multiplying by its inverse gives $m_{p_1} \in I_s + \fm_{R'}^n$, and hence every $p = (p_0, q_0)$ in the fiber satisfies $m_p = \lvarpi_L^{p_0 - p_{1,0}} m_{p_1} \in R' \cdot m_{p_1} \subseteq I_s + \fm_{R'}^n$, placing $m_p$ in $M_n := \langle m_p : m_p \in I_s + \fm_{R'}^n \rangle$.
+  Summing over all nonempty fibers $q_0 \in S_2$ yields $g \in M_n + \fm_{R'}^n$, proving $I_s \subseteq M_n + \fm_{R'}^n$ for every $n \in \NN$.
 
 \item \emph{Krull's intersection theorem and $y$-part stripping:}
   Set $M := \langle m_p : m_p \in I_s \rangle \subseteq I_s$, and fix any $t \in \NN$.
-  For each $p \in F_t$ with $m_p \notin I_s$, Krull's intersection theorem on the Noetherian local ring $R'/I_s$~\cite[Tag~00IP]{StacksProject} gives an integer $n_p$ such that $m_p \notin I_s + \fm_{R'}^{n_p}$.
-  Set $n_1 := t + \sum_{p \in F_t,\, m_p \notin I_s} n_p$.
+  For each bad exponent $p \in F_t$ with $m_p \notin I_s$, Krull's intersection theorem applied to the finitely generated $R'$-module $R'/I_s$ over the Noetherian local ring $R'$ and its proper maximal ideal $\fm_{R'}$~\cite[Tag~00IP]{StacksProject} gives an integer $n_p$ such that $m_p \notin I_s + \fm_{R'}^{n_p}$.
+  Set $n_1 := t + \sum_{p \in F_t,\, m_p \notin I_s} n_p$ (summing only over the bad exponents).
   For every generator $m_p$ of $M_{n_1}$ (so $m_p \in I_s + \fm_{R'}^{n_1}$): if $p \notin F_t$ then $m_p \in \fm_{R'}^t \subseteq M + \fm_{R'}^t$; if $p \in F_t$ then $m_p \notin I_s$ is impossible (as $n_1 \ge n_p$ would imply $m_p \in I_s + \fm_{R'}^{n_p}$), so $m_p \in I_s$ and thus $m_p \in M$.
   Hence $M_{n_1} \subseteq M + \fm_{R'}^t$, and Step~5 yields $I_s \subseteq M_{n_1} + \fm_{R'}^{n_1} \subseteq M + \fm_{R'}^t$.
-  As $t \in \NN$ is arbitrary, Krull's intersection theorem on $R'/M$ forces $I_s \subseteq \bigcap_{t \ge 0} (M + \fm_{R'}^t) = M$, so $I_s = M$.
+  As $t \in \NN$ is arbitrary, Krull's intersection theorem applied to the finitely generated $R'$-module $R'/M$ over the Noetherian local ring $R'$ with proper ideal $\fm_{R'}$~\cite[Tag~00IP]{StacksProject} forces $I_s \subseteq \bigcap_{t \ge 0} (M + \fm_{R'}^t) = M$, so $I_s = M$.
   Finally, for every generator $m_p = \lvarpi_L^{p_0} (e')^{p_e} (y')^{p_y} \in I_s$, Step~1 gives $\lvarpi_L^{p_0} (e')^{p_e} = D_{N_y(p)}(m_p) \in I_s$ (by $\tau'$-stability), and $m_p = (y')^{p_y} \cdot \lvarpi_L^{p_0} (e')^{p_e}$.
   Thus $I_s$ is generated by the pure polytope monomials it contains.
   \qedhere
@@ -886,12 +901,15 @@ We proceed in three steps, moving from affine charts to global separated models.
   (i)~$v(0) = 0$, $v(1) = 1$, $v(ab) = v(a) v(b)$, and $v(a + b) \le \max(v(a), v(b))$ for all $a, b \in B$;
   (ii)~$v|_{\cO_E}$ equals either $\vE|_{\cO_E}$ or the trivial valuation on $\cO_E$; and
   (iii)~$\max_{s \in S} v(s) = e^{-1}$.
+  Note that condition~(iii) assigns the prescribed nontrivial value $e^{-1} \in (0, 1)$ to the boundary ideal $\pi_X(B) = \langle S \rangle$, so the globally trivial valuation on $B$ cannot meet this normalization (and whenever $\pi \in \pi_X(B)$, e.g.\ for vertical boundary ideals, the trivial valuation on $\cO_E$ is likewise excluded because it sends $\pi$ to $1 \neq e^{-1}$; retaining the closed union in~(ii) accommodates horizontal boundary components on general localized frames).
   By Tychonoff's theorem, the product $[0, 1]^B$ is compact.
   Each condition in~(i) and~(ii) cuts out a closed subset of $[0, 1]^B$ (note that~(ii) is the union of two closed subsets), and condition~(iii) is the intersection of the closed sets $\{v(s) \le e^{-1}\}$ ($s \in S$) with the finite union $\bigcup_{s \in S} \{v(s) = e^{-1}\}$.
   Hence $\mathcal{N}(B, S)$ is closed in $[0, 1]^B$ and therefore compact.
 
 \item \emph{Continuous surjection onto the chart tube:}
-  Associating to each seminorm $v \in \mathcal{N}(B, S)$ the corresponding valuation point $\Phi(v)$ (centered at the prime $\{b \in B : v(b) < 1\}$) defines a map $\Phi \colon \mathcal{N}(B, S) \to \cT_1(A) \cap \cT(\Spec B)$.
+  Each seminorm $v \in \mathcal{N}(B, S)$ determines two distinct prime ideals of $B$: its \emph{support} (kernel) $\fp_{\mathrm{supp}}(v) := \{b \in B : v(b) = 0\}$ and its \emph{center} $\fp_{\mathrm{cen}}(v) := \{b \in B : v(b) < 1\}$, with $\fp_{\mathrm{supp}}(v) \subseteq \fp_{\mathrm{cen}}(v)$.
+  Inverting the complement of the support yields the \emph{support local ring} $R_{\Phi(v)} := B_{\fp_{\mathrm{supp}}(v)}$ (on which $v$ extends multiplicatively by $v(a/b) = v(a)/v(b)$ for $v(b) > 0$, making elements of strictly positive norm units in $R_{\Phi(v)}$ even when they belong to the center $\fp_{\mathrm{cen}}(v)$), while $B_{\fp_{\mathrm{cen}}(v)} \subseteq R_{\Phi(v)}$ is the center local ring of $\Phi(v)$ on $\Spec B$.
+  Associating $v \mapsto \Phi(v)$ defines a map $\Phi \colon \mathcal{N}(B, S) \to \cT_1(A) \cap \cT(\Spec B)$.
   For every coherent cosupported ideal sheaf $J$ on $X$, the restriction $J(B)$ admits a finite generating set $T \subset B$, and the ideal norm satisfies $\|J\|_{\Phi(v)} = \max_{t \in T} v(t)$, which is manifestly continuous in the product topology on $\mathcal{N}(B, S)$.
   Since the ideal-norm topology is generated by the ideal-norm evaluation maps $\|J\|_{-}$, the map $\Phi$ is continuous.
   Its image is precisely $\cT_1(A) \cap \cT(\Spec B)$ (every normalized valuation point centered on $\Spec B$ restricts to an integral seminorm in $\mathcal{N}(B, S)$), so $\cT_1(A) \cap \cT(\Spec B)$ is compact.
@@ -934,12 +952,13 @@ Regularity at $R$ ensures finite transcendence degree $\trdeg_E(K) \in \NN$, and
 \]
 To witness $\codim(A) \le d_0(A) + j(A)$, take $s = 0$ (the empty family of leading-coefficient power series, which is vacuously algebraically independent); then $\trdeg_E(K) = 0 + (d_0(A) + j(A))$ gives the desired codimension bound.
 
-(b) Let $R_w$ be the valuation ring of $w$ with valuation $v_w$.
-For each $l \in \{1, \dots, r\}$, since $a_l$ and $b_l$ are finitely generated at the center of $w$ and cosupported in the boundary (hence have strictly positive norm at $w$), choose generators $f_l, g_l \in R_w$ attaining $\|a_l\|_w = v_w(f_l) > 0$ and $\|b_l\|_w = v_w(g_l) > 0$.
-In the valuation ring $R_w$ of the rank-one seminorm $w$, strictly positive valuation implies membership in the fraction-field units $u_l := f_l g_l^{-1}$ with
+(b) Let $R_w \subseteq K$ be the \emph{support local ring} of the seminorm point $w$ (obtained by inverting all elements outside the support $\{x : v_w(x) = 0\}$, and thus containing the center local ring of $w$ on $X$), equipped with its multiplicative ring valuation $v_w \colon R_w \to \RR_{\ge 0}$ whose nonunits are precisely the support $\{x \in R_w : v_w(x) = 0\}$.
+For each $l \in \{1, \dots, r\}$, since $a_l$ and $b_l$ are finitely generated at the center of $w$ and cosupported in the boundary (hence have strictly positive norm at $w$), choose generators $f_l, g_l$ in the center local ring (hence in $R_w$) attaining $\|a_l\|_w = v_w(f_l) > 0$ and $\|b_l\|_w = v_w(g_l) > 0$.
+Note the crucial distinction between support and center: although $f_l, g_l$ may belong to the center $\{v_w < 1\}$, their strictly positive norm places them outside the support, so they are \emph{units in the support local ring $R_w$}, yielding $u_l := f_l g_l^{-1} \in R_w^\times$ with
 \[
   \log v_w(u_l) = \log\|a_l\|_w - \log\|b_l\|_w.
 \]
+Likewise, every nonzero constant $c \in E^\times$ has $v_w(c) > 0$ (being either $\vE(c) > 0$ or $1$), so $E \subseteq R_w$.
 Next, let $\gamma := \log \vE(\pi) = -1 < 0$ be the log-valuation of the uniformizer $\pi \in E_0$.
 Because $E / E_0$ is algebraic and $E_0$ is discretely valued with uniformizer $\pi$, every nonzero $c \in E^\times$ satisfies a nontrivial polynomial equation $\sum_{t=0}^d \alpha_t c^t = 0$ with $\alpha_t \in E_0$.
 By the \emph{ultrametric tie lemma} (in any non-archimedean sum equating to zero, at least two nonzero summands share the maximum valuation), there exist distinct $t \neq t'$ such that $\vE(\alpha_t c^t) = \vE(\alpha_{t'} c^{t'})$, whence
@@ -958,7 +977,8 @@ is $\QQ$-linearly independent.
 
 We claim that $u_{e(1)}, \dots, u_{e(s)}$ are algebraically independent over~$E$.
 Suppose for contradiction that a nonzero polynomial $P(X_1, \dots, X_s) = \sum_{d \in \supp(P)} P_d X^d \in E[X_1, \dots, X_s]$ satisfies $P(u_{e(1)}, \dots, u_{e(s)}) = 0$.
-By the ultrametric tie lemma, two distinct multi-indices $d \neq d'$ in $\supp(P)$ have equal valuation:
+Since $E \subseteq R_w$ and $u_{e(i)} \in R_w^\times$, every term $P_d \prod_{i=1}^s u_{e(i)}^{d_i}$ lies in $R_w$ with strictly positive valuation $v_w$, and their sum vanishes in $R_w$.
+By the ultrametric tie lemma for $v_w \colon R_w \to \RR_{\ge 0}$, two distinct multi-indices $d \neq d'$ in $\supp(P)$ have equal valuation:
 \[
   v_w(P_d) \prod_{i=1}^s v_w(u_{e(i)})^{d_i} = v_w(P_{d'}) \prod_{i=1}^s v_w(u_{e(i)})^{d'_i}.
 \]
@@ -998,19 +1018,25 @@ We first prove the general \emph{simultaneous slice descent} lemma for a referen
   This establishes bidirectional equivalence between $i^*r$ and $\Xi$ on the wall fiber $\operatorname{Ov}(w)$, and wall detection transfers any equivalence $\Xi_l \sim_u \Xi_0$ on the wall to $r_l \sim_w r_0$ at~$w$.
 \end{enumerate}
 Specializing simultaneous slice descent to $n = 2$ with $\Xi_1 := i^*s_1$ and $\Xi_2 := i^*s_2$ yields a single $A$-stable ideal $r := r_0$ that bounds $J$ whenever $\Xi_0$ bounds $i^*J$ on the wall and satisfies $r \sim_w r_l \sim_w s_l$ whenever $\Xi_0 \sim_u i^*s_l$ on the wall.
-Finally, for any $w \in \cT_1(A)$ with $-N \le t(w) \le 0$, the cube-fiber existence property produces a lift $u \in \cT_1(B)$ over $w$ with $v_u(\mu) = e^{t(w)}$, so $v_u(\mu)^M \|b\|_w = \|a\|_w$ and $u \in \operatorname{Ov}(w)$, concluding the proof.
+Finally, for any $w \in \cT_1(A)$ in the domain of validity $\{w \in \cT_1(A) : -N \le t(w) \le 0\}$ of the varying graph $t(w) = (\log\|a\|_w - \log\|b\|_w)/M$, the cube-fiber existence property produces a lift $u \in \cT_1(B)$ over $w$ with $v_u(\mu) = e^{t(w)}$, so $v_u(\mu)^M \|b\|_w = \|a\|_w$ and $u \in \operatorname{Ov}(w)$, concluding the proof.
+(Notice that a varying graph $t(w)$ is valid only on the $w$-dependent locus $-N \le t(w) \le 0$, whereas a fixed constant rational slice $t \equiv -p/q \in [-N, 0]$ has global domain of validity across all of $\cT_1(A)$.)
 \end{proof}
 
 \begin{theorem}[Input (4): Patching for families of fixed codimension]
 \label{d10:thm:family-patching}
 Under the cube-tower foundation for $(E, \vE)$, let $A$ be a localized frame with $\codim(A) \le m$ satisfying relative sector extension for all frames of codimension $< m$ at the same degree-zero transcendence degree $d_0(A)$.
-Let $s_0$ be a reference $A$-stable ideal on $K_0 \subseteq \cT_1(A)$, let $s_l$ ($1 \le l \le r$) be a finite family of $A$-stable ideals on $K_l \subseteq \cT_1(A)$, let $I, a, b$ be $A$-stable ideals, and let $x' < x$ be real thresholds.
-Suppose that for every $l$ and $w \in K_l$, $s_l$ bounds $a, b$ at $w$, and whenever $\log\|a\|_w - \log\|b\|_w \le x$ we have $s_l \sim_w s_0$ and $w \in K_0$.
-Then there exist $A$-stable ideals $t_0, t_l$ dominating $s_0, s_l$ such that on normalized-tube neighborhoods of $K_0$ and $K_l$:
+Let $a, b, I, s_0$ and $s_l$ ($1 \le l \le r$) be $A$-stable ideals, let $K_0 \subseteq \cT_1(A)$ and $K_l \subseteq \cT_1(A)$ ($1 \le l \le r$) be subsets of the normalized tube, and let $x' < x$ be real thresholds.
+Assume:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, nosep]
+\item for every $w \in K_0$, $s_0$ bounds both $a$ and $b$ on a normalized-tube neighborhood of $w$;
+\item for every $l \in \{1, \dots, r\}$ and every $w \in K_l$, $s_l$ bounds both $a$ and $b$ on a normalized-tube neighborhood of $w$;
+\item for every $l \in \{1, \dots, r\}$ and every $w \in K_l$, whenever $\log\|a\|_w - \log\|b\|_w \le x$, we have $w \in K_0$ and $s_l \sim s_0$ on a normalized-tube neighborhood of $w$.
+\end{enumerate}
+Then there exist $A$-stable ideals $t_0$ and $t_l$ ($1 \le l \le r$) such that:
 \begin{enumerate}[label=(\roman*), leftmargin=2em, nosep]
-\item $t_0$ bounds $I$ on $K_0$ and each $t_l$ bounds $I$ on $K_l$;
-\item $t_0 \sim_w s_0$ wherever $s_0$ already bounds $I$, and $t_l \sim_w s_l$ wherever $s_l$ already bounds $I$;
-\item $t_l \sim_w t_0$ for all $w \in K_l$ satisfying $\log\|a\|_w - \log\|b\|_w \le x'$.
+\item for every $w \in K_0$ (resp.\ $w \in K_l$), $t_0$ bounds $I$ and $s_0$ on a normalized-tube neighborhood of $w$ (resp.\ $t_l$ bounds $I$ and $s_l$ on a normalized-tube neighborhood of $w$);
+\item for every $w \in K_0$ (resp.\ $w \in K_l$), if $s_0$ bounds $I$ on a normalized-tube neighborhood of $w$, then $s_0$ bounds $t_0$ (hence $t_0 \sim s_0$) on a normalized-tube neighborhood of $w$ (and similarly for $s_l, t_l$);
+\item for every $l \in \{1, \dots, r\}$ and every $w \in K_l$ satisfying $\log\|a\|_w - \log\|b\|_w \le x'$, we have $t_l \sim t_0$ on a normalized-tube neighborhood of~$w$.
 \end{enumerate}
 \end{theorem}
 
@@ -1018,7 +1044,8 @@ Then there exist $A$-stable ideals $t_0, t_l$ dominating $s_0, s_l$ such that on
 For any $A$-stable ideal $s$, target ideal $I$, truncation order $\nu \in \NN$, and point $w \in \cT_1(A)$, denote by $M_\nu(s, I, w)$ the maximum norm of Taylor coefficients of order $\le \nu$ of $I$ relative to $s$ at $w$, and by $S_1(s, I, w)$ the supremum norm of $I$ on the unit ball around $s$ at $w$.
 By the uniform Taylor truncation bound of the cube-tower foundation, there exist integers $\nu_0, \nu_l \in \NN$ such that $M_{\nu_0}(s_0, I, w) = S_1(s_0, I, w)$ wherever $s_0$ has logarithmic coordinates at $w$, and similarly for each $s_l$.
 Set $\nu := \max(\nu_0, \max_l \nu_l)$.
-Using open neighborhoods formed by intersecting the bounding locus of $(a, b)$ with either the equivalence locus $\{s_l \sim s_0\}$ (on $\{\log\|a\| - \log\|b\| \le x\}$) or the open set $\{\log\|a\| - \log\|b\| > x\}$ (by continuity of ideal norms), the theorem reduces to establishing \emph{pointwise principalization up to order $\nu$} across $(x' + x)/2 < x$, which we prove by induction on $\nu$ (Figure~\ref{d10:fig:wall-blowup}, upper path):
+Using the input neighborhood hypotheses~(a)--(c), around every $w \in K_0$ (resp.\ $w \in K_l$) we obtain an open normalized-tube neighborhood on which $s_0$ (resp.\ $s_l$) bounds $a, b$ and, for $w \in K_l$, either $s_l \sim s_0$ and $s_0$ bounds $a, b$ (when $\log\|a\|_w - \log\|b\|_w \le x$) or $\log\|a\| - \log\|b\| > (x' + x)/2$ (when $\log\|a\|_w - \log\|b\|_w > x$, by continuity of ideal norms).
+Thus the neighborhood conclusions~(i)--(iii) reduce to establishing \emph{pointwise principalization up to order $\nu$} across $(x' + x)/2 < x$, which we prove by induction on $\nu$ (Figure~\ref{d10:fig:wall-blowup}, upper path):
 
 \begin{itemize}[leftmargin=1.8em, itemsep=2pt]
 \item \emph{Base case $\nu = 0$:}
@@ -1033,23 +1060,23 @@ Using open neighborhoods formed by intersecting the bounding locus of $(a, b)$ w
     \[
       \gamma(s, I, \nu + 1, w) := \max_{0 \le n < \nu + 1} \left(\frac{M_n(s, I, w)}{S_1(s, I, w)}\right)^{\!1/(\nu + 1 - n)}.
     \]
-    Using differential-ideal extraction for strictly stable ideals, construct simultaneous log-refinements $s_{2,0}, s_{2,l}$ and $A$-stable ideals $a_G, b_G, c_G$ realizing $\gamma$ as a \emph{radius function} of exponent $M := (\nu + 1)!$ and order $e := \nu + 1$: namely $\gamma^{(\nu+1)!} \|b_G\|_w = \|a_G\|_w$, with $\gamma = 1$ wherever $s'$ already bounds~$I$.
+    Using differential-ideal extraction for strictly stable ideals, construct simultaneous log-refinements $s_{2,0}, s_{2,l}$, open loci $V_0 \subseteq \NBl(X, s_{2,0})$ and $V_l \subseteq \NBl(X, s_{2,l})$, and $A$-stable ideals $a_G, b_G, c_G$ realizing $\gamma$ on the specified tube loci $\cT(V_0)$ and $\cT(V_l)$ as a \emph{radius function} of exponent $M := (\nu + 1)!$ and order $e := \nu + 1$: namely $\gamma^{(\nu+1)!} \|b_G\|_w = \|a_G\|_w$ and $0 \le \gamma \le 1$ on the specified locus $\cT(V_0)$ (resp.\ $\cT(V_l)$), with $\gamma = 1$ wherever $s_2$ already bounds~$I$.
   \item \emph{One-variable cube adjunction:}
-    Pick $N > 0$ large enough that $e^{-N} \le \gamma(s_{2,0}, I, \nu + 1, w)$ and $e^{-N} \le \gamma(s_{2,l}, I, \nu + 1, w)$ on the respective loci, and adjoin one transcendental cube variable $T$ to form a one-variable cube $(B, i, T, N)$ over $A$ with $d_0(B) = d_0(A)$ and $\codim(B) \le m + 1$.
+    Pick $N > 0$ large enough that $e^{-N} \le \gamma(s_{2,0}, I, \nu + 1, w)$ on $\cT(V_0)$ and $e^{-N} \le \gamma(s_{2,l}, I, \nu + 1, w)$ on $\cT(V_l)$, and adjoin one transcendental cube variable $T$ to form a one-variable cube $(B, i, T, N)$ over $A$ with $d_0(B) = d_0(A)$ and $\codim(B) \le m + 1$.
   \item \emph{Wall blowup and codimension drop $m + 1 \mapsto m$:}
-    Form the wall-blowup ideal $i^*s_2 \cdot i^*(a_G b_G c_G) \cdot (T^{(\nu+1)!} i^*b_G + i^*a_G)$ on $B$, localize to the open wall loci $C_0$ and $C_l$, and append the ball-presentation family.
+    Form the wall-blowup ideal $i^*s_2 \cdot i^*(a_G b_G c_G) \cdot (T^{(\nu+1)!} i^*b_G + i^*a_G)$ on $B$, localize to the open wall loci $C_0$ and $C_l$ (where $T^{(\nu+1)!} i^*b_G$ and $i^*a_G$ become principal with unit ratio), and append the ball-presentation family.
     Appending the ball presentation drops codimension strictly from $m + 1$ to~$m$ while keeping the degree-zero transcendence degree fixed at $d_0(A)$.
   \item \emph{Applying the codimension-$m$ hypothesis and overlap transport:}
     Localizing the uniform codimension-$m$ relative sector extension to pointwise sector hypotheses produces a stable ideal $\sigma_0$ on $C_0$.
     Across each overlap $C_0 \cap C_l$, closure extension of integral closures transports $\sigma_0$ to a compatible ideal $\tau_l$ on $C_l$; applying the codimension-$m$ relative extension on $C_l$ across $x'' := (x' + x)/2 < x$ extends $\tau_l$ to $\sigma_l$ on~$C_l$.
   \item \emph{Order drop $\nu + 1 \mapsto \nu$ on $B$ and simultaneous slicing back to $A$:}
     Lift $\sigma_0, \sigma_l$ from the wall frames $C_0, C_l$ back to $B$-stable ideals $\sigma'_0, \sigma'_l$ on $B$.
-    At every point $u$ of the $\gamma$-radius wall, the attaining index $n < \nu + 1$ satisfies $M_n(s, I, w) v_u(T)^n = \|c_G\|_w v_u(T)^{\nu + 1}$, which strictly drops the Taylor truncation order:
+    At every point $u$ of the $\gamma$-radius wall over the specified locus $\cT(V_0)$ (resp.\ $\cT(V_l)$), the attaining index $n < \nu + 1$ satisfies $M_n(s, I, w) v_u(T)^n = \|c_G\|_w v_u(T)^{\nu + 1}$, which strictly drops the Taylor truncation order:
     \[
       M_\nu(\sigma', i^*I, u) = S_1(\sigma', i^*I, u).
     \]
     Invoke the order-$\nu$ induction hypothesis on $B$ across $x' < x''$ to obtain $(tp_0, tp_l)$ on $B$ bounding $i^*I$.
-    Finally, slice $(tp_0, tp_l)$ back down to $A$ along the wall $T^{(\nu+1)!} b_G = a_G$ via simultaneous slice descent (Proposition~\ref{d10:prop:slice-patching}), using radius-independence of wall blowups on overlaps where $s_l \sim_w s_0$ forces equal $\gamma$-radii.
+    Finally, slice $(tp_0, tp_l)$ back down to $A$ along the norm-equality wall locus $v_u(T)^{(\nu+1)!} \|b_G\|_w = \|a_G\|_w$ via simultaneous slice descent (Proposition~\ref{d10:prop:slice-patching}), noting that equality of norms on the wall locus does not identify the ideals $T^{(\nu+1)!} i^*b_G$ and $i^*a_G$ in the cube algebra with independent variable $T$, and using radius-independence of wall blowups on overlaps where $s_l \sim_w s_0$ forces equal $\gamma$-radii.
     \qedhere
   \end{enumerate}
 \end{itemize}
@@ -1078,23 +1105,28 @@ Under the cube-tower foundation for $(E, \vE)$:
 
 For the inductive step $m + 1$ (Figure~\ref{d10:fig:wall-blowup}, lower path):
 \begin{enumerate}[label=\arabic*., leftmargin=2em, itemsep=2pt]
-\item Choose $M_1 \in \NN$ such that $\pi^{M_1 + 1} \subseteq W$ (possible since $W$ is cosupported in the boundary), and set $N := M_1 + 5$, $\alpha := -(M_1 + 4)$, and $\alpha_1 := -(M_1 + 3)$.
-\item Given a one-variable cube $(B, i, v, N)$ over $A$, log-refine $i^*t$ to a $B$-stable ideal $s$ principalizing $\pi^{M_1 + 2} + (v)$.
+\item Choose $M_1 \in \NN$ such that $\pi^{M_1 + 1} \subseteq W$ (possible since $W$ is cosupported in the boundary), set $D := M_1 + 1 \ge 1$ (so $\|\pi\|^D \le \|W\|$), and set $N := D + 4 = M_1 + 5$, $\alpha := -(D + 3) = -(M_1 + 4)$, and $\alpha_1 := -(D + 2) = -(M_1 + 3)$.
+\item Given a one-variable cube $(B, i, v, N)$ over $A$, log-refine $i^*t$ to a $B$-stable ideal $s$ principalizing $\pi^{D + 1} + (v) = \pi^{M_1 + 2} + (v)$.
 \item \emph{Critical $\Lambda$-radius encoding:}
-  Apply differential-ideal extraction to $(B, s, i^*W)$ with the auxiliary pair $g_1 := (v)$ and $g_2 := (v) + (\pi)$ to produce $B$-stable ideals $a, b, c$ and $M = \nu!$ encoding the critical \emph{$\Lambda$-radius}---characterized by $S_r(s, i^*W, u) \le S_{|v|/\max(|v|,|\pi|)}(s, i^*W, u) \iff r \le \Lambda(u)$---via $\Lambda^M \|b\| = \|a\|$.
+  Apply differential-ideal extraction to $(B, s, i^*W)$ with the auxiliary pair $g_1 := (v)$ and $g_2 := (v) + (\pi)$ to produce $B$-stable ideals $a, b, c$ and $M = \nu!$ encoding the critical \emph{$\Lambda$-radius}---characterized by $S_r(s, i^*W, u) \le S_{\|g_1\|_u / \|g_2\|_u}(s, i^*W, u) \iff r \le \Lambda(u)$---via the norm equality $\Lambda(u)^M \|b\|_u = \|a\|_u$.
   Refining $s$ to $s'$ principalizing $a b c g_2$ realizes $\Lambda$ as a radius function of order $e = 0$.
-\item \emph{Second cube variable, wall blowup, and codimension-$m$ extension:}
+\item \emph{Second cube variable, wall blowup, and conditional codimension-$m$ extension:}
   Adjoin a second transcendental cube variable $T$ to form $(B', i', T, N_1 + 1)$ over $B$, and form the wall blowup $C_f$ along $T^M (i')^*b + (i')^*a$, dropping codimension from $m + 1$ to~$m$ at fixed $d_0(A)$.
-  Apply the codimension-$m$ relative extension hypothesis (localized to pointwise sectors) on $C_f$ across the threshold pair $-(M_1 + 3) < -(M_1 + 2)$ to obtain a $C_f$-stable ideal $\sigma$ bounding $1$ everywhere on $C_f$ and equivalent to $1$ on $\{\log|v| \le -(M_1 + 3)\}$.
-  Lift $\sigma$ back to $\sigma'$ on $B'$ and slice back down to $B$ along $T^M b = a$ via Proposition~\ref{d10:prop:slice-patching} to obtain a $B$-stable ideal~$X$.
-\item \emph{Three-band verification:}
-  Let $u \in \cT_1(B)$ lie over $z \in \cT_1(A)$ with $l = \log v_u(v)$:
+  Apply the codimension-$m$ relative extension hypothesis (localized to pointwise sectors) on $C_f$ across the threshold pair $-(D + 2) < -(D + 1)$ to obtain a $C_f$-stable ideal $\sigma$ satisfying the \emph{conditional} pointwise conclusion: for every $u' \in \cT_1(C_f)$,
+  \begin{multline*}
+    \Bigl(\log\|(v)\|_{u'} - \log\|1\|_{u'} \le -(D + 1) \implies 1 \preceq_{u'} 1 \text{ and } 1 \preceq_{u'} (v)\Bigr) \\
+    \implies \sigma \preceq_{u'} 1 \;\land\; \bigl(\log\|(v)\|_{u'} \le -(D + 2) \implies \sigma \sim_{u'} 1\bigr).
+  \end{multline*}
+  Lift $\sigma$ back to $\sigma'$ on $B'$ and slice back down to $B$ along the norm-equality wall locus $v_{u'}(T)^M \|b\|_u = \|a\|_u$ via Proposition~\ref{d10:prop:slice-patching} to obtain a $B$-stable ideal~$X$.
+\item \emph{Three-band verification via selected wall lifts:}
+  Let $u \in \cT_1(B)$ lie over $z \in \cT_1(A)$ with $l = \log v_u(v)$.
+  Whenever $t \preceq_z 1$ and the implication $\bigl(l \le -(D + 1) \implies \text{the monomial-root ball-radius hypothesis holds at } z\bigr)$ is satisfied, we construct a \emph{selected lift} $u' \in \cT_1(C_f)$ over $u$ with $v_{u'}(T)^M \|b\|_u = \|a\|_u$ that discharges the antecedent of the conditional pointwise conclusion for $\sigma$ (when $l \le -(D + 1)$, the monomial-root hypothesis at $z$ together with $\pi^D \subseteq W$ and $v_u(v) \le \|\pi\|_u^{D+1}$ yields logarithmic coordinates at the center of $u'$ on the rounding ideal, implying $1 \preceq_{u'} 1$ and $1 \preceq_{u'} (v)$ on $C_f$; when $l > -(D + 1)$, the antecedent holds vacuously):
   \begin{itemize}[leftmargin=1.6em, nosep]
-  \item \emph{Band~(i) ($z \in K_0$, $\alpha \le l$):} Since $\sigma'$ bounds $(i')^*s'$ on the wall over $u$ and $s' \sim s \sim i^*t$, slicing gives $X \preceq_u i^*t$.
-  \item \emph{Band~(ii) ($t \preceq_z 1$, $-1 \le l$):} Here $|v| \ge e^{-1} = |\pi|$, so $|g_1|/|g_2| = 1$, forcing $v_{u'}(T) = 1$ on the wall; cube compatibility yields $(i')^*s' \sim_{u'} \sigma'$, whence slicing gives $X \sim_u i^*t$.
-  \item \emph{Band~(iii) ($z \in K_0$, $\alpha \le l \le \alpha_1$):} Here $|v| \le |\pi|^{M_1 + 3} \le |\pi|^{M_1 + 2}$.
-    Lifting $u$ to a wall point $u'$ on $C_f$, the monomial-root ball-radius hypothesis at $z$ together with $\pi^{M_1+1} \subseteq W$ identifies the rounding ideal with the rounded wall ideal $(i')^*i^*W$ at $u'$.
-    Because $\sigma \sim 1$ on $C_f$ for $l \le -(M_1 + 3)$, lifting gives $\sigma' \sim_{u'} \text{rounding ideal} \sim_{u'} (i')^*i^*W$, and slicing down along $T^M b = a$ yields $X \sim_u i^*W$.
+  \item \emph{Band~(i) ($z \in K_0$, $\alpha \le l$):} Since $z \in K_0$ supplies both $t \preceq_z 1$ and the monomial-root hypothesis, the selected lift $u'$ yields $\sigma \preceq_{u'} 1$, whence $\sigma' \preceq_{u'} (i')^* s' \sim (i')^* i^* t$, and slicing along $v_{u'}(T)^M \|b\|_u = \|a\|_u$ gives $X \preceq_u i^*t$.
+  \item \emph{Band~(ii) ($t \preceq_z 1$, $-1 \le l$):} Retaining the endpoint $-1$ and $D = M_1 + 1 \ge 1$, we have $-(D + 1) \le -2 < -1 \le l$, so the conditional antecedent holds vacuously at the selected lift $u'$, yielding $\sigma \preceq_{u'} 1$.
+    Moreover, $-1 \le l$ gives $v_u(v) \ge e^{-1} = \|\pi\|_u$, so $\|g_2\|_u = \max(v_u(v), \|\pi\|_u) = v_u(v) = \|g_1\|_u$ and hence the ratio $\|g_1\|_u / \|g_2\|_u = 1$, forcing $v_{u'}(T) = 1$ on the wall; cube compatibility then yields $(i')^*s' \sim_{u'} \sigma'$, whence slicing gives $X \sim_u i^*t$.
+  \item \emph{Band~(iii) ($z \in K_0$, $\alpha \le l \le \alpha_1 = -(D + 2)$):} Here $l \le -(D + 2) < -(D + 1)$, so $v_u(v) \le \|\pi\|_u^{D + 1}$ and $z \in K_0$ discharges the antecedent at the selected lift $u'$, giving both $\sigma \sim_{u'} 1$ on $C_f$ and identification of the rounding ideal with the rounded wall ideal $(i')^*i^*W$ at $u'$ (via the monomial-root hypothesis and $\pi^D \subseteq W$).
+    Lifting gives $\sigma' \sim_{u'} \text{rounding ideal} \sim_{u'} (i')^*i^*W$, and slicing down along $v_{u'}(T)^M \|b\|_u = \|a\|_u$ yields $X \sim_u i^*W$.
   \end{itemize}
 \end{enumerate}
 
@@ -1119,7 +1151,7 @@ For the inductive step $m + 1$ (Figure~\ref{d10:fig:wall-blowup}, lower path):
   \node[gbox, text width=3.10cm, right=0.65cm of g1] (g2)
     {\textbf{1-Var.\ Cube $B$}\\
      Adjoin $T$ ($e^{-N} \le \gamma$),\\
-     $\gamma^{(\nu+1)!} b_G = a_G$};
+     $\gamma^{(\nu+1)!} \|b_G\| = \|a_G\|$};
   \node[wbox, text width=3.15cm, right=0.65cm of g2] (g3)
     {\textbf{Wall Blowups $C_0, C_l$}\\
      Append ball family:\\
@@ -1141,7 +1173,7 @@ For the inductive step $m + 1$ (Figure~\ref{d10:fig:wall-blowup}, lower path):
   \node[lbox, text width=3.10cm] (l2) at (g2 |- l1)
     {\textbf{2nd Cube $B'$}\\
      Adjoin $T$ for $\Lambda$-radius,\\
-     $\Lambda^{\nu!} b = a$ ($e{=}0$)};
+     $\Lambda^{\nu!} \|b\| = \|a\|$ ($e{=}0$)};
   \node[wbox, text width=3.15cm, minimum height=1.60cm] (l3) at (g3 |- l1)
     {\textbf{Wall Blowup $C_f$}\\
      $\codim\colon m{+}1 \mapsto m$,\\
@@ -1233,45 +1265,51 @@ Finally, closedness of continuous maps between compact Hausdorff spaces implies 
 \label{d10:subsec:rank-restricted}
 
 For a point $w \in L(\emptyset)$, a box $B = \prod_{r=0}^i [a_r, b_r] \subset (-\infty, 0)^{i+1}$ in the first $i + 1$ cube coordinates $R := \{v_0, \dots, v_i\}$ (with $|R| \le i + 1$), write $\mathrm{cube}(w, B, i+1) \subseteq L(R)$ for the set of points over the level class of $w$ whose cube coordinates lie in $B$, and $\partial B_w \subseteq \mathrm{cube}(w, B, i+1)$ for its topological boundary along the box faces.
-Given a model $\Xi$ on $R$ that dominates a target ideal $J$ on an open neighborhood of $\partial B_w$, \emph{cube filling near the level class of $w$} at dimension $i$ and wall count $k$ asks for a model $Z'$ on $R$ that agrees with $\Xi$ on an open neighborhood of $\partial B_w$ and dominates $J$ on an open neighborhood of the entire cube $\mathrm{cube}(w, B, i+1)$.
+\emph{Cube filling near the level class of $w$} at dimension $i$ and wall count $k$ asks that for every compact saturated $K \subseteq L(\emptyset)$ carrying $k$ walls and every $w \in K$, there exists first a base multiplier ideal $\Psi$ on $L(\emptyset)$---chosen solely from the level class of $w$ and the $k$ walls \emph{before} any box $B$, boundary model $\Xi$, or target ideal $J$ is specified---such that for every box $B$, every model $\Xi$ on $R$, and every target ideal $J$ on $L(\emptyset)$ for which $\Xi$ already dominates both $\mathrm{pull}(J)$ and $\mathrm{pull}(\Psi)$ (equivalently, $\mathrm{pull}(J \cdot \Psi)$) on an open neighborhood of $\partial B_w$, there exists a model $Z'$ on $R$ that agrees with $\Xi$ on an open neighborhood of $\partial B_w$ and dominates $\mathrm{pull}(J)$ on an open neighborhood of the entire cube $\mathrm{cube}(w, B, i+1)$.
+(As proved in Proposition~\ref{d10:prop:cube-fill-join}(a), the requirement that the boundary model already see $\mathrm{pull}(\Psi)$ is later discharged automatically via a collar cutoff.)
 
 \begin{theorem}[Cube filling under rank-restricted neighborhood refinement]
 \label{d10:thm:rank-restricted-fill}
-Let $\cM$ be a compact Hausdorff pointwise model system satisfying gluing, slicing, local cube covering, added-variable extension, and the \emph{rank-restricted neighborhood refinement property}: for any finite variable set $S$, any locus $C \subseteq L(S)$, and any model $Z_1$ pointwise dominating an ideal $J_0$ on $C$ and agreeing with a reference model on an open neighborhood $O'$, if every point $z \in C$ admits at least $|S| + 1$ $\QQ$-linearly independent log-norms dominated by $J_0$, then there exists a model $Z_2$ on $S$ such that $C \subseteq \intr(\dom(Z_2, J_0))$ and $Z_2 \sim Z_1$ on $O'$.
+Let $\cM$ be a compact Hausdorff pointwise model system satisfying gluing, slicing, local cube covering, added-variable extension, and the \emph{rank-restricted neighborhood refinement property}: for any finite variable set $S$, any model $Z_1$ on $S$, any ideal $J_0$ on $S$, and any locus $C \subseteq \dom(Z_1, J_0)$, if every point $z \in C$ admits at least $|S| + 1$ $\QQ$-linearly independent log-norms of ideals dominated by $Z_1$ at $z$, then there exists a model $Z_2$ on $S$ satisfying both:
+\begin{enumerate}[label=(\roman*), leftmargin=2em, nosep]
+\item $C \subseteq \intr(\dom(Z_2, J_0))$ \textup{(open-neighborhood bound around $C$)}, and
+\item $\dom(Z_1, J_0) \subseteq \eqL(Z_2, Z_1)$ \textup{(equivalence preserved on the entire old pointwise dominance locus)}.
+\end{enumerate}
 Then for all integers $i, k \in \NN$ with $i + 1 \le k$, cube filling near every level class holds in the germ tower $\mathcal{G}(\cM)$ at cube dimension $i$ and wall rank~$k$.
 \end{theorem}
 
 \begin{remark}[Why rank-restricted refinement demands two-stage slicing]
 \label{d10:rem:rank-restricted}
-An unrestricted neighborhood refinement axiom on the entire auxiliary cube $R \cup U$ would bypass the dependent/independent split below, but it is strictly stronger than what vertical toric strictness supplies in induction: adjoining $|U|$ extra cube variables raises the ambient rank by $|U|$, so strictness only applies when the locus carries at least $|R \cup U| + 1$ $\QQ$-linearly independent log-norms.
-Splitting $U = U_1 \sqcup (U \setminus U_1)$ into independent and dependent radii---and slicing away $U \setminus U_1$ \emph{before} invoking refinement---precisely aligns the rank budget with the strictness threshold (Figure~\ref{d10:fig:rank-restricted}).
+In the concrete localized-frame application (Proposition~\ref{d10:prop:bridge}), vertical strictness of toric refinement holds in the stronger all-frame form (which trivially implies rank-restricted refinement).
+However, in the abstract induction interface, adjoining $|U|$ extra cube variables raises the ambient rank by $|U|$, so the weaker rank-restricted hypothesis applies only when the locus carries at least $|R \cup U| + 1$ $\QQ$-linearly independent log-norms.
+Splitting $U = U_1 \sqcup (U \setminus U_1)$ into independent and dependent radii---and slicing away $U \setminus U_1$ \emph{before} invoking refinement---precisely aligns the rank budget with the strictness threshold (Figure~\ref{d10:fig:rank-restricted}), avoiding any need for a global unrestricted strictness axiom on auxiliary systems.
 \end{remark}
 
 \begin{proof}[Proof of Theorem~\ref{d10:thm:rank-restricted-fill}]
 Let $K \subseteq L(\emptyset)$ be a compact saturated subset carrying $k$ rationally independent walls, fix $w \in K$, and let $R := \{v_0, \dots, v_i\}$ be the cube variable set of dimension $i + 1$ (so $|R| \le i + 1$).
-Let $\Xi$ be a model on $R$ dominating $J$ on an open neighborhood of $\partial B_w$.
-We construct the filled model $Z'$ on $R$ in five steps (Figure~\ref{d10:fig:rank-restricted}):
+We construct the base multiplier $\Psi$ first from $w \in K$, and then for any box $B$, boundary model $\Xi$ on $R$, and target ideal $J$ on $L(\emptyset)$ such that $\Xi$ dominates $\mathrm{pull}(J)$ and $\mathrm{pull}(\Psi)$ on an open neighborhood of $\partial B_w$, we construct the filled model $Z'$ on $R$ in five steps (Figure~\ref{d10:fig:rank-restricted}):
 
 \begin{enumerate}[label=\arabic*., leftmargin=2em, itemsep=2pt]
-\item \emph{Extracting $i + 2$ independent base log-norms:}
+\item \emph{Choosing the multiplier $\Psi$ from $w \in K$ via $i + 2$ independent base log-norms:}
   Because $K$ has $k$ walls, the $k + 1$ real numbers $(1, c_1, \dots, c_k)$ are $\QQ$-linearly independent and lie in the $\QQ$-span of the log-norms $\{\log\|\psi\|_w\}$ on $L(\emptyset)$ (using $\log\|\pi\|_w = -1$).
-  Since $i + 1 \le k$, we have $i + 2 \le k + 1$; extracting a $\QQ$-linearly independent subset yields $i + 2$ base log-functions $\psi_0, \dots, \psi_{i+1}$ on $L(\emptyset)$ whose log-norms at $w$ are $\QQ$-linearly independent.
-  Choose a single ideal $\Psi$ on $L(\emptyset)$ dominating every $\psi_l$ ($0 \le l \le i + 1$), and set $J_0 := J \cdot \Psi$.
+  Since $i + 1 \le k$, we have $i + 2 \le k + 1$; selecting from a spanning family yields $i + 2$ base log-functions $\psi_0, \dots, \psi_{i+1}$ on $L(\emptyset)$ whose log-norms at $w$ are $\QQ$-linearly independent.
+  Choose a single multiplier ideal $\Psi$ on $L(\emptyset)$ dominating every $\psi_l$ ($0 \le l \le i + 1$); note that $\Psi$ depends only on $w \in K$ and the $k$ walls, and is fixed before $B$, $\Xi$, and $J$ are given.
+  Now fix arbitrary $B$, $\Xi$, and $J$ such that $\Xi$ dominates both $\mathrm{pull}(J)$ and $\mathrm{pull}(\Psi)$ on an open neighborhood of $\partial B_w$, and set $J_0 := J \cdot \Psi$; then $\Xi$ dominates $\mathrm{pull}(J_0)$ on an open neighborhood of $\partial B_w$.
 
 \item \emph{Lifting onto an auxiliary cube $R \cup U$:}
   Construct a continuous piecewise-linear log-quotient boundary gauge $\gamma \colon L(R) \to \RR$ on the $(i + 1)$-box $B$ that vanishes on $\partial B_w$ and grows strictly positive toward the interior of $B$.
   Apply local cube covering to obtain a finite set $U$ of auxiliary cube variables disjoint from $R$, slice radii $c_u \in (-N_u, 0)$ ($u \in U$), and a model $W$ on $R \cup U$ satisfying the monomial-root ball-radius relation with the pullback $\mathrm{up}\,\Xi$ on the boundary collar $\{\gamma \le 3\}$ and dominating $\mathrm{pull}(J_0)$ on the slice $\{\log v(\mu_u) = c_u : u \in U\}$ over $A_w := \mathrm{cube}(w, B, i + 1)$.
   Apply added-variable extension to adjoin one fresh variable $v \notin R \cup U$ and produce an interpolating model $X$ on $R \cup U \cup \{v\}$ matching $\mathrm{up}\,\Xi$ on $\{\gamma < 1\}$ and matching $W$ on $\{2 \le \gamma \le 3\}$.
-  Slice away $v$ along a continuous piecewise-linear ramp (as a function of $\gamma$) via slicing to get $W_1$ on $R \cup U$, and glue $W_1$ to $W$ across the band $2 < 3$ via gluing to obtain a single model $Z_0$ on $R \cup U$ and an open neighborhood $O \supseteq \partial B_w$ in $L(R)$ such that $Z_0 \sim \mathrm{up}\,\Xi$ on $\mathrm{pr}_R^{-1}(O)$ and $Z_0$ pointwise dominates $\mathrm{pull}(J_0)$ on the slice $\{\forall u \in U,\; \log v(\mu_u) = c_u\}$ over~$A_w$.
+  Slice away $v$ along a continuous piecewise-linear ramp (as a function of $\gamma$) via slicing to get $W_1$ on $R \cup U$, and glue $W_1$ to $W$ across the band $2 < 3$ via gluing to obtain a single model $Z_0$ on $R \cup U$ and an open neighborhood $O \supseteq \partial B_w$ in $L(R)$ with $O \subseteq \dom(\Xi, \mathrm{pull}\,J_0)$ such that $Z_0 \sim \mathrm{up}\,\Xi$ on $\mathrm{pr}_R^{-1}(O)$ and $Z_0$ pointwise dominates $\mathrm{pull}(J_0)$ on the slice $\{\forall u \in U,\; \log v(\mu_u) = c_u\}$ over~$A_w$.
 
-\item \emph{Slicing away dependent auxiliary variables $U \setminus U_1$:}
+\item \emph{Slicing away dependent auxiliary variables $U \setminus U_1$ and proving strip control before refinement:}
   Consider the $\QQ$-linearly independent family $(\log\|\psi_l\|_w)_{l=0}^{i+1}$ together with the auxiliary radii $(c_u)_{u \in U}$.
   Extend $(\log\|\psi_l\|_w)_{l=0}^{i+1}$ by choosing a \emph{maximal} subset $U_1 \subseteq U$ such that the combined $(i + 2 + |U_1|)$-tuple
   \[
     \bigl(\log\|\psi_0\|_w, \dots, \log\|\psi_{i+1}\|_w,\; (c_x)_{x \in U_1}\bigr)
   \]
   is $\QQ$-linearly independent.
-  By maximality of $U_1$, every remaining variable $u \in U \setminus U_1$ satisfies an exact rational linear relation
+  By maximality of $U_1$, every remaining (dependent) variable $u \in U \setminus U_1$ satisfies an exact rational linear relation
   \[
     c_u = \sum_{l=0}^{i+1} \alpha_{u,l} \log\|\psi_l\|_w + \sum_{x \in U_1} \beta_{u,x} c_x,
     \qquad \alpha_{u,l}, \beta_{u,x} \in \QQ.
@@ -1279,34 +1317,41 @@ We construct the filled model $Z'$ on $R$ in five steps (Figure~\ref{d10:fig:ran
   Define the continuous log-quotient functions on $L(R \cup U_1)$:
   \[
     m_u(z) := \sum_{l=0}^{i+1} \alpha_{u,l} \log\|\mathrm{pull}\,\psi_l\|_z + \sum_{x \in U_1} \beta_{u,x} \log v_z(\mu_x),
-    \qquad u \in U \setminus U_1.
+    \qquad u \in U \setminus U_1
   \]
-  Iterating the slicing property variable by variable over $U \setminus U_1$ along the slice functions $m_u$ descends $Z_0$ to a model $Z_1$ on $R \cup U_1$ that pointwise dominates $\mathrm{pull}(J_0)$ on the slice locus
+  (if one indexes all of $U$, one sets $m_x(z) := \log v_z(\mu_x)$ on $x \in U_1$, though only dependent indices $u \in U \setminus U_1$ require formulas).
+  Iterating the slicing property variable by variable over $U \setminus U_1$ along the slice functions $m_u$ descends $Z_0$ to a model $Z_1$ on $R \cup U_1$.
+  Before invoking refinement, we establish \emph{separately} pointwise control on the slice locus
   \[
     C := \bigl\{z \in L(R \cup U_1) \;\big|\; \mathrm{pr}_R(z) \in A_w,\; \forall x \in U_1,\; \log v_z(\mu_x) = c_x\bigr\}
   \]
-  and agrees with $\mathrm{up}\,\Xi$ on the open neighborhood
+  and both dominance and equivalence on the open boundary strip
   \[
     O' := \mathrm{pr}_R^{-1}(O) \cap \bigcap_{u \in U \setminus U_1} m_u^{-1}\bigl((-N_u, 0)\bigr) \subseteq L(R \cup U_1).
   \]
+  On $C$, every $m_u(z)$ evaluates to $c_u \in (-N_u, 0)$, so every lift $y$ over $z$ along $m_u$ lies on the $c$-slice over $A_w$ inside $\dom(Z_0, \mathrm{pull}\,J_0)$, giving $C \subseteq \dom(Z_1, \mathrm{pull}\,J_0)$.
+  On the open strip $O'$, we have $m_u(z) \in (-N_u, 0)$ for all $u \in U \setminus U_1$ and every lift $y$ over $z$ projects to $\mathrm{pr}_R(y) = \mathrm{pr}_R(z) \in O \subseteq \dom(\Xi, \mathrm{pull}\,J_0)$, where $Z_0 \sim_y \mathrm{up}\,\Xi$ and hence $y \in \dom(Z_0, \mathrm{pull}\,J_0)$; iterated slicing therefore yields \emph{both} $O' \subseteq \dom(Z_1, \mathrm{pull}\,J_0)$ \emph{and} $O' \subseteq \eqL(Z_1, \mathrm{up}\,\Xi)$.
+  Note also that $C \cap \mathrm{pr}_R^{-1}(\partial B_w) \subseteq O'$ because $\partial B_w \subseteq O$ and $m_u(z) = c_u \in (-N_u, 0)$ on~$C$.
 
 \item \emph{Firing rank-restricted neighborhood refinement at level $R \cup U_1$:}
   Because $|R| \le i + 1$, the exact cardinality count satisfies
   \[
     |R \cup U_1| + 1 \le |R| + |U_1| + 1 \le (i + 2) + |U_1|.
   \]
-  At every point $z \in C$, the $(i + 2) + |U_1|$ pulled-back log-functions $\mathrm{pull}(\psi_l)$ ($0 \le l \le i + 1$) and $\mu_x$ ($x \in U_1$) are all dominated by $\mathrm{pull}(J_0)$ (since $J_0 = J \cdot \Psi$ dominates every $\psi_l$ and every cube coordinate $\mu_x$ is bounded by~$1$), and their log-norms at $z$ evaluate to the $\QQ$-linearly independent tuple $(\log\|\psi_l\|_w, c_x)$.
-  Therefore the rank-restricted neighborhood refinement hypothesis fires at level $R \cup U_1$, producing a model $Z_2$ on $R \cup U_1$ such that
+  At every point $z \in C \subseteq \dom(Z_1, \mathrm{pull}\,J_0)$, the $(i + 2) + |U_1|$ pulled-back log-functions $\mathrm{pull}(\psi_l)$ ($0 \le l \le i + 1$) and $\mu_x$ ($x \in U_1$) are all dominated by $Z_1$ at $z$ (since $J_0 = J \cdot \Psi$ dominates every $\psi_l$, and every model dominating $\mathrm{pull}(J_0)$ automatically dominates each cube coordinate $\mu_x$ for $x \in U_1$), and their log-norms at $z$ evaluate to the $\QQ$-linearly independent tuple $(\log\|\psi_l\|_w, c_x)$.
+  Therefore the rank-restricted neighborhood refinement hypothesis fires at level $R \cup U_1$, producing a model $Z_2$ on $R \cup U_1$ satisfying both
   \[
     C \subseteq \intr\bigl(\dom(Z_2, \mathrm{pull}\,J_0)\bigr)
     \qquad\text{and}\qquad
-    Z_2 \sim \mathrm{up}\,\Xi \text{ on } O'.
+    \dom(Z_1, \mathrm{pull}\,J_0) \subseteq \eqL(Z_2, Z_1).
   \]
+  Because we proved $O' \subseteq \dom(Z_1, \mathrm{pull}\,J_0)$ and $O' \subseteq \eqL(Z_1, \mathrm{up}\,\Xi)$ in Step~3, the full-locus equivalence clause survives refinement on the entire open strip $O'$, giving $Z_2 \sim Z_1 \sim \mathrm{up}\,\Xi$ on $O'$, and hence $C \cap \mathrm{pr}_R^{-1}(\partial B_w) \subseteq O' \subseteq \intr(\eqL(Z_2, \mathrm{up}\,\Xi))$.
 
 \item \emph{Compactness thickening and constant rational slicing of $U_1$:}
-  Define the continuous discrepancy function $f(z) := \max_{x \in U_1} |\log v_z(\mu_x) - c_x|$ on $L(R \cup U_1)$ (setting $f \equiv 0$ if $U_1 = \emptyset$).
-  Because $A_w$ and $\partial B_w$ are compact in $L(R)$ and $L(R \cup U_1)$ is compact Hausdorff (Theorem~\ref{d10:thm:zr-compact}), the preimages $\mathrm{pr}_R^{-1}(A_w)$ and $\mathrm{pr}_R^{-1}(\partial B_w)$ are compact.
-  By the compactness tube lemma (if a continuous function $f \ge 0$ vanishes on a subset $C = \{f = 0\}$ of a compact set $P$ contained in an open set $V$, then $\{z \in P : f(z) \le d\} \subseteq V$ for some $d > 0$), there exist $d_1, d_2 > 0$ such that:
+  If $U_1 = \emptyset$, then $R \cup U_1 = R$ and no rounding is required: taking $Z' := Z_2$ immediately gives $A_w = C \subseteq \intr(\dom(Z', \mathrm{pull}\,J_0)) \subseteq \intr(\dom(Z', \mathrm{pull}\,J))$ and $\partial B_w \subseteq O' \subseteq \intr(\eqL(Z', \Xi))$.
+  Suppose now $U_1 \neq \emptyset$, and define the continuous discrepancy function $f(z) := \max_{x \in U_1} |\log v_z(\mu_x) - c_x|$ on $L(R \cup U_1)$.
+  Because $A_w$ and $\partial B_w$ are closed (hence compact) in $L(R)$ and $L(R \cup U_1)$ is compact Hausdorff (Theorem~\ref{d10:thm:zr-compact}), the preimages $\mathrm{pr}_R^{-1}(A_w)$ and $\mathrm{pr}_R^{-1}(\partial B_w)$ are compact.
+  By the compactness tube lemma (a closed exceptional set in a compact space is compact, so its image in a Hausdorff space is closed; cf.~\cite[Tag~08YD]{StacksProject}), there exist $d_1, d_2 > 0$ such that:
   \begin{itemize}[leftmargin=1.6em, nosep]
   \item every $z \in \mathrm{pr}_R^{-1}(A_w)$ with $f(z) \le d_1$ lies in $\intr(\dom(Z_2, \mathrm{pull}\,J_0))$;
   \item every $z \in \mathrm{pr}_R^{-1}(\partial B_w)$ with $f(z) \le d_2$ lies in $\intr(\eqL(Z_2, \mathrm{up}\,\Xi))$.
@@ -1315,8 +1360,14 @@ We construct the filled model $Z'$ on $R$ in five steps (Figure~\ref{d10:fig:ran
   \[
     c_x < q_x < \min\bigl(0,\; c_x + \min(d_1, d_2)\bigr).
   \]
-  Iterated slicing of $Z_2$ along the constant rational slice radii $q_x$ ($x \in U_1$) eliminates all variables in $U_1$ and produces a model $Z'$ on $R$.
-  Because the projection $\mathrm{pr}_R$ is a closed map, the loci where every fiber lift on the $q_x$-slice stays in $\intr(\dom(Z_2, \mathrm{pull}\,J_0))$ or $\intr(\eqL(Z_2, \mathrm{up}\,\Xi))$ are open neighborhoods of $A_w$ and $\partial B_w$, yielding $A_w \subseteq \intr(\dom(Z', \mathrm{pull}\,J_0))$ and $\partial B_w \subseteq \intr(\eqL(Z', \Xi))$.
+  Iterated constant-slice descent of $Z_2$ along the constant rational slice radii $q_x \in (-N_x, 0)$ ($x \in U_1$) eliminates all variables in $U_1$ and produces a model $Z'$ on $R$.
+  Because the projection $\mathrm{pr}_R \colon L(R \cup U_1) \to L(R)$ is a closed map~\cite[Tag~08YD]{StacksProject}, the loci
+  \begin{align*}
+    U_1^{\mathrm{open}} &:= \bigl\{w' \in L(R) \;\big|\; \forall z \text{ on the } q\text{-slice over } w',\; z \in \intr(\dom(Z_2, \mathrm{pull}\,J_0))\bigr\}, \\
+    U_2^{\mathrm{open}} &:= \bigl\{w' \in L(R) \;\big|\; \forall z \text{ on the } q\text{-slice over } w',\; z \in \intr(\eqL(Z_2, \mathrm{up}\,\Xi))\bigr\}
+  \end{align*}
+  are open in $L(R)$, with $A_w \subseteq U_1^{\mathrm{open}}$ and $\partial B_w \subseteq U_1^{\mathrm{open}} \cap U_2^{\mathrm{open}} \cap O$.
+  On $U_1^{\mathrm{open}}$, constant-slice descent gives $Z' \preceq \mathrm{pull}(J_0)$ (hence $A_w \subseteq \intr(\dom(Z', \mathrm{pull}\,J_0)) \subseteq \intr(\dom(Z', \mathrm{pull}\,J))$), and on the open neighborhood $U_1^{\mathrm{open}} \cap U_2^{\mathrm{open}} \cap O$ of $\partial B_w$ (where $O \subseteq \dom(\Xi, \mathrm{pull}\,J_0)$), it yields $Z' \sim \Xi$, proving $\partial B_w \subseteq \intr(\eqL(Z', \Xi))$.
   \qedhere
 \end{enumerate}
 \end{proof}
@@ -1371,30 +1422,47 @@ We now record the three topological patching implications inside a valuation-spa
 Let $\mathcal{G}$ be a germ-level valuation-space tower satisfying gluing and slicing.
 \begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=2pt]
 \item \textbf{Cube extension from filling and joining:}
-  For all $i, k \in \NN$, if $\mathcal{G}$ satisfies compatible dominations at cube dimension $i + 1$, cube filling near every level class at $(i, k)$, and wall joining at $(i + 1, k)$, then every boundary model on a compact saturated set $K$ with $k$ walls extends to the full $(i + 1)$-cube over $K$ (preserving boundary equivalence and dominating any target ideal~$J$).
+  For all $i, k \in \NN$, if $\mathcal{G}$ satisfies compatible dominations at cube dimension $i + 1$, cube filling near every level class at $(i, k)$ (with its class-dependent base multiplier $\Psi$), and wall joining at $(i + 1, k)$, then every boundary model on a compact saturated set $K$ with $k$ walls extends to the full $(i + 1)$-cube over $K$ (preserving boundary equivalence and dominating any target ideal~$J$).
 \item \textbf{Wall joining from higher-rank cube extension:}
-  For all $i, k \in \NN$, if boundary-to-cube extension holds at $(i, k + 1)$, then wall joining holds at $(i, k)$: given a compact saturated set $K$ with $k$ walls, a log-function $\psi$, thresholds $x < y$, and models $s$ on $\{\psi \le y\}$ and $t$ on $\{\psi \ge x\}$ over the $i$-cube, there exists a single model on the $i$-cube over $K$ agreeing with $s$ on $\{\psi \le x\}$ and with $t$ on $\{\psi \ge y\}$.
-\item \textbf{Seeing from joining:}
-  For all $k \in \NN$, if $\mathcal{G}$ satisfies local chart existence, compatible dominations at dimension $0$, and wall joining at $(0, k)$, then every compact saturated set $K$ with $k$ walls admits a global seeing model dominating any target ideal and matching a prescribed model on any sector.
+  For all $i, k \in \NN$, if boundary-to-cube extension holds at $(i, k + 1)$, then wall joining holds at $(i, k)$: given a compact saturated set $K$ with $k$ walls, a log-function $\psi$, thresholds $x < y$, a target ideal $J$, and models $s$ on $\{\psi \le y\}$ and $t$ on $\{\psi \ge x\}$ over the $i$-cube $B$ that both dominate $\mathrm{pull}(J \cdot \psi_{\mathrm{num}} \cdot \psi_{\mathrm{den}})$ and agree on the boundary $\partial B$ over $\{x \le \psi \le y\}$, there exist strict interior thresholds $x < x' < y' < y$ and a model $r$ on the $i$-cube over $K \cap \{\psi \ge x\}$ dominating $\mathrm{pull}(J \cdot \psi_{\mathrm{num}} \cdot \psi_{\mathrm{den}})$ and agreeing with $s$ on $\{x \le \psi \le x'\}$, with $t$ on $\{\psi \ge y'\}$, and with $t$ on $\partial B$ over $\{\psi \ge x\}$.
+\item \textbf{Seeing and relative seeing from joining:}
+  For all $k \in \NN$, if $\mathcal{G}$ also satisfies \emph{strong gluing} (gluing preserving principalization data), local chart existence, compatible dominations at dimension $0$, and wall joining at $(0, k)$, then every compact saturated set $K$ with $k$ walls satisfies both:
+  \begin{enumerate}[label=(\roman*), leftmargin=1.8em, nosep]
+  \item \emph{(Global seeing)} for every target ideal $J$, there exists a model $s$ on $L(0)$ dominating $J$ on $K$; and
+  \item \emph{(Relative seeing with conditional principalization)} for every target ideal $J$, log-function $\psi$, thresholds $a' < a$, and model $s_0$ dominating $J$ and $\psi$ on $K \cap \{\psi \le a\}$, there exists $s$ dominating $J$ on $K$ with $s \sim s_0$ on $K \cap \{\psi \le a'\}$; moreover, for every $q \in \QQ$ with $-q < a'$ such that $s_0$ satisfies the principalization condition $\operatorname{Princ}(s_0, \psi, q)$, there exists $s$ dominating $J$ on $K$, equivalent to $s_0$ on $K \cap \{\psi \le a'\}$, and satisfying the extended principalization condition $\operatorname{Ext}(s, s_0, \psi, q)$.
+  \end{enumerate}
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-(a) Let $K \subseteq L(\emptyset)$ be compact and saturated with $k$ walls, and let $\Xi$ be a model on $\partial B_K$ dominating $J$.
-For each $w \in K$, use compatible dominations at dimension $i + 1$ together with a cutoff ideal to insert an auxiliary dominating ideal $\Psi_w$ on a slightly shrunken sub-box $B'$, invoke cube filling near the level class of $w$ at $(i, k)$ to obtain a local filling model over the level class of $w$, and glue it back to $\Xi$ along a level set of the box gauge.
-Because the complement of every open neighborhood of the level class of $w$ is closed in the compact space $K$ (hence compact), compactness constructs a continuous log-quotient \emph{bump function} $\beta_w$ that is $\le 0$ on the level class of $w$ and strictly positive outside the open neighborhood.
+(a) Let $K \subseteq L(\emptyset)$ be compact and saturated with $k$ walls, and let $\Xi$ be a model on $\partial B_K$ dominating $\mathrm{pull}(J)$.
+For each $w \in K$, cube filling near the level class of $w$ supplies first a base multiplier ideal $\Psi_w$ on $L(\emptyset)$.
+Construct a boundary gauge $\psi_w$ on $\mathrm{cube}(w, B, i + 1)$ vanishing near $\partial B_w$ and strictly positive on the interior, together with a collar cutoff ideal $I_w$ agreeing with $1$ near $\partial B_w$ and dominating $\mathrm{pull}(\Psi_w)$ (and $\mathrm{pull}(J \cdot \Psi_w)$) on a slightly shrunken sub-box boundary $\partial B'_w$.
+Applying compatible dominations at dimension $i + 1$ upgrades $\Xi$ on a collar around $\partial B_w$ to a model $t_0$ dominating $I_w$ (hence equivalent to $\Xi$ near $\partial B_w$ and already dominating $\mathrm{pull}(J)$ and $\mathrm{pull}(\Psi_w)$ on $\partial B'_w$).
+This discharges the multiplier hypothesis of cube filling near $w$ on the shrunken box $B'$, producing a local filling model on $B'$ over the level class of $w$, which we glue back to $t_0$ along a collar level set of $\psi_w$.
+Because the complement of every open neighborhood of the level class of $w$ is closed in the compact space $K$ (hence compact), compactness constructs a continuous log-quotient \emph{bump function} $\beta_w$ that is $< 0$ on the level class of $w$ and strictly positive outside the open neighborhood.
 Compactness of $K$ extracts a finite subcover $\{\beta_{w_a} \le 0\}_{a=1}^N$.
 Applying compatible dominations at dimension $i + 1$ upgrades all $N$ local pieces simultaneously to dominate a common target ideal $J'$, and finite induction on $N$ joins them one by one across the walls $\beta_{w_a}$ via wall joining at $(i + 1, k)$ and gluing.
 
-(b) Let $K \subseteq L(\emptyset)$ be compact and saturated with $k$ walls (having values $c_1, \dots, c_k$), let $\psi$ be a log-function, let $x < y$, and let $s$ (on $\{\psi \le y\}$) and $t$ (on $\{\psi \ge x\}$) be models over the $i$-cube.
-Because the $\QQ$-linear span $\Span_\QQ(1, c_1, \dots, c_k) \subset \RR$ is countable whereas the open interval $(x, y)$ is uncountable, there exists a real threshold $c \in (x, y) \setminus \Span_\QQ(1, c_1, \dots, c_k)$.
+(b) Let $K \subseteq L(\emptyset)$ be compact and saturated with $k$ walls (having values $c_1, \dots, c_k$), let $\psi$ be a log-function, let $x < y$, and let $s$ (on $\{\psi \le y\}$) and $t$ (on $\{\psi \ge x\}$) be models over the $i$-cube $B$ satisfying the hypotheses for $I := J \cdot \psi_{\mathrm{num}} \cdot \psi_{\mathrm{den}}$.
+Because the $\QQ$-linear span $\Span_\QQ(1, c_1, \dots, c_k) \subset \RR$ is countable whereas the open interval $(x, y)$ is uncountable, there exists a real threshold $c \in (x, y) \setminus \Span_\QQ(1, c_1, \dots, c_k)$ (necessarily irrational).
 On the compact saturated slice $K_c := \{w \in K : \psi(w) = c\}$, the wall count rises strictly from $k$ to $k + 1$ (since $1, c_1, \dots, c_k, c$ are $\QQ$-linearly independent).
 Glue the pullbacks $\mathrm{up}\,s$ and $\mathrm{up}\,t$ along the new $(i + 1)$-st cube coordinate $\mu_i$ on the boundary of the $(i + 1)$-box over $K_c$, and apply boundary-to-cube extension at $(i, k + 1)$ to fill the entire $(i + 1)$-cube over $K_c$ with a model~$\Xi$.
-By Zariski--Riemann compactness (tube lemma), $\Xi$ remains valid on a positive-width collar $K_d := \{w \in K : |\psi(w) - c| \le d\}$ ($d > 0$, with $[c - d, c + d] \subset (x, y)$).
-Construct a bounded continuous piecewise-linear rational log-quotient function $m$ ramping linearly from the lower box bound $B_{\mathrm{lo}}(i)$ on $\{\psi \le c - d/2\}$ to the upper box bound $B_{\mathrm{hi}}(i)$ on $\{\psi \ge c + d/2\}$.
-Slice $\Xi$ along $\mu_i = m$ via slicing to produce a model $r_0$ on the $i$-cube over $K_d$, and finally glue $r_0$ to $t$ across $[c + d/2, c + d]$ and to $s$ across $[c - d, c - d/2]$ via gluing.
+By Zariski--Riemann compactness (tube lemma), there exists $d > 0$ with $[c - d, c + d] \subset (x, y)$ such that on the collar $K_d := \{w \in K : |\psi(w) - c| \le d\}$: $\Xi$ dominates $\mathrm{pull}(I)$, $\Xi \sim \mathrm{up}\,s$ whenever $\mu_i \le B_{\mathrm{lo}}(i) + d$, $\Xi \sim \mathrm{up}\,t$ whenever $\mu_i \ge B_{\mathrm{hi}}(i) - d$, and $\Xi \sim \mathrm{up}\,t$ on $\partial B$.
+Because $c$ is irrational, a rational affine cutoff with nonzero slope cannot hit an exact boundary value at the irrational endpoints $c \pm d/2$; we therefore choose \emph{rational} interpolation levels $\alpha, \beta \in \QQ$ \emph{strictly inside} the collar tolerances:
+\[
+  B_{\mathrm{lo}}(i) < \alpha < \min\bigl(B_{\mathrm{lo}}(i) + d,\; B_{\mathrm{hi}}(i)\bigr),
+  \qquad
+  \max\bigl(B_{\mathrm{hi}}(i) - d,\; \alpha\bigr) < \beta < B_{\mathrm{hi}}(i),
+\]
+pick a rational slope $A \in \QQ$ with $A > (\beta - \alpha)/d > 0$ so that $\beta - A(c + d/2) < \alpha - A(c - d/2)$, pick a rational intercept $v \in \QQ$ strictly inside the interval $(\beta - A(c + d/2),\, \alpha - A(c - d/2))$, and define the clamped rational log-quotient function $m := \operatorname{median}(\alpha,\, A\psi + v,\, \beta)$.
+Then $B_{\mathrm{lo}}(i) < \alpha \le m(w) \le \beta < B_{\mathrm{hi}}(i)$ everywhere, $m(w) = \alpha < B_{\mathrm{lo}}(i) + d$ whenever $\psi(w) \le c - d/2$, and $m(w) = \beta > B_{\mathrm{hi}}(i) - d$ whenever $\psi(w) \ge c + d/2$.
+Slice $\Xi$ along $\mu_i = m$ via slicing to produce a model $r_0$ on the $i$-cube over $K_d$ agreeing with $s$ on $[c - d, c - d/2]$ and with $t$ on $[c + d/2, c + d]$, and glue $r_0$ to $t$ across $[c + d/2, c + d]$ and to $s$ across $[c - d, c - d/2]$ via gluing, yielding the joined model $r$ with strict interior thresholds $x < x' < y' < y$.
 
-(c) For each $w \in K$, local chart existence produces a local model dominating the target ideal on an open neighborhood of the level class of $w$; construct a separating bump function $\beta_w$ as in part~(a), extract a finite subcover by compactness of $K$, upgrade all finitely many local charts simultaneously via compatible dominations at dimension $0$, and join them inductively across their bump walls via wall joining at $(0, k)$ and gluing.
+(c) For clause~(i) (global seeing), local chart existence produces for each $w \in K$ a local model dominating the target ideal on an open neighborhood of the level class of $w$; construct a separating bump function $\beta_w$ as in part~(a), extract a finite subcover by compactness of $K$, upgrade all finitely many local charts simultaneously via compatible dominations at dimension $0$, and join them inductively across their bump walls via wall joining at $(0, k)$ and gluing.
+For clause~(ii) (relative seeing with conditional principalization), apply clause~(i) to the compact saturated superlevel set $K \cap \{\psi \ge a'\}$ (which still carries the $k$ walls of $K$) with target $J \cdot \psi_{\mathrm{num}} \cdot \psi_{\mathrm{den}}$ to obtain a model $t$ on $K \cap \{\psi \ge a'\}$.
+Apply wall joining at $(0, k)$ across $a' < a$ between $s_0$ and $t$ to obtain an intermediate threshold $x' \in (a', a)$ and a model $r$ on $K \cap \{\psi \ge a'\}$ agreeing with $s_0$ on $[a', x']$ and dominating $J \cdot \psi_{\mathrm{num}} \cdot \psi_{\mathrm{den}}$.
+Gluing $s_0$ and $r$ across $[a', x']$ via ordinary gluing produces the unconditional relative seeing model $s$; and whenever $q \in \QQ$ satisfies $-q < a'$ and $\operatorname{Princ}(s_0, \psi, q)$ holds, gluing $s_0$ and $r$ across $[a', x']$ via \emph{strong gluing} produces a relative seeing model $s$ that additionally satisfies the conditional principalization clause $\operatorname{Ext}(s, s_0, \psi, q)$ (which is vacuous only in the special global case).
 \end{proof}
 
 \begin{theorem}[The two-tier master relative-resolution induction]
@@ -1417,17 +1485,18 @@ Induct strongly on $n_0 = d_0(Y(\emptyset))$; inside that, induct strongly on th
 Fix $(n_0, m, j)$ and $Y \in \Omega_n$ with $n_0(Y) = n_0$, $j(Y) = j$, and $\codim(Y) \le m$:
 \begin{itemize}[leftmargin=1.8em, nosep]
 \item The middle induction hypothesis for all $m' < m$ at the same $n_0$ (and arbitrary torus rank $j'$) supplies relative extension in strictly lower codimension, discharging compatible dominations (Theorem~\ref{d10:thm:family-patching}) and added-variable extension (Theorem~\ref{d10:thm:ball-radius}(a)) for $\cM(Y)$.
-\item The outer induction hypothesis for all $n'_0 < n_0$---resetting codimension to $n'_0 + j'$ via Proposition~\ref{d10:prop:bridge}(ii) (Proposition~\ref{d10:prop:codim-abhyankar}(a))!---combined with the inner induction hypothesis for all $j' < j$ at the same $(n_0, m)$ supplies relative extension for all strictly smaller invariants, discharging local charts and rank-restricted neighborhood refinement for $\cM(Y)$ (Proposition~\ref{d10:prop:bridge}(iii)).
+\item The outer induction hypothesis for all $n'_0 < n_0$---resetting codimension to $n'_0 + j'$ via Proposition~\ref{d10:prop:bridge}(ii) (Proposition~\ref{d10:prop:codim-abhyankar}(a))---combined with the inner induction hypothesis for all $j' < j$ at the same $(n_0, m)$ supplies relative extension for all strictly smaller invariants, discharging local charts and rank-restricted neighborhood refinement for $\cM(Y)$ (Proposition~\ref{d10:prop:bridge}(iii)).
 \end{itemize}
-By Theorem~\ref{d10:thm:rank-restricted-fill}, the germ tower $\mathcal{G} := \mathcal{G}(Y)$ satisfies cube filling near every level class for all $i, k \in \NN$ with $i + 1 \le k$, together with gluing, slicing, and wall emptiness for all $k \ge D := n_0 + j + 1$ (Proposition~\ref{d10:prop:bridge}(iv)).
+By Theorem~\ref{d10:thm:rank-restricted-fill}, the germ tower $\mathcal{G} := \mathcal{G}(Y)$ satisfies cube filling near every level class for all $i, k \in \NN$ with $i + 1 \le k$, together with gluing, strong gluing, slicing, and wall emptiness for all $k \ge D := n_0 + j + 1$ (Proposition~\ref{d10:prop:bridge}(iv)).
 
 \smallskip
 \noindent\textbf{Tier 2: Inner downward induction on wall rank $k$.}
 We prove by induction on the gap integer $n_{\mathrm{gap}} \in \NN$ that for all $i, k \in \NN$,
 \[
   D \le k + n_{\mathrm{gap}} \;\land\; i + 1 \le k
-  \implies \text{boundary-to-cube extension holds in } \mathcal{G} \text{ at } (i, k).
+  \implies \text{boundary-to-cube extension holds in } \mathcal{G} \text{ at } (i, k),
 \]
+retaining prescribed boundary data $\Xi$ on $\partial B$ throughout (a boundaryless global cube statement alone does not imply extension relative to prescribed boundary data).
 \begin{itemize}[leftmargin=1.8em, nosep]
 \item \emph{Base case $n_{\mathrm{gap}} = 0$ ($k \ge D$):}
   By wall emptiness (Proposition~\ref{d10:prop:bridge}(iv)), every compact set $K$ with $k \ge D$ walls is empty ($K = \emptyset$), so boundary-to-cube extension holds vacuously.
@@ -1441,8 +1510,8 @@ We prove by induction on the gap integer $n_{\mathrm{gap}} \in \NN$ that for all
 \smallskip
 \noindent\textbf{Closing the induction at $k = 0$.}
 Instantiating Tier~2 at $i = 0, k = 1$ (with $n_{\mathrm{gap}} = D$) yields boundary-to-cube extension at $(0, 1)$.
-Proposition~\ref{d10:prop:cube-fill-join}(b) converts this to wall joining at $(0, 0)$, and Proposition~\ref{d10:prop:cube-fill-join}(c) converts wall joining at $(0, 0)$ (together with local charts and compatible dominations at dimension $0$) into global seeing at $k = 0$.
-Applying global seeing at $k = 0$ to the full compact normalized tube $K = L(\emptyset)$ (which is compact and saturated by Theorem~\ref{d10:thm:zr-compact} and carries $0$ walls since the singleton $(1) \in \RR^1$ is $\QQ$-linearly independent) establishes relative extension for~$Y$.
+Proposition~\ref{d10:prop:cube-fill-join}(b) converts this to wall joining at $(0, 0)$, and Proposition~\ref{d10:prop:cube-fill-join}(c) (using both gluing and strong gluing, together with local charts and compatible dominations at dimension $0$) converts wall joining at $(0, 0)$ into both global seeing and relative seeing (including its conditional principalization clause) at $k = 0$.
+Applying relative seeing at $k = 0$ to the full compact normalized tube $K = L(\emptyset)$ (which is compact and saturated by Theorem~\ref{d10:thm:zr-compact} and carries $0$ walls since the singleton $(1) \in \RR^1$ is $\QQ$-linearly independent) establishes full relative sector extension for~$Y$.
 Extracting the base level $Y(\emptyset) = A$ yields global relative sector extension for every localized frame $A$ with $d_0(A) \le n$.
 \end{proof}
 
@@ -1512,7 +1581,7 @@ Outer triple strong induction supplies the lower-codimension and smaller-invaria
 The form-descent engine (Sections~\ref{d10:sec:setup}--\ref{d10:sec:mlocal}), the five dimension-lowering inputs (Section~\ref{d10:sec:five-inputs}), and the two-tier master induction (Section~\ref{d10:sec:induction}) form the central conduit through which local uniformization, finite normalization, and vertical toric strictness combine into global semistable reduction in residue characteristic~$p$.
 
 \begin{proofidea}[How all structural pillars interlock into global semistable reduction]
-To prove semistable reduction over a discrete valuation ring $O$ of residue characteristic~$p$ (conditional on equal-characteristic resolution of singularities in characteristic~$p$, or unconditionally once local monomial-denominator uniformization and toroidal subdivision are supplied), one executes an eight-stage pipeline (Figure~\ref{d10:fig:closure}):
+To prove semistable reduction over a discrete valuation ring $O$ of residue characteristic~$p$ (first conditionally on local uniformization with monomial denominators in residue characteristic~$p$ and Knudsen--Mumford--Waterman toroidal subdivision---plus the three explicit \'etale-over-standard chart premises $(p_1, p_2, p_3)$ for the \'etale-locally standard variant---and then unconditionally once those premises and inputs are discharged), one executes a seven-stage pipeline across the eight structural pillars of Figure~\ref{d10:fig:closure}:
 (1)~embed $O$ into a rank-one valued base $(E, \vE, \dots, \pi)$ over $k = \bar{k}$;
 (2)~establish finite normalization over $\cO_E$ and at discrete levels;
 (3)~feed finite normalization into the twenty-one form-descent properties (Theorem~\ref{d10:thm:mlocal}) to unlock both the five dimension-lowering inputs (Theorem~\ref{d10:thm:ball-radius}(b)) and the two-tier master induction (Theorem~\ref{d10:thm:master-induction});
@@ -1592,10 +1661,11 @@ Composing the form-descent, dimension-lowering, and two-tier master induction th
 \begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=2pt]
 \item \textbf{Global relative extension for all localized frames:}
   Combining local toroidalization (ground-chart theorem from form descent), local cube refinement from toric resolution, local bounding ideals near equivalence classes, vertical strictness of toric refinement (high-rank nearby bounding ideals), the five dimension-lowering inputs (Theorem~\ref{d10:thm:ball-radius}\textup{(b)}), and the two-tier master induction (Theorem~\ref{d10:thm:master-induction}) proves global relative sector extension for all localized frames of arbitrary degree-zero transcendence degree $n \in \NN$.
-\item \textbf{Semistable reduction in residue characteristic $p$:}
-  Chaining rank-one base embedding of any discrete valuation ring $O$ of residue characteristic~$p$, equal-characteristic positive-characteristic field extension, finite normalization over $\cO_E$, semistable monomial refinement, part~\textup{(a)}, good normalized blowups, semistable blowup forms, finite-level descent to a finite discrete valuation extension, and single scheme blowup construction proves that resolution of singularities in characteristic~$p$ implies semistable reduction in residue characteristic~$p$.
-\item \textbf{\'Etale-locally standard semistable reduction in residue characteristic $p$:}
-  Replacing the final two steps of part~\textup{(b)} by logarithmic-chart descent and componentwise \'etale-over-standard reduction proves that resolution of singularities in characteristic~$p$ implies \'etale-locally standard semistable reduction in residue characteristic~$p$, and discharges the unconditional residue-characteristic-$p$ reduction theorem once local uniformization with monomial denominators and toroidal subdivision are supplied.
+\item \textbf{Conditional semistable reduction in residue characteristic $p$:}
+  Given the two separate structural inputs---local uniformization with monomial denominators in residue characteristic~$p$ and Knudsen--Mumford--Waterman toroidal subdivision---together with the separate ring and field hypotheses (embedding a discrete valuation ring $O$ of residue characteristic~$p$ into a rank-one valued base $(E, \vE, \dots, \pi)$ over an algebraically closed residue field $k$ of characteristic~$p$, the positive-characteristic field-extension property on $k$, finite normalization over $\cO_E$, and the mixed- and equal-characteristic ambient-field embedding packages), chaining semistable monomial refinement, part~\textup{(a)}, good normalized blowups, semistable blowup forms, finite-level descent to a finite discrete valuation extension, and single scheme blowup construction proves semistable reduction over~$O$.
+\item \textbf{Conditional and unconditional \'etale-locally standard reduction in residue characteristic $p$:}
+  Replacing the final two steps of part~\textup{(b)} by logarithmic-chart descent and the three explicit geometric premises---$(p_1)$~each descended logarithmic chart is \'etale over a standard semistable model, $(p_2)$~\'etale-over-standard charts produce \'etale open neighborhoods, and $(p_3)$~componentwise semistable charts glue to a semistable blowup---yields the conditional implication from local uniformization with monomial denominators and toroidal subdivision to \'etale-locally standard semistable reduction.
+  Discharging $(p_1)$, $(p_2)$, and $(p_3)$ via the logarithmic-chart blowup theorems removes those three premises, and supplying local uniformization with monomial denominators and Knudsen--Mumford--Waterman toroidal subdivision then yields the unconditional \'etale-locally standard and projective semistable-reduction theorems in residue characteristic~$p$.
 \end{enumerate}
 \end{theorem}
 
@@ -1625,12 +1695,13 @@ For part~(a), fix a rank-one base $(E, \vE, \dots, \pi)$ over an algebraically c
 By Theorem~\ref{d10:thm:mlocal}(b), all twenty-one form-descent properties hold for $(E, \vE)$.
 Local toroidalization yields both local cube refinement and local bounding ideals near equivalence classes at every dimension $n \in \NN$; vertical resolution via weighted dilatations supplies strictness of toric refinement (high-rank nearby bounding ideals); Theorem~\ref{d10:thm:ball-radius}(b) supplies the five dimension-lowering inputs; and Theorem~\ref{d10:thm:master-induction} combines them to establish global relative sector extension for all $n \in \NN$.
 
-For part~(b), given a flat, separated, quasi-compact model locally of finite type with smooth generic fiber over a discrete valuation ring $O$ of residue characteristic~$p$, embed $O$ into a rank-one valued base $(E, \vE, \dots, \pi)$ over an algebraic closure $k$ of its residue field.
-Finite normalization over $\cO_E$ feeds into part~(a), yielding global relative extension; the valuative criterion and semistable monomial refinement then produce a good normalized blowup and a semistable blowup form over $\cO_E$.
+For part~(b), fix the two separate global inputs---local uniformization with monomial denominators in residue characteristic~$p$ and Knudsen--Mumford--Waterman toroidal subdivision---and let $O$ be a discrete valuation ring of residue characteristic~$p$ equipped with a flat, separated, quasi-compact model locally of finite type with smooth generic fiber.
+Separating the ring and field hypotheses as in the formal assembly, embed $O$ into a rank-one valued base $(E, \vE, \dots, \pi)$ over an algebraic closure $k$ of its residue field, supply the positive-characteristic field-extension property on $k$, derive finite normalization over $\cO_E$ from local monomial-denominator uniformization, and supply the mixed- and equal-characteristic ambient-field existence, axiom, and embedding packages.
+These feed into semistable monomial refinement (from toroidal subdivision) and part~(a), yielding global relative extension; the valuative criterion and semistable monomial refinement then produce a good normalized blowup and a semistable blowup form over $\cO_E$.
 Finite-level descent lowers this blowup to a finite discrete valuation extension $O'$ of $O$, and single scheme blowup realization constructs the projective semistable model over $\Spec O'$.
 
-For part~(c), descending not only the blowup ideal but also its finite atlas of logarithmic charts over $O'$ and applying componentwise \'etale-over-standard reduction replaces the last two arrows of part~(b), producing a model that is \'etale-locally isomorphic to a standard semistable toric model over $\Spec O'$.
-Discharging the local monomial-denominator uniformization and toroidal subdivision inputs completes the global theorem.
+For part~(c), descending not only the blowup ideal but also its finite atlas of logarithmic charts over $O'$ and combining this conditionally with the three explicit premises $(p_1)$~logarithmic charts are \'etale over standard semistable models, $(p_2)$~\'etale-over-standard charts produce \'etale open neighborhoods, and $(p_3)$~componentwise semistable charts glue to a semistable blowup replaces the last two arrows of part~(b), yielding the conditional \'etale-locally standard implication.
+Discharging $(p_1)$, $(p_2)$, and $(p_3)$ via the dedicated logarithmic-chart blowup theorems removes those conditional premises, and finally supplying local monomial-denominator uniformization and Knudsen--Mumford--Waterman toroidal subdivision discharges the remaining two inputs to yield the unconditional geometric reduction theorems in residue characteristic~$p$.
 \end{proof}
 
 Table~\ref{d10:tab:closure-pillars} and Figure~\ref{d10:fig:closure} summarize the full global architecture in residue characteristic~$p$.
@@ -1676,7 +1747,7 @@ All Lean file paths are relative to \conccode{Resolution/Desingularization/Semis
 \endlastfoot
 \texttt{D10-001} & Def.~\ref{d10:def:rank-one-base} & \conccode{ResidueCharP/FunctionFieldForms/RankOneBase.lean} & 9 & \conccode{RankOneBase} & Rank-1 valued base structure (Eb, vE, F0, E0, pi) \\
 \texttt{D10-002} & Def.~\ref{d10:def:rank-one-base} & \conccode{ResidueCharP/FunctionFieldForms/FunctionFieldForms.lean} & 17 & \conccode{DiscreteSubfieldOver} & Core definitions of discrete subfields, forms, restriction, base-change charts \& points \\
-\texttt{D10-003} & Def.~\ref{d10:def:target-interfaces} & \conccode{ResidueCharP/SemistableBlowups/FormDescent.lean} & 19 & \conccode{FormDescentProperties} & Structure definition of \conccode{FormDescentProperties} g \& downstream packaging \\
+\texttt{D10-003} & Def.~\ref{d10:def:target-interfaces} & \conccode{ResidueCharP/SemistableBlowups/FormDescent.lean} & 19 & \conccode{FormDescentProperties} & Structure definition of \conccode{FormDescentProperties} g \& separate mixed-char.\ predicate (ll.~61--62) \\
 \texttt{D10-004} & Def.~\ref{d10:def:target-interfaces} & \conccode{FormDescent/Toroidalization/FormDescentHypothesis.lean} & 22 & \conccode{FormDescentProperties} & Universal Prop packaging \conccode{NormalizationIsFG} \conccode{g.vE} $\to$ \conccode{FormDescentProperties} g \\
 \texttt{D10-005} & Thm.~\ref{d10:thm:mlocal} & \conccode{FormDescent/FunctionFieldForms/LevelBlowupCharts/FormDescentProperties.lean} & 96 & \conccode{formDescentProperties_of_normalizationIsFG} & Master assembly of all 21 fields \\
 \texttt{D10-006} & Lem.~\ref{d10:lem:splitting} & \conccode{ResidueCharP/FunctionFieldForms/ExtendedMaximalIdeals/AdmissibleBasis.lean} & 11 & \conccode{MemIntegralSpan} & Integral $L.E$-linearly independent bases of $\mathcal{O}_{E_b}$ \\
@@ -1845,7 +1916,7 @@ All Lean file paths are relative to \conccode{Resolution/Desingularization/Semis
 \texttt{D10-169} & Prop.~\ref{d10:prop:cube-fill-join} & \conccode{LevelModels/LocalUniformization/Patching/CubeFilling.lean} & 18 & \conccode{exists_model_cube_class_of_fill} & Proves \conccode{CubeExtensionFollows} via finite compactness cover + bump functions + \conccode{HasCompatibleDominations} \\
 \texttt{D10-170} & Prop.~\ref{d10:prop:cube-fill-join} & \conccode{LevelModels/LocalUniformization/Patching/CubeJoining.lean} & 11 & \conccode{exists_model_filling_cube} & Proves \conccode{JoiningFollowsFromCubeExtension} (\conccode{ExtendsFromCubeBoundary} i (k+1) $\to$ \conccode{JoinsAcrossWall} i k) \\
 \texttt{D10-171} & Prop.~\ref{d10:prop:cube-fill-join} & \conccode{LevelModels/LocalUniformization/Patching/SeeingFromJoining.lean} & 37 & \conccode{existsSeeingStructure_of_joinsAcrossWall} & Proves \conccode{SeeingFollowsFromJoining} via compactness cover + \conccode{HasLocalCharts} + \conccode{JoinsAcrossWall} 0 k \\
-\texttt{D10-172} & Thm.~\ref{d10:thm:master-induction} & \conccode{LevelModels/LocalUniformization/Patching/GeometricInputs.lean} & 9 & \conccode{CubeBoundaryExtension.extendsFromCubeBoundary_of_cubeExtensionFollows} & Inner downward induction on wall-rank k from D to 0 \\
+\texttt{D10-172} & Thm.~\ref{d10:thm:master-induction} & \conccode{LevelModels/LocalUniformization/Patching/GeometricInputs.lean} & 9 & \conccode{CubeBoundaryExtension.extendsFromCubeBoundary_of_cubeExtensionFollows} & Inner downward induction on wall-rank $k$ from $D$ to $0$ (ns.\ \conccode{CubeBoundaryExtension} l.~7; thm.\ l.~9) \\
 \texttt{D10-173} & Thm.~\ref{d10:thm:master-induction} & \conccode{LevelModels/LocalUniformization/Patching/ExtensionProperties.lean} & 6 & \conccode{FamilyOfValuationSpaces} & Abstract family-level induction specification \\
 \texttt{D10-174} & Thm.~\ref{d10:thm:master-induction} & \conccode{LevelModels/LocalUniformization/Patching/RelativeExtensionCriteria.lean} & 6 & \conccode{relativeExtensionProperty_of_existsSeeingStructureRelative} & Outer triple strong induction on (n, m, j) calling \conccode{seeingFollowsFromGeometricInputs} and applying to K = univ \\
 \texttt{D10-175} & Thm.~\ref{d10:thm:master-induction} & \conccode{LevelModels/LocalUniformization/Patching/RelativeExtension.lean} & 4 & \conccode{relativeExtensionOfInduction} & Closes \conccode{Omega.RelativeExtensionOfInduction} \\

@@ -1,0 +1,55 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{outer_style}[2026/12/10 Adapter for Verbatim CC0 7-8 Dec Anonymous Expositions]
+
+\RequirePackage{stmaryrd}
+\RequirePackage{adjustbox}
+\RequirePackage{xltabular}
+
+\allowdisplaybreaks
+\newcommand{\outerdoc}{doc}
+
+% Margin page-number tags namespaced per exposition (zero duplicate labels)
+\newcommand{\SourcePage}[1]{%
+  \ifinner\else\ifvmode\else\leavevmode\fi\marginpar{\footnotesize\textsf{\color{monoslate}[p.\,#1]}}\fi
+  \phantomsection\label{srcpage:\outerdoc:#1}\ignorespaces
+}
+\newcommand{\DocTitle}[1]{\begin{center}{\LARGE\bfseries\color{monoink} #1}\end{center}\medskip}
+\newcommand{\DocSubtitle}[1]{\begin{center}{\large\color{monoslate} #1}\end{center}\smallskip}
+\newcommand{\DocAuthor}[1]{\begin{center}#1\end{center}}
+\newcommand{\DocDate}[1]{\begin{center}#1\end{center}}
+\newcommand{\Section}[2]{\section*{\ifx\relax#1\relax\else#1\quad\fi#2}}
+\newcommand{\Subsection}[2]{\subsection*{\ifx\relax#1\relax\else#1\quad\fi#2}}
+\newcommand{\Subsubsection}[2]{\subsubsection*{\ifx\relax#1\relax\else#1\quad\fi#2}}
+\newcommand{\Paragraph}[1]{\paragraph*{#1}}
+\newcommand{\TocLine}[3]{\par\noindent\begin{minipage}[t]{\dimexpr\linewidth-3em\relax}\raggedright\ifx\relax#1\relax\else#1\quad\fi#2\end{minipage}\hfill\makebox[2.5em][r]{#3}\par}
+
+\newenvironment{Printed}[3]{%
+  \par\medskip\noindent\textbf{#1\ifx\relax#2\relax\else~#2\fi}\ifx\relax#3\relax\else\ (#3)\fi\textbf{.}\ %
+}{\par\medskip}
+
+\newenvironment{outerabstract}{%
+  \par\medskip\noindent\textbf{Abstract.}\ \small
+}{\par\medskip\normalsize}
+
+% Safe line-breaking inside \texttt for long Lean identifiers (mirrors commit c41ca5a)
+\ExplSyntaxOn
+\cs_new_eq:NN \__outer_orig_texttt:n \texttt
+\tl_new:N \l__outer_tt_tl
+\RenewDocumentCommand{\texttt}{m}
+  {
+    \tl_set:Nn \l__outer_tt_tl {#1}
+    \tl_replace_all:Nnn \l__outer_tt_tl {.} {.\allowbreak}
+    \tl_replace_all:Nnn \l__outer_tt_tl {\_} {\_\allowbreak}
+    \tl_replace_all:Nnn \l__outer_tt_tl {/} {/\allowbreak}
+    \regex_replace_all:nnN { ([a-z])([A-Z]) } { \1 \c{allowbreak} \2 } \l__outer_tt_tl
+    \exp_args:NV \__outer_orig_texttt:n \l__outer_tt_tl
+  }
+\ExplSyntaxOff
+
+\setlist[description]{style=unboxed}
+\makeatletter
+\let\outer@tikzcd\tikzcd
+\let\outer@endtikzcd\endtikzcd
+\renewenvironment{tikzcd}{\begin{adjustbox}{max width=\linewidth}\outer@tikzcd}{\outer@endtikzcd\end{adjustbox}}
+\makeatother
+\tolerance=2000
