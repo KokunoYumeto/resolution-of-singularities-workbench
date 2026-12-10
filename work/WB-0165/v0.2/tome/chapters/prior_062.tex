@@ -1,0 +1,773 @@
+\chapter{Forward stability of monomial fractions}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\section{The closure calculus}
+We use the anonymous AI-written \emph{Resolution of F-finite rings},
+Proposition 14.14(B), SourcePages 94--97, and the corresponding formal
+source at commit \nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}
+\cite{p62-Resolution,p62-FFinite}. Bhatt and Koll\'ar posted these sources; they
+are not attributed their mathematics. The present proof is AI-produced
+by GPT-6 Astra (OpenAI), ChatGPT Pro mode. The local diagonal-completion
+calculus was proved separately in the companion auxiliary-factor
+argument \cite{p62-Factor}. Every use of that calculus below retains its
+finite-generation and actual adic-sequence hypotheses.
+The proof does not identify an arbitrary valuation closure with an adic
+completion.
+
+The definitions of full states, full step records and target charts are
+imported without alteration. The exact definition transcript and the
+source map accompanying this article preserve every field of those
+records, including unused hypotheses. The proofs below spell out all
+clauses which are consumed. This written reconstruction and source
+comparison are distinct from a local execution of the Lean kernel.
+
+\paragraph{Target ring and closure.}
+Let \(\Omega\) be a complete nonarchimedean real-valued field, with absolute
+value \(|\cdot|\), and let \(R\subset\Omega\) be a bounded local ring dominated
+by that absolute value. Its maximal ideal \(I_R=\{a\in R:|a|<1\}\) is finitely
+generated. Fix nonzero \(x_1,\ldots,x_r\in I_R\), with \(r>0\), and put
+\(\mu=\prod_i x_i\). For every bounded subring \(S\), define
+\[
+ \widehat S=\{\lim s_n:s_n\in S,\ s_{n+1}-s_n\in I_S^n\ (n\geq0)\},
+ \qquad I_S=\{s\in S:|s|<1\}.
+\]
+Set \(H=\widehat R\) and
+\[
+ M=\{u x_1^{a_1}\cdots x_r^{a_r}:u\in H^\times,
+          (a_1,\ldots,a_r)\in\mathbb Z^r\}.
+\]
+Thus \(M\) is a subset of \(\Omega^\times\), not necessarily of \(H\).
+Let \(A\subset H\) be a subring, and define
+\[
+ D=\{f\in H:\ \forall j\geq0\ \exists a,m\in A,
+ m\in M,\ a/m\in H,\ (f-a/m)/\mu^j\in H\}.
+\]
+One may use the previously checked diagonal-completion calculus:
+\(H\) is bounded; if \(s_{n+1}-s_n\) is a limit of adic sequences in
+\(I_R^n\) and \(s_n\) converges, its limit is in \(H\); in particular
+\(\sum_{n\geq0}\mu^n h_n\in H\) for \(h_n\in H\).
+These are dependencies, not additional recovered statements.
+
+\begin{lemma}[Units and monomial arithmetic]\label{ffb:c1}
+Every \(u\in H\) with \(|u|=1\) has inverse in \(H\). The set \(M\) is a
+multiplicative group, and each \(m\in M\) admits \(k\geq0\) with
+\(\mu^k/m\in H\). If a source ring \(S\subset H\) has nonzero boundary
+coordinates \(z_i\in M\), every unit of \(S\) times an integral Laurent
+monomial in the \(z_i\) belongs to \(M\).
+\end{lemma}
+\begin{proof}
+Choose an adic sequence \(u_n\in R\) converging to \(u\). Since \(|u|=1\),
+all sufficiently late terms have absolute value one. Shift the sequence
+past these terms. A shift preserves the condition on increments because
+\(I_R^{n+N}\subset I_R^n\). Domination and locality imply that every such
+\(u_n\) is a unit of \(R\). The sequence \(u_n^{-1}\) converges to \(u^{-1}\),
+and
+\[
+ u_{n+1}^{-1}-u_n^{-1}
+ =-(u_{n+1}-u_n)u_{n+1}^{-1}u_n^{-1}\in I_R^n.
+\]
+Thus \(u^{-1}\in H\). In particular \(1+\mu h\) is a unit of \(H\) for
+every \(h\in H\), because \(H\) is bounded and \(|\mu|<1\).
+
+Multiplication and inversion of the displayed expressions defining \(M\)
+give addition and negation of the exponent vectors, while the unit
+coefficients remain in \(H^\times\). Thus \(M\) is a group and none of its
+elements is zero. If \(m=u\prod_i x_i^{a_i}\), choose
+\(k\geq\max(0,a_1,\ldots,a_r)\). Then
+\[
+ \mu^k/m=u^{-1}\prod_i x_i^{k-a_i}\in H.
+\]
+Finally a unit of \(S\) has both itself and its inverse in \(S\subset H\).
+It is a unit of \(H\); multiplication by arbitrary integral powers of
+the \(z_i\in M\) therefore gives an element of \(M\).
+\end{proof}
+
+\begin{proposition}[The fraction closure is a subring]\label{ffb:c2}
+The set \(D\) is a subring of \(H\) containing \(A\).
+\end{proposition}
+\begin{proof}
+For \(a\in A\), use the fraction \(a/1\) at every order, so \(A\subset D\).
+In particular \(0,1\in D\). Negating each numerator proves closure under
+negation. Suppose \(f,g\in D\), and fix \(j\geq0\). Choose \(a,m,b,n\in A\)
+with \(m,n\in M\), \(a/m,b/n\in H\), and errors divisible by \(\mu^j\)
+in \(H\). The sum is approximated by
+\((an+bm)/(mn)\), whose denominator belongs to \(A\cap M\); its error
+divided by \(\mu^j\) is the sum of the two error quotients. The product is
+approximated by \(ab/(mn)\), and
+\[
+ fg-\frac{ab}{mn}
+ =f\left(g-\frac bn\right)+\frac bn\left(f-\frac am\right).
+\]
+Both coefficients on the right lie in \(H\). The approximation fractions
+themselves belong to \(H\), since that is a subring. These are precisely
+the required conditions for \(f+g,fg\in D\).
+\end{proof}
+
+\begin{lemma}[Boundary-adic closure]\label{ffb:c3}
+If \(f\in H\), \(g_j\in D\), and \((f-g_j)/\mu^j\in H\) for all
+\(j\geq0\), then \(f\in D\).
+\end{lemma}
+\begin{proof}
+For each fixed \(j\), choose the order-\(j\) fraction \(a_j/m_j\) supplied
+by \(g_j\in D\). Then
+\[
+ \frac{f-a_j/m_j}{\mu^j}
+ =\frac{f-g_j}{\mu^j}+\frac{g_j-a_j/m_j}{\mu^j}\in H.
+\]
+The numerator, denominator, monomial condition and bounded fraction are
+already those of the approximation to \(g_j\). This proves \(f\in D\).
+This argument does not require that \(\mu\) belong to \(D\).
+\end{proof}
+
+\begin{proposition}[Division by a monomial]\label{ffb:c4}
+If \(f,g\in D\), \(g\in M\), and \(f/g\in H\), then \(f/g\in D\).
+\end{proposition}
+\begin{proof}
+Choose \(k\geq0\) such that \(q=\mu^k/g\in H\), using
+Lemma~\ref{ffb:c1}. Fix an order \(j\geq0\), and use the defining
+approximations of \(f,g\) at order \(j+k+1\):
+\[
+ f=\frac am+\mu^{j+k+1}s,\qquad
+ g=\frac{a'}{m'}+\mu^{j+k+1}h,
+ \quad s,h\in H,\quad a,m,a',m'\in A,\quad m,m'\in M.
+\]
+Set \(v=-hq\) and \(\varepsilon=1+\mu^{j+1}v\). The last element is a
+unit of \(H\), by Lemma~\ref{ffb:c1}, and
+\[
+ a'/m'=g\varepsilon.
+\]
+Consequently \(a'=m'g\varepsilon\) is a nonzero monomial in \(A\cap M\).
+In particular \(ma'\in A\cap M\). Direct subtraction gives
+\[
+ \frac{1}{\mu^j}
+ \left(\frac fg-\frac{am'}{ma'}\right)
+ =\mu\left(\frac fg\,v+qs\right)\varepsilon^{-1}\in H.
+\]
+Since \(f/g\in H\), this identity also puts \(am'/(ma')\) in \(H\).
+It is therefore an allowed fraction at order \(j\). This works for
+every \(j\). The bounded-quotient hypothesis has been used explicitly;
+the assertion is not unrestricted closure under division.
+\end{proof}
+
+\begin{proposition}[Localization and denominator refinement]\label{ffb:c5}
+Let \(B\subset D\) be a subring. If
+\(S=\{g/h:g,h\in B,\ |h|=1\}\subset H\), then \(S\subset D\).
+More generally, let \(b\in B\cap M\), let \(s\subset B\) be finite, and
+let \(B'\) be a subring of \(B[s/b]\). If
+\(S'=\{g/h:g,h\in B',\ |h|=1\}\subset H\), then \(S'\subset D\).
+The same conclusion holds when \(B'\) is only contained in the subring
+generated by \(B\) and \(s/b\). Here \(b\in B'\) is not required.
+For a chart whose local ring \(S'\) is thus obtained, if its boundary
+coordinates belong to \(M\), all its chart monomials belong to \(M\).
+\end{proposition}
+\begin{proof}
+First consider \(S\). Its numerator and denominator belong to \(D\), and
+a norm-one denominator \(h\) is a unit of \(H\), by
+Lemma~\ref{ffb:c1}. Thus it belongs to \(M\). The quotient belongs to \(H\)
+by the hypothesis on \(S\), so Proposition~\ref{ffb:c4} puts it in \(D\).
+
+For the refinement assertion, every \(g\in B[s/b]\) has an integer
+\(k\geq0\) with \(gb^k\in B\). Indeed, write \(g\) as a finite polynomial
+in the fractions \(a/b\), \(a\in s\), with coefficients in \(B\), and
+clear all denominators with the largest total degree. Equivalently, the
+set of elements admitting such a \(k\) is a subring containing \(B\)
+and every \(a/b\). If \(g\in B'\subset S'\subset H\), then
+\[
+ g=(gb^k)/b^k\in D
+\]
+by Proposition~\ref{ffb:c4}: the two entries lie in \(B\subset D\), and
+\(b^k\in M\). Thus \(B'\subset D\), and the first assertion gives
+\(S'\subset D\). This also proves the version expressed using the
+generated subring. The final statement is the last assertion of
+Lemma~\ref{ffb:c1}, applied to the unit and boundary factors in the
+definition of a chart monomial.
+\end{proof}
+
+\begin{proposition}[Completion transport]\label{ffb:c6}
+Let \(S\subset D\) be bounded. If \(I_S/\mu\subset H\), then
+\(\widehat S\subset D\). In particular this holds if \(I_S\) is generated
+by a finite family \(z_1,\ldots,z_t\) and \(z_i/\mu\in H\) for all \(i\).
+\end{proposition}
+\begin{proof}
+Let \(f\in\widehat S\), represented by \(s_n\in S\) with
+\(s_{n+1}-s_n\in I_S^n\). Every element of \(I_S^n/\mu^n\) lies in \(H\):
+expand it as a finite sum of products of \(n\) elements of \(I_S\), divide
+each factor by \(\mu\), and use \(S\subset H\). Hence
+\[
+ e_n=(s_{n+1}-s_n)/\mu^n\in H.
+\]
+For each \(j\), boundedness and \(|\mu|<1\) show that
+\[
+ (f-s_j)/\mu^j=\sum_{k\geq0}\mu^k e_{j+k}\in H
+\]
+by the diagonal-completion calculus. The equality follows by telescoping
+the finite sums and using the convergence of \(s_n\) to \(f\). The case
+\(j=0\) also proves \(f\in H\). Since \(s_j\in S\subset D\), apply
+Lemma~\ref{ffb:c3}. In the stated finite-generator case, a generator
+expression for \(I_S\), with coefficients in \(S\subset H\), proves
+\(I_S/\mu\subset H\).
+\end{proof}
+
+\begin{proposition}[Series and implicit inversion]\label{ffb:c7}
+If \(a_i\in H\) and \(\epsilon/\mu\in H\), then
+\(s=\sum_{i\geq0}a_i\epsilon^i\) exists and
+\[
+ \bigl(s-\sum_{i<j}a_i\epsilon^i\bigr)/\mu^j\in H
+ \quad(j\geq0).
+\]
+If moreover \(a_i,\epsilon\in D\), then \(s\in D\).
+If \(e_i\in D\) for \(i\geq2\), \(X/\mu\in H\), and
+\[\Gamma=X+\sum_{i\geq2}e_iX^i\in D,\]
+then \(X\in D\).
+\end{proposition}
+\begin{proof}
+Put \(v=\epsilon/\mu\in H\). Since \(H\) is bounded,
+\(|a_i\epsilon^i|\leq|\mu|^i\), so completeness of \(\Omega\) gives the
+sum. Its tail quotient is exactly
+\[
+ \frac{s-\sum_{i<j}a_i\epsilon^i}{\mu^j}
+ =\sum_{k\geq0}\mu^k a_{j+k}v^{j+k}\in H.
+\]
+The right side is a boundary-power series with bounded coefficients in
+\(H\), so the diagonal-completion calculus applies. If the additional
+\(D\)-membership assumptions hold, every finite partial sum belongs to
+\(D\); Lemma~\ref{ffb:c3} therefore gives \(s\in D\).
+
+For implicit inversion define \(e_0=0,e_1=1\) and
+\[
+ Y_0=0,\qquad
+ Y_{k+1}=\Gamma-\sum_{2\leq i<k+2}e_iY_k^i .
+\]
+We prove simultaneously that
+\[
+ Y_k\in D,\qquad Y_k/\mu\in H,\qquad (X-Y_k)/\mu^k\in H.       \tag{I}
+\]
+The case \(k=0\) follows from \(X/\mu\in H\), since \(\mu\in H\).
+The series-tail assertion at \(j=1\) gives \(\Gamma/\mu\in H\).
+The recursion proves the first assertion at \(k+1\); dividing it by
+\(\mu\) proves the second, because \(Y_k/\mu\in H\).
+
+For the last assertion put \(P_{k+2}(X)=\sum_{i<k+2}e_iX^i\).
+Then
+\[
+ X-Y_{k+1}
+ =-(\Gamma-P_{k+2}(X))
+   -\sum_{2\leq i<k+2}e_i(X^i-Y_k^i).
+\]
+The first term belongs to \(\mu^{k+2}H\) by the tail assertion. For
+\(i\geq2\),
+\[
+ X^i-Y_k^i=(X-Y_k)\sum_{j=0}^{i-1}X^jY_k^{i-1-j},
+\]
+and the last sum lies in \(\mu H\), because every monomial has at least
+one factor among \(X,Y_k\), both in \(\mu H\). The induction hypothesis
+thus puts the second term in \(\mu^{k+1}H\). This proves (I).
+Finally \(X\in H\) and Lemma~\ref{ffb:c3} gives \(X\in D\).
+Every \(Y_k\) is obtained from \(\Gamma,e_i\) by ring operations;
+no assumption \(\mu\in D\) is hidden in this iteration.
+\end{proof}
+
+\begin{proposition}[A simple root from a scaled Hasse bound]\label{ffb:c8}
+Let \(f\in D[T]\), \(U\in D\), \(c,\beta\in\Omega\),
+\(f(c)=0\), and \(s=f'(c)\ne0\). Assume
+\[
+ U-c\in H,\quad \beta\ne0,\quad (U-c)/\beta\in H,
+ \quad s\in M,
+ \quad \frac{\beta^{i-1}f^{[i]}(c)}{s\mu}\in H\quad(i\geq2),
+\]
+where \(f^{[i]}\) is the Hasse derivative. Then \(c\in D\).
+No assertion that \(\beta\) is monomial is part of the hypothesis.
+\end{proposition}
+\begin{proof}
+Write \(d_0=U-c=\beta u\), with \(u\in H\). By the Hasse expansion at \(c\),
+\[
+ f'(U)=s(1+\mu B),\qquad
+ B=\sum_{i\geq2}i
+       \frac{\beta^{i-1}f^{[i]}(c)}{s\mu}u^{i-1}\in H.       \tag{N1}
+\]
+Only finitely many terms are nonzero. Put \(v=f'(U)\). Its coefficients
+and argument belong to \(D\), so \(v\in D\). Equation (N1) and
+Lemma~\ref{ffb:c1} show that \(v\in M\), in particular \(v\ne0\).
+Use the fixed-derivative iteration
+\[
+ Z_0=U,\qquad Z_{k+1}=Z_k-f(Z_k)/v .
+\]
+We prove \(Z_k\in D\) and
+\[
+ Z_k-c=d_0\mu^k h_k,\qquad h_k\in H.                         \tag{N2}
+\]
+For \(k=0\), use \(h_0=1\). Whenever (N2) holds, write
+\(Z_k-c=\beta u_k\) with \(u_k=u\mu^kh_k\in H\). The ordinary Hasse
+expansion, together with \(f(c)=0\), gives
+\[
+ f(Z_k)=s(Z_k-c)(1+\mu B_k),\qquad
+ B_k=\sum_{i\geq2}
+        \frac{\beta^{i-1}f^{[i]}(c)}{s\mu}u_k^{i-1}\in H.
+\]
+Therefore \(f(Z_k)/v\in H\). Its numerator and denominator belong to
+\(D\), and \(v\) is monomial, so Proposition~\ref{ffb:c4} puts it in
+\(D\). The iteration stays in \(D\), and
+\[
+ Z_{k+1}-c
+ =(Z_k-c)\mu\,\frac{B-B_k}{1+\mu B},
+\]
+which proves (N2) at \(k+1\). Finally \(c=U-(U-c)\in H\), and
+\((c-Z_k)/\mu^k\in H\). Lemma~\ref{ffb:c3} gives \(c\in D\).
+No division by \(\beta\) is made inside \(D\), and \(s\) need not be a
+unit of \(H\).
+\end{proof}
+
+
+\paragraph{Hasse-coordinate data for the next two statements.}
+Let \(C\) be a bounded local coordinate chart with boundary \(z_i\),
+remaining parameters \(y_j\), and residue coordinates \(W_k\).
+Its maximal ideal is generated by \(z_i,y_j\), and its boundary coordinates
+are nonzero and distinct from the remaining parameters and residue
+coordinates. Write \(S\) for its ambient local ring.
+Let \(\partial_i:\widehat S\to\widehat S\) be a Hasse derivation:
+\(\partial_0=\mathrm{id}\), each \(\partial_i\) is additive, and
+\(\partial_i(fg)=\sum_{j=0}^i\partial_j(f)\partial_{i-j}(g)\).
+The chosen coordinate \(w\) is either a boundary coordinate (logarithmic
+mode) or a remaining parameter or residue coordinate (ordinary mode).
+All positive derivatives of the other displayed coordinates vanish;
+\(\partial_1w=w\) in logarithmic mode, \(\partial_1w=1\) in ordinary
+mode, and \(\partial_iw=0\) for \(i\geq2\).
+Suppose \(\sigma(g)=\sum_{i\geq0}\partial_i(g)\delta^i\) for every
+\(g\in S\), with convergence in \(\Omega\), and set
+\[
+ V=w-\sigma(w)\quad\hbox{in ordinary mode},\qquad
+ V=w/\sigma(w)-1\quad\hbox{in logarithmic mode}.
+\]
+The logarithmic quotient is only used when its denominator is nonzero;
+the assumptions below also force this nonvanishing.
+
+\begin{proposition}[Backward coordinate transport]\label{ffb:c9}
+Assume \(S\subset H\), \(V\in H\), \(|V|<1\), and
+\(\sigma(z_i)\in M\) for all boundary coordinates. Then every chart
+monomial for \(C\) belongs to \(M\).
+If also \(V/\mu\in H\), and a displayed coordinate \(t\) satisfies
+\(|t|<1\) and
+\(|\sigma(t)|<1\Rightarrow\sigma(t)/\mu\in H\), then \(t/\mu\in H\).
+\end{proposition}
+\begin{proof}
+For any displayed coordinate \(t\ne w\), its Taylor series is the
+constant \(t\), hence \(\sigma(t)=t\). If a boundary coordinate \(z_i\)
+is the selected coordinate, the distinction between boundary, remaining
+parameters and residue coordinates forces the logarithmic mode.
+Here \(V=z_i/\sigma(z_i)-1\), and \(\sigma(z_i)\ne0\) because it is
+monomial. Thus
+\[
+ z_i=(1+V)\sigma(z_i).
+\]
+The factor \(1+V\) has value one and is a unit of \(H\), by
+Lemma~\ref{ffb:c1}. Every old boundary coordinate is consequently in
+\(M\), and its chart units and their inverses lie in \(S\subset H\).
+The first conclusion follows.
+
+For the second assertion, if \(t\ne w\), use \(\sigma(t)=t\).
+If \(t=w\) in ordinary mode, then \(\sigma(t)=t-V\); both \(t\) and \(V\)
+have norm less than one, so \(|\sigma(t)|<1\), and
+\[
+ t/\mu=\sigma(t)/\mu+V/\mu\in H.
+\]
+In logarithmic mode, \(\sigma(t)\) cannot be zero: the totalized quotient
+would give \(V=-1\), contrary to \(|V|<1\). The identity
+\(t=(1+V)\sigma(t)\) shows \(|\sigma(t)|=|t|<1\), and
+\[
+ t/\mu=(1+V)\sigma(t)/\mu\in H.
+\]
+This proves both modes without exchanging their formulas.
+\end{proof}
+
+\begin{theorem}[A Hasse coordinate change preserves the fraction closure]\label{ffb:c10}
+In the Hasse-coordinate setting suppose \(\widehat S\subset D\),
+\(a,h,w\in S\), \(h=\partial_1a\ne0\), \(T\in D\), \(q\geq0\), and
+\[
+ \sum_{i\geq0}\partial_i(a)\delta^i=T^q,\qquad |\delta|<|h|,
+ \qquad V\in H,\quad |V|<1.
+\]
+Suppose \(\sigma(h)\in H\cap M\), and there is \(\beta\in M\) with
+\[|\beta|=|V|,\qquad V/\beta\in H,\]
+such that
+\[
+ \sigma(h)\ne0\ \hbox{and}\ |\beta|<|\sigma(h)|
+ \quad\Longrightarrow\quad \beta/(\sigma(h)\mu)\in H.
+\]
+Then \(\delta\in D\), \(\delta/\mu\in H\), and
+\(\sigma(g)\in D\) for every \(g\in S\).
+\end{theorem}
+\begin{proof}
+Write \(h_\sigma=\sigma(h)\). All the Hasse coefficients lie in
+\(\widehat S\subset D\subset H\). In particular \(|h|\leq1\), and
+\(|\delta|<|h|\leq1\). The series for \(\sigma(h)-h\) has all terms
+bounded by \(|\delta|\), whence
+\[
+ |\sigma(h)-h|\leq|\delta|<|h|,\qquad |h_\sigma|=|h|>0.      \tag{H1}
+\]
+For clarity, the bound passes from partial sums to their limit because
+the absolute value is continuous. The selected coordinate has no
+derivatives of order at least two, so its Taylor identity is
+\(\sigma(w)=w+\partial_1(w)\delta\). It follows that
+\[
+ V=-\delta\quad\text{(ordinary)},\qquad
+ V=-\delta/(1+\delta)\quad\text{(logarithmic)}.              \tag{H2}
+\]
+In the logarithmic case \(w\ne0\), as a boundary coordinate.
+Since \(|1+\delta|=1\), both cases give \(|V|=|\delta|\).
+The strict pair hypothesis therefore applies, and gives
+\[
+ \frac{\beta}{h_\sigma\mu}\in H,\qquad
+ \frac{V}{h_\sigma\mu}
+   =\frac V\beta\frac{\beta}{h_\sigma\mu}\in H.
+\]
+Using (H2), and the unit \((1+V)^{-1}\in H\) in the logarithmic case,
+we obtain
+\[
+ E=\frac{\delta}{\mu h_\sigma}\in H.                       \tag{H3}
+\]
+
+Expand the series for \(h_\sigma-h\), divide by \(\mu h_\sigma\), and
+use \(\delta=\mu h_\sigma E\):
+\[
+ F=\frac{h_\sigma-h}{\mu h_\sigma}
+   =\sum_{k\geq0}\mu^k\partial_{k+1}(h)h_\sigma^k E^{k+1}
+   \in H.
+\]
+This is a permitted boundary-power series. It gives
+\(h=(1-\mu F)h_\sigma\), with \(1-\mu F\) a unit of \(H\).
+Thus \(h\in M\). Set
+\[
+ X=\delta/h,\qquad
+ X/\mu=E(1-\mu F)^{-1}\in H.
+\]
+For \(i\geq2\) put \(e_i=\partial_i(a)h^{i-2}\in D\). Dividing the
+Taylor identity for \(a\) by \(h^2\) gives the convergent identity
+\[
+ \Gamma=\frac{T^q-a}{h^2}
+       =X+\sum_{i\geq2}e_iX^i.                            \tag{H4}
+\]
+By the first part of Proposition~\ref{ffb:c7}, \(\Gamma\in H\).
+The numerator \(T^q-a\) and denominator \(h^2\) are in \(D\);
+the denominator is monomial. Proposition~\ref{ffb:c4} therefore gives
+\(\Gamma\in D\). Implicit inversion in Proposition~\ref{ffb:c7} now yields
+\(X\in D\), hence \(\delta=Xh\in D\).
+Also \(\delta/\mu=Eh_\sigma\in H\) by (H3).
+
+Finally the Hasse coefficients of every \(g\in S\) belong to \(D\).
+Apply the series assertion of Proposition~\ref{ffb:c7} with
+\(\epsilon=\delta\) to obtain \(\sigma(g)\in D\).
+This derivation never assumes that the small increment is in \(D\)
+before solving (H4), nor that \(h^{-1}\) belongs to \(H\).
+\end{proof}
+
+
+\section{The complete forward step implications}
+\paragraph{Unchanged imported context.}
+Fix a prime \(p\), an algebraically closed complete valued field
+\((\Omega,|\cdot|)\) of characteristic \(p\), a subfield \(\kappa_0\),
+a subset \(K_0\subset\Omega\), integers \(n,r_0,d_0\geq0\), and
+\(\psi\ne0\). Retain the hypothesis of thick local uniformization in
+dimension \(n\). Let \(s,s'\) be arbitrary thick uniformization states
+with this same context and dimension \(n+1\), and let \(c\) be a step record
+based at \(s\). The complete meanings of these imported objects and of
+\(\operatorname{Adjoin}(s,s',c)\), \(\operatorname{Ramified}(s,s',c)\),
+and \(\operatorname{Exchange}(s,s',c)\) are exactly the literal definitions
+in the exact definition transcript supplied with this article, with no discarded clause.
+For each arbitrary subfield \(\kappa\), integer \(N\), tuple
+\(\tau\in\Omega^N\), and \(d\in\operatorname{RegularLocalChartData}
+(p,|\cdot|,\kappa,\tau)\), take its ring \(R\) and boundary \(x_i\).
+For every subring \(A_0\subset\Omega\) and every
+\(\beta,\beta',\beta_b\in\Omega\), impose all the following hypotheses:
+\begin{enumerate}
+\item \(A_0\subset H\).
+\item Both states' center completions embed in \(H\), and every boundary
+coordinate of both states belongs to \(M\).
+\item \(\beta,\beta'\in M\), \(|\beta|=|U_s|\),
+\(|\beta'|=|U_{s'}|\), and \(U_s/\beta,U_{s'}/\beta'\in H\).
+\item If the record kind is adjoin-root, then
+\[\beta_b\ne0,\quad (U_s^{p^j}-a)/\beta_b\in H,\qquad
+ \frac{\beta_b^{i-1}f^{[i]}(a)}{f'(a)\mu}\in H\quad(i\geq2).
+\]
+\item For every \((u,v)\) in the exact set
+\(\operatorname{stepPairsFull}(s,c,\beta,\beta',\beta_b)\), if \(v\ne0\),
+then \(|u|\leq|v|\Rightarrow u/v\in H\) and
+\(|u|<|v|\Rightarrow u/(v\mu)\in H\).
+\item The old ambient chart ring and \(U_s\) are contained in \(D\),
+defined using \(A=A_0\).
+\end{enumerate}
+All displayed quantifiers and all six conditions belong to each of the
+four following statements, whether or not its proof uses every condition.
+
+\begin{theorem}[Adjoin-root consumer]\label{ffb:s1}
+Under the full context above, if \(\operatorname{Adjoin}(s,s',c)\),
+the new ambient chart ring and \(U_{s'}\) are contained in \(D\).
+\end{theorem}
+\begin{proof}
+Write \(S,S',S_+\) for the old chart, the record's denominator refinement
+and the new chart, respectively; write \(U,U_+\) for the two state
+parameters. Every element of \(S_+\) belongs to the new center ring, so
+the target refinement assumption puts \(S_+\) in \(H\). Its boundary
+coordinates are in \(M\); hence all of its chart monomials belong to
+\(M\), by Lemma~\ref{ffb:c1}. The adjoin-root record includes
+\(S'\subset S_+\), and every boundary coordinate of \(S'\) is a chart
+monomial in \(S_+\). Thus \(S'\subset H\), and all chart monomials of
+\(S'\) belong to \(M\).
+
+The denominator-refinement clause expresses \(S'\) as the norm-one
+localization of a ring generated by the old finite-type base algebra
+and finitely many fractions with one old-algebra denominator which is
+monomial on \(S'\). The old base algebra lies in \(S\subset D\).
+Proposition~\ref{ffb:c5} therefore gives \(S'\subset D\).
+
+Put \(Q=p^j\). The polynomial \(f\) has all coefficients in \(S'\), so
+in \(D\); \(U^Q\in D\). The new chart contains \(a\), so \(a\in H\),
+and consequently \(U^Q-a\in H\). The record has
+\(f(a)=0\), \(f'(a)\ne0\), with \(f'(a)\) a chart monomial on \(S_+\).
+It therefore belongs to \(M\). The extra auxiliary-factor hypothesis
+is exactly
+\[
+ \beta_b\ne0,\quad (U^Q-a)/\beta_b\in H,\quad
+ \beta_b^{i-1}f^{[i]}(a)/(f'(a)\mu)\in H\quad(i\geq2).
+\]
+Proposition~\ref{ffb:c8}, with \(U^Q\) in place of \(U\), proves
+\(a\in D\).
+
+The final base-refinement clause puts the new finite-type base algebra
+inside the algebra generated by the old refined base, \(a\), and
+finitely many fractions whose common denominator is in that generated
+algebra and is monomial on \(S_+\). Apply
+Proposition~\ref{ffb:c5} again, using \(S_+\subset H\), to obtain
+\(S_+\subset D\). Finally the record states \(U_+=U\), already in \(D\).
+All steps use the arbitrary target and factors of the common context;
+none replaces them by a specially chosen chart.
+\end{proof}
+
+\begin{theorem}[Unfolded ramified consumer]\label{ffb:s2}
+Under the full context above, if \(\operatorname{Ramified}(s,s',c)\)
+and its fold flag is false, the new ambient chart ring and \(U_{s'}\)
+are contained in \(D\).
+\end{theorem}
+\begin{proof}
+We first make the part of the ramified argument common to both fold
+values. Let \(S,S',S_+\) be the old chart, its denominator refinement,
+and the new chart. Put \(V=U-c\). Use \(z_i\) for the boundary of \(S'\),
+\(x'_k\) for the new ramified coordinates, and \(S_1\) for the
+intermediate ramified chart. The full record supplies
+\[
+ \zeta=V^e/\prod_i z_i^{\nu_i},\quad |\zeta|=1,\quad
+ x'_k=\left(\prod_i z_i^{a_{ki}}\right)V^{b_k},\quad
+ V=\left(\prod_k(x'_k)^{A_k}\right)\zeta^B,
+                                                                    \tag{R1}
+\]
+with integral \(\nu_i,a_{ki},b_k,B\), positive \(A_k\), and \(e\geq1\).
+It also supplies \(c\in S'\), a coefficient field
+\(\kappa_S\subset\widehat{S'}\), and the description
+\[
+ S_1=\{g/h:g,h\in\kappa_S[x'_k,y_i],\ |h|=1\},             \tag{R2}
+\]
+where \(y_i\) are the remaining parameters of \(S'\).
+
+The target contains \(\widehat{\text{center}(s')}\), hence \(S_+\) and
+\(U_+\), in \(H\). The record puts \(S'\) inside that center completion,
+so \(S'\subset H\). It also makes every \(z_i\) monomial in that
+completion, relative to the new boundary. Transporting its unit and
+boundary factors through the target inclusion puts \(z_i\in M\).
+Thus every chart monomial of \(S'\) is in \(M\), and denominator
+refinement gives \(S'\subset D\) by Proposition~\ref{ffb:c5}.
+In particular \(c\in D\) and \(V=U-c\in D\).
+
+For every \(z_i\) and \(y_i\), the strict pair test for \((z_i,1)\) or
+\((y_i,1)\) gives division by the whole product \(\mu\) in \(H\).
+These coordinates generate \(I_{S'}\). Proposition~\ref{ffb:c6}
+therefore gives \(\widehat{S'}\subset D\), and hence \(\kappa_S\subset D\).
+
+In the unfolded branch, \(\zeta=U_++c_2\), with \(c_2\in S_+\).
+Thus \(\zeta\) belongs to the new center ring; since \(|\zeta|=1\),
+its inverse is also in that center ring. Consequently \(\zeta\in H^\times
+\subset M\). (In the folded branch the record puts \(\zeta\) directly
+in \(S_+\), giving the same conclusion.) The first expression in (R1),
+after separating positive and negative exponents of the \(z_i\), writes
+\(\zeta\) as a quotient of two elements of \(D\), with monomial denominator.
+Its membership in \(H\) allows Proposition~\ref{ffb:c4} to give
+\(\zeta\in D\).
+
+Here \(S_1\subset S_+\subset H\), and the boundary of \(S_1\), whose set
+is exactly \(\{x'_k\}\), consists of chart monomials on \(S_+\).
+Thus every \(x'_k\in M\). The last expression in (R1) then gives
+\(V\in M\). For each \(k\), separate positive and negative powers in
+the middle expression in (R1). Its numerator and denominator are in
+\(D\), its denominator is monomial, and \(x'_k\in H\), since it belongs
+to \(S_1\). Proposition~\ref{ffb:c4} gives \(x'_k\in D\).
+
+The polynomial ring in (R2) is therefore contained in \(D\), because
+\(\kappa_S,x'_k,y_i\subset D\). Its norm-one localization is in \(D\)
+by Proposition~\ref{ffb:c5}; hence \(S_1\subset D\).
+The record's final base-refinement clause and
+Proposition~\ref{ffb:c5} now give \(S_+\subset D\).
+Finally \(U_+=\zeta-c_2\) belongs to \(D\).
+\end{proof}
+
+\begin{theorem}[Folded ramified consumer]\label{ffb:s3}
+Under the full context above, if \(\operatorname{Ramified}(s,s',c)\)
+and its fold flag is true, the new ambient chart ring and \(U_{s'}\)
+are contained in \(D\), in both ordinary and logarithmic coordinate modes.
+\end{theorem}
+\begin{proof}
+Retain the notation (R1)--(R2) from the preceding proof.
+The arguments proving \(S'\subset D\), \(\widehat{S'}\subset D\),
+\(\kappa_S\subset D\), \(V\in D\), and \(\zeta\in D\cap H^\times\)
+did not use the fold value. Their folded versions use
+\(\zeta\in S_+\), an explicit record clause.
+
+The folded record supplies a denominator refinement \(S_{1p}\) of
+\(S_1\), a Hasse-coordinate change \(\sigma_1\) on \(S_{1p}\), and
+\(S_{1p}\subset\widehat{\text{center}(s')}\subset H\).
+The new chart makes the images under \(\sigma_1\) of its boundary
+coordinates monomial. The new parameter is
+\[
+ U_+=w_1-\sigma_1(w_1)\quad\text{or}\quad
+ U_+=w_1/\sigma_1(w_1)-1
+\]
+according to the ordinary or logarithmic mode. It belongs to \(H\) and
+has value less than one. Proposition~\ref{ffb:c9} therefore shows that
+every chart monomial on \(S_{1p}\) is in \(M\).
+Every boundary coordinate of \(S_1\) is monomial on \(S_{1p}\), by the
+denominator-refinement clause. Thus every \(x'_k\in M\). The last
+formula of (R1) gives \(V\in M\), and the same separation of integral
+powers as above gives \(x'_k\in D\). Since
+\(S_1\subset S_{1p}\subset H\), (R2) now gives \(S_1\subset D\).
+Denominator refinement then gives \(S_{1p}\subset D\).
+
+We next check completion transport for \(S_{1p}\); mere containment
+of its ring in \(D\) would not suffice. The pair \((\beta',1)\) is a
+strict pair, since \(|\beta'|=|U_+|<1\), so \(\beta'/\mu\in H\).
+Together with \(U_+/\beta'\in H\) it gives \(U_+/\mu\in H\).
+The strict pair tests for the images \(\sigma_1(z)\) of the boundary
+and remaining parameters give
+\(|\sigma_1(z)|<1\Rightarrow\sigma_1(z)/\mu\in H\).
+Proposition~\ref{ffb:c9} transfers these divisions back to all the
+maximal-ideal generators of \(S_{1p}\). Therefore
+\[
+ \widehat{S_{1p}}\subset D                                  \tag{R3}
+\]
+by Proposition~\ref{ffb:c6}.
+
+In the notation of the folded record, take
+\[
+ a=a_1,\quad h=h_1=\partial_1a_1,\quad
+ \delta=\delta_1,\quad T=\zeta,\quad q=p^{j_1}.
+\]
+The record supplies \(a_1,h_1,w_1\in S_{1p}\), \(|h_1|=1\),
+\(|\delta_1|<1\), and the Taylor sum \(T^q\). Thus
+\(|\delta_1|<|h_1|\), with \(h_1\ne0\). The image
+\(\sigma_1(h_1)\) is a chart monomial on \(S_+\), hence in \(H\cap M\).
+The strict pair test for \((\beta',\sigma_1(h_1))\), (R3), and the
+given factorization \(U_+/\beta'\in H\) verify every remaining
+hypothesis of Theorem~\ref{ffb:c10}. It follows that
+\(\sigma_1(S_{1p})\subset D\).
+
+The final new base is generated, up to the stated monomial
+denominator refinement, by the image of the \(S_{1p}\) base and
+\(\zeta\). Both are in \(D\). Proposition~\ref{ffb:c5} gives
+\(S_+\subset D\). In ordinary mode \(U_+\) is a difference of two
+elements of \(D\). In logarithmic mode \(\sigma_1(w_1)\) is a
+monomial image of a boundary coordinate, and
+\[
+ w_1/\sigma_1(w_1)=1+U_+\in H.
+\]
+Its numerator and denominator belong to \(D\), so
+Proposition~\ref{ffb:c4} gives this quotient in \(D\), and subtracting
+one gives \(U_+\in D\).
+\end{proof}
+
+\begin{theorem}[Exchange consumer]\label{ffb:s4}
+Under the full context above, if \(\operatorname{Exchange}(s,s',c)\),
+the new ambient chart ring and \(U_{s'}\) are contained in \(D\), in both
+ordinary and logarithmic coordinate modes.
+\end{theorem}
+\begin{proof}
+Write \(S'\) for the record's refined source chart, \(S_+\) for the new
+chart, and put
+\[
+ Q=p^j,\qquad T=(U-c)/b,\qquad a'=(a-c^Q)/b^Q,\qquad
+ h=\partial_1a'.
+\]
+The complete record has \(b\ne0\), \(c,b\in S'\), with \(b\) a chart
+monomial and \(c=0\) or a chart monomial. It has \(a',h,w\in S'\),
+\(h\ne0\), a Hasse-coordinate change \(\sigma\) with increment
+\(\delta_0\), the Taylor identity
+\(\sum_i\partial_i(a')\delta_0^i=T^Q\), and
+\(|\delta_0|<|h|\). The new chart contains \(T\) and all of
+\(\sigma(S')\); it makes the images of every old boundary and remaining
+parameter, and the image of \(h\), monomial.
+
+The target hypotheses give \(S_+\subset H\) and \(U_+\in H\),
+with \(|U_+|<1\). The record also gives
+\(S'\subset\widehat{\text{center}(s')}\subset H\).
+Use the ordinary or logarithmic formula for \(U_+\) and
+Proposition~\ref{ffb:c9} to transport the monomial boundary images back
+to \(S'\). Every chart monomial on \(S'\) is then in \(M\).
+The denominator refinement from the old chart gives \(S'\subset D\)
+by Proposition~\ref{ffb:c5}. In particular \(b,c\in D\), and \(b\in M\).
+Since \(T\in S_+\subset H\), Proposition~\ref{ffb:c4} gives
+\[
+ T=(U-c)/b\in D.
+\]
+Here we have used the full record's actual membership clauses
+\(b,c\in S'\); no stronger assumption has been added.
+
+The strict pair tests for the boundary and remaining parameters of
+\(S'\) divide each maximal-ideal generator by \(\mu\) in \(H\).
+Thus \(\widehat{S'}\subset D\) by Proposition~\ref{ffb:c6}.
+The image \(\sigma(h)\) is monomial on \(S_+\), hence in \(H\cap M\).
+The pair \((\beta',\sigma(h))\) supplies exactly the strict pair
+condition of Theorem~\ref{ffb:c10}; the factor \(\beta'\), its value,
+and \(U_+/\beta'\in H\) are in the common context.
+The theorem now gives \(\sigma(S')\subset D\).
+
+The new base-refinement clause uses only the image of the refined base,
+\(T\), and finitely many fractions with a monomial common denominator.
+These entries lie in \(D\), and the new local ring lies in \(H\).
+Proposition~\ref{ffb:c5} proves \(S_+\subset D\).
+In ordinary mode \(U_+=w-\sigma(w)\) is in \(D\).
+In logarithmic mode the selected coordinate is a boundary coordinate,
+so \(\sigma(w)\in M\), while \(w,\sigma(w)\in D\) and
+\(w/\sigma(w)=1+U_+\in H\). Proposition~\ref{ffb:c4} and subtraction
+of one give \(U_+\in D\). These cover both coordinate modes.
+\end{proof}
+
+
+\section*{Scope}
+The four step implications apply to supplied full steps and supplied
+target charts. They do not prove existence of those steps or charts,
+the factorization interface, the whole chain to zero potential, or
+local uniformization itself. The ten preliminary results are numbered
+as coherent closure-calculus statements, with supporting calculations
+included in their proofs. No mathematical claim rests on the numbering
+of a prior working draft.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p62-Resolution}
+Anonymous author, \emph{Resolution}, source commit
+\nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+The files used are under
+\nolinkurl{Desingularization/LogResolution/FFiniteResolution/CoefficientFields/}.
+Exact declarations and line spans are recorded in the accompanying
+source map.
+\bibitem{p62-FFinite}
+Anonymous author, \emph{Resolution of F-finite rings}, anonymous
+AI-written exposition, SourcePages 84--90 and 94--97.
+Posted by B. Bhatt and J. Koll\'ar,
+\url{https://www.math.ias.edu/~bhatt/resolutions/index.html}.
+\bibitem{p62-Factor}
+GPT-6 Astra (OpenAI), ChatGPT Pro mode,
+\emph{The adjoin-root auxiliary factor in the anonymous Resolution
+author's F-finite argument}, companion working article,
+Section 1, Lemma 1.1 and Proposition 1.2.
+This is the explicit finite-generation and diagonal-completion
+calculus used here.
+\end{thebibliography}\endgroup
+\endgroup

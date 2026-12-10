@@ -1,0 +1,195 @@
+\chapter{Additive systems over the ground field}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section{Statements for the finite additive-system producers}
+
+This packet is proof-free.  Its author has already read the original
+source proofs after freezing a derivation; it is intended to give a
+later checker the exact statements without exposing that derivation.
+
+For matrices \(A_i\) of size \(e\), put
+\[
+ P_A(x)=\sum_{i=0}^D A_i x^{[p^i]}.
+\]
+All tuple and matrix norms below are maximum norms.
+
+\begin{theorem}[Surjectivity of a finite additive system]
+\label{thm:res-human-scf-additive-surjective}
+Let \(F\) be algebraically closed, \(p\geq2\), and \(D,e\geq0\).
+If \(A_D\) is invertible, then every \(y\in F^e\) equals \(P_A(x)\)
+for some \(x\in F^e\).  The claim does not require the characteristic
+to be \(p\); the additive application below does.
+\end{theorem}
+
+\begin{theorem}[Strict correction under coefficient perturbation]
+\label{thm:res-human-scf-additive-tiny-correction}
+Let \(\Omega\) be an algebraically closed ultrametric field of prime
+characteristic \(p\).  Let \(A,A^0,B,B^0\) be four coefficient tables
+of size \(e\), degrees at most \(D\), with
+\[
+ \|A_i\|\leq1,\quad |\det A_D|=1,\quad
+ \|A_i-A_i^0\|<1,\quad \|B_i-B_i^0\|<1
+ \quad(0\leq i\leq D).
+\]
+For every real \(R>1\) and tuples \(x,z_0\) of norm at most \(R\)
+satisfying \(P_{A^0}(z_0)+P_{B^0}(x)=0\), there exists \(z\) with
+\[
+ P_A(z)+P_B(x)=0,\qquad \|z-z_0\|<R.
+\]
+\end{theorem}
+
+\begin{theorem}[Genericity in both directions of the tower system]
+\label{thm:res-human-scf-additive-genericity}
+Use the full given tower, pushed data and Gauss extension of the global
+chart-descent target, in its exact standing Hahn-field context.  Let
+\(D,J,R_0,A_0\) satisfy the complete source
+\texttt{StabilityHypotheses}; retain all of that predicate.  For
+\(t\in J\), let \(g\) be an isometric extension of \(FF(t)\) agreeing
+on the whole \(K(a)\) and fixing \(u,b\).  If
+\[
+ \sum_j\sum_{i=0}^{X.D}
+    \psi_{t,l,\mathrm{left},j,i}s_j^{p^i}
+ +\sum_j\sum_{i=0}^{X.D}
+    \psi_{t,l,\mathrm{right},j,i}\tau_j^{p^i}=0
+ \quad(\forall l),
+\]
+then \(s\) is generic at \(g(P_*)\) if and only if \(\tau\) is generic
+at \(P_*\), in the literal \texttt{IsGenericParam} sense.  This is the
+exact \texttt{SolutionsPreserveGeneric} consumer; it introduces no
+additional hypothesis on lower coefficients, separability, or chosen
+ambient extension.
+\end{theorem}
+
+
+\section{Finite additive systems: independent derivation before source proofs}
+
+
+\paragraph{Exposure.}
+The source statement headers for additive solvability, coefficient
+perturbation, and \texttt{SolutionsPreserveGeneric} have been read.
+The defining coefficient tables and predicates have been read.  The
+first sixty lines of \texttt{AdditiveSystemNormBounds.lean} were visible,
+including elementary identities for addition, coefficient summation and
+finite ultrametric sums; independence is not claimed for these elementary
+identities.  No proof body of additive solvability, perturbation estimates,
+leading coefficient genericity, or \texttt{SolutionsPreserveGeneric} has
+been read.  This derivation is frozen before that comparison.  It proves
+the mathematical mechanism; exact interface and ambient extension
+bindings remain to be compared.
+
+\subsection{Existence and the quantitative perturbation bound}
+Let \(F\) be algebraically closed of characteristic \(p>0\), and let
+\[
+ P_A(x)=\sum_{i=0}^{D}A_i x^{[p^i]},\qquad q=p^D,
+\]
+where \(A_i\) are square \(e\)-by-\(e\) matrices and the brackets mean
+componentwise exponentiation.  If \(A_D\) is invertible, then
+\(P_A:F^e\to F^e\) is surjective.  Multiply by \(A_D^{-1}\).  Each
+coordinate equation becomes \(X_j^q+L_j(X)=y'_j\), where the total degree
+of \(L_j\) is strictly less than \(q\).  For a degree-compatible term
+order the leading monomials \(X_j^q\) are pairwise coprime.  Reduction
+of their S-polynomials terminates at zero: the two leading factors are
+coprime, so the two substitutions commute, and all other terms have
+smaller degree.  Consequently the quotient by these equations has the
+basis \(X^\alpha\), \(0\leq\alpha_j<q\).  It is nonzero and finite
+dimensional, and hence has a maximal ideal with residue field \(F\).
+That maximal ideal supplies a solution.  For \(q=1\) this is simply the
+invertible linear system; for \(e=0\) it is the unique empty solution.
+The same reduction over a polynomial coefficient ring shows freeness
+with this basis; no separability or nonzero linear coefficient is needed.
+
+Suppose now \(F\) is ultrametric, every coefficient of \(A_i\) has norm
+at most one, and \(|\det A_D|=1\).  The adjugate formula gives
+\(\|A_D\|\leq1\) and \(\|A_D^{-1}\|\leq1\) in the maximum matrix
+norm.  Therefore \(\|A_Dv\|=\|v\|\).  If \(\|x\|=r>1\), its
+leading term has norm \(r^q\) while every lower term has strictly
+smaller norm.  Thus
+\[
+ \|P_A(x)\|=r^q\quad(r>1).
+\]
+In particular, for \(R>1\), the inequality
+\(\|P_A(x)\|<R^q\) forces \(\|x\|<R\), and a weak inequality
+forces \(\|x\|\leq R\).
+
+Let \(A,A^0,B,B^0\) be coefficient tables with
+\(\|A_i-A_i^0\|<1\) and \(\|B_i-B_i^0\|<1\).  Assume \(A\) has the
+bounded coefficients and unit leading determinant just specified, and
+\(\|x\|,\|z_0\|\leq R\), \(R>1\), with
+\[
+ P_{A^0}(z_0)+P_{B^0}(x)=0.
+\]
+The residual \(r_0=P_A(z_0)+P_B(x)\) has norm strictly below \(R^q\):
+there are only finitely many coefficient differences and every
+corresponding monomial has norm at most \(R^q\).  Surjectivity supplies
+\(\delta\) with \(P_A(\delta)=-r_0\).  The preceding estimate gives
+\(\|\delta\|<R\), and additivity gives
+\[
+ P_A(z_0+\delta)+P_B(x)=0.
+\]
+This is the exact strict perturbation size needed for the tiny group
+when \(R=1/r_u\).  It does not use a Jacobian inverse: inseparable
+additive systems are included.
+
+\subsection{Genericity is transmitted by the leading equation}
+In the actual tower, the two systems have leading matrices \(M\) and
+\(I\), with \(|\det M|=1\), and all coefficients lie in the bounded
+second chart with parameters \(a\).  Let \(E_a=K(a,u,b)\) and
+\(R=1/|u|>1\).  Suppose
+\[
+ P_A(s)+P_B(t)=0.
+\]
+If either \(s\) or \(t\) has norm at most \(R\), the leading-term
+estimate for the other system proves that the other has norm at most
+\(R\), too.  Set \(\sigma=us\) and \(\tau=ut\).  Multiplying the
+system by \(u^q\) gives
+\[
+ \tau^{[q]}=-M\sigma^{[q]}+\varepsilon,
+ \qquad \|\varepsilon\|<1.
+\]
+Indeed every lower coefficient acquires the factor \(u^{q-p^i}\), which
+has norm strictly below one.  The matrix and its inverse are integral.
+
+A unit tuple is Gauss over \(E_a\) exactly when its residues are
+algebraically independent over the residue field of \(E_a\).  The
+implication from the Gauss maximum to residue independence follows by
+normalizing any finite polynomial by a coefficient of maximal norm.
+The converse follows by reducing that normalized polynomial.  The
+residue equation above is an invertible linear change between the
+componentwise \(q\)-th powers.  Componentwise Frobenius powers preserve
+algebraic independence in both directions.  Hence \(\sigma\) is unit
+Gauss over \(E_a\) if and only if \(\tau\) is unit Gauss over \(E_a\).
+This proves genericity in both directions once the base field at the
+family-translated point is identified.
+
+For that identification, an isometric extension \(g\) of the family
+fixes \(a,u,b\).  The given fields \(X.g_{\rm mem}\) show that
+\(g(C_1.R)\) and \(g^{-1}(C_1.R)\) lie in the literal sharp ring over
+\((C_2[a])_v\), hence in the closure of \(K(a)\).  Since \(C_1.R\)
+has fraction field \(K\), both \(g(E_a)\subset\overline{E_a}\) and
+\(g^{-1}(E_a)\subset\overline{E_a}\) follow.  Applying the continuous
+isometry \(g\) to the second inclusion gives
+\(E_a\subset\overline{g(E_a)}\); the two closures therefore coincide.
+A Gauss tuple remains Gauss after passing to the closure of its coefficient
+field, by approximating the finitely many coefficients of each polynomial
+and preserving the nonzero maximum.  Thus genericity over the field of
+the family-translated point is precisely genericity over \(E_a\).
+Together with the leading equation this establishes the literal two
+implications of \texttt{SolutionsPreserveGeneric} for the supplied tower,
+without any new hypothesis on its characteristic, linear coefficients,
+or chosen ambient automorphism.
+
+\paragraph{Pending comparison scope.}
+The source-interface check must verify the exact field generated by the
+chart-point component equals \(E_a\), and that the coefficient tables in
+its literal finite sum have the stated degree and leading matrices.
+These facts follow from the chart fraction field and \(X.\psi_{\rm mem}\),
+\(X.\psi_{\rm deg}\), \(X.\psi_{\rm lead}\), but have not yet been
+matched line by line.  This document does not by itself assemble the
+compatible family bijection or its disc-wide point extensions.
+\endgroup

@@ -1,0 +1,355 @@
+\chapter{Density of the value group}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname Frac\endcsname{\operatorname{Frac}}
+\expandafter\def\csname trdeg\endcsname{\operatorname{trdeg}}
+\expandafter\def\csname Der\endcsname{\operatorname{Der}}
+\expandafter\def\csname eps\endcsname{\varepsilon}
+\expandafter\def\csname pre\endcsname{\preccurlyeq}
+\section{Exact setting and accepted inputs}
+
+\subsection{The valued fields}
+Let $k$ be a field and let $\Omega$ be a nonarchimedean normed field equipped
+with a $k$-algebra structure.  We identify $k$ with its image in $\Omega$ and
+write $w(f)=|f|$ for the associated valuation, with values in
+$\mathbb R_{\geq0}$.  Thus $|fg|=|f||g|$, $|f+g|\leq\max(|f|,|g|)$,
+and $|f|=0$ exactly when $f=0$.  Let $k\subseteq K\subseteq\Omega$ be an
+intermediate field.  All ring and field maps below are unital.
+
+The source predicate ``rank-one function-field valuation'' means precisely
+that $K/k$ is essentially of finite type, that $|c|=1$ for every
+$c\in k^\times$, and that there exists $h\in K$ with
+$|h|\notin\{0,1\}$.  It does not impose discreteness.  This is
+\texttt{IsRankOneFunctionFieldValuation} in
+\cite[\texttt{LocalUniformization/ResolutionAndUniformization.lean:13--15}]{p68-Resolution}.
+Write $r(w|_K)$ and $s_k(w|_K)$ for the source's rational-rank and
+residue-transcendence-degree integers.  They are the suprema of the sizes of
+finite tuples with multiplicatively independent values and algebraically
+independent residues, respectively; the exact definitions are
+\cite[\texttt{LocalUniformization/ResolutionAndUniformization.lean:32--40}]{p68-Resolution}.
+
+The predicate $\operatorname{LargeField}(k,\Omega)$ has three clauses:
+the norm is trivial on $k^\times$; every isometric $k$-embedding into
+$\Omega$ of an intermediate field of finite transcendence degree extends
+to an isometric $k$-automorphism of $\Omega$; and, over every such field,
+$\Omega$ contains finite Gauss tuples of all prescribed positive radii.
+A tuple is Gauss if evaluation of every polynomial has the weighted
+coefficient maximum as its norm.  These are the exact clauses of
+\cite[\texttt{StableCharts/IsometricFamilies.lean:40--45}]{p68-Resolution}.
+The final theorem retains this entire predicate, completeness and algebraic
+closedness of $\Omega$, and perfectness of $k$.
+
+\subsection{Charts, fullness, and positive corank}
+An affine model of $K$ is a finitely generated $k$-subalgebra $A\subset K$
+with fraction field $K$ and $|A|\leq1$.  Its centre localization is
+\[
+ A_{(w)}=\{g/h:g,h\in A,\ |h|=1\}.
+\]
+A monomial chart $C$ consists of integers $r_C,c_C,s_C$, an algebra
+$R_C=A_{(w)}$ for an affine model $A$, and coordinate tuples
+\[
+ x=(x_1,\ldots,x_{r_C}),\qquad
+ y=(y_1,\ldots,y_{c_C}),\qquad
+ W=(W_1,\ldots,W_{s_C})
+\]
+in $R_C$, subject to the following source conditions.  The $x_i$ and $y_j$
+have norm less than $1$ and generate the maximal ideal
+$\{f\in R_C:|f|<1\}$.  The values of the $x_i$ are multiplicatively
+independent, and the residues of the $W_l$ are algebraically independent
+over $k$.  For every $f\in R_C$ there is
+$G\in k[W_1,\ldots,W_{s_C}][T]$ with
+$|G(f)|<1$ and $|G'(f)|=1$.  Finally,
+\begin{equation}\label{eq:dimensions}
+ r_C=r(w|_K),\qquad s_C=s_k(w|_K),\qquad
+ r_C+c_C+s_C=\trdeg_kK.
+\end{equation}
+The last equality is expressed in the source as an equality of finite
+cardinals.  All these conditions belong to the definition of a chart;
+none is being inferred from the three targets proved below
+\cite[\texttt{LocalMonomialization/MonomialCharts.lean:16--37}]{p68-Resolution}.
+In particular $R_C\subset K$ and $|f|\leq1$ for all $f\in R_C$, directly
+from the displayed centre localization.
+
+A $C$-monomial is an element $e\prod_i x_i^{m_i}$ with $e\in R_C$,
+$|e|=1$, and $m_i\in\mathbb Z$.  The chart has monomial denominators
+over $A$ if $A\subset R_C$ and for every $f\in R_C$ there is a
+$C$-monomial $b\in A$ with $fb\in A$.  Such a monomial $f$ is adapted
+if $|f|\leq1$ implies $f\in R_C$ and $|f|<1$ implies
+$f/(\prod_i x_i)\in R_C$.  We write $C\pre D$ if $D$ has monomial
+denominators over $R_C$ and every boundary coordinate $x_i$ of $C$ is a
+$D$-monomial.  Local monomialization means that for every affine model $A$
+and finite $\Psi\subset K^\times$ there is a chart with monomial
+denominators over $A$ on which every element of $\Psi$ is adapted
+\cite[\texttt{LocalMonomialization/MonomialCharts.lean:48--71}]{p68-Resolution}.
+
+Let $z_C=(x,y,W)$ denote the full coordinate tuple.  Its logarithmic
+normalizer $n_{C,i}$ is $x_i$ at a boundary coordinate, and $1$ at every
+$y$ or $W$ coordinate.  For charts $C\pre D$, a logarithmic Jacobian
+$J_{CD}$ is the determinant of
+\[
+ \left(\frac{\partial_{D,j}(z_{C,i})}{n_{C,i}}\right)_{i,j},
+\]
+where $\partial_{D,j}$ is a logarithmically normalized dual derivation
+basis and the indices are identified by a bijection.  Equivalently,
+$\partial_{D,j}(z_{D,i})$ is $n_{D,i}$ for $j=i$ and $0$ otherwise.
+The infimum is taken over all the witnesses in the source definition:
+\[
+ \eps(C)=\inf\{|J_{CD}|:D\succeq C,\ J_{CD}
+       \text{ is a logarithmic Jacobian}\}.
+\]
+Fullness means that some chart has $\eps(C)>0$.  Positive corank means
+\begin{equation}\label{eq:positive-corank}
+ r(w|_K)+s_k(w|_K)<\trdeg_k K.
+\end{equation}
+These are \texttt{IsFullValuation} and \texttt{HasPosCorank}, not stronger
+substitutes for them
+\cite[\texttt{LocalMonomialization/MonomialCharts.lean:59--73,87--88}]{p68-Resolution}.
+
+\subsection{The four preceding producer theorems}
+The following are proved results of the accepted DV component \cite{p68-DV},
+in its setting $|k^\times|=1$.  Their proofs are not replaced by assumptions
+in the statement of Theorem~\ref{thm:dvg}.
+
+\paragraph{DV1: epsilon and cofinality.}
+If $K$ has local monomialization, then $\eps(C)\leq1$ for every chart,
+and $C\pre D$ implies $\eps(C)\leq\eps(D)$.  If $K$ is full, then
+$\eps(C)>0$ for every chart and, for every $0\leq\theta<1$ and every
+chart $C$, there is $D\succeq C$ with $\theta<\eps(D)$
+\cite[Theorem 3.7]{p68-DV}.
+
+\paragraph{DV2: the full coordinate tuple.}
+Every chart's entire coordinate tuple $z_C$ is algebraically independent
+over $k$.  More precisely it has the monic irreducible standard
+presentation, unit derivative and exact centre localization proved in
+\cite[Theorem 2.3]{p68-DV}.  The independence assertion in particular implies
+that every coordinate is nonzero: a zero coordinate would annihilate the
+nonzero corresponding variable polynomial.
+
+\paragraph{DV3: points with prescribed nearby coordinates.}
+Let $F$ be any algebraically closed valued $k$-field, with valuation $v$.
+Let $P_0:R_C\to F$ be centred, meaning
+\[
+ v(P_0(f))\leq1\quad(f\in R_C),\qquad
+ |f|<1\Longrightarrow v(P_0(f))<1.
+\]
+If $T_i\in F$ satisfy $v(T_i-P_0(z_{C,i}))<1$, there is a unique
+$k$-map $Q:R_C\to F$ with the prescribed coordinate images and
+\[
+ v(Q(f)-P_0(f))<1\qquad(f\in R_C).
+\]
+This assertion concerns the whole local ring
+\cite[Theorem 4.3]{p68-DV}.
+
+\paragraph{DV4: lifting to the whole field.}
+Suppose $K$ has local monomialization.  Let $F$ be any algebraically
+closed valued $k$-field with valuation $v$, and let $P:K\to F$ be an
+isometric $k$-map.  Suppose $Q:R_C\to F$ satisfies
+\begin{align*}
+ v(Q(f)-P(f))&<1 &&(f\in R_C),\\
+ v(Q(z_{C,i})-P(z_{C,i}))&\leq\delta\,v(P(n_{C,i})) &&(\text{all }i)
+\end{align*}
+for $\delta\geq0$.  If $\delta<\eps(C)^2$, then there is a $k$-field
+homomorphism $Q':K\to F$ restricting to $Q$ on $R_C$ and satisfying
+\[
+ v(Q'(f)-P(f))\eps(C)\leq\delta\,v(P(f))\qquad(f\in K).
+\]
+This is the actual producer with its square threshold and whole-field
+conclusion, with no completeness assumption on $F$
+\cite[Theorem 5.5]{p68-DV}.
+
+\section{The three source targets}
+
+\begin{lemma}[A gap bounds every small value]\label{lem:gap}
+Let $K$ be a subfield of a real nonarchimedean normed field, and let
+$0\leq a<b\leq1$.  Suppose
+\[
+ r\in K,\quad a<|r|\quad\Longrightarrow\quad b\leq|r|.
+\]
+Then every $r\in K$ with $|r|<1$ satisfies $|r|\leq a/b$.
+\end{lemma}
+\begin{proof}
+We have $b>0$.  Fix such an $r$ and put $q=|r|$.  If $q=0$, the result
+is immediate.  Suppose for a contradiction that $q>a/b$.  Then
+$0<q<1$, so $q^n\to0$.  There is a least integer $n\geq1$ for which
+$q^n<b$: existence follows from this limit, and $q^0=1\geq b$.
+Minimality gives $q^{n-1}\geq b$, including when $n=1$.  Hence
+\[
+ |r^n|=q^n=q\,q^{n-1}\geq qb>a.
+\]
+Since $r^n\in K$, the hypothesis gives $b\leq|r^n|=q^n$, contrary
+to its choice.  This proves $q\leq a/b$.  The argument includes
+$a=0$ and $b=1$.
+\end{proof}
+
+\noindent\emph{Source match.}
+This is exactly \texttt{NormValuation.nnnorm\_le\_div\_of\_gap},
+\cite[\texttt{StableCharts/DenseValueGroup.lean:28--53}]{p68-Resolution}.
+No chart, fullness or local monomialization hypothesis is used.
+
+\begin{lemma}[Positive corank gives a nonboundary parameter]\label{lem:cpos}
+If the valuation on $K$ has positive corank, then every monomial chart
+$C$ of $K$ has $c_C>0$.
+\end{lemma}
+\begin{proof}
+If $c_C=0$, the chart equalities \eqref{eq:dimensions} give
+\[
+ \trdeg_kK=r_C+s_C=r(w|_K)+s_k(w|_K),
+\]
+contradicting \eqref{eq:positive-corank}.  Since $c_C$ is a
+nonnegative integer, it is therefore positive.  In the source's cardinal
+formulation these are equalities and a strict inequality between finite
+cardinals, giving the same contradiction.
+\end{proof}
+
+\noindent\emph{Source match.}
+This is \texttt{NormValuation.numParameters\_pos},
+\cite[\texttt{StableCharts/DenseValueGroup.lean:66--74}]{p68-Resolution}.
+It uses the actual corank, not just nontriviality of the valuation.
+
+\begin{theorem}[Dense value group]\label{thm:dvg}
+Let $k$ be perfect and let $\Omega$ be complete and algebraically closed.
+Suppose $\operatorname{LargeField}(k,\Omega)$.  Let
+$k\subseteq K\subseteq\Omega$ have a rank-one function-field valuation,
+local monomialization, a full valuation and positive corank, all in the
+precise senses above.  For every pair $0\leq a<b\leq1$, there exists
+$r\in K$ such that
+\[
+                         a<|r|<b.
+\]
+\end{theorem}
+\begin{proof}
+The norm is trivial on $k^\times$, both by the stated rank-one
+function-field predicate and by the triviality clause of
+$\operatorname{LargeField}(k,\Omega)$.  Thus the accepted DV1--DV4
+apply to these charts.  Fix $0\leq a<b\leq1$ and suppose that no
+$r\in K$ has its norm strictly between $a$ and $b$.  This says that
+$a<|r|$ implies $b\leq|r|$ for every $r\in K$.  Put
+\[
+ q=a/b.
+\]
+Then $0\leq q<1$, and Lemma~\ref{lem:gap} gives
+\begin{equation}\label{eq:gap-bound}
+ f\in K,\quad |f|<1\quad\Longrightarrow\quad |f|\leq q.
+\end{equation}
+
+Fullness supplies an initial chart.  Apply DV1 to that chart with
+$\theta=\sqrt q\in[0,1)$.  It supplies a chart $C$ with
+$\sqrt q<\eps(C)$.  Consequently
+\begin{equation}\label{eq:threshold}
+                       q<\eps(C)^2.
+\end{equation}
+By Lemma~\ref{lem:cpos}, $c_C>0$.  Choose a parameter $y_j$ of $C$.
+It belongs to $R_C\subset K$ and has $|y_j|<1$ by the chart
+definition.  It is nonzero by DV2.  Let
+\[
+                    \delta=|y_j|.
+\]
+Equations \eqref{eq:gap-bound} and \eqref{eq:threshold} give
+$0<\delta\leq q<\eps(C)^2$.
+
+Let $P:K\hookrightarrow\Omega$ be the inclusion and write
+$P_0=P|_{R_C}$.  This is a centred point: all elements of $R_C$ have
+norm at most $1$, and inclusion preserves the norm of every element
+of its maximal ideal.  Specify new coordinate targets by
+\[
+ T_i=\begin{cases}
+       0,&z_{C,i}=y_j\ \text{at its chosen coordinate index},\\
+       z_{C,i},&\text{at every other coordinate index}.
+     \end{cases}
+\]
+This definition is by the coordinate index, with precisely the selected
+$y$ index changed.  All the target differences have norm less than
+$1$: they are zero except at that index, where their norm is
+$\delta=|y_j|<1$.  DV3, with target field $\Omega$, gives a $k$-map
+$Q:R_C\to\Omega$ such that
+\begin{equation}\label{eq:near-ring}
+ Q(y_j)=0,\qquad Q(z_{C,i})=z_{C,i}\quad(i\ne j_y),\qquad
+ |Q(f)-f|<1\quad(f\in R_C).
+\end{equation}
+Here $j_y$ denotes the selected index in the full coordinate tuple.
+
+We verify every coordinate inequality required by DV4.  At the selected
+$y$ index the normalizer is $1$, so
+\[
+ |Q(y_j)-P(y_j)|=\delta=\delta|P(1)|.
+\]
+At every other $y$ or residue index the difference is zero, hence is at
+most $\delta|P(1)|$.  At each boundary index it is likewise zero,
+hence is at most $\delta|P(x_i)|$.  Together with the whole-ring
+condition in \eqref{eq:near-ring}, these are exactly
+\texttt{IsNear} with parameter $\delta$; there is no replacement of
+whole-ring nearness by coordinate nearness alone.  The map $P$ is
+isometric, local monomialization is a hypothesis, and
+$\delta<\eps(C)^2$ has already been checked.  Therefore DV4 supplies
+a field homomorphism $Q':K\to\Omega$ whose restriction to $R_C$ is
+$Q$.
+
+Every unital homomorphism from a field to a field is injective: its
+kernel is an ideal different from the whole field because $1$ maps to
+$1$.  But $y_j\ne0$ and
+\[
+                     Q'(y_j)=Q(y_j)=0,
+\]
+a contradiction.  Thus an element of the original field $K$ has norm
+strictly between $a$ and $b$, as required.  No exclusion of $a=0$ or
+$b=1$ was made.
+\end{proof}
+
+\section{Scope, attribution, and dependency closure}
+
+The theorem is precisely the producer
+\texttt{denseValueGroup} $:$ \texttt{DenseValueGroup} $k\,\Omega$ in
+\cite[\texttt{StableCharts/DenseValueGroup.lean:81--144}]{p68-Resolution};
+the quantified predicate is
+\cite[\texttt{StableCharts/ChartTowerCommutators.lean:25--27}]{p68-Resolution}.
+The perfectness, completeness, algebraic closedness, largeness,
+rank-one function-field, local monomialization, fullness and positive-corank
+hypotheses are all retained.  Some are used only through the surrounding
+source setting or the accepted producers; the proof does not silently
+replace them by stronger conditions.  No extra producer is an assumption
+of the theorem.
+
+The three new proof environments of this component are
+Lemmas~\ref{lem:gap}--\ref{lem:cpos} and Theorem~\ref{thm:dvg}.
+The setting in Section~1 restates source definitions and already proved
+DV results; these are not counted again as new theorem environments.
+The present argument establishes density inside $K$ and does not infer it
+merely from the availability of arbitrary radii in $\Omega$.
+It uses the whole-field lift from DV4 to obtain the decisive field
+homomorphism; an arbitrary near map of a local ring need not be injective.
+
+All target statements and the chart framework originate with the
+anonymous Resolution author \cite{p68-Resolution}.  The reconstruction is
+credited to the model named in the author field.  The preceding DV
+article \cite{p68-DV} records its own classical algebra inputs, exact source
+reads and independent acceptances.  No further non-elementary human
+theorem is used here.  The separate provenance, control and review
+records state their exact scope; mathematical reconstruction alone does
+not assert a completed human credit review, novelty review, or publication
+approval.  The later uniform-radius tower and outer induction remain
+separate obligations.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p68-Resolution}
+Anonymous Resolution author,
+\emph{Resolution}, primary Lean source archive, commit
+\texttt{32627f6d12354ea639356e1ab151e8c55f4b5273};
+\texttt{Desingularization/SemistableReduction/StableCharts/DenseValueGroup.lean}
+and the definition files cited above.
+The authorized SC044 draft supplies the labels
+\texttt{lem:gap}, \texttt{lem:cpos}, and \texttt{thm:dvg}.
+
+\bibitem{p68-DV}
+GPT-6 Astra (OpenAI), ChatGPT Pro mode,
+\emph{Four full chart producers in the anonymous author's Resolution:
+standard presentations, epsilon, near coordinates, and relative field lifts},
+RES-HUMAN-1 accepted reconstruction component, 9 December 2026;
+canonical source \texttt{sc\_dv1234\_producers.tex}, SHA256
+\texttt{30224ae4129d2e35083493752c651f9fb451c32e501aad8f0b930281e56afa45}.
+Target results and chart framework are attributed there to the anonymous
+Resolution author; classical algebra inputs are separately attributed
+to the Stacks Project Authors.
+\end{thebibliography}\endgroup
+\endgroup

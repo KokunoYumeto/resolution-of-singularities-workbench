@@ -1,0 +1,446 @@
+\chapter{Finite fibres from separation}
+\begingroup
+\expandafter\def\csname norm\endcsname#1{\left|#1\right|}
+\expandafter\def\csname Sep\endcsname{\operatorname{Sep}}
+\expandafter\def\csname Mat\endcsname{\operatorname{Mat}}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\small}
+
+\section{Scope, exposure and complete context}
+
+This proof is written before reading the body of
+\begin{center}\small
+\texttt{isFiniteFiberOfSeparated\_of\_infiniteFiberPartners}
+\end{center}
+in
+\texttt{GroundChange/FiniteFiberOfSeparated.lean}, or any candidate
+proof of that implication. The exact header, all ten input definitions,
+and their context records have been read. The accepted predecessor
+statement packets for inverse functions, graph points, witness gaps,
+clopen diagonals and infinite partners have also been read, without their
+proof bodies in this task. Earlier work on the distinct FF chart-step,
+exchange, and scheme-conversion packets is exposed background; no claim
+of a globally unexposed PFF worker is made. This is an independent
+reconstruction of the displayed implication, not a new independent proof
+of its ten inputs. In particular, the three concrete joins for tower-level
+existence, realization independence and witness topology remain separate
+obligations until their own proofs and exact source comparisons are
+completed.
+
+Let \(k\) be any field of characteristic a prime \(p\), and let
+\((G,\beta)\) be the full homogeneous Gauss polydisc in the source.
+Write \(P\) for the complete algebraically closed coefficient field,
+\(E\) for its complete Gauss field, \(O\) for the bounded-series algebra,
+\(\psi:O\to E\), and \(v_m=\psi(u_m)\), where \(u_m=X_m\).
+The tuple \(v\) is an orthonormal \(p\)-basis. The ring homomorphism
+\(\tau:E\to E[[X_1,\ldots,X_j]]\) has constant coefficient the identity,
+sends \(v_m\) to \(v_m+X_m\), and satisfies
+\[
+ \norm{[X^I]\tau(a)}\leq\norm a\qquad(a\in E).
+\]
+The coefficient field attains every nonnegative real norm. All the
+homogeneity, constant-Jacobian and generic-conjugacy fields of the source
+record are retained, even though this assembly invokes them through its
+inputs rather than reconstructing them here.
+
+The anchor consists of a field \(\kappa\) with finite \(p\)-basis
+\((s_0,s)\), a map \(\alpha:\kappa\to E\) with
+\(\norm{\alpha(a)}\leq1\), selected fixed images among \(\psi\beta\),
+and a real \(\rho_A<1\). A pair of maps is anchor-linked if it agrees on
+\(\alpha(s_0)\) and has one uniform bound strictly below one on the
+differences of all \(\alpha(a)\), \(a\in\kappa\).
+
+Let \(M\) be a lower triangular square matrix over \(E\) whose diagonal
+entries are nonzero images of elements of \(P\), and let \(b\) be a
+finite tuple in \(E\). Empty matrices and tuples are permitted. For
+isometric maps \(S,T:E\to H\), put
+\[
+ d_M(S,T)\leq c
+ \quad\Longleftrightarrow\quad
+ c\geq1\ \text{and all entries of }S(M)T(M)^{-1},\ T(M)S(M)^{-1}
+ \text{ have norm at most }c.
+\]
+Every displayed matrix is invertible, including the empty case.
+The predicate \(\Sep(c)\) says that, in every complete ultrametric target,
+maps agreeing on \(\psi(P)\), \(\psi\beta\), and \(b\), satisfying this
+matrix bound, and satisfying
+\[
+ \norm{S(a)-T(a)}\leq d\norm a\quad(a\in E),\qquad d<1,
+\]
+are equal. These are the exact quantifiers of
+\texttt{SeparatesPartners}. We retain distance improvement, relation
+rigidity and moving-basis displacement from the target. The latter says
+that base-agreeing maps agreeing on \(b\) with matrix bound \(c\) satisfy
+\[
+ \norm{S\alpha(s_t)-T\alpha(s_t)}\leq\rho_A c
+ \qquad\text{for every moving anchor coordinate }t.
+ \tag{1}\label{eq:c2-pff-fibre-assembly-anchor-bound}
+\]
+Relation rigidity supplies \(c_R>1\) and \(\epsilon_R>0\): for
+base-agreeing, anchor-linked maps of matrix bound \(c_R\),
+\(\epsilon_R\)-closeness on \(b\) implies exact agreement on \(b\).
+
+\subsection*{Tower levels and their graph points}
+For a closed subfield \(K_h\subset E\) containing \(\psi(P)\) and
+\(\psi\beta\), a level of radius \(0<\gamma<1\) consists of the exact
+source data \(L=(r,w,\sigma,U,t_n,s_L)\). Thus \(w\) and its Taylor
+displacement are Artin--Schreier towers of length \(r\), \(\sigma:E\to E\)
+is isometric and represents substitution by \(w\),
+\[
+ [E:\sigma(E)]=p^r,\qquad K_h\subset\sigma(E),\qquad
+ \sigma\psi(U_m)\in K_h.
+\]
+Each \(U_m\) has integral coefficients, and
+\[
+ \gamma\leq\norm{\det D\tau(\psi U)(0)}.
+\]
+The series \(t_n\) have coefficients in \(K_h\) and give the specified
+factorization of \(\tau(\psi\beta)\) in the coordinates
+\(\tau(\sigma\psi U)-\sigma\psi U\). The inverse tuple \(s_L\) has zero
+constant term, is a two-sided inverse of \(\tau(\psi U)-\psi U\), and has
+the coefficient bounds required in the source record.
+
+For \(0<l<\gamma^2\), an isometric map \(\iota:E\to H\), and
+\(\norm x\leq l\), a graph point \((e,T)\) satisfies exactly
+\[
+ \norm e<1,\qquad
+ (\tau(\psi w)-\psi w)^\iota(e)=s_L^{\iota\sigma}(x),\qquad
+ T(a)=(\tau a)^\iota(e)\quad(a\in E).
+ \tag{2}\label{eq:c2-pff-fibre-assembly-graph}
+\]
+Here superscripts map coefficients, and the norm of a finite tuple is
+its maximum norm. The graph-point input gives \(\rho<1\), independent of
+\(H,\iota,x\), such that every graph point is isometric and
+\[
+ \norm{T(a)-\iota(a)}\leq\rho\norm a,
+ \qquad T|_{\psi(P)}=\iota|_{\psi(P)},
+ \tag{3}\label{eq:c2-pff-fibre-assembly-graph-close}
+\]
+\[
+ T(\psi\beta_m)=t_{n,m}^{\iota}(x),\qquad
+ T(\sigma\psi U_m)=\iota(\sigma\psi U_m)+x_m,
+ \tag{4}\label{eq:c2-pff-fibre-assembly-graph-values}
+\]
+\[
+ \norm{T(\sigma a)-\iota(\sigma a)}\leq(l/\gamma)\norm a.
+ \tag{5}\label{eq:c2-pff-fibre-assembly-sigma-close}
+\]
+There are at most \(p^r\) coordinate tuples \(e\), and exactly \(p^r\)
+when \(H\) is algebraically closed. A coordinate tuple determines its
+map \(T\) by \eqref{eq:c2-pff-fibre-assembly-graph}. We retain the additional uniform separation
+constant and all other record clauses, although the counting proof below
+does not need every one of them.
+
+\subsection*{Margin extensions, realizations and witnesses}
+A margin extension of radius \(0<\rho'<1\) consists of a complete field
+\(N\), an isometric map \(i:E\to N\), a Gauss tuple of radius \(\rho'\),
+and a perturbed anchor \(\alpha_P\) with
+\[
+ \alpha_P(s_t)=i\alpha(s_t)+Y_t,\qquad
+ \alpha_P(s_{0,t})=i\alpha(s_{0,t}),\qquad
+ \norm{\alpha_P(a)-i\alpha(a)}\leq\rho'.
+\]
+It includes both polynomial Gauss norm bounds, rational-function density,
+and the exact closed subfield
+\[
+ C=\overline{i(K_h)\alpha_P(\kappa)}\subset N.
+ \tag{6}\label{eq:c2-pff-fibre-assembly-C}
+\]
+In particular, \(C\) is complete, contains \(i\psi(P)\), has
+characteristic \(p\), and attains all nonnegative real norms.
+
+Let \(\Sigma_C(N,N)\) denote the tensor spectrum from the source, with
+the pointwise topology. A realization of \(z\in\Sigma_C(N,N)\) is a
+complete algebraically closed field \(H\), a closed algebraically closed
+subfield \(\Omega\), isometric maps \(i_1,i_2:N\to H\) with images in
+\(\Omega\) agreeing on \(C\), and a radius-\(l\) Gauss tuple \(x\) over
+\(\Omega\), such that
+\[
+ z\left(\sum a_t\otimes b_t\right)
+   =\norm{\sum i_1(a_t)i_2(b_t)}.
+ \tag{7}\label{eq:c2-pff-fibre-assembly-tensor-real}
+\]
+A witness of bound \(q\) is a pair of graph points \((e_1,T_1)\),
+\((e_2,T_2)\) for \(i_1i,i_2i\) at the same \(x\), satisfying
+\(T_1(b)=T_2(b)\) and \(d_M(T_1,T_2)\leq q\). No witness existence is
+included in this definition.
+
+\section{A finite inverse-image lemma}
+
+\begin{lemma}[Recovering the tower image from a fixed graph map]
+\label{lem:c2-pff-fibre-assembly-recover}
+Fix a level, \(0<l<\gamma^2\), a complete target \(H\), an isometric
+map \(T_*:E\to H\), and a tuple \(x\). Let \(\mathcal I\) be a family
+of isometric maps \(\iota:E\to H\) having the same restriction to
+\(K_h\). Suppose every \(\iota\in\mathcal I\) has a graph point
+\((e_\iota,T_*)\) at \(x\). Then all \(\iota\sigma\) are equal, and
+there are at most \(p^r\) distinct maps in \(\mathcal I\).
+\end{lemma}
+\begin{proof}
+Put \(\phi=T_*\sigma\) and \(c_0=l/\gamma\). The level inequalities give
+\[
+ 0<c_0<\gamma<1.
+\]
+By \eqref{eq:c2-pff-fibre-assembly-sigma-close}, the map \(\lambda_\iota=\iota\sigma\) is
+\(c_0\)-close to \(\phi\) relative to every element of \(E\). Put
+\[
+ z_{\iota,m}=\lambda_\iota(v_m)-\phi(v_m).
+\]
+Since \(\norm{v_m}\leq1\), one has \(\norm{z_\iota}\leq c_0\).
+The displacement part of \texttt{RingHomUniqueAndDisplaced} constructs
+the evaluation map of \(\tau\), with base map \(\phi\), at \(z_\iota\).
+It has the same coordinate values as \(\lambda_\iota\), and it too is
+\(c_0\)-close to \(\phi\). The uniqueness part, applied with that
+evaluation map as the reference homomorphism and using the ultrametric
+inequality, identifies it with \(\lambda_\iota\). Equivalently, uniqueness
+can first compare both maps to \(\phi\), since their mutual difference
+is bounded by \(c_0\). Therefore
+\[
+ \lambda_\iota(a)=(\tau a)^\phi(z_\iota)\qquad(a\in E).
+ \tag{8}\label{eq:c2-pff-fibre-assembly-taylor-eval}
+\]
+The reference map in this application is norm-nonincreasing: a map
+strictly relatively close to an isometry is itself isometric. The source
+Taylor-map record is supplied by the three displayed fields of \(G\).
+
+Let
+\[
+ f_m=(\tau(\psi U_m)-\psi U_m)^\phi.
+\]
+This tuple has zero constant terms and integral coefficients because
+\(\norm{\psi U_m}\leq1\). Its Jacobian determinant has norm
+\(\delta\geq\gamma\), since \(\phi\) is isometric. All maps
+\(\iota\) agree on \(\sigma\psi U_m\in K_h\). Thus
+\eqref{eq:c2-pff-fibre-assembly-taylor-eval} gives the same value of \(f(z_\iota)\) for every
+\(\iota\). Since \(\norm{z_\iota}\leq c_0<\gamma\leq\delta\), the
+injectivity assertion of \texttt{UltrametricInverseFunction} gives a
+single tuple \(z_\iota\). The uniqueness assertion for close ring maps
+then gives a single map \(\lambda_\iota=\iota\sigma\).
+
+Finally \(E/\sigma(E)\) has degree \(p^r\). The number of field
+embeddings of a finite extension into any field, extending a prescribed
+embedding of its base, is at most the extension degree. For completeness,
+choose a finite generating sequence of algebraic elements and multiply
+the successive bounds by the degrees of their minimal polynomials; their
+product is the total degree. Separability is unnecessary for this upper
+bound. This proves the claimed bound on \(\mathcal I\).
+\end{proof}
+
+\begin{lemma}[Finiteness from a fixed reference graph branch]
+\label{lem:c2-pff-fibre-assembly-reference}
+Suppose \(\Sep(c)\) holds. Let \(q\geq1\) satisfy \(q^2\leq c\).
+Let \(\mathcal I\) be isometric maps \(E\to H\), all agreeing on
+\(K_h\), and all strictly relatively close to a fixed isometric map
+\(\xi:E\to H\) with which they agree on \(\psi(P)\) and
+\(\psi\beta\). Fix \(\iota_0\in\mathcal I\), a common tuple
+\(\norm x\leq l\), and suppose each \(\iota\in\mathcal I\) admits
+graph points for \(\iota_0\) and \(\iota\) at \(x\), with agreement
+on \(b\) and matrix distance at most \(q\). Then \(\mathcal I\) is
+finite; one may bound its size by \(p^{2r}\).
+\end{lemma}
+\begin{proof}
+For each \(\iota\), choose one such pair. There are at most \(p^r\)
+choices of the first graph coordinate and therefore of the first graph
+map \(T_0\). In one class with fixed \(T_0\), let \(T_\iota\) be the
+chosen second maps. They agree on \(\psi(P)\). They also agree on
+\(\psi\beta\), by \eqref{eq:c2-pff-fibre-assembly-graph-values}, because all coefficients of
+\(t_n\) belong to \(K_h\). They agree on \(b\), being equal there to
+\(T_0\).
+
+If \(\iota\) has relative distance \(d_\iota<1\) from \(\xi\),
+\eqref{eq:c2-pff-fibre-assembly-graph-close} gives relative distance at most
+\(\max\{\rho,d_\iota\}<1\) from \(T_\iota\) to \(\xi\). Hence any
+pair \(T_\iota,T_{\iota'}\) has one uniform relative distance strictly
+below one. Matrix multiplication and the ultrametric inequality give
+\[
+ d_M(T_\iota,T_{\iota'})\leq q^2\leq c.
+\]
+Indeed factor each transition through \(T_0(M)\); every summand in
+each entry is bounded by \(q^2\). The same argument handles the reverse
+transition. Therefore \(\Sep(c)\) identifies every \(T_\iota\) in this
+class with one \(T_*\). Lemma~\ref{lem:c2-pff-fibre-assembly-recover} bounds the class by
+\(p^r\). There are at most \(p^r\) classes, which proves the result.
+\end{proof}
+
+\section{The clopen set produces the required finite tests}
+
+\begin{proposition}[Witness tests control moving-anchor displacement]
+\label{prop:c2-pff-fibre-assembly-tests}
+Suppose \(1\leq c_1<c_2\), \(\rho_Ac_1<1\), and a level and radius
+are fixed. Suppose the witness set of bound \(c_1\) is clopen and
+witness existence is independent of realization. Put
+\[
+ \rho''=\max\{0,\rho,\rho_Ac_1\}<1,
+\]
+where \(\rho\) is the graph-point bound. Choose a margin extension with
+\(\rho''<\rho'<1\). Then there is a finite set \(s\subset N\),
+separable algebraic over \(C\), with the following two properties.
+First, any pair of isometric embeddings of \(N\) into a complete target
+agreeing on \(C\) and \(s\) satisfies
+\[
+ \norm{i_1i\alpha(s_t)-i_2i\alpha(s_t)}\leq\rho''
+ \quad\text{for every }t. \tag{9}\label{eq:c2-pff-fibre-assembly-tests-displace}
+\]
+Second, in every full Gauss realization of the tensor norm of such a pair,
+there is a witness of bound \(c_1\).
+\end{proposition}
+\begin{proof}
+Let \(U\) consist of tensor norms admitting a witness of bound \(c_1\).
+At the diagonal norm, realization existence is part of the realization
+input. Equation~\eqref{eq:c2-pff-fibre-assembly-tensor-real} forces its two maps of \(N\) to
+agree. In its algebraically closed field, the graph-point input provides
+exactly \(p^r>0\) coordinate tuples. Choose one and use it twice. The
+matrix transition is the identity, so it is bounded by \(c_1\).
+Thus the diagonal belongs to \(U\).
+
+The clopen-diagonal input applies to the complete fields \(C\subset N\),
+whose norm-surjectivity was verified in \eqref{eq:c2-pff-fibre-assembly-C}. It gives finite
+separable \(s\) such that vanishing on
+\(a\otimes1-1\otimes a\), \(a\in s\), forces a spectrum point into
+\(U\). For any pair of isometric maps agreeing on \(C\) and \(s\), the
+norm of its tensor-product map is such a point. It therefore admits a
+witness, and the realization-independence input transfers that witness
+to every other realization of the same tensor norm.
+
+In a witnessed realization, the graph maps \(T_1,T_2\) agree on the
+base: for constants use \(i(K_h)\subset C\); for \(\psi\beta\), use
+the coefficient condition on \(t_n\) and \eqref{eq:c2-pff-fibre-assembly-graph-values}. They
+agree on \(b\) and have matrix bound \(c_1\). Apply
+\eqref{eq:c2-pff-fibre-assembly-anchor-bound}, and compare each graph map with its original
+embedding by \eqref{eq:c2-pff-fibre-assembly-graph-close}. Since
+\(\norm{\alpha(s_t)}\leq1\), the ultrametric inequality yields
+\eqref{eq:c2-pff-fibre-assembly-tests-displace} in that realization. Its left side is the
+value of the tensor norm on
+\(i\alpha(s_t)\otimes1-1\otimes i\alpha(s_t)\). Equation
+\eqref{eq:c2-pff-fibre-assembly-tensor-real} therefore transfers the same bound to the
+original complete target. No algebraic closedness of that original
+target is needed.
+\end{proof}
+
+\section{Complete assembly}
+
+\begin{theorem}[The original ten-input producer]
+\label{thm:c2-pff-fibre-assembly-exact}
+Assume the ten predicates
+\begin{center}\small
+\begin{tabular}{l}
+\texttt{FiberFiniteOrTowerLevels}\\
+\texttt{GraphPointsFiniteSeparated}\\
+\texttt{UltrametricInverseFunction}\\
+\texttt{RingHomUniqueAndDisplaced}\\
+\texttt{ClopenNbhdDiagonalFinite}\\
+\texttt{ExistsUniformWitnessGap}\\
+\texttt{WitnessSetIsClopenOfGapOfRigid}\\
+\texttt{WitnessIndependentOfRealization}\\
+\texttt{ExistsExtensionOfMargin}\\
+\texttt{InfiniteFiberPartners}
+\end{tabular}
+\end{center}
+at exactly their source scopes. Then, for every full homogeneous Gauss
+polydisc over the arbitrary characteristic-\(p\) field \(k\), every
+anchor, every framed matrix \(M\), finite tuple \(b\), and real \(c>1\),
+distance improvement, relation rigidity, moving-basis displacement and
+\(\Sep(c)\) imply that the origin fibre of \(\beta\) in the open unit
+polydisc is finite. This is exactly
+\texttt{IsFiniteFiberOfSeparated}.
+\end{theorem}
+\begin{proof}
+If \(j=0\), the polydisc has one point and the conclusion is immediate.
+In all dimensions we may otherwise argue by contradiction. Suppose the
+origin fibre is infinite. The first input gives a closed \(K_h\)
+containing \(\psi(P)\) and \(\psi\beta\), fixed by every base-agreeing
+pair of uniformly relatively close embeddings, together with a level for
+every \(0<\gamma<1\).
+
+Choose \(c_*>1\) so small that
+\[
+ c_*^2\leq c,\qquad c_*\leq c_R,\qquad\rho_Ac_*<1.
+ \tag{10}\label{eq:c2-pff-fibre-assembly-small-c}
+\]
+This is possible since \(c,c_R>1\) and \(\rho_A<1\). It remains
+possible if \(\rho_A<0\). Monotonicity of the matrix bound gives
+\(\Sep(c_*)\). The uniform witness-gap input now produces
+\[
+ 1\leq c_1<c_2\leq c_*,\qquad l_0<1,
+\]
+uniformly in all subsequent levels and margin extensions, such that a
+\(c_2\)-witness is already a \(c_1\)-witness whenever
+\(l_0<l<\gamma^2\). Choose
+\[
+ \max\{0,l_0\}<l<1,\qquad \sqrt l<\gamma<1,
+\]
+and choose a supplied level. The graph-point input yields \(\rho<1\).
+Define \(\rho''=\max\{0,\rho,\rho_Ac_1\}<1\), and choose
+\(\rho''<\rho'<1\). The margin-extension input supplies the full
+extension \(D\) with that exact margin.
+
+Relation rigidity at \(c_R\) restricts to \(c_2\leq c_R\). Thus all
+hypotheses of \texttt{WitnessSetIsClopenOfGapOfRigid} hold: the matrix
+is framed, the thresholds have a strict gap, the same relation-rigidity
+constant works, and the uniform witness implication holds for every
+tensor function and realization. Together with realization independence,
+Proposition~\ref{prop:c2-pff-fibre-assembly-tests} gives a finite separable test set \(s\).
+
+The infinite-partner input applies with this \(K_h,D,\rho'',s\), since
+\eqref{eq:c2-pff-fibre-assembly-tests-displace} has exactly its universal quantifiers. It gives
+a complete target \(Q\), an isometric \(\xi:E\to Q\), and a set
+\(\mathcal T\) of isometric maps \(N\to Q\), all agreeing on \(C\),
+such that their restrictions \(Ti:E\to Q\) are infinitely many
+distinct maps. Each restriction agrees with \(\xi\) on the base and
+has a relative distance \(d_T<1\) from it.
+
+For each \(a\in s\), separable algebraicity over \(C\) implies that
+\(T(a)\), \(T\in\mathcal T\), lies in the finite root set of a fixed
+nonzero polynomial over the common image of \(C\). Hence the value
+tuples \(T(s)\) take finitely many values. Partition \(\mathcal T\)
+by these values. At least one class has infinitely many distinct
+restrictions to \(E\); otherwise their finite union would have only
+finitely many restrictions. Replace \(\mathcal T\) by that class.
+All its maps now agree on both \(C\) and \(s\).
+
+We require one common Gauss realization rather than a separate target
+for each pair. Embed \(Q\) isometrically in a complete algebraically
+closed field \(\Omega\). Adjoin a radius-\(l\) weighted Gauss tuple
+\(x\), complete its rational-function field, and take a complete
+algebraically closed isometric extension \(H\). The complete subfield
+\(\Omega\) remains closed in \(H\), and \(x\) remains Gauss over it.
+These are the usual valued-field extension and weighted-Gauss
+constructions; they do not require a hypothesis on \(Q\) beyond its
+given completeness. Thus every pair from \(\mathcal T\), mapped into
+\(H\), together with this same \(\Omega,x\), gives the full realization
+of its tensor norm.
+
+Fix one \(T_0\in\mathcal T\). By the second conclusion of
+Proposition~\ref{prop:c2-pff-fibre-assembly-tests}, for every \(T\in\mathcal T\) this common
+realization of \((T_0,T)\) has a witness of bound \(c_1\). Apply
+Lemma~\ref{lem:c2-pff-fibre-assembly-reference} to the distinct restrictions \(Ti\): they
+agree on \(K_h\), their individual relative distances from \(\xi\)
+are strictly below one, and
+\[
+ c_1^2\leq c_*^2\leq c.
+\]
+That lemma says there are at most \(p^{2r}\) such restrictions, a
+contradiction. The origin fibre is therefore finite.
+\end{proof}
+
+\section{Exact remaining gates}
+
+The theorem just proved is the complete implication of
+\texttt{FiniteFiberOfSeparated.lean:155}; its header hash is
+\begin{center}\small\texttt{d345813d031515c8081ac882014d593561e373ac5e495ce7c22983e3f179f137}.
+\end{center}
+Its full source-file hash is
+\begin{center}\small\texttt{2a41b148736381081a6403931cd805c603309c2535f5571d0352363983b775d5}.
+\end{center}
+The body has not yet been read at this freeze. The theorem is not offered
+as an unconditional replacement for the concrete finite-fibre producer.
+The concrete implementations of
+\texttt{FiberFiniteOrTowerLevels},
+\texttt{WitnessIndependentOfRealization}, and
+\texttt{WitnessSetIsClopenOfGapOfRigid} still require their own
+statement-first derivations and comparisons. The other inputs have
+accepted predecessor packets, with exact joins to be checked separately.
+The ordinary valued-field construction of the common ambient realization
+also needs an explicit background receipt in the comparison phase.
+No central proof register is modified by this file.
+\endgroup

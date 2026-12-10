@@ -1,0 +1,697 @@
+\chapter{Balanced words and represented fibres}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section{Neutral balanced-word context}
+Let \(k\subset\kappa\), with \(\kappa\) algebraically closed of
+infinite transcendence degree over \(k\). Let \(S\) be a literal
+MoveSystem with parameter dimension \(N\), support bound \(n\),
+ambient group \(\mathcal A\), point set \(Y\), index map \(\xi\),
+finite-rank defining fields \(L(x)\), residue homomorphism \(r\),
+and normal residue-trivial subgroup \(\mathcal N\). The complete
+record is at \texttt{HahnEmbedding/MoveSystem.lean:8--35}; its
+mathematical definition is also retained in the current
+\texttt{absorbing\_word/CONTEXT.tex}. Assume every
+\(S.\mathrm{MovesCompose}(i)\), with the exact quantifiers in
+\texttt{move\_composition/CONTEXT.tex}. Assume also
+\(S.\mathrm{ConnectedNilpotent}\): on every fiber, every connected
+subgroup of the group of \(\mathcal N\)-equivariant permutations
+having a finite-rank support under the point stabilizer is nilpotent.
+Its literal finite-support and connectedness definitions are those
+of \texttt{fiber\_nilpotence/STATEMENTS\_ONLY.tex} and
+\texttt{connected\_generic/PRINTED/CONTEXT.tex}.
+
+Fix \(i_0\in I\), \(j_0<N\), and an additive family
+\(\rho_s:Y\to Y\), \(s\in\kappa\), satisfying
+\[
+ \rho_0=\mathrm{id},\quad \rho_{s+t}=\rho_s\rho_t,\quad
+ \xi\rho_s=\xi,\quad
+ g\rho_sg^{-1}=\rho_{r(g)s},\quad
+ M_{i_0,+}(b)y=\rho_{b_{j_0}}y
+\]
+for every legal \(b\) at \(y\). There exist \(s,y\) with
+\(\rho_s y\ne y\). This is precisely the source AdditiveFamily
+record, so \(Y\) is nonempty. A tuple array is generic over a
+finite-rank set \(B\subset\kappa\) when all its coordinates are
+algebraically independent over \(k(B)\).
+
+Words are lists in order of application. The signed ordinary word
+\(u\), with one parameter block \(a\) per occurrence, evaluates
+to \(U_a\). A word is legal at a point when every ordinary move is
+legal at the point where it is applied; additive letters are always
+legal. A legal loop on \(Y_x=\xi^{-1}(x)\) is the permutation
+obtained by its evaluation on that fiber and identity off the fiber.
+All products of permutations use composition, so the rightmost factor
+acts first. Inverse words reverse the list and reverse each sign.
+
+An index \(i\) preserves the index if every legal positive
+\(i\)-move preserves \(\xi\). For finite-rank \(B\supset L(x)\),
+a signed word \(u\), and such an \(i\), define
+\[
+ C_{u,i}(x,B)=\{U_a^{-1}M_{i,+}(b)U_a:
+       (a,b)\text{ jointly generic over }B\},
+\]
+with each displayed map interpreted as its legal loop at \(x\).
+For a set \(T\) of index-preserving indices put
+\[
+ G_T(x)=\langle C_{u,i}(x,L(x)):u\text{ any signed ordinary word},
+                         \ i\in T\rangle.
+\]
+Let \(V(x)=G_{\{i_0\}}(x)\) and
+\(W(x)=G_{\{i:\ i\text{ preserves the index}\}}(x)\).
+For an ordinary group \(W\) and normal subgroup \(V\), define
+\(V_0=V\), \(V_{j+1}=[V_j,W]\), using
+\([a,b]=aba^{-1}b^{-1}\). The upper central series of \(W\) is
+\(Z_0(W)=1\), with \(Z_{q+1}(W)/Z_q(W)\) the center of
+\(W/Z_q(W)\).
+
+A shape is a finite list with ordinary letters \(((i,\epsilon),j)\)
+for a finite slot set \(J\), and additive letters \(+\) or \(-\).
+An array \(\alpha\in(\kappa^N)^J\) and \(s\in\kappa\)
+instantiate ordinary letters by \(M_{i,\epsilon}(\alpha_j)\)
+and additive letters by \(\rho_s\) or \(\rho_{-s}\).
+The resulting map is \(\Theta_\alpha(s)\).
+A shape is balanced if, for each ordinary index and slot, positive
+and negative occurrences have the same multiplicity. Equivalently,
+flipping all ordinary signs, while leaving additive letters unchanged,
+permutes its list as a multiset.
+
+A shape has commutator length \(j\) if for every \(y\) and array
+\(\alpha\) generic over \(L(\xi y)\), there exist a homomorphism
+\(\nu:(\kappa,+)\to V(\xi y)\) and a length-\(j\) list
+\(w_1,\ldots,w_j\in W(\xi y)\), independent of \(s\), such
+that for all \(s\) the instantiated word is a legal loop equal to
+\[
+ C(\nu(s);w_1,\ldots,w_j)
+   =[\cdots[[\nu(s),w_1],w_2],\ldots,w_j].
+\]
+For \(j=0\), this means \(\nu(s)\) itself. A shape has a
+nontrivial loop at every generic specialization if for every \(y\)
+and every such \(\alpha\), some \(s\) makes its legal loop
+nonidentity. This does not require one value of \(s\) for all arrays.
+
+\paragraph{Checked input interfaces.}
+The finite-support, least-support, independent-base-change and connected
+join theorems are the accepted support and connected-generic packets.
+The full two-sided absorbing-word theorem is the current
+\texttt{absorbing\_word/STATEMENTS\_ONLY.tex}, with its nonempty
+attainment refinement. Every use of these inputs retains the stated
+finite-rank bases; no smallest-support assumption is introduced anew.
+
+\paragraph{Writer exposure.}
+The archived balanced article contains arguments outside its formal
+proof environments. A proof-stripped extraction exposed the unlabelled
+generic-group discussion and final absorption-to-transport argument.
+Those exposures are retained; this complete writer assembly will not
+be described as a fully independent first derivation. The four archived
+named proof bodies and the primary balanced producer bodies have not
+been read when this neutral packet is issued.
+
+\paragraph{Explicit inhabited-fiber convention in the current successor.}
+Every nontriviality assertion about \(V(x)\) is quantified at a
+supplied point \(y\in Y\), with \(x=\xi y\). The ambient index
+set \(\Xi\) may have unused indices and \(\xi\) is not assumed
+surjective. Assertions about evaluations, generic shape nontriviality
+and final transport retain their displayed point quantifiers.
+
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\paragraph{A refuted assertion.} The following archived wording fails on empty fibres.
+\begin{lemma}[The additive subgroup is nontrivial]
+\label{lem:sc-balanced-additive-membership}
+For every ordinary word \(u\), parameter array \(a\) generic over
+\(L(x)\), and \(s\in\kappa\), the legal loop
+\(U_a^{-1}\rho_sU_a\) belongs to \(V(x)\).
+On each fiber, \(1\ne V(x)\triangleleft W(x)\), and every legal
+index-preserving positive move belongs to \(W(x)\).
+\end{lemma}
+\section{Refutation of the unqualified empty-fiber wording}
+The original current label \texttt{lem:sc-balanced-additive-membership}
+said \(1\ne V(x)\) ``on each fiber'', without explicitly supplying
+\(y\) with \(x=\xi y\). Read as quantification over all of
+\(\Xi\), this is false. The corrected, distinct statement ID is
+\texttt{lem:sc-balanced-additive-membership-at-point}.
+The exact original source is
+\texttt{GenericConjugateSubgroupMembership.lean:148--149}, whose
+header explicitly has \((y_0:Y)\) and concludes nontriviality at
+\(\xi(y_0)\). The full balanced-shape predicate likewise quantifies
+points \(y\in Y\). No source hypothesis is changed.
+
+Here is a complete counterexample to the bare all-index reading.
+Let \(k=\mathbb F_p\), let \(\kappa\) be algebraically closed of
+infinite transcendence degree over \(k\), and put \(Y=\kappa\).
+Let \(\mathcal A=\operatorname{Aut}_k(\kappa)\ltimes(\kappa,+)\)
+act by \((\sigma,t)y=\sigma(y)+t\), with residue map \(\sigma\)
+and normal subgroup \(\mathcal N\) the translations. Take
+\(\Xi=\{0,1\}\) with trivial action, \(\xi(y)=0\), and
+\(L(0)=L(1)=k\). There is one move index, parameter dimension one,
+and \(M_+(a)y=y+a\), \(M_-(a)y=y-a\). Legality means that \(a\)
+is transcendental over \(k\). Both signed moves preserve legality,
+the defining field, and the index; covariance and the inverse law
+are direct. The composition law has \(m=a+b\), and
+\((a,a+b)\) is independent whenever \((a,b)\) is independent.
+The additive family is \(\rho_s y=y+s\), which is nontrivial.
+
+Both ambient and translation actions are transitive on the only
+inhabited fiber. A residue automorphism lifts to an element fixing
+any prescribed \(y_0\) by taking translation part
+\(y_0-\sigma(y_0)\). The support bound holds with \(n=1\): under
+the stabilizer of \(y_0\), the point \(y\) is determined by the
+single coefficient \(y-y_0\), and its closed support has rank at
+most one. Translation-equivariant permutations of the inhabited fiber
+are translations, so their finite-support permutation group is
+abelian; all connected subgroups are nilpotent. This verifies the
+required abstract record and extra inputs. The fiber at index one
+is empty. Its identity-extended legal loops form the trivial group,
+so \(V(1)=1\), refuting the unqualified assertion.
+
+The original writer proof already derived nontriviality by choosing
+an arbitrary point \(y\); it proves the corrected source-aligned
+statement without a mathematical proof change. The current proof file
+only changes references to the distinct refined label. Original files
+and their freeze are preserved. This is a statement-scope correction,
+not an unchanged pass for the original all-index reading.
+
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section{Seven balanced-word targets: statements only}
+\begin{lemma}[Generic generators are ratios]
+\label{lem:sc-balanced-generic-ratio}
+Every \(\gamma\in C_{u,i}(x,B)\) equals
+\(\gamma_1\gamma_2^{-1}\) for two
+\(\gamma_1,\gamma_2\in C_{u,i}(x,B)\).
+\end{lemma}
+
+\begin{theorem}[The generic conjugate subgroups]
+\label{thm:sc-balanced-generic-subgroups}
+For each \(u,i,x=\xi y\), the subgroup
+\(\langle C_{u,i}(x,B)\rangle\), restricted to the fiber, is connected
+and is independent of the finite-rank choice \(B\supset L(x)\).
+For every set \(T\) of index-preserving indices, \(G_T(x)\) is
+the extension by identity of a connected subgroup of the literal
+finite-rank-support permutation group, and is nilpotent. Replacing
+\(L(x)\) by any such \(B\) in all its defining generators leaves
+\(G_T(x)\) unchanged. Ambient \(g\in\mathcal A\) transports
+\(G_T(x)\) by conjugation onto \(G_T(gx)\).
+\end{theorem}
+
+\begin{lemma}[Transport by every legal ordinary word]
+\label{lem:sc-balanced-transport}
+If a legal ordinary word induces a fiber bijection
+\(P:Y_x\to Y_{x'}\), then
+\[
+ P^{-1}G_T(x')P\subset G_T(x).
+\]
+Consequently \(G_T(x)\) is normalized by every \(G_{T'}(x)\),
+for arbitrary sets \(T,T'\) of index-preserving indices.
+\end{lemma}
+
+\begin{lemma}[The additive subgroup is nontrivial]
+\label{lem:sc-balanced-additive-membership-at-point}
+For every ordinary word \(u\), parameter array \(a\) generic over
+\(L(x)\), and \(s\in\kappa\), the legal loop
+\(U_a^{-1}\rho_sU_a\) belongs to \(V(x)\).
+For every \(y\in Y\) and \(x=\xi y\), \(1\ne V(x)\triangleleft W(x)\), and every legal
+index-preserving positive move belongs to \(W(x)\).
+\end{lemma}
+
+\begin{lemma}[The last nonzero commutator level]
+\label{lem:sc-balanced-last-commutator}
+Let \(W\) be any nilpotent group and \(1\ne V\triangleleft W\).
+There is a last \(m\ge0\) with \(V_m\ne1\); then
+\(V_{m+1}=1\). For every fixed \(w_1,\ldots,w_m\in W\),
+\(v\mapsto C(v;w_1,\ldots,w_m)\) is a group homomorphism from
+\(V\) to \(V_m\subset Z(W)\). If \(V=\langle X\rangle\)
+and \(W=\langle Z\rangle\), at least one such commutator with
+\(v\in X\) and every \(w_i\in Z\) is nonidentity.
+\end{lemma}
+
+\begin{proposition}[A balanced shape survives centrally]
+\label{prop:sc-balanced-shape-survival}
+There exist \(m\ge0\), a finite slot set \(J\), and a balanced
+shape of commutator length \(m\), having a nontrivial loop at every
+generic specialization on every fiber. For this same \(m\), on
+every fiber the map
+\(v\mapsto C(v;w_1,\ldots,w_m)\), for arbitrary fixed
+\(w_i\in W(x)\), is a homomorphism \(V(x)\to Z(W(x))\).
+\end{proposition}
+
+\begin{theorem}[The complete balanced commuting shape]
+\label{thm:sc-complete-balanced-commuting-shape}
+There are \(M\ge0\) and a balanced shape with slots
+\(\{0,\ldots,M-1\}\) such that the following hold.
+For every \(y\) and every array \(\alpha\) generic over
+\(L(\xi y)\), all \(\Theta_\alpha(s)\) are legal at \(y\),
+preserve \(\xi y\), and satisfy
+\[
+ \Theta_\alpha(s+t)y=\Theta_\alpha(s)\Theta_\alpha(t)y,
+ \qquad \exists s:\ \Theta_\alpha(s)y\ne y.
+\]
+For any two arrays \(\alpha,\beta\) separately generic over that
+same field, and all \(s,t\), their maps commute on that fiber.
+No joint-genericity condition on \(\alpha,\beta\) is imposed.
+For every index-preserving \(i\), every \(b\) legal at \(y\),
+and all \(s\), \(\Theta_\alpha(s)\) commutes on the fiber with
+\(M_{i,+}(b)\), without an independence condition between
+\(\alpha\) and \(b\).
+
+Finally fix any index \(i\), any \(y\), any legal \(c\) at
+\(y\), and any finite-rank set \(B\) containing \(L(\xi y)\)
+and all coordinates of \(c\). For every \(\alpha\) generic over
+\(B\), there exists \(\alpha'\) generic over \(B\) such that
+\[
+ \forall s\in\kappa\ \forall y'\in Y_{\xi y},\qquad
+ \Theta_\alpha(s)M_{i,+}(c)y'
+       =M_{i,+}(c)\Theta_{\alpha'}(s)y'.
+\]
+Conversely, for every \(\alpha'\) generic over \(B\), there is
+\(\alpha\) generic over \(B\) satisfying the same simultaneous
+identity. Thus every conjunct of the literal source
+\texttt{ExistsBalancedCommutingShape} holds, with no parameter
+choice depending on \(s\) or on the point \(y'\) in the fiber.
+\end{theorem}
+
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section{Full balanced-word writer derivation}
+\paragraph{Exposure and proof scope.}
+This is a complete targeted writer derivation from the stated move
+system and checked support, connected-group and absorbing-word inputs.
+The prior unlabelled archived prose exposure is recorded in CONTEXT.tex.
+At the time this derivation is frozen, the four archived named proofs
+and the primary balanced producer bodies have not yet been read.
+
+\subsection{The legal-word and support interfaces used below}
+Legality of a parameter tuple is constant on a fiber, since it depends
+only on \(L(\xi y)\). A legal signed move commutes with
+\(\mathcal N\): this is move covariance and \(r(\mathcal N)=1\).
+It maps a whole fiber into one fiber, since \(\mathcal N\) acts
+transitively and fixes indices. The opposite signed move is its inverse
+there, by the exact legality-preservation and inverse axioms. In
+particular its image is the entire target fiber. The same assertions
+hold for an additive letter, using \(\rho_{-s}\), the additive law,
+and covariance. Induction gives these facts for every legal word.
+The inverse word has reversed order and opposite signs, and is legal
+on the target fiber. The residue field at every stage of an ordinary
+word is contained in the field generated by the initial residue field
+and the parameter blocks already used. Thus a jointly generic array
+makes an ordinary word legal, and unused independent blocks remain
+legal at its endpoint.
+
+A legal fiber bijection extends to a permutation of \(Y\): if its
+source and target fibers differ, use the inverse on the target fiber
+and identity elsewhere; if they coincide, use identity off that fiber.
+For a loop this extension is unique. Every such loop commutes with
+\(\mathcal N\). Two loops on one fiber that agree at one point
+agree everywhere, because \(\mathcal N\) is transitive on the
+fiber and both loops commute with it.
+
+Fix \(y_0\in Y_x\) and \(\Gamma=\mathcal A_{y_0}\).
+A loop represented by a finite word has finite support under
+\(\Gamma\) when its finitely many parameter coordinates are fixed:
+word covariance then fixes its action on the fiber and its identity
+extension off the fiber. Evaluation at \(y_0\) injects the group of
+\(\mathcal N\)-equivariant permutations into \(Y_x\). It is
+\(\Gamma\)-equivariant because \(\mathcal N\) is normal.
+Hence the MoveSystem support-bound axiom for the evaluated point
+also gives the stated rank bound \(n\) for the corresponding
+permutation. The lift axiom gives every residue automorphism fixing
+\(L(x)\) as a \(\Gamma\)-action. These observations verify the
+literal hypotheses of the checked least-support and connected-group
+calculus on the finite-support permutation group. They do not assume
+least supports before invoking that checked theorem.
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-balanced-generic-ratio}]
+Write \(\gamma=U_a^{-1}M_{i,+}(b)U_a\), where \((a,b)\) is
+jointly generic over \(B\). Fix \(y_0\in Y_x\), and put
+\(z=U_a y_0\), \(L_1=L(\xi z)\),
+\(C=\operatorname{acl}_\kappa(k(B,a))\).
+The word field bound gives \(L_1\subset C\). Choose a block
+\(c\) generic over \(C(b)\). The tuple \((c,b)\) is jointly
+independent over \(C\), hence over \(L_1\). Composition for the
+index \(i\), applied at \(z\), gives a block
+\[
+ m\in L_1(c,b)^N,\qquad (c,m)\text{ independent over }L_1,
+ \qquad M_{i,+}(b)M_{i,+}(c)z=M_{i,+}(m)z.
+\]
+Both \(c\) and \(m\) are generic over \(C\). For \(m\), this
+uses the following elementary scalar-extension observation, which we
+spell out to avoid confusing independence over \(L_1\) with
+independence over a larger field.
+If a tuple \(t\) is independent over a field \(C\supset L_1\),
+and rational functions \(f_1(t),\ldots,f_r(t)\) with coefficients
+in \(L_1\) are independent over \(L_1\), they remain independent
+over \(C\). Regard the rational functions as elements of the
+abstract field \(L_1(T)\). A polynomial relation over \(C\) is a
+finite \(C\)-linear combination of their distinct monomials.
+Choose an \(L_1\)-basis for the finite-dimensional span of its
+coefficients, expand in that basis, and clear a common denominator
+from \(L_1[T]\). Linear independence of the basis over \(L_1\),
+coefficient by coefficient in \(T\), would give a relation over
+\(L_1\). The assumed independence forbids it. Evaluation at
+\(t\) is injective on \(C(T)\), so no relation appears after
+evaluation. Apply this observation to \(t=(c,b)\) and the tuple
+\((c,m)\).
+
+Since \(i\) preserves the index, all three middle maps are loops on
+the fiber of \(z\). Their displayed pointwise composition identity
+holds on the entire fiber by \(\mathcal N\)-equivariance.
+Both \((a,m)\) and \((a,c)\) are jointly generic over \(B\).
+Consequently
+\[
+ \gamma_1=U_a^{-1}M_{i,+}(m)U_a,\qquad
+ \gamma_2=U_a^{-1}M_{i,+}(c)U_a
+\]
+belong to \(C_{u,i}(x,B)\), and the composition identity gives
+\(\gamma\gamma_2=\gamma_1\). This proves the required ratio.
+If the fiber is empty, its only identity-extended loop is the identity
+and the ratio assertion is immediate from the given element itself.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-balanced-generic-subgroups}]
+Fix \(y_0\in Y_x\), and identify loops with their restrictions to
+the fiber via extension by identity. Let
+\(A_0=\operatorname{acl}_\kappa L(x)\), and replace \(B\) by
+\(\operatorname{acl}_\kappa k(B)\); this preserves genericity
+and finite rank. For fixed \(u,i\), the set \(C_{u,i}(x,B)\) is
+nonempty, since there are arbitrarily long finite independent tuples
+in \(\kappa\) over a finite-rank base. It is a single fixing-\(B\)
+orbit under \(\Gamma\): an isomorphism between the two rational
+function fields defined by independent parameter arrays extends to a
+residue automorphism fixing \(B\), and the lift axiom realizes it
+by an element of \(\Gamma\); covariance identifies the loops.
+
+Let \(\gamma\) be one such loop, with parameter coordinates \(t\).
+Those coordinates support \(\gamma\). Its checked least support is
+therefore contained in \(\operatorname{acl}_\kappa(L(x),t)\).
+Since \(t\) is independent over \(B\), this least support is
+independent from \(B\) over \(A_0\). Let \(H_B(\gamma)\) be
+the checked orbit-ratio subgroup for the fixing-\(B\) action.
+All its generators are ratios of elements of \(C_{u,i}(x,B)\).
+Conversely the preceding ratio lemma puts every element of that set
+in its orbit-ratio subgroup. Thus
+\[
+ H_B(\gamma)=\langle C_{u,i}(x,B)\rangle.
+\]
+The connected-group theorem makes this subgroup connected. Its
+independent-base-change clause gives
+\(H_B(\gamma)=H_{A_0}(\gamma)\). All the loops in
+\(C_{u,i}(x,L(x))\) form the same fixing-\(A_0\) orbit, again
+by parameter matching. Hence the latter subgroup depends only on
+\(u,i,x\), not on the enlarged finite-rank base \(B\).
+
+For arbitrary \(T\), the group \(G_T(x)\) is the join of these
+connected subgroups. The checked finite-rank connected-join theorem
+makes this join connected; indeed a finite subjoin of maximal dimension
+already equals the whole join. All constituent loops have finite
+supports, and products and inverses retain finite supports, so the join
+lies in the literal finite-rank-support permutation group. The assumed
+ConnectedNilpotent property now makes it nilpotent. Base independence
+for each constituent shows that replacing the base by any common
+finite-rank \(B\supset L(x)\) does not change this whole group.
+
+Finally, ambient \(g\in\mathcal A\) carries a legal generic
+conjugate loop at \(x\) to the same signed word with parameters
+transported by \(r(g)\), on the fiber of \(gx\). The field
+identity \(r(g)L(x)=L(gx)\) follows from the two covariance
+inclusions for \(g\) and \(g^{-1}\). Algebraic independence is
+preserved by this field automorphism. Thus conjugation sends the
+defining generators into those for \(gx\); using \(g^{-1}\)
+gives equality of the generated groups.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-balanced-transport}]
+First suppose \(P=M_{l}(c):Y_x\to Y_{x'}\) is a single legal
+signed ordinary move. Choose a finite-rank set \(B\) containing
+\(L(x)\), \(L(x')\), and all coordinates of \(c\). By the
+base independence just proved, \(G_T(x')\) is generated by loops
+\[
+ \eta=U_a^{-1}M_{i,+}(b)U_a,
+ \qquad (a,b)\text{ jointly generic over }B,\ i\in T.
+\]
+Legality of \(c\) means that it is independent over \(L(x)\).
+Since \((a,b)\) is independent over the larger base containing
+\(L(x),c\), the combined array \((c,a,b)\) is independent over
+\(L(x)\). Prepending the single letter \((l,c)\) to \(u\)
+therefore makes \(P^{-1}\eta P\) a defining generic conjugate
+loop for \(G_T(x)\). This proves the containment for generators
+and hence for the entire group. It handles either sign of the move.
+Induct along an arbitrary legal ordinary word to obtain the claimed
+transport statement. No joint genericity of all parameters of that
+arbitrary word was assumed; the argument treats its letters one at a
+time.
+
+Every generator of \(G_{T'}(x)\) is itself a legal loop made only
+of ordinary moves. Apply the transport statement to that loop and to
+its inverse. It normalizes \(G_T(x)\). Products and inverses of
+normalizing permutations still normalize it, so all of \(G_{T'}(x)\)
+normalizes \(G_T(x)\).
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-balanced-additive-membership-at-point}]
+The additive-family identity makes \(i_0\) index preserving.
+For a given generic ordinary word array \(a\) and arbitrary
+\(s\in\kappa\), choose a block \(b\) generic over
+\(L(x),a,s\). Put \(b'=b+s e_{j_0}\), where only coordinate
+\(j_0\) changes. Both \(b,b'\) are independent over \(L(x),a\):
+translation is an invertible affine change over the larger field
+including \(s\), and each tuple is independent even over that field.
+At the endpoint of \(U_a\), both positive \(i_0\)-moves are
+therefore legal and equal to \(\rho_{b_{j_0}}\) and
+\(\rho_{b_{j_0}+s}\). Their ratio is \(\rho_s\).
+Conjugating by \(U_a\) shows that \(U_a^{-1}\rho_sU_a\) is a
+ratio of two defining generators of \(V(x)\), proving membership
+for every \(s\), not just independent ones.
+
+The record supplies a point \(z\) and scalar \(s\) with
+\(\rho_s z\ne z\). For any \(y\), ambient transitivity supplies
+\(g\) with \(gz=y\). Covariance gives
+\(\rho_{r(g)s}y\ne y\). The empty conjugating word and the first
+paragraph put this nonidentity loop in \(V(\xi y)\). Thus \(V\)
+is nontrivial on every fiber. Inclusion \(V(x)\subset W(x)\) is
+by their index sets, and the preceding normality theorem makes it a
+normal subgroup. A legal index-preserving positive move with parameter
+\(b\) is itself a defining generator with empty conjugating word:
+legality is exactly genericity of that one block over \(L(x)\).
+It therefore lies in \(W(x)\) even if its parameters have algebraic
+relations with other displayed arrays.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-balanced-last-commutator}]
+Every \(V_j\) is normal in \(W\), and \(V_{j+1}\subset V_j\).
+Indeed normality is preserved by taking commutators with \(W\), and
+\([v,w]=v(wv^{-1}w^{-1})\) belongs to a normal subgroup containing
+\(v\). Also \(V_j\) is contained in the \((j+1)\)-st lower
+central subgroup of \(W\). Nilpotence therefore makes \(V_j=1\)
+for sufficiently large \(j\); since \(V_0\ne1\), a last
+nontrivial index \(m\) exists. The equation
+\([V_m,W]=V_{m+1}=1\) says exactly that \(V_m\subset Z(W)\).
+
+For fixed \(w_1,\ldots,w_j\), let \(C_j(v)\) denote the indicated
+length-\(j\) iterated commutator. We claim
+\[
+ C_j(vv')\equiv C_j(v)C_j(v')\pmod {V_{j+1}}.
+\]
+For \(j=0\) this is equality. For the induction, use
+\[
+ [ab,w]=a[b,w]a^{-1}[a,w],\qquad
+ [a,bc]=[a,b]b[a,c]b^{-1}.
+\]
+If \(a,b\in V_j\), the two factors \([a,w],[b,w]\) lie in
+\(V_{j+1}\), and conjugating either by any element of \(W\)
+changes it only modulo \([V_{j+1},W]=V_{j+2}\). An error factor
+in \(V_{j+1}\) in the input also contributes only
+\(V_{j+2}\) after taking the next commutator. These two observations,
+inserted into the first identity, prove the induction congruence at
+\(j+1\). At \(j=m\), the modulus \(V_{m+1}\) is trivial, so
+\(C_m(vv')=C_m(v)C_m(v')\). This proves the required homomorphism;
+its values belong to \(V_m\) and hence to the center. For \(m=0\)
+it is simply the inclusion of the central group \(V\).
+
+For the generator assertion, first note the following elementary
+upper-central-series test. If \([z,t]\in Z_q(W)\) for every
+member \(t\) of a generating set of \(W\), the image of \(z\)
+in \(W/Z_q(W)\) commutes with all generators and therefore with
+all their products and inverses. Hence \(z\in Z_{q+1}(W)\).
+Inducting on \(m\) with this test shows that if every length-\(m\)
+commutator of a fixed \(v\) with entries from the generating set
+\(Z\) vanishes, then \(v\in Z_m(W)\). If all the asserted
+commutators vanished for every \(v\in X\), we would have
+\(V=\langle X\rangle\subset Z_m(W)\). Successively commuting
+with \(W\) would then give \(V_m\subset Z_0(W)=1\), a
+contradiction. The case \(m=0\) says that a nontrivial generated
+group has a nonidentity generator and is included in the same argument.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sc-balanced-shape-survival}]
+Choose \(y_0\), possible because the additive family is nontrivial.
+The preceding results give a nontrivial normal subgroup
+\(V(x_0)\) of the nilpotent group \(W(x_0)\), where
+\(x_0=\xi y_0\). Let \(m\) be the last nonzero relative
+commutator level. Ambient transitivity and the conjugation equality
+for \(G_T\) transport the pair \((V,W)\) to every fiber.
+Thus this same \(m\) has the central-homomorphism property on every
+fiber. Also \(V(x_0)\not\subset Z_m(W(x_0))\), since that
+containment would make its length-\(m\) commutators trivial.
+
+We construct a balanced commutator-length-\(j\) shape with some
+generic realization at \(y_0\) lying outside
+\(Z_{m-j}(W(x_0))\), for \(0\le j\le m\).
+At \(j=0\), some defining generator of \(V(x_0)\) lies outside
+\(Z_m(W(x_0))\), since those generators generate \(V(x_0)\).
+Write it as \(U_a^{-1}M_{i_0,+}(b)U_a\), with \((a,b)\)
+jointly generic. It equals \(U_a^{-1}\rho_sU_a\) at
+\(s=b_{j_0}\). The shape \(U^{-1}\rho_sU\) is balanced:
+each ordinary letter of \(U\) is paired with its inverse using the
+same slot. It has commutator length zero for every generic
+specialization, because \(s\mapsto U_a^{-1}\rho_sU_a\) is a
+homomorphism with values in \(V\), by the additive-membership
+lemma. All its letters are legal by the word and loop facts proved
+above.
+
+Suppose \(j<m\) and the current shape has a generic realization
+\(\gamma\notin Z_q(W(x_0))\), where \(q=m-j>0\), at an
+array \(\alpha\) and scalar \(s\). Enlarge the finite-rank base
+to include \(L(x_0)\), all coordinates of \(\alpha\), and
+\(s\). The group \(W(x_0)\) is still generated by its generic
+conjugate loops over this larger base. The upper-central-series test
+from the previous proof shows that one of these generators \(z\)
+satisfies
+\[
+ [\gamma,z]\notin Z_{q-1}(W(x_0)).
+\]
+Write \(z\) as a generic conjugate of an index-preserving move.
+Its full parameter array is independent over the enlarged base, so
+combining it with \(\alpha\) gives a jointly generic array over
+\(L(x_0)\). Form the commutator of the old shape with this generic
+conjugate, using fresh slots for the latter. With words listed in
+order of application, the sequence for \([\gamma,z]\) is the
+inverse word for \(z\), the inverse old shape, the word for \(z\),
+and the old shape. This fixes the sign and order convention.
+
+Every generic specialization of the new combined array gives two
+legal loops on the same fiber. It therefore gives a legal commutator
+loop. If the old shape had the form
+\(C(\nu(s);w_1,\ldots,w_j)\), the new loop has the form
+\(C(\nu(s);w_1,\ldots,w_j,z)\), with the new \(z\in W\)
+independent of \(s\). Thus its commutator length is \(j+1\).
+Its ordinary letters are balanced, since every occurrence in the
+commutator is paired with the inverse occurrence at the same slot.
+The displayed chosen realization remains outside \(Z_{q-1}\).
+This completes the induction and gives at \(j=m\) a nonidentity
+loop at one generic specialization.
+
+To obtain the full universal nontriviality assertion, let \(y\) be
+any point and let \(\alpha'\) be any array generic over
+\(L(\xi y)\) with the same finite slot set. Choose ambient
+\(g\) taking \(y_0\) to \(y\). The array \(r(g)\alpha\)
+is generic over \(L(\xi y)\). The small-subfield matching theorem
+gives a residue automorphism fixing that field and carrying this
+array to \(\alpha'\); the stabilizer lift realizes it by an
+ambient element fixing \(y\). Their composite transports the
+original nonidentity loop to the instantiated shape at \(y,\alpha'\),
+with the scalar \(s\) transported by the same residue automorphism.
+Covariance gives equality of those loops, and conjugation preserves
+nonidentity. Consequently some scalar works at every generic
+specialization on every fiber. This argument does not require the
+scalar to be independent of the array. The commutator-length property
+was already proved for all generic arrays, so all claims of the
+proposition follow.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-complete-balanced-commuting-shape}]
+Let \(H\) be the balanced shape from the proposition, of commutator
+length \(m\), and let \(u\) be the complete two-sided absorbing
+word. Use disjoint parameter slots for \(u\) and \(H\), and form
+its conjugate shape
+\[
+ \Theta_{a,\beta}(s)=U_a^{-1}H_\beta(s)U_a.
+\]
+This is balanced because the added ordinary letters occur together
+with their opposite signed copies at the same slots. We verify each
+of the source conclusion clauses.
+
+First let \((a,\beta)\) be jointly generic over \(L(x)\).
+The word \(U_a\) is legal and has endpoint field contained in
+\(L(x)(a)\). The array \(\beta\) is independent over this
+larger field, so \(H_\beta(s)\) is a legal loop on that endpoint
+fiber for every \(s\). Applying the inverse word is legal, and the
+result returns to \(Y_x\). If \(H_\beta(s)\) is represented as
+\(C(\nu(s);w_1,\ldots,w_m)\) on the endpoint fiber, the
+legal-word transport lemma puts \(U_a^{-1}\nu(s)U_a\) in
+\(V(x)\) and \(U_a^{-1}w_iU_a\) in \(W(x)\).
+Conjugation preserves the homomorphism property of \(\nu\), and
+preserves the commutator expression. Therefore the conjugated shape
+still has commutator length \(m\) on every fiber. Its loop values
+lie in \(Z(W(x))\), and the final-commutator homomorphism makes
+\(s\mapsto\Theta_{a,\beta}(s)\) additive. In particular its
+zero value is the identity and its inverse at \(s\) is its value
+at \(-s\).
+
+The same reasoning applies to every separately generic array.
+Accordingly any two such specialized loops lie in the same group
+\(Z(W(x))\) and commute, even if there are algebraic relations
+between their two arrays. Every legal index-preserving positive move
+belongs to \(W(x)\), by the additive-membership lemma's last
+clause, so each loop commutes with that move as well, without an extra
+independence hypothesis. The nontriviality proposition gives a
+nonidentity \(H_\beta(s)\) on the endpoint fiber, hence a
+nonidentity conjugated loop on \(Y_x\). A nonidentity loop commuting
+with the transitive \(\mathcal N\)-action cannot fix any point of
+that fiber: if it fixed one point, equivariance would make it fix
+all points and identity extension would make it the identity globally.
+Thus for each starting point some scalar actually moves that point,
+as required by the source predicate.
+
+It remains to establish both transport quantifiers. Fix a legal
+positive move \(M=M_{i,+}(c)\) at \(y\), and a finite-rank
+\(B\supset L(\xi y)\) containing the coordinates of \(c\).
+The field after \(M\) is contained in \(L(\xi y)(c)\), hence
+in the field generated by \(B\). Given a full array
+\((a,\beta)\) generic over \(B\), symmetry of algebraic
+independence says that \(\beta\) is generic over \(B\), and
+\(a\) is generic over \(B\) together with all coordinates of
+\(\beta\). Enlarge the base to that finite-rank set. The absorbing
+word's direction that prescribes the array on the moved side yields
+an array \(a'\), generic over this same enlarged base, such that
+\[
+ U_a M z=U_{a'}z\qquad\text{for every }z\in Y_{\xi y}.
+\]
+This is exactly one of the two directions of the checked absorbing
+interface, with its two array names interchanged. The array
+\(\beta\) has been kept fixed. Symmetry of independence shows
+that \((a',\beta)\) is jointly generic over \(B\).
+
+The displayed identity is one equality of fiber bijections, so it
+also identifies their target fibers and gives
+\(U_a^{-1}=M U_{a'}^{-1}\) on the common target fiber. The old
+shape \(H_\beta(s)\) is a legal loop there for every \(s\),
+by the field bound and the joint independence already proved. Hence,
+for every \(s\) and every \(z\in Y_{\xi y}\),
+\[
+ \begin{split}
+ \Theta_{a,\beta}(s)M z
+  &=U_a^{-1}H_\beta(s)U_a Mz\\
+  &=M U_{a'}^{-1}H_\beta(s)U_{a'}z
+    =M\Theta_{a',\beta}(s)z.
+ \end{split}
+\]
+Both \(a'\) and the unchanged \(\beta\) were chosen before
+\(s\) and \(z\), so the required simultaneous quantifiers hold.
+Conversely, if \((a',\beta)\) is prescribed generically over
+\(B\), use the other direction of the same absorbing-word
+interface at the enlarged base to find \(a\), leaving \(\beta\)
+fixed, with the same fiber-bijection identity. The identical calculation
+gives the reverse existence clause. Finally reindex the finite disjoint
+union of slots by \(\{0,\ldots,M-1\}\). Reindexing changes neither
+legality, balance, the evaluated maps, nor genericity. This proves all
+clauses of ExistsBalancedCommutingShape at their literal quantifier
+order.
+\end{proof}
+\endgroup

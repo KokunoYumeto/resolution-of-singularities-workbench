@@ -1,0 +1,169 @@
+\chapter{Four compatible charts}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section*{Exact context for the four-chart construction}
+
+
+Keep the literal chart, local henselization, point action, isometric family and ThetaPushAxioms definitions from the preceding packets. Write \(P_C(b)=(R_C[b])_w\), \(\epsilon(C)=C.\mathrm{infLogJacobianValuation}\), and \(n_i=C.\mathrm{logNormalizer}(i)\). Thus \(n_i=x_i\) for a boundary coordinate, and \(n_i=1\) for the other coordinates. Every chart coordinate \(\tau_i\) satisfies \(w(\tau_i)\le w(n_i)\), with \(n_i\ne0\).
+
+The four-chart record is the full ChartTowerData of StableCharts/MonomialActionExtensions.lean. It differs from the internal record in StableCharts/ChartTowerData.lean. It has an integer \(e\), the original actions \(\Theta,\Theta^{-}\), charts \(C_1\preceq C_2\preceq C_3\preceq C_4\), radii \(\rho>1\) and \(\rho_A\ge0\), and scales
+\[
+ \nu_A,\nu_2\in R_{C_2}\cap K,\qquad
+ \nu_3\in R_{C_3}\cap K,\qquad \nu_4\in R_{C_4}\cap K.
+\]
+The bounds are \(\rho_Aw(\nu_A)\le1\) and \(\rho w(\nu_i)\le1\) for \(i=2,3,4\). It carries full six-clause monomial action extensions \(T_2^{\pm}:C_1\to C_2\) at \(\nu_2\), \(T_3^{\pm}:C_2\to C_3\) at \(\nu_3\), \(T_4^+:C_3\to C_4\) at \(\nu_4\), and \(T_A^l:C_1\to C_2\) at \(\nu_A\), with
+\[
+ \nu_2/\nu_3\in R_{C_3},\qquad \nu_3/\nu_4\in R_{C_4}.
+\]
+It also requires a unit-ball parameter witnessing that \(\Theta\) is not uniformly near the identity at the valuation embedding, and \(P\) uniformly near \(\Theta_0(P)\) at every valuation point \(P\).
+
+The rest of the record consists of exactly the levels, maps, degree, coefficients, Psi and Close fields described in ../geometric\_tower/CONTEXT.tex, with \(\theta<\epsilon(C_1)^4\). Their top chart is now \(C_2\). The theta maps have radius \(\rho\), and the extra-letter maps have radius \(\rho_A\). On every centered point of \(P_{C_2}(a)\), the theta and extra-letter maps agree on \(R_{C_1}\) with the selected extensions \(T_2\) and \(T_A\) evaluated at \(\pi(\nu_2)s\) and \(\pi(\nu_A)c\), respectively. Family evaluation and both Psi clauses hold for every centered point of the literal \(\operatorname{LH}(P_{C_2}(a))\). All whole-ring strict closeness, coordinate bounds, fixed Gauss coordinates, exact inverse pairs, degree and leading-matrix conditions remain part of the target.
+
+For clarity, the additional predicate IsGroupLawCompatible is the following full condition, separately for every family \(g_t\). There are \(c\in K^N\), jointly unit-Gauss \((a',a'')\) over \(K\), isometric embeddings \(Q_1,Q_2,Q_3:K\to\Omega\), an intermediate chart \(C_1\preceq C\preceq C_2\), isometric automorphisms \(j',j'',j_m\), and \(\varpi\in\Omega\), such that:
+\begin{enumerate}
+\item Every \(c_i\) belongs to \(R_{C_1}\). The maps \(j',j_m\) fix \(K\), and \(j''|_K=Q_1\).
+\item They send \(a_i\), respectively, to \(a'_i,a''_i,a'_i+a''_i+c_ia'_ia''_i\), and \(Q_1=j'g_t|_K\), \(Q_2=j''g_t|_K\), \(Q_3=j_mg_t|_K\).
+\item \(g_t(R_{C_1})\subset\operatorname{LH}(P_C(a))\), \(g_t(R_C)\subset\operatorname{LH}(P_{C_2}(a))\), and \(g_t(x_{C,i})/x_{C,i}\in\operatorname{LH}(P_{C_2}(a))\) for every boundary coordinate of \(C\).
+\item \(\varpi\) is monomial on \(C_2\), \(w(\varpi)\le\theta\), and \(|Q_2(f)-Q_3(f)|<1\) for every \(f\in R_{C_1}\).
+\item For every coordinate \(\tau_i\) of \(C_1\),
+\[
+ \frac{Q_2(\tau_i)-Q_3(\tau_i)}{\varpi n_i}
+ \in\operatorname{LH}\bigl(P_{C_2}(a',a'')\bigr).
+\]
+\end{enumerate}
+No unspecified stability predicate is substituted for any of these clauses.
+
+The inputs used below are the checked point-extension, product-henselization, density and DV1 producers; the complete chart-selection, field-henselization and GroupLawData packets; the full chart-ring closure/product/directedness packet; and the full geometric letter-tower packet. Fresh packet review status is separate from writer completeness. A GroupLawData witness has a real constant \(\eta_t<1\) with \(|Q_2(f)-Q_3(f)|\le\eta_t|f|\), all the displayed automorphism and parameter fields, and \(Q_2(K),Q_3(K)\subset K(a',a'')^h\). A letter of a family has, as part of its literal definition, the graded-trivial point-action inequality at every valuation point and every unit-ball parameter.
+
+Exposure record: the full body of ChartTowerDataOfTowerOverChart.lean was inadvertently displayed while collecting its signature, before this packet's writer proof. No clean pre-source writer derivation is claimed for that target. The original TowerOfLetterTower record body and ChartTowerDataOverMonomialChart theorem body remain unread when these statements are issued. Independent review can use this context and STATEMENTS\_ONLY.tex before reading PROOFS.tex.
+
+
+\section*{Statements}
+\begin{lemma}[Restriction of a geometric tower to four charts]\label{lem:sc-four-chart-record}
+Let \(X_0\) be a complete TowerOverChart over \(C_1\), for a full ThetaPushAxioms witness \((\Theta,\Theta^{-})\). Define \(\rho_0=X_0.\rho\) and \(\theta_0=X_0.\theta\), and assume \(\theta_0<\epsilon(C_1)^4\). Suppose \(C_2\) dominates its top chart, \(1<\rho\le\rho_0\), \(0\le\rho_A\le\rho_0\), and the charts, scales, full monomial extensions, ratio memberships and radius bounds in the context have been supplied. Suppose the selected theta and extra extensions agree with the maps of \(X_0\) at every centered \(P_{C_2}(a)\)-point for parameters bounded by \(\rho\) and \(\rho_A\), respectively. Keeping the original actions, levels, maps, coefficient system, Psi and Close produces every field of the four-chart ChartTowerData record. Its \(\theta\) is that of \(X_0\).
+\end{lemma}
+
+\begin{theorem}[Four charts with full group-law compatibility]\label{thm:sc-four-chart-selection}
+In the original context of ChartTowerDataOfTowerOverChart.lean, let \(K\) have a rank-one function-field valuation and local monomialization, let \(a\) be unit Gauss over \(K\), and suppose \(K\)'s value group is dense in every interval \((u,v)\) with \(0\le u<v\le1\). Let \(X_0\) be a full geometric letter tower over \(C_1\), for fixed full ThetaPushAxioms and fixed GroupLawData witnesses \(G_t\). Define \(\rho_0=X_0.\rho\) and \(\theta_0=X_0.\theta\), and assume \(\theta_0<\epsilon(C_1)^4\). Assume all their \(c_{t,i}\) belong to \(R_{C_1}\). Let
+\[
+ \varpi,\nu_A\in K^\times,\qquad
+ \max(\eta_t,0)\le w(\varpi)\le\theta_0\quad\hbox{for every }t,
+\]
+and suppose \(w(\nu_A)<1\), \(0\le\rho_A\le\rho_0\), and \(\rho_Aw(\nu_A)\le1\), where \(\rho_0\) is the radius of \(X_0\). For every extra letter assume the literal eventual consequence of point extension at this fixed \(\nu_A\): on every sufficiently late chart adapted to \(\nu_A\), it has a full monomial extension from \(C_1\) at \(\nu_A\). Let \(F_x\) be any predicate on action pairs satisfied by the fixed \((\Theta,\Theta^{-})\).
+
+Then for every finite \(S_2\subset K^\times\) there is a complete four-chart record \(X\), with the same \(C_1,\rho_A,\nu_A,\Theta,\Theta^{-}\), with \(e\ge1\), adapting every member of \(S_2\) on \(C_2\), satisfying the full IsGroupLawCompatible predicate and \(F_x(X.\Theta,X.\Theta^{-})\). This is the entire theorem exists\_chartTowerData\_of\_towerOverChart; its explicit point-extension and henselization inputs are the already proved interfaces cited in the context, not unresolved assumptions introduced by this packet.
+\end{theorem}
+
+\begin{theorem}[One base chart and one normalized extra radius before all later requests]\label{thm:sc-uniform-four-chart-base}
+Use the original perfect-base, positive-characteristic, complete algebraically closed large-field context. Let \(K\) be a full, positive-corank, locally monomialized rank-one function field; let \(a\) be unit Gauss; let \((g_t)\) be a finite family satisfying the group-law predicate; and let each of finitely many extra letters be a letter of one of these families. Fix full ThetaPushAxioms for \((\Theta,\Theta^{-})\) and a predicate \(F_x\) they satisfy. Let \(A\) be an affine model, \(S_1\subset K^\times\) finite, \(r_0>1\), and \(D\subset K^\times\) finite with \(w(d)r_0<1\) for every \(d\in D\).
+
+There exist a chart \(C_1\) and \(r_A\), chosen before \(S_2\), such that \(C_1\) has monomial denominators over \(A\), adapts every member of \(S_1\), and \(1<r_A\le r_0\). For every finite \(S_2\subset K^\times\), there exists a full four-chart record \(X\) with
+\[
+ X.C_1=C_1,\qquad X.\rho_A=r_A,\qquad
+ r_Aw(X.\nu_A)=1,
+\]
+such that \(X.e\ge1\), \(X.C_2\) adapts every member of \(S_2\) and every \(d/X.\nu_A\) for \(d\in D\), and \(X\) satisfies all group-law compatibility and \(F_x\) clauses. This is the full theorem exists\_monomialChart\_forall\_exists\_chartTowerData of ChartTowerDataOverMonomialChart.lean. In fact the proof chooses \(\nu_A\) itself before \(S_2\).
+\end{theorem}
+
+
+\section*{Proofs}
+
+
+\subsection*{Restriction of a geometric tower to four charts}
+\begin{proof}[Proof of Lemma~\ref{lem:sc-four-chart-record}]
+Keep the integer, actions, \(\theta\), levels, maps, degree and coefficient system, and the two predicates of \(X_0\). Insert the supplied four charts, scales, extensions and radii. All six extension clauses and both ratio memberships are hypotheses of this elementary record-conversion lemma; they will be constructed in the next theorem.
+
+Here is the only action consequence not already a field of \(X_0\). Write \(A=\Theta_0\) and \(B=\Theta^{-}_0\) on valuation points. Graded triviality shows that both maps preserve valuation points: for nonzero \(f\), the perturbation has norm strictly smaller than the original value, so the ultrametric equality preserves that value. The inverse axiom gives \(BA=AB=1\). The addition axiom at two zero parameters says that \(A(AP)\) and \(AP\) are uniformly near. Apply the inverse-action part of the continuity axiom, with both its parameters zero. The resulting points are \(AP\) and \(P\), which are therefore uniformly near. Uniform nearness is symmetric for valuation points, since their values on every field element agree. Hence \(P\) is uniformly near \(\Theta_0P\). The non-null witness at the valuation embedding is the corresponding ThetaPushAxioms clause.
+
+The decreasing-level, centered-point and inverse fields are copied. The top-point field is that of \(X_0\), specialized to \(C_2\), which dominates its top chart. The theta radius is restricted from \(\rho_0\) to \(\rho\), and the extra radius from \(\rho_0\) to \(\rho_A\); the level-drop, fixed-coordinate, inverse, addition and commutation clauses restrict along these inequalities. Every family clause has unchanged parameters and levels. The required selected-extension equalities are exactly the assumed agreement formulas.
+
+Product-chart inclusion under domination gives \(P_{C_{\rm top}}(a)\subset P_{C_2}(a)\). Monotonicity of the literal local henselization therefore transports the original whole-ring family-image membership and transformed coefficient membership to \(C_2\). The family evaluation and the two Psi implications are the universal later-chart clauses of \(X_0\), specialized to \(C_2\). Polynomial degree, leading coefficients and determinant norm are unchanged, as are the whole-ring strict and coordinate-wise definitions of Close. All four closeness rows hold after the same radius restrictions. Finally the supplied \(\theta<\epsilon(C_1)^4\) is retained. This accounts for every field of the four-chart record.
+\end{proof}
+
+\subsection*{Selecting the four charts and all group-law witnesses}
+\begin{proof}[Proof of Theorem~\ref{thm:sc-four-chart-selection}]
+The source body of this target was exposed before the present writer derivation, as disclosed in PRIOR\_EXPOSURE.json. The proof below supplies the whole target and is intended for comparison with a separately frozen independent derivation.
+
+Write \(R\) for the radius of \(X_0\), \(\theta\) for its closeness constant, and take as intermediate chart
+\[
+ C=X_0.C_{\rm top}.
+\]
+Then \(C_1\preceq C\), and the already supplied whole-ring family-image field of \(X_0\) gives \(g_t(R_{C_1})\subset\operatorname{LH}(P_C(a))\) for every \(t\). This choice avoids needing a new intermediate-chart image assertion.
+
+We first make explicit the finite-to-whole-ring eventual membership argument used for the next image condition. Put \(L=K(a)\). Since \(K\subset L^h\) and \(g_t(L^h)=L^h\), we have \(g_t(K)\subset L^h\). Choose a bounded affine model \(B\) for \(C\), so \(R_C=B_w\). The images under \(g_t\) of finitely many algebra generators of \(B\) are bounded elements of \(L^h\). Product-henselization membership captures them in \(\operatorname{LH}(P_D(a))\) on every sufficiently late chart \(D\), simultaneously for all \(t\). The full chart-henselization-closed theorem makes that set a bounded \(k\)-algebra, so it contains \(g_t(B)\). If \(f=b/d\in B_w\), then \(w(d)=1\), whence \(w(g_t(d))=1\); its inverse also belongs to this local henselization. Thus the same eventual chart condition contains \(g_t(f)\) for every \(f\in R_C\). No infinite intersection of eventual conditions is being taken.
+
+For every boundary coordinate of \(C\), the element \(g_t(x_{C,i})/x_{C,i}\) lies in \(L^h\) and has norm one. Product-henselization membership captures these finitely many elements eventually as well. For each coordinate \(\tau_i\) of \(C_1\), set
+\[
+ z_{t,i}=\frac{Q_{2,t}(\tau_i)-Q_{3,t}(\tau_i)}{\varpi n_i}.
+\]
+The complete GroupLawData witness puts the numerator in \(K(a'_t,a''_t)^h\); its denominator is nonzero and belongs to \(K\). The proved field-henselization field property puts \(z_{t,i}\) in the same henselization. With \(\beta_t=\max(\eta_t,0)\), its norm satisfies
+\[
+ |z_{t,i}|\le
+ \frac{\beta_t w(\tau_i)}{w(\varpi)w(n_i)}\le1.
+\]
+The last step uses \(\beta_t\le w(\varpi)\) and \(w(\tau_i)\le w(n_i)\). For each \(t\), \((a'_t,a''_t)\) is jointly unit Gauss over \(K\); hence the exact product-henselization producer captures all these finitely many \(z_{t,i}\) on every sufficiently late chart in \(\operatorname{LH}(P_D(a'_t,a''_t))\).
+
+Let \(C_A\) be the comparison threshold from the universal extra-letter agreement clause of \(X_0\) for the fixed scale \(\nu_A\). Combine the following eventual requirements on \(D\): domination of \(C\) and \(C_A\); the finitely many extra-letter extension implications at \(\nu_A\); the whole-ring image condition just obtained; the finitely many boundary quotients; and the finitely many \(z_{t,i}\). Their conjunction is eventual by the proved finite-conjunction lemma.
+
+For each prospective \(\nu\) with \(w(\nu)<1\), append domination of the theta-comparison threshold \(C_\Theta(\nu)\) supplied by \(X_0\). This is an eventual condition even though its threshold depends on \(\nu\). Apply the common-action-scale argument to the pair \(\Theta,\Theta^{-}\), starting from \(C_1\), with lower scale bound zero and adaptive finite set
+\[
+ S_2\cup\{\nu_A,\varpi\}.
+\]
+In this original source context, that argument uses only the explicitly supplied point-extension predicate, density and finite eventual conjunction; its perfect and complete ambient wrappers from the earlier application are not extra requirements. We obtain \(0<w(\nu_2)<1\), a chart \(C_2\), full extensions \(T_2^{\pm}\), all the eventual requirements, adaptation of \(\nu_2,\nu_A,\varpi,S_2\), and domination of \(C_\Theta(\nu_2)\). Because \(w(\nu_A)<1\), adaptation puts \(\nu_A\) in \(R_{C_2}\). Each extra-letter implication now supplies its full extension \(T_A^l\) at this same fixed scale.
+
+Apply the common-scale argument to \(\Theta,\Theta^{-}\) starting from \(C_2\), with lower bound \(w(\nu_2)\), and adaptive finite set \(\{\nu_2/\nu\}\). This gives \(C_3\), both \(T_3^{\pm}\), and a scale with
+\[
+ 0<w(\nu_2)<w(\nu_3)<1.
+\]
+The adapted quotient \(\nu_2/\nu_3\) has norm below one and hence belongs to \(R_{C_3}\). Repeat from \(C_3\) with lower bound \(w(\nu_3)\) and quotient \(\nu_3/\nu\). Keep the positive extension from the resulting pair on \(C_4\). Then \(0<w(\nu_3)<w(\nu_4)<1\) and \(\nu_3/\nu_4\in R_{C_4}\).
+
+Define the common theta radius by
+\[
+ \rho=\min\{R,w(\nu_2)^{-1},w(\nu_3)^{-1},w(\nu_4)^{-1}\}.
+\]
+Every entry exceeds one, so \(\rho>1\); also \(\rho\le R\) and \(\rho w(\nu_i)\le1\). The selected extra radius has not changed. For every centered point on \(P_{C_2}(a)\), the universal theta comparison clause of \(X_0\) at \(\nu_2\) applies to all \(|s_i|\le\rho\), because they also satisfy \(|s_i|\le R\) and \(|s_i|w(\nu_2)\le1\). The extra comparison clause at \(\nu_A\) applies to all \(|c|\le\rho_A\) by the two given inequalities on \(\rho_A\). Thus every hypothesis of Lemma~\ref{lem:sc-four-chart-record} has now been constructed. Its record keeps \(C_1,\rho_A,\nu_A\) and the original action pair. Consequently it also keeps the arbitrary predicate \(F_x\), and \(e\ge1\) is the original ThetaPushAxioms clause.
+
+It remains to check the full group-law predicate, not just its difference estimate. For family \(t\), use the original \(c_t,a'_t,a''_t,Q_{1,t},Q_{2,t},Q_{3,t},j'_t,j''_t,j_{m,t}\), the intermediate chart \(C=X_0.C_{\rm top}\), and the fixed \(\varpi\). The coefficient memberships in \(R_{C_1}\), joint Gauss condition, all automorphism restrictions, all parameter images and all three definitions of \(Q_i\) are the given GroupLawData clauses. The chart chain follows from the construction. The first whole-ring family-image condition is the existing field of \(X_0\); the second whole-ring condition and all boundary quotients are among the eventual conditions imposed on \(C_2\). The scale \(\varpi\) is adapted, hence monomial, on \(C_2\), and its bound by \(\theta\) was not changed. For \(f\in R_{C_1}\),
+\[
+ |Q_{2,t}(f)-Q_{3,t}(f)|\le\beta_t|f|\le\beta_t<1.
+\]
+Finally every required normalized coordinate difference is precisely \(z_{t,i}\), whose literal local-henselization membership was imposed on \(C_2\). These verify every clause of IsGroupLawCompatible.
+\end{proof}
+
+\subsection*{A base and normalized extra radius fixed before the late finite set}
+\begin{proof}[Proof of Theorem~\ref{thm:sc-uniform-four-chart-base}]
+First produce actual GroupLawData witnesses \(G_t\) using the proved group-law theorem. Rank-one function-field hypotheses provide the finite transcendence degree required there. Put
+\[
+ b=\max\bigl(\{0\}\cup\{\max(\eta_t,0):t\}\bigr)<1.
+\]
+This definition also applies when the family is empty. Enlarge \(S_1\) by the finitely many nonzero coefficients \(c_{t,i}\). Apply the full geometric letter-tower producer with affine model \(A\), this enlarged finite set, and lower closeness bound \(b\). It gives \(C_1\) and an actual \(X_0\) with radius \(R>1\) and
+\[
+ b<\theta<\epsilon(C_1)^4\le1.
+\]
+The last inequality is the checked DV1 upper bound. The original denominators over \(A\) and all original \(S_1\) adaptations are retained. Each nonzero \(c_{t,i}\) is adapted and has norm at most one, so belongs to \(R_{C_1}\); a zero coefficient belongs there automatically.
+
+Density now supplies \(\varpi\in K\) with \(b<w(\varpi)<\theta\). In particular \(\varpi\ne0\), and it bounds every \(\max(\eta_t,0)\). Every extra letter is graded trivial by the second clause of its IsLetterOfFamily witness. Apply the checked point-extension producer to it at the now fixed \(C_1\); let \(r_l<1\) be the resulting finitely many lower bounds on the permitted scale. Define
+\[
+ b_A=\max\bigl(\{r_0^{-1},R^{-1}\}\cup\{r_l:l\}\bigr)<1.
+\]
+Both radii exceed one, so \(b_A>0\). Choose, again by density, a single \(\nu_A\in K\) such that
+\[
+ b_A<w(\nu_A)<1,
+ \qquad r_A=w(\nu_A)^{-1}.
+\]
+Then \(\nu_A\ne0\), \(1<r_A\le r_0\), \(r_A\le R\), and \(r_Aw(\nu_A)=1\). For each extra letter the strict inequality \(r_l<w(\nu_A)\) gives exactly the eventual extension implication at this fixed scale required in Theorem~\ref{thm:sc-four-chart-selection}. All these choices, including \(C_1,X_0,\varpi,\nu_A,r_A\), have been made before the arbitrary late finite set \(S_2\).
+
+For each \(d\in D\), the assumption \(w(d)r_0<1\) gives
+\[
+ 0<w(d)<r_0^{-1}<w(\nu_A),
+ \qquad 0<w(d/\nu_A)<1.
+\]
+Thus \(D/\nu_A\) is a finite subset of \(K^\times\). For an arbitrary finite \(S_2\subset K^\times\), apply Theorem~\ref{thm:sc-four-chart-selection} with late finite set \(S_2\cup(D/\nu_A)\), the fixed extra radius \(r_A\), and every other fixed datum just selected. Its four-chart record has exactly the required base and extra radius and the same ambient scale \(\nu_A\). The equality \(r_Aw(X.\nu_A)=1\), every requested adaptation, the full group-law compatibility predicate and \(F_x\) follow. Nothing in the first two existential choices depends on \(S_2\). This proves the claimed quantifier order, including empty finite families and empty finite adaptation sets.
+\end{proof}
+\endgroup

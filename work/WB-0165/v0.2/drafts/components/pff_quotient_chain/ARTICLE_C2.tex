@@ -1,0 +1,761 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\B}{\mathcal B}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\Fp}{\mathbf F_p}
+\newcommand{\N}{\mathbf N}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Ga}{\operatorname{Ga}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\setlength{\emergencystretch}{8em}\sloppy
+\title{The five quotient producers in the finite-pair chain}
+\author{GPT-6 Astra (OpenAI), ChatGPT Pro mode\\
+RES\_HUMAN\_1\_C2; TOME\_III\_B; /root/exposition\_intake}
+\date{10 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We derive the complete order-prime translation, quotient displacement,
+invariant base change, tower quotient and homogeneous quotient statements
+at their original source scopes. All series have bounded coefficients;
+no density of polynomials in the coefficient norm is used. The previously
+accepted tower theorem and the separately frozen tower-field-map theorem
+are the only supplied analytic producers. The exact current Lean bodies
+have not been read at this freeze. Earlier elementary tower source proofs
+and the entire displacement candidate proof were exposed; the receipt
+records that boundary and excludes unqualified proof-blind credit.
+\end{abstract}
+
+\section{Exact context and bounded-series facts}
+Let \(p\) be prime. Write
+\[
+ \B_j(P)=\{f\in P[[X_1,\ldots,X_j]]:
+                  \|f\|=\sup_I|f_I|<\infty\},
+ \]
+ \[
+ D_j(P)=\{x\in P^j:|x_m|<1\ \text{for every }m\}.
+\]
+An integral series has coefficient norm at most one. A polydisc
+automorphism is exactly an integral tuple with constants of norm less
+than one and Jacobian determinant at the origin of norm one. An
+origin-fixing automorphism additionally has zero constants.
+The source's full maximal-valued-field record means algebraically closed,
+spherically complete, with every nonnegative real attained as a norm.
+Its full large-valued-field record over \(k\) also includes trivial
+valuation on the nonzero constants of \(k\) and the prescribed
+uncountable residue-independent family. We retain these entire records,
+even when a particular argument uses fewer fields.
+
+For tuples, composition is written as ordinary composition of maps:
+\(f\circ w\) means the source substitution \(\operatorname{subst}(w,f)\)
+when \(w(0)=0\), and its convergent bounded-series composition when
+\(w(0)\) is merely in the open polydisc. A source Artin--Schreier tower
+is a finite composition of origin-fixing automorphisms and maps
+\[
+ A_{a,\pi}(X)_m=
+ \begin{cases}X_a^p-\pi^{p-1}X_a,&m=a,\\X_m,&m\ne a,
+ \end{cases}
+ \qquad 0<|\pi|<1.
+ \tag{1}
+\]
+Its length counts the elementary maps. This agrees with the source's
+composition order, which permits an origin-fixing automorphism after
+each elementary map and an arbitrary one at length zero.
+
+The notation \(\operatorname{Inv}(\Delta,w)\) means the entire
+\texttt{InvariantsAreSeriesIn} predicate:
+\[
+ f\in\B_j(P),\quad
+ [\,f\circ\delta=f\ \ (\delta\in\Delta)\,]
+ \quad\Longleftrightarrow\quad
+ f=g\circ w\text{ for some }g\in\B_j(P).
+ \tag{2}
+\]
+A full free automorphism group \(\Delta\) of radius \(\rho\) is finite,
+contains the identity, is closed under composition, consists of
+polydisc automorphisms satisfying
+\(\|\delta_m-X_m\|\le\rho\), and has the exact freeness condition
+\(\delta(0)=0\Rightarrow\delta=\id\). These are precisely the five
+fields of \texttt{IsFreeAutGroup}; global freeness is not assumed.
+
+\paragraph{Composition and its norm.}
+An integral tuple with constants in the open polydisc acts on
+\(\B_j(P)\) with operator norm at most one. In a fixed coefficient,
+the tail of the defining sum tends to zero geometrically: if the
+constant norms are at most \(c<1\), terms of input degree \(n\) that
+contribute to output degree at most \(d\) have a factor bounded by
+\(c^{n-d}\). This also proves the ring, associativity and evaluation
+identities, by truncating the sums coefficientwise. If
+\(\|\tau_m-X_m\|\le s<1\), telescoping a monomial and taking those
+coefficientwise limits gives
+\[
+ \|f\circ\tau-f\|\le s\|f\|.                    \tag{3}
+\]
+The formal inverse theorem for a zero-constant integral tuple with unit
+Jacobian constructs its inverse degree by degree with integral
+coefficients. For a general polydisc automorphism, solve its zero by
+the contraction obtained from its invertible integral linear part and
+the terms of degree at least two, then translate the source by that
+zero. Thus the inverse is again a polydisc automorphism. Applying the
+two norm inequalities proves that composition by an automorphism is an
+isometry. This argument includes complete fields with the trivial norm,
+although the nontrivial maps used below force a nontrivial norm.
+
+\paragraph{A normalized tower basis, with its exact rank.}
+The accepted full \texttt{TowerProperties} theorem supplies the six
+source clauses, including every target fibre count. We will also use
+the following explicit part of its proof, restated to make the rank
+and constant basis vector transparent. For one map in (1), partition
+the powers of \(X_a\) by their residues modulo \(p\). Substitution of
+\(X_a^p\) gives an isometric bijection
+\[
+ \B_j(P)^p\longrightarrow\B_j(P),\qquad
+ (g_e)_{0\le e<p}\longmapsto
+       \sum_{e=0}^{p-1}X_a^e g_e(X_a^p,X_{\ne a}).
+\]
+Replacing \(X_a^p\) by \(X_a^p-\pi^{p-1}X_a\) changes this operator by
+one of norm at most \(|\pi|^{p-1}<1\). The inverse is the convergent
+geometric operator series on the complete space of bounded coefficient
+families. Thus every bounded series has a unique such decomposition,
+and its norm is the maximum of the coefficient-series norms. All
+coefficient families, including those not tending to zero, are covered.
+Composing these decompositions and the isometric automorphisms gives,
+for every tower \(w\) of length \(r\), a basis
+\[
+ b_1=1,b_2,\ldots,b_{p^r}\quad\text{of}\quad
+ \B_j(P)\text{ over }A_w=\{g\circ w:g\in\B_j(P)\}.
+ \tag{4}
+\]
+The basis is integral, the decomposition is isometric, and substitution
+identifies \(A_w\) with \(\B_j(P)\). The same construction works after
+every complete isometric field extension. In particular the fraction
+field degree is exactly \(p^r\), not merely an upper bound.
+
+The Jacobian of a tower has nonzero constant, and all its coefficients
+are bounded by that constant's norm. A series with this property has
+constant norm on the open polydisc; its reciprocal is bounded, as is
+seen by recursively inverting its constant-normalized integral unit.
+
+\section{Order-prime automorphisms are translations}
+\begin{theorem}[The entire order-prime translation predicate]
+\label{thm:c2-pff-quotient-order-p}
+Let \(P\) have the full maximal-valued-field record and characteristic
+\(p\). Let \(\tau\) be a polydisc automorphism, let \(a_0\) be a
+coordinate, and assume
+\[
+ \pi=\tau_{a_0}(0)\ne0,\qquad
+ \|\tau_m-X_m\|\le|\pi|\quad(m=1,\ldots,j),\qquad
+ (f\mapsto f\circ\tau)^p(X_m)=X_m.
+ \tag{5}
+\]
+There is an origin-fixing automorphism \(v\) with
+\[
+ v_m\circ\tau=v_m+\begin{cases}\pi,&m=a_0,\\0,&m\ne a_0,
+ \end{cases}
+ \qquad
+ \operatorname{Inv}(\{\tau\},A_{a_0,\pi}\circ v).
+ \tag{6}
+\]
+Thus the original \texttt{OrderPAutIsTranslation} holds, with the exact
+prescribed displacement norm and with bounded-series invariants.
+\end{theorem}
+\begin{proof}
+Put \(s=|\pi|<1\), let \(S(f)=f\circ\tau\), and put \(N=S-1\).
+The coordinate identity in (5) implies \(S^p=1\) on every bounded
+series by the composition identity, so \(N^p=0\). Equation (3) gives
+\(\|Nf\|\le s\|f\|\). Let \(h=X_{a_0}^{p-1}\), and set
+\[
+ q=\pi^{-(p-1)}N^{p-1}h.                       \tag{7}
+\]
+It is integral and invariant. To check that its constant is a unit,
+reduce coefficientwise modulo the maximal ideal of the valuation
+ring. On integral series the reduction of \(N/\pi\) is the derivation
+\[
+ D=\sum_m \overline{(\tau_m-X_m)/\pi}\,
+                         \frac{\partial}{\partial X_m}.
+ \tag{8}
+\]
+Indeed, expansion of each monomial leaves the first-order terms after
+division by \(\pi\); all terms of order at least two still have a
+factor \(\pi\). Coefficientwise geometric convergence proves the same
+assertion for every integral series. Consequently
+\(\bar q=D^{p-1}X_{a_0}^{p-1}\). Its constant is \((p-1)!=-1\), since
+the \(a_0\)-coefficient of \(D\) has constant one, and obtaining a
+constant from a monomial of degree \(p-1\) requires differentiating
+that monomial at every step. Hence \(q^{-1}\) is integral and invariant.
+
+Define
+\[
+ z=\frac{N^{p-2}h}{\pi^{p-2}q},\qquad
+ E(f)=\frac{N^{p-1}(hf)}{\pi^{p-1}q}.          \tag{9}
+\]
+Both are integral when \(f\) is integral. Moreover
+\(Sz=z+\pi\) and \(SE(f)=E(f)\). Put
+\[
+ v_{a_0}=z-z(0),\qquad
+ v_m=E(X_m)-E(X_m)(0)\quad(m\ne a_0).
+ \tag{10}
+\]
+These coordinates have zero constants. Their reduced linear terms are
+\[
+ \bar v_{a_0}=X_{a_0}+\text{terms of degree at least two},\qquad
+ \bar v_m=X_m-c_mX_{a_0}
+                    +\text{terms of degree at least two},
+ \tag{11}
+\]
+where \(c_m=\overline{(\tau_m-X_m)(0)/\pi}\). For (11), apply the
+Leibniz rule to \(D^{p-1}(X_{a_0}^{p-1}X_m)\): only the term with all
+derivatives on the first factor and the term with one derivative on
+\(X_m\) can contribute to degree one. The first gives \(-X_m\), the
+second gives \(c_mX_{a_0}\), and division by \(\bar q(0)=-1\) gives
+the displayed row. For \(z\), the lowest term of
+\(D^{p-2}X_{a_0}^{p-1}\) is \(-X_{a_0}\). This also covers \(p=2\).
+The matrix in (11) has determinant one. Thus \(v\) is the required
+origin-fixing automorphism and satisfies the translation identity.
+
+In the \(v\)-coordinates, use the elementary decomposition preceding
+(4). Every bounded series is uniquely
+\[
+ \sum_{e=0}^{p-1}v_{a_0}^e g_e(A_{a_0,\pi}(v)).
+\]
+Translation by \(\pi\) fixes the coefficient series. If a nonzero
+coefficient with largest index \(e>0\) occurs in an invariant series,
+the coefficient of \(v_{a_0}^{e-1}\) in its difference is
+\(e\pi g_e\ne0\), a contradiction to uniqueness. Thus exactly the
+coefficient with index zero remains. This proves (2) and (6).
+\end{proof}
+
+\section{Base change of the full invariant algebra}
+\begin{theorem}[The entire invariant base-change predicate]
+\label{thm:c2-pff-quotient-invariants-base-change}
+Assume \texttt{TowerProperties} at prime \(p\). Let \(P\) have the
+full maximal-valued-field record and characteristic \(p\). Let
+\(\rho<1\), let \(\Delta\) be a full free automorphism group of
+radius \(\rho\), and let \(w\) be a tower of length \(r\) satisfying
+\[
+ |\Delta|=p^r,\qquad\operatorname{Inv}(\Delta,w).
+\]
+For every isometric embedding \(i:P\to Q\) into a field with the full
+maximal-valued-field record, write \(w_Q=i_*w\) and
+\(\Delta_Q=i_*\Delta\). Then
+\(\operatorname{Inv}(\Delta_Q,w_Q)\), and, for every
+\(a,a'\in D_j(Q)\),
+\[
+ w_Q(a)=w_Q(a')\quad\Longleftrightarrow\quad
+ a'=i_*\delta(a)\text{ for some }\delta\in\Delta.
+ \tag{12}
+\]
+This is the complete \texttt{InvariantsBaseChange} statement.
+\end{theorem}
+\begin{proof}
+First prove (12) without presupposing the new invariant algebra. For
+any linear form \(\ell\) with coefficients in \(P\), the polynomial
+\[
+ F_\ell(T,X)=\prod_{\delta\in\Delta}
+                      (T-\ell(\delta(X)))                 \tag{13}
+\]
+has bounded coefficients in \(X\), each invariant under \(\Delta\).
+By (2) each coefficient is a bounded series in \(w\). If the two
+values of \(w_Q\) agree, the two specialized polynomials (13) agree.
+If \(a'\) were outside the finite orbit of \(a\), choose \(\ell\)
+so that \(\ell(a')\ne\ell(i_*\delta(a))\) for every \(\delta\).
+Such a form exists over the infinite field \(P\): each forbidden
+equality cuts out a proper linear subspace of \(P^j\), and a finite
+union of these does not cover \(P^j\), even though their coefficients
+are in \(Q\). But \(\ell(a')\) is a root of (13) specialized at
+\(a'\), hence at \(a\), a contradiction. The reverse implication
+holds because every coordinate of \(w\) is invariant.
+
+For the invariant algebra after base change, put
+\(B=\B_j(Q)\) and \(A=\{g\circ w_Q:g\in B\}\). The normalized
+basis (4) gives \([\Frac(B):\Frac(A)]=p^r\) and contains the vector
+one. The coefficient map preserves distinct automorphisms, so
+\(\Delta_Q\) consists of \(p^r\) distinct automorphisms of
+\(\Frac(B)\) fixing \(\Frac(A)\). The elementary finite-group
+fixed-field theorem therefore identifies their fixed field with
+\(\Frac(A)\). An invariant element of \(B\), expanded in (4), has
+zero coefficients on every basis vector except one after tensoring
+with \(\Frac(A)\); uniqueness then gives the same assertion before
+tensoring. Its coefficient on one belongs to \(A\). Thus it is a
+bounded series in \(w_Q\), with no normality or invariant-exactness
+assumption on an infinite coefficient algebra. Conversely such a
+series is invariant by composition.
+
+For clarity, the finite-group field theorem used here follows from
+linear independence of distinct field homomorphisms: for a group of
+\(d\) automorphisms, the fixed-field degree is \(d\). Applying it to
+a subgroup of order equal to the already established extension
+degree leaves no intermediate fixed field. It is a theorem about
+fields; no division by \(|\Delta|\) in characteristic \(p\) is used.
+\end{proof}
+
+\section{Constant displacement on a quotient}
+\begin{theorem}[The entire quotient-displacement predicate]
+\label{thm:c2-pff-quotient-constant-displacement}
+Let \(k\) be perfect of characteristic \(p\), and assume the full
+\texttt{TowerProperties}. Let \(P\) be any full large valued
+\(k\)-field, let \(\rho<1\), and let \(\Delta,\Gamma,\beta,w,\sigma\)
+satisfy all the original premises: \(\Delta\) and \(\Gamma\) are
+full free automorphism groups of radius \(\rho\),
+\(\Gamma\subset\Delta\), \(\beta\) is homogeneous everywhere with
+the group \(\Delta\), \(w\) is an Artin--Schreier tower,
+\(\operatorname{Inv}(\Gamma,w)\), and
+\(\sigma\in\Delta\setminus\Gamma\) normalizes \(\Gamma\) in the
+source's stated one-sided sense. There are a polydisc automorphism
+\(\tau\) and a coordinate \(a_0\) such that
+\[
+ w\circ\sigma=\tau\circ w,\qquad
+ 0<|\tau_{a_0}(0)|\le\rho,
+ \qquad\|\tau_m-X_m\|\le|\tau_{a_0}(0)|\quad\text{for every }m.
+ \tag{14}
+\]
+No order or cardinality condition on \(\Gamma\) beyond the original
+premises is added. This is \texttt{ConstantDisplacementOnQuotient}.
+\end{theorem}
+\begin{proof}
+The finite composition-closed sets of automorphisms are groups:
+cancellation is valid for automorphisms, and powers in the finite set
+provide inverses. The one-sided normalizing inclusion is equality by
+finite cardinality, so it holds also for \(\sigma^{-1}\).
+Each \(w_m\circ\sigma\) is \(\Gamma\)-invariant and integral.
+Equation (2) and the isometry of tower substitution give a unique
+integral \(\tau_m\) with \(w_m\circ\sigma=\tau_m\circ w\).
+The inverse construction using \(\sigma^{-1}\) gives an inverse
+tuple. The constants are \(w(\sigma(0))\), of norm at most
+\(\max_m|\sigma_m(0)|\le\rho<1\), since \(w\) is integral and
+zero at the origin. The Jacobian chain rule for the two inverse
+identities, or the chain rule with the constant-norm Jacobian of
+\(w\), shows that \(|\Jac\tau(0)|=1\). For the latter argument,
+\(|\Jac w(\sigma(0))|=|\Jac w(0)|\ne0\) and
+\(|\Jac\sigma(0)|=1\). Thus \(\tau\) is a polydisc automorphism.
+
+The vector \(w(\sigma(0))\) is nonzero. Indeed the points
+\(\delta(0)\), for \(\delta\in\Delta\), are all distinct: equality
+of two such points makes their quotient fix the origin. Choose a
+linear form separating \(\sigma(0)\) from the finite set
+\(\Gamma(0)\). The invariant product
+\[
+ f(X)=\prod_{\gamma\in\Gamma}
+             \bigl(\ell(\gamma(X))-\ell(\sigma(0))\bigr)
+\]
+vanishes at \(\sigma(0)\) and does not vanish at zero. It is bounded
+and invariant, so (2) rules out \(w(\sigma(0))=w(0)\).
+
+It remains to prove that the maximum displacement norm is achieved
+by a constant coefficient. For every finite subgroup \(H\subset\Delta\)
+and points in the open polydisc define the real number
+\[
+ d_H(x,y)=\sup\{|f(x)-f(y)|:
+                 f\text{ integral and }H\text{-invariant}\}.
+ \tag{15}
+\]
+The set is nonempty and bounded by one. For \(H=\Gamma\), equation
+(2) and isometric substitution give exactly
+\[
+ d_\Gamma(x,y)=\max_m|w_m(x)-w_m(y)|.          \tag{16}
+\]
+The inequality from right to left uses the coordinates \(w_m\);
+the other one uses the Lipschitz bound for an integral series in the
+coordinates \(w\).
+
+Apply the full homogeneity of \((\beta,\Delta)\) over \(P\) itself
+at any \(x\in D_j(P)\). It gives an isometric coefficient-field
+automorphism and a polydisc automorphism taking zero to \(x\),
+conjugating the whole finite group to itself in both directions.
+This semilinear conjugacy transports the integral invariant algebra
+of \(\Gamma\) isometrically to that of some subgroup
+\(H\subset\Delta\), and transports the pair
+\((x,\sigma(x))\) to \((0,\delta(0))\) for some
+\(\delta\in\Delta\). Consequently
+\[
+ d_\Gamma(x,\sigma(x))\in
+ \{d_H(0,\delta(0)):H\text{ a subgroup of }\Delta,
+                                      \ \delta\in\Delta\}.
+ \tag{17}
+\]
+This is a finite set. The transport follows directly from the two
+conjugacy identities: composing an invariant function with the
+coordinate automorphism and applying the inverse coefficient
+isometry is a bijection of the two integral invariant algebras, and
+evaluation at the two indicated points is preserved in norm.
+This does not require the conjugacy to preserve \(\Gamma\) itself.
+
+Tower surjectivity on the open polydisc and (14), (16), (17) show that
+\[
+ z\longmapsto\max_m|\tau_m(z)-z_m|             \tag{18}
+\]
+takes only finitely many values on \(D_j(P)\). We spell out the
+maximum-modulus step. For any finite bounded tuple \(f\), put
+\[
+ F(t)=\max_{m,I}|f_{m,I}|t^{|I|},\qquad 0\le t<1.
+\]
+It is continuous, its value at zero is the maximum constant norm,
+and it tends to \(\max_m\|f_m\|\) as \(t\) tends to one. The tails
+converge uniformly on every compact subinterval of \([0,1)\).
+For every \(0<t<1\), choose a scalar of norm \(t\). The finitely many
+dominant monomials after that scaling have a nonzero reduction for
+at least one coordinate; choose residues avoiding its zero set.
+The residue field is infinite, since \(P\) is algebraically closed.
+This produces a point of coordinate norms \(t\) at which the maximum
+value is exactly \(F(t)\). Thus a strict inequality between the
+maximum coefficient norm and the maximum constant norm would yield
+infinitely many values by continuity. Applied to (18), it gives
+\[
+ \max_m\|\tau_m-X_m\|=\max_m|\tau_m(0)|.
+\]
+The latter maximum is positive, so choose \(a_0\) attaining it.
+The already proved constant bound gives (14).
+\end{proof}
+
+\section{The complete finite group quotient is a tower}
+\begin{theorem}[The entire tower-quotient predicate]
+\label{thm:c2-pff-quotient-is-tower}
+Let \(k\) be any field of characteristic \(p\). Assume the original
+three inputs \texttt{TowerProperties}, \texttt{OrderPAutIsTranslation}
+and \texttt{ConstantDisplacementOnQuotient}. For every full large
+valued \(k\)-field \(P\), every \(\rho<1\), and every full free
+group \(\Delta\) of radius \(\rho\) for which \((\beta,\Delta)\)
+is homogeneous everywhere, there are \(r,w\) such that
+\[
+ w\text{ is a tower of length }r,\qquad
+ |\Delta|=p^r,\qquad\operatorname{Inv}(\Delta,w),
+ \qquad r\ne0\Longrightarrow|\Jac w(0)|\le\rho^{p-1}.
+ \tag{19}
+\]
+This is the full \texttt{QuotientIsTower} producer, with its original
+ground-field hypotheses and Jacobian conclusion.
+\end{theorem}
+\begin{proof}
+The finite set is a group as above. It is a \(p\)-group. Otherwise
+Cauchy's theorem gives an element \(\delta\) of prime order
+\(\ell\ne p\). Put \(s=\max_m\|\delta_m-X_m\|\). If it is
+nonidentity then \(0<s\le\rho<1\). With \(N(f)=f\circ\delta-f\),
+equation (3) gives operator norm at most \(s\). Expanding
+\((1+N)^\ell-1\) on each coordinate, its first term is
+\(\ell N(X_m)\) and the remainder has norm at most \(s^2\).
+Since \(|\ell|=1\), vanishing of this operator would imply
+\(s\le s^2\), a contradiction. Hence \(|\Delta|=p^r\).
+
+Choose a normal series
+\[
+ 1=\Gamma_0\subset\Gamma_1\subset\cdots\subset\Gamma_r=\Delta
+\]
+with each successive quotient cyclic of order \(p\). Such a series
+is obtained inductively from a central subgroup of order \(p\) in
+each nontrivial finite \(p\)-group. The trivial group starts with
+the identity tower \(w_0=X\). Suppose \(w_i\) has length \(i\)
+and has exactly the \(\Gamma_i\)-invariants. Choose
+\(\sigma\in\Gamma_{i+1}\setminus\Gamma_i\). The full displacement
+input produces its induced automorphism \(\tau\) on \(w_i\), with
+maximum displacement attained at a nonzero constant of norm at most
+\(\rho\). Since \(\sigma^p\in\Gamma_i\), substitution injectivity
+implies \(\tau^p=\id\). The order-prime translation input gives an
+origin-fixing \(v\), a coordinate \(a\), and a scalar \(\pi\) such
+that \(0<|\pi|\le\rho\), and the \(\tau\)-invariants are the
+bounded series in \(A_{a,\pi}\circ v\).
+
+Set
+\[
+ w_{i+1}=A_{a,\pi}\circ v\circ w_i.
+\]
+This is a tower of length \(i+1\): first concatenate the length-zero
+tower \(v\), then the elementary length-one tower, using the original
+concatenation clause. A \(\Gamma_{i+1}\)-invariant series is first a
+series in \(w_i\), and its invariance under \(\sigma\) is, by
+injectivity, exactly invariance of that coefficient series under
+\(\tau\). Thus its bounded invariant algebra is precisely the one
+stated for \(w_{i+1}\). The reverse direction follows by the same
+identities. This proves the induction.
+
+The chain rule gives
+\(|\Jac w_r(0)|=\prod_{i<r}|\pi_i|^{p-1}\), because every inserted
+origin-fixing automorphism has unit Jacobian. For \(r>0\), one factor
+is at most \(\rho^{p-1}\) and every other factor is at most one.
+When \(r>0\), the nonzero scalar forces \(\rho>0\). If \(j=0\),
+the only tuple and hence the only group element is the identity;
+then \(r=0\) and the Jacobian bound is vacuous, regardless of the
+sign of \(\rho\). This proves the exact last clause of (19).
+\end{proof}
+
+\section{Homogeneity descends, including the generic clause}
+\paragraph{A descent calculation for conjugacies.}
+We first give the precise calculation used twice below. Work over a
+complete valued field. Let \(q,q'\) be towers with invariant groups
+\(H,H'\), let \(g\) be an isometric field automorphism, and let
+\(t\) be a polydisc automorphism satisfying the source's two-sided
+semilinear group conjugacy. Suppose \(q'\) is invariant under
+\(H'\), while the invariants of \(g_*H\) are the bounded series
+in \(g_*q\). Then each coordinate of \(q'\circ t\) is invariant
+under \(g_*H\). Consequently there is a unique bounded tuple \(u\)
+with
+\[
+ q'\circ t=u\circ g_*q.                       \tag{20}
+\]
+If both tower tuples are integral, substitution isometry gives
+\(\|u_m\|\le1\). Its constant is \(q'(t(0))\), which is in the
+open polydisc. If the constant Jacobian norms of \(q\) and \(q'\)
+are equal, the chain rule in (20) gives \(|\Jac u(0)|=1\).
+Thus \(u\) is a polydisc automorphism. If
+\(b=c\circ q\), \(b'=c'\circ q'\), and the original conjugacy
+satisfies \(b'\circ t=g_*b\), cancellation of the injective
+substitution by \(g_*q\) gives
+\[
+ c'\circ u=g_*c.                              \tag{21}
+\]
+If \(t(0)=0\), then \(u(0)=0\). These are full bounded-series
+identities, without a polynomial approximation.
+
+\paragraph{Taylor transport of a close automorphism.}
+Let \(G\) be the full source Gauss field, with completed field \(E\),
+embedding \(\psi\), orthonormal \(p\)-basis \(u_m=\psi(X_m)\), and
+Taylor map \(T:E\to E[[Z]]\). A bounded-series automorphism
+\(\delta\) with \(\|\delta-X\|\le\rho<1\) induces an isometric
+automorphism \(d\) of \(E\), by first extending from bounded series
+to fractions and then to the completion. Equation (3), the quotient
+identity and passage to limits give
+\[
+ |d(x)-x|\le\rho|x|\qquad(x\in E).            \tag{22}
+\]
+Put \(V_\delta=T(d(u))-u\). This is an integral automorphism tuple
+with displacement from \(Z\) at most \(\rho\).
+We need the exact identity
+\[
+ T(d(x))=T(x)\circ V_\delta.                   \tag{23}
+\]
+Here is a direct proof from the Gauss record. For every \(N=p^n\),
+the orthonormal basis gives a finite expansion
+\[
+ x=\sum_{0\le I_m<N}u^I c_I^N,
+                  \qquad |c_I|^N\le|x|.       \tag{24}
+\]
+The evaluation of \(T(x)\) at \(d(u)-u\) equals \(d(x)\): apply
+(24) to both maps, use \(T(u)=u+Z\), and bound the remaining
+difference by \(\rho^N|x|\), which tends to zero. This is the
+finite-Frobenius close-map argument and uses no density statement.
+Both sides of (23), as maps of \(x\), are ring maps with this same
+constant term and the same values on the \(p\)-basis. For any desired
+coefficient degree, choose \(N\) larger than that degree in (24).
+The \(N\)-th powers contribute only their constants below degree
+\(N\), so that coefficient is identical. This proves (23).
+
+In particular \(\delta\mapsto V_\delta\) preserves composition and
+is injective. Its constant-zero elements are only the identity,
+because \(V_\delta(0)=0\) implies \(d(u_m)=u_m\), hence
+\(\psi(\delta_m)=\psi(X_m)\) and \(\delta_m=X_m\).
+For later use, the linear coefficient identity is
+\[
+ [Z_a]T(\psi f)=\psi(\partial_a f)\quad(f\in G.O).
+ \tag{25}
+\]
+To verify it on every bounded series, partition its exponents modulo
+\(p^n\) and take coefficient roots in the perfect coefficient field
+\(P\); the resulting \(p^n\)-power decomposition is finite and
+bounded. Apply \(\psi\) and (24) with \(p^n>1\). Constants of
+\(P\) have zero nonconstant Taylor coefficients, since they have
+\(p^n\)-th roots for every \(n\). This proves (25), and the same
+argument proves every finite Hasse coefficient identity.
+
+\begin{theorem}[The entire homogeneous-quotient predicate]
+\label{thm:c2-pff-quotient-homogeneous}
+Let \(k\) be perfect of characteristic \(p\). Assume the original
+three full inputs \texttt{TowerProperties}, \texttt{InvariantsBaseChange}
+and \texttt{ExistsTowerFieldMap}. Let \((G,\beta)\) be any full
+homogeneous Gauss polydisc. Let \(\Delta,\rho,r,w,\beta'\) satisfy
+all the literal premises of \texttt{QuotientHomogeneous}: the
+underlying bounded-series group is free of radius \(\rho<1\),
+\((\beta,\Delta)\) is homogeneous everywhere, the full
+\texttt{GenericConjugateToOrigin} witness is given, \(w\) is a tower
+of length \(r\), its invariant group has cardinality \(p^r\),
+\(\operatorname{Inv}(\Delta,w)\), and
+\(\beta=\beta'\circ w\). Then \((G,\beta')\) has all four fields
+of the full homogeneous-polydisc record, with the same field and
+Gauss record. This is the entire original producer.
+\end{theorem}
+\begin{proof}
+The large-field clause is unchanged. For the Jacobian clause,
+\[
+ \Jac\beta=(\Jac\beta'\circ w)\Jac w.
+ \tag{26}
+\]
+Both known Jacobians have nonzero constant and all coefficients
+bounded by that constant's norm. Invert the bounded constant-normalized
+unit \(\Jac w\) in (26). Tower isometry then gives
+\[
+ \|\Jac\beta'\|\le
+ \frac{|\Jac\beta(0)|}{|\Jac w(0)|}
+ =|\Jac\beta'(0)|\ne0.
+\]
+This is exactly the required constant-norm Jacobian, including its
+nonzero constant assertion.
+
+For homogeneity everywhere, take any full large extension \(Q\),
+any isometric coefficient embedding and any \(a\in D_j(Q)\).
+Tower surjectivity gives \(x\in D_j(Q)\) with \(w_Q(x)=a\).
+Use the given group homogeneity at \(x\), obtaining the full
+semilinear conjugacy \((g,t)\) with \(t(0)=x\). Invariant base
+change supplies the invariants of the coefficient-changed group,
+also for the isometric embedding obtained by composing with \(g\).
+Apply (20) with \(q=q'=w_Q\). The two constant Jacobian norms agree.
+It gives an automorphism \(u\) with \(u(0)=a\), and (21) gives
+the exact conjugacy for \(\beta'_Q\). The target homogeneous record
+uses the empty group in this clause, so its two group conditions
+are vacuous; the original nonempty group was retained throughout
+the descent argument that constructs this conjugacy.
+
+We verify the generic clause separately. Let \(Q,\xi,g,t\) be the
+original \texttt{GenericConjugateToOrigin} witness. Thus \(t(0)=0\),
+and it conjugates the coefficient image of the original tuple to
+the \(\xi\)-image of its Gauss Taylor tuple, with exactly the two
+groups specified in the source. Write
+\(i=(\xi\circ\psi)|_P\). The tower-field-map input gives an
+isometric embedding \(\sigma:E\to E\), fixing \(P\), with
+\[
+ \sigma(\psi f)=\psi(f\circ w),\qquad
+ W=T(\psi w)-\psi w\text{ a tower of length }r,
+ \qquad T(\sigma x)=(\sigma_*T(x))\circ W.
+ \tag{27}
+\]
+Its exact degree assertion is retained, though (4) also supplies the
+degree needed below. Each \(d\) coming from \(\Delta\) fixes the
+image of \(\sigma\), first on bounded substituted series, then on
+fractions and their completion. Therefore (23) gives
+\[
+ W\circ V_\delta=W.                           \tag{28}
+\]
+The tuples \(V_\delta\) form a free group of radius \(\rho\) and
+cardinality \(p^r\), as proved above. After applying \(\xi\), they
+are exactly the target group in the original generic witness, not
+a replacement group. Formula (4) and the finite-group fixed-field
+argument in Theorem~\ref{thm:c2-pff-quotient-invariants-base-change}, applied
+to (28), show that their invariant bounded series are precisely
+the series in \(\xi_*W\). For this step no prior invariant identity
+for \(W\) is assumed: equality of the explicit degree and group
+cardinality proves it.
+
+The two tower Jacobian norms needed in (20) agree. Indeed (25) and
+the determinant identity give
+\[
+ |\Jac W(0)|=|\psi(\Jac w)|
+            =\|\Jac w\|=|\Jac w(0)|.          \tag{29}
+\]
+Coefficient embeddings and \(g\) preserve this norm. Apply (20)
+to the generic conjugacy, with source tower \(i_*w\), target tower
+\(\xi_*W\), and its actual groups. The source invariant algebra
+after composing \(i\) with \(g\) is supplied by invariant base
+change. This produces an origin-fixing automorphism \(u\).
+
+Set \(\xi'=\xi\circ\sigma\), an isometric embedding of the
+original Gauss field. It induces the same coefficient embedding
+\(i\), because \(\sigma\) fixes \(P\). From (27), using
+\(\beta=\beta'\circ w\), the target Taylor tuple in the original
+conjugacy factors as
+\[
+ \xi_*T(\psi\beta)
+       =\bigl(\xi'_*T(\psi\beta')\bigr)\circ\xi_*W.
+ \tag{30}
+\]
+Equations (21) and (30) now give the exact required generic
+conjugacy between \(i_*\beta'\) and
+\(\xi'_*T(\psi\beta')\), with coordinate tuple \(u\) fixing the
+origin. Both groups in the final homogeneous-polydisc record are
+empty. All four fields of that record have now been constructed.
+\end{proof}
+
+\section{Concrete closure, exposure and scope controls}
+The first theorem supplies \texttt{OrderPAutIsTranslation} without
+an extra producer. The third supplies
+\texttt{ConstantDisplacementOnQuotient} from the accepted tower
+theorem. The second supplies \texttt{InvariantsBaseChange} from
+that same theorem. Substituting these three results into the fourth
+and fifth supplies both requested concrete quotient inputs.
+The remaining original input of the fifth theorem,
+\texttt{ExistsTowerFieldMap}, is the separately frozen and root-reviewed
+complete theorem in the finite-fibre worker's tower-lattice packet;
+its exact binding is recorded separately. This text does not close
+the enclosing finite-pair row before the first-break, fibre base-change
+and other concrete input receipts have also been accepted.
+
+The following distinctions are part of the proof. Bounded coefficient
+series are not replaced by restricted series. Taking invariants in
+characteristic \(p\) is justified by the exact finite field degree and
+the basis vector one, never by an averaging factor \(1/p\). Freeness
+at all points is not assumed from freeness at the origin. The quotient
+displacement argument allows conjugacy to permute the subgroup, and
+uses the finite set of all transported subgroups. The generic
+homogeneity witness uses \(\xi\circ\sigma\); using the original
+\(\xi\) there would give the wrong Taylor tuple. The final Jacobian
+bound in (19) includes the case of the trivial group by its stated
+conditional form. Zero-dimensional tuples are included whenever
+their premise records exist; the order-prime statement itself already
+requires a coordinate \(a_0\).
+
+This is a statement-first derivation relative to the new current
+main source bodies. The exposure receipt retains the earlier
+elementary tower source proofs and the previously displayed
+order-prime discussion and entire displacement candidate proof.
+No mathematical comparison with the current main bodies, no kernel
+execution and no human-expert certification is claimed at this freeze.
+
+\section*{Comparison, classical inputs and version boundary}
+The five current main producer bodies were first read after the
+independent freeze at 04:19:08 UTC. The exact source comparison checks
+all five predicates and their full parameter order. The original
+order-prime producer uses divided differences and pivot coordinates;
+the present proof gives a normalized nilpotent-trace construction.
+The invariant-base-change source uses analytic fibre descent; the
+present proof gives orbit polynomials and the explicit free basis with
+constant vector one. The displacement spectrum, tower induction and
+both homogeneous clauses agree at their complete source scopes.
+
+The source-reading receipt distinguishes complete files from merely
+extracted definitions. The earlier scaffold display through line 975
+contained its \emph{entire} displacement proof, lines 932--973. The
+original frozen text understated that extent; it is preserved, and
+this successor corrects the record. No independent-proof credit is
+claimed for the order-prime or displacement targets. The conservative
+independence map records three targets relative to the disclosed
+accepted supports: invariant base change, the tower quotient and the
+homogeneous quotient.
+
+A root review of all 706 frozen lines identified one correction: in
+zero variables the entrywise radius bound is vacuous, so it cannot
+force the radius to be nonnegative. The corrected proof uses the
+nonzero scalar only when the tower length is positive and treats the
+zero-dimensional trivial group separately. No theorem hypothesis or
+conclusion was changed.
+
+For the classical fixed-field ingredient, the complete statement and
+proof of Stacks Project Lemma 9.21.6, Tag 09I3, were read. Its orbit
+polynomial method and finite-group degree theorem supply precisely the
+field-theoretic input used here; no bounded-series statement is
+attributed to that source. For the finite-group induction, Keith
+Conrad's \emph{Group Actions}, Theorems 5.1 and 5.4 (pages 22--23),
+were read with their complete proofs. The first is the central
+subgroup argument; the second is Cauchy's theorem via the cyclic action
+on tuples whose product is one. These classical ingredients do not
+establish the five compound analytic source targets on their own.
+No whole-statement human-source match or novelty claim is made.
+
+\begin{thebibliography}{9}
+\bibitem{c2-pff-quotient-stacks}
+The Stacks Project, Lemma 9.21.6 (Tag 09I3),
+\url{https://stacks.math.columbia.edu/tag/09I3};
+complete statement and proof inspected 10 December 2026.
+\bibitem{c2-pff-quotient-conrad}
+Keith Conrad, \emph{Group Actions}, Theorems 5.1 and 5.4,
+\url{https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf};
+complete proofs on pages 22--23 inspected 10 December 2026.
+\end{thebibliography}
+
+\end{document}

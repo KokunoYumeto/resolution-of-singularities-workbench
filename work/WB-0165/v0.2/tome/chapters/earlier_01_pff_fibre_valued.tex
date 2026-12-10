@@ -1,0 +1,227 @@
+\chapter{Isometric amalgamation of valued fields}
+\begingroup
+\expandafter\def\csname norm\endcsname#1{\left|#1\right|}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\small}
+
+\section{Status and exact scope}
+This supplement was written after the three independent finite-fibre,
+witness-topology and tower-lattice freezes, after reading the primary
+sources listed below, and after reading the source proofs of algebraic
+closedness of closures and existence of complete algebraically closed
+extensions. It is a targeted background verification, not a fourth
+independent freeze. It supplies the numerical isometry in the original
+\texttt{AmalgamationProperty}, the full \texttt{IsAlgClosedClosure}
+scope without completeness of the ambient field, and the common Gauss
+extension used in the frozen assembly. Abstract amalgamation of valuation
+rings alone would not yet prove these numerical assertions.
+
+\section{Gauss extensions and algebraically closed completions}
+\begin{lemma}[Arbitrary positive Gauss radii]\label{lem:c2-pff-fibre-valued-gauss}
+Let \(K\) be an ultrametric normed field and let \(r_1,\ldots,r_j>0\).
+On \(K[X_1,\ldots,X_j]\) the formula
+\[
+ \Bigl|\sum_I a_I X^I\Bigr|_r=\max_I |a_I|r^I
+\]
+is a multiplicative norm. It extends to the fraction field, preserving
+the given norm of \(K\). Isometric embeddings of coefficient fields
+extend isometrically with the same variables and radii.
+\end{lemma}
+\begin{proof}
+The ultrametric inequality is immediate. For two nonzero polynomials,
+choose the largest exponent in lexicographic order among the terms of
+maximum weighted norm in each polynomial. In the coefficient at the sum
+of these two exponents, their product is the unique term of maximal
+weighted norm. Indeed, any other product with that weight must use a
+maximal-weight term in each factor, and equality of the summed exponents
+and maximality in lexicographic order force both chosen exponents.
+Terms of smaller weight cannot cancel that product. The coefficient
+therefore has precisely the product norm. Division defines the norm on
+fractions. The same coefficient formula proves the embedding assertion.
+The case \(j=0\) is the original field.
+\end{proof}
+
+\begin{lemma}[Closure inside an arbitrary normed algebraically closed field]
+\label{lem:c2-pff-fibre-valued-closure}
+Let \(M\) be an ultrametric normed algebraically closed field and let
+\(C\subset M\) be an algebraically closed subfield. Its topological
+closure in \(M\) is an algebraically closed subfield. Completeness of
+\(M\) is not required.
+\end{lemma}
+\begin{proof}
+The closure is a subfield by continuity of the field operations,
+including inversion away from zero. Let \(f\) be a monic polynomial of
+degree \(n>0\) with coefficients in that closure, and let \(a\in M\)
+be any root. Given \(\varepsilon>0\), approximate its finitely many
+nonleading coefficients by elements of \(C\) closely enough that the
+resulting monic polynomial \(g\in C[T]\) satisfies
+\(\norm{g(a)}<\varepsilon^n\). For example a coefficient error less
+than \(\varepsilon^n/\max(1,\norm a)^n\) suffices. Split
+\(g=\prod_{i=1}^n(T-c_i)\) in \(C\). The product identity
+\(\norm{g(a)}=\prod_i\norm{a-c_i}\) gives some
+\(\norm{a-c_i}<\varepsilon\). Hence every such root lies in the
+closure, which proves the assertion.
+
+This is also the exact root-approximation argument in
+\texttt{CompleteValuedFields/AlgClosedClosure.lean}, where the displayed
+coefficient tolerance is made slightly smaller so that the ordinary
+triangle inequality alone suffices. Conrad's completion theorem
+\cite[Theorem 1.1 and its proof, pp.~1--2]{bib:c2-pff-fibre-valued-conrad} gives the related
+classical completion result.
+\end{proof}
+
+\begin{theorem}[Complete algebraically closed isometric extension]
+\label{thm:c2-pff-fibre-valued-extension}
+Every ultrametric normed field \(N\), with arbitrary characteristic and
+possibly trivial norm, embeds isometrically in a complete ultrametric
+normed algebraically closed field.
+\end{theorem}
+\begin{proof}
+First complete \(N\). Extend its valuation to an algebraic closure by
+the maximal valuation-ring construction; Johnson proves that
+construction in \cite[Lemma 2.1, pp.~2--3]{bib:c2-pff-fibre-valued-johnson}. The extended value
+group is torsion over the original one. To see this directly, for an
+algebraic nonzero element apply the valuation to a polynomial relation:
+the least value among the nonzero terms occurs at least twice, so a
+nonzero integer multiple of its value is a value of the base field.
+Consequently the extended valuation has a unique embedding in the
+rational span of the original real value group that preserves the
+original values. Thus the extension is numerical and isometric.
+
+If the original norm is nontrivial, complete this algebraic closure.
+Conrad's Theorem~1.1 proves that the result is algebraically closed. Its
+proof applies here because the base was first completed. If the original
+norm is trivial, its algebraic closure with the trivial norm is already
+complete: every Cauchy sequence is eventually constant. This also covers
+the zero-dimensional Gauss extensions. The source theorem
+\texttt{existsIsometricCompleteAlgClosed} has precisely these two cases.
+\end{proof}
+
+\section{Numerically isometric amalgamation}
+\begin{theorem}[The full real-valued amalgamation predicate]
+\label{thm:c2-pff-fibre-valued-amalgamation}
+Let \(N,N_1,N_2\) be normed fields, with \(N_1,N_2\) ultrametric, and
+let \(g_i:N\to N_i\) be isometric field embeddings. There are a
+complete ultrametric algebraically closed field \(S\) and isometric
+embeddings \(f_i:N_i\to S\) satisfying \(f_1g_1=f_2g_2\).
+No completeness or algebraic closedness assumption is imposed on the
+three given fields, and no nontriviality assumption on their norms is
+needed.
+\end{theorem}
+\begin{proof}
+The norm on \(N\) is ultrametric because it is induced by \(g_1\).
+Adjoin a common formal variable \(u\) to all three fields with Gauss
+norm \(\norm u=\exp(-1)\), using Lemma~\ref{lem:c2-pff-fibre-valued-gauss}. Johnson's
+valued-field amalgamation theorem \cite[Theorem 3.1, pp.~3--4]{bib:c2-pff-fibre-valued-johnson}
+supplies an abstract valued field \(L\) containing the two resulting
+extensions over the common \(N(u)\). Write its additive valuation as
+\(v:L^\times\to\Gamma\), and put \(e=v(u)>0\). At this stage
+\(\Gamma\) need not be a subgroup of \(\mathbb R\).
+
+Define the subring and its ideal
+\[
+ \begin{aligned}
+ R&=\{0\}\cup\{x\in L^\times:v(x)\geq-ne
+                  \text{ for some }n\in\mathbb N\},\\
+ I&=\{0\}\cup\{x\in L^\times:v(x)>ne
+                  \text{ for every }n\in\mathbb N\}.
+ \end{aligned}
+\]
+The valuation inequalities show that \(R\) is a ring and \(I\) an
+ideal. An element of \(R\setminus I\) has value between \(-ne\)
+and \(ne\) for some \(n\), so its inverse belongs to \(R\).
+Thus \(F=R/I\) is a field. A nonzero residue class has a well-defined
+value in the convex subgroup
+\[
+ \Delta=\{\gamma\in\Gamma:-ne\leq\gamma\leq ne
+                      \text{ for some }n\in\mathbb N\}:
+\]
+changing its representative by an element of \(I\) does not change
+that value, by the strict ultrametric equality.
+
+There is an order-preserving additive map
+\(\operatorname{st}_e:\Delta\to\mathbb R\) taking \(e\) to
+\(1\). Explicitly, it is the Dedekind cut defined by all rational
+\(m/n\) for which \(me\leq n\gamma\), with \(n>0\).
+The bounds defining \(\Delta\) make this cut finite. Rational lower
+and upper approximations show additivity; its kernel is exactly the
+infinitesimal convex subgroup. Therefore
+\[
+ |\bar x|=\exp\bigl(-\operatorname{st}_e(v(x))\bigr),
+ \qquad |0|=0,
+\]
+is a real-valued ultrametric field norm on \(F\).
+
+For \(x\in N_i(u)^\times\), the inequalities
+\(me\leq n v(x)\) in \(\Gamma\) are exactly the original
+inequalities \(m\leq-n\log\norm x\), since the abstract embeddings
+preserve the valuation ordering and \(\norm u=\exp(-1)\).
+Hence \(x\) has finite value, survives in \(F\), and its new norm is
+exactly its original norm. Both maps into \(F\) are consequently
+isometric and agree over \(N(u)\). Apply
+Theorem~\ref{thm:c2-pff-fibre-valued-extension} to \(F\) and restrict to \(N_1,N_2\).
+
+This explicit passage through \(R/I\) is needed: an arbitrary abstract
+amalgam may have values infinitely small or large relative to \(e\).
+As a separate primary cross-check, Ben Yaacov proves a directly
+real-valued tensor-product construction when the common base is
+algebraically closed \cite[Lemma 7(iii) and Theorem 9, pp.~2--3]{bib:c2-pff-fibre-valued-ben}.
+That restricted-base theorem is not silently substituted for the full
+predicate proved above.
+\end{proof}
+
+\begin{corollary}[One ambient field and one Gauss tuple]
+\label{cor:c2-pff-fibre-valued-common}
+A set-sized family of isometric extensions of a common valued field
+can be embedded compatibly into one complete algebraically closed
+valued field \(\Omega\). For every finite tuple of positive radii it
+can then be included in a complete algebraically closed valued field
+\(H\) containing a common Gauss tuple \(x\) over \(\Omega\) of
+those radii. The copy of \(\Omega\) is closed in \(H\).
+\end{corollary}
+\begin{proof}
+Well-order the family and successively apply
+Theorem~\ref{thm:c2-pff-fibre-valued-amalgamation}, retaining the already constructed
+field. At a limit stage take the union with its consistent norm.
+Complete and algebraically close at the end by
+Theorem~\ref{thm:c2-pff-fibre-valued-extension}. Apply Lemma~\ref{lem:c2-pff-fibre-valued-gauss} over that
+\(\Omega\), and again Theorem~\ref{thm:c2-pff-fibre-valued-extension}. A complete
+isometric subspace of a metric space is closed. Thus the exact
+polynomial Gauss identity holds over a closed complete algebraically
+closed coefficient field, with all original embeddings still
+isometric. This supplies the common-ambient choice in the frozen
+assembly and the existence part of witness realization independence.
+\end{proof}
+
+\section{Primary lattice background and scope boundary}
+The independent orthogonal-basis lemma agrees with
+Chen--Moriwaki \cite[Lemma 1.2.29, Proposition 1.2.30 and Corollary
+1.2.31, printed pp.~59--61]{bib:c2-pff-fibre-valued-chen}: spherical completeness gives best
+approximation in an already orthogonal subspace, and induction gives an
+orthogonal basis. Their entire cited proof was read after the tower
+freeze. Norm-surjectivity gives the orthonormal rescaling used there.
+The attained determinant and exact finite-coordinate limit arguments
+remain the separately frozen arguments, with the previously accepted
+affine-product compactness theorem as their named input.
+
+These background results close the ambient, closure and Gauss-extension
+interfaces only. The four concrete first-break, quotient and
+base-change producers still require their own exact comparisons; no
+unconditional finite-fibre or full PFF claim is made here.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{bib:c2-pff-fibre-valued-conrad} Brian Conrad, \emph{Completion of algebraic closure},
+Math 248A handout, Theorem 1.1 and proof, pp.~1--2.
+\url{https://math.stanford.edu/~conrad/248APage/handouts/algclosurecomp.pdf}.
+\bibitem{bib:c2-pff-fibre-valued-johnson} Will Johnson, \emph{Amalgamating valued fields},
+29 May 2015, Lemma 2.1 and Theorem 3.1, pp.~2--4.
+\url{https://math.berkeley.edu/~willij/drafts/amalgamating.pdf}.
+\bibitem{bib:c2-pff-fibre-valued-ben} Ita\"i Ben Yaacov, \emph{Tensor products of valued fields},
+arXiv:1302.1381v3, 12 October 2014, Lemmas 4, 7--8 and Theorem 9.
+\url{https://arxiv.org/pdf/1302.1381}.
+\bibitem{bib:c2-pff-fibre-valued-chen} Huayi Chen and Atsushi Moriwaki,
+\emph{Arakelov Geometry over Adelic Curves}, version of 5 October 2019,
+Lemma 1.2.29, Proposition 1.2.30 and Corollary 1.2.31, pp.~59--61.
+\url{https://webusers.imj-prg.fr/~huayi.chen/Recherche/adelic_curve.pdf}.
+\end{thebibliography}\endgroup
+\endgroup

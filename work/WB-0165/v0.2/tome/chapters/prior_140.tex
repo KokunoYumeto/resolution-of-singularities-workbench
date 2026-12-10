@@ -1,0 +1,626 @@
+\chapter{Formal radii over a Frobenius ground}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section{Formal-flow radii over an arbitrary finite Frobenius ground}
+
+
+This packet targets all six clauses of
+\texttt{LogResolution/StableChartRefinement/FormalFlow.lean},
+\texttt{FormalFlowRadiusProperties}, with its literal hypotheses.
+Let \(k\) satisfy the source class \texttt{IsPerfectPrimeField}, let
+\(\Omega\) be complete, algebraically closed, and nonarchimedean with its
+\(k\)-algebra structure, and assume \texttt{IsLargeHahnField}\((k,\Omega)\).
+Let \(\kappa\subset\Omega\) be any subfield, \(L\) an intermediate field
+over \(k\), and \(A\) a \texttt{FormalFlow}\((L)\).
+Assume \(A.\mathrm{IsAffineOver}(\kappa)\) and \(\mathrm{IsSmall}(L)\).
+No perfectness of \(\kappa\) is assumed.
+
+The literal flow record supplies a \(k\)-algebra homomorphism
+\(\tau:L\to L[[T]]\) with constant term the identity, a cap
+\(0<c<1\), a bounded centered affine coefficient ring \(S_g\), stability
+of \(S_g\) under every coefficient operator, a finite absolute field
+\(p\)-basis \(t_1,\ldots,t_D\) lying in \(S_g\) whose \(p\)-monomials also
+span \(S_g\), and polynomial \(\tau(t_i)\).
+Here \(p=\operatorname{char}(\Omega)>0\).
+It also supplies a law constant \(b\in L\), \(|b|\leq1\),
+\(\tau(b)=b\), and the displayed formal group law
+\(U+V+bUV\), including its coefficient identities.
+All this data is part of the source record, not an added assumption.
+
+Write \(\tau_e(f)=[T^e]\tau(f)\), and let
+\[
+ \mathcal B(t):\quad
+ |\tau_e(f)|t^e\leq|f|\quad(f\in L,\ e\geq0),\qquad
+ r=\min\bigl(c,\sup\{t\in[0,1]:\mathcal B(t)\}\bigr).
+\]
+The six targets are the following.
+\begin{theorem}[The endpoint coefficient bound]\label{thm:scf-grounded-radius-endpoint}
+\(\mathcal B(r)\).
+\end{theorem}
+
+\begin{theorem}[Positive radius]\label{thm:scf-grounded-radius-positive}
+If \(L\) is full in the exact source sense and
+\(\mathrm{HasLocalMonomialization}(\kappa,L)\), then \(r>0\).
+\end{theorem}
+
+\begin{theorem}[A finite upper-radius witness]\label{thm:scf-grounded-radius-finite-upper}
+If \(r>0\), then for every real \(g>1\) there is a finite
+\(S\subset L\) such that every source pushforward \(A'\) along a
+\(k\)-algebra embedding \(Q:L\to\Omega\), with field range \(L'\),
+has radius \(r'<rg\) whenever \(|Qf|=|f|\) for all \(f\in S\).
+The pushforward has the same cap and the transported coefficient operators,
+exactly as in \texttt{FormalFlow.IsPushforward}.
+\end{theorem}
+
+\begin{theorem}[A finite tight-radius witness]\label{thm:scf-grounded-radius-tight-upper}
+If \(A\) is tight at \(r\), then there is a finite \(S\subset L\)
+such that every such pushforward preserving the norms on \(S\) has
+radius \(r'\leq r\).
+Tightness means that some \(f\ne0\) and \(e>0\) satisfy
+\(|\tau_e(f)|r^e=|f|\).
+\end{theorem}
+
+\begin{theorem}[The corank-zero radius alternative]\label{thm:scf-grounded-radius-corank-zero}
+If \(\mathrm{HasLocalMonomialization}(\kappa,L)\) and
+\(\neg\mathrm{CorankPos}(\kappa,L)\), then \(A\) is tight at \(r\)
+or \(r=c\).
+\end{theorem}
+
+\begin{theorem}[The grounded flow family]\label{thm:scf-grounded-radius-family}
+For every finite unit Gauss tuple \(a\) over \(L\), every index
+\(j\) in that tuple, and every \(z\in L\) with
+\(\tau(z)=z\) and \(|z|\leq r\), there exists an
+\(\mathrm{AutomorphismFamily}(\kappa,L,a)\), denoted \(\Phi\), with
+\[
+ \Phi.g(f)=\sum_{e\geq0}\tau_e(f)(za_j)^e\qquad(f\in S_g),
+ \qquad \Phi.g(z)=z.
+\]
+It is a source \(\mathrm{IsFlowFamily}\), has the source
+\(\mathrm{HasGroupLaw}\), and is residually trivial if \(A\) is not tight
+at \(|z|\). The full family record is required: the automorphism is
+isometric, fixes every \(a_i\), preserves the grounded sharp closure
+of \(L(a)\), and has one strict uniform bound on its displacement of
+the entire ground \(\kappa\).
+\end{theorem}
+
+The corank, chart, fullness, sharp-closure, and family records are the
+restored exact definitions. Empty dimensions and the case \(z=0\) are
+included. No spherical completeness, perfect-ground reduction, or
+étale standard-model hypothesis from the SC flow record is substituted.
+
+\paragraph{Statement-first boundary.}
+The writer has read the exact definitions in
+\texttt{FormalFlow.lean}, \texttt{AutomorphismFamily.lean},
+\texttt{ValuationCharts.lean}, and the corresponding SC definitions
+to identify their difference. The SCF producer bodies for the radius
+and flow-family claims have not been read. The short final Hahn assembly
+in \texttt{StableTranslationChart.lean} was accidentally exposed earlier
+and is separately recorded; it does not contain these producer proofs.
+The accepted finite-chart monomial-extraction result B4 and H1--H3 are
+available at their recorded scopes. The new proof must supply its own
+imperfect-ground family construction.
+
+
+
+\section{The complete grounded formal-flow radius theorem}
+
+
+\paragraph{Scope and proof boundary.}
+We prove all six clauses of the frozen statement packet, at the exact scope
+of \texttt{FormalFlowRadiusProperties} in
+\texttt{LogResolution/StableChartRefinement/FormalFlow.lean}.
+The ground \(\kappa\) is not assumed perfect. The source class
+\texttt{IsPerfectPrimeField}\((k)\) includes positive prime characteristic;
+write that characteristic as \(p\). The ambient field \(\Omega\) is complete,
+algebraically closed and nonarchimedean, and satisfies the source large-Hahn
+axioms. We use the exact affine model, fullness, chart, grounded sharp-closure
+and automorphism-family definitions. The fifteen previously checked SCF
+foundations supply B2 and B4 below. No SC perfect-base flow record is used.
+
+This complete derivation is written before reading the SCF radius or
+flow-family producer bodies. A separate earlier working derivation is
+preserved unchanged. The bounded extension to a Gauss field and the finite
+sharp certificates are expanded here; the working file was not an accepted
+proof. Earlier exposure of unrelated final Hahn/chart assembly adapters is
+recorded separately. No independent-before-exposure claim is made for those
+adapters.
+
+\subsection{Consequences of the literal input record}
+The centered affine ring \(S_g\) is bounded, contains \(\kappa\), and has
+fraction field \(L\). Thus \(\kappa\) is trivially valued: if \(c\ne0\),
+both \(c,c^{-1}\) are bounded and hence \(|c|=1\). Its Frobenius is finite
+by \texttt{IsAffineModel}. The field \(L\) is finitely generated over
+\(\kappa\). The record gives a finite absolute \(p\)-basis
+\(t_1,\ldots,t_D\), lying in \(S_g\), all of whose flow expansions are
+polynomials. Write
+\[
+ \tau(f)=\sum_{e\geq0}\tau_e(f)T^e,
+ \qquad \tau_0(f)=f.
+\]
+Every \(\tau_e\) maps \(S_g\) into \(S_g\). The cap \(c\) satisfies
+\(0<c<1\). The law constant \(b\) has \(|b|\leq1\), is fixed by the
+flow, and the coefficient identities state the formal composition law
+\(U+V+bUV\). We retain the source's absolute, rather than relative,
+\(p\)-basis.
+
+\subsection{Clause one: the closed radius endpoint}
+Let
+\[
+ E=\{t\in[0,1]: |\tau_e(f)|t^e\leq|f|
+                 \text{ for every }f\in L,\ e\geq0\}.
+\]
+This is a nonempty closed lower interval. It contains zero by the constant
+coefficient identity, and each displayed inequality is closed and monotone
+in \(t\). Compactness of \([0,1]\) therefore puts \(s=\sup E\) in \(E\).
+The source radius is \(r=\min(c,s)\), so \(r\in E\). This proves clause
+one without using the affine, fullness, or large-field hypotheses. In
+particular it applies to every pushed flow, whether or not its affine
+model has been specified.
+
+\subsection{Clause two: a positive radius under fullness}
+The \(p\)-monomials in \(t\) form a basis of \(L\) over \(L^p\).
+Apply literal fullness to this finite family. Shrinking its positive
+constant if necessary gives \(0<c_0\leq1\) such that the unique expansion
+\[
+ f=\sum_{I<p}t^I a_I^p
+ \quad\text{satisfies}\quad |a_I|^p\leq c_0^{-1}|f|.
+\]
+Repeatedly expanding the coefficients gives, for \(q=p^n\), the expansion
+\(f=\sum_{I<q}t^I a_I^q\), with
+\[
+ |a_I|^q\leq c_0^{-(1+p+\cdots+p^{n-1})}|f|
+           =c_0^{-(q-1)/(p-1)}|f|.                 \tag{R2}
+\]
+Every coefficient of every \(\tau(t_i)\), and consequently of every
+\(\tau(t^I)\), is bounded by one. Given \(e>0\), choose the smallest
+\(q=p^n>e\). Then \(q\leq pe\). In characteristic \(p\), the coefficient
+of degree \(e<q\) in \(\tau(a_I)^q\) can only use its constant term.
+Thus (R2) gives
+\[
+ |\tau_e(f)|\leq c_0^{-(q-1)/(p-1)}|f|
+ \leq \bigl(c_0^{-p/(p-1)}\bigr)^e|f|.
+\]
+Hence \(c_0^{p/(p-1)}>0\) is an admissible scale in \([0,1]\), and its
+minimum with the cap is positive. This proves clause two; its local
+monomialization premise was not needed. If \(D=0\), the same expansion
+has a single term for every \(q\), and all positive coefficient operators
+vanish. No nonempty-basis assumption has been used.
+
+\subsection{Clauses three and four: finite pushforward witnesses}
+Assume first \(r>0\), and let \(g>1\). If \(r=c\), every pushed radius
+is at most its unchanged cap \(c<rg\); take the empty witness set.
+Otherwise choose
+\[
+ r<t<\min(c,rg).
+\]
+Since \(r<c\), the uncapped supremum is \(r\), and \(t\notin E\).
+There are therefore \(f\ne0\) and \(e>0\) with
+\( |\tau_e(f)|t^e>|f|\). Take the finite subset of \(L\)
+\(S=\{f,\tau_e(f)\}\). The source pushforward identity transports
+this coefficient exactly. Norm preservation on \(S\) gives the same
+strict violation at \(t\) in every pushed flow. By clause one for that
+flow, its radius \(r'\) must be less than \(t\), and hence less than
+\(rg\). This proves clause three, with no restriction on the other
+coefficients of the embedding.
+
+If \(f\ne0,e>0\) witness tightness at \(r\), use the same two-element
+set. In a pushed flow, the endpoint bound gives
+\[
+ |\tau_e(f)|(r')^e\leq|f|=|\tau_e(f)|r^e.
+\]
+The coefficient is nonzero, and strict monotonicity of the positive power
+on nonnegative real numbers gives \(r'\leq r\). This proves clause four.
+An alleged tight witness at zero is impossible, so no division by a
+vanishing radius has occurred.
+
+\subsection{Clause five: corank zero and finite coefficient control}
+Assume local monomialization and nonpositive corank. Choose the affine
+\(\kappa\)-model whose centered localization is \(S_g\), and apply local
+monomialization to obtain a chart \(C\) over that model which is itself
+centered of finite type over \(\kappa\). Denote its ring by \(R\), its
+boundary coordinates by \(x_1,\ldots,x_q\), its other small coordinates
+by \(y_1,\ldots,y_h\), and its residue coordinates by \(W\).
+
+\paragraph{The number of other small coordinates is zero.}
+For any finitely generated field extension \(F/\kappa\), finite Frobenius
+of \(\kappa\) implies
+\[
+ \log_p[F:F^p]=d_\kappa+\operatorname{trdeg}_\kappa F,
+ \qquad [\kappa:\kappa^p]=p^{d_\kappa}.           \tag{R3}
+\]
+Indeed this is immediate for a rational function field. Passing through a
+finite extension preserves the absolute Frobenius degree, because
+\([F^p:E^p]=[F:E]\), and cancellation in the two finite degree towers
+gives \([F:F^p]=[E:E^p]\). A transcendence basis proves (R3).
+
+The residue field \(R/\mathfrak m\) is finitely generated over
+\(\kappa\). The chart's residue-integrality condition makes the full
+valuation residue field algebraic over it: reduce the monic polynomial
+provided for each bounded field element. Thus the two residue fields
+have the same transcendence degree over \(\kappa\). The residue
+\(p\)-basis clauses give
+\(s=d_\kappa+\operatorname{trdeg}_\kappa(R/\mathfrak m)\).
+The field \(p\)-basis clause gives
+\(q+h+s=d_\kappa+\operatorname{trdeg}_\kappa L\).
+Since \(q\) is the valuation's rational rank, subtraction gives
+\[
+ h=\operatorname{trdeg}_\kappa L-\operatorname{ratrank}(vL)
+       -\operatorname{trdeg}_\kappa\widetilde L.
+\]
+Here \(\kappa\subset L\), so the source's adjoining-ground operation
+changes no field. The natural-number corank equals the displayed
+nonnegative integer \(h\). The hypothesis therefore gives \(h=0\).
+
+\paragraph{The field basis is a ring basis on this chart.}
+The local ring \(R\) is Noetherian and finite over \(R^p\), since it
+is a localization of a finite-type algebra over the \(F\)-finite ground.
+Its maximal ideal is generated by \(x,y\). The residue spanning clause
+says that modulo this maximal ideal every element is a linear combination
+of the \(W\)-monomials of exponents below \(p\), with coefficients that
+are \(p\)-th powers of lifts in \(R\).
+
+The ideal \(\mathfrak m_{R^p}R\) is
+\((x_1^p,\ldots,x_q^p,y_1^p,\ldots,y_h^p)\).
+Modulo this ideal the maximal ideal is nilpotent. Successively reducing
+coefficients in its finite filtration shows that all coordinate monomials
+in \(x,y,W\), with each exponent below \(p\), span the quotient over
+\(R^p/\mathfrak m_{R^p}\). Nakayama applied to the finite
+\(R^p\)-module \(R\) lifts this to spanning in \(R\).
+The field \(p\)-basis clause supplies independence and uniqueness of
+the coefficient roots, because \(R\) is a domain. Thus the complete
+finite ring \(p\)-basis hypothesis of B2 and B4 holds.
+
+The norm on \(\Omega\) is surjective onto the positive reals: apply the
+large-field Gauss-variable axiom to the small prime field with one
+arbitrary positive radius. All boundary coordinates are nonzero and
+small. With \(h=0\), any bounded map uniformly near the inclusion that
+fixes \(x,W\) is the inclusion by B2. Apply B4 with bound \(|u|\) to
+any \(u\in R\). It gives a finite set \(E_u\subset\mathbb N^q\) and
+coefficients \(a_\alpha\in R\) such that
+\[
+ u=\sum_{\alpha\in E_u}a_\alpha x^\alpha,
+ \qquad |x^\alpha|\leq|u|.                       \tag{R4}
+\]
+For zero one may use the empty set; for a nonzero element no nonempty-set
+assumption is needed beyond the B4 conclusion. The case \(q=0\) is
+included, with the single empty monomial equal to one.
+
+\paragraph{A finite element test.}
+Choose finitely many generators for an affine \(\kappa\)-model whose
+centered localization is \(R\). Express each nonzero selected generator,
+and each boundary coordinate \(x_i\), as a ratio of two nonzero elements
+of \(S_g\). Let \(F_0\subset S_g\setminus\{0\}\) be the finite set of
+all these numerators and denominators. For \(0<t<1\), we claim that
+norm nonincrease on all of \(L\) is equivalent to
+\[
+ |\tau_e(f)|t^e\leq|f|
+          \quad(f\in F_0,\ e\geq0).             \tag{R5}
+\]
+Necessity is immediate. For sufficiency, give formal series the weighted
+coefficient bound \(\sup_e|a_e|t^e\). Products preserve its unit ball.
+A formal series of constant coefficient one with all weighted coefficients
+bounded by one has an inverse with the same bound, by coefficient
+recursion. This assertion concerns formal coefficients and requires no
+convergence at the boundary, and \(t\) need not be a field norm.
+
+Condition (R5) makes the normalized expansions of each selected numerator
+and denominator bounded. Their ratios give bounded expansions of the
+finite affine generators and of each \(\tau(x_i)/x_i\).
+Every ground coefficient also has bounded expansion, since it belongs to
+\(S_g\) and all its coefficient operators are bounded there. Hence the
+entire affine model has bounded expansions. Its norm-one denominators
+have bounded formal inverses, so the same is true on its centered
+localization \(R\).
+Now (R4) gives
+\[
+ \|\tau(u)\|_t\leq\max_{\alpha\in E_u}|x^\alpha|\leq|u|
+                      \qquad(u\in R).
+\]
+For nonzero \(u\), its normalized expansion has constant coefficient
+one and bounded inverse. Taking fractions proves the required bound
+on all of \(L\), establishing the claim.
+
+Fix \(R_0<1\). The coefficients of each \(\tau(f)\), \(f\in F_0\),
+are bounded by one. Consequently, for all sufficiently large \(e\),
+\(R_0^e\leq|f|\), so those inequalities in (R5) are automatic for
+\(0\leq t\leq R_0\). On this interval admissibility is therefore
+specified by finitely many coefficient inequalities. Their
+positive-degree terms all hold for a sufficiently small positive \(t\).
+Thus the radius is positive in this corank-zero case even without an
+additional fullness premise.
+
+If \(r<c\), choose \(r<R_0<c\). At the upper endpoint \(r\) of the
+finite-inequality interval, some positive-degree inequality must be an
+equality. Otherwise all finitely many would remain true on a larger
+interval, contradicting the definition of \(r\). Its element of \(F_0\)
+is nonzero, so this is precisely a tight witness. Clause five follows.
+
+\subsection{Clause six: constructing the analytic flow and its inverse}
+Let \(a=(a_1,\ldots,a_N)\) be the unit Gauss tuple, let \(j\) be the
+chosen index, and write \(z\in L\) for the element whose ambient value
+is the specified scale. It is fixed by the flow, and \(|z|\leq r<c<1\).
+If \(z=0\), the identity automorphism has all required properties; its
+sharp-closure equality and linkage are immediate, and the group law uses
+zero coefficients. Hence suppose \(z\ne0\).
+
+Let \(E\) be the completion of the Gauss field \(L(U_1,\ldots,U_N)\),
+and let \(\mathcal A\subset E\) be the completion of the polynomial
+ring \(L[U]\) for its Gauss norm. It is the restricted-series algebra
+over the completion of \(L\). Define the two small parameters
+\[
+ u=zU_j,
+ \qquad v=-zU_j/(1+bzU_j).
+\]
+Both belong to \(\mathcal A\), have zero constant coefficient, and have
+Gauss norm \(|z|\); the second assertion uses \(|bz|<1\).
+For \(f\in S_g\), the two series
+\[
+ T(f)=\sum_{e\geq0}\tau_e(f)u^e,
+ \qquad S(f)=\sum_{e\geq0}\tau_e(f)v^e             \tag{R6}
+\]
+converge in \(\mathcal A\), since the coefficient elements are bounded
+and \(|z|<1\). The formal homomorphism identities make both ring maps.
+Clause one and \(|z|\leq r\) bound each term by \(|f|\). Their constant
+coefficient is \(f\), so the Gauss norm of each value is exactly \(|f|\).
+They therefore extend to isometric embeddings of the fraction field
+\(L\) into \(E\). Both fix \(b,z\) and the image of \(k\).
+
+Extend the two maps to \(L[U]\) by fixing \(U\). The ultrametric
+inequality gives norm nonincrease on this polynomial ring, even though
+its coefficients are moved. Hence each extends continuously to a ring
+homomorphism \(\overline T,\overline S:\mathcal A\to E\), again with
+norm nonincrease. At this stage no injectivity on \(\mathcal A\), and
+no extension to the rational Gauss field, has been assumed.
+
+For \(f\in S_g\), apply \(\overline S\) to \(T(f)\), and
+\(\overline T\) to \(S(f)\). Coefficient stability gives
+\(|\tau_m(\tau_e(f))|\leq1\); the resulting double series has terms
+bounded by \(|z|^{m+e}\), so all rearrangements and substitutions
+converge. The coefficient group-law identities and
+\(u+v+buv=0\) yield
+\[
+ \overline S(T(f))=f,
+ \qquad \overline T(S(f))=f.                     \tag{R7}
+\]
+The rational denominator \(1+bzU_j\) is a unit of \(\mathcal A\)
+fixed by both maps, so its use in this calculation is legitimate.
+
+We now prove isometry on \(L[U]\), the step required before passing
+to the fraction field. Given a polynomial \(Q\), choose
+\(h\in S_g\setminus\{0\}\) such that all coefficients of \(hQ\)
+belong to \(S_g\). Then \(T(hQ)\in\mathcal A\), and (R7), applied
+coefficientwise with \(U\) fixed, gives
+\(\overline S(T(hQ))=hQ\). Therefore
+\[
+ |h|\|Q\|=\|hQ\|\leq\|T(hQ)\|
+          =|h|\|T(Q)\|.
+\]
+The reverse inequality is the established polynomial bound, so
+\(\|T(Q)\|=\|Q\|\). The identical argument gives isometry for \(S\).
+They now extend to the rational field \(L(U)\) and its completion
+\(E\). On \(\mathcal A\) these extensions agree with the previously
+constructed bounded maps. Equation (R7) and the fixed variables show
+their compositions are the identity on the field generated by
+\(S_g,U\), hence on all of \(E\) by continuity. They are inverse
+isometric \(k\)-automorphisms of \(E\).
+
+The Gauss tuple identifies \(E\) isometrically with the closure of
+\(B=L(a)\) in \(\Omega\). The cardinality condition remains small
+after finitely many adjunctions: \(|B|\leq\max(|L|,\aleph_0)\).
+Restrict \(T\) to \(B\) and use the exact large-field extension axiom.
+It gives an isometric \(k\)-automorphism \(g\) of \(\Omega\) agreeing
+with \(T\) on \(B\), and in particular fixing all \(a_i\).
+Continuity and density imply that \(g\) and \(g^{-1}\) agree with
+\(T\) and \(S\) on the closure of \(B\). Thus both preserve that
+closure. For every \(c\in\kappa\), coefficient boundedness in (R6)
+gives the strict uniform ground bounds
+\[
+ |g(c)-c|\leq|z|<1,
+ \qquad |g^{-1}(c)-c|\leq|z|<1.                  \tag{R8}
+\]
+This verifies the isometry, parameter, and linkage fields of the family.
+It remains to verify the literal grounded sharp-closure field.
+
+\subsection{Finite certificates for moved field elements}
+We prove the following auxiliary assertion with the exact
+\texttt{PowerSeriesSystem} definition. Let \(B/\kappa\) be a finitely
+generated field extension, with \(\kappa\) trivially valued and
+\(F\)-finite. Let \(t\) be a finite absolute \(p\)-basis of \(B\).
+Suppose an embedding \(\sigma:B\to\Omega\) has image in the closure
+of \(B\), sends every \(t_i\) into \(B\), and satisfies one strict
+uniform bound \(|\sigma(c)-c|\leq\rho<1\) for \(c\in\kappa\).
+Then every finite list of elements \(\sigma(f)\), and all ground
+\(p\)-basis displacements, occur among the coordinates of one finite
+simple-zero system over \((\kappa,B)\).
+
+\paragraph{Ground Taylor evaluation.}
+Choose an absolute \(p\)-basis \(c_1,\ldots,c_d\) of \(\kappa\),
+and put \(\delta_i=\sigma(c_i)-c_i\). There is a ring homomorphism
+\[
+ \mathcal T:\kappa\longrightarrow\kappa[[D_1,\ldots,D_d]],
+ \qquad c_i\longmapsto c_i+D_i.
+\]
+For completeness, write the unique \(q=p^n\)-basis expansion
+\(c=\sum_{I<q}c_*^I a_I^q\), and replace \(c_*\) by \(c_*+D\).
+These polynomials are compatible modulo
+\((D_1^q,\ldots,D_d^q)\) as \(q\) increases, by the Frobenius
+expansion. Their inverse limit is \(\mathcal T\); finite-level
+addition and multiplication prove its homomorphism property.
+All coefficients lie in the trivially valued ground. Evaluating at
+\(\delta\) converges. Comparing with the expansion of \(\sigma(c)\),
+the coefficient errors are bounded by \(\rho^q\); the omitted Taylor
+terms have the same bound. Letting \(q\) tend to infinity proves
+\[
+ \sigma(c)=\mathcal T(c)(\delta)\qquad(c\in\kappa).       \tag{R9}
+\]
+If the ground basis is empty, the same argument says that the uniformly
+near ground embedding is the identity. If \(\rho=0\), the formula is
+its constant specialization.
+
+\paragraph{A finite separable presentation of the field.}
+The subfield \(F=\kappa(t)\) is \(F\)-finite. The \(p\)-independence
+of \(t\) in \(B\) gives \(\log_p[F:F^p]\geq D\), while (R3) applied
+to \(B/F\) and \([B:B^p]=p^D\) gives the reverse inequality and
+\(\operatorname{trdeg}_F B=0\). Thus \(B/F\) is finite.
+Every derivation over \(F\) vanishes: the absolute \(p\)-basis
+expansion expresses each element as \(\sum t^I a_I^p\).
+For a finite algebraic field extension this is equivalent to separability
+(the module of relative differentials vanishes exactly for a separable
+extension). Hence choose a primitive element \(\eta\), and, after
+clearing denominators, a polynomial
+\[
+ G(t,\eta)=0,\qquad G_\eta(t,\eta)\ne0,
+ \qquad G\in\kappa[T,Y].
+\]
+When the extension is trivial one may take \(\eta=0\) and \(G=Y\).
+All finitely many elements needed below are rational expressions in
+\(t,\eta\) over \(\kappa\).
+
+For each ground basis element write its absolute basis expansion
+\[
+ c_j=\sum_{I<p}t^I q_{jI}^{p},\qquad q_{jI}\in B.
+\]
+Introduce unknowns \(D_1,\ldots,D_d,\eta'\), inverse variables for
+the finitely many denominators appearing in these rational expressions
+and the selected outputs, and one variable for each output. Replace each
+ground coefficient in the rational expressions and in \(G\) by its
+series \(\mathcal T(c)(D)\), and replace \(t\) by the known tuple
+\(\sigma(t)\in B\). Use the equations
+\[
+ c_j+D_j=\sum_{I<p}\sigma(t)^I q_{jI}'{}^p,
+ \qquad G'=0,\qquad d_\ell' V_\ell-1=0,
+ \qquad Y_f-N_f'V_f=0.                          \tag{R10}
+\]
+Here primes mean the indicated substitution, with the rational denominators
+replaced by inverse variables; the equation \(G'=0\) is polynomial in
+\(\eta'\) and the ground-series symbols and involves no inverse variables.
+One can use a separate inverse variable for each denominator, so its
+polynomial \(d_\ell'\) involves only \(D,\eta'\).
+All these equations are polynomials over \(B\) in the unknowns and
+finitely many ground-series values, exactly as required by the source.
+
+The actual tuple is
+\(D=\delta,\eta'=\sigma(\eta),V_\ell=\sigma(d_\ell)^{-1}\),
+with outputs \(\sigma(f)\). It solves (R10) by (R9).
+Every coordinate lies in the closure of \(B\), and every designated
+series argument is one of the small coordinates \(D_j\).
+Order the variables as \(D,\eta',V,Y\). The first \(d\) equations
+have derivative the identity in \(D\) and zero derivative in every
+other unknown, because all terms on their right are \(p\)-th powers.
+The \(\eta'\)-diagonal derivative is \(\sigma(G_\eta)\ne0\).
+The inverse-variable equations have nonzero diagonal entries
+\(\sigma(d_\ell)\), and the output equations have diagonal entry one.
+Thus the full Jacobian is block triangular with nonzero determinant.
+This is precisely a finite \texttt{PowerSeriesSystem.IsSimpleZero}
+witness, including its closure and small-argument conditions. It proves
+the auxiliary assertion, not merely algebraicity of the values.
+
+\subsection{Preservation of the entire grounded sharp closure}
+For the flow, take \(B=L(a)\). Its absolute \(p\)-basis is the original
+flow basis together with the independent Gauss variables. For \(T\), the
+images of these basis elements belong to \(B\) because each \(\tau(t_i)\)
+is polynomial and the parameters are fixed. The same holds for \(S\),
+whose substitution parameter is rational in \(B\). The closure and
+uniform-ground assumptions of the auxiliary assertion follow from (R8)
+and the analytic construction. Hence finite lists of elements of \(g(B)\)
+and of \(g^{-1}(B)\), together with all corresponding ground-basis
+displacements, have the finite certificates just constructed.
+
+We spell out the passage from these values to an arbitrary sharp value.
+Let a finite system over \((\kappa,B)\) have simple zero \(y\) in the
+closure of \(B\). Applying \(g\), its polynomial coefficients become
+a finite list of elements of \(g(B)\). Choose a common finite certificate
+for that list and for the displacement tuple \(\delta\), as in (R10).
+For an original ground series \(\phi(X)=\sum_\alpha c_\alpha X^\alpha\),
+form the single ground series
+\[
+ \Psi(X,D)=\sum_\alpha\mathcal T(c_\alpha)(D)X^\alpha
+                \in\kappa[[X,D]].              \tag{R11}
+\]
+Since all its coefficients are in the trivially valued ground, it converges
+whenever both tuples of arguments are strictly small. At the actual tuple,
+(R9) and convergence give
+\(\Psi(g(y_{\rm arg}),\delta)=g(\phi(y_{\rm arg}))\).
+The same statement holds for derivatives in the old argument variables;
+termwise differentiation is valid inside the open unit polydisc.
+
+Stack the common coefficient certificate first, followed by the transformed
+original equations, replacing the finitely many moved polynomial
+coefficients by the corresponding inner output variables and the ground
+series by (R11). The inner equations do not involve the outer unknowns.
+The outer Jacobian block in the old variables is the image under \(g\)
+of the original nonzero-determinant Jacobian. Thus the stacked Jacobian
+is triangular with both diagonal determinants nonzero.
+All its coordinates lie in the closure of \(B\), which \(g\) preserves;
+the old designated arguments remain small by isometry, and \(\delta\)
+is small by (R8). It is therefore a literal simple-zero certificate over
+\((\kappa,B)\) for every coordinate of \(g(y)\).
+
+We have proved
+\(g(\operatorname{sharp}_\kappa B)\subset
+\operatorname{sharp}_\kappa B\). Repeating the construction for
+\(g^{-1}\) gives the reverse inclusion after applying \(g\).
+Since \(\kappa\subset B\), the ground intersection in the source
+\texttt{henselizationOver} definition is exactly \(\kappa\).
+Consequently this is the exact \texttt{hens\_eq} field of the required
+\texttt{AutomorphismFamily}, with arbitrary formal ground series retained.
+No polynomial-only or perfect-ground replacement has been made.
+
+\subsection{The flow identity, group law, and residual triviality}
+Formula (R6) evaluated at \(a\) is exactly the required convergent
+\texttt{IsFlowFamily} formula for \(f\in S_g\).
+The scale \(z\) is fixed. Any field element with the same ambient value
+as \(z\) is that same element of \(L\), so the second universal clause
+of \texttt{IsFlowFamily} follows as well.
+
+For the group law take the coefficient vector \(c_i'=0\) for \(i\ne j\)
+and \(c_j'=bz\). It has norms at most one. Let \(a',a''\) be the two
+jointly Gauss tuples in the source \texttt{HasGroupLaw} predicate and
+let its three \texttt{MovesTo} relations hold. Every ambient isometry
+realizing such a move commutes with the convergent formula on \(S_g\).
+The first move therefore evaluates the flow at \(za'_j\). The second
+applies the same formula to its coefficient values and evaluates at
+\(za''_j\), because both \(b,z\) are fixed. Coefficient stability and
+\(|z|<1\) justify the double evaluation as above. The formal law identifies
+this composition with the single evaluation at
+\[
+ z(a'_j+a''_j+bz\,a'_j a''_j).
+\]
+The third move has exactly that evaluation. Equality holds on \(S_g\)
+and hence on its fraction field \(L\), giving the source's
+\texttt{IsNear} conclusion with uniform bound zero. This argument uses
+the actual conditional move relations and does not assume a special
+choice of the ambient extension. Unused parameter coordinates remain fixed.
+
+Finally suppose the flow is not tight at \(|z|\). For every nonzero
+\(f\in L\), each positive coefficient satisfies
+\(|\tau_e(f)||z|^e<|f|\). For \(f\in S_g\), these terms also tend
+to zero, so their maximum is strictly less than \(|f|\).
+The convergent formula gives
+\(|g(f)-f|<|f|\) on \(S_g\setminus\{0\}\).
+For \(f=u/v\) with nonzero \(u,v\in S_g\), write
+\[
+ g(u)/g(v)-u/v=
+ \bigl(v(g(u)-u)-u(g(v)-v)\bigr)/(v g(v)).
+\]
+Isometry and the two strict inequalities make the numerator strictly
+smaller than \(|uv|\), and therefore the difference strictly smaller
+than \(|u/v|\). This proves exact residual triviality on \(L\).
+The zero scale was covered by the identity family. For an empty parameter
+tuple there is no index \(j\), so the universal indexed assertion is
+vacuous. These are precisely the source's degenerate cases.
+
+\paragraph{Conclusion and current status.}
+All six clauses of the exact grounded radius predicate have been derived
+before exposure to their original producer bodies. The proof uses the
+already checked B2/B4 finite-chart foundations and elementary field,
+Frobenius, and completion arguments expanded above. It is a proposed full
+proof awaiting primary-source comparison and independent nonwriter review;
+no whole SCF or outer induction closure is claimed by this freeze.
+\endgroup

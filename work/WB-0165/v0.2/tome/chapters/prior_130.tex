@@ -1,0 +1,184 @@
+\chapter{Sharp normalization}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section{Integral normalization of a sharp simple root}
+
+
+\begin{theorem}[Finite integral presentation over the original field]
+\label{thm:res-human-scf-sharp-root-integral}
+Let \(F\) be a nonarchimedean real-valued field, \(\widehat F\) its
+completion, and \(k\subseteq F\) a trivially valued subfield.
+Consider a square finite system
+\[
+ H(Y)=G\bigl(Y,\varphi_1(Y_{I_1}),\ldots,\varphi_r(Y_{I_r})\bigr),
+\]
+where \(Y\) has \(m\geq1\) coordinates,
+\(G_1,\ldots,G_m\in F[Y,Z_1,\ldots,Z_r]\), the \(I_l\) are
+finite coordinate lists, and each \(\varphi_l\) is a formal power
+series over the same \(k\).
+Suppose \(y\in\widehat F^m\) satisfies \(H(y)=0\), every designated
+series argument at \(y\) has norm below one, and \(\det DH(y)\ne0\).
+
+For every coordinate with \(|y_j|\leq1\), there is a finite integral
+implicit presentation over
+\((k,\mathcal O_F,\mathfrak m_F)\), with a square polynomial system
+whose scalar coefficients belong to \(\mathcal O_F\), formal series
+over the same \(k\), and an integral polynomial output taking the
+value \(y_j\) at its nearby root.
+The base point may be chosen to be zero, all designated series
+arguments at that point are zero, the equations vanish modulo
+\(\mathfrak m_F\), and the residual Jacobian is the identity.
+The actual root lies within distance below one of that base point.
+\end{theorem}
+
+No completeness of \(F\), perfectness, algebraic closedness, spherical
+completeness or density of its value group is assumed. The case \(r=0\)
+is included. The assertion gives an explicit presentation; the checked
+H1 theorem supplies its universal presented-function interpretation
+for complete target fields.
+
+The exact field-level input record is
+\texttt{FFiniteResolution/HenselFunctions/PowerSeriesSystem.lean}
+(\texttt{IsSimpleZero}, lines 30--32).
+The output is the literal record
+\texttt{ImplicitPresentation.lean}, lines 10--24.
+At the zero base point its finite residual-value and residual-Jacobian
+formulae are exactly the ones used above. This auxiliary theorem is
+not an assertion about arbitrary incomplete ambient evaluations of
+infinite sums in the source's global \texttt{sharpClosure} predicate.
+
+
+\section{Integral normalization of a sharp simple root: proof}
+
+Statement SHA-256: 1b2741110f369178fe65df723961cffa6ab235bb67d1a2e7ced7df023dc50176.
+
+\paragraph{Provenance.}
+This proof is derived from the exact statement N1 and the definitions of a finite formal-ground simple-root system. Before it was frozen, I read only the recovered res-F-finite.tex conventions at line1232, Definition7.4, and the formalization-correspondence paragraph at line2934. I have not read a source producer proof of this normalization bridge or the paragraph immediately after Definition7.4. The earlier finite-presentation Gauss capture proof is my own frozen work and had explicitly left this field-level normalization open.
+
+Write \(\mathcal O=\mathcal O_F\), \(\mathfrak m=\mathfrak m_F\), and use the maximum norm on finite tuples and matrices. Put
+\[
+ H(Y)=G\bigl(Y,\varphi_1(Y_{I_1}),\ldots,\varphi_r(Y_{I_r})\bigr).
+\]
+Here \(H\) is interpreted analytically only near the given \(y\in\widehat F^m\), where all designated series arguments have norm below one. Let \(J=DH(y)\), which is invertible by assumption.
+
+\subsection{The trivial valuation}
+If the valuation on \(F\) is trivial, then \(F\) is already complete for its discrete metric, so \(\widehat F=F\). A bounded coordinate \(y_j\) is a coefficient in \(\mathcal O\). The equation \(U=0\), base point zero, and constant output \(q=y_j\) are the required presentation. Hence assume that the valuation is nontrivial; in particular \(F\) contains nonzero elements of arbitrarily small norm.
+
+\subsection{A normalized analytic equation near an \(F\)-rational approximate point}
+Since \(F\) is dense in \(\widehat F\), choose a matrix \(B\in M_m(F)\) with
+\[
+ \|BJ-I_m\|<1.
+\]
+It is invertible over \(F\), since \(BJ\) is invertible. No inverse matrix with coefficients outside \(F\) is retained in the eventual presentation.
+
+Choose a real radius \(\rho>0\) small enough that the power series \(H(y+Z)\) converges on the closed polydisc \(\|Z\|\leq\rho\). Such a radius exists directly: choose \(\rho<1\) and larger than zero; then each designated argument on that polydisc has Gauss norm at most \(\max\{\rho,|y_i|\}<1\), so its ground formal series converges. The other dependence in \(G\) is polynomial. Write
+\[
+ H(y+Z)=\sum_\alpha h_\alpha Z^\alpha.
+\]
+The coefficients satisfy \(\sup_\alpha\|Bh_\alpha\|\rho^{|\alpha|}<\infty\), and \(h_0=0\). Choose \(s\in F^\times\) with \(0<|s|<\min\{1,\rho\}\), sufficiently small that
+\[
+ \sup_{|\alpha|\geq2}\|Bh_\alpha\|\,|s|^{|\alpha|-1}<1.
+\]
+For example, if \(M\) bounds \(\|Bh_\alpha\|\rho^{|\alpha|}\), then the displayed supremum is at most \(M|s|/\rho^2\) whenever \(|s|\leq\rho\). Small nonzero elements of \(F\) therefore suffice; no value-group density is required.
+
+The restricted power-series map
+\[
+ R_y(T)=s^{-1}B H(y+sT)
+\]
+has linear part \(BJ\), zero constant term, and all higher-degree coefficients of norm strictly below one, uniformly. Thus \(\|R_y(T)-T\|_{\rm Gauss}<1\).
+
+Choose \(u\in F^m\) with \(\|u-y\|<|s|\), and put \(h=(u-y)/s\), so \(\|h\|<1\). Translation by such a vector does not increase the Gauss norm of a restricted series: expand each monomial by the binomial formula, use that integer coefficients have norm at most one, and pass to the convergent limit. Hence
+\[
+ R_u(T):=s^{-1}B H(u+sT)=R_y(T+h)
+ \quad\text{satisfies}\quad
+ \|R_u(T)-T\|_{\rm Gauss}<1.
+\]
+In this calculation \(R_y(T+h)-T\) is the sum of \((BJ-I)T\), the constant \(BJh\), and the translated higher-degree series, all with Gauss norm below one. Thus \(R_u\) has bounded coefficients, constant term of norm below one, and residual linear part equal to the identity.
+Every designated \(u_i\) has norm below one. If the selected output coordinate has \(|y_j|\leq1\), then also \(|u_j|\leq1\).
+
+The coefficients of \(R_u\) need not lie in \(F\). The next step is what places all scalar polynomial coefficients of the presentation back in \(\mathcal O_F\).
+
+\subsection{Ground-series truncation with controlled polynomial coefficients}
+For an integer \(N\geq1\), decompose each nonconstant-arity ground series as
+\[
+ \varphi_l(Z)
+   =P_{l,N}(Z)+
+     \sum_{|\alpha|=N} Z^\alpha\psi_{l,\alpha}(Z),
+\]
+where \(P_{l,N}\in k[Z]\) consists of the terms of total degree below \(N\), and every \(\psi_{l,\alpha}\) is a formal series over the same \(k\). One obtains this identity by assigning each monomial of degree at least \(N\) to one chosen degree-\(N\) monomial dividing it. There are finitely many indices \(\alpha\), and all coefficients of these polynomials and series have norm at most one because the valuation on \(k\) is trivial. A zero-arity ground series is just a constant in \(k\), and is substituted exactly without a remainder.
+
+Let \(S\) be the finite set of original coordinates used as series arguments. Put
+\[
+ a_i(T)=u_i+sT_i \quad(i\in S),\qquad
+ q_0=\max\bigl(\{|s|\}\cup\{|u_i|:i\in S\}\bigr)<1.
+\]
+Introduce an independent symbol \(Z_{l,\alpha}\) for each remainder series. Form the finite polynomial map over \(F\)
+\[
+ \mathcal R_N(T,Z)=s^{-1}B
+ G\left(u+sT,\,
+ P_{l,N}(a_{I_l}(T))
+   +\sum_{|\alpha|=N}a_{I_l}(T)^\alpha Z_{l,\alpha}
+       \ \text{for each }l\right).
+\]
+Write it as
+\[
+ \mathcal R_N(T,Z)=Q_N(T)+\sum_{\beta\ne0}c_{\beta,N}(T)Z^\beta,
+ \qquad Q_N,c_{\beta,N}\in F[T]^m.
+\]
+
+There is a finite real constant \(C_0\), independent of \(N\), with
+\[
+ \|c_{\beta,N}\|_{\rm Gauss}\leq C_0 q_0^N
+ \quad\text{for every nonzero }\beta.
+\]
+To verify this without relying on cancellation, expand the finitely many monomials of \(G\). A term containing at least one remainder symbol contains a factor \(a_{I_l}(T)^\alpha\) of total degree \(N\), whose Gauss norm is at most \(q_0^N\). All additional such factors have norm at most one. Every \(P_{l,N}(a_{I_l}(T))\) has Gauss norm at most one. The remaining factors are fixed scalar coefficients of \(G\), entries of \(B/s\), and bounded powers of \(u_i+sT_i\). Their maxima give a constant independent of \(N\). Multinomial coefficients have norm at most one, and summing terms does not increase their maximum norm.
+
+Choose \(N\) so large that \(C_0q_0^N<1\). All scalar coefficients of every \(c_{\beta,N}(T)\) then lie in \(\mathfrak m\). Substitute \(Z_{l,\alpha}=\psi_{l,\alpha}(a_{I_l}(T))\). Each substituted restricted series has Gauss norm at most one. The decomposition is an exact convergent identity, so
+\[
+ R_u(T)=Q_N(T)+
+    \sum_{\beta\ne0}c_{\beta,N}(T)
+       \psi(a(T))^\beta.
+\]
+Consequently \(\|R_u-Q_N\|_{\rm Gauss}<1\). Together with Part2 this gives
+\[
+ Q_N(T)\in\mathcal O[T]^m,\qquad
+ Q_N(T)\equiv T\pmod{\mathfrak m}
+\]
+coefficient by coefficient. Thus every scalar coefficient of \(\mathcal R_N\) is in \(\mathcal O\), and every coefficient multiplying a nonconstant monomial in its \(Z\)-symbols is in \(\mathfrak m\).
+
+\subsection{An actual finite integral implicit presentation}
+Take unknowns \(T_1,\ldots,T_m\) and \(A_i\) for \(i\in S\). Evaluate the ground remainder series \(\psi_{l,\alpha}\) on the lists \(A_{I_l}\), and impose the \(m+|S|\) equations
+\[
+ \mathcal R_N\bigl(T,\psi(A)\bigr)=0,\qquad
+ A_i-u_i-sT_i=0\quad(i\in S).
+\]
+These are a square finite polynomial/formal-ground system with scalar polynomial coefficients in \(\mathcal O_F\) and formal-series coefficients in the original \(k\). Choose the base point \((T,A)=0\).
+
+All designated series arguments at the base point are zero. Since \(Q_N\equiv T\pmod{\mathfrak m}\), every coefficient of a remainder term is in \(\mathfrak m\), and every \(\psi_{l,\alpha}\) has bounded coefficients, the first block of the composed system reduces to \(T\). The second block reduces to \(A\), because \(u_i,s\in\mathfrak m\) for \(i\in S\). The residual system is therefore exactly \((T,A)\). Its constant term lies in \(\mathfrak m\), and its Jacobian at the base point is congruent to the identity, so its determinant has norm one. The constants and first derivatives of the ground series at zero are actual coefficients in \(k\), hence these residual assertions are over \(\mathcal O_F/\mathfrak m_F\), not merely after extending scalars to the completion.
+
+The tuple
+\[
+ T^*=(y-u)/s,\qquad A_i^*=y_i\quad(i\in S)
+\]
+has every coordinate of norm below one. The link equations hold. In the first block, the exact ground-series remainder identity turns its value into
+\[
+ s^{-1}B\,G(y,\varphi(y))=0.
+\]
+Thus it is the nearby root required by the presentation. H1 supplies uniqueness, and its general admissible-map form makes the system a legitimate universal local presented function as well.
+
+For the bounded coordinate under consideration, take the output polynomial
+\[
+ q(T,A)=u_j+sT_j.
+\]
+Both coefficients are in \(\mathcal O_F\), and its value at the nearby root is \(y_j\). This proves N1.
+
+\subsection{Exact scope and prospective use}
+The construction never replaces \(F\) by its completion as the scalar coefficient field. Completion is used to contain the given root, perform convergent evaluations, and choose approximations from \(F\); all final scalar polynomial coefficients lie in \(\mathcal O_F\). The same ground \(k\) supplies every remainder series. The case with no formal ground series is covered by the same construction, with no remainder symbols or argument variables. No spherical completeness, algebraic closure, perfectness, finite p-degree, or density of the value group was used.
+For the SCF setting, the actual ground is F-finite as already required there, so the resulting presentation lies in its formal-ground branch. Combined with a separately verified finite-coefficient chart-capture statement, this supplies the missing type of integral presentation for bounded elements in the field sharp closure. That combination and its exact original Lean target binding are separate obligations; N1 alone is not claimed to close the full chart tower or stable-chart theorem.
+\endgroup

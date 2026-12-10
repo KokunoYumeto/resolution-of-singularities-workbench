@@ -1,0 +1,483 @@
+\chapter{Finite triangular actions and norm-one retractions}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+% Statement-only packet; no proofs. Writer has read the primary implementations.
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+\section{Two complete algebraic and normed extension inputs}
+
+\paragraph{Scope.}
+The assertions below are the complete source predicates
+\texttt{FiniteOfUnipotentAction} and \texttt{ExistsNormOneRetraction}
+in \path{PurelyInseparableApproximation/TateSpanFiniteness.lean}.
+They are subsidiary inputs in the PFF frame construction. They do not
+assert any of the four still-open inputs of
+\texttt{OrthonormalFrameExtension}, and they do not prove an entire
+PFF producer. No additional unproved hypothesis is substituted for
+either displayed conclusion.
+
+\paragraph{Algebraic notation.}
+All rings and algebra maps are unital. For a field \(\kappa\), a
+commutative \(\kappa\)-algebra \(A\), and a subalgebra
+\(A_0\subseteq A\), an element \(x\in A\) is algebraic over
+\(A_0\) if a nonzero polynomial in \(A_0[T]\) vanishes at \(x\).
+Being finite as an \(A_0\)-module means that finitely many elements
+of \(A\) span all of \(A\) by coefficients in \(A_0\); it does
+not presume that \(A_0\) is Noetherian. The invariant condition
+below means precisely \(A^\Gamma=\kappa\,1_A\).
+
+\begin{theorem}[Finiteness from a triangular action and algebraicity]
+\label{thm:pff-next-finite-unipotent}
+Let \(\kappa\) be any field, let \(A\) be a commutative
+\(\kappa\)-algebra which is an integral domain, and let
+\(\Gamma\subseteq\operatorname{Aut}_\kappa(A)\) be any subgroup.
+Let \(N\geq0\), and let \(a_0,\ldots,a_{N-1}\in A\) generate
+\(A\) as a \(\kappa\)-algebra. Assume
+\[
+ g(a_s)-a_s\in
+ \operatorname{span}_\kappa\{a_t:0\leq t<s\}
+ \qquad(g\in\Gamma,\ 0\leq s<N),
+ \tag{U1}
+\]
+and assume that every element of \(A\) fixed by every \(g\in\Gamma\)
+belongs to \(\kappa\,1_A\). Let \(A_0\subseteq A\) be a
+\(\kappa\)-subalgebra satisfying
+\[
+ g(x)\in A_0\quad(g\in\Gamma,\ x\in A_0),
+ \qquad
+ \text{every }x\in A\text{ is algebraic over }A_0.
+ \tag{U2}
+\]
+Then \(A\) is a finite \(A_0\)-module.
+The field, domain, subgroup, generator tuple and subalgebra are
+arbitrary subject to precisely these conditions. No finiteness of
+\(\Gamma\), characteristic restriction, algebraic closedness of
+\(\kappa\), or finite generation of \(A_0\) is assumed.
+\end{theorem}
+
+\paragraph{Normed notation and the complete spherical hypothesis.}
+A nonarchimedean normed field \(L\) has an absolute value
+\(|\cdot|\) with \(|x+y|\leq\max(|x|,|y|)\). A subfield
+\(K\subseteq L\) has the induced norm. The source's spherical
+completeness condition says that every nonempty family of closed
+balls in \(K\) with pairwise nonempty intersections has a common
+point. Balls may have arbitrary real radii. Equivalently, one can
+state the condition for nested nonempty closed balls in this
+ultrametric field. No completeness of the ambient \(L\) is
+assumed.
+
+\begin{theorem}[A norm-one linear retraction onto a spherically complete subfield]
+\label{thm:pff-next-norm-one-retraction}
+Let \(L\) be any nonarchimedean normed field and let
+\(K\subseteq L\) be a spherically complete subfield. There is a
+\(K\)-linear map
+\[
+ \pi:L\longrightarrow K
+ \quad\text{such that}\quad
+ \pi(c)=c\ (c\in K),\qquad
+ |\pi(x)|\leq|x|\ (x\in L).
+ \tag{U3}
+\]
+In particular \(\pi\) has operator norm one, since \(\pi(1)=1\).
+The conclusion is linear; multiplicativity is not part of the
+assertion. The tuple of hypotheses is exactly the source predicate
+\texttt{ExistsNormOneRetraction}.
+\end{theorem}
+
+\paragraph{Source and credit.}
+Source paths in this packet are relative to
+\path{inputs/RESOLUTION_SOURCE/Resolution/Desingularization/LogResolution/}.
+The primary implementations are
+\path{PurelyInseparableApproximation/IntegralityConductor.lean},
+\texttt{finiteOfUnipotentAction} and
+\texttt{existsNormOneRetraction}.
+The anonymous author of \emph{Resolution}, mirror commit
+\texttt{32627f6d12354ea639356e1ab151e8c55f4b5273}, receives credit
+for those formal implementations. The reconstruction is by
+GPT-6 Astra (OpenAI), ChatGPT Pro mode, with primary proof exposure
+disclosed. Both mechanisms are classical; no historical priority
+claim is made. Exact human-source comparison and nonwriter
+provenance review remain separate from mathematical proof checking.
+
+
+
+\section{Proofs}
+
+\subsection{The complete finiteness input}
+
+% BEGIN PROOF: thm:pff-next-finite-unipotent
+\begin{proof}[Proof of Theorem~\ref{thm:pff-next-finite-unipotent}]
+We first make explicit the elementary fixed-vector argument for the
+given triangular action. For each integer \(d\geq0\), let
+\(V_d\) be the \(\kappa\)-span in \(A\) of all monomials
+\[
+ a^I=a_0^{I_0}\cdots a_{N-1}^{I_{N-1}},\qquad
+ I_0+\cdots+I_{N-1}\leq d.
+\]
+These are finite-dimensional spaces, their union is \(A\), and
+each is invariant under every \(g\in\Gamma\). Indeed, (U1)
+replaces each generator by a linear combination of itself and earlier
+generators, so total degree cannot increase.
+
+Order the finitely many exponent tuples in this list by lexicographic
+order read from the highest generator index down to the lowest. If a
+monomial changes under \(g\), every term of
+\(g(a^I)-a^I\) has an earlier exponent tuple in this order:
+at the largest index where a replacement occurs, that exponent has
+decreased, and all larger exponents are unchanged. Let
+\[
+ 0=W_0\subseteq W_1\subseteq\cdots\subseteq W_q=V_d
+\]
+be the spans of the successive monomials in this order. The spaces
+may repeat because the generators satisfy relations. Nevertheless,
+\[
+ (g-1)W_t\subseteq W_{t-1}\qquad
+ (g\in\Gamma,\ 1\leq t\leq q).                 \tag{U4}
+\]
+This assertion holds after passing from the polynomial algebra to
+\(A\), since it was established on each monomial before taking
+its image.
+
+It follows that every nonzero \(\Gamma\)-invariant
+\(\kappa\)-linear subspace \(J\subseteq A\) contains a
+nonzero fixed element. To see this, choose \(d\) with
+\(J\cap V_d\ne0\), and then choose the least \(t\) with
+\(J\cap W_t\ne0\). For a nonzero \(v\) in that intersection,
+invariance of \(J\) and (U4) give
+\[
+ g(v)-v\in J\cap W_{t-1}=0\qquad(g\in\Gamma).
+ \tag{U5}
+\]
+No algebraic group, closure of \(\Gamma\), or hypothesis on the
+characteristic is needed for this argument.
+
+We apply it to a subspace defined by integrality. Write
+\(B\subseteq A\) for the elements integral over \(A_0\).
+This is a subring containing \(A_0\). Recall the elementary
+reason for this closure property: adjoining finitely many integral
+elements gives a module generated by the bounded powers of those
+elements; multiplication by any element of that finite algebra
+satisfies a monic polynomial by the determinant argument. Thus sums,
+products and negatives of integral elements are integral. In
+particular \(B\) is a \(\kappa\)-linear subspace as well.
+Define the integrality subspace
+\[
+ J=\{d\in A_0:\ a_s d\in B\text{ for every }0\leq s<N\}.
+ \tag{U6}
+\]
+It is a \(\kappa\)-linear subspace because \(A_0\) and \(B\)
+are closed under addition and multiplication by elements of
+\(\kappa\).
+
+We check first that \(J\ne0\). For each generator \(a_s\),
+choose a nonzero annihilating polynomial
+\[
+ c_{s,d_s}T^{d_s}+\cdots+c_{s,0}\in A_0[T],
+ \qquad c_{s,d_s}\ne0.
+\]
+Its degree is positive: a nonzero constant cannot vanish in the
+domain \(A\). Set \(q_s=c_{s,d_s}\). Multiplying its equation
+at \(a_s\) by \(q_s^{d_s-1}\) shows that \(q_s a_s\)
+satisfies the monic equation
+\[
+ (q_sa_s)^{d_s}
+ +\sum_{i=0}^{d_s-1}
+     c_{s,i}q_s^{d_s-1-i}(q_sa_s)^i=0.
+ \tag{U7}
+\]
+Thus \(q_sa_s\) is integral. The element
+\(d=\prod_{s=0}^{N-1}q_s\) is nonzero, belongs to \(A_0\),
+and satisfies
+\[
+ a_s d=(q_s a_s)\prod_{t\ne s}q_t\in B
+ \quad(0\leq s<N).
+\]
+Hence \(d\in J\). If \(N=0\), use the empty product
+\(d=1\); the same assertion is immediate.
+
+We next check that \(J\) is invariant under \(\Gamma\).
+Fix \(g\in\Gamma\) and \(d\in J\). Stability of \(A_0\)
+gives \(g(d)\in A_0\). Applying \(g\) to a monic equation
+over \(A_0\) gives another such equation, so
+\(g(B)\subseteq B\). Induct on \(s\). The identity
+\[
+ a_s g(d)=g(a_s d)-(g(a_s)-a_s)g(d)                 \tag{U8}
+\]
+has first term in \(B\). The second term is a
+\(\kappa\)-linear combination of \(a_tg(d)\), \(t<s\),
+by (U1), and those elements are in \(B\) by induction.
+For \(s=0\) that combination is empty. Consequently every
+\(a_sg(d)\) belongs to \(B\), proving \(g(d)\in J\).
+
+By (U5), this nonzero invariant subspace contains a nonzero element
+\(d_0\) fixed by every \(g\in\Gamma\). The invariant
+hypothesis gives \(d_0=c\,1_A\) with \(0\ne c\in\kappa\).
+As \(c^{-1}\in A_0\) and \(a_s d_0\) is integral, each
+\[
+ a_s=(a_s d_0)c^{-1}
+\]
+is integral over \(A_0\). The generators already generate
+\(A\) over \(\kappa\), and \(\kappa\subseteq A_0\),
+so \(A=A_0[a_0,\ldots,a_{N-1}]\). Choose one monic
+integral equation of degree \(e_s\geq1\) for each \(a_s\).
+Successively reducing powers with these equations expresses every
+element of \(A\) as an \(A_0\)-linear combination of
+\[
+ \prod_{s=0}^{N-1}a_s^{i_s},\qquad 0\leq i_s<e_s.
+ \tag{U9}
+\]
+This finite family is the required module generating set. In the
+empty-generator case it is the singleton \(1\). This proves the
+complete predicate \texttt{FiniteOfUnipotentAction} with all its
+original quantifiers.
+\end{proof}
+% END PROOF: thm:pff-next-finite-unipotent
+
+\subsection{The complete norm-one retraction input}
+
+% BEGIN PROOF: thm:pff-next-norm-one-retraction
+\begin{proof}[Proof of Theorem~\ref{thm:pff-next-norm-one-retraction}]
+Consider pairs \((V,f)\), where \(V\) is a \(K\)-linear
+subspace of \(L\) containing \(K\), and
+\(f:V\to K\) is \(K\)-linear, restricts to the identity
+on \(K\), and satisfies
+\[
+ |f(v)|\leq|v|\qquad(v\in V).
+ \tag{U10}
+\]
+Order these pairs by extension of both domain and map. This is a
+nonempty partially ordered set, since \((K,\operatorname{id})\)
+belongs to it. Every chain has an upper bound: take the union of
+its domains and use the compatible maps on that union. A finite
+linear combination is contained in one member of the chain, so
+the union is a subspace and its map is linear. The bound (U10)
+and the identity on \(K\) hold for the same reason. Zorn's lemma
+therefore gives a maximal pair \((V,f)\).
+
+Suppose that \(x\in L\setminus V\). For every \(v\in V\),
+consider the closed ball in \(K\)
+\[
+ B_v=\{y\in K:|y-f(v)|\leq|x-v|\}.
+ \tag{U11}
+\]
+Its radius is positive, since \(x\notin V\), and its center
+belongs to \(K\). The family is nonempty because \(0\in V\).
+For any \(v,w\in V\), linearity and (U10) give
+\[
+ |f(v)-f(w)|
+ \leq|v-w|
+ \leq\max\{|x-v|,|x-w|\}.                       \tag{U12}
+\]
+If \(|x-v|\leq|x-w|\), (U12) puts the center \(f(v)\)
+in both \(B_v\) and \(B_w\); moreover the ultrametric
+inequality gives \(B_v\subseteq B_w\). The opposite radius
+order gives the reverse containment. Thus the family consists of
+nested nonempty balls and, in particular, has pairwise nonempty
+intersections. Spherical completeness supplies
+\[
+ y\in\bigcap_{v\in V} B_v.
+ \tag{U13}
+\]
+
+Every element of \(V+Kx\) has a unique expression \(v+cx\)
+with \(v\in V\) and \(c\in K\), since \(x\notin V\).
+Define
+\[
+ f'(v+cx)=f(v)+cy.                                \tag{U14}
+\]
+This is a well-defined \(K\)-linear extension of \(f\).
+For \(c=0\), (U10) proves the required norm bound. For
+\(c\ne0\), set \(w=-c^{-1}v\in V\). By (U13),
+\[
+ \begin{split}
+ |f'(v+cx)|
+ &=|c|\,|y-f(w)|\leq |c|\,|x-w|\\
+ &=|v+cx|.
+ \end{split}                                      \tag{U15}
+\]
+Thus \((V+Kx,f')\) satisfies every defining condition of the
+partially ordered set and strictly extends the maximal pair, a
+contradiction. We conclude that \(V=L\). Taking \(\pi=f\)
+gives (U3). The upper bound on its norm is one, and its value at
+\(1\) gives the opposite inequality. No completeness or
+spherical completeness of \(L\), and no multiplicative property
+of \(\pi\), has been used or asserted.
+\end{proof}
+% END PROOF: thm:pff-next-norm-one-retraction
+
+\paragraph{What these proofs supply.}
+The first proof supplies the exact algebraic finiteness input used in
+the source's \texttt{FiniteOverHullOfLarge} construction. It does
+not supply that construction's other flag-invariance, isometry,
+generic-point and reduction arguments. The second proof supplies the
+full \texttt{ExistsNormOneRetraction} predicate used in the normed
+coefficient arguments. The four remaining inputs of
+\texttt{OrthonormalFrameExtension}, the normal-frame extension, and
+the full three PFF producer predicates remain open here.
+
+
+
+\section{Controls and limits}
+\paragraph{A positive algebraic model.}
+Take \(\kappa=\mathbf F_5(s)\), \(A=\kappa[t]\), and let
+\(\Gamma\) consist of all translations \(t\mapsto t+c\),
+\(c\in\kappa\). Use the ordered generators \((1,t)\).
+Then (U1) holds. The only invariant polynomials are constants:
+if a nonconstant polynomial \(f(t)\) of degree \(d\) were fixed by
+every translation, the polynomial \(f(t+U)-f(t)\) in \(U\)
+over \(\kappa(t)\) would have infinitely many roots but a nonzero
+coefficient of \(U^d\). Put \(A_0=\kappa[t^5]\).
+It is stable since \((t+c)^5=t^5+c^5\), and \(t\) is
+integral over it. The module basis \(1,t,\ldots,t^4\)
+exhibits the conclusion exactly. The companion computation checks
+the binomial identity and the exponent decomposition through degree
+80. It is a finite diagnostic of these identities, not a proof of
+the theorem or of invariance under the entire infinite group.
+For \(N=0\), the algebra generated over \(\kappa\) by the
+empty tuple is \(\kappa\); the required module generator is \(1\).
+
+\paragraph{Omitting the invariant hypothesis.}
+Let \(A=\kappa[t,t^{-1}]\), \(A_0=\kappa[t]\), and
+\(\Gamma=\{1\}\), with ordered generators \((t,t^{-1})\).
+All the other conditions hold, including algebraicity, but \(A\)
+is not finite over \(A_0\). Indeed, a monic equation for
+\(t^{-1}\), multiplied by the corresponding power of \(t\),
+would give a polynomial identity whose value at \(t=0\) is
+\(1=0\). A finite algebra is integral by the determinant argument,
+so this proves nonfiniteness.
+
+\paragraph{Omitting stability of the subalgebra.}
+Let \(\kappa\) be infinite, \(A=\kappa[x,y]\), and let
+\(\Gamma\) be all independent translations of \(x\) and \(y\).
+The ordered generators \((1,x,y)\) satisfy (U1), and the same
+polynomial-in-a-translation-parameter argument, first in \(x\)
+and then in \(y\), gives \(A^\Gamma=\kappa\).
+Set \(A_0=\kappa[x,xy]\). Its fraction field is
+\(\kappa(x,y)\), so all elements of \(A\) are algebraic
+over \(A_0\). But translation of \(x\) by \(1\) sends
+\(xy\) to \(xy+y\), and \(y\notin A_0\): after
+setting \(x=0\), every polynomial in \(x,xy\) is constant.
+Moreover \(A\) is not finite over \(A_0\). The two elements
+\(x,xy\) are algebraically independent, as substitution sends
+distinct monomials \(U^iV^j\) to distinct monomials
+\(x^{i+j}y^j\). Hence \(A_0/(x,xy)\simeq\kappa\),
+whereas \(A/(x,xy)A\simeq\kappa[y]\) is infinite-dimensional.
+Finiteness would pass to this quotient, a contradiction.
+
+\paragraph{Omitting triangularity.}
+For an infinite field \(\kappa\), use
+\(A=\kappa[t,t^{-1}]\), \(A_0=\kappa[t]\), and all
+scalings \(t\mapsto ct\), \(c\in\kappa^\times\).
+The invariants are constants: for any nonzero Laurent exponent
+\(n\), some \(c\in\kappa^\times\) satisfies \(c^n\ne1\).
+The subalgebra is stable and all elements of \(A\) are algebraic
+over \(A_0\). The first generator \(t\) in the tuple
+\((t,t^{-1})\) fails (U1), and the preceding monic-equation
+argument again proves nonfiniteness.
+
+\paragraph{Omitting algebraicity.}
+Let \(\kappa\) be infinite, \(A=\kappa[t]\),
+\(A_0=\kappa\), and take all translations, with generators
+\((1,t)\). The invariants and stability conditions hold, but
+\(t\) is transcendental over \(A_0\) and the monomials
+\(1,t,t^2,\ldots\) are linearly independent. Thus module
+finiteness fails.
+
+\paragraph{A retraction that is not multiplicative.}
+Equip \(L=\mathbf F_{25}=\mathbf F_5[\alpha]/(\alpha^2-2)\)
+and \(K=\mathbf F_5\) with their trivial absolute values.
+The polynomial is irreducible since \(2\) is not a square in
+\(\mathbf F_5\). The closed balls in \(K\) that are nonempty
+are singletons or \(K\), so \(K\) is spherically complete.
+The projection \(\pi(a+b\alpha)=a\) is \(K\)-linear,
+fixes \(K\), and has norm at most one; it has norm exactly one
+at \(1\). Nevertheless \(\pi(\alpha^2)=2\) while
+\(\pi(\alpha)^2=0\). The computation exhausts its 625
+additivity cases, 125 scalar cases, 25 norm cases, and five
+retraction cases. It checks this finite model only.
+The proof of the general assertion uses spherical completeness at
+(U13); these controls do not claim a counterexample to its removal.
+
+\paragraph{Interpretation.}
+Each failure model drops the named hypothesis while retaining the
+others. The symbolic and finite-field checks are diagnostics of the
+models and arithmetic. They are not a formal certificate of either
+general theorem, and no Lean kernel execution is reported.
+
+
+
+\section{Sources, attribution, and bounded scope}
+\paragraph{Primary source identity.}
+The source is the anonymous author's \emph{Resolution}, mirror
+commit \path{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+The exact predicates are in
+\path{PurelyInseparableApproximation/TateSpanFiniteness.lean},
+lines 25--31 and 79--82. Their implementations are
+\path{PurelyInseparableApproximation/IntegralityConductor.lean},
+\path{finiteOfUnipotentAction}, lines 61--91, and
+\path{existsNormOneRetraction}, lines 93--121.
+These paths are relative to
+\path{inputs/RESOLUTION_SOURCE/Resolution/Desingularization/LogResolution/}.
+The spherical-completeness definition is in
+\path{Desingularization/HahnEmbedding/AlgebraicMatroidGeometry.lean},
+lines 103--106, relative to
+\path{inputs/RESOLUTION_SOURCE/Resolution/}.
+Literal extracts and SHA-256 identities accompany the article.
+The writer read the primary implementations before fixing the
+statement packet and writing these proofs. This is a source-exposed
+reconstruction, not a claim of independent rediscovery.
+
+\paragraph{The human extension theorem.}
+A.~W.~Ingleton's \emph{The Hahn--Banach theorem for
+non-Archimedean-valued fields}, Proc. Cambridge Philos. Soc.
+\textbf{48} (1952), 41--45,
+\href{https://doi.org/10.1017/S0305004100027353}{doi:10.1017/S0305004100027353},
+is credited for the nonarchimedean Hahn--Banach theorem.
+Only its publisher metadata and extract were accessible and read
+here; the original article's full proof was not read.
+Alain M.~Robert, \emph{A Course in p-adic Analysis}, Graduate
+Texts in Mathematics 198, Springer (2000), \S IV.4.7,
+pp.~194--195, states Ingleton's norm-preserving extension theorem
+and gives its complete proof. That statement and proof were read
+after the present proof freeze. Applying the extension statement
+to the identity functional on \(K\subseteq L\) gives the
+retraction. The printed proof and the present argument have the
+same one-dimensional extension and maximal-extension structure.
+The written proof here explicitly covers trivial norms and the
+absence of an ambient completeness assumption. Robert's text is
+available at
+\url{https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robert.pdf}.
+
+\paragraph{The finiteness argument and unclosed historical questions.}
+The first proof expands the triangular fixed-vector mechanism,
+the integrality subspace, and the final finite-module argument in
+the primary implementation. The exact human literature antecedent
+for this full combination of hypotheses has not been identified
+and read in this packet. No originality or priority is attributed
+to the model for that theorem. The anonymous source author is
+credited for the implementation; GPT-6 Astra (OpenAI), ChatGPT Pro
+mode is credited for the present exposition and proof checking.
+Independent mathematical review and independent historical-source
+review are recorded separately. In particular a mathematical
+acceptance is not a completed human-credit or nearest-source gate.
+
+\paragraph{Consumer boundary.}
+\path{FiniteOfUnipotentAction} is one exact input to
+\path{FiniteOverHullOfLarge}. Its other inputs and the reduction
+and descent arguments are not discharged by this article.
+\path{ExistsNormOneRetraction} is the complete normed projection
+input used in coefficient arguments. The full predicates
+\path{OrthonormalFrameExtension},
+\path{FrameEnlargesToDatum}, and
+\path{FinitePairsOfWound} remain open. Their six, two, and
+fourteen input obligations, respectively, and the thirteen-input
+downstream consumer record are retained. The four remaining
+\path{OrthonormalFrameExtension} inputs
+\path{ForallOrthonormal}, \path{FiniteOverHullOfLarge},
+\path{TateSpanOfFlagBasis}, and
+\path{FrameExtendsIndependent} remain open, as does all of
+\path{FrameValuesProperties}. No wrapper is counted as a proof
+of one of these open producers.
+\endgroup

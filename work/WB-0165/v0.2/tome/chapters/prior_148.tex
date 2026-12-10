@@ -1,0 +1,218 @@
+\chapter{Scaled coefficients on a stable chart}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section*{Neutral context: literal SC scaled coefficients}
+Let \(k\) be perfect and let \(\Omega\) be a complete algebraically closed nonarchimedean normed \(k\)-field satisfying the literal SC \nolinkurl{LargeField} predicate. In particular the norm is trivial on \(k\). Let \(L\subset\Omega\) be an intermediate field, \(C\) a source monomial chart on \(L\), and \(R=R_C\). The accepted \nolinkurl{lem:sc-normal-chart-products} says that \(R\), and the center localization \(B=(R[a])_w\) for any finite unit Gauss tuple \(a\) over \(L\), are normal Noetherian local domains. It also identifies the literal SC local henselization \(H=\operatorname{LH}(R[a])\) injectively with the ordinary local henselization \(B^h\) inside \(\Omega\). The local henselization is the filtered colimit of pointed etale neighborhoods. Its usual flat local map is therefore faithfully flat. These accepted ordinary local-ring facts are used only for actual normal chart products; no arbitrary non-Noetherian ring or SCF sharp closure is identified with \(H\).
+
+The literal SC \nolinkurl{FormalFlow} consists of a \(k\)-algebra map \(\tau:L\to L[[U]]\) with constant term the identity, a cap in \((0,1)\), a bounded center-localized affine model \(S\) stable under every coefficient \(\tau_e\), finitely many \(t_i\in S\) with \(\tau(t_i)\) polynomial, and \(\theta\in S\) with a monic relation \(G(t,\theta)=0\) over \(k[t]\), unit derivative at \(\theta\), and \(S=(k[t,\theta])_w\). It also has the full coefficient group-law record, bounded invariant law constant, and separable-algebraicity clauses. They are retained from \nolinkurl{StableCharts/FormalFlows.lean:18--41}; this packet does not replace that record by a weaker unqualified formal series.
+
+Write \(A_e(f)=\tau_e(f)\in L\subset\Omega\). For a unit Gauss tuple \(a\), an index \(j\), a scalar \(z\), and an isometric family with underlying automorphism \(g\), \nolinkurl{IsFormalFlowFamily} says
+\[
+ g(f)=\sum_{e\ge0}A_e(f)(za_j)^e\quad(f\in S),
+\]
+with convergence, and also says that \(z\), when viewed as an element of \(L\), is fixed by both the formal flow and the family. Its exact definition is \nolinkurl{FormalFlows.lean:53--55}. The norm-disc condition is \(|A_e(f)|\,|z|^e\le|f|\) for every \(f\in L\) and \(e\ge0\).
+
+The stability condition is the exact SC one: \(g(H)=H\) and \(g(x_i)/x_i\in H\) for every boundary coordinate. A chart monomial is a value-one unit of \(R\) times an integer Laurent monomial in the boundary. Monomial denominators over a bounded affine model \(A_0\subset S\) mean \(A_0\subset R\) and, for every \(f\in R\), some nonzero monomial \(b\in A_0\) satisfies \(fb\in A_0\).
+
+The final target keeps all original hypotheses: a unit Gauss tuple, \nolinkurl{IsFormalFlowFamily}, the norm-disc bound, stability, such an \(A_0\), \(S\subset R\), \(z\in R\), and \(|z|<1\). Its conclusion \nolinkurl{ScaledCoeffsInChart} requires \(z^e A_e(f)\in R\) for every \(f\in R\), and \(z^eA_e(x_i)/x_i\in R\) for every boundary coordinate and every \(e\ge0\). There is no fullness or corank-zero hypothesis.
+
+The classical separation input is Krull's intersection theorem for finite modules over Noetherian local rings, Stacks Project, Tag 00IP, Lemma 10.51.4. Its full short proof via Artin--Rees and Nakayama was directly read in this session. This is a classical input, not a new theorem or human expert review. The ordinary henselization, chart normality and finite simple-root properties are the already checked inputs identified above.
+
+Pre-derivation exposure consists of exact definitions of \nolinkurl{ScaledCoeffsInChartOfStable}, \nolinkurl{SeriesPoleDivisibility} and \nolinkurl{TranslationPoleDivisibility}, accepted input statements, and theorem signatures/short wrappers identifying their source locations. No body of \nolinkurl{SeriesPoleDivisibility.lean}, \nolinkurl{SeriesPoleToTranslationPole.lean}, \nolinkurl{TranslationPoleDivisibility.lean}, or \nolinkurl{ScaledCoefficientsOfTranslation.lean} has been read before the derivation. No SCF scaled-coefficient candidate has been read.
+
+
+\section*{Statements}
+\begin{lemma}[Coefficient contraction from a Gauss chart henselization]\label{lem:sc-gauss-henselian-coefficient-contraction}
+Let \(R,B,H,a\) be as in the context. For any ideal \(I\subset R\) and any polynomial \(P\in R[T_1,\ldots,T_N]\),
+\[
+ P(a)\in I H\quad\Longrightarrow\quad P_\alpha\in I
+ \quad\hbox{for every coefficient }P_\alpha.
+\]
+The ideal need not be principal, and the Gauss tuple may be empty.
+\end{lemma}
+
+\begin{lemma}[Normalized tails of the actual formal-flow values]\label{lem:sc-flow-normalized-henselian-tails}
+Let \(A,C,a,z,j,g\) have the context's actual formal-flow-family meaning. Assume \(S\subset R\), \(z\in R\), and \(|z|<1\). For every \(f\in S\) and every \(E\ge0\),
+\[
+ g(f)\in H,\qquad
+ \frac{g(f)-\sum_{e<E}A_e(f)(za_j)^e}{z^E}\in H.
+\]
+Division is the source field division, including its value zero when the denominator is zero. The assertion therefore includes \(z=0\). The final target's additional stability and norm-disc conditions are not needed for this lemma.
+\end{lemma}
+
+\begin{theorem}[The complete series-pole divisibility predicate]\label{thm:sc-series-pole-divisibility}
+Let \(C,a,j\) be as in the context, \(z\in R\) with \(|z|<1\), \(d_e\in R\), and let \(\mu\in R\) be a chart monomial. Suppose
+\[
+ s=\sum_{e\ge0}d_e(za_j)^e,
+ \qquad
+ \frac{s-\sum_{e<E}d_e(za_j)^e}{z^E}\in H\quad(E\ge0),
+ \qquad s/\mu\in H.
+\]
+Then \(z^e d_e/\mu\in R\) for every \(e\). This is every clause of the literal \nolinkurl{SeriesPoleDivisibility}; \(z=0\) is included.
+\end{theorem}
+
+\begin{corollary}[The complete translation-pole divisibility predicate]\label{cor:sc-translation-pole-divisibility}
+Under every original hypothesis of \nolinkurl{TranslationPoleDivisibility}, for \(f\in S\) and a chart monomial \(\mu\in R\),
+\[
+ g(f)/\mu\in H\quad\Longrightarrow\quad
+ z^e A_e(f)/\mu\in R\quad(e\ge0).
+\]
+All the source hypotheses described in the context are retained; no new producer is assumed.
+\end{corollary}
+
+\begin{theorem}[The full SC stability-to-coefficient producer]\label{thm:sc-scaled-coefficients-in-chart-of-stable}
+The literal \nolinkurl{ScaledCoeffsInChartOfStable} holds. Thus under all the original hypotheses in the context,
+\[
+ z^e A_e(f)\in R\quad(f\in R,e\ge0),\qquad
+ z^e A_e(x_i)/x_i\in R\quad(i,e\ge0).
+\]
+The conclusion is membership in the original given chart ring. No chart replacement, fullness, or corank-zero hypothesis is added.
+\end{theorem}
+
+
+% GPT-6 Astra (OpenAI), ChatGPT Pro mode; RES_HUMAN_1.
+\section*{Complete derivation before the original producer bodies}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-gauss-henselian-coefficient-contraction}]
+The unit Gauss identity identifies \(R[a]\) with \(R[T_1,\ldots,T_N]\). Its center localization \(B\) inverts exactly the polynomials having at least one coefficient outside the maximal ideal of \(R\), equivalently a unit coefficient: all coefficients are bounded, and the value of the polynomial at \(a\) is their maximum. By the accepted normal-chart comparison, \(H\) is the ordinary henselization \(B^h\) embedded injectively in \(\Omega\). The map \(B\to H\) is faithfully flat. Indeed its pointed etale stages are flat, their filtered colimit is flat, and the henselization map is local with nonzero residue field. Consequently
+\[
+ IH\cap B=IB
+\]
+for every ideal \(I\subset R\).
+
+We check the further contraction through \(R[T]\to B\) without an assumption on the quotient \(R/I\). A polynomial with a unit coefficient is a non-zero-divisor over any coefficient ring. Here is the elementary one-variable argument. If such a polynomial \(D\) annihilated a nonzero polynomial, choose a nonzero annihilator \(Q\) of least degree. Write \(D=\sum a_iT^i\). Descend from its largest index. Suppose already that \(a_iQ=0\) above the current index \(j\). The equality \(DQ=0\) then gives \(a_j\operatorname{lc}(Q)=0\). If \(a_jQ\ne0\), it is an annihilator of \(D\) of smaller degree, a contradiction. Hence \(a_jQ=0\). Induction makes every coefficient of \(D\) annihilate \(Q\), impossible for a unit coefficient. For finitely many variables, a sufficiently widely spaced substitution of powers of one indeterminate separates all monomials in the finite supports of \(D,Q,DQ\). It reduces the alleged zero product to the one-variable case while preserving the unit coefficient and nonzero annihilator. This also covers a constant polynomial and the empty tuple.
+
+Apply this fact over \(R/I\). Every denominator inverted in \(B\) still has a unit coefficient modulo \(I\), unless the quotient ring is zero, when the desired assertion is immediate. Thus localization at these denominators is injective on \((R/I)[T]\). Therefore
+\[
+ IB\cap R[T_1,\ldots,T_N]=I R[T_1,\ldots,T_N].
+\]
+Combining the two contractions shows that \(P(a)\in IH\) implies \(P\in I R[T]\). This is precisely the coefficientwise conclusion.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-flow-normalized-henselian-tails}]
+All the coefficients of the flow on \(S\) lie in \(S\subset R\), hence have norm at most one. If \(z=0\), the actual series identity gives \(g(f)=f\) for \(f\in S\). For \(E=0\) the displayed tail is \(f\in R\subset H\); for \(E\ge1\), its numerator is zero and the source's total field division gives zero. Hence assume \(z\ne0\).
+
+Use the finite standard presentation in the FormalFlow record. Let \(t=(t_1,\ldots,t_D)\), and retain its root \(\theta\), its monic polynomial \(G(t,Y)\) over \(k\), and its unit derivative. Put
+\[
+ t_i(V)=\sum_{e\ge0}A_e(t_i)V^e\in R[V],\qquad
+ \theta(V)=\sum_{e\ge0}A_e(\theta)V^e\in R[[V]].
+\]
+The first sums are polynomials by the literal record. Since \(\tau\) is a \(k\)-algebra map, the exact formal identity is
+\[
+ G(t(V),\theta(V))=0.
+\]
+Every coefficient of all these expressions is in \(R\). At \(V=za_j\), the actual-flow-family identities give \(g(t_i)=t_i(za_j)\) and \(g(\theta)=\theta(za_j)\), with convergence for the latter. Let
+\[
+ \theta_{<E}(V)=\sum_{e<E}A_e(\theta)V^e
+\]
+for \(E\ge1\), and consider the polynomial
+\[
+ Q_E(Y)=z^{-E}G\bigl(t(za_j),\theta_{<E}(za_j)+z^EY\bigr).
+\]
+It has coefficients in \(R[a]\). For its constant coefficient, the formal identity says that the polynomial \(G(t(V),\theta_{<E}(V))\) is divisible by \(V^E\) in \(R[V]\); after substituting \(V=za_j\), division by \(z^E\) is therefore integral. For a coefficient of degree \(q\ge1\) in \(Y\), polynomial Taylor expansion gives a polynomial over \(R[a]\) multiplied by \(z^{E(q-1)}\). All these coefficients have norm at most one.
+
+Take \(Y_0=A_E(\theta)a_j^E\in R[a]\). The same formal identity, now truncated through degree \(E\), implies
+\[
+ Q_E(Y_0)\in zR[a].
+\]
+Moreover \(Q_E'(Y_0)\) has norm one. In fact \(t(za_j)\) differs from \(t\) by entries of norm less than one, and \(\theta_{<E+1}(za_j)\) differs from \(\theta\) by norm less than one. The derivative polynomial has bounded coefficients, so its value differs by norm less than one from the original unit \(G_Y(t,\theta)\). Thus \(Y_0\) is a simple residue root of \(Q_E\) over the local ring \(B=(R[a])_w\). The ordinary henselization property supplies its distinguished root in \(H\).
+
+The actual element
+\[
+ Y=\frac{g(\theta)-\theta_{<E}(za_j)}{z^E}
+\]
+is a root of \(Q_E\). Its convergent tail expression gives
+\[
+ |Y-Y_0|\le |z|<1,
+\]
+because \(|A_e(\theta)|\le1\) and \(|a_j|=1\). The unit-derivative root uniqueness from the checked finite henselian calculus identifies it with the distinguished root in \(H\). This proves the normalized-tail assertion for \(\theta\) for every \(E\ge1\), and \(E=1\) also gives \(g(\theta)\in H\). For each \(t_i\), both assertions follow directly from its polynomial expansion.
+
+Now let \(f\in S=(k[t,\theta])_w\). Write
+\[
+ f=P(t,\theta)/Q(t,\theta),\qquad |Q(t,\theta)|=1,
+\]
+with polynomials over \(k\). For each \(E\ge1\), the generator assertions just proved imply in \(H/z^EH\) that \(g(t_i)\) and \(g(\theta)\) equal their formal-flow truncations. Polynomial substitution therefore gives the corresponding equalities for \(P\) and \(Q\). The element \(g(Q(t,\theta))\) lies in \(H\) and has norm one, hence is a unit there. Since every coefficient of \(\tau(f)\) is in \(R\), the exact coefficient identity
+\[
+ \tau(Q(t,\theta))\,\tau(f)=\tau(P(t,\theta))
+\]
+can be truncated and evaluated modulo \(z^EH\). It gives
+\[
+ g(Q(t,\theta))\left(g(f)-\sum_{e<E}A_e(f)(za_j)^e\right)\in z^EH.
+\]
+Invert the displayed unit. The difference is in \(z^EH\), and since \(z\ne0\) in the ambient field its quotient by \(z^E\) is in \(H\). Also \(g(f)\in H\) by the same quotient presentation, which is the \(E=0\) assertion. This proves all required tails. Only ordinary simple residue roots and the actual finite presentation were used; no arbitrary formal-series closure was assumed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-series-pole-divisibility}]
+A chart monomial \(\mu\) is nonzero. First assume \(z\ne0\), and write \(b_e=z^ed_e\in R\). For every positive integer \(E\), the normalized-tail hypothesis gives
+\[
+ s-\sum_{e<E}b_ea_j^e\in z^EH,
+\]
+while \(s/\mu\in H\) gives \(s\in\mu H\). Therefore
+\[
+ \sum_{e<E}b_ea_j^e\in (\mu,z^E)H.
+\]
+Apply Lemma~\ref{lem:sc-gauss-henselian-coefficient-contraction} with the ideal \((\mu,z^E)\subset R\). Its coefficients are the distinct one-coordinate monomials, so
+\[
+ b_e\in\mu R+z^ER\qquad(e<E).
+\]
+Fix \(e\) and let \(E>e\) tend through the positive integers. The module \(R/\mu R\) is finite over the Noetherian local ring \(R\), and \(z\) belongs to its maximal ideal because \(|z|<1\). Krull's intersection theorem gives
+\[
+ \bigcap_{E\ge1}z^E(R/\mu R)=0.
+\]
+Thus \(b_e\in\mu R\), and division by the nonzero \(\mu\) gives \(z^ed_e/\mu\in R\). The cited classical theorem is Stacks Project Tag 00IP, Lemma 10.51.4; its argument applies Artin--Rees to the intersection and then Nakayama to the resulting finite submodule. This is exactly the finite-module instance used here.
+
+If \(z=0\), the convergent sum is \(s=d_0\). The hypothesis \(s/\mu\in H\) yields \(d_0\in\mu H\). The coefficient-contraction lemma, applied to the constant polynomial and ideal \(\mu R\), gives \(d_0\in\mu R\). All positive-index scaled coefficients vanish. Hence the same conclusion holds. Every source hypothesis is retained, although monomiality was used here only to ensure \(\mu\ne0\), in addition to its displayed membership in \(R\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:sc-translation-pole-divisibility}]
+For \(f\in S\), put \(d_e=A_e(f)\) and \(s=g(f)\). Coefficient stability of the formal-flow model gives \(d_e\in S\subset R\). The actual family gives the required convergent series. Lemma~\ref{lem:sc-flow-normalized-henselian-tails} supplies every normalized remainder in \(H\). The remaining monomial and \(s/\mu\) hypotheses are precisely those of the asserted translation-pole input. The series-pole theorem therefore gives \(z^eA_e(f)/\mu\in R\) for every \(e\). This instantiates the full literal predicate, retaining all of its additional standing, norm-disc, stability and affine-model hypotheses; none is replaced by an unproved producer.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-scaled-coefficients-in-chart-of-stable}]
+We first note an elementary convolution fact. Suppose sequences in the ambient field satisfy
+\[
+ \nu_e=\sum_{i+j=e}\beta_i\alpha_j,\qquad
+ \beta_0=1,\qquad \nu_e,\beta_e\in R\text{ for every }e.
+\]
+Then \(\alpha_e\in R\) for every \(e\): recursively,
+\[
+ \alpha_e=\nu_e-\sum_{\substack{i+j=e\\i>0}}\beta_i\alpha_j,
+\]
+and every \(j\) in the sum is smaller than \(e\). This is a finite algebraic induction and requires no convergence.
+
+Stability gives \(g(R)\subset H\), since \(R\subset H\) and \(g(H)=H\). For any chart monomial \(b=u\prod_i x_i^{m_i}\), we have
+\[
+ \frac{g(b)}b=\frac{g(u)}u\prod_i\left(\frac{g(x_i)}{x_i}\right)^{m_i}\in H.
+\]
+Indeed \(u\) and \(g(u)\) are value-one elements of \(H\), and every boundary ratio is in \(H\) and has value one because \(g\) is an isometry. Their inverses and all integer powers therefore lie in \(H\). The displayed ratio itself has value one.
+
+Let \(f\in L\) have \(f\in R\), and choose a monomial denominator \(0\ne b\in A_0\) with \(m=fb\in A_0\). Both \(b,m\) belong to \(S\). Apply translation-pole divisibility first to \(b\) with monomial denominator \(b\). It gives
+\[
+ \beta_e=\frac{z^eA_e(b)}b\in R,\qquad\beta_0=1.
+\]
+Also
+\[
+ \frac{g(m)}b=g(f)\frac{g(b)}b\in H.
+\]
+Translation-pole divisibility for \(m\) with the same denominator \(b\) gives
+\[
+ \nu_e=\frac{z^eA_e(m)}b\in R.
+\]
+The formal multiplicativity of \(\tau\) gives the convolution identity for these sequences with \(\alpha_e=z^eA_e(f)\). The elementary induction therefore yields \(z^eA_e(f)\in R\) for every \(e\). The argument also includes \(f=0\).
+
+For a boundary coordinate \(x_i\), choose a nonzero monomial \(b\in A_0\) with \(m=bx_i\in A_0\). Now both \(b\) and \(m\) are nonzero chart monomials. The monomial-ratio calculation gives \(g(m)/m\in H\). Translation-pole divisibility with denominators \(b\) and \(m\), respectively, yields
+\[
+ \beta_e=\frac{z^eA_e(b)}b\in R,\qquad
+ \nu_e=\frac{z^eA_e(m)}m\in R,
+ \qquad\beta_0=1.
+\]
+The formal product identity now has \(\alpha_e=z^eA_e(x_i)/x_i\). The same finite recurrence yields \(\alpha_e\in R\) for every \(e\). These are all boundary clauses, and together with the preceding paragraph they are exactly \nolinkurl{ScaledCoeffsInChart}. The given chart was not replaced. All original hypotheses of \nolinkurl{ScaledCoeffsInChartOfStable} have been retained, with no fullness or corank restriction.
+\end{proof}
+\endgroup

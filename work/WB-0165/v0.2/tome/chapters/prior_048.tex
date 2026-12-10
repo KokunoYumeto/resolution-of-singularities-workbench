@@ -1,0 +1,404 @@
+\chapter{Specialization of a henselian transport}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\expandafter\def\csname mm\endcsname{\mathfrak m}
+\expandafter\def\csname HH\endcsname{\mathcal H}
+\expandafter\def\csname gr\endcsname{\operatorname{gr}}
+\expandafter\def\csname Frac\endcsname{\operatorname{Frac}}
+\expandafter\def\csname trdeg\endcsname{\operatorname{trdeg}}
+\expandafter\def\csname src\endcsname#1{\par\smallskip{\footnotesize Exact formal source: \nolinkurl{#1}.}\par\smallskip}
+\section*{Introduction and provenance}
+The anonymous Resolution author's construction must carry identities of finite words through changes of parameters without assuming that a coefficient specialization is injective. The point of the present proof is to make the two required controls explicit: the maps on closed localizations are contractive, whereas inverses of leading coefficients keep the resulting field embeddings isometric. We translate the formal source at commit \nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}; the source arguments, rather than a new mathematical priority claim, determine the attribution. Our contribution is the written expansion, the displayed estimates, and the documentary scope checks. No independent credit check or whole-paper gate is claimed here. The accompanying provenance table records the unfinished human-source comparison and independent checking cells.
+
+\section{The closed localization and its evaluations}
+Let $(K,v)$ be a field with a real-valued nonarchimedean absolute value, let $F$ be a complete nonarchimedean normed field, and let $P_0:K\hookrightarrow F$ be isometric. We may fix a common ground field $k$ and require all field embeddings below to fix it. Let $c_0=(c_{0,1},\ldots,c_{0,N})\in F^N$ satisfy the unit Gauss identity
+\[
+ |p(P_0,c_0)|=\|p\|_G:=\max_I v(a_I),\qquad
+ p=\sum_I a_I X^I\in K[X_1,\ldots,X_N].                 \tag{1.1}
+\]
+Fix $U\in K[X]$ with $\|U\|_G=1$. Write
+\[
+ C=\overline{P_0(K)[c_0,U(P_0,c_0)^{-1}]}\subset F.     \tag{1.2}
+\]
+The bar is norm closure, not algebraic closure. A pair $(Q,c)$ is admissible if $Q:K\hookrightarrow F$ is isometric, $|c_i|\leq1$, and $|U(Q,c)|=1$.
+
+\begin{lemma}[Contractive evaluation and its uniform estimate]\label{lem:sc30-evaluation}
+For every admissible $(Q,c)$ there is a unique continuous ring homomorphism
+\[
+ E_{Q,c}:C\longrightarrow F,
+ \qquad E_{Q,c}\bigl(p(P_0,c_0)/U(P_0,c_0)^m\bigr)
+       =p(Q,c)/U(Q,c)^m.                               \tag{1.3}
+\]
+It is contractive. If two admissible pairs satisfy, for a real number $\theta\geq0$,
+\[
+ |Q_1(f)-Q_2(f)|\leq\theta v(f)\quad(f\in K),\qquad
+ |c_{1,i}-c_{2,i}|\leq\theta,                          \tag{1.4}
+\]
+then $|E_{Q_1,c_1}(x)-E_{Q_2,c_2}(x)|\leq\theta |x|$ for every $x\in C$. These evaluations commute with isometric ambient field homomorphisms whenever the source and target data are transported together.
+\end{lemma}
+\begin{proof}
+The Gauss identity makes the map $K[X]\to F$ at $(P_0,c_0)$ injective. Thus an element of the displayed localization has an unambiguous evaluation at $(Q,c)$. A polynomial is bounded there by its Gauss norm, and both evaluations of $U$ have norm one. The norm of $p(P_0,c_0)/U(P_0,c_0)^m$ is exactly $\|p\|_G$, so the evaluation is contractive.
+
+For a monomial we change the coefficient and then one factor at a time. Every parameter factor has norm at most one; the ultrametric inequality gives
+\[
+ |p(Q_1,c_1)-p(Q_2,c_2)|\leq\theta\|p\|_G.
+\]
+In particular the two unit values of $U$ differ by at most $\theta$. The identity $a^{-1}-b^{-1}=(b-a)/(ab)$ and the same product estimate show that their negative powers differ by at most $\theta$. Applying the product estimate once more proves (1.4) for a localization element, with the factor $\|p\|_G$.
+
+Every element of the closure is the limit of a sequence in the localization. Contractivity sends such a sequence to a Cauchy sequence; completeness gives a limit independent of the approximating sequence. Addition and multiplication commute with these limits, since every convergent sequence is bounded. The estimates pass to the limit. Uniqueness follows from density. Finally, the asserted covariance holds on the polynomial generators and the inverted denominator, and therefore on the closure by continuity.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/AdmissiblePoints.lean; EvalAtPoint.lean; HahnEmbedding/ExtensionToClosure.lean}
+
+\begin{lemma}[Inversion inside a closed subring]\label{lem:sc30-closed-inverse}
+If $S\subset F$ is a closed subring and $z\in S$ satisfies $|1-z|<1$, then $z^{-1}\in S$. More generally, if $a,u\in S$ and $|1-ua|<1$, then $a^{-1}\in S$.
+\end{lemma}
+\begin{proof}
+The partial sums of $\sum_{n\geq0}(1-z)^n$ lie in $S$ and converge because the summands tend to zero in a complete nonarchimedean field. Multiplying the partial sums by $z$ and passing to the limit gives $z^{-1}$. In the second assertion $a^{-1}=u(ua)^{-1}$.
+\end{proof}
+
+\section{Henselian solutions and contractive naturality}
+Let $A$ be a commutative ring, $I\subset A$ an ideal, and $\pi:A\to F$ a homomorphism with $|\pi(a)|\leq1$ for every $a\in A$ and $|\pi(i)|<1$ for every $i\in I$. A finite simple system consists of $G\in A[Y_1,\ldots,Y_m]^m$, $y_0\in A^m$, and $u\in A$ such that
+\[
+ G(y_0)\in I^m,\qquad u\det J_G(y_0)-1\in I.          \tag{2.1}
+\]
+Its distinguished solution is the root $y$ with $\|y-\pi(y_0)\|<1$. A henselian value is a polynomial expression $z_\pi(y)$, $z\in A[Y]$, in such a distinguished solution.
+
+\begin{theorem}[Closed coefficient rings contain the distinguished roots]\label{thm:sc30-henselian-closed}
+If $S\subset F$ is a closed subring containing $\pi(A)$, then every distinguished solution of (2.1), and every associated henselian value, belongs to $S$. If $\phi:S\to F'$ is a contractive ring homomorphism to a complete nonarchimedean field, then $\phi(y)$ is the distinguished solution for the coefficient map $\phi\pi$. Consequently $\phi$ commutes with evaluation of every such henselian value.
+\end{theorem}
+\begin{proof}
+We include existence and uniqueness to specify the precise naturality being used. Put $y^{(0)}=\pi(y_0)$. Its coordinates and all evaluated coefficients are bounded by one. The determinant of the Jacobian has norm one: multiplying it by $\pi(u)$ gives a number strictly closer to one than one, and both factors have norm at most one. Lemma~\ref{lem:sc30-closed-inverse} puts the inverse determinant in $S$. The adjugate formula therefore gives an inverse Jacobian with entries in $S$ of norm at most one.
+
+Set
+\[
+ y^{(r+1)}=y^{(r)}-J_G(y^{(r)})^{-1}G(y^{(r)}).
+\]
+If $\delta=\|G(y^{(0)})\|<1$, polynomial Taylor expansion on the unit polydisc shows inductively that
+\[
+ \|G(y^{(r)})\|\leq\delta^{2^r},\qquad
+ \|y^{(r+1)}-y^{(r)}\|\leq\delta^{2^r}.
+\]
+Indeed every term beyond the linear term contains at least two increments. The Jacobian at the next point differs from the preceding one by a matrix of norm strictly less than one. Its determinant remains of norm one, and its inverse is again in $S$: we can multiply the new determinant by the previous inverse determinant and use Lemma~\ref{lem:sc30-closed-inverse}. Thus the entire iteration stays in the closed subring and the unit polydisc. It converges to $y\in S^m$ with $G(y)=0$ and $\|y-\pi(y_0)\|\leq\delta<1$. If $\delta=0$, the initial point is already the root.
+
+For uniqueness, let $y,z$ be two roots within distance strictly less than one of $\pi(y_0)$. Factoring the difference of each monomial gives a matrix $M$ with $G(y)-G(z)=M(y-z)$ and $\|M-J_G(\pi(y_0))\|<1$. Its determinant has norm one, so $M$ is invertible and $y=z$.
+
+The homomorphism $\phi$ carries the polynomial equation to the corresponding equation over $F'$, and its contractivity preserves the strict distance from the prescribed residue. The same uniqueness argument identifies $\phi(y)$ with the distinguished root. Polynomial expressions in the root then commute with $\phi$. Injectivity or isometry of $\phi$ is not used.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/HenselSolutionClosure.lean:1--288}
+
+For the application in Section 1 take $\OO=\{a\in K:v(a)\leq1\}$, $\mm=\{a:v(a)<1\}$,
+\[
+ A=\OO[X_1,\ldots,X_N,Z],\quad I=(\mm,ZU-1),\quad
+ \pi_{Q,c}(Z)=U(Q,c)^{-1}.                            \tag{2.2}
+\]
+The coefficients of $U$ lie in $\OO$. Every admissible pair gives an admissible ring homomorphism for (2.2): each finite sum defining an element of $I$ has norm strictly less than one. The map $\pi_{P_0,c_0}$ takes values in $C$. Thus every henselian value at that point lies in $C$, and $E_{Q,c}$ sends it to the same henselian function evaluated at $\pi_{Q,c}$. This is an application of the theorem to a contractive map, including coefficient specializations that may have a kernel.
+
+\section{Transported embeddings and inverse endpoints}
+Suppose $W:K\hookrightarrow F$ is an isometric embedding with the same leading terms as $P_0$:
+\[
+ |W(f)-P_0(f)|<v(f)\qquad(0\neq f\in K).              \tag{3.1}
+\]
+Assume also that for every $f\in K$ there are $a,b\in K$, $b\neq0$, with $f=a/b$ and $W(a),W(b)\in C$. These are exactly the fraction and leading-term conditions in the source's base data.
+
+\begin{lemma}[The fraction condition already gives every field value]\label{lem:sc30-terminal-values}
+Under these conditions $W(K)\subset C$. The pair $(W,c_0)$ is admissible, and $E_{W,c_0}(C)\subset C$.
+\end{lemma}
+\begin{proof}
+For a denominator $b$ as above, $W(b)/P_0(b)\in C$ and its difference from one has norm less than one. Its inverse belongs to $C$ by Lemma~\ref{lem:sc30-closed-inverse}; multiplying by $P_0(b)^{-1}\in C$ gives $W(b)^{-1}\in C$. Hence $W(a/b)\in C$.
+
+For a nonzero polynomial $p=\sum a_I X^I$, the finite coefficient comparisons (3.1) give
+\[
+ |p(W,c_0)-p(P_0,c_0)|<\|p\|_G.                       \tag{3.2}
+\]
+Its right-hand comparison value has norm $\|p\|_G$, so the value at $(W,c_0)$ has the same norm. In particular $|U(W,c_0)|=1$. The ratio $U(W,c_0)/U(P_0,c_0)$ belongs to $C$ and is strictly within one of one. Its inverse therefore belongs to $C$, and so does $U(W,c_0)^{-1}$. The endpoint evaluation sends all localization generators into $C$. Its contractivity and the closedness of $C$ extend this assertion to $C$.
+\end{proof}
+
+\begin{proposition}[Transport and the exact uniform bound]\label{prop:sc30-transport}
+For every admissible $(Q,c)$ define
+\[
+ T_W(Q,c)(f)=E_{Q,c}(W(f)).                            \tag{3.3}
+\]
+This is an isometric field embedding and
+\[
+ |T_W(Q,c)(f)-Q(f)|\leq |W(f)-P_0(f)|<v(f)
+ \quad(0\neq f\in K).                                \tag{3.4}
+\]
+If the hypotheses (1.4) hold, then
+\[
+ |T_W(Q_1,c_1)(f)-T_W(Q_2,c_2)(f)|\leq\theta v(f).
+\]
+The pair $(T_W(Q,c),c)$ is admissible. Transport commutes with the isometric covariance of the ambient data.
+\end{proposition}
+\begin{proof}
+The preceding lemma makes (3.3) a unital ring homomorphism on the field $K$. Its difference from $Q(f)=E_{Q,c}(P_0(f))$ is bounded by the difference in (3.1). For $f\neq0$ this proves that its image is nonzero and has norm $v(f)$. It is therefore an isometric field embedding. If all embeddings fix $k$, the definition fixes $k$ as well. The uniform estimate follows from Lemma~\ref{lem:sc30-evaluation} and $|W(f)|=v(f)$. To test admissibility of the transported pair, apply (3.4) to the finitely many coefficients of $U$. Their values are bounded by one, and their changes have a common bound strictly less than one. Since $|c_i|\leq1$, the two values of $U$ differ by less than one. The first is a unit of norm one, so the second is too. Covariance follows by applying the covariance in Lemma~\ref{lem:sc30-evaluation} to each $W(f)$.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/TerminalPointClosureSubring.lean; TransportedPoint.lean:1--197; TransportedPointBounds.lean:1--26}
+
+\begin{theorem}[Endpoint composition and propagated inverses]\label{thm:sc30-endpoint-composition}
+Writing $E_W=E_{W,c_0}$, we have, as maps on $C$,
+\[
+ E_{T_W(Q,c),c}=E_{Q,c}\circ E_W.                      \tag{3.5}
+\]
+Suppose $W'$ satisfies the same hypotheses as $W$ and
+\[
+ E_W(W'(f))=P_0(f),\qquad E_{W'}(W(f))=P_0(f)
+ \quad(f\in K).                                      \tag{3.6}
+\]
+Then for every admissible pair the two transports are mutually inverse:
+\[
+ T_{W'}(T_W(Q,c),c)=Q,
+ \qquad T_W(T_{W'}(Q,c),c)=Q.                         \tag{3.7}
+\]
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:sc30-terminal-values} makes the composition in (3.5) meaningful. On $P_0(f)$ its right side is $E_{Q,c}(W(f))=T_W(Q,c)(f)$, and on $c_{0,i}$ it is $c_i$. Thus both sides agree on the polynomial subring and the inverted denominator. Both sides are continuous, so they agree on $C$. Evaluating (3.5) on $W'(f)$ gives the first equality of (3.7) using (3.6), and interchanging $W,W'$ gives the second.
+\end{proof}
+
+\begin{proposition}[Strict leading-term automorphisms give the endpoint identities]\label{prop:sc30-endpoint-automorphism}
+Assume in addition that $F$ is algebraically closed and spherically complete. The substitution
+\[
+ P_0(f)\longmapsto W(f),\qquad c_{0,i}\longmapsto c_{0,i}
+\]
+defines a field isomorphism $P_0(K)(c_0)\to W(K)(c_0)$ with $|\sigma(x)-x|<|x|$ for every nonzero $x$ in its domain. It extends to an automorphism $\gamma$ of $F$ with that strict leading-term property on all of $F$. If $\gamma(W'(f))=P_0(f)$ for another endpoint satisfying the conditions above, then (3.6) holds.
+\end{proposition}
+\begin{proof}
+The Gauss identity implies that $c_0$ is algebraically independent over $P_0(K)$. Equation (3.2) implies the same over $W(K)$ and gives the strict inequality on nonzero polynomials. For a quotient $a/b$, subtract the two images over the common denominator $\sigma(b)b$. Each numerator term is strictly smaller than $|a||b|$, whereas $|\sigma(b)|=|b|$. Hence the strict inequality persists for nonzero rational functions. We now use the proved strict leading-term extension theorem, at precisely its algebraically closed and spherically complete hypotheses; an ordinary isometry-extension theorem would not give this conclusion. Its full source-exposed proof is Theorem 2.1, pages 2--3, of the companion strict-extension component~\cite{p48-strict}, together with a separate targeted review.
+
+The restriction of $\gamma$ to the dense localization is the endpoint evaluation, so $E_W=\gamma|_C$. Likewise $E_{W'}=\gamma^{-1}|_C$, because $\gamma^{-1}(P_0(f))=W'(f)$ and $\gamma$ fixes $c_0$. These equalities imply (3.6).
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/EndPointEvaluation.lean; GradedTrivialAutomorphism.lean; companion sc_leading_term_extension.tex}
+
+\section{Hahn coefficients and successive letters}
+Let $\kappa$ be a field and let $\HH=\kappa((t^{\mathbb R}))$ carry the norm $|t^r|=e^{-r}$. For a subring $R\subset\kappa$ let $\HH_R$ be the set of Hahn series whose coefficients lie in $R$.
+
+\begin{lemma}[Coefficient maps, closedness, and inverse leading coefficients]\label{lem:sc30-coefficient-ring}
+The set $\HH_R$ is a closed subring. Every ring homomorphism $\phi:R\to\kappa$ induces a contractive coefficientwise homomorphism $\Phi:\HH_R\to\HH$. If $h\in\HH_R$ is nonzero and its leading coefficient has an inverse in $R$, then $h^{-1}\in\HH_R$ and $|\Phi(h)|=|h|$.
+\end{lemma}
+\begin{proof}
+The support of a coefficientwise image is contained in the original well-ordered support. In Hahn addition and multiplication the coefficient of a fixed exponent is computed by finite sums, so coefficientwise mapping respects both operations. Removing leading coefficients can only increase the first nonzero exponent, hence can only decrease the norm. If $h_n\in\HH_R$ converges to $h$, then, at any fixed exponent $r$, the inequality $|h_n-h|<e^{-r}$ forces equality of the coefficients at $r$. Thus that coefficient of $h$ lies in $R$, proving closedness.
+
+Write $h=a t^r(1+z)$ with $|z|<1$ and $a^{-1}\in R$. The series $z$ has coefficients in $R$. By Lemma~\ref{lem:sc30-closed-inverse}, $(1+z)^{-1}\in\HH_R$; multiplying by $a^{-1}t^{-r}$ gives the inverse. Since $\phi(a)\phi(a^{-1})=1$, the leading coefficient survives. This proves equality of norms.
+\end{proof}
+
+\begin{theorem}[Contractive coefficient maps commute with transport]\label{thm:sc30-transport-coefficients}
+Use the transport data of Section 3 in $F=\HH$. Let $(Q,c)$ be admissible and assume $Q(K)\subset\HH_R$ and $c_i,U(Q,c)^{-1}\in\HH_R$. In the relative $k$-setting, we require $k\subset R\subset\kappa$ to act by constant series and $\phi$ to fix $k$. Then
+\[
+ T_W(Q,c)(K)\subset\HH_R,
+ \qquad \Phi\,T_W(Q,c)=T_W(\Phi Q,\Phi c).             \tag{4.1}
+\]
+The pair on the right is admissible. The inverse leading coefficient of every nonzero $Q(f)$ belongs to $R$, and the leading coefficient of $T_W(Q,c)(f)$ equals that of $Q(f)$, so the inverse-leading-coefficient condition is available for the next transport. Here $\Phi$ acts only on its displayed coefficient ring; the reference data defining $C$ and $W$ are held fixed.
+\end{theorem}
+\begin{proof}
+The map $E_{Q,c}$ sends the dense localization into $\HH_R$ by the stated assumptions. Contractivity and closedness show that it sends all of $C$ there. In particular $E_{Q,c}(W(f))$ lies there. Since $Q(f^{-1})=Q(f)^{-1}$ also has coefficients in $R$, its leading coefficient is the inverse of the leading coefficient of $Q(f)$ and belongs to $R$. The coefficientwise maps of these two field values multiply to one; each has norm at most its former norm. Their product has norm one, so both inequalities are equalities. Thus $\Phi Q$ is isometric. The same argument for $U(Q,c)$ and its supplied inverse shows that $|U(\Phi Q,\Phi c)|=1$, while $|\Phi c_i|\leq1$. This proves admissibility.
+
+On the dense localization, $\Phi E_{Q,c}=E_{\Phi Q,\Phi c}$ by direct polynomial evaluation and inversion. Both maps are contractive, so density extends the identity to $C$. Applying it to $W(f)$ proves (4.1). Finally (3.4) says that the transported nonzero value has exactly the same order and leading coefficient as $Q(f)$. Thus its inverse leading coefficient is the same element of $R$.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/SeriesWithCoeffsIn.lean; AdmissiblePoints.lean:200--251; TransportedPoint.lean:119--197}
+
+The theorem does not require $\Phi$ to fix the coefficients of $W(f)$: these need not lie in $R$ at all. The argument applies $\Phi$ to $E_{Q,c}(W(f))$, which does lie in $\HH_R$, and identifies the composition by density on $C$. For a finite word we apply the theorem one letter at a time. When the denominator has norm one and its leading coefficient is a nonzero reduced-denominator value $d$, adjoining $d^{-1}$ to $R$ supplies precisely the inverse needed by Lemma~\ref{lem:sc30-coefficient-ring}.
+
+\section{Moving algebraic specializations over a coefficient field}
+We give the field-algebra argument separately, because an arbitrary specialization over a subfield need not already preserve the relations over a larger coefficient field.
+The prime-descent ingredient is the Stacks Project's going-down theorem for flat maps, Lemma 10.39.19 (tag \nolinkurl{00HS}), page 92 of the inspected \emph{Commutative Algebra} chapter; its local faithful-flatness ingredients are Lemmas 10.39.15--10.39.18, pages 91--92. We expand that argument in the special scalar-extension form below~\cite{p48-stacks}.
+
+\begin{lemma}[Prime descent for a field scalar extension]\label{lem:sc30-flat-prime-descent}
+Let $L\subset L_0$ be fields, $A=L[X_1,\ldots,X_s]$, and $B=L_0[X_1,\ldots,X_s]$. If $\mathfrak q$ is a prime of $B$ and $\mathfrak p\subset\mathfrak q\cap A$ is a prime of $A$, then there is a prime $\mathfrak p'\subset\mathfrak q$ of $B$ with $\mathfrak p'\cap A=\mathfrak p$.
+\end{lemma}
+\begin{proof}
+Choosing an $L$-basis of $L_0$ makes $B=L_0\otimes_L A$ a free $A$-module, hence flat. Put $\mathfrak r=\mathfrak q\cap A$. The map $A_{\mathfrak r}\to B_{\mathfrak q}$ is a flat local homomorphism. It is faithfully flat: if $M\neq0$ is an $A_{\mathfrak r}$-module, a nonzero element generates a submodule isomorphic to $A_{\mathfrak r}/J$ for a proper ideal $J$. Tensoring preserves its injection into $M$ by flatness. Since $J\subset\mathfrak r A_{\mathfrak r}$, the ideal $JB_{\mathfrak q}$ is contained in the maximal ideal of the local target; its quotient is nonzero. Thus $M\otimes B_{\mathfrak q}\neq0$.
+
+In particular $B_{\mathfrak q}\otimes_{A_{\mathfrak r}}\kappa(\mathfrak p)$ is a nonzero ring. It has a maximal ideal, by the usual maximal-element argument on proper ideals. Pulling that ideal back to $B_{\mathfrak q}$ gives a prime contracting to $\mathfrak p A_{\mathfrak r}$, since the base is the field $\kappa(\mathfrak p)$. Its pullback to $B$ is contained in $\mathfrak q$ and contracts to $\mathfrak p$.
+\end{proof}
+
+\begin{lemma}[Finite transcendence degree permits ambient conjugacy]\label{lem:sc30-ambient-conjugacy}
+Let $\kappa$ be algebraically closed over $L$, and let $D$ be an $L$-domain of finite transcendence degree. Any two injective $L$-homomorphisms $f,g:D\to\kappa$ are conjugate by an $L$-automorphism of $\kappa$.
+\end{lemma}
+\begin{proof}
+Extend the isomorphism $f(D)\to g(D)$ to fraction fields. Their transcendence degrees over $L$ are the same finite integer $d$. A transcendence basis of either fraction field, followed by a transcendence basis of $\kappa$ over that field, is a transcendence basis of $\kappa$ over $L$. Therefore the two latter bases have the same cardinality: finite cardinal addition can be cancelled in $d+\lambda=d+\mu$, both when the common cardinal is finite and when it is infinite. Choose a bijection of these bases and extend the given field isomorphism to the corresponding rational function fields. The field $\kappa$ is an algebraic closure of each. Extending an isomorphism between the bases to algebraic closures gives the required automorphism. For completeness, this last extension is obtained by ordering partial algebraic embeddings by inclusion, taking unions along chains, and adjoining a root of a minimal polynomial whenever the domain is not yet the algebraic closure. A maximal embedding has algebraically closed image because roots of every polynomial in that image are obtained in the same way, so it is onto the target algebraic closure.
+\end{proof}
+
+\begin{theorem}[Conjugating a specialization to the larger coefficient field]\label{thm:sc30-algebraic-specialization}
+Let $L\subset L_0\subset\kappa$, with $\kappa$ algebraically closed and $\trdeg_{L_0}\kappa$ infinite. Let $x,x'\in\kappa^s$ satisfy
+\[
+ f(x)=0\Longrightarrow f(x')=0\qquad(f\in L[X]).      \tag{5.1}
+\]
+There is an $L$-automorphism $\tau$ of $\kappa$ such that
+\[
+ F(\tau x)=0\Longrightarrow F(x')=0
+ \qquad(F\in L_0[X]).                                \tag{5.2}
+\]
+\end{theorem}
+\begin{proof}
+Let $\mathfrak p=\ker(L[X]\to\kappa,\ X\mapsto x)$ and $\mathfrak q=\ker(L_0[X]\to\kappa,\ X\mapsto x')$. Condition (5.1) gives $\mathfrak p\subset\mathfrak q\cap L[X]$. Lemma~\ref{lem:sc30-flat-prime-descent} supplies a prime $\mathfrak p'\subset\mathfrak q$ of $L_0[X]$ contracting to $\mathfrak p$.
+
+The finite type domain $D=L_0[X]/\mathfrak p'$ embeds over $L_0$ into $\kappa$. To see this directly, take a finite transcendence basis of $\Frac D$ over $L_0$, send it to an algebraically independent tuple of the same size in $\kappa$, and extend the resulting embedding of rational function fields through the algebraic extension $\Frac D$ using algebraic closedness. Restricting gives an injective map $\psi:D\to\kappa$.
+
+There are now two embeddings of the finite type $L$-domain $L[X]/\mathfrak p$ into $\kappa$: the original evaluation at $x$, and the composite through $D$ and $\psi$. Their injectivity follows from the contraction equality. Lemma~\ref{lem:sc30-ambient-conjugacy} gives an $L$-automorphism $\tau$ identifying them. In particular $\tau(x_i)=\psi(\overline X_i)$. A polynomial $F\in L_0[X]$ vanishes at $\tau x$ exactly when its image under the injective map $\psi$ vanishes, hence exactly when $F\in\mathfrak p'$. Since $\mathfrak p'\subset\mathfrak q$, it vanishes at $x'$. This proves (5.2).
+\end{proof}
+\src{HahnEmbedding/AlgebraicSpecialization.lean:1--133; HahnEmbedding/AlgEquivExtension.lean:1--52}
+
+\begin{lemma}[A specialization ring with the specified inverses]\label{lem:sc30-specialization-ring}
+If $z,z'\in\kappa^s$ satisfy all implications of relations over a field $L_0$ as in (5.2), and $g_1,\ldots,g_r\in L_0[X]$ are nonzero at both tuples, then there is a subring $R\subset\kappa$ and a homomorphism $\phi:R\to\kappa$ which fixes $L_0$, sends $z_i$ to $z'_i$, and has $g_j(z)^{-1}\in R$ for every $j$.
+\end{lemma}
+\begin{proof}
+Take $R=L_0[z_1,\ldots,z_s,g_1(z)^{-1},\ldots,g_r(z)^{-1}]$. To define the homomorphism, represent an element by $a(z)/\prod_j g_j(z)^{n_j}$ and send it to the corresponding expression at $z'$. If two such expressions agree at $z$, cross multiplication gives a polynomial relation at $z$. The relation also holds at $z'$, and all the displayed denominators remain nonzero. Hence the homomorphism is well defined and has the asserted properties.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/SubringSpecialization.lean:1--75}
+
+\section{Finite word relations: the exact conditional interface}
+We distinguish the following supplied word data from their construction. A letter consists of a transport $T_W$ as above, evaluated at finitely many parameters that are integral-polynomial expressions in a tuple $x\in\kappa^s$, viewed as constant Hahn series. A graded fiber consists of point classes whose embeddings have the same leading terms in the sense of (3.1). For each intermediate point in that fiber, the leading coefficient of its unit denominator is a specified polynomial $d(x)\in L[X]$. The same $d$ works throughout that fiber. The point class of an embedding identifies two embeddings $Q_1,Q_2$ precisely when, for some $0\leq\theta<1$,
+\[
+ |Q_1(f)-Q_2(f)|\leq\theta v(f)\quad(f\in K).         \tag{6.1}
+\]
+We assume the already proved covariance of these word data under the ambient isometries of the attached move system. An automorphism of $\kappa$ fixing the fiber's field $L$ lifts to an ambient isometry stabilizing the initial point class and acting on the word parameters by that automorphism. The field $L/k$ has finite transcendence degree. These are explicit structural clauses of the attached system, rather than consequences of coefficient specialization alone.
+
+\begin{proposition}[Coefficient specialization of an entire finite word]\label{prop:sc30-word-coefficients}
+Let the coefficients of an initial embedding $P:K\to\HH$ lie in a field $L_0\subset\kappa$. Suppose $R\supset L_0$ and $\phi:R\to\kappa$ fixes $L_0$, sends $z$ to $z'$, and contains the inverses of all reduced-denominator values appearing in a finite word at $z$. Suppose those values are also nonzero at $z'$. Then the coefficient map carries the word evaluated at $z$ and $P$ to the same word evaluated at $z'$ and $P$. Every intermediate word value has coefficients in $R$ and has the inverse leading coefficients needed for the next step. If two such words yield near embeddings at $z$, their values at $z'$ are near with the same constant in (6.1).
+\end{proposition}
+\begin{proof}
+Initially all coefficients and inverse leading coefficients lie in the field $L_0$ and are fixed by $\phi$. Induct on the number of letters. Integral-polynomial parameter expressions have coefficients in $R$ and map to the corresponding expressions at $z'$. The denominator has norm one, with leading coefficient the prescribed nonzero $d(z)$. Its inverse lies in $\HH_R$ by Lemma~\ref{lem:sc30-coefficient-ring}, because $d(z)^{-1}\in R$. Theorem~\ref{thm:sc30-transport-coefficients} now proves the induction step and preserves the inverse-leading-coefficient condition. At $z'$ admissibility follows from its nonzero reduced denominator, so the identified image is the desired letter, not merely an unevaluated formal expression.
+
+For the last assertion apply the contractive coefficient map to the difference of the two word values. Their images are isometric embeddings of $(K,v)$ by the preceding induction, so the factor $v(f)$ on the right of (6.1) is unchanged. The same $\theta<1$ therefore works.
+\end{proof}
+
+\begin{theorem}[Specialization of word relations over the graded fiber field]\label{thm:sc30-word-specialization}
+Assume $\kappa$ is algebraically closed, $\trdeg_k\kappa$ is infinite, and $\trdeg_kK$ is finite. Use the supplied word data and attached-system clauses stated above. Suppose $x,x'\in\kappa^s$ satisfy all implications of polynomial relations over the fiber field $L$, and all the reduced denominators in two finite words $\Lambda_1,\Lambda_2$ are nonzero at both tuples. Then
+\[
+ \Lambda_1(x)y=\Lambda_2(x)y
+ \quad\Longrightarrow\quad
+ \Lambda_1(x')y=\Lambda_2(x')y.                       \tag{6.2}
+\]
+\end{theorem}
+\begin{proof}
+We first construct a representative after a strict ambient move; we do not require that move to fix the original point class. Choose a representative $Q$ of $y$ and a finite transcendence basis $b_1,\ldots,b_d$ of $K/k$. Start with $A=\overline L\cap\kappa$. If every coefficient of $Q(b_i)$ lies in $A$, leave that image unchanged. Otherwise let $a$ be its first coefficient outside $A$, and truncate the series just after that coefficient. The coefficient-moving proposition of the companion proof~\cite{p48-strict}, Proposition 4.2, page 5, supplies a strict leading-term automorphism fixing $A((t^{\mathbb R}))$ and sending the series to this truncation. It fixes all previously treated basis images. Adjoin $a$ to $A$ and take relative algebraic closure. Repeat for the finitely many basis elements. The composition $\rho$ is still a strict leading-term $k$-automorphism. Its transformed embedding $P=\rho Q$ has all basis-image coefficients in $L_0=\overline{L(D)}\cap\kappa$ for a set $D$ of at most $d$ coefficients. Every element of $K$ is algebraic over the basis field, so Lemma 4.3, page 5, of the same companion proof puts all coefficients of $P(K)$ in $L_0$. This last use preserves its necessary $k$-embedding hypothesis. The strict automorphism has trivial residue action, so covariance transports the original equality from $y$ to $[P]$ with the parameters unchanged, and will transport the conclusion back.
+
+Since $L/k$ and $L(D)/L$ have finite transcendence degree, $\trdeg_{L_0}\kappa$ remains infinite. Theorem~\ref{thm:sc30-algebraic-specialization} gives $\tau\in\operatorname{Aut}_L(\kappa)$ such that $\tau x$ specializes to $x'$ over $L_0$. By the stipulated stabilizer lift, $\tau$ is induced by an ambient isometry stabilizing $[P]$. Word covariance therefore carries the relation at $x,[P]$ to the relation at $\tau x,[P]$. Each reduced denominator has coefficients in $L$, so its value at $\tau x$ is the $\tau$-image of its nonzero value at $x$ and remains nonzero.
+
+Apply Lemma~\ref{lem:sc30-specialization-ring} to $\tau x,x'$ and the finite list of all denominators in both words. It gives a coefficient ring $R$ and a map fixing $L_0$, hence fixing every coefficient of $P$. The equality of the two point classes at $\tau x$ is exactly a near estimate (6.1) for the corresponding word embeddings. Proposition~\ref{prop:sc30-word-coefficients} transports it to $x'$ with the same constant. This gives equality of the two classes at $x',[P]$. Finally undo the first strict ambient automorphism by covariance. Its residue action was trivial, so the parameters still equal $x'$, giving (6.2).
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/CoefficientMapWords.lean; WordSpecialization.lean; companion sc_leading_term_extension.tex}
+
+\section{The nonunit division needed for a point letter}
+We now prove the exact scale-one instance of the source's overconvergence argument. It suffices for the first-letter construction. This section does not claim the additional finite-subring descent or enlargement-of-radius conclusions of the full formal overconvergence theorem. Put $B=\OO[X_1,\ldots,X_e]$ and $J=\mm B$. The Gauss norm of a polynomial over $K$ is the maximum of the finitely many coefficient values.
+For the classical Newton method, we inspected the Stacks Project's Lemma 10.153.9 (tag \nolinkurl{04GM}), page 416 of that same chapter~\cite{p48-stacks}. That proof lifts a simple one-variable root in a complete local ring. The finite polynomial approximation and nonunit division proved here retain the different uniform Gauss-norm hypotheses required by the anonymous author's application; we do not identify the two statements.
+
+\begin{lemma}[Polynomial approximate roots]\label{lem:sc30-polynomial-newton}
+Let $G\in B[Y_1,\ldots,Y_m]^m$ and $y_0\in B^m$, with $G(y_0)\in J^m$ and $\det J_G(y_0)$ a unit modulo $J$. For every real $\varepsilon_0>0$ there is $y_1\in B^m$ such that
+\[
+ \|y_1-y_0\|_G<1,\qquad
+ \|G(y_1)\|_G<\varepsilon_0,\qquad
+ \det J_G(y_1)\equiv c\pmod J                         \tag{7.1}
+\]
+for the same unit $c\in\OO^\times$ lifting the constant residue of $\det J_G(y_0)$. Every polynomial used in this construction has coefficients in $\OO$; completeness of $K$ is not needed.
+\end{lemma}
+\begin{proof}
+The quotient $B/J$ is a polynomial ring over the residue field. Its only units are nonzero constants, as follows by comparing the highest total-degree homogeneous parts of a product. Choose a lift $c\in\OO$ of the nonzero constant determinant; it has norm one and $c^{-1}\in\OO$.
+
+We describe a polynomial Newton step at any $y\equiv y_0\pmod{J}$ whose residual norm is $0<\delta=\|G(y)\|_G<1$. Put $d=\det J_G(y)$, so $\eta=\|1-c^{-1}d\|_G<1$. Choose $M\geq0$ with $\eta^{M+1}\leq\delta$, and form the polynomial
+\[
+ q=c^{-1}\sum_{j=0}^{M}(1-c^{-1}d)^j\in B.
+\]
+Then $\|q\|_G\leq1$ and $\|1-qd\|_G\leq\delta$. All entries of $\operatorname{adj}J_G(y)$ are bounded by one. For
+\[
+ y^+=y-q\operatorname{adj}J_G(y)G(y)
+\]
+we have $\|y^+-y\|_G\leq\delta$. Polynomial Taylor expansion gives
+\[
+ G(y^+)=(1-qd)G(y)+\text{terms of norm at most }\delta^2,
+\]
+so $\|G(y^+)\|_G\leq\delta^2$. The new point still equals $y_0$ modulo $J$, and its Jacobian determinant still equals $c$ modulo $J$.
+
+If the initial residual is zero, take $y_1=y_0$. Otherwise repeat the step until the residual is less than $\varepsilon_0$, stopping early if a residual vanishes. After $r$ steps the residual is at most $\delta_0^{2^r}$, which tends to zero. A finite number of steps suffices. Every increment has Gauss norm at most $\delta_0<1$, hence the finite sum of increments has norm less than one. This proves all assertions.
+\end{proof}
+
+\begin{theorem}[Division of a small Gauss-point henselian value]\label{thm:sc30-nonunit-division}
+Assume $K$ has a nonzero element of norm less than one. Let $f$ be a henselian function for $(B,J)$, let $\varpi\in\OO$ be nonzero, and suppose an isometric coefficient embedding $P_0:K\to F$ and a unit Gauss tuple $s_0\in F^e$ satisfy
+\[
+ |f(P_0,s_0)|<v(\varpi).                              \tag{7.2}
+\]
+There is a henselian function $h$ for $(B,J)$ with residue zero such that, for every isometric coefficient embedding $P$ into a complete nonarchimedean field and every unit-bounded parameter tuple $s$,
+\[
+ f(P,s)=P(\varpi)h(P,s).                              \tag{7.3}
+\]
+The same finite polynomial presentation defines $h$ for all such embeddings and parameter tuples.
+\end{theorem}
+\begin{proof}
+Choose a finite simple presentation $G(X,Y)=0$ of $f$, with prescribed residue $y_0(X)$ and polynomial output $z(X,Y)$. Choose $0\neq\tau\in\mm$ and set $\epsilon=\varpi\tau$. Thus $0<v(\epsilon)<v(\varpi)\leq1$. Lemma~\ref{lem:sc30-polynomial-newton} gives a polynomial point $y_1(X)$, equal to $y_0$ modulo $J$, for which $\|G(X,y_1)\|_G<v(\epsilon)$. Let $D(X)=J_G(X,y_1(X))$. Its determinant is congruent to a unit $c$ modulo $J$.
+
+Consider the following polynomial system in a new tuple $Z$:
+\[
+ H(X,Z)=\epsilon^{-1}\operatorname{adj}D(X)
+                  G(X,y_1(X)+\epsilon Z).            \tag{7.4}
+\]
+Although the formula displays a division, every coefficient belongs to $\OO$. The constant term has Gauss norm less than one by the chosen residual estimate. Its linear term is $(\det D)Z$. Each term of degree at least two in $Z$ contains a factor $\epsilon$ after division, hence has coefficients in $\mm$. Consequently
+\[
+ H(X,Z)\equiv cZ\pmod J.                              \tag{7.5}
+\]
+This is a finite simple system with distinguished residue $Z=0$. Let $w(P,s)$ be its root. It satisfies $\|w(P,s)\|<1$. Since $D(P,s)$ has unit determinant, (7.4) implies that $y_1(P,s)+P(\epsilon)w(P,s)$ solves the original system. It is within distance less than one of its specified residue, so uniqueness identifies it with the original distinguished root.
+
+Polynomial expansion of the output gives a polynomial $R\in\OO[X,Z]$ and a polynomial $a(X)=z(X,y_1(X))$ such that
+\[
+ f(P,s)=a(P,s)+P(\epsilon)R(P,s,w(P,s)).               \tag{7.6}
+\]
+All variables and coefficients in the last evaluation are bounded by one. At $(P_0,s_0)$ it follows from (7.2) that
+\[
+ |a(P_0,s_0)|\leq\max\{|f(P_0,s_0)|,v(\epsilon)\}
+                   <v(\varpi).
+\]
+The Gauss property identifies the left side with the maximum value of the coefficients of $a$. Therefore the coefficientwise quotient $g=a/\varpi$ is a polynomial over $\OO$ all of whose coefficients belong to $\mm$. Define
+\[
+ h(P,s)=g(P,s)+P(\tau)R(P,s,w(P,s)).                   \tag{7.7}
+\]
+It is a henselian function represented by (7.4) and this polynomial output. Its residue is zero, since both $g$ and $\tau R$ have coefficients in $\mm$. Multiplying (7.7) by $P(\varpi)$ gives (7.6), proving (7.3). No choice in the presentation depends on the later pair $(P,s)$.
+\end{proof}
+\src{HenselianFunctions/HenselOverconvergence.lean; HenselianFunctions/HenselianFunctionOverconvergence.lean, specialized to scale 1 and coefficient ring the full valuation ring}
+
+\begin{proposition}[The henselian point letter from integral generator data]\label{prop:sc30-point-letter}
+Use the transport data of Section 3 with parameters $(\alpha,t)$ and denominator $U_0(\alpha)\in\OO[\alpha]$, independent of $t$. Assume $k$ is contained in $\OO$, and choose a finite set $A_0\subset\OO$ with $K=\Frac(k[A_0])$. Suppose each $W(a)$, $a\in A_0$, is a henselian value for
+\[
+ \bigl(\OO[\alpha,t,Z],(\mm,ZU_0-1)\bigr)
+\]
+at the reference Gauss point. Fix $\alpha\in\OO^n$ with $v(U_0(\alpha))=1$. Then
+\[
+ (P,s)\longmapsto T_W\bigl(P,(P\alpha,s)\bigr)
+\]
+is a henselian point letter on the unit parameter ball: for every nonzero $f\in K$ there is a henselian function $u_f$ on $\OO[t]$ with residue one such that
+\[
+ T_W\bigl(P,(P\alpha,s)\bigr)(f)=P(f)u_f(P,s)         \tag{7.8}
+\]
+for every isometric $P$ and $|s|\leq1$. The nontriviality assumption on $v$ is that of Theorem~\ref{thm:sc30-nonunit-division}.
+\end{proposition}
+\begin{proof}
+The substitution of the fixed $\alpha$ and $Z=U_0(\alpha)^{-1}\in\OO$ defines a homomorphism to $\OO[t]$ carrying the displayed ideal into $\mm\OO[t]$. Pulling back a finite simple presentation along it gives a finite simple presentation on $\OO[t]$. Theorem~\ref{thm:sc30-henselian-closed} identifies its evaluated value with the transport of $a\in A_0$.
+
+Finite sums and products of henselian functions remain henselian: take disjoint tuples of auxiliary variables for the input systems, use their block diagonal system, and take the corresponding sum or product of polynomial outputs. Ground constants have constant presentations. Thus for every $x\in k[A_0]$ the transported value is a henselian function $G_x(P,s)$. Its difference $G_x(P,s)-P(x)$ is also henselian, and $x\in\OO$.
+
+For $x\neq0$, evaluate this difference at $P_0$ and at the final coordinate of the reference unit Gauss tuple. That coordinate alone is a unit Gauss parameter over $P_0(K)$. The transport estimate (3.4), which holds also at the fixed integral $\alpha$, gives
+\[
+ |G_x(P_0,s_0)-P_0(x)|
+       \leq |W(x)-P_0(x)|<v(x).
+\]
+Apply Theorem~\ref{thm:sc30-nonunit-division} with $\varpi=x$. It gives a zero-residue henselian function $h_x$ with
+\[
+ G_x(P,s)=P(x)(1+h_x(P,s)).
+\]
+Finally express $f=a/b$ with nonzero $a,b\in k[A_0]$. The transport is a field homomorphism, so (7.8) follows with
+\[
+ u_f=(1+h_a)(1+h_b)^{-1}.
+\]
+The inverse is henselian: append the equation $(1+h_b)V-1=0$ to its finite presentation, with residue $V=1$. The enlarged Jacobian is block triangular and its new diagonal entry is one modulo the residue ideal. Its distinguished value is the required inverse. The product has residue one, completing the proof.
+\end{proof}
+\src{GoodOpenLoci/IntegerParamsPullback.lean; HenselianTransportedPoint.lean; TransportedPointMulOneAdd.lean; LetterOfBaseAtIntegerConstants.lean}
+
+\section*{Exact remaining scope}
+The results above prove the analytic and field-algebra content of specialization for supplied word base data, and the scale-one nonunit division needed to extract a point letter from integral henselian generator data. The truncated-inverse polynomial Newton proof is our source-exposed expansion of that precise instance of the anonymous author's argument; we claim no new theorem or priority. We have not replaced construction of the simultaneous word data by an assumption in a claimed proof of SC: SC is still open. The simultaneous finite henselian setup, the construction of the whole nontrivial additive family with all required equivariances, and the bounded stable-chart tower remain outside this component. Independent mathematical review and the human-source credit audit of the present text remain pending.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p48-anonymous} Anonymous Resolution author, \emph{Resolution}, formal source, commit \nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}, authorized source archive read 8 December 2026. Exact files are identified at their places of use. Bhatt and Koll\'ar are posters of the source, not attributed proof authors.
+\bibitem{p48-strict} Anonymous Resolution author; English proof expansion by GPT-6 Astra (OpenAI), ChatGPT Pro mode, \emph{Leading-term-preserving extension and finite coefficient support}, companion source-exposed working proof, 8 December 2026. Theorem 2.1, pages 2--3; Proposition 4.2 and Lemma 4.3, page 5. Its mathematical source is \cite{p48-anonymous}; the bounded strict-extension and support component has a separate targeted review. We use its exact hypotheses and do not infer a whole-SC check from that review.
+\bibitem{p48-stacks} The Stacks Project Authors, \emph{The Stacks Project}, \emph{Commutative Algebra}, version \nolinkurl{ed88ff78}, inspected 8 December 2026. Lemmas 10.39.15--10.39.19, pages 91--92, tags \nolinkurl{00HP}, \nolinkurl{00HQ}, \nolinkurl{00HR}, \nolinkurl{00HT}, \nolinkurl{00HS}; Lemma 10.153.9, page 416, tag \nolinkurl{04GM}. \url{https://stacks.math.columbia.edu/}.
+\end{thebibliography}\endgroup
+\endgroup

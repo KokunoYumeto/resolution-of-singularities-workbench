@@ -1,0 +1,294 @@
+\chapter{Monomialization at a Gauss point}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname Frac\endcsname{\operatorname{Frac}}
+\expandafter\def\csname trdeg\endcsname{\operatorname{trdeg}}
+\expandafter\def\csname mm\endcsname{\mathfrak m}
+\expandafter\def\csname src\endcsname#1{\par\smallskip{\footnotesize Exact formal source: \nolinkurl{#1}.}\par\smallskip}
+\section*{Inputs and attribution}
+The mathematical source is the anonymous author's \emph{Resolution},
+commit \nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+We give an English expansion and a direct strong single-model argument;
+we claim no new theorem or historical priority. This is a working
+component of the single consolidated RES paper, not a separate post.
+The nearest-human-source comparison remains unfinished.
+
+We use exactly the source chart fields written in the companion
+\emph{Gauss product-chart atlas}, equations (0.2)--(0.3).
+Thus \(k\) is perfect, \(K/k\) is a finitely generated field,
+\(w\) is a real-valued nonarchimedean absolute value, nontrivial on
+\(K\) and trivial on \(k^\times\), and a chart \(C\) has ring
+\(R=B_{\mm}\), bounded affine model \(B\) of fraction field \(K\),
+parameters \(x,y\) generating its maximal ideal, and residue tuple
+\(W\). Their lengths are \(r,c,s\). The values of \(x\) are
+multiplicatively independent, the residues of \(W\) are algebraically
+independent, every residue in \(R/\mm\) is separable algebraic over
+\(k(\overline W)\), and
+\[
+ r=\operatorname{ratrank}(w|_K),\qquad
+ s=\trdeg_k\kappa_w(K),\qquad r+c+s=\trdeg_k K.
+ \tag{0.1}\label{eq:sc33-gm-chart-fields}
+\]
+Here \(\kappa_w(K)\) denotes the residue field of the full valuation
+ring, which need not equal \(R/\mm\).
+Let \(a=(a_1,\ldots,a_N)\) be unit Gauss over \(K\), and set
+\(L=K(a)\). For a bounded ring \(A\), write
+\(A_w=\{f/g:f,g\in A,\ w(g)=1\}\).
+A monomial means a unit of the relevant chart times an integer
+monomial in its nonzero boundary coordinates. An adapted monomial
+\(h\) additionally satisfies
+\[
+ w(h)\leq1\ \Longrightarrow\ h\in R,
+ \qquad
+ w(h)<1\ \Longrightarrow\ h/(x_1\cdots x_r)\in R.
+ \tag{0.2}\label{eq:sc33-gm-adapted}
+\]
+The empty boundary product equals one. The local monomialization
+property demands a chart with monomial denominators over every
+bounded affine model and adapted monomiality for every prescribed
+finite subset of the function field's nonzero elements.
+\src{SemistableReduction/LocalMonomialization/MonomialCharts.lean:13--37,46--72}
+
+\section{The complete Gauss product chart}
+
+\begin{lemma}[Value group and residue fields of the Gauss extension]
+\label{lem:sc33-gauss-valued-residue}
+The value groups of \(K\) and \(L\) agree, and
+\[
+ \kappa_w(L)=\kappa_w(K)(\overline a_1,\ldots,\overline a_N),
+\]
+where the displayed residues are algebraically independent over
+\(\kappa_w(K)\). For every source chart ring \(R\), the ring
+\(D=(R[a])_w\) is local with maximal ideal
+\(\mm_R D\) and residue field
+\[
+ D/\mm_RD=(R/\mm_R)(\overline a_1,\ldots,\overline a_N).
+\]
+\end{lemma}
+\begin{proof}
+For a nonzero polynomial \(P\in K[A]\), choose a coefficient
+\(d\) of maximum valuation. The Gauss equality gives
+\(w(P(a))=w(d)\). Taking quotients of such values proves that
+no new value enters the group of \(K(a)\).
+
+Lift the finitely many coefficients of a nonzero polynomial over
+\(\kappa_w(K)\) to the valuation ring of \(K\), with at least
+one coefficient of valuation one. The Gauss equality makes its
+value at \(a\) have valuation one. Its residue is nonzero, proving
+algebraic independence. If \(z=P(a)/Q(a)\) has valuation one,
+choose dominant coefficients \(d,e\) of \(P,Q\). Then
+\[
+ z=(d/e)\,\frac{(P/d)(a)}{(Q/e)(a)},\qquad w(d/e)=1.
+\]
+The numerator and denominator on the right have integral
+coefficients and nonzero reductions. Their residue is a rational
+function in \(\overline a\) over \(\kappa_w(K)\).
+Every nonzero residue of the valuation ring of \(L\) has such a
+representative; the residue of an element of smaller valuation is
+zero. This proves the full residue-field assertion.
+
+For polynomials over \(R\), the Gauss equality says that the
+valuation is below one exactly when all coefficients lie in
+\(\mm_R\). Thus the valuation center in \(R[a]\) is
+\(\mm_RR[a]\). Localization at its complement has maximal
+ideal \(\mm_RD\), and its residue ring is the fraction field
+of \((R/\mm_R)[\overline a]\). This gives the last assertion.
+\end{proof}
+\src{SemistableReduction/StableCharts/ResidueProductChart.lean:18--39,72--106}
+
+\begin{proposition}[An actual chart with the original small parameters]
+\label{prop:sc33-actual-product-chart}
+The ring \(D=(R[a])_w\), with boundary tuple \(x\), remaining
+small tuple \(y\), and residue tuple \((W,a)\), is a source
+monomial chart of \(L\). In particular its boundary and small
+parameter tuples are unchanged, rather than merely having equal
+lengths.
+\end{proposition}
+\begin{proof}
+The bounded affine model is \(B[a]\). Since adjoining the Gauss
+variables is a polynomial extension and localization commutes with
+this adjoining followed by localization at the valuation center,
+\[
+ D=(B[a])_w,
+ \qquad \Frac(B[a])=K(a).
+\]
+For completeness, write the finitely many coefficients of a polynomial
+in \(R[a]\) as fractions over \(B\) with valuation-one
+denominators and multiply those denominators. A fraction in
+\((R[a])_w\) becomes a fraction over \(B[a]\) with
+valuation-one denominator. The reverse inclusion is immediate.
+This verifies the exact affine field.
+
+The preceding lemma shows that the maximal ideal is generated by
+the old \(x,y\), because \(\mm_R=(x,y)\). Their membership,
+strict smallness, and boundary value independence are unchanged.
+The residue tuple \((W,a)\) is algebraically independent by the
+same lemma. Put \(\ell=R/\mm_R\). By the original chart's
+residue condition, \(\ell/k(\overline W)\) is separable
+algebraic. Hence \(\ell(\overline a)\) is separable algebraic
+over \(k(\overline W,\overline a)\). Every residue in \(D\)
+therefore has a polynomial over that field with nonzero derivative
+at it. Clear the finitely many coefficient denominators. This
+produces a polynomial over \(k[\overline W,\overline a]\)
+with the same simple root. Lift its coefficients using the
+actual elements \(W,a\). Its value at the chosen element of
+\(D\) has valuation below one, while its derivative has
+nonzero residue and hence valuation one. This is exactly the
+source's \texttt{res\_sep} field, including the derivative clause.
+
+The value-group equality keeps the rational rank equal to \(r\).
+The full residue-field equality increases the residue transcendence
+degree by \(N\), from \(s\) to \(s+N\). Gauss algebraic
+independence also gives \(\trdeg_kL=\trdeg_kK+N\). Thus
+\(r+c+(s+N)=\trdeg_kL\), verifying all three rank and dimension
+fields. This constructs every field of the actual chart record.
+\end{proof}
+\src{SemistableReduction/StableCharts/ResidueProductChart.lean:72--112}
+
+\section{Adapted refinement and change of affine model}
+
+\begin{lemma}[Strict smallness survives the finite Gauss refinement]
+\label{lem:sc33-adapted-gauss-refinement}
+Assume local monomialization for \(K\). Given an original chart
+\(C\) and finite \(\Psi\subset L^\times\), the refined chart
+\(C'\) in the companion finite Gauss-refinement proof can be
+chosen so that every \(\psi\in\Psi\) is adapted monomial on
+the actual product chart \(D'=(C'.R[a])_w\). Moreover, if
+\(B\) is the original affine model used in that construction,
+then \(D'\) has monomial denominators over \(B[a]\).
+\end{lemma}
+\begin{proof}
+In the finite normalization construction, write
+\[
+ \psi=(d_\psi/e_\psi)\,U_\psi V_\psi^{-1},
+ \qquad w(U_\psi)=w(V_\psi)=1,
+ \qquad w(\psi)=w(d_\psi/e_\psi).
+\]
+The ratio \(d_\psi/e_\psi\in K^\times\) was explicitly
+included in the finite set to which original local monomialization
+was applied. Hence it is adapted monomial on \(C'\).
+The product chart has the very same boundary tuple \(x'\).
+If \(w(\psi)<1\), we consequently have
+\[
+ \frac{\psi}{\prod_i x'_i}
+ =\left(\frac{d_\psi/e_\psi}{\prod_i x'_i}\right)
+       U_\psi V_\psi^{-1}\in D'.
+\]
+The monomiality and weak bounded-membership clauses were already
+proved by the same factorization. This proves full adapted
+monomiality without changing the boundary tuple.
+
+The construction chose \(C'\) with monomial denominators over
+\(B\). For any fraction \(g/h\in D'\), with
+\(g,h\in C'.R[a]\) and \(w(h)=1\), choose a common product
+\(b\in B\) of monomial denominators for every coefficient of
+\(g\) and \(h\). Then \(bg,bh\in B[a]\).
+The element \(b\) is monomial on \(C'\), hence on \(D'\),
+and \(h\) is a unit of \(D'\). Thus \(bh\) is a nonzero
+monomial on \(D'\). Since
+\((g/h)(bh)=bg\in B[a]\), it is the required denominator.
+The inclusion \(B[a]\subset D'\) is literal.
+\end{proof}
+\src{SemistableReduction/ChartsOfValuations/GaussTupleAtlasLaurentMonomial.lean:11--78;
+SemistableReduction/StableCharts/LocalMonomializationOfAdjoinedTuple.lean:20--64}
+
+\begin{lemma}[The strong single-model criterion]
+\label{lem:sc33-strong-single-model}
+Let \(E/k\) be a valued function field and \(A_0\) one bounded
+affine model of \(E\). Suppose that for every finite
+\(\Psi\subset E^\times\) there is a source chart with
+monomial denominators over \(A_0\) on which every member of
+\(\Psi\) is adapted monomial. Then \(E\) has the full local
+monomialization property for every bounded affine model.
+\end{lemma}
+\begin{proof}
+Let \(A\) be another bounded affine model and let
+\(\Psi\subset E^\times\) be finite. Choose finite algebra
+generators \(z_1,\ldots,z_m\) of \(A_0\) and
+\(q_1,\ldots,q_n\) of \(A\). Because \(\Frac(A)=E\),
+write \(z_i=a_i/b_i\), with \(a_i,b_i\in A\) and
+\(b_i\neq0\). Apply the assumed single-model property to
+\(\Psi\), all \(b_i\), and all nonzero \(q_j\).
+Let \(D\) be the resulting chart ring. Boundedness of every
+\(q_j\), together with adapted membership, gives \(A\subset D\).
+Each \(b_i\) is monomial on this chart.
+
+We verify denominator transitivity explicitly. Let \(T\subset E\)
+consist of the elements \(f\) for which some nonzero monomial
+\(d\in A\) satisfies \(df\in A\). It contains \(A\)
+and is closed under addition and multiplication: products of the
+two denominators work for both operations. If a nonzero monomial
+\(f\) lies in \(T\), choose its denominator \(d\).
+Then \(df\in A\) is also monomial, and
+\((df)f^{-1}=d\in A\), so \(f^{-1}\in T\).
+These statements use only multiplicativity of unit-times-integer
+monomials, and preserve nonzero denominators.
+
+Every \(z_i=a_i/b_i\) belongs to \(T\), hence \(A_0\subset T\).
+For \(f\in D\), its assumed denominator over \(A_0\) gives
+\(d\in A_0\) monomial and \(df\in A_0\).
+Both are in \(T\), and the preceding inverse rule puts
+\(d^{-1}\in T\). Thus \(f=(df)d^{-1}\in T\).
+We have proved the complete monomial-denominator property over
+\(A\). The adapted assertions for \(\Psi\) were included
+from the beginning. This proves the desired property for arbitrary
+\(A\) and \(\Psi\).
+\end{proof}
+\src{SemistableReduction/ChartsOfValuations/SingleModelMonomialization.lean:37--82;
+SemistableReduction/ChartsOfValuations/MonomialDomination.lean:199--259}
+
+\begin{theorem}[Local monomialization after adjoining a unit Gauss tuple]
+\label{thm:sc33-local-monomialization-gauss}
+If \(K\) has the exact local monomialization property, then
+\(L=K(a)\) does too. The extension \(L/k\) remains finitely
+generated. This is the actual Gauss-extension input to
+\texttt{HenselizationInProductCharts}.
+\end{theorem}
+\begin{proof}
+Choose a bounded affine model of \(K\) and apply local
+monomialization with the empty finite set to obtain an original
+chart \(C\); write its affine ring as \(B\).
+Such a bounded affine model exists: choose finite field generators,
+replace each generator of valuation above one by its inverse, and
+adjoin the resulting bounded generators. Their fraction field is
+still \(K\). The Gauss tuple makes \(A_0=B[a]\) a bounded
+affine model with fraction field \(L\).
+For every finite \(\Psi\subset L^\times\),
+Lemma~\ref{lem:sc33-adapted-gauss-refinement} and
+Proposition~\ref{prop:sc33-actual-product-chart} provide an actual
+source chart of \(L\), with monomial denominators over \(A_0\),
+on which every member of \(\Psi\) is adapted monomial.
+The strong single-model criterion now supplies the full property
+for every bounded affine model of \(L\). Finite generation follows
+already from \(L=K(a_1,\ldots,a_N)\).
+\end{proof}
+\src{SemistableReduction/StableCharts/LocalMonomializationOfAdjoinedTuple.lean:20--64}
+
+\section*{Controls and remaining gates}
+For a concrete product-chart control, take
+\(K=\mathbf F_p(t)\), \(R=\mathbf F_p[t]_{(t)}\), and
+one unit Gauss variable \(a\). The product ring is
+\((\mathbf F_p[t,a])_{(t)}\), with maximal ideal \((t)\),
+residue field \(\mathbf F_p(\overline a)\), unchanged boundary
+\(t\), and residue transcendence degree increased from zero to
+one. Every strictly small monomial \(t^m u\), \(m\geq1\),
+is divisible by the full boundary \(t\). This tests the strict
+adapted clause that an abstract normal atlas alone does not provide.
+If the Gauss condition is deleted and \(a=1+t\), the residue
+coordinate is algebraic over the original residue field and the
+claimed increase in residue transcendence degree fails. Thus the
+rank and residue clauses are genuine parts of the construction.
+
+All five statements are author-complete and have received the bounded independent mathematical review recorded on 8 December 2026 at 20:36:51 UTC.
+The proof assumes local monomialization of \(K\); it does not
+establish that property from a weaker local-uniformization statement.
+To obtain the source's full product-chart henselization theorem, we
+still have to expand ascent along a simple henselian root and the
+minimal-degree chart-descent argument, then check their actual
+local-henselization consumer. The source's point-extension and
+uniform-radius tower, pushed valuation, and outer corank induction
+also remain separate. No whole-SC proof, provenance gate, or Lean
+kernel verification is claimed.
+\endgroup

@@ -1,0 +1,416 @@
+\chapter{Overconvergence of a finite coefficient}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\expandafter\def\csname mm\endcsname{\mathfrak m}
+\expandafter\def\csname ad\endcsname{\operatorname{adj}}
+\expandafter\def\csname res\endcsname{\operatorname{res}}
+\expandafter\def\csname src\endcsname#1{\par\smallskip{\footnotesize Exact formal source: \nolinkurl{#1}.}\par\smallskip}
+\section*{Exact inputs and attribution}
+We give a complete finite-presentation proof of the analytic input called
+\nolinkurl{HenselianFunctionOverconvergence} in the anonymous author's
+\emph{Resolution}, commit
+\nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+The anonymous author receives mathematical proof credit; this run supplies
+the English expansion and explicit coefficient-ring checks. We make no
+novelty or priority claim. Bhatt and Koll\'ar posted the source and are not
+assigned its proof authorship. This is a working component of the single
+consolidated RES paper.
+
+Let \(K\) be a field with a real-valued nonarchimedean absolute value
+\(|\cdot|\), with valuation ring \(\OO\), maximal ideal \(\mm\), and residue
+field \(\widetilde K\). We assume that some \(\tau\in K\) satisfies
+\(0<|\tau|<1\). Let \(F\) be a complete nonarchimedean valued field.
+The source also assumes \(F\) algebraically closed; the arguments below do
+not use that additional hypothesis. Put
+\[
+ A=\OO[X_1,\ldots,X_e],\qquad I=\mm A.
+\tag{0.1}
+\]
+A polynomial has \emph{small coefficients} when every coefficient has
+absolute value less than one. This is equivalent to membership in \(I\):
+one direction follows by writing a polynomial as its finite monomial sum,
+and the other by the ultrametric inequality. We write
+\(\|q\|_G=\max_\alpha|q_\alpha|\), with value zero for the zero polynomial.
+This Gauss coefficient norm is submultiplicative; the triangle inequality
+and the product bound follow from the finite coefficient formulas.
+
+For a subring \(R\subset\OO\), let
+\[
+ I_R=(r\in R:|r|<1)R[X].
+\tag{0.2}
+\]
+A ring map \(\pi:R[X]\to F\) is \emph{admissible} if
+\(|\pi(a)|\leq1\) for all \(a\in R[X]\) and
+\(|\pi(a)|<1\) for all \(a\in I_R\).
+If \(P:\OO\to F\) preserves absolute values and \(|s_i|\leq1\),
+the evaluation \(\pi_{P,s}(q)=P(q)(s)\) is admissible. Indeed each
+monomial is bounded, and each finite sum involving a small constant
+coefficient remains strictly small.
+
+A henselian presentation over a ring \(B\) and ideal \(J\) consists of a
+finite square polynomial system \(G(Y)\), a tuple \(y_0\in B^m\), and an
+output polynomial \(z(Y)\), with
+\[
+ G(y_0)\in J^m,\qquad
+ u\det J_G(y_0)-1\in J\quad\text{for some }u\in B.
+\tag{0.3}
+\]
+It represents the function obtained by evaluating \(z\) at the unique
+solution congruent to \(\pi(y_0)\) modulo the open unit ball. It has residue
+\(a_0\in B\) when \(z(y_0)-a_0\in J\). These are the source's
+\nolinkurl{SquareSystemWithApproxRoot} and
+\nolinkurl{IsHenselianFunctionWithResidue} definitions. Only admissible
+maps matter; a represented function may be assigned any value elsewhere.
+
+\src{HenselianFunctions/HenselianFunction.lean:7--25,68--87;HenselSystemConditions.lean:23--41}
+
+\section{The complete-field solution and finite rescaling}
+
+\begin{lemma}[Unique roots of an admissible finite presentation]
+\label{lem:sc31-overconv-hensel}
+For every admissible map \(\pi:B\to F\), a system satisfying
+\textup{(0.3)} has exactly one solution \(y\) with
+\(|y_i-\pi(y_{0,i})|<1\) for every \(i\). Its coordinates are bounded.
+The represented output is bounded and differs from its specified residue
+by an element of absolute value less than one.
+\end{lemma}
+\begin{proof}
+All coefficients and approximate-root coordinates are bounded. Write
+\(D=J_{\pi G}(\pi y_0)\). The determinant and \(\pi(u)\) are bounded,
+while \(|\pi(u)\det D-1|<1\); hence both have absolute value one.
+The entries of \(D^{-1}=\ad(D)/\det D\) are therefore bounded.
+Choose \(0\leq r<1\) bounding the finitely many residuals
+\(\pi G(\pi y_0)\). If these are zero, \(\pi y_0\) is already a root.
+Otherwise we may take \(0<r<1\).
+
+On the closed sup-norm ball \(\|h\|\leq r\), the map
+\[
+ h\longmapsto h-D^{-1}\pi G(\pi y_0+h)
+\]
+maps the ball to itself and has Lipschitz constant at most \(r\).
+To check both claims, expand each monomial about \(\pi y_0\). The
+constant term of the displayed map has norm at most \(r\), its linear
+term is zero, and each remaining monomial has degree at least two with
+bounded coefficient. The difference of such a monomial at two points of
+the ball is bounded by \(r\) times their distance, by factoring one
+coordinate difference in each term. Iteration is Cauchy, with successive
+differences bounded by a geometric sequence. Completeness gives a fixed
+point, and thus a root.
+
+For uniqueness throughout the open unit neighborhood, let \(y,y'\) be
+two roots in that neighborhood. Polynomial differences give
+\[
+ 0=\pi G(y')-\pi G(y)=(D+E)(y'-y),
+\]
+where every entry of \(E\) has norm less than one: choose the maximum of
+the finitely many coordinate distances of both roots from \(\pi y_0\)
+and expand the monomials. Then \(D^{-1}E\) has norm less than one, so
+\(1+D^{-1}E\) is invertible by its convergent geometric series. Hence
+\(y'=y\). The root is bounded. Applying the same polynomial-difference
+factorization to \(z\), and using \(z(y_0)-a_0\in J\), proves the last
+assertion.
+\end{proof}
+\src{HenselianFunctions/HenselianFunction.lean:7--30;HenselSystemConditions.lean:11--21;MultivariateNewtonIteration.lean:9--61}
+
+For \(\nu\in\OO\), let \(S_\nu\) denote substitution \(X_i\mapsto\nu X_i\).
+On a coefficient of multi-degree \(\alpha\) it multiplies by
+\(\nu^{|\alpha|}\).
+
+\begin{lemma}[One radius for finitely many strict coefficient bounds]
+\label{lem:sc31-overconv-rescaling}
+Suppose \(q\in\OO[X]\), \(b\in\OO\), and
+\(\|q\|_G\leq\beta<|b|\). There is \(\rho<1\) such that, for every
+\(\nu\in\OO\) with \(|\nu|>\rho\),
+\[
+ q=bS_\nu q_\nu
+\]
+for a polynomial \(q_\nu\) with small coefficients.
+The same conclusion, with one common radius, holds for a finite collection
+of polynomials. In particular, if every coefficient of
+\(Q(X,W)\in\OO[X,W]\) is small, then
+\(Q=S_\nu Q_\nu\), where \(S_\nu\) changes only \(X\) and all
+coefficients of \(Q_\nu\) remain small.
+\end{lemma}
+\begin{proof}
+For every degree \(d\) occurring in \(q\), continuity at \(t=1\) gives
+\(\beta<|b|t^d\) whenever \(\rho<t\leq1\), after increasing one
+\(\rho<1\) for the finitely many degrees. Set
+\[
+ (q_\nu)_\alpha=\frac{q_\alpha}{b\nu^{|\alpha|}}.
+\]
+The strict bound makes this coefficient an element of \(\mm\), and
+coefficient comparison proves the identity. Zero coefficients cause no
+difficulty. For a finite collection take the maximum of its radii.
+For \(Q\), apply this construction to the finitely many coefficients
+in \(W\), using \(b=1\); their finite combined coefficient maximum is
+less than one.
+\end{proof}
+\src{HenselianFunctions/HenselOverconvergence.lean:8--120}
+
+\section{A polynomial Newton approximation with a prescribed divisor}
+
+\begin{proposition}[A rescaled system close to a constant diagonal]
+\label{prop:sc31-overconv-newton}
+Let \(G\in A[Y]^m\), \(y_0\in A^m\), and \(c\in\OO^\times\) satisfy
+\[
+ G(y_0)\in I^m,\qquad \det J_G(y_0)-c\in I.
+\]
+For every \(\delta\in\OO\) with \(0<|\delta|<1\), there are
+\(y_1\in A^m\) and \(\rho_1<1\) with
+\(y_1-y_0\in I^m\) and \(\det J_G(y_1)-c\in I\), such that for every
+\(\nu\in\OO\) with \(|\nu|>\rho_1\), there is
+\(H_\nu\in A[W]^m\) satisfying
+\[
+ H_\nu-cW\in \mm\OO[X,W]^m
+\tag{2.1}
+\]
+and the exact polynomial identity
+\[
+ \ad(J_G(y_1))G(y_1+\delta W)
+       =\delta S_\nu H_\nu(X,W).
+\tag{2.2}
+\]
+Here \(S_\nu\) acts only on the parameter variables \(X\).
+\end{proposition}
+\begin{proof}
+We give the finite Newton construction explicitly. Choose \(0<\eta<1\)
+bounding the Gauss norms of all initial residuals and of
+\(\det J_G(y_0)-c\). Define polynomial tuples
+\[
+ y_{n+1}=y_n-c^{-1}\ad(J_G(y_n))G(y_n),\qquad y_0\text{ as given}.
+\tag{2.3}
+\]
+Induction proves that all \(y_n\) have Gauss norm at most one,
+\[
+ \|G(y_n)\|_G\leq\eta^{n+1},\quad
+ \|y_{n+1}-y_n\|_G\leq\eta^{n+1},\quad
+ \|y_n-y_0\|_G\leq\eta,
+\tag{2.4}
+\]
+and \(\|\det J_G(y_n)-c\|_G\leq\eta\).
+Indeed substitution into a bounded polynomial is bounded, and polynomial
+differences are bounded by the coordinate difference. This proves the
+determinant bound once the coordinate bound is known. Put
+\(h=-c^{-1}\ad(J_G(y_n))G(y_n)\). The Taylor expansion has remainder
+of Gauss norm at most \(\|h\|_G^2\), and its linear part gives
+\[
+ G(y_n)+J_G(y_n)h
+   =\bigl(1-c^{-1}\det J_G(y_n)\bigr)G(y_n).
+\]
+Its norm is at most \(\eta^{n+2}\); the remainder has norm at most
+\(\eta^{2n+2}\leq\eta^{n+2}\). This closes the induction, including
+\(n=0\). Only polynomial tuples are used; no completion of \(A\) is
+introduced.
+
+Choose \(n\) so that \(\eta^{n+1}\leq|\delta|^2\), and put
+\(y_1=y_n\). Coefficientwise division shows that
+\(G(y_1)\in\delta^2 A^m\). Taylor expansion at \(y_1\) and
+\(\ad(J)J=(\det J)1\) therefore give, for some \(S\in A[W]^m\),
+\[
+ \ad(J_G(y_1))G(y_1+\delta W)
+ =\delta\bigl(\det J_G(y_1)W+\delta S(X,W)\bigr).
+\]
+Every coefficient of
+\[
+ Q(X,W)=(\det J_G(y_1)-c)W+\delta S(X,W)
+\]
+is small. Lemma~\ref{lem:sc31-overconv-rescaling} gives one radius and
+\(Q=S_\nu Q_\nu\) with all coefficients of \(Q_\nu\) small.
+Set \(H_\nu=cW+Q_\nu\). Since \(S_\nu(cW)=cW\), this proves
+\textup{(2.1)--(2.2)} and all asserted congruences.
+\end{proof}
+\src{HenselianFunctions/MultivariateNewtonIteration.lean:63--114;HenselOverconvergence.lean:122--218}
+
+\section{The full finite coefficient descent statement}
+
+\begin{theorem}[Overconvergence with a nonunit divisor and finite descent]
+\label{thm:sc31-full-overconvergence}
+Let \(f\) be a henselian function over \((A,I)\). Suppose
+\(P_0:\OO\to F\) preserves absolute values and \(s_0\in F^e\) is
+a unit Gauss tuple for \(P_0\): its coordinates are bounded and
+\[
+ |P_0(q_\alpha)|\leq|q(P_0,s_0)|
+ \quad\text{for every }q\in A\text{ and every }\alpha.
+\]
+Let \(\varpi\in\OO\) and \(\theta\geq0\) satisfy
+\[
+ |f(P_0,s_0)|\leq\theta<|\varpi|.
+\tag{3.1}
+\]
+There is a real \(\rho<1\) such that for every \(\nu\in\OO\) with
+\(|\nu|>\rho\), there is a finite set \(S_\nu\subset\OO\) with this
+property: for every subring \(R\subset\OO\) containing \(S_\nu\),
+there is a henselian function \(f'_{\nu,R}\) over \((R[X],I_R)\), of
+residue zero, such that for every absolute-value-preserving
+\(P:\OO\to F\) and every bounded tuple \(s\),
+\[
+ f(P,s)=P(\varpi)\,
+ f'_{\nu,R}\bigl(P|_R,\,P(\nu)s\bigr).
+\tag{3.2}
+\]
+The divisor need not be a unit and need not belong to \(R\). The finite
+set may depend on \(\nu\); it does not depend on \(P\) or \(s\).
+\end{theorem}
+\begin{proof}
+Choose a presentation \((G,y_0,z)\) of \(f\). Reduction modulo \(I\)
+sends \(A\) to \(\widetilde K[X]\). Condition \textup{(0.3)} says that
+the reduction of \(\det J_G(y_0)\) is a unit in this polynomial ring.
+Its units are nonzero constants: total degree of a product of nonzero
+polynomials over a field is the sum of their total degrees, as follows
+from their highest homogeneous terms. Lift that constant to
+\(c\in\OO^\times\). We then have
+\(\det J_G(y_0)-c\in I\), as required by the preceding proposition.
+
+Choose \(0<|\tau|<1\), put \(\delta=\varpi\tau\), and apply
+Proposition~\ref{prop:sc31-overconv-newton}. The inequalities in
+\textup{(3.1)} ensure \(\varpi\ne0\) and hence
+\(0<|\delta|<1\). Write
+\[
+ z(X,y_1+\delta W)=g(X)+\delta r(X,W),
+ \qquad g(X)=z(X,y_1),\quad r\in\OO[X,W].
+\tag{3.3}
+\]
+This is an exact polynomial identity: every nonconstant term in \(W\)
+contains a factor \(\delta\).
+
+We first explain an evaluation identity valid for every permitted
+\(\nu\). The system \(H_\nu\) is \(cW\) modulo small coefficients.
+At \((P,P(\nu)s)\) it therefore has a unique root \(w\) with all
+\(|w_i|<1\), by Lemma~\ref{lem:sc31-overconv-hensel}, with approximate
+root zero. Evaluate \textup{(2.2)} at \((P,s,w)\). Its right side is
+zero. The evaluated matrix \(J_G(y_1)\) has determinant congruent to
+the unit \(P(c)\), and is invertible. Multiplying the equation by that
+matrix proves \(G(P,s,y_1(P,s)+P(\delta)w)=0\).
+Moreover this tuple differs strictly by less than one from
+\(y_0(P,s)\), because \(y_1-y_0\) has small coefficients and
+\(|\delta|<1\). Uniqueness in
+Lemma~\ref{lem:sc31-overconv-hensel} identifies it with the original
+distinguished solution. Thus
+\[
+ f(P,s)=g(P,s)+P(\delta)r(P,s,w).
+\tag{3.4}
+\]
+
+We may take \(\nu=1\) in this argument. At the specified Gauss point,
+\(|r(P_0,s_0,w)|\leq1\); hence
+\[
+ |g(P_0,s_0)|\leq\beta:=\max\{\theta,|\delta|\}<|\varpi|.
+\]
+The Gauss hypothesis now bounds every coefficient of \(g\) by
+\(\beta\). Applying Lemma~\ref{lem:sc31-overconv-rescaling} to
+\(g\), with divisor \(\varpi\), and to \(\tau r\), whose coefficients
+are all small, gives a common larger radius \(\rho<1\) and identities
+\[
+ g=\varpi S_\nu g_\nu,\qquad
+ \tau r=S_\nu Q_\nu,
+\tag{3.5}
+\]
+where all coefficients of \(g_\nu\) and \(Q_\nu\) are small.
+We retain the same \(H_\nu\) from the proposition. Set
+\(Z_\nu(X,W)=g_\nu(X)+Q_\nu(X,W)\).
+
+Fix \(\nu\) and collect into \(S_\nu\) the coefficients of
+\(H_\nu\) and \(Z_\nu\), together with \(c\) and \(c^{-1}\).
+These are finitely many elements of \(\OO\). If
+\(S_\nu\subset R\subset\OO\), the identical polynomials define
+\(H_R,Z_R\in R[X,W]\). Their injections into \(\OO[X,W]\) are
+\(H_\nu,Z_\nu\). Each coefficient of \(H_R-cW\) belongs to the
+small-constant ideal of \(R\), because it is an element of \(R\)
+having absolute value less than one. Thus
+\[
+ H_R(X,0)\in I_R^m,\qquad
+ \det J_{H_R}(X,0)\equiv c^m\pmod {I_R}.
+\]
+The element \(c^{-m}\) lies in \(R\), so this is a valid henselian
+presentation over \((R[X],I_R)\), with approximate root zero. Also
+\(Z_R(X,0)\in I_R\), since every coefficient of \(Z_\nu\) is small.
+Evaluating \(Z_R\) on its unique distinguished root therefore defines
+the required residue-zero function \(f'_{\nu,R}\). We may set its value
+to zero on nonadmissible maps.
+
+For the evaluations in \textup{(3.2)}, the tuple \(P(\nu)s\) is bounded
+and \(P|_R\) is admissible on coefficients. The root just constructed
+is the same \(w\) used in \textup{(3.4)}, because its defining
+polynomials map to \(H_\nu\). Substituting \textup{(3.5)} into
+\textup{(3.4)} gives
+\begin{align*}
+ f(P,s)
+ &=P(\varpi)g_\nu(P,P(\nu)s)
+   +P(\varpi)Q_\nu(P,P(\nu)s,w)\\
+ &=P(\varpi)f'_{\nu,R}(P|_R,P(\nu)s).
+\end{align*}
+All choices of radius and coefficients preceded the arbitrary
+\(P,s,R\), except for the explicitly allowed dependence of \(S_\nu\)
+on \(\nu\). This proves the full quantifier order.
+\end{proof}
+\src{HenselianFunctions/OverconvergentEvaluation.lean:9--103,156--207;HenselianFunctionOverconvergence.lean:8--133}
+
+\section{The exact multiplier interface for a chart letter}
+
+\begin{corollary}[Finite descent of a point-letter multiplier]
+\label{cor:sc31-overconv-letter-multiplier}
+Let \(\ell\) be a henselian point action over the valued field \(K\),
+and assume that one isometric field point into \(F\), with a unit Gauss
+parameter tuple, exists. For every \(g\in K\), there are a unit
+\(c\in\OO^\times\) and a radius \(\rho_g<1\) such that for every
+\(\nu\in\OO\) with \(|\nu|>\rho_g\), there is a finite
+\(S_{g,\nu}\subset\OO\) with the following property. For every
+subring \(R\subset\OO\) containing that set there is a residue-zero
+henselian function \(h_{g,\nu,R}\) over \((R[X],I_R)\) satisfying,
+for every isometric field point \(P:K\to F\) and bounded \(s\),
+\[
+ \ell(P,s)(g)=P(g)\bigl(P(c)+
+ h_{g,\nu,R}(P|_R,P(\nu)s)\bigr).
+\tag{4.1}
+\]
+For a finite collection of \(g\)'s, one radius and one finite union of
+coefficient sets work simultaneously.
+\end{corollary}
+\begin{proof}
+If \(g=0\), choose \(c=1\) and the zero function. Otherwise the exact
+definition of a henselian point action supplies a henselian multiplier
+\(G_g\) with residue a constant unit \(c\), such that
+\(\ell(P,s)(g)=P(g)G_g(P,s)\).
+The function \(f_g=G_g-c\) has a presentation with residue zero, by
+subtracting \(c\) from the output polynomial. At the given Gauss point
+its norm is strictly less than one, by
+Lemma~\ref{lem:sc31-overconv-hensel}. Apply
+Theorem~\ref{thm:sc31-full-overconvergence} with \(\varpi=1\) and
+\(\theta=|f_g(P_0,s_0)|\). Its identity is exactly
+\textup{(4.1)} after adding \(P(c)\) and multiplying by \(P(g)\).
+For finitely many \(g\)'s take the maximum of their radii, still less
+than one, and then the finite union of their coefficient sets for each
+chosen \(\nu\).
+\end{proof}
+\src{SemistableReduction/StableCharts/ChartAtlas.lean:42--47;ExtensionOnDominatingChart.lean:12--53}
+
+\section*{Precise completion and remaining obligations}
+We have proved the full finite coefficient descent and rescaling statement
+\nolinkurl{HenselianFunctionOverconvergence}, and the multiplier formula
+\nolinkurl{act_eq_mul_unit_add_henselianFunction}, at their stated
+hypotheses. The earlier scale-one, full-valuation-ring division proof is a
+special case. A separate bounded source-exposed nonwriter review,
+completed at 19:41:17 UTC on 8 December 2026, accepted all five stronger
+statements in this component, including finite coefficient descent and
+nonunit divisors. The nearest-human-source comparison remains pending,
+so no complete provenance gate is claimed.
+
+A subsequent chart-extension component now writes the identity principle,
+denominator controls, and actual ring homomorphism under an explicit
+chart-atlas interface. Its nine statements and the six-statement Gauss
+product-atlas component are author-complete but await independent review.
+The product-chart henselization, bounded tower, and corank induction remain
+mathematical obligations in the complete stable-chart proof. We do not add them as hypotheses to a
+purported proof of that theorem, and we make no new Lean verification claim.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p55-resolution} Anonymous Resolution author,
+\emph{Resolution}, commit
+\nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+Authorized formal source, inspected 8 December 2026. Exact file and line
+locators appear at each use. Bhatt and Koll\'ar posted the source.
+\end{thebibliography}\endgroup
+\endgroup

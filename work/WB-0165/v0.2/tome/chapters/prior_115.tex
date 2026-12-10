@@ -1,0 +1,616 @@
+\chapter{Separation beyond radius one}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section{Separation beyond radius one: statements only}
+\label{sec:pff-separation-statements}
+
+This packet was frozen before its new human-readable proofs were written.
+The writer had already read the original proof sources listed in the
+freeze record; no writer independence is asserted. All fields carry
+multiplicative nonarchimedean real norms. A restricted power series has
+coefficients tending to zero. The norm on a finite tuple or matrix is the
+maximum of its entry norms, with the maximum of an empty family zero.
+An orthonormal $p$-basis $u=(u_1,\ldots,u_j)$ means that every element has
+a unique expression $\sum_{I\in\{0,\ldots,p-1\}^j}u^I a_I^p$, that
+$|u_i|\leq1$, and that $|a_I|^p\leq|\sum_Ju^J a_J^p|$ for every family.
+
+\begin{lemma}[Polynomial smooth zeros]\label{lem:pff-sep-polynomial-zeros}
+Let $E\subset P$ be fields, let $j\geq0$, and let
+$f_1,\ldots,f_j\in E[X_1,\ldots,X_j]$. There are finitely many
+$a\in P^j$ with $f(a)=0$ and $\det(\partial f_i/\partial X_m)(a)\ne0$.
+Every coordinate of every such $a$ is separable algebraic over $E$.
+No perfection assumption on either field is made.
+\end{lemma}
+
+\begin{theorem}[Uniformly smooth restricted zeros]
+\label{thm:pff-sep-restricted-zeros}
+Let $E\hookrightarrow P$ be an isometric embedding of complete
+nonarchimedean fields. Let $j\geq0$, let $f_i\in E\langle X_1,\ldots,X_j\rangle$
+for $1\leq i\leq j$, and suppose that $c>0$ satisfies
+\[
+ \left|\det\left(\frac{\partial f_i}{\partial X_m}(a)\right)\right|
+ \geq c\qquad(a\in P^j,\ |a_m|\leq1).
+\]
+Then the set of common zeros of the $f_i$ in the closed unit polydisc
+of $P$ is finite, and every coordinate of every such zero is separable
+algebraic over $E$. This is the entire predicate
+\texttt{FiniteSeparableCommonZeros}; neither algebraic closedness,
+nontriviality of the norm, nor characteristic $p$ is required.
+\end{theorem}
+
+\begin{lemma}[Separated monomials]\label{lem:pff-sep-monomial-det}
+Let $P$ be a nonarchimedean field, let $T$ be a finite set, and let
+$y_t\in P^N$ satisfy $|y_{t,i}|\leq1$. Suppose that for each $s\ne t$
+some coordinate has $|y_{s,i}-y_{t,i}|\geq1$. There are multi-indices
+$r_t\in\mathbf N^N$ such that
+\[
+ \left|\det(y_s^{r_t})_{s,t\in T}\right|=1.
+\]
+Empty $T$ and $N=0$ are included with the usual determinant convention.
+\end{lemma}
+
+\begin{theorem}[Orthonormal basis after a separated separable adjunction]
+\label{thm:pff-sep-pbasis-adjoin}
+Let $p$ be prime, let $E$ be a complete nonarchimedean field of
+characteristic $p$, and let $P$ be an algebraically closed
+nonarchimedean field containing $E$ isometrically; completeness of $P$
+is not assumed. Suppose $u\in E^j$ is an orthonormal $p$-basis and
+$z\in P^N$ has separable algebraic coordinates of norm at most one.
+If every $E$-automorphism $g$ of $P$ satisfying
+$|g(z_i)-z_i|<1$ for every $i$ fixes every $z_i$, then the image of $u$
+is an orthonormal $p$-basis of $E(z_1,\ldots,z_N)$ with its induced norm.
+This is the entire predicate \texttt{OrthoPBasisPreservedBySeparableAdjoin}.
+\end{theorem}
+
+\subsection{Complete context and notation for the exact producer}
+
+Fix a field $k$ of characteristic a prime $p$. Perfection of $k$ is
+\emph{not} required in the exact producer below. A large valued
+$k$-field $P$ is an algebraically closed, spherically complete
+nonarchimedean normed $k$-field whose norm takes every nonnegative real
+value, whose nonzero $k$-elements have norm one, and which has an
+uncountable subset algebraically independent in the residue-norm sense:
+every nonzero polynomial in finitely many distinct members, with
+coefficients in $k$, has norm one.
+
+Use the entire sixteen-field Gauss record $G$ of
+\texttt{CompleteValuedFields/GaussField.lean:29--45}, as displayed in the
+already accepted \texttt{pff\_proof\_cp43/finite\_pairs\_fp1/STATEMENTS\_ONLY.tex}.
+Thus $O$ is exactly the algebra of bounded-coefficient formal series in
+$j$ variables over $P$, $E$ is complete, $\psi:O\to E$ preserves their
+Gauss norms and has fraction-dense image, $v_i=\psi(X_i)$ form an
+orthonormal $p$-basis, and the specified Taylor map
+$\tau:E\to E[[Z_1,\ldots,Z_j]]$ has constant coefficient $x$,
+$\tau(v_i)=v_i+Z_i$, and coefficient bounds at most $|x|$.
+
+Let $\beta\in O^j$. The entire homogeneous-polydisc record is retained.
+Besides largeness of $P$, it states that the Jacobian of $\beta$ has
+nonzero constant coefficient dominating all coefficients; that every
+point of the open unit polydisc over every large isometric extension
+is the constant term of a polydisc automorphism conjugating $\beta$
+to itself under an isometric automorphism of that extension field; and
+that the generic Taylor tuple $\tau(\psi\beta)$ is similarly conjugate
+to the original tuple after an isometric embedding $\xi:E\to Q$ into
+a large valued $k$-field, with the conjugating polydisc automorphism
+having zero constant term. Conjugacy means the exact source equality
+$\beta'\circ\theta=g(\beta)$, the empty deck families being retained;
+a polydisc automorphism has integral coefficients, constant terms
+of norm less than one, and unit constant Jacobian. The normative
+statements-only companion preserves these source definitions literally.
+
+An anchor consists of a field $\kappa$, a finite $p$-basis
+$(s_1,\ldots,s_e,t_1,\ldots,t_f)$ of $\kappa$, a ring embedding
+$\alpha:\kappa\to E$ with $|\alpha a|\leq1$ for every $a$, a map
+$\iota:\{1,\ldots,e\}\to\{1,\ldots,j\}$ satisfying
+$\alpha(s_i)=\psi(\beta_{\iota(i)})$, and a real $\rho<1$.
+There is no sign condition on $\rho$ and no extra perfection hypothesis.
+
+For isometries $S,T:E\to H$, say they agree on the base if they agree
+on the image of $P$ and on every $\psi(\beta_i)$. They are anchor-linked
+if they agree on every $\alpha(s_i)$ and there is a single $d<1$
+with $|T\alpha(a)-S\alpha(a)|\leq d$ for all $a\in\kappa$.
+
+Let $M\in\operatorname{Mat}_m(E)$ be lower triangular with every
+diagonal entry the image of a nonzero element of $P$, and let $b\in E^r$.
+Write $D_M(S,T)\leq c$ for $1\leq c$ and the entrywise bounds by $c$
+on both $T(M)S(M)^{-1}$ and $S(M)T(M)^{-1}$.
+Write $\operatorname{Sep}(c)$ for the following assertion, including
+all quantifiers: for every complete nonarchimedean field $H$, isometries
+$S,T:E\to H$, and real $d<1$, if they agree on the base,
+$|Tx-Sx|\leq d|x|$ for every $x\in E$, they agree on all entries of $b$,
+and $D_M(S,T)\leq c$, then $S=T$.
+
+The full distance-improvement condition is the existence of
+$a\in\mathbf N$ and $C_0,t_0>0$, chosen before all later targets and maps,
+such that the following holds. For every complete nonarchimedean $H$,
+base-agreeing, anchor-linked isometries $S,T:E\to H$ agreeing on $b$,
+and every $\mu\geq0$, assume that for each $R\in\{S,T\}$ and $x\in H$
+there is exactly one family $z_I\in H$, indexed by
+$I\in\{0,\ldots,p^a-1\}^j$, with
+\[
+ x=\sum_I R(v)^I z_I^{p^a},\qquad
+ |z_I|^{p^a}\leq e^\mu|x|\quad\text{for every }I.
+\]
+For every real $c<e^{t_0}$, $D_M(S,T)\leq c$ then implies
+$D_M(S,T)\leq e^{C_0\mu}$.
+
+The full relation-rigidity condition is the existence of
+$c_1>1$ and $\epsilon_1>0$, chosen before all complete targets and maps,
+such that base-agreeing, anchor-linked isometries $S,T:E\to H$ with
+$D_M(S,T)\leq c_1$ and $|S(b_i)-T(b_i)|\leq\epsilon_1$ for all $i$
+agree on every $b_i$.
+
+For $s>0$, call a pair $(S,T)$ $s$-admissible if it agrees on the base
+and on $b$, some $0\leq d<1$ satisfies $|Tx-Sx|\leq d|x|$ for all $x$,
+and the $(a,l)$ entries of both transition matrices have norm at most
+$s^{a-l}$, where indices run from $0$ to $m-1$ and the exponent is an
+integer. These weighted bounds include entries above the diagonal.
+
+\begin{lemma}[Rigidity from orthonormal common fields]
+\label{lem:pff-sep-minimal-pair}
+In this context let $s>0$. It is enough here that $P$ is perfect,
+complete and nonarchimedean, has every nonnegative real as a norm,
+and that the Jacobian of $\beta$ has constant norm; full homogeneity
+is not needed for this lemma. Suppose $Q$ is a complete algebraically
+closed nonarchimedean field. Assume that for every closed subfield
+$L\subset Q$ and every $s$-admissible pair $A,B:E\to L$ for which
+both $A(v)$ and $B(v)$ are orthonormal $p$-bases of $L$, one has $A=B$.
+Then every $s$-admissible pair $S,T:E\to Q$ is equal.
+The proof must establish the finite set of close partners, the
+finite separable common field, and both orthonormal $p$-bases;
+none is an extra hypothesis.
+\end{lemma}
+
+\begin{theorem}[Separation extends beyond one]
+\label{thm:pff-separated-beyond-one}
+For every field $k$ of characteristic a prime $p$, every full
+homogeneous Gauss polydisc over $k$, every full anchor, every framed
+matrix $M$ and every finite tuple $b$, distance improvement,
+relation rigidity, and $\operatorname{Sep}(1)$ imply
+$\operatorname{Sep}(c)$ for some $c>1$.
+More precisely, if $(a,C_0,t_0)$ witnesses distance improvement, one
+may take $c=\exp(t_0/(m+1))$. This is the entire predicate
+\texttt{SeparatedOfSeparatedAtOne} of
+\texttt{GroundChange/GenericAnchor.lean:64--66}. All empty index sets,
+all complete target fields and both matrix directions are included.
+\end{theorem}
+
+The last theorem retains the exact source antecedent. The proposed
+proof will also test whether relation rigidity and the unused portions
+of the homogeneous record can be omitted from this local implication;
+that question does not weaken the frozen target.
+
+
+\section{Proofs for separation beyond one}
+\label{sec:pff-separation-proofs}
+
+These are source-exposed human-readable reconstructions by
+
+They are not described as an independent discovery. All six statements
+were frozen separately before this file was written.
+
+\subsection{Polynomial zeros and the analytic finiteness argument}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pff-sep-polynomial-zeros}]
+Put $J=\det(\partial f_i/\partial X_m)$ and
+$B=(E[X_1,\ldots,X_j]/(f_1,\ldots,f_j))[1/J]$.
+This is a finite type $E$-algebra. Its module of relative differentials
+is generated by the $dX_m$, and the relations $df_i=0$ give
+$J_f(dX_m)_m=0$. Since $J$ is invertible, all $dX_m$ vanish;
+differentiating $J^{-1}$ then gives no further generator.
+Thus $\Omega_{B/E}=0$.
+
+We use the classical algebraic facts that a finite type algebra over a
+field with zero relative differentials is etale, and that an etale
+algebra over a field is a finite product of finite separable field
+extensions. These are Stacks Project, Lemma 10.143.3(7), Tag 00U2, and
+Lemma 10.143.4, Tag 00U3, respectively; the complete statements and
+proofs were read. Every smooth zero in $P^j$ is an $E$-map $B\to P$.
+Such a map factors through one of the finitely many field factors,
+each of which has only finitely many $E$-embeddings into $P$.
+Its coordinate values belong to that separable image field. This proves
+both conclusions. For $j=0$, $B=E$ and the unique empty tuple gives the
+same conclusion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pff-sep-restricted-zeros}]
+The case $j=0$ is immediate. Suppose $j>0$, identify $E$ with its
+isometric image, and choose a real number $M\geq1$ bounding the norms
+of all coefficients of all $f_i$. On the unit polydisc every entry of
+the Jacobian has norm at most $M$, so $c\leq M^j$. Define
+\[
+ L=\frac{M^j}{c},\qquad
+ \epsilon=\frac{c^2}{4M^{2j+1}},\qquad r=L\epsilon.
+\]
+Then $L\geq1$, $r\leq1$, $M L^2\epsilon=1/4$, and
+$\epsilon M^j<c$.
+
+Here are the analytic estimates used below, including their convergence
+justification. If $h$ is a restricted series with coefficient bound
+$M$ and $a,a+v$ are in the unit polydisc with $|v|\leq1$, expanding
+each monomial by the binomial theorem gives
+\[
+ |h(a+v)-h(a)-dh(a)v|\leq M|v|^2.
+ \tag{S1}
+\]
+The integer binomial coefficients have norm at most one. Polynomial
+truncations converge in coefficient supremum norm, and evaluation,
+first differentiation and every displayed finite polynomial operation
+are bounded in that norm on the unit polydisc. Hence the polynomial
+estimate passes to the series; this also proves convergence of all the
+evaluations used here. If two such systems have coefficient difference
+at most $\epsilon$, their values and their Jacobian entries differ by
+at most $\epsilon$ on the unit polydisc. Expanding a difference of
+determinants one column at a time gives the bound
+$\epsilon M^{j-1}\leq\epsilon M^j$.
+
+For any restricted system $h$ whose coefficient bound is $M$ and whose
+Jacobian determinant on the unit polydisc has norm at least $c$, the
+adjugate identity gives
+\[
+ \|J_h(a)^{-1}\|\leq M^{j-1}/c\leq L.
+ \tag{S2}
+\]
+If $|h(a_0)|\leq\epsilon$, Newton iteration
+$a_{n+1}=a_n-J_h(a_n)^{-1}h(a_n)$ remains in the unit polydisc.
+Writing $\epsilon_n=|h(a_n)|$, (S1)--(S2) give
+\[
+ |a_{n+1}-a_n|\leq L\epsilon_n,
+ \qquad \epsilon_{n+1}\leq M L^2\epsilon_n^2,
+ \qquad \epsilon_n\leq\epsilon(1/4)^{2^n-1}.
+ \tag{S3}
+\]
+The sequence is Cauchy, and completeness gives a zero $a_\infty$ with
+$|a_\infty-a_0|\leq r$. If $a_0$, the coefficients, and the operations
+are in a closed subfield, every iterate and its limit are in that
+subfield. Finally, two zeros $a,a+v$ with $|v|\leq r$ are equal:
+(S1)--(S2) imply $|v|\leq LM|v|^2$, whereas
+$LM|v|\leq LM r=1/4$. This proves both the existence and uniqueness
+statements of Newton iteration needed here without an implicit-function
+assumption.
+
+Choose polynomial truncations $g_i$ with coefficient norms at most $M$
+and $\|g_i-f_i\|\leq\epsilon$. At every unit point their Jacobian
+determinants differ from those of $f$ by less than $c$, so the strong
+triangle inequality gives $|\det J_g|=|\det J_f|\geq c$.
+Each zero $a$ of $f$ therefore has a zero $a'$ of $g$ within distance
+$r$. By Lemma~\ref{lem:pff-sep-polynomial-zeros}, there are only finitely
+many such smooth polynomial zeros. Choosing one $a'$ for each $a$
+defines an injection: two points with the same $a'$ are within distance
+$r$ of each other and are equal by the uniqueness just proved. This
+proves finiteness.
+
+For separability, take the chosen polynomial zero $a'$ and put
+$K=E(a'_1,\ldots,a'_j)\subset P$. The polynomial lemma makes $K/E$
+finite separable. A finite-dimensional normed space over a complete
+field is complete, hence closed in any normed ambient space. Thus $K$
+is closed in $P$. The system $f$ has coefficients in $E\subset K$,
+and $|f(a')|\leq\epsilon$. Newton iteration for $f$, started at $a'$,
+remains in $K$ and yields a zero $b\in K^j$ with $|b-a'|\leq r$.
+The original $a$ has the same bound, so uniqueness gives $a=b$.
+Every coordinate of $a$ is therefore separable algebraic over $E$.
+\end{proof}
+
+The finite-dimensional completeness fact used here, and below, is
+classical: B. Conrad, \emph{Some basics concerning absolute values},
+Theorem 5.5, p.~9. Theorem 5.5 and Lemma 6.1, p.~10, were read in full.
+In particular finite algebraic extensions of a complete valued field
+carry at most one extension of its absolute value. For the uniqueness
+needed below, equivalence of two finite-dimensional norms gives
+$C|x|_1\leq|x|_2\leq D|x|_1$; applying this to $x^n$ and taking
+$n$th roots gives $|x|_1=|x|_2$. Thus embeddings of finite algebraic
+extensions over the complete base are isometric, even when their
+algebraically closed ambient field is not complete.
+
+\subsection{A determinant construction preserving orthonormality}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pff-sep-monomial-det}]
+For each $s\ne t$, choose a coordinate $i(s,t)$ separating them.
+All relevant differences have norm exactly one. Form the polynomial
+\[
+ Q_t(X)=\prod_{s\ne t}
+ \frac{X_{i(s,t)}-y_{s,i(s,t)}}
+      {y_{t,i(s,t)}-y_{s,i(s,t)}}.
+\]
+Every coefficient has norm at most one and $Q_t(y_s)=\delta_{st}$.
+Let $\mathcal S$ be the finite union of their monomial supports,
+let $C_{s,A}=y_s^A$, and let $B_{A,t}$ be the coefficient of $X^A$
+in $Q_t$. Then $CB=I$. All entries of $C$ and $B$ have norm at most
+one. The Cauchy--Binet formula expresses $1=\det(CB)$ as the finite
+sum of products of corresponding square minors of $C$ and $B$.
+Each product has norm at most one. At least one has norm one, and its
+$C$-minor consequently has norm one. The monomials indexing this
+minor are the required $r_t$. If $T$ is empty, the empty determinant
+is one and the same argument has its usual empty interpretation.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pff-sep-pbasis-adjoin}]
+Let $L=E(z)$ and $d=[L:E]$. Separability makes the set
+$\Sigma=\operatorname{Hom}_E(L,P)$ have exactly $d$ elements.
+Every such embedding preserves norms by the complete-base fact above.
+Consequently the tuples $(\sigma z_i)_i$ have integral coordinates.
+They are pairwise separated modulo elements of norm less than one.
+Indeed, any two embeddings extend to $E$-automorphisms of the
+algebraically closed field $P$ (extend first on the algebraic closure
+of $E$ inside $P$, and then along a transcendence basis). If all
+coordinate differences of two embeddings were less than one, composing
+one extension with the inverse of the other would give an automorphism
+as in the hypothesis. On algebraic elements this composition preserves
+norms. The hypothesis would then force the two embeddings to agree
+on $z$, hence on $L$, a contradiction.
+
+Apply Lemma~\ref{lem:pff-sep-monomial-det} to these $d$ tuples.
+It gives monomials $w_1,\ldots,w_d$ in the $z_i$ whose embedding matrix
+$(\sigma w_t)_{\sigma,t}$ has determinant of norm one. Its entries,
+and those of its inverse by the adjugate formula, have norm at most
+one. Thus the $w_t$ are linearly independent over $E$, and for every
+$(c_t)\in E^d$,
+\[
+ \left|\sum_t c_t w_t\right|=\max_t|c_t|.
+ \tag{S4}
+\]
+For the lower bound, apply the inverse embedding matrix to the vector
+whose $\sigma$-entry is $\sigma(\sum c_tw_t)$; each entry of that
+vector has the norm of the original element. For the upper bound use
+$|w_t|\leq1$. Dimension $d$ makes $w$ a basis.
+
+In characteristic $p$, the embedding matrix of $w_t^p$ is the entrywise
+$p$th power of the first matrix, and its determinant is the $p$th
+power of that determinant. Hence the $w_t^p$ are another orthonormal
+$E$-basis of $L$. Expand any $x\in L$ in this second basis, then
+expand each scalar in the orthonormal $p$-basis $u$ of $E$:
+\[
+ x=\sum_t C_t w_t^p,
+ \qquad C_t=\sum_Iu^I a_{tI}^p,
+ \qquad
+ x=\sum_Iu^I\left(\sum_t a_{tI}w_t\right)^p.
+\]
+This proves existence of the required $p$-expansion over $L$.
+For arbitrary $x_I=\sum_t a_{tI}w_t$, put
+$C_t=\sum_Iu^I a_{tI}^p$. Orthonormality in $E$ and (S4) give
+\[
+ \left|\sum_Iu^I x_I^p\right|
+ =\max_t|C_t|
+ \geq\max_t|a_{tI}|^p=|x_I|^p
+ \quad\text{for every }I.
+\]
+This also gives uniqueness. The images of the $u_i$ still have norm
+at most one. Thus they form the asserted orthonormal $p$-basis.
+Empty $u$ or $z$ cause no change: the sole empty monomial is one,
+and $\Sigma$ is nonempty because $L\subset P$.
+\end{proof}
+
+\subsection{Close maps and the finite set of partners}
+
+We give the auxiliary arguments used in the minimum construction,
+rather than treating them as further hypotheses. Iterating an
+orthonormal $p$-basis gives, for every $n\geq0$, a unique expansion
+\[
+ x=\sum_{I\in\{0,\ldots,p^n-1\}^j}v^I a_I^{p^n},
+ \qquad |a_I|^{p^n}\leq|x|.
+ \tag{S5}
+\]
+To prove this, recursively expand the coefficients at each step;
+write every new exponent uniquely as $I+p^nJ$. The norms remain
+bounded by $|x|$ after taking the corresponding powers. Uniqueness
+follows by reversing this grouping and using uniqueness at one step.
+The case $n=0$ has the single coefficient $x$.
+
+Suppose isometries $S,T:E\to H$ have a uniform relative difference
+bound $d<1$, where $d\geq0$. If they agree on all $v_i$, applying
+(S5) gives
+\[
+ |Tx-Sx|\leq d^{p^n}|x|\quad\text{for every }n,
+\]
+so $S=T$. More generally, if a closed subfield $L\subset H$ contains
+$S(E)$ and all $T(v_i)$, then it contains $T(E)$: the elements
+$\sum_I T(v)^I S(a_I)^{p^n}$ lie in $L$ and approach $Tx$ with
+error at most $d^{p^n}|x|$. These proofs also cover $j=0$.
+
+For a complete target $H$ and a tuple $h$ with $|h|<1$, evaluate the
+specified Taylor map coefficientwise through $S$ at $h$.
+The resulting map $\Phi_h:E\to H$ is a ring map, since polynomial
+truncation and the coefficient bound justify the products and limits.
+It satisfies
+\[
+ |\Phi_h(x)-Sx|\leq |h|\,|x|,
+ \qquad \Phi_h(v_i)=S(v_i)+h_i,
+ \qquad |\Phi_h(x)|=|x|.
+ \tag{S6}
+\]
+The last equality follows from the strict error bound for $x\ne0$.
+If $h_i=T(v_i)-S(v_i)$ for a uniformly close map $T$, then $\Phi_h$
+and $T$ agree on $v$, and both are uniformly close to $S$ with a
+bound less than one. The preceding uniqueness argument proves
+$T=\Phi_h$ on all of $E$.
+
+We also verify that the Jacobian used for the difference equations
+is nonzero, including compatibility with the prescribed Taylor map.
+In characteristic $p$ a ring map $E\to E[[Z]]$ with given constant
+coefficient and given values on a $p$-basis is unique: for any finite
+degree cutoff choose $p^n$ larger than that degree and use (S5).
+Only the constant coefficient of each $\tau(a_I)^{p^n}$ can affect
+degrees below $p^n$. Applying the same observation to two sets of
+variables gives
+$\tau_W(\tau_Z x)=\tau_{W+Z}x$; coefficients in this identity are
+finite for a fixed pair of multi-indices. If
+$D_mx=[Z_m]\tau_Zx$, it follows that
+\[
+ \frac{\partial}{\partial Z_m}\tau_Zx=\tau_Z(D_mx).
+ \tag{S7}
+\]
+Here $P$ is perfect. For $f\in O$ and any $n$, partition the powers of
+each variable modulo $p^n$ and take $p^n$th roots of the coefficients
+in $P$. This expresses $f$ as
+$\sum_{I<p^n} X^I g_I^{p^n}$ with $g_I\in O$; boundedness follows
+from $\|g_I\|^{p^n}\leq\|f\|$.
+Comparing degrees below $p^n$ after applying $\psi$ and $\tau$ proves
+$D_m\psi(f)=\psi(\partial_m f)$. In particular
+\[
+ \Delta=\det(D_m\psi\beta_i)=\psi(\det(\partial_m\beta_i))\ne0.
+ \tag{S8}
+\]
+The specified constant-norm Jacobian is nonzero and belongs to $O$;
+the isometric map $\psi$ is injective. This is the only use of its
+constant-norm property in this calculation.
+
+For $0<|\pi|<1$ put
+\[
+ F_i(Z)=\tau(\psi\beta_i)(\pi Z)-\psi\beta_i\in E\langle Z\rangle.
+ \tag{S9}
+\]
+It is restricted because each degree-$n$ coefficient has norm at most
+$|\psi\beta_i|\,|\pi|^n$; in finitely many variables only finitely
+many monomials have bounded degree. Equations (S7)--(S8), after
+mapping into any complete $H$ through $S$, give at every unit tuple $z$
+\[
+ \det J_{S(F)}(z)=S(\pi)^j\Phi_{S(\pi)z}(\Delta),
+ \qquad |\det J_{S(F)}(z)|=|\pi|^j|\Delta|>0.
+ \tag{S10}
+\]
+The isometry in (S6) proves the equality of norms; no lower bound
+is inferred merely from nonvanishing at one point.
+
+If $T$ is uniformly close to $S$, fixes their common $\beta$ values,
+and $|T(v_i)-S(v_i)|\leq|\pi|$, its scaled difference tuple
+\[
+ z_i=\frac{T(v_i)-S(v_i)}{S(\pi)}
+ \tag{S11}
+\]
+is integral and solves $S(F)(z)=0$ by (S6).
+Theorem~\ref{thm:pff-sep-restricted-zeros} therefore shows that the
+possible $z$ form a finite set and are separable algebraic over $S(E)$.
+The tuple determines $T$ among uniformly close maps: equality of two
+tuples gives equality on $v$, and their mutual relative difference is
+bounded by the maximum of their two bounds relative to $S$.
+Thus the set of such maps $T$ is finite. For any one of them,
+$S(E)(z)$ is finite separable, hence closed, and contains $T(v)$.
+The closed-subfield argument following (S5) shows that it contains
+the entire field $T(E)$.
+
+\subsection{The smallest displacement and the exact separation radius}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pff-sep-minimal-pair}]
+If $j=0$, equality follows directly from (S5). Suppose $j>0$ and
+that $S,T:E\to Q$ are a distinct $s$-admissible pair. Put
+$\delta(A,B)=\max_i|B(v_i)-A(v_i)|$.
+The uniqueness consequence of (S5) gives
+$0<\rho_0:=\delta(S,T)<1$. Norm surjectivity of $P$ supplies
+$\pi_0$ in its image in $E$ with $|\pi_0|=\rho_0$.
+Let $\mathcal C$ be the set of maps $R:E\to Q$ such that $(S,R)$ is
+$s$-admissible and $\delta(S,R)\leq\rho_0$.
+The preceding difference-system argument makes $\mathcal C$ finite.
+It contains $S$ and $T$.
+
+Admissibility is an equivalence relation. Reflexivity uses $M$'s
+invertibility, symmetry interchanges the two transition bounds, and
+transitivity follows from the cocycle identity for transition matrices:
+in its $(a,l)$ entry each product has norm at most
+$s^{a-i}s^{i-l}=s^{a-l}$. The strong triangle inequality bounds the
+finite sum. The relative difference bound is replaced by the maximum
+of the two previous bounds, and base and $b$ agreement are transitive.
+Admissibility is also preserved and reflected by isometric field
+embeddings. These assertions need $s>0$ to interpret all integer powers.
+
+Choose distinct $A,B\in\mathcal C$ minimizing the positive number
+$\delta(A,B)=\delta$. Then $0<\delta\leq\rho_0<1$, because $(S,T)$
+was an available pair. Choose $\pi$ from the image of $P$ with norm
+$\delta$ and define $z$ by (S11) for $A,B$. The preceding analysis
+gives a finite separable closed field $L=A(E)(z)$ containing $B(E)$.
+
+We check the automorphism hypothesis of
+Theorem~\ref{thm:pff-sep-pbasis-adjoin}. Let $g$ be an $A(E)$-automorphism
+of $Q$ with $|g(z_i)-z_i|<1$ for every $i$. Its restriction to $L$ is
+isometric, by uniqueness of the norm on finite extensions. Hence
+$(A,gB)$ is admissible and
+\[
+ |gB(v_i)-B(v_i)|
+ =|A(\pi)|\,|g(z_i)-z_i|<\delta.
+ \tag{S12}
+\]
+Also $(S,gB)$ is admissible by transitivity, and
+\[
+ |gB(v_i)-S(v_i)|\leq
+ \max\{|gB(v_i)-A(v_i)|,|A(v_i)-S(v_i)|\}\leq\rho_0.
+\]
+Thus $gB\in\mathcal C$. If it differed from $B$, (S12) would violate
+the minimal choice of $\delta$. So $gB=B$, and division by
+$A(\pi)\ne0$ gives $g(z)=z$. The adjunction theorem now makes $A(v)$
+an orthonormal $p$-basis of $L$.
+
+Repeat this argument with $B,A$ interchanged. It supplies the closed
+field $L'=B(E)(z')$, where $z'_i=(A(v_i)-B(v_i))/B(\pi)$, containing
+$A(E)$, and makes $B(v)$ an orthonormal $p$-basis of $L'$.
+Because $\pi$ comes from $P$ and the pair agrees on the base,
+$B(\pi)=A(\pi)$ and $z'=-z$. Both fields contain both image fields
+and the same tuple up to sign, so $L=L'$. Restrict $A,B$ to this common
+closed field. They are still admissible, both image tuples are
+orthonormal $p$-bases, and the lemma's hypothesis gives $A=B$.
+This contradicts their choice and proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pff-separated-beyond-one}]
+Take witnesses $(a_0,C_0,t_0)$ for distance improvement and set
+\[
+ s=\exp(t_0/(m+1)).
+\]
+Then $s>1$ and $s^m<\exp(t_0)$, including $m=0$.
+The framed matrix is invertible because it is lower triangular with
+nonzero diagonal. Consider any pair $S,T$ in the full assertion
+$\operatorname{Sep}(s)$. Its relative difference bound $d$ is
+nonnegative: evaluate the bound at $1$. For $j=0$, (S5) already gives
+$S=T$, so assume $j>0$.
+
+The transition matrices are lower triangular with diagonal one:
+$S,T$ agree on the base containing all diagonal entries of $M$.
+Their off-diagonal entries below the diagonal have norm at most $s$,
+and $s\leq s^{a-l}$ for $a>l$. Entries above the diagonal vanish.
+Thus $(S,T)$ is $s$-admissible. Suppose it is distinct.
+
+The generic homogeneous-record field supplies a large field $Q$ and
+an isometric embedding $\xi:E\to Q$. This $Q$ is algebraically closed
+and complete, the latter following from spherical completeness.
+We first check the hypothesis of
+Lemma~\ref{lem:pff-sep-minimal-pair} inside $Q$. Let $L\subset Q$ be
+closed and let $A,B:E\to L$ be admissible with both image $p$-bases
+orthonormal in $L$. Since $L$ is closed, it is complete.
+The pair is anchor-linked: it agrees on $\alpha(s_i)$ because these
+are specified $\beta$ values, and its relative bound $d'<1$ gives
+$|B\alpha(c)-A\alpha(c)|\leq d'|\alpha(c)|\leq d'$ uniformly in $c$.
+For each of the two image $p$-bases, (S5) at depth $a_0$ gives exactly
+the unique expansion demanded by distance improvement with $\mu=0$.
+Its weighted matrix bounds imply $D_M(A,B)\leq s^m$ because
+$a-l\leq m$ for every pair of indices and $s\geq1$.
+Distance improvement therefore gives $D_M(A,B)\leq e^{C_0\cdot0}=1$.
+Applying $\operatorname{Sep}(1)$ yields $A=B$. The hypothesis of the
+minimum lemma is proved for every such $L,A,B$.
+
+It remains to put the original pair in $Q$; its entire target need not
+embed in $Q$. Let $\delta=\delta(S,T)>0$, choose $\pi\in P\subset E$
+with norm $\delta$, and form its scaled difference $z$.
+The argument (S9)--(S11), now in the original complete target $H$,
+gives the finite separable field $L_0=S(E)(z)$ containing $T(E)$.
+As $Q$ is algebraically closed, the embedding of $S(E)$ obtained from
+$\xi$ extends to a field embedding $\sigma:L_0\to Q$.
+The complete-base norm uniqueness proves that $\sigma$ is isometric.
+Consequently $\sigma S,\sigma T:E\to Q$ form a distinct admissible
+pair, contradicting Lemma~\ref{lem:pff-sep-minimal-pair} and the
+hypothesis just verified. Thus $S=T$ in every permitted target, proving
+the exact universal assertion $\operatorname{Sep}(s)$.
+\end{proof}
+
+\paragraph{Scope of the proved implication.}
+The proof never uses relation rigidity. Of the homogeneous-polydisc
+record it uses only perfection and norm surjectivity of $P$, a nonzero
+Jacobian for $\beta$, and an isometric embedding of $E$ into a complete
+algebraically closed field. The exact frozen source target retains all
+its original antecedents. These observed strengthenings are local
+mathematical consequences of the proof, and do not by themselves close
+\texttt{IsFiniteFiberOfSeparated}, \texttt{FinitePairsOfWound}, PFF, or PF.
+\endgroup

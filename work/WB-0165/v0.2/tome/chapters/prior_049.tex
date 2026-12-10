@@ -1,0 +1,610 @@
+\chapter{Henselian extensions of charts}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\expandafter\def\csname mm\endcsname{\mathfrak m}
+\expandafter\def\csname Frac\endcsname{\operatorname{Frac}}
+\expandafter\def\csname Spec\endcsname{\operatorname{Spec}}
+\expandafter\def\csname src\endcsname#1{\par\smallskip{\footnotesize Exact formal source: \nolinkurl{#1}.}\par\smallskip}
+\section*{Inputs, scope, and attribution}
+Our formal target is \nolinkurl{existsExtensionOnDominatingChart} in the
+anonymous author's \emph{Resolution}, commit
+\nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+We give its complete proof in the source's abstract atlas setting.
+The anonymous author receives proof credit for this construction.
+The classical \'etale algebra is credited to the Stacks Project with
+exact human-readable locators below. This run supplies the English
+expansion, explicit localization arguments, and checks of the interfaces.
+We do not assign proof authorship to Bhatt or Koll\'ar, who posted the
+source, and we claim no mathematical priority for our reformulation.
+
+We use the complete-field finite-system Hensel lemma and the full finite
+coefficient overconvergence theorem proved in our companion
+\emph{Finite coefficient descent and overconvergence of henselian functions},
+Lemma~1.1, Theorem~3.1, and Corollary~4.1.
+All five statements of that component were independently checked at source
+SHA256
+\nolinkurl{0618ae0a6591fa1b2cc64e4008eddcb88aae81f532a74435a42e1a8e5a2b8cb6}.
+We use the full rescaling and every-coefficient-subring conclusion,
+not merely its scale-one special case.
+
+For the classical inputs we inspected the Stacks Project,
+\emph{Commutative Algebra}, version \texttt{ed88ff78}, compiled
+14 July 2026. The decisive integral-closure argument is Lemma~10.147.2,
+Tag~\href{https://stacks.math.columbia.edu/tag/03GE}{03GE}, chapter
+page~396, with its polynomial calculation in Lemma~10.147.1,
+Tag~\href{https://stacks.math.columbia.edu/tag/03GD}{03GD},
+pages~395--396. We also use the classification of \'etale algebras
+over a field, Lemma~10.143.4,
+Tag~\href{https://stacks.math.columbia.edu/tag/00U3}{00U3}, page~384;
+finite presentation plus formal \'etaleness,
+Lemma~10.150.3, Tag~\href{https://stacks.math.columbia.edu/tag/00UR}{00UR},
+page~402; and normality of polynomial rings,
+Lemma~10.37.8, Tag~\href{https://stacks.math.columbia.edu/tag/030A}{030A},
+page~82. The complete statements and the decisive arguments at these
+locators have been read. We do not represent a source citation as a
+new kernel check or as a proof of the remaining SC interfaces.
+
+\section{An identity principle with its component argument}
+
+Let \(A\) be a commutative ring, \(I\subset A\) an ideal, and \(F\) a
+complete nonarchimedean valued field. We call \(\pi:A\to F\)
+\emph{admissible} if
+\[
+ |\pi(a)|\leq1\quad(a\in A),\qquad
+ |\pi(a)|<1\quad(a\in I).
+ \tag{1.1}\label{eq:sc32-admissible}
+\]
+A finite henselian presentation consists of a square polynomial system
+\(G=(G_1,\ldots,G_m)\) over \(A\), an approximate root
+\(y_0\in A^m\), and an output \(z\in A[Y_1,\ldots,Y_m]\), with
+\[
+ G(y_0)\in I^m,\qquad
+ \det J_G(y_0)\in(A/I)^\times.
+ \tag{1.2}\label{eq:sc32-presentation}
+\]
+The complete-field Hensel lemma gives a unique root \(y_\pi\) with
+\(|y_{\pi,i}-\pi(y_{0,i})|<1\). Its output is
+\(f(\pi)=z^\pi(y_\pi)\). A representative \(a_0\in A\) is a
+\emph{residue} when \(z(y_0)-a_0\in I\). In particular,
+\[
+ |f(\pi)|\leq1,\qquad |f(\pi)-\pi(a_0)|<1 .
+ \tag{1.3}\label{eq:sc32-output-residue}
+\]
+We only prescribe the function on admissible maps. Arbitrary values at
+other maps do not enter any assertion.
+
+\begin{lemma}[The finite \'etale algebra of a presentation]
+\label{lem:sc32-etale-presentation}
+Put \(d=\det J_G(Y)\) and
+\[
+ E=\bigl(A[Y]/(G_1,\ldots,G_m)\bigr)[1/d].
+\]
+Then \(E\) is \'etale over \(A\). The approximate root gives a homomorphism
+\(\rho:E\to A/I\). Every admissible \(\pi\) gives a homomorphism
+\(\chi_\pi:E\to\OO_F\) extending \(\pi\), with
+\(\chi_\pi(z)=f(\pi)\), and a compatible square
+\[
+ \overline{\chi_\pi(e)}=\overline\pi(\rho(e))
+ \quad(e\in E),\qquad
+ \overline\pi:A/I\longrightarrow\OO_F/\mm_F .
+ \tag{1.4}\label{eq:sc32-reduction-square}
+\]
+\end{lemma}
+\begin{proof}
+The displayed algebra is finitely presented by adjoining a variable
+\(D\) and the equation \(dD-1=0\). We verify formal \'etaleness.
+Given a map to a quotient \(B/N\) with \(N^2=0\), lift the coordinates
+arbitrarily to \(B\). Their residual lies in \(N^m\), and the Jacobian
+matrix is invertible: its determinant is a unit modulo a nilpotent ideal.
+The correction \(-J^{-1}G\in N^m\) makes the residual zero, since
+all quadratic terms in the correction vanish. If two corrected roots
+have the same reduction, their difference lies in \(N^m\), and the
+same Taylor identity with the invertible Jacobian proves equality.
+The inverse of \(d\) is then uniquely determined. Thus the finite
+presentation is formally \'etale, and Tag~00UR gives \'etaleness.
+
+Evaluation at \(y_0\) modulo \(I\) annihilates \(G\) and sends \(d\)
+to a unit, giving \(\rho\). The Hensel root has bounded coordinates.
+Its Jacobian determinant differs from \(\pi(\det J_G(y_0))\) by a
+strictly small element. If \(u\det J_G(y_0)\equiv1\pmod I\), both
+\(\pi(u)\) and that determinant are bounded, while their product
+has norm one. The determinant therefore has norm one, and its inverse
+is bounded. We obtain \(\chi_\pi\) on the localized algebra.
+The two maps in \eqref{eq:sc32-reduction-square} agree on \(A\), on
+the root coordinates, and on \(d^{-1}\), which proves the square.
+\end{proof}
+\src{SemistableReduction/StableCharts/JacobianEtaleLift.lean:17--64;
+SemistableReduction/StableCharts/HenselianIdentityPrinciple.lean:31--53}
+
+\begin{lemma}[The component on which a generic value vanishes]
+\label{lem:sc32-generic-idempotent}
+Let \(A\) be a normal domain, \(E\) an \'etale \(A\)-algebra, and
+\(\phi:E\to F_0\) a homomorphism to a field whose restriction to
+\(A\) is injective. If \(\phi(z)=0\), there is an idempotent
+\(\epsilon\in E\) such that
+\[
+ \phi(\epsilon)=0,\qquad z(1-\epsilon)=0 .
+ \tag{1.5}\label{eq:sc32-component}
+\]
+\end{lemma}
+\begin{proof}
+Write \(L=\Frac(A)\). Flatness of \(E/A\) gives an injection
+\(E\hookrightarrow E_L=E\otimes_A L\). By Tag~00U3, \(E_L\) is
+a finite product of finite separable fields over \(L\).
+In this product let \(\epsilon_L\) be zero on a factor where the
+coordinate of \(z\) is zero, and one on every other factor.
+Then \(z(1-\epsilon_L)=0\).
+
+The element \(\epsilon_L\) is integral over \(E\), since it satisfies
+\(X^2-X=0\). By Tag~03GE, the integral closure of \(E\) in \(E_L\)
+is \(E\otimes_A A=E\): here we use exactly that the integral
+closure of \(A\) in \(L\) is \(A\). Thus \(\epsilon_L\) descends to
+an idempotent \(\epsilon\in E\), and the annihilation identity descends
+through the injection. Since \(\phi|_A\) is injective, \(\phi\)
+extends to \(E_L\). A homomorphism from a finite product of fields
+to a field selects one factor; its restriction to that factor is
+injective. The assumption \(\phi(z)=0\) selects a zero coordinate of
+\(z\), and hence \(\phi(\epsilon)=0\).
+\end{proof}
+
+The classical input in this proof is the actual integral-closure
+base-change theorem, not an unproved assertion that a generic
+component automatically extends. Its inspected proof reduces locally
+to a monic standard \'etale polynomial. Multiplication by its derivative
+makes the coefficients of an integral element integral over the base;
+the derivative is invertible on the chosen open. This is precisely
+the step that puts the generic idempotent back in the original ring.
+Our use of the reduced generic fibre gives exponent one in
+\eqref{eq:sc32-component}; the formal source permits a positive power
+of \(z\), which would also suffice.
+
+\src{SemistableReduction/StableCharts/JacobianEtaleLift.lean:66--137}
+
+\begin{theorem}[Identity principle for finite henselian functions]
+\label{thm:sc32-henselian-identity}
+Assume that \(A\) is a normal domain and \(I\) is prime.
+Let \(f\) have a finite henselian presentation over \((A,I)\).
+If an injective admissible \(\pi_0:A\to F\) satisfies \(f(\pi_0)=0\),
+then \(f(\pi)=0\) for every admissible \(\pi:A\to F\).
+Algebraic closedness of \(F\) is not required.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:sc32-etale-presentation} and apply
+Lemma~\ref{lem:sc32-generic-idempotent} to
+\(\OO_F\hookrightarrow F\) composed with \(\chi_{\pi_0}\).
+We obtain \(\epsilon\in E\) with
+\(\chi_{\pi_0}(\epsilon)=0\) and \(z(1-\epsilon)=0\).
+Since \(A/I\) is a domain, the idempotent \(\rho(\epsilon)\)
+is zero or one. If it were one, the reduction square for \(\pi_0\)
+would give \(0=1\) in the residue field of \(F\). Hence
+\(\rho(\epsilon)=0\).
+
+For any admissible \(\pi\), the idempotent
+\(\chi_\pi(\epsilon)\in\OO_F\) is also zero or one. Its reduction
+is zero by \eqref{eq:sc32-reduction-square}, so it cannot be one.
+Applying \(\chi_\pi\) to \(z(1-\epsilon)=0\) now gives
+\(\chi_\pi(z)=0\), as required.
+\end{proof}
+\src{SemistableReduction/StableCharts/HenselianIdentityPrinciple.lean:57--108}
+
+\begin{lemma}[Finite operations and unit inverses]
+\label{lem:sc32-finite-operations}
+Henselian functions are closed under finite sums, differences, and
+products, with the corresponding residue operations. If \(f\) has
+residue \(a\in A\), and \(a\) is a unit modulo \(I\), then \(f^{-1}\)
+on admissible maps is henselian, with any residue \(b\in A\) satisfying
+\(ab\equiv1\pmod I\). Changing a residue representative modulo \(I\)
+does not change this assertion.
+\end{lemma}
+\begin{proof}
+Combine a finite list of presentations using disjoint root variables.
+Their Jacobian is block diagonal, so its determinant remains invertible
+modulo \(I\). Take the desired polynomial in the output variables;
+this gives the finite ring operations and their residues.
+For the inverse, append a variable \(V\), approximate value \(b\),
+and equation \(z(Y)V-1=0\). Its residual is in \(I\), and the enlarged
+Jacobian is block triangular with added diagonal entry \(z(Y)\),
+whose approximate value is congruent to \(a\). Thus it is a valid
+henselian presentation. The actual output is \(1/f(\pi)\):
+by \eqref{eq:sc32-output-residue}, and by the bounded inverse
+of \(\pi(a)\) modulo a small error, \(f(\pi)\) has norm one.
+The displayed equation and uniqueness identify the extra root.
+All residue claims follow by evaluating the output at the approximate
+root modulo \(I\).
+\end{proof}
+
+\section{The exact abstract chart setting}
+
+Let \(K/k\) be a field extension, \(v:K\to\mathbb R_{\geq0}\) a
+nonarchimedean absolute value, and \(\OO=\{x:v(x)\leq1\}\).
+We assume \(0<v(\tau)<1\) for some \(\tau\in K\).
+Let \(F\) be a complete algebraically closed nonarchimedean field
+over \(k\). The abstract atlas consists of indices \(i\), a reflexive
+transitive relation \(i\preceq j\), normal subrings \(R_i\subset K\),
+and finite boundary sets \(X_i\subset R_i\setminus\{0\}\).
+We retain the following exact source conditions.
+\begin{enumerate}[label=(A\arabic*),leftmargin=*]
+\item Each \(R_i\) contains \(k\), is contained in \(\OO\), and contains
+\(u^{-1}\) whenever \(u\in R_i\) and \(v(u)=1\).
+\item There is a finite \(S_i\subset R_i\) such that every element of
+\(R_i\) has the form \(p(S_i)/q(S_i)\), with polynomials over \(k\)
+and \(v(q(S_i))=1\).
+\item If \(i\preceq j\), then \(R_i\subset R_j\), and every
+\(x\in X_i\) is a valuation-one unit of \(R_j\) times an integer
+monomial in \(X_j\).
+\item For \(i\preceq j\) and \(f\in R_j\), there is a nonzero
+\(b\in R_i\) with \(fb\in R_i\), and \(b\) is a valuation-one unit
+of \(R_j\) times an integer monomial in \(X_j\).
+\item Given any finite \(\Psi\subset K^\times\), there is
+\(j\succeq i\) such that every \(\psi\in\Psi\) with \(v(\psi)\leq1\)
+belongs to \(R_j\), and every \(\psi\in\Psi\) is a valuation-one
+unit of \(R_j\) times an integer monomial in \(X_j\).
+\end{enumerate}
+Condition (A4) is part of the actual atlas record; it is retained even
+though the present extension construction does not use it.
+Condition (A5) is the source's finite monomialization property.
+We prove the abstract theorem for this record. We do not assert here
+that an arbitrary geometric chart system has these properties.
+
+A \emph{centered point} of \(R_i\) is a \(k\)-homomorphism
+\(\pi:R_i\to F\) such that
+\[
+ \begin{split}
+ &|\pi(f)|\leq1\quad(f\in R_i),\qquad
+ v(f)<1\Longrightarrow|\pi(f)|<1,\\
+ &|\pi(x)|=v(x)\quad(x\in X_i).
+ \end{split}
+ \tag{2.1}\label{eq:sc32-centered}
+\]
+A \emph{valuation point} is a \(k\)-embedding \(P:K\to F\)
+with \(|P(f)|=v(f)\) for every \(f\in K\).
+We assume that a valuation point exists and that every valuation point
+admits unit Gauss tuples of every finite length. In particular,
+for the chosen length \(e\), we may fix \(P_*\) and \(s_*\) such that
+\[
+ |P_*(q)(s_*)|=\max_\alpha v(q_\alpha)
+ \quad\bigl(q\in K[T_1,\ldots,T_e]\bigr).
+ \tag{2.2}\label{eq:sc32-gauss}
+\]
+This is the actual \nolinkurl{HasGaussPointsOverValuation} hypothesis.
+
+A \emph{henselian point action} \(\ell\) assigns a \(k\)-embedding
+\(\ell(P,s):K\to F\) to each field embedding \(P\) and parameter tuple.
+For every \(g\neq0\), it has a multiplier
+\[
+ \ell(P,s)(g)=P(g)\,G_g(P,s)
+ \quad\text{for valuation points \(P\) and }|s_a|\leq1,
+ \tag{2.3}\label{eq:sc32-action}
+\]
+where \(G_g\) is a finite henselian function over
+\((\OO[T],\mm\OO[T])\), with constant residue \(c_g\in\OO\)
+satisfying \(v(c_g)=1\). Thus
+\(|G_g(P,s)|=1\), and \(\ell(P,s)\) is itself a valuation point.
+For \(g=0\), we may use the constant multiplier one.
+
+For a chart \(R_j\), put
+\[
+ \mm_j=\{a\in R_j:v(a)<1\},\qquad
+ A_j=R_j[T_1,\ldots,T_e],\qquad I_j=\mm_jA_j.
+ \tag{2.4}\label{eq:sc32-chart-coefficients}
+\]
+The ideal \(\mm_j\) is prime, and
+\(A_j/I_j=(R_j/\mm_j)[T]\) is a domain. Normality of \(A_j\)
+follows by repeatedly applying Tag~030A to the normal domain \(R_j\).
+For a centered \(\pi:R_j\to F\) and a bounded tuple \(s\),
+the evaluation \(\pi_s:A_j\to F\) is admissible.
+
+\src{SemistableReduction/StableCharts/ChartAtlas.lean:7--69}
+
+\begin{lemma}[Monomial norms and restriction of centered points]
+\label{lem:sc32-monomial-norms}
+Suppose \(h\in R_j\) and
+\(h=u\prod_{x\in X_j}x^{n_x}\) in \(K\), where \(v(u)=1\)
+and \(n_x\in\mathbb Z\). Then every centered point of \(R_j\)
+satisfies \(|\pi(h)|=v(h)\).
+If \(i\preceq j\), a centered point of \(R_j\) restricts to a
+centered point of \(R_i\).
+\end{lemma}
+\begin{proof}
+Both \(u\) and \(u^{-1}\) belong to \(R_j\), so their bounded images
+are inverses and have norm one. Each \(\pi(x)\) is nonzero.
+Multiply the monomial equality by the product of the boundary factors
+having negative exponent. It becomes a polynomial equality in \(R_j\).
+Apply \(\pi\), divide by the nonzero image of that product, and take
+absolute values. This proves the norm equality, including integer
+exponents. Restriction retains the base map, boundedness, and strict
+smallness. Condition (A3) and the just-proved equality give every old
+boundary norm.
+\end{proof}
+
+\section{From finite functions to a whole chart homomorphism}
+
+Fix \(i,j\), a nonzero \(\nu\in R_j\), and finite \(S\subset R_i\)
+containing \(X_i\), such that every \(f\in R_i\) has a polynomial
+fraction in \(S\) with denominator of valuation one.
+Suppose that, for every \(g\in S\), we have a henselian function
+\(z_g\) over \((A_j,I_j)\), with constant residue \(r_g\in R_j\),
+satisfying
+\[
+ z_g(\pi_{P|R_j,P(\nu)s})=\ell(P,s)(g)
+ \quad(P\text{ a valuation point},\ |s_a|\leq1).
+ \tag{3.1}\label{eq:sc32-generator-realization}
+\]
+For \(x\in X_i\) we also suppose
+\[
+ |z_x(\pi_s)|=v(x)
+ \quad(\pi\text{ centered on }R_j,\ |s_a|\leq1).
+ \tag{3.2}\label{eq:sc32-generator-boundary}
+\]
+These are exactly the source's finite \nolinkurl{ExtensionData};
+Section~4 constructs them from the original action and atlas.
+
+For \(p\in k[Z_g:g\in S]\), write \(p(S)\in K\),
+\(p(z)(\alpha)\in F\), and \(p(r)\in R_j\) for the three evaluations.
+The coefficient map for \(p(z)(\alpha)\) is the composite
+\(k\to R_j\hookrightarrow A_j\xrightarrow{\alpha}F\); for
+\(p(r)\) it is \(k\to R_j\). By Lemma~\ref{lem:sc32-finite-operations},
+\(p(z)\) is henselian with constant residue \(p(r)\).
+
+\begin{proposition}[All relations and all unit denominators]
+\label{prop:sc32-relations-denominators}
+If \(p(S)=0\), then \(p(z)(\alpha)=0\) at every admissible
+\(\alpha:A_j\to F\). If \(v(q(S))=1\), then
+\[
+ v(q(r))=1,\qquad |q(z)(\alpha)|=1
+ \quad\text{for every admissible }\alpha .
+ \tag{3.3}\label{eq:sc32-denominators}
+\]
+\end{proposition}
+\begin{proof}
+Use \(\alpha_*=\pi_{P_*|R_j,P_*(\nu)s_*}\).
+It is admissible since \(\nu\in R_j\subset\OO\).
+It is injective: the tuple \(s_*\) is algebraically independent
+over \(P_*(K)\) by its Gauss property, and multiplying its coordinates
+by the same nonzero \(P_*(\nu)\) preserves algebraic independence.
+Equation~\eqref{eq:sc32-generator-realization} and the fact that
+\(\ell(P_*,s_*)\) is a \(k\)-homomorphism give
+\[
+ p(z)(\alpha_*)=\ell(P_*,s_*)(p(S))=0 .
+\]
+Theorem~\ref{thm:sc32-henselian-identity} over the normal domain
+\(A_j\) and its prime ideal \(I_j\) proves the first assertion.
+
+If \(v(q(S))=1\), the same evaluation has norm one, because the
+action preserves the valuation. Its difference from \(P_*(q(r))\)
+has norm less than one by \eqref{eq:sc32-output-residue}.
+Thus \(v(q(r))=1\). By (A1), \(q(r)^{-1}\in R_j\).
+For any admissible \(\alpha\), the images of both \(q(r)\)
+and its inverse are bounded, so \(|\alpha(q(r))|=1\).
+The residue estimate for \(q(z)\) now gives
+\(|q(z)(\alpha)|=1\). This proves the assertion simultaneously
+for every denominator of valuation one, not only a fixed finite list.
+\end{proof}
+\src{SemistableReduction/StableCharts/ExtensionData.lean:100--118;
+SemistableReduction/StableCharts/ExtensionMap.lean:13--45}
+
+\begin{theorem}[The localized map and its constant residue homomorphism]
+\label{thm:sc32-localized-extension}
+For every admissible \(\alpha:A_j\to F\), there is a unique
+ring homomorphism \(T_\alpha:R_i\to F\), whose restriction to
+\(k\) is \(\alpha|_k\), with
+\(T_\alpha(g)=z_g(\alpha)\) for \(g\in S\).
+For each \(f\in R_i\), the function \(\alpha\mapsto T_\alpha(f)\)
+is henselian with a constant residue representative \(r_f\in R_j\).
+The classes
+\[
+ \tau(f)=\overline{r_f}\in A_j/I_j
+ \tag{3.4}\label{eq:sc32-residue-map}
+\]
+are independent of the chosen polynomial fractions and form a ring
+homomorphism \(R_i\to A_j/I_j\) whose image consists of constants.
+Moreover,
+\[
+ v(f)<1\ \Longrightarrow\ \tau(f)=0.
+ \tag{3.5}\label{eq:sc32-residue-small}
+\]
+\end{theorem}
+\begin{proof}
+Write \(f=p(S)/q(S)\) with \(v(q(S))=1\), and define
+\[
+ T_\alpha(f)=\frac{p(z)(\alpha)}{q(z)(\alpha)},\qquad
+ r_f=\frac{p(r)}{q(r)}\in R_j .
+ \tag{3.6}\label{eq:sc32-fraction-map}
+\]
+The denominator is nonzero at every admissible point by
+Proposition~\ref{prop:sc32-relations-denominators}, and \(r_f\)
+belongs to \(R_j\) by (A1).
+Two fraction representations give a polynomial relation
+\(p q'-p'q=0\) at \(S\). The same proposition transfers it to
+the functions, so \eqref{eq:sc32-fraction-map} is independent of
+the representation. Addition, multiplication, zero, one, and the
+\(k\)-coefficients follow by the usual common-denominator identities.
+These identities also prove uniqueness because every element is such
+a fraction.
+
+Lemma~\ref{lem:sc32-finite-operations} shows that the fraction function
+has residue \(r_f\). We check the residue classes without assuming
+that our chosen representatives form a ring homomorphism into \(R_j\).
+If \(a,b\in R_j\) are two constant residues of the same function,
+evaluation at \(\alpha_*\) gives
+\[
+ |P_*(a-b)|<1,\quad\text{hence }a-b\in\mm_j .
+ \tag{3.7}\label{eq:sc32-residue-uniqueness}
+\]
+Apply this to the two fraction choices, and then to the ring-operation
+presentations of \(T_\alpha(f)+T_\alpha(g)\) and
+\(T_\alpha(f)T_\alpha(g)\). It proves that their constant residue
+classes are respectively \(\tau(f)+\tau(g)\) and
+\(\tau(f)\tau(g)\). The same argument applies to zero and one,
+so \(\tau\) is a ring homomorphism. Its image is constant by construction.
+
+At a scaled valuation point, equation
+\eqref{eq:sc32-generator-realization} and the fraction identity give
+\[
+ T_{\pi_{P|R_j,P(\nu)s}}(f)=\ell(P,s)(f).
+ \tag{3.8}\label{eq:sc32-scaled-action}
+\]
+If \(v(f)<1\), the right side is strictly small. Its difference
+from \(P(r_f)\) is strictly small, so \(v(r_f)<1\).
+This gives \eqref{eq:sc32-residue-small}.
+\end{proof}
+\src{SemistableReduction/StableCharts/ExtensionMap.lean:47--138;
+SemistableReduction/StableCharts/ExtensionMapAction.lean:11--66}
+
+\begin{corollary}[Every clause of the action-extension predicate]
+\label{cor:sc32-action-extension}
+The maps \(T_\alpha\) satisfy the source's
+\nolinkurl{IsActionExtension}. More explicitly, \(\tau\) has constant
+image, annihilates the strictly small ideal of \(R_i\), and
+\(\alpha\mapsto T_\alpha(f)\) is henselian with every residue
+representative of \(\tau(f)\). If \(\pi\) is centered on \(R_j\)
+and \(s\) is bounded, then \(T_{\pi_s}\) is centered on \(R_i\).
+The equality \eqref{eq:sc32-scaled-action} holds for every valuation
+point and every bounded tuple.
+\end{corollary}
+\begin{proof}
+The residue assertions follow from
+Theorem~\ref{thm:sc32-localized-extension} and the final clause of
+Lemma~\ref{lem:sc32-finite-operations}. A henselian output is bounded.
+If \(v(f)<1\), choose the strictly small residue representative \(r_f\)
+constructed in that theorem. At \(\pi_s\) both its image and the
+difference from the output are strictly small. Thus the output is
+strictly small. The base-field condition follows because the coefficient map of
+\(\pi_s\) on \(k\) is the prescribed one. Each old boundary coordinate belongs to
+\(S\), so \eqref{eq:sc32-generator-boundary} gives exactly its required
+norm. This proves centeredness and retains every clause in
+\eqref{eq:sc32-centered}.
+
+The source regards \(T\) as a function on all ring maps, even
+nonadmissible ones. We can complete our definition there by the fixed
+ring map \(P_*|R_i\). All henselian-function and action assertions
+concern admissible maps, so this completion changes none of them.
+Equation~\eqref{eq:sc32-scaled-action} proves the last assertion.
+\end{proof}
+\src{SemistableReduction/StableCharts/ExtensionMapAction.lean:68--90}
+
+\section{Construction on every sufficiently dominating chart}
+
+\begin{theorem}[The full abstract dominating-chart extension]
+\label{thm:sc32-dominating-chart-extension}
+Let the atlas, the henselian point action, the complete algebraically
+closed field, the Gauss-point hypothesis, and the nontrivial valuation
+be as in Section~2. For every index \(i\), there is \(0\leq\rho<1\)
+such that, for every \(\nu\in K\) with
+\(\rho<v(\nu)\leq1\), there is \(j_0\succeq i\) for which every
+\(j\succeq j_0\) has the following properties:
+\[
+ \nu\in R_j,\qquad
+ |\pi(\nu)|=v(\nu)\quad(\pi\text{ centered on }R_j),
+ \tag{4.1}\label{eq:sc32-norm-seen}
+\]
+and there is an action extension \(T\) from \(R_i\) to \(R_j\)
+at scale \(\nu\), with all the conclusions of
+Corollary~\ref{cor:sc32-action-extension}.
+\end{theorem}
+\begin{proof}
+Choose the finite generating set in (A2) and enlarge it by \(X_i\);
+call the result \(S\). For each \(g\in S\), apply the full multiplier
+descent of the overconvergence companion, Corollary~4.1, to
+\eqref{eq:sc32-action}. We obtain a valuation-one
+\(c_g\in\OO\) and a radius \(0\leq\rho_g<1\).
+Let \(\rho\) be the maximum of these finitely many radii and zero.
+
+Fix \(\nu\) with \(\rho<v(\nu)\leq1\). It is nonzero.
+For each \(g\in S\), the cited descent gives a finite
+\(U_g\subset\OO\) such that, for \emph{every} subring
+\(R\subset\OO\) containing \(U_g\), a henselian function \(h_g\)
+over \(R[T]\) exists with residue zero and
+\[
+ \ell(P,s)(g)=P(g)\bigl(P(c_g)+
+ h_g(\pi_{P|R,P(\nu)s})\bigr).
+ \tag{4.2}\label{eq:sc32-descended-multiplier}
+\]
+The functions may depend on \(R\). This every-subring conclusion
+is what allows one threshold chart to work for all later charts.
+For \(g=0\) we use \(c_g=1\), \(h_g=0\), and no coefficient controls.
+
+Apply (A5) to
+\[
+ \Psi=\left(\bigcup_{g\in S}U_g\ \cup\
+             \{c_g:g\in S\}\ \cup\ \{\nu\}\right)\setminus\{0\}.
+ \tag{4.3}\label{eq:sc32-finite-controls}
+\]
+All these elements are bounded. We obtain \(j_0\succeq i\)
+containing them and expressing each nonzero one as a valuation-one
+unit times an integer monomial in \(X_{j_0}\).
+If \(j\succeq j_0\), inclusion puts all coefficients, all \(c_g\),
+and \(\nu\) in \(R_j\). Zero, if it occurred in a coefficient set,
+is already in every ring. The monomial expression for \(\nu\),
+Lemma~\ref{lem:sc32-monomial-norms}, and restriction of centered
+points prove \eqref{eq:sc32-norm-seen} on every such \(j\).
+
+Use \eqref{eq:sc32-descended-multiplier} with \(R=R_j\), and define
+for \(g\in S\)
+\[
+ z_g(\alpha)=\alpha(g)\bigl(\alpha(c_g)+h_g(\alpha)\bigr),
+ \qquad r_g=g c_g\in R_j .
+ \tag{4.4}\label{eq:sc32-actual-generator-functions}
+\]
+Here \(g\in R_i\subset R_j\) is a constant coefficient.
+Lemma~\ref{lem:sc32-finite-operations} makes \(z_g\) henselian
+with constant residue \(r_g\), and
+\eqref{eq:sc32-descended-multiplier} proves
+\eqref{eq:sc32-generator-realization}.
+
+It remains to check the boundary condition, rather than inserting it
+as an extra assumption. Let \(x\in X_i\), let \(\pi\) be centered
+on \(R_j\), and let \(s\) be bounded. By (A3) and
+Lemma~\ref{lem:sc32-monomial-norms},
+\(|\pi(x)|=v(x)\). Both \(c_x\) and its inverse lie in \(R_j\),
+so \(|\pi(c_x)|=1\). The residue-zero output \(h_x(\pi_s)\)
+has norm less than one. Therefore
+\[
+ |z_x(\pi_s)|=
+ |\pi(x)|\,|\pi(c_x)+h_x(\pi_s)|=v(x).
+\]
+This is \eqref{eq:sc32-generator-boundary}. The enlarged finite
+set \(S\) still gives every fraction in (A2).
+All finite data of Section~3 are now constructed, so
+Corollary~\ref{cor:sc32-action-extension} supplies the required \(T\).
+
+The order of choices is exact: \(\rho\) depends on the initial chart
+and the action; \(\nu\) is then arbitrary in its specified interval;
+the finite coefficient sets and \(j_0\) are selected next; and the
+construction works for every \(j\succeq j_0\).
+No later point or parameter enters these finite choices.
+\end{proof}
+\src{SemistableReduction/StableCharts/ExtensionOnDominatingChart.lean:60--167}
+
+\section*{Controls and the remaining SC interfaces}
+The prime-ideal assumption in the identity principle is substantive.
+For a direct failed control, take \(A=\mathbb F_3[t]\),
+\(I=(t(t-1))\), \(F=\mathbb F_3((u))\), and
+\(G(Y)=Y^2-Y\) with approximate root \(y_0=t\).
+The Jacobian \(2t-1\) is a unit modulo \(I\).
+Both maps \(t\mapsto u\) and \(t\mapsto1+u\) are injective and
+admissible. Their selected Hensel roots are respectively zero and one.
+The output \(Y\) therefore vanishes at the first and not at the second.
+The ideal \(I\) is not prime, exactly as excluded in
+Theorem~\ref{thm:sc32-henselian-identity}.
+
+For a positive component check, take a normal domain \(A\), a prime
+\(I\), and \(E=A\times A\), with \(\rho\) the first projection
+modulo \(I\). An element \(z=(0,a)\) is killed by the first
+generic projection; the idempotent is \((0,1)\). Every homomorphism
+compatible with \(\rho\) must kill that idempotent, and hence kill
+\(z\). This tests the precise component-selection mechanism used above.
+
+The theorem proved here is the source's full abstract dominating-chart
+extension, not a given-data substitute for that theorem.
+The construction of its \emph{geometric atlas} from the induction
+hypotheses remains a separate interface. The full SC proof still
+requires the product-chart henselization and point-extension
+interfaces, the numerical bounded tower and its approximate word
+relations, and the actual corank induction. We do not rename any of
+those missing arguments as assumptions of the full stable-chart theorem.
+No full SC claim, paper-wide gate pass, or new Lean verification is made.
+\endgroup

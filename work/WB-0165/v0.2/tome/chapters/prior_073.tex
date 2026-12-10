@@ -1,0 +1,749 @@
+\chapter{Tate coefficients of a presented function}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+
+\section{The complete presented-function Tate-expansion target}
+
+We use the following complete source definitions. All rings are
+commutative and unital, and all ring homomorphisms preserve one.
+Let \(A\) be an arbitrary ring, \(I\subseteq A\) an ideal, and \(F\)
+a nonarchimedean normed field. A homomorphism \(\pi:A\to F\) is
+admissible if
+\[
+ |\pi(a)|\leq1\quad(a\in A),\qquad
+ |\pi(a)|<1\quad(a\in I).
+\]
+
+\subsection{The ordinary henselian definition}
+A square system with approximate root is a finite polynomial system
+\(G=(G_1,\ldots,G_m)\in A[Y_1,\ldots,Y_m]^m\) and \(y^0\in A^m\)
+such that \(G_j(y^0)\in I\) for all \(j\), and
+\[
+ u\det\left(\frac{\partial G_j}{\partial Y_a}(y^0)\right)-1\in I
+ \quad\text{for some }u\in A.
+\]
+A solution at \(\pi\) is a tuple \(y\in F^m\) with
+\(G(\pi,y)=0\) and \(|y_a-\pi(y^0_a)|<1\) for every \(a\).
+A function \(f:\operatorname{Hom}(A,F)\to F\) is henselian with
+residue \(a_0\) if there is such a system and a polynomial
+\(z\in A[Y]\) satisfying \(z(y^0)-a_0\in I\), and, for every
+admissible \(\pi\) and every solution \(y\) at \(\pi\),
+\[
+ f(\pi)=z(\pi,y).
+\]
+The definition itself does not assume the existence or uniqueness of
+solutions.
+
+\subsection{The field-ground presented definition}
+Let \(\kappa\) be a field and \(A\) a \(\kappa\)-algebra. An implicit
+presentation over \((\kappa,A,I)\) consists of integers \(m,r\geq0\),
+integers \(n_l\geq0\), maps
+\(a_l:\{1,\ldots,n_l\}\to\{1,\ldots,m\}\), arbitrary formal power
+series \(\phi_l\in\kappa[[Z_1,\ldots,Z_{n_l}]]\), a finite polynomial
+system
+\[
+ G_j\in A[Y_1,\ldots,Y_m,U_1,\ldots,U_r]\quad(1\leq j\leq m),
+ \qquad y^0\in A^m,
+\]
+with the following exact conditions. Every selected initial coordinate
+\(y^0_{a_l(i)}\) lies in \(I\). At
+\((Y,U)=(y^0,(\phi_l(0))_l)\), all \(G_j\) belong to \(I\), and
+there is \(u\in A\) for which \(u\det J_0-1\in I\), where
+\begin{equation}\tag{T1}
+ (J_0)_{ja}=
+ \frac{\partial G_j}{\partial Y_a}(y^0,\phi(0))
+ +\sum_l\frac{\partial G_j}{\partial U_l}(y^0,\phi(0))
+      \sum_{i:a_l(i)=a}\phi_{l,\mathbf e_i}.
+\end{equation}
+Scalars from \(\kappa\) in this formula are mapped to \(A\).
+For a homomorphism \(\pi:A\to F\), define
+\[
+ \Phi_l(\pi,y)=
+ \sum'_{d\in\mathbf N^{n_l}}
+       \pi(\phi_{l,d})\prod_i y_{a_l(i)}^{d_i}.
+\]
+The total sum is zero for a nonsummable family. A solution at \(\pi\)
+is \(y\in F^m\) with
+\[
+ G_j(\pi,y,\Phi(\pi,y))=0\quad\text{for all }j,
+ \qquad |y_a-\pi(y^0_a)|<1\quad\text{for all }a.
+\]
+A function \(f:\operatorname{Hom}(A,F)\to F\) is presented over
+\(\kappa\) with residue \(a_0\) if there are such a presentation and
+\(z\in A[Y,U]\) for which
+\(z(y^0,\phi(0))-a_0\in I\), and every admissible \(\pi\) and
+every solution \(y\) satisfy
+\[
+ f(\pi)=z(\pi,y,\Phi(\pi,y)).
+\]
+This is the entire field-ground predicate, with arbitrary finite system
+sizes and formal power series; no convergence or solution producer is
+assumed in its definition.
+
+\subsection{The source ground switch and the complete conclusion}
+For a subring \(g\subseteq A\), call \(g\) a ground if it is a field
+of prime characteristic with finite Frobenius degree. The exact
+predicate \(\operatorname{Presented}(g,I;f,a_0)\) uses the preceding
+field-ground definition with \(\kappa=g\) when \(g\) is a ground,
+and the ordinary henselian definition otherwise. This is the source
+\texttt{IsPresentedFunctionWithResidue}; the full literal definition
+of finite Frobenius and its ground switch is in the companion file.
+
+For an arbitrary integer \(e\geq0\), let \(B=A[X_1,\ldots,X_e]\),
+let \(C:A\to B\) be the constant-coefficient map, let \(g_B=C(g)\),
+and let \(I_B=IB\). Write \(D=\mathbf N^e\), with its single zero
+index when \(e=0\). For a polynomial \(b_0\in B\), write
+\(b_{0,d}\in A\) for its coefficient at \(X^d\).
+
+\begin{theorem}[Complete presented-function Tate expansion]
+\label{thm:scf-presented-tate-expansion}
+For every ring \(A\), subring \(g\), ideal \(I\), complete
+nonarchimedean normed field \(F\), integer \(e\geq0\), function
+\(f:\operatorname{Hom}(B,F)\to F\), and polynomial \(b_0\in B\)
+with \(\operatorname{Presented}(g_B,I_B;f,b_0)\), there exists a
+coefficient function
+\[
+ c:\operatorname{Hom}(A,F)\longrightarrow F^D
+\]
+such that every coefficient function \(\pi\mapsto c_d(\pi)\) satisfies
+\(\operatorname{Presented}(g,I;c_d,b_{0,d})\), and for every
+admissible \(\pi:A\to F\),
+\begin{align*}
+ &|c_d(\pi)|\leq1\quad(d\in D),\\
+ &c_d(\pi)\longrightarrow0\quad\text{along the cofinite filter},\\
+ &\sum_{d\in D}c_d(\pi)\sigma^d
+       =f(\operatorname{ev}_{\pi,\sigma})
+       \quad\text{for every }\sigma\in F^e
+                        \text{ with }|\sigma_i|\leq1.
+\end{align*}
+The last equality asserts an actual unordered sum. In particular the
+same coefficient function is chosen before all admissible points and
+all bounded tuples. No algebraic closure, Noetherianity, field
+structure on \(A\), or additional expansion producer is assumed.
+\end{theorem}
+
+
+
+
+\section{Proof of the complete expansion predicate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scf-presented-tate-expansion}]
+We prove the analytic construction and the presentation of every coefficient.
+In particular, none of the existence or uniqueness assertions implicit in
+this argument is taken as an additional hypothesis.
+
+\paragraph{1. The complete algebra in which the construction takes place.}
+For a complete nonarchimedean normed field \(F\), let
+\[
+ \mathcal T_e(F)=
+ \{\,a=(a_d)_{d\in\mathbf N^e}:a_d\longrightarrow0
+                 \text{ along the cofinite filter}\,\}.
+\]
+We identify such a family with \(\sum a_dX^d\), and set
+\(\|a\|=\max_d|a_d|\). This maximum exists: if the family is not zero,
+choose one nonzero entry; only finitely many entries have norm at least
+that entry's norm, and their finite maximum bounds all the others.
+For the zero family the maximum is zero. Addition is coefficientwise,
+and multiplication is the ordinary finite convolution
+\((ab)_d=\sum_{u+v=d}a_ub_v\). The coefficient sum is finite.
+
+These operations preserve cofinite decay. For multiplication, put
+\(A_0=\|a\|\), \(B_0=\|b\|\), and suppose both are nonzero.
+Given \(\varepsilon>0\), choose finite sets \(E,H\) such that
+\(|a_u|<\varepsilon/B_0\) outside \(E\) and
+\(|b_v|<\varepsilon/A_0\) outside \(H\). If \(d\notin E+H\), every
+term of its convolution has norm below \(\varepsilon\); hence the
+coefficient does too. If one family is zero there is nothing to prove.
+The coefficient formulas give a commutative unital ring, since every
+coefficient in each ring identity is a finite polynomial identity.
+They also give
+\begin{equation}\tag{U1}
+ \|a+b\|\leq\max(\|a\|,\|b\|),\qquad
+ \|ab\|\leq\|a\|\|b\|,\qquad \|1\|=1.
+\end{equation}
+
+The algebra is complete. If \(a^{(n)}\) is Cauchy, every coefficient
+has a limit \(a_d\in F\). For a prescribed \(\varepsilon>0\), choose
+\(N\) with \(\|a^{(n)}-a^{(N)}\|<\varepsilon/2\) for all \(n\geq N\).
+Passing to coefficient limits gives
+\(|a_d-a^{(N)}_d|\leq\varepsilon/2\) for every \(d\).
+Outside a finite set the coefficients of \(a^{(N)}\) have norm below
+\(\varepsilon/2\), so \(|a_d|\leq\varepsilon/2<\varepsilon\) there.
+Thus \(a\in\mathcal T_e(F)\). Applying the same argument with an
+arbitrarily small tolerance proves \(\|a^{(n)}-a\|\to0\).
+The polynomials are dense, by truncating the coefficient family to
+successively larger finite sets.
+
+If \(\sigma\in F^e\) and \(|\sigma_i|\leq1\), then
+\(a_d\sigma^d\to0\) cofinally. Its finite partial sums converge:
+outside a finite exceptional set every term has norm below a prescribed
+positive tolerance, and every finite sum of such terms has the same
+bound. Completeness, or an exhaustion by finite degree sets followed
+by this uniform tail bound, gives the unordered sum. Consequently
+\[
+ \operatorname{ev}_\sigma(a)=\sum_d a_d\sigma^d,
+ \qquad |\operatorname{ev}_\sigma(a)|\leq\|a\|.
+\]
+This is a ring homomorphism. It is the usual evaluation on polynomials;
+their density, its displayed norm bound, and continuity of multiplication
+from (U1) prove the assertion for all elements. For \(e=0\) these
+constructions give \(\mathcal T_0(F)=F\).
+
+\paragraph{2. An implicit-system construction in a complete normed algebra.}
+We need the following assertion in both \(F\) and \(\mathcal T_e(F)\).
+Let \(B\) be a complete commutative normed algebra with the properties
+(U1), and let \(\lambda:A\to B\) be a homomorphism such that
+\(\|\lambda(a)\|\leq1\) for all \(a\in A\) and
+\(\|\lambda(a)\|<1\) for all \(a\in I\). Suppose an implicit
+presentation over a field \(\kappa\) is given as in the statement.
+Every nonzero scalar of \(\kappa\) has image of norm one: its image
+and inverse have norm at most one, and their product is one. Thus
+all coefficients of the mapped \(\phi_l\) have norm at most one.
+We claim that there is exactly one solution \(y\in B^m\) with
+\(\|y-y^0_B\|<1\), where \(y^0_B=\lambda(y^0)\) and the vector norm
+is the maximum norm. All formal series occurring at such a point
+are genuinely convergent.
+
+Here are the series estimates needed for that claim. If a formal series
+\(\phi(Z)=\sum_b h_bZ^b\) has \(\|h_b\|\leq1\) and
+\(\|v\|\leq q_0<1\), its translated coefficients are
+\begin{equation}\tag{U2}
+ H_a=\sum_{b\geq a}\binom ba h_bv^{b-a}.
+\end{equation}
+For fixed \(a\) this sum converges, because its terms have norm at most
+\(q_0^{|b|-|a|}\), and there are only finitely many multi-indices of
+each bounded degree. Integer coefficients have norm at most one by
+the ultrametric inequality. It follows that
+\[
+ \|H_a\|\leq1,\qquad
+ \|H_0-h_0\|\leq q_0,\qquad
+ \|H_{\mathbf e_i}-h_{\mathbf e_i}\|\leq q_0.
+\]
+For \(\|z\|\leq q_1<1\), the expansion
+\(\phi(v+z)=\sum_aH_az^a\) is valid. Indeed every term before
+regrouping is bounded by
+\(\max(q_0,q_1)^{|b|}\), and for each bounded \(|b|\) only finitely
+many pairs \((b,a)\) occur. The family of terms is therefore
+unconditionally summable; finite regroupings and the uniform tail
+bound justify the displayed equality. Repeated argument indices
+merely collect finitely many coefficients of the same degree, and
+preserve all these bounds.
+
+Let
+\[
+ \mathcal H(y)=G\bigl(\lambda,y,
+           (\phi_l(\lambda,y_{a_l(\cdot)}))_l\bigr).
+\]
+Every selected coordinate of \(y^0_B\) has norm below one. Let
+\(q_0<1\) bound the finitely many such norms, taking \(q_0=0\) when
+there are none. Using (U2) in the finite polynomials \(G_j\) gives
+an expansion
+\begin{equation}\tag{U3}
+ \mathcal H(y^0_B+z)=h+Jz+E(z),
+\end{equation}
+where all coefficients have norm at most one and \(E\) has no terms
+of degree below two. This follows directly by finite multiplication
+and addition of bounded coefficient families. All initial coordinates
+have norm at most one. Finite polynomial maps with bounded coefficients
+are 1-Lipschitz on the unit ball: expand a difference of monomials
+as a telescoping sum, and apply (U1). The same holds for their
+polynomial derivatives.
+
+In particular, the constant term \(h\) differs by at most \(q_0\)
+from \(\lambda(G(y^0,\phi(0)))\), so \(\|h\|<1\).
+The linear matrix \(J\) differs entrywise by at most \(q_0\) from
+\(\lambda(J_0)\) in (T1). To see this, the constant series values
+differ from \(\phi_l(0)\) by at most \(q_0\), and their linear
+coefficients differ from \(\phi_{l,\mathbf e_i}\) by at most
+\(q_0\), by (U2). Apply the polynomial Lipschitz bound to the
+derivatives of \(G_j\) and use the exact finite chain-rule sum
+in (T1). This also covers repeated arguments.
+
+The determinant is a polynomial with integer coefficients, so it is
+1-Lipschitz on bounded matrices. The source relation for \(u\) gives
+\[
+ \|\lambda(u)\det J-1\|
+ \leq\max\bigl(\|\lambda(u\det J_0-1)\|,q_0\bigr)<1.
+\]
+If \(v=1-\lambda(u)\det J\), then \(\sum_{n\geq0}v^n\) converges
+in \(B\), has norm at most one, and its product with \(1-v\) is
+one by the finite geometric-sum identity and passage to the limit.
+Thus \(\det J\) has inverse
+\(\lambda(u)\sum_{n\geq0}v^n\), of norm at most one.
+The adjugate formula now gives an inverse matrix with
+\begin{equation}\tag{U4}
+ \|J^{-1}w\|\leq\|w\|.
+\end{equation}
+
+For any \(0\leq q<1\) and \(\|z\|,\|z'\|\leq q\), the bounded
+coefficients and degree condition on \(E\) imply
+\begin{equation}\tag{U5}
+ \|E(z)\|\leq q^2,\qquad
+ \|E(z)-E(z')\|\leq q\|z-z'\|.
+\end{equation}
+For each monomial of degree \(d\geq2\), telescoping bounds its
+difference by \(q^{d-1}\|z-z'\|\); the estimates pass to the
+convergent sums. Choose \(q\) with \(\|h\|\leq q<1\) and
+\(q>0\). The map
+\[
+ T(z)=-J^{-1}h-J^{-1}E(z)
+\]
+takes the closed ball of radius \(q\) into itself and has Lipschitz
+constant at most \(q<1\). Starting at zero, define
+\(z_{n+1}=T(z_n)\). The increments have norms at most
+\(q^n\|z_1\|\). The ultrametric inequality bounds every later
+difference by the largest intervening increment; hence the sequence
+is Cauchy and converges to a fixed point. Continuity of (U3) gives
+\(\mathcal H(y^0_B+z)=0\). If two solutions lie anywhere in the
+open ball \(\|y-y^0_B\|<1\), choose one \(q<1\) bounding both
+displacements and use (U4)--(U5) in their difference. Its norm is
+at most \(q\) times itself, so the solutions coincide.
+
+Every selected argument at any such point has norm less than one,
+so all source total sums used in the definition are the actual
+convergent series. This proves the claimed existence and uniqueness.
+It also proves the same assertion for an ordinary polynomial
+henselian system, by omitting all \(\phi_l\), without needing any
+field \(\kappa\) inside the base ring. Empty systems and constant
+formal series are included in these estimates.
+
+\paragraph{3. Constructing one coefficient family for every evaluation.}
+First suppose that the input is a field-ground presentation over
+\(\kappa\) on \(A[X]\), with ideal \(I A[X]\). For an admissible
+\(\pi:A\to F\), apply \(\pi\) to coefficients to obtain
+\[
+ \lambda_\pi:A[X]\longrightarrow\mathcal T_e(F).
+\]
+This homomorphism has exactly the boundedness properties used above.
+Its value on a polynomial has norm at most one. Moreover a polynomial
+belongs to \(I A[X]\) exactly when all its coefficients belong to
+\(I\): one implication follows by multiplying polynomials with
+coefficients in \(I\), and the other by writing it as a finite sum
+\(\sum_d C(a_d)X^d\). Consequently the norm of the image of every
+such polynomial is a finite maximum of numbers below one, hence is
+below one.
+
+Part2 therefore gives a unique tuple \(Y_\pi\in\mathcal T_e(F)^m\)
+solving the presentation and satisfying
+\(\|Y_\pi-\lambda_\pi(y^0)\|<1\). Its entries have norm at most
+one, and all selected entries have norm below one. The series
+\(\phi_l(Y_{\pi,a_l(\cdot)})\) converge in \(\mathcal T_e(F)\).
+Let \(V_\pi\) be the value of the presentation's polynomial
+observable \(z\) at these elements, and define
+\begin{equation}\tag{U6}
+ c_d(\pi)=[X^d]V_\pi.
+\end{equation}
+For nonadmissible \(\pi\), set every \(c_d(\pi)=0\). Thus a single
+coefficient function on all homomorphisms has been chosen. For
+admissible \(\pi\), boundedness of the observable gives
+\(\|V_\pi\|\leq1\); its coefficient family is restricted by its
+membership in \(\mathcal T_e(F)\).
+
+For any \(\sigma\) with \(|\sigma_i|\leq1\), the continuous
+homomorphism \(\operatorname{ev}_\sigma\) commutes with the convergent
+\(\phi_l\)-series. It sends \(Y_\pi\) to a solution at
+\(\operatorname{ev}_{\pi,\sigma}:A[X]\to F\), and its displacement
+from the initial tuple still has norm below one. This polynomial
+evaluation is admissible for \(I A[X]\), by the same coefficient
+argument. The universal solution clause in the given presentation
+of \(f\) therefore says
+\begin{equation}\tag{U7}
+ f(\operatorname{ev}_{\pi,\sigma})
+ =\operatorname{ev}_\sigma(V_\pi)
+ =\sum_d c_d(\pi)\sigma^d.
+\end{equation}
+This is the actual unordered sum constructed in Part1. It remains
+to prove that each function in (U6) has the required presentation;
+pointwise convergence alone would not prove the target.
+
+\paragraph{4. Finite presentations for the individual coefficients.}
+Fix \(d\) and choose \(N\geq|d|\). Put
+\(\Delta=\{\alpha\in\mathbf N^e:|\alpha|\leq N\}\) and
+\(q=\#\Delta\). It is a nonempty finite set, including when \(e=0\).
+Introduce new unknowns \(Y_{a,\alpha}\) for \(a=1,\ldots,m\)
+and \(\alpha\in\Delta\), with initial values
+\[
+ y^0_{a,\alpha}=[X^\alpha]y^0_a(X).
+\]
+For each original series \(\phi_l\) and \(\alpha\in\Delta\),
+introduce the formal series over \(\kappa\)
+\begin{equation}\tag{U8}
+ \Phi_{l,\alpha}\bigl((Z_{i,\beta})\bigr)
+ =[X^\alpha]\,
+ \phi_l\left(\left(\sum_{\beta\in\Delta}
+                          Z_{i,\beta}X^\beta\right)_{i=1}^{n_l}\right).
+\end{equation}
+This expression is interpreted in
+\((\kappa[X]/(X)^{N+1})[[Z_{i,\beta}]]\). It is well-defined:
+each substituted argument has zero constant term in the \(Z\)
+variables, and a monomial of degree \(h\) in the original series
+contributes only degree \(h\) in these variables. In each bounded
+total \(Z\)-degree only finitely many original monomials occur.
+Extracting one of the finite \(X\)-coefficients gives an ordinary
+formal power series in the \(n_lq\) variables shown.
+
+The argument map for this new series sends \((i,\beta)\) to the
+unknown \(Y_{a_l(i),\beta}\). Its initial value belongs to \(I\),
+because every coefficient of \(y^0_{a_l(i)}(X)\) belongs to \(I\).
+The constant and linear coefficients of (U8) are exactly
+\begin{equation}\tag{U9}
+ \Phi_{l,\alpha}(0)=
+       \begin{cases}\phi_l(0)&\alpha=0,\\0&\alpha\ne0,\end{cases}
+ \qquad
+ [Z_{i,\beta}]\Phi_{l,\alpha}
+       =\begin{cases}\phi_{l,\mathbf e_i}&\alpha=\beta,\\0&\alpha\ne\beta.
+         \end{cases}
+\end{equation}
+Repeated arguments are allowed in the new presentation, exactly as
+in the original one.
+
+Introduce polynomial placeholders \(U_{l,\alpha}\) for these series
+values. The new polynomial equations, indexed by \((j,\alpha)\), are
+\begin{equation}\tag{U10}
+ G'_{j,\alpha}(Y,U)=
+ [X^\alpha]G_j\left(X,
+       \left(\sum_{\beta\in\Delta}Y_{a,\beta}X^\beta\right)_a,
+       \left(\sum_{\beta\in\Delta}U_{l,\beta}X^\beta\right)_l\right).
+\end{equation}
+They are polynomials over \(A\) in finitely many variables. At the
+initial values and the constant series values (U9), they are the
+coefficients of \(G_j(X,y^0(X),\phi(0))\) through degree \(N\).
+All belong to \(I\), by the original approximate-root condition.
+
+We check the new Jacobian condition explicitly. Write \(J_0(X)\)
+for the original matrix (T1), now over \(A[X]\). The source matrix
+for (U10), including the linear coefficients of all new series,
+has entry in row \((j,\alpha)\), column \((a,\beta)\) equal to
+\begin{equation}\tag{U11}
+ \begin{cases}
+ [X^{\alpha-\beta}](J_0(X))_{ja},&\beta\leq\alpha
+                       \text{ componentwise},\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Indeed differentiation with respect to \(Y_{a,\beta}\) contributes
+\(X^\beta\partial G_j/\partial Y_a\). Differentiation through a
+placeholder \(U_{l,\gamma}\), together with (U9), forces
+\(\gamma=\beta\) and contributes precisely the sum of
+\(\phi_{l,\mathbf e_i}\) over \(a_l(i)=a\), as in (T1).
+Taking the coefficient of \(X^\alpha\) proves (U11).
+
+Order the \(\alpha\)'s by nondecreasing total degree, using the same
+order for rows and columns. The resulting block matrix is lower
+triangular, since \(|\beta|>|\alpha|\) gives zero, and for equal
+degrees only \(\beta=\alpha\) can contribute. Every diagonal block
+is \(J_0(0)\). Its determinant is therefore
+\(\det(J_0(0))^q\). The original unit witness \(u(X)\) satisfies
+\(u(X)\det J_0(X)-1\in I A[X]\). Evaluation at \(X=0\) gives
+\(u(0)\det J_0(0)-1\in I\), and hence
+\[
+ u(0)^q\det(J_0(0))^q-1\in I.
+\]
+Thus all the conditions of an actual finite implicit presentation
+over \((\kappa,A,I)\) have been established. Finite sets of indices
+can be enumerated to give the source's \(\operatorname{Fin}\) indices;
+the same enumeration in rows and columns preserves the determinant.
+
+Take as its observable the polynomial
+\begin{equation}\tag{U12}
+ z'_d(Y,U)=[X^d]z\left(X,
+       \left(\sum_{\beta\in\Delta}Y_{a,\beta}X^\beta\right)_a,
+       \left(\sum_{\beta\in\Delta}U_{l,\beta}X^\beta\right)_l\right).
+\end{equation}
+At the initial and constant series values its difference from
+\(b_{0,d}\) belongs to \(I\): it is the \(d\)-th coefficient of
+\(z(X,y^0(X),\phi(0))-b_0(X)\in I A[X]\).
+
+For an admissible \(\pi\), the actual coefficients
+\(([X^\alpha]Y_{\pi,a})_{a,\alpha\in\Delta}\) solve this new
+system. Here is the compatibility of the infinite series needed
+for that assertion. Every selected \(Y_{\pi,a_l(i)}\) has Tate
+norm below one, so all of its coefficients through degree \(N\)
+have a common norm bound \(q_1<1\). Truncation
+\(\mathcal T_e(F)\to F[X]/(X)^{N+1}\) is a bounded ring map for
+the maximum coefficient norm on the finite quotient. It therefore
+commutes with the convergent \(\phi_l\)-series. Evaluation of (U8)
+at the truncated selected coefficients gives precisely the
+corresponding truncated coefficient: both expansions are regroupings
+whose terms in total selected-variable degree \(h\) are bounded by
+\(q_1^h\). The same finite-degree tail argument as in (U2)
+justifies the regrouping. Applying this to \(G_j\) proves all
+equations (U10). The coefficient tuple is close to its initial
+tuple by a norm strictly below one, because the whole Tate tuple
+has that property.
+
+Conversely, any solution of this finite implicit presentation at
+\(\pi\) near its initial tuple is this coefficient tuple: apply
+the uniqueness proved in Part2 with \(B=F\) to the new presentation.
+Its series converge since its selected initial coefficients are in
+\(I\) and the solution is close to them. At that unique tuple,
+(U12) equals \([X^d]V_\pi=c_d(\pi)\). Coefficients through degree
+\(d\) of a polynomial substitution depend only on coefficients
+through degree \(N\), since all \(X\)-exponents are nonnegative.
+We have therefore verified the universal solution clause for
+\(c_d\), with the exact residue \(b_{0,d}\). This presentation
+depends on the input data and \(d\), and not on \(\pi\).
+
+\paragraph{5. The ordinary henselian case.}
+If the given presentation is an ordinary square polynomial system,
+repeat Parts2--4 with no auxiliary \(\phi_l\) or \(U\) variables.
+The Banach solution exists and is unique by the polynomial case
+proved in Part2. The finite equations (U10) are now an ordinary
+square system, with the same block-triangular Jacobian (U11).
+The polynomial observable (U12) and its residue check are unchanged.
+Thus each coefficient function is an ordinary henselian function
+with the stated residue, while (U6)--(U7), boundedness and cofinite
+decay hold exactly as before. This argument uses no field embedded
+in \(A\).
+
+\paragraph{6. Returning to the exact source ground predicate.}
+The injective constant map identifies the subring \(g\) with
+\(g_B=C(g)\). Being a field, having prime characteristic, and
+admitting a finite spanning set for Frobenius powers are all
+preserved under this ring isomorphism: transport the inverse,
+the characteristic equations and the finite spanning identity
+through it. Hence \(g\) is a ground if and only if \(g_B\) is.
+
+If it is a ground, transfer the coefficients of the given formal
+series from \(g_B\) back to \(g\) along that isomorphism. This
+leaves the polynomial coefficients in \(A[X]\), all initial data,
+the residue equation and (T1) unchanged under their canonical
+inclusions. Parts3--4 apply with \(\kappa=g\). They give
+\(\operatorname{Presented}(g,I;c_d,b_{0,d})\) for every \(d\)
+and all the required analytic conclusions. If it is not a ground,
+the input definition is the ordinary henselian one, and Part5
+gives precisely the ordinary branch of the output definition.
+
+The family (U6) is chosen before every admissible \(\pi\) and
+every bounded \(\sigma\); no coefficient choice depends on
+\(\sigma\). Nonadmissible points impose no equation in either
+source branch. All steps include \(e=0\), empty systems, constant
+series, and the zero observable. No algebraic closure, Noetherian
+condition, or preexisting coefficient-expansion assertion has
+entered the proof. This is the entire predicate
+\texttt{PresentedFunctionTateExpansion}.
+\end{proof}
+
+
+
+\section{Exact controls and the hypotheses they test}
+
+These controls supplement the complete proof. They do not prove an
+infinite convergence statement by finite sampling. The executable
+\texttt{controls.py} uses exact arithmetic over
+\(\mathbf F_3[t,X]/(t^N)\); its recorded run passes all 52 diagnostics.
+The independent reviewer separately executed 21 diagnostics. Counts of
+diagnostics are not counts of new mathematical results.
+
+\subsection{A genuinely infinite series and a nonconstant source Jacobian}
+Let \(A=\mathbf F_3[t]\), \(I=(t)\), \(F=\mathbf F_3((t))\), and
+choose \(0<|t|<1\). Take
+\[
+ \phi(Z)=\sum_{j\geq2}Z^{j!},\qquad
+ (1+tX)Y-t(1+X)-\phi(Y)=0,\qquad y^0=0.
+\]
+The selected initial coordinate lies in \(I A[X]\), the equation
+at \(y^0,\phi(0)\) belongs to that ideal, and the source Jacobian
+is \(J_0(X)=1+tX\). The choice \(u=1\) gives the required unit
+relation modulo \(I A[X]\). This tests a Jacobian whose nonconstant
+coefficients contribute to the finite coefficient presentation.
+
+The program iterates
+\[
+ Y\longmapsto
+ (1+tX)^{-1}\bigl(t(1+X)+\phi(Y)\bigr)
+\]
+at precisions \(N=10,16,28\). At every small iterate, a term
+\(Y^{j!}\) with \(j!\geq N\) vanishes modulo \(t^N\); thus the
+finite computation is the exact truncation of the displayed infinite
+series. It verifies the equation, successive improvement of the
+\(t\)-adic difference order, and strict nearness to zero.
+Its coefficients lie in the cone
+\(\deg_X\leq\deg_t\); multiplication, the inverse series
+\(\sum(-tX)^a\), and the iteration preserve that cone. Completeness
+therefore gives the corresponding coefficient decay in the actual
+solution. The infinite convergence itself follows from the contraction
+argument in the proof.
+
+For jet orders \(0,1,3,7\), direct dual-number coefficient extraction
+gives the lower triangular source Jacobian with diagonal entries 1
+and first subdiagonal entries \(t\). Its determinant is 1. This checks
+the off-diagonal coupling in (U11), not only the constant diagonal.
+
+\subsection{Repeated arguments, exact residues, and empty cases}
+For
+\[
+ \phi(Z_1,Z_2)=Z_1+Z_2+Z_1Z_2,\qquad
+ a(1)=a(2)=Y,\qquad
+ (1+tX)Y-tX-\phi(Y,Y)=0,
+\]
+the source Jacobian is \(-1+tX\). Both linear argument contributions
+are necessary: keeping only one would give \(tX\), which is not a
+unit modulo \(t\). The program checks the small solution and the
+finite jet determinants modulo \(t\).
+
+For the ordinary system
+\[
+ Y^3-Y+tX=0,\qquad y^0=0,
+\]
+the actual solution is
+\[
+ Y=\sum_{j\geq0}(tX)^{3^j}.
+\]
+Frobenius shifts this series and cancels all but its first term,
+proving the equation. Its omitted tail after the \(j\)-th term has
+Gauss norm \(|t|^{3^{j+1}}\), so convergence and coefficient decay
+hold for the infinite series. The observable \(1+X+Y\) has residue
+\(b_0=1+X\). The program checks the exact coefficient residues,
+including the nonzero residues in degrees zero and one, at
+precision \(t^{40}\). It also checks the empty external-variable
+tuple and the empty implicit system, where a polynomial observable
+has its direct finite coefficient expansion.
+
+\subsection{Failure when essential hypotheses are removed}
+The following arguments concern actual infinite fields and functions.
+The finite searches in the script are supplementary illustrations.
+
+\paragraph{Completeness.}
+Use the ordinary branch with \(A=\mathbf F_3[t]\), \(g=A\),
+\(I=(t)\), and \(F=\mathbf F_3(t)\) with its \(t\)-adic norm.
+The system \(Y^3-Y+t=0\) has initial point zero, residue equation
+in \(I\), and unit Jacobian \(-1\). It has no root in \(F\).
+Indeed, at the place at infinity, a root of nonnegative order cannot
+produce the pole of \(t\), and a root of negative order \(v\) would
+give \(v(Y^3-Y)=3v=-1\), which is impossible for an integer \(v\).
+At any admissible map there is at most one small root, since the
+difference of two roots lies in \(\mathbf F_3\) and a nonzero such
+difference has norm one.
+Define the function to be this small root when it exists and the
+fixed element \(t^{-1}\in F\) otherwise. With observable \(z=Y\),
+the universal solution clause holds, with residue zero.
+At the identity map there is no solution and the value has norm
+greater than one. For \(e=0\) the requested expansion has only one
+coefficient, equal to that value, contradicting its required norm
+bound. Thus completeness cannot be omitted from the theorem.
+The script also excludes every candidate rational function with
+numerator and denominator of degree at most three, 6480 pairs;
+the place-at-infinity argument covers every degree.
+
+\paragraph{The Jacobian unit condition.}
+Now take \(F=\mathbf F_3((t))\), the same \(A,g,I\), and
+\[
+ G(Y)=t(Y-1),\qquad y^0=0,\qquad z=0,\qquad b_0=0.
+\]
+All ordinary presentation conditions except the Jacobian unit
+condition hold. For an admissible map with image \(a\) of \(t\),
+there are small solutions if \(a=0\), while for \(a\ne0\) the only
+root is \(1\), which is not near zero. Define the function to be
+zero in the first case and \(t^{-1}\) in the second. Its universal
+solution clause holds with the displayed observable. At the identity
+map its value again violates the \(e=0\) coefficient bound.
+The script separately exhausts all 243 small residue candidates
+modulo \(t^6\); none solves the equation at the identity.
+
+\paragraph{Small selected initial coordinates.}
+Let \(A=\mathbf F_3\), \(I=0\), \(F=\mathbf F_3((t))\), and
+use one external variable \(X\). In the field-ground branch put
+\[
+ \phi(Z)=\sum_{n\geq0}Z^n,\qquad
+ G(Y,U)=Y-X,\qquad y^0=X,\qquad z=U,\qquad b_0=1.
+\]
+All the presentation conditions hold except \(y^0\in IA[X]\).
+The unique solution at \(X=\sigma\) is \(Y=\sigma\).
+Let the function be the total sum of the geometric family, using
+the source convention zero when it is nonsummable. On the open
+unit disc this function is \(1/(1-\sigma)\); at a unit the terms
+do not even tend to zero.
+
+There cannot be a restricted series \(C(X)\) representing this
+function on the closed unit disc. If it existed, the restricted
+series \((1-X)C(X)-1\) would vanish at every \(t^n\), \(n\geq1\).
+A nonzero bounded series cannot have zeros tending to zero:
+its first nonzero coefficient strictly dominates the later terms
+at sufficiently small nonzero arguments. Thus that series would
+be zero, and coefficient comparison would force every coefficient
+of \(C\) to be one, contradicting restrictedness. This proves an
+actual failure of the expansion conclusion if the selected-smallness
+condition is removed, independently of any finite test.
+
+
+
+\section{Sources, attribution, and bounded review}
+
+\subsection{Exact source and exposed writing}
+The mathematical target and its definitions are the anonymous
+Resolution author's. The canonical source is pinned at commit
+\texttt{32627f6d12354ea639356e1ab151e8c55f4b5273}.
+The following paths are relative to \texttt{Desingularization}.
+\begin{itemize}
+\item \texttt{HenselianFunctions/HenselianFunction.lean:1--24}
+contains the ordinary square-system, solution, admissibility and
+function definitions.
+\item \texttt{LogResolution/FFiniteResolution/HenselFunctions/ImplicitPresentation.lean:1--42}
+contains the field-ground presentation, the full chain-rule
+Jacobian and the universal solution clause.
+\item \texttt{LogResolution/StableChartRefinement/PresentedFunctions.lean:1--21,99--104}
+contains the ground switch and the complete expansion predicate.
+\item \texttt{LogResolution/StableChartRefinement/TateExpansionOverFields.lean}
+is the reduction to the field-ground and ordinary expansion inputs.
+\item \texttt{LogResolution/StableChartRefinement/HenselianRestrictedPowerSeries.lean}
+proves the ordinary producer; the entire file was read after this
+article's proof freeze.
+\item \texttt{LogResolution/FFiniteResolution/HenselFunctions/TangentExpansion.lean:749--799}
+contains the final field-ground producer and its immediate tangent
+interface. That scope was read after the proof freeze. The preceding
+long helper proofs in that file were not read in full for this packet.
+\item \texttt{LogResolution/StableChartRefinement/PresentedFunctionTateExpansion.lean}
+contains the full final producer and its exact consumer wrapper.
+The entire file was read after the proof freeze.
+\end{itemize}
+Exact hashes, actual line counts and reading scopes are in the
+companion source register. The written proof uses a complete Tate
+algebra and a finite coefficient presentation; the source implementation
+uses an intermediate adic completion and its coefficient maps.
+Both preserve the entire original predicate.
+
+The writer read the source definitions and the short reduction
+adapter before freezing this proof; no source-blind authorship is
+claimed. The analytic producer and its helper proof bodies had not
+been read before that freeze. The writer also knew the classical
+Tate-algebra facts and had already read the complete elementary
+proofs in Bosch cited below during the preceding Gauss-norm component.
+The independent reviewer derived the target from the two frozen
+definition/statement files before reading this proof or producer
+sources. The review accepted the complete predicate at
+05:10:04 UTC on 9 December 2026, without a mathematical correction.
+Its immutable records accompany this article.
+
+\subsection{Human sources and limits of attribution}
+Bosch \cite[\S2.1, Proposition2 and Lemma3;
+\S2.2, Lemma1, Definition2 and Proposition3]{p73-Bosch}
+provides the elementary nonarchimedean sum criterion and the
+complete restricted-series algebra used in the first part of the proof.
+Those complete passages and their proofs were read in this run.
+This attribution does not claim that they contain the exact presented
+coefficient-function producer proved here. No exact human antecedent
+for that full predicate has been located in this bounded packet.
+The closest-source and historical-credit gates remain open.
+
+This component supplies one full \texttt{PresentedFunctionTateExpansion}
+producer, including both branches of the source definition and a
+finite presentation for every coefficient. The final source wrapper
+adds no additional result count. It does not by itself prove
+\texttt{ExistsPushedValuation}, its corank, fullness or transport
+conditions, or the whole stable-chart theorem. No Lean execution,
+human expert review, or mathematical priority claim is made.
+
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p73-Bosch}
+Siegfried Bosch, \emph{Lectures on Formal and Rigid Geometry},
+Lecture Notes in Mathematics2105, Springer, 2014,
+\S\S2.1--2.2.
+\href{https://doi.org/10.1007/978-3-319-04417-0}{doi:10.1007/978-3-319-04417-0}.
+Primary text consulted at
+\url{https://www.math.purdue.edu/~tongliu/seminar/rigid/Bosch.pdf}.
+\end{thebibliography}\endgroup
+\endgroup

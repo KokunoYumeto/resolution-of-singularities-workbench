@@ -1,0 +1,1043 @@
+\chapter{Projected circuits and toric assembly}
+\begingroup
+\expandafter\def\csname Q\endcsname{\mathbb Q}
+\expandafter\def\csname Z\endcsname{\mathbb Z}
+\expandafter\def\csname N\endcsname{\mathbb N}
+\expandafter\def\csname pr\endcsname{\pi}
+\expandafter\def\csname supp\endcsname{\operatorname{supp}}
+\expandafter\def\csname relint\endcsname{\operatorname{relint}}
+\expandafter\def\csname mult\endcsname{\operatorname{mult}}
+\expandafter\def\csname Prof\endcsname{\mathcal P}
+\expandafter\def\csname inv\endcsname{\operatorname{inv}}
+\expandafter\def\csname Max\endcsname{\operatorname{Max}}
+
+\paragraph{Exposure and attribution.}
+The first core derivation is preserved verbatim in
+\nolinkurl{INDEPENDENT_DERIVATION_FROZEN.tex}, with its timestamp and hash.
+Before that freeze, this agent had read the thirty-four-anchor ledger,
+necessary definitions and declaration types, and earlier short intake notes.
+It had not read the candidate or Lean proof bodies or the human predecessor
+proof. After the freeze it read and compared those sources, reconstructed
+the midpoint proof, and added the preservation and outer factorization
+producers. The frozen independence claim applies only to its stated core
+scope. The complete repaired text below is a successor, not a rewritten
+history of the original exposure.
+
+
+\section{Definitions and exact interfaces}
+Put $\widetilde N=\Z^{m+1}$, $N=\Z^m$, with projection
+$\pr:\widetilde N\to N$ deleting the final coordinate. A simplicial fan is a
+finite collection of finite sets of primitive, rationally independent vectors,
+closed under subsets, whose generated rational cones meet in the cone generated
+by their common vectors. We identify a cone with its set of primitive rays.
+Assume its projection is strongly convex in the precise sense that
+\[
+ x,y\in\operatorname{cone}(\sigma),\quad \pr(x)=-\pr(y)
+ \quad\Longrightarrow\quad x=y=0
+ \qquad(\sigma\in\Sigma).
+\]
+In particular every ray has nonzero projection. For a ray $u$ write
+$\pr(u)=d_u p_u$, where $d_u$ is a positive integer and $p_u$ is primitive.
+Projection independence means rational independence of these projected rays.
+A face is projection-regular if it is independent and its primitive projected
+rays extend to an integral basis of $N$. A fan is projection-nonsingular if
+every \emph{independent} cone is projection-regular. A centre face is
+projection-irregular when it is not projection-regular.
+For a projection-independent set $\gamma$ define
+\[
+ \mu(\gamma)=
+ [\,N\cap\operatorname{span}_{\Q}\{p_u:u\in\gamma\}:
+       \sum_{u\in\gamma}\Z p_u\,].
+\]
+Set $\mu(\gamma)=0$ when projection independence fails. Thus
+$\mu(\varnothing)=1$. A projected circuit is a minimally projection-dependent
+set. A projected relation on $\kappa$ is a nonzero family satisfying
+$\sum_{u\in\kappa}r_u p_u=0$.
+
+For any cone $\kappa$, let $M(\kappa)$ be the maximum of $\mu(\gamma)$ over its
+subsets, let $R(\kappa)$ count its maximal projection-independent subsets with
+multiplicity $M(\kappa)$, and let $K(\kappa)$ be its largest circuit cardinality,
+or zero if it has no circuit. For a number $h$ and nonnegative integers $R,K$ put
+\[
+ b=\mathbf1_{R>1},\qquad c=bK,\qquad
+ \Prof(h,R,K)=(h,b,c,\mathbf1_{c>0}R),
+\]
+ordered lexicographically. Write
+\[
+ \inv(\kappa)=\Prof(M(\kappa),R(\kappa),K(\kappa)),\qquad
+ F(\Sigma)=\max_{\kappa\in\Max\Sigma}\inv(\kappa),
+\]
+with zero in the empty case, and
+\[
+ I(\Sigma)=
+ \bigl(F(\Sigma),\#\{\kappa\in\Max\Sigma:
+                  \inv(\kappa)=F(\Sigma)\}\bigr)
+\]
+again in lexicographic order. An independent face $\tau\subseteq\kappa$ is
+codefinite in $\kappa$ if no projected relation of $\kappa$ has both a positive
+and a negative coefficient on $\tau$.
+
+The star subdivision at a primitive $v\in\relint(\theta)$ has the unchanged
+cones not containing $\theta$, together with the cones
+$\{v\}\cup\rho$ for which $\rho$ omits at least one ray of $\theta$ and
+$\rho\cup\theta\in\Sigma$. In particular its maximal cones over a maximal
+$\kappa\supseteq\theta$ are
+\[
+ \kappa'_u=\{v\}\cup(\kappa\setminus\{u\}),\qquad u\in\theta.
+\]
+
+\begin{theorem}[Circuit step: the exact alternative]\label{thm:c2-j04-circuit-step}
+Suppose $\eta$ is a maximal cone of $\Sigma$ with
+$\inv(\eta)=F(\Sigma)$ and $\theta\subseteq\eta$ is a projected circuit of
+cardinality greater than two. There is a primitive
+$v\in\relint(\theta)$ and a star subdivision $\Sigma'$ at $v$ such that
+$I(\Sigma')\leq I(\Sigma)$. Either this inequality is strict, or there is a
+maximal cone $\eta'$ of $\Sigma'$ with $\inv(\eta')=F(\Sigma')$ and a maximal
+projection-independent subset $\gamma\subseteq\eta'$ of multiplicity
+$M(\eta')$ such that, if $\eta'$ is projection-dependent, $\gamma$ is codefinite
+in $\eta'$.
+\end{theorem}
+
+\begin{theorem}[Circuit exchange: the exact local conclusion]\label{thm:c2-j04-circuit-exchange}
+For every projected circuit $\theta\in\Sigma$ of cardinality greater than two,
+one can choose $v$ and $\Sigma'$ as above with $I(\Sigma')\leq I(\Sigma)$ so
+that the following holds for every $\kappa\in\Sigma$ containing $\theta$ and
+every $u\in\theta$. For every projected circuit
+$\theta_1\subseteq\kappa'_u$, either
+\[
+ \inv(\theta_1)<\inv(\theta),
+\]
+or $\kappa\setminus\{u\}$ is codefinite in $\kappa'_u$.
+\end{theorem}
+
+\section{Lattice calculations}
+\begin{lemma}[Exact multiplicity exchange]\label{lem:c2-j04-multiplicity-exchange}
+Let $\gamma$ be independent, $x\in\gamma$, $y\notin\gamma$, and let $q\ne0$
+and $c_z$ be rational numbers satisfying
+\[
+ q p_y=\sum_{z\in\gamma}c_z p_z.
+\]
+Then
+\[
+ \mu\bigl(\{y\}\cup(\gamma\setminus\{x\})\bigr)|q|
+       =|c_x|\mu(\gamma).
+\]
+\end{lemma}
+\begin{proof}
+If $c_x=0$, the new columns are dependent and both sides are zero.
+Otherwise the old and new rational spans agree. Choose a basis of their
+common saturated lattice. Replacing column $p_x$ by $p_y$ multiplies the
+absolute determinant by $|c_x/q|$, by multilinearity. Absolute determinants
+in this basis are exactly the defining lattice indices. Multiplication by
+$|q|$ gives the formula, including its nonzero-scalar clause.
+\end{proof}
+
+The kernel of projection on the rational span of a simplicial cone has dimension
+at most one. Replacing $u$ by $p_u$ rescales the columns by nonzero scalars, so a
+projection-dependent cone has a one-dimensional space of relations. The support
+of any nonzero relation is its unique projected circuit. Its maximal independent
+subsets are exactly $\kappa\setminus\{u\}$ with $r_u\ne0$.
+
+The multiplicity of an independent subset divides that of any independent
+extension. Indeed the inclusion of saturated lattices induces an injection of
+their finite quotients: the intersection of the larger generated lattice with
+the smaller rational span is the smaller generated lattice, by independence.
+Consequently $M(\kappa)$ is attained on a maximal independent subset.
+
+For a fixed dependent cone define $W_\kappa(u)=\mu(\kappa\setminus\{u\})$.
+The exterior products obtained by deleting columns of a rank-one-dependent
+matrix are proportional to its relation coefficients. Measuring those exterior
+products in a basis of the common saturated lattice therefore gives
+\[
+ W_\kappa(j)|r_u|=W_\kappa(u)|r_j|.                 \tag{1}
+\]
+This also covers a zero coefficient, because the corresponding deletion remains
+dependent and has multiplicity zero. Normalize the relation by
+$\max|r_u|=1$. Then, for an index $a$ with $|r_a|=1$, the positive integer
+$H=W_\kappa(a)$ satisfies
+\[
+ W_\kappa(u)=H|r_u|,\qquad
+ \inv(\kappa)=
+ \Prof\bigl(H,\#\{u:|r_u|=1\},\#\{u:r_u\ne0\}\bigr).       \tag{2}
+\]
+
+Here is also the support comparison needed later. Let $\delta$ be the circuit
+support of a relation on $\kappa$. For each $u\in\delta$, the independent set
+$\delta\setminus\{u\}$ extends to $\kappa\setminus\{u\}$. Formula (1) shows
+that the ratios of the respective multiplicities are a common positive number
+$C$, independent of $u$. Divisibility gives $C\geq1$. The counts of maximal
+coefficients and nonzero coefficients in (2) are identical for both cones.
+Thus
+\[
+ \inv(\delta)\leq\inv(\kappa).                         \tag{3}
+\]
+
+\section{A centre and its exchange coefficients}
+Choose a relation $r$ on $\theta$, normalized by $\max|r_u|=1$, and extend it
+by zero outside $\theta$. Its sign can be chosen so that
+\[
+ \exists u\in\theta:r_u=-1,
+ \qquad
+ \bigl(\text{no }r_u=1\bigr)
+ \ \text{or}\ \#\{u\in\theta:r_u>0\}\geq2.                \tag{4}
+\]
+To see this, orient a coefficient of modulus one negatively. If both extremal
+signs occur but there is only one positive coefficient, reverse the sign. Since
+there are at least three nonzero coefficients, the reversed positive part has
+at least two elements. If only one extremal sign occurs, orient that sign
+negatively, which gives the first alternative in (4).
+
+Let $q=\sum_{r_u<0}p_u$. This is a nonzero integral vector: a nonzero positive
+combination of rays of one cone cannot project to zero under the strong
+convexity assumption. Put
+\[
+ x=\sum_{u\in\theta}
+       \left(\mathbf1_{r_u<0}+\frac{r_u}{2}\right)\frac{u}{d_u}.
+\]
+All coefficients are positive, and $\pr(x)=q$. Write $x=t v$, where $t>0$
+is rational and $v$ is primitive integral. Then $v\in\relint(\theta)$ and
+$q=e p_v$ for a positive rational $e$. Since $p_v$ is primitive integral,
+Bezout's identity applied to its coordinates shows $e\in\Z$, hence $e\geq1$.
+The star subdivision exists by replacing a cone containing $\theta$ by the
+cones $\kappa'_u$ above and their faces. Positive barycentric coordinates show
+that these cover it and meet along common faces. Its new cones lie in old cones,
+so strong convexity of projection is preserved.
+
+For $u\in\theta$ and $j\in\kappa\setminus\{u\}$ define
+\[
+ \beta_{uj}=
+ \frac{\mathbf1_{r_j<0}-\mathbf1_{r_u<0}r_j/r_u}{e}.
+\]
+Eliminating $p_u$ with the original relation gives
+\[
+ p_v=\sum_{j\in\kappa\setminus\{u\}}\beta_{uj}p_j.       \tag{5}
+\]
+Thus the new relation has coefficient $-1$ on $v$ and coefficient $\beta_{uj}$
+on $j$. Exterior products as in (1) give its weights, divided by the original
+maximum $H$:
+\[
+ w_*=|r_u|,
+ \qquad w_j=|r_u|\,|\beta_{uj}|.                         \tag{6}
+\]
+In particular no unproved assertion about the signs of a general relation is
+being used: (5) is a direct substitution in its defining equation.
+
+\section{The decisive rational inequality}
+\begin{lemma}[Profile decrease and equality rigidity]\label{lem:c2-j04-profile-rigidity}
+Let $s$ be any finite index set, $|r_j|\leq1$, with at least three nonzero
+coefficients, and assume (4). Let $e\geq1$ and choose $u$ with $r_u\ne0$.
+Use the weights (6), indexed by $\{*\}\sqcup(s\setminus\{u\})$. Write $M'$
+for their maximum, $R'$ for the number attaining it, and $K'$ for the number
+that are nonzero. Put
+$R=\#\{j:|r_j|=1\}$ and $K=\#\{j:r_j\ne0\}$. Then
+\[
+ \Prof(M',R',K')\leq\Prof(1,R,K).                        \tag{7}
+\]
+Equality implies that $r_u=-1$, that $u$ is the only index with coefficient
+$-1$, and that $\beta_{uj}\geq0$ for every remaining index.
+\end{lemma}
+\begin{proof}
+Zero original coefficients give zero new weights. Suppose first $r_u=a>0$.
+The weights are $a$ at $*$, $a/e$ at each negative coefficient, and zero
+elsewhere. If $a<1$, their maximum is less than one. If $a=1$, condition (4)
+gives at least two positive coefficients and a coefficient $-1$, so $R\geq2$.
+If $e>1$, only $*$ has weight one, so the second component drops. If $e=1$,
+all nonzero weights equal one, but their number is one plus the number of
+negative coefficients, strictly less than $K$. Their number is at least two,
+so the third component drops. All positive cases are strict.
+
+Now suppose $r_u=-t$ with $0<t\leq1$. If $r_j=-b_j<0$, the weight at $j$ is
+$|t-b_j|/e<1$. If $r_j>0$, its weight is $r_j/e$. The weight at $*$ is $t$.
+Hence $M'\leq1$ and $K'\leq K$.
+
+If $t<1$ and $M'=1$, necessarily $e=1$, and the maximizers are precisely
+the positive coefficients equal to one. The original maximum is attained also
+at a coefficient $-1$, so $R'<R$ and $R\geq2$. If $R'\leq1$, the second
+component drops. Otherwise $K'\leq K$, and either the third component drops or
+the fourth drops. Thus this case too is strict.
+
+It remains that $t=1$. If $e>1$, only $*$ has weight one. Unless $R=1$,
+the second component drops. When $R=1$, $u$ is the unique coefficient of
+modulus one, and both profiles are $(1,0,0,0)$.
+
+If $t=e=1$, the maximizers are $*$ and the positive coefficients equal to one.
+Let $n_-$ be the number of coefficients equal to $-1$, and $n_+$ the number
+equal to $1$. Then
+\[
+ R'=1+n_+,\qquad R=n_-+n_+,\qquad K'=K-(n_--1).
+\]
+If $n_->1$, either the second component drops or $K'<K$ makes the third
+component drop. If $n_-=1$, all three counts give equality of profiles. In every
+case permitting equality, therefore, $u$ is the unique coefficient $-1$.
+For this $u$, a negative coefficient $r_j=-b_j$ has
+$\beta_{uj}=(1-b_j)/e\geq0$, and a nonnegative coefficient has
+$\beta_{uj}=r_j/e\geq0$. This proves the claimed rigidity.
+\end{proof}
+
+\section{From the inequality to the exact circuit interfaces}
+Apply (7) to the relation on every cone $\kappa\supseteq\theta$, extended by
+zero. Formula (2), and multiplication of its first coordinate by the positive
+number $H$, identify it with
+\[
+ \inv(\kappa'_u)\leq\inv(\kappa).                       \tag{8}
+\]
+Equality can hold for at most one $u$, because it requires $u$ to be the unique
+coefficient $-1$ of the fixed relation. In that case (5) and the uniqueness of
+the relation show that $\kappa\setminus\{u\}$ is codefinite in $\kappa'_u$.
+Indeed its coefficients in (5) are all nonnegative, and every other relation is
+a scalar multiple; multiplication by a scalar cannot create both signs there.
+The old rays with $u$ omitted are independent. Their multiplicity is $H$ because
+$|r_u|=1$, and (8) with equality makes $H$ the child's maximum. They are maximal
+independent because the child is dependent with one-dimensional relation space.
+
+Each new maximal cone has a unique maximal parent: its relative interior meets
+the relative interior of that parent, and distinct old fan cones have disjoint
+relative interiors. The maximal cones not containing $\theta$ are unchanged.
+Equation (8) bounds the new maximum. If that maximum equals the old one, each
+old maximal cone contributes at most one new maximal cone at this value.
+Consequently the number of maximum cones cannot increase. If a chosen old
+maximum cone has no tied child, the number strictly decreases. This proves
+$I(\Sigma')\leq I(\Sigma)$ and its required strictness criterion.
+
+For the circuit-step theorem, apply that criterion to the specified $\eta$.
+If it gives strict decrease, the first alternative holds. Otherwise some
+$\eta'_u$ ties $\eta$. It is a new maximal cone at the global maximum, and
+the preceding paragraph supplies its required independent codefinite face.
+
+For the exchange theorem, the unique relation of $\kappa'_u$ is supported in
+$\theta'_u=\{v\}\cup(\theta\setminus\{u\})$: all coefficients outside this
+set vanish in (5). Every circuit $\theta_1$ in the child is that support, by
+one-dimensionality. In particular it is the circuit support also inside
+$\theta'_u$. Equations (3) and (8), now applied to $\theta$ itself, give
+\[
+ \inv(\theta_1)\leq\inv(\theta'_u)\leq\inv(\theta).
+\]
+If the first-to-last comparison is not strict, both are equal. The rigidity in
+(7) makes all the coefficients $\beta_{uj}$ nonnegative; those on
+$\kappa\setminus\theta$ are zero. Hence the full face
+$\kappa\setminus\{u\}$ is codefinite in $\kappa'_u$, exactly as required.
+
+\section{The complete codefinite step}
+\label{sec:c2-j04-codefinite}
+\begin{theorem}[Clearing bad circuits]\label{thm:c2-j04-codefinite}
+Fix an independent face $\tau$ in a maximal cone $\eta_0$, already codefinite
+there whenever $\eta_0$ is dependent. There is a finite chain of irregular
+star subdivisions preserving strong convexity, retaining $\eta_0$ as a
+maximal cone, and never increasing $I$, after which $\tau$ is codefinite in
+every dependent cone containing it.
+\end{theorem}
+\begin{proof}
+A bad circuit is the unique circuit of a maximal cone containing $\tau$
+in which $\tau$ is not codefinite. The set of bad circuits is finite.
+A bad circuit has at least three rays: two opposite-sign coefficients on
+$\tau$ must belong to its support, so a circuit of at most two rays would
+be contained in the independent $\tau$. No bad circuit lies in $\eta_0$:
+if $\eta_0$ is independent this is immediate; otherwise extension by zero
+of its circuit relation and uniqueness on both cones transfer codefiniteness
+from $\eta_0$ to any other cone containing the same circuit and $\tau$.
+
+Subdivide at a bad circuit $\theta$ by the circuit exchange theorem. Since
+$\theta\not\subseteq\eta_0$, the cone $\eta_0$ is unchanged and remains
+maximal. The new ray is not a ray of $\eta_0$, so is not in $\tau$.
+For any new child containing $\tau$, that face is contained in the child's
+old-ray face. If the child is still bad, the codefinite alternative of
+the exchange theorem would make $\tau$ codefinite there, a contradiction.
+Its circuit therefore has strictly smaller invariant than $\theta$.
+An unchanged bad cone contributes an old bad circuit different from
+$\theta$. Thus every new bad circuit either has smaller invariant than
+$\theta$ or is an old bad circuit other than $\theta$.
+
+Choose a bad circuit with largest profile. The number of bad circuits at
+that profile strictly decreases, and none of larger profile is introduced.
+If some at that profile remain, repeat. Once all are removed, the largest
+remaining profile is strictly smaller. Well-founded induction on that
+profile in $\N^4_{\mathrm{lex}}$, nested with induction on its count,
+terminates. Every centre is a dependent circuit, hence irregular;
+strong convexity and the weak global invariant bound persist at every
+step.
+
+When no bad circuit remains, take any dependent cone containing $\tau$
+and extend it to a maximal cone. If that maximal cone were not codefinite,
+its unique circuit would be bad. It is therefore codefinite, and restricting
+relations by extension with zero shows that the original smaller cone is
+codefinite as well.
+\end{proof}
+
+\section{The midpoint step, including its missing proof}
+\label{sec:c2-j04-midpoint}
+
+The circuit step produces a suitable codefinite face, but does not by itself
+decrease the invariant strictly. The following independent-centre operation
+provides that decrease. This section was reconstructed after the frozen circuit
+derivation; it is recorded as a targeted proof check and repair.
+
+\begin{lemma}[A lattice point and its primitive lift]\label{lem:c2-j04-lattice-point}
+If an independent set $\gamma$ has $\mu(\gamma)>1$, there are a nonempty
+$\tau\subseteq\gamma$, an integral vector $q$, and rational numbers
+$0<a_u<1$ for $u\in\tau$ such that
+\[
+ q=\sum_{u\in\tau}a_u p_u.
+\]
+There is a primitive $v\in\relint(\tau)$ projecting to a positive rational
+multiple of $q$. For any such $v$ one has
+\[
+ p_v=s q,\qquad 0<s\leq1.
+\]
+The face $\tau$ is projection-irregular.
+\end{lemma}
+\begin{proof}
+Choose a nonzero class of the finite quotient defining $\mu(\gamma)$.
+Represent it in the half-open fundamental parallelepiped
+$\sum_{u\in\gamma}[0,1)p_u$ by subtracting integer parts of its rational
+coordinates. Remove the zero coordinates to obtain $\tau$. The representative
+is nonzero, so $\tau$ is nonempty. The vector
+$\sum_{u\in\tau}(a_u/d_u)u$ is a rational interior lift of $q$; clearing
+denominators and dividing the coordinate gcd supplies $v$. More generally,
+if $v$ has the required positive projected direction, the integral vector $q$
+is a positive rational multiple of the primitive integral $p_v$.
+Bezout's identity makes that multiple a positive integer. Its reciprocal is
+$s\leq1$. If the $p_u$ for $u\in\tau$ extended to an integral basis of $N$,
+the coordinates $a_u$ of the integral vector $q$ in that basis would be
+integers, contrary to $0<a_u<1$. Thus $\tau$ is irregular.
+\end{proof}
+
+\begin{theorem}[Midpoint step]\label{thm:c2-j04-midpoint}
+Let $\tau$ be a nonempty independent face of $\Sigma$, codefinite in every
+dependent cone containing it. Suppose $q$ and $v$ satisfy Lemma
+\ref{lem:c2-j04-lattice-point}, and let $\Sigma'$ be the star subdivision at $v$ in $\tau$.
+Then $I(\Sigma')\leq I(\Sigma)$. The inequality is strict if some maximal
+$\eta$ at the global maximum contains a maximal independent $\gamma$ with
+\[
+ \tau\subseteq\gamma,\qquad \mu(\gamma)=M(\eta).
+\]
+\end{theorem}
+\begin{proof}
+Write $p_v=s\sum_{u\in\tau}a_u p_u$ with $0<s\leq1$ and
+$0<a_u<1$. For a cone $\kappa\supseteq\tau$ and $u\in\tau$ put
+$\kappa'_u=\{v\}\cup(\kappa\setminus\{u\})$.
+The projected spans of $\kappa$ and $\kappa'_u$ are the same, since the
+coefficient of $p_u$ in this equation is nonzero.
+
+If $\kappa$ is independent, its child is independent and determinant
+multilinearity gives
+\[
+ \mu(\kappa'_u)=s a_u\mu(\kappa)<\mu(\kappa)=M(\kappa).
+\]
+All independent subfaces have multiplicity at most that of the child, so its
+profile strictly drops.
+
+Suppose instead that $\kappa$ is dependent. We prove that every independent
+face of $\kappa'_u$ containing $v$ has multiplicity strictly below $M(\kappa)$.
+Extend it to a maximal independent face of the child. As the child's
+projection has corank one, this face is
+\[
+ B=\{v\}\cup(\kappa\setminus\{u,w\})
+ \quad\text{for some }w\in\kappa\setminus\{u\}.
+\]
+Both the child and $\kappa$ have the same projected span. Compute determinants
+in a basis of its saturated lattice.
+
+If $w\notin\tau$, the old set $\kappa\setminus\{w\}$ is independent: replacing
+$p_u$ by $p_v$ is an invertible column operation with coefficient $s a_u$.
+The same determinant calculation gives
+\[
+ \mu(B)=s a_u\mu(\kappa\setminus\{w\})<M(\kappa).
+\]
+If $w\in\tau$, let $D_u,D_w$ be the signed determinants obtained by inserting
+$p_u,p_w$, respectively, before the ordered list of remaining old columns.
+Thus each of $|D_u|,|D_w|$ is either zero or the multiplicity of an independent
+deletion of $\kappa$, and both are at most $M(\kappa)$. The original relation
+satisfies
+\[
+ r_uD_u+r_wD_w=0.
+\]
+The two coefficients cannot both vanish, for then the remaining old columns
+would already be dependent, contradicting independence of $B$. Codefiniteness
+gives $r_ur_w\geq0$. If both are nonzero, $D_u,D_w$ have opposite signs;
+if exactly one is zero, the determinant paired with the other is zero.
+Consequently
+\[
+ \begin{split}
+ \mu(B)
+  &=s\,|a_uD_u+a_wD_w|\\
+  &\leq s\max\{a_u|D_u|,a_w|D_w|\}
+   <M(\kappa).
+ \end{split}
+\]
+This proves the claim; divisibility for independent subfaces transfers the
+strict bound to the initial face.
+
+Every face without $v$ is an old face. Hence $M(\kappa'_u)\leq M(\kappa)$.
+If equality holds, any maximal independent face attaining it must omit $v$.
+There is only one possible such face: $\kappa\setminus\{u\}$, since maximal
+independent faces have cardinality equal to the projected rank. In particular
+it is independent and has multiplicity $M(\kappa)$. The child's profile is
+then $(M(\kappa),0,0,0)$, at most the old profile. Equality of profiles forces
+the old cone also to have a unique maximal independent face of maximum
+multiplicity, namely $\kappa\setminus\{u\}$. Thus at most one child can tie
+each parent.
+
+The same global maximum-and-count argument used for circuits gives
+$I(\Sigma')\leq I(\Sigma)$. For the distinguished $\eta,\gamma$ in the
+statement, a tied child would force $\gamma=\eta\setminus\{u\}$ for some
+$u\in\tau\subseteq\gamma$, an impossibility. All children of this maximum
+parent have smaller profile, so the global invariant strictly decreases.
+\end{proof}
+
+\section{Finite projection desingularization}
+\label{sec:c2-j04-descent}
+
+\begin{lemma}[Multiplicity one is exactly regularity]\label{lem:c2-j04-multiplicity-one}
+For an independent $\sigma$, the condition $\mu(\sigma)=1$ is equivalent to
+the primitive vectors $p_u$ extending to a basis of $N$.
+\end{lemma}
+\begin{proof}
+The generated lattice equals its saturation exactly when the index is one.
+In that case the $p_u$ form a basis of the saturation. The quotient of $N$
+by a saturated sublattice is a finitely generated torsion-free abelian group,
+hence free; a basis of that quotient lifts and completes the given basis.
+The converse follows immediately by taking the span of a subset of a basis.
+\end{proof}
+
+\begin{theorem}[Descent and termination]\label{thm:c2-j04-descent}
+Every finite simplicial fan with strongly convex projection has a finite chain
+of star subdivisions at projection-irregular centres leading to a fan in
+which every independent cone has multiplicity one. The final fan is
+projection-nonsingular in the exact source sense.
+\end{theorem}
+\begin{proof}
+If an independent cone of multiplicity greater than one exists, extend it
+to a maximal cone and then choose a maximal cone $\eta$ whose full profile is
+globally largest. The leading entry satisfies $M(\eta)>1$.
+
+If $\eta$ contains a circuit with more than two rays, apply the circuit step.
+A strict drop finishes this descent stage. Otherwise it supplies a maximum
+cone $\eta_0$ and a maximal independent face $\gamma$ of maximum multiplicity,
+codefinite in $\eta_0$ if that cone is dependent. The new global invariant is
+no larger; if it is strictly smaller we are already finished, so we may assume
+equality. Thus $\mu(\gamma)=M(\eta_0)>1$.
+
+If $\eta$ has no circuit with more than two rays, take $\eta_0=\eta$ and
+any maximal independent face $\gamma$ of maximum multiplicity. If $\eta_0$
+is dependent, its unique circuit has two rays. An independent $\gamma$ omits
+at least one of them, so its coefficients cannot contain both signs. Hence
+it is codefinite. In the independent case the codefiniteness requirement is
+vacuous.
+
+Lemma \ref{lem:c2-j04-lattice-point} now gives a nonempty face $\tau\subseteq\gamma$
+and an integral $q$ with strictly fractional positive coordinates. Since
+codefiniteness passes to subfaces, $\tau$ is codefinite in $\eta_0$.
+Apply the codefinite step to make it codefinite in every dependent cone
+containing it, preserving the maximal cone $\eta_0$ and never increasing
+the global invariant. If a strict decrease occurs, this stage is finished.
+Otherwise $\eta_0$ remains a global maximum and the same $\gamma$ still has
+maximum multiplicity. The primitive lift and the midpoint theorem now give
+a strict decrease.
+
+All circuit centres are dependent, and the midpoint centre's face is irregular
+by Lemma \ref{lem:c2-j04-lattice-point}. Each subdivision preserves strong convexity of
+projection. The invariant belongs to the lexicographically ordered set
+$\N^4\times_{\mathrm{lex}}\N$, which is well founded. Well-founded induction
+therefore produces a finite composite until there is no independent cone
+with multiplicity greater than one. Lemma \ref{lem:c2-j04-multiplicity-one} proves the assertion.
+Dependent cones may remain; requiring their disappearance would change the
+theorem and is neither used nor proved.
+\end{proof}
+
+\section{Fan geometry and the preservation clauses}
+\label{sec:c2-j04-preservation}
+
+\begin{lemma}[Stellar geometry]\label{lem:c2-j04-stellar-geometry}
+The star operation used above is a simplicial fan with unchanged support.
+Its maximal cones are exactly the unchanged maximal cones and the children
+of maximal cones containing the centre face. Strong convexity of projection
+is preserved.
+\end{lemma}
+\begin{proof}
+In a cone $\kappa$ containing $\tau$, write
+$v=\sum_{u\in\tau}c_u u$ with all $c_u>0$. A vector
+$x=\sum_{u\in\kappa}x_u u$ with $x_u\geq0$ lies in the child omitting $u$
+exactly when $x_u/c_u$ attains the minimum over $\tau$. Indeed, if that
+minimum is $t$, then
+\[
+ x=t v+\sum_{j\in\kappa\setminus\{u\}}
+       (x_j-tc_j)j,\qquad c_j=0\quad(j\notin\tau).
+\]
+All displayed coefficients are nonnegative. Ties in the minimum describe
+precisely the common faces of different children. The children are independent
+because replacing $u$ by $v$ has nonzero determinant coefficient $c_u$.
+
+For two old cones, first restrict to their common face. If it contains $\tau$,
+the same minimum calculation gives the identical subdivision there. If it
+does not, any vector in that face has a zero coordinate on some member of
+$\tau$, so the minimum is zero and the face remains unchanged. This proves
+the common-face axiom throughout the new collection, as well as equality of
+supports. A child of a maximal parent has the same dimension and a relative
+interior meeting the parent's relative interior, so it remains maximal;
+every other new cone is a face of one of these. Finally every new cone lies
+inside an old cone, which transfers the strong projection condition directly.
+\end{proof}
+
+We spell out the geometric meaning of the two preservation predicates.
+A cobordism has lower and upper boundary fans projecting bijectively and
+independently to the prescribed regular fans $\Delta,\Delta'$. Its support
+on each projected ray consists exactly of the closed vertical interval between
+the two boundary points. A projective cobordism over a regular base fan
+$\Delta_0$ additionally has a rational piecewise linear function $F$ with:
+each cone lying over a base cone; linearity on each cone; for every full
+cone over a base cone, a linear majorant with equality exactly on that cone;
+extension of every cone over a nonzero base cone to such a full cone; and
+convexity of the support over each base cone. Here \emph{full} means dimension
+$\dim(\sigma_0)+1$ over the base cone $\sigma_0$.
+
+\begin{theorem}[Cobordism and relative projectivity survive]\label{thm:c2-j04-preservation}
+An irregular star subdivision of a projective toric cobordism preserves its
+lower and upper fans and its cobordism structure. There is a piecewise linear
+function on the subdivision making it projective over the same base.
+Relative projectivity alone is preserved by every star subdivision, whether
+or not its centre face is irregular.
+\end{theorem}
+\begin{proof}
+Every boundary cone is independent and projects to a cone in a regular fan,
+so no irregular face can lie in a boundary cone. If its relative interior
+centre $v$ lay on the geometric boundary, the common-face property would
+force its entire centre face into a boundary cone. This is impossible.
+The support is unchanged by Lemma \ref{lem:c2-j04-stellar-geometry}, hence its lower and upper
+vertical endpoints are unchanged. All boundary cones are unchanged, and no
+new cone containing $v$ can be entirely on the boundary. The bijections with
+$\Delta,\Delta'$, their independence, and the vertical-interval description
+therefore all persist.
+
+For projectivity the singleton-centre case is the identity subdivision, since
+both its generator and $v$ are primitive on the same ray; keep $F$ unchanged.
+Otherwise $v$ is a new ray by the common-face property. Assign value one to
+the new primitive ray $v$ and zero to
+every old ray, and extend linearly on every cone of the new fan. Denote the
+result by $T$. Agreement on common faces makes it well defined. On an old
+cone containing the centre face it has the explicit expression
+\[
+ T(x)=\min_{u\in\tau}\frac{x_u}{c_u}.
+\]
+It is consequently concave there and linear on the children.
+
+Set $F'=F+\varepsilon T$ for a sufficiently small positive rational
+$\varepsilon$. To verify the exact strict supporting-plane clause, fix a base
+cone and a full old cone $\kappa$ above it, with majorant $L_\kappa$.
+For a child omitting $u$, its proposed majorant is
+$L_\kappa+\varepsilon T_{\kappa,u}$, where $T_{\kappa,u}$ is the linear
+function $x_u/c_u$ on the old span, extended linearly to the ambient space.
+Equality holds on the child's generators. On the omitted old generator
+$u$ the new majorant has positive excess $\varepsilon/c_u$.
+On an old generator outside $\kappa$ the original excess was strictly
+positive; it remains so for sufficiently small $\varepsilon$. The same
+argument applies to the new generator when it is outside an unchanged old
+cone. There are finitely many base cones, full cones, children, and ray
+generators, so a single positive rational $\varepsilon$ satisfies every such
+strict inequality.
+
+These ray inequalities imply the inequality on each new cone by linearity;
+equality is possible exactly in the chosen child. A point above a base cone
+can be placed in a new cone lying above that same base cone: intersect its
+projected containing base cone with the designated one, use the common face
+of the base fan, and discard rays outside that face. Thus the verification
+applies to the entire required support above the base cone.
+
+Linearity on cones and the lies-over clause are immediate. The support above
+each base cone is unchanged, so remains convex. A face of the subdivision
+over a nonzero base cone extends first inside an old full cone and then to a
+full child of its stellar triangulation. This verifies the required full-cone
+extension clause as well, completing all five projectivity fields.
+\end{proof}
+
+Combining Theorems \ref{thm:c2-j04-descent} and \ref{thm:c2-j04-preservation} along the finite
+chain proves the exact \nolinkurl{HasProjectionDesingularization} predicate,
+including the unchanged two boundary fans and the existence of the new
+projectivity function.
+
+\section{The outer toric factorization producers}
+\label{sec:c2-j04-outer}
+
+This section supplies the geometric producers used by the outer assembly.
+They are additional reconstructions made after proof exposure, not part of
+the frozen independent re-proof. Both the base and the initial refinement
+are \emph{regular} fans, as in the source quantification over
+\nolinkurl{RegularFan}.
+The exact conclusion to be established is:
+\[
+ \begin{gathered}
+ \Delta_0,\Delta'\text{ are regular fans,}\\
+ \Delta'\text{ is a projective refinement of }\Delta_0\\
+ \Longrightarrow\
+ \Delta'=F_0,\ F_1,\ldots,F_l=\Delta_0,
+ \end{gathered}                                      \tag{9}
+\]
+where each $F_i$ is regular, refines $\Delta_0$, is projective over
+$\Delta_0$, and consecutive fans differ by a smooth star subdivision or
+its inverse. A smooth star at a regular face with at least two rays inserts
+the sum of its primitive generators.
+
+\subsection{The finite linear optimization fact used below}
+
+\begin{lemma}[Coherent cones and rational optimization]\label{lem:c2-j04-coherent-cones}
+Let $C$ be a pointed rational polyhedral cone, generated by finitely many
+integral rays $z_i$, with assigned rational values $f_i$. Then
+\[
+ H(x)=\max\left\{\sum_i a_i f_i:
+                 a_i\geq0,\ \sum_i a_i z_i=x\right\}
+ \qquad(x\in C)
+\]
+is finite, homogeneous, concave, and piecewise rational linear. Its maximal
+domains have linear majorants whose equality loci are exactly those domains.
+For generic rational choices of the $f_i$, the domains are simplicial.
+This construction agrees on common faces of a polyhedral cone complex when
+the values on common rays agree.
+\end{lemma}
+\begin{proof}
+A linear functional positive on every generator bounds all the coefficients
+in the displayed feasible set for fixed $x$. This set is nonempty and compact,
+so the maximum exists and is rational. Homogeneity follows by scaling
+coefficients; concatenating feasible representations proves concavity.
+An optimum can be chosen with linearly independent nonzero columns: if its
+positive columns have a dependence, move in that dependence in the direction
+that does not decrease the objective until a coefficient becomes zero.
+Repeat finitely many times.
+
+For a generic interior $x$ avoiding all spans of fewer than $\dim C$
+generators, such an optimum is a basis representation with positive
+coefficients. Let $L$ be the unique linear form with $L(z_i)=f_i$ on that
+basis. For any other generator $z_j$, express it in the basis and add a small
+positive multiple of it to the representation, subtracting its basis
+coordinates. Positivity of the original basis coefficients keeps this
+feasible. Optimality implies $L(z_j)\geq f_j$. Thus $L$ majorizes the
+objective of every representation, and its equality set is the cone
+generated by its tight columns.
+
+There are finitely many bases. The resulting finite collection of closed
+tight-column cones covers $C$: take generic points approaching any prescribed
+point and pass to a constant basis subsequence. Feasible coefficients are
+bounded, so the limit remains feasible. Its objective equals the limiting
+majorant, and that majorant bounds every representation of the limit point,
+so the limiting representation is optimal. This proves the claimed
+piecewise linear description. The cones are faces of the upper boundary
+of the finitely generated cone with generators $(z_i,f_i)$ and $(0,-1)$;
+in particular they meet in common faces.
+
+Choose the $f_i$ outside the finitely many rational hyperplanes given by the
+nonzero dependencies of minimal dependent subsets of the generators.
+No tight-column set can then be dependent, because its dependency would
+give the forbidden equality among the $f_i$. The domains are simplicial.
+Finally, an exposed face of $C$ admits only representations using its own
+rays. The formula for $H$ therefore restricts to that same formula on the
+face, proving compatibility.
+\end{proof}
+
+The same polyhedral argument gives a fact used below: for a concave piecewise
+linear function whose maximal domains form a given fan and have strict
+supporting majorants, every equality locus of a linear majorant is a cone
+of that fan. Its graph is a face of the upper polyhedral boundary just
+described; intersections of the maximal faces give exactly the fan's faces.
+
+\subsection{A projective cobordism exists}
+
+\begin{lemma}[Projective cobordism producer]\label{lem:c2-j04-projective-cobordism}
+A regular projective refinement $\Delta'$ of a regular fan $\Delta_0$ admits a
+simplicial projective toric cobordism with lower fan $\Delta_0$ and upper
+fan $\Delta'$.
+\end{lemma}
+\begin{proof}
+Let $\psi$ be the strictly concave relative support function expressing
+projectivity. On any base cone it is the minimum of the finitely many linear
+majorants of the full-dimensional refinement cones. To see that the formal
+projectivity predicate suffices, note that the finite subdivision covers every
+base cone by cones of that dimension and their faces: a generic interior point
+cannot lie in finitely many proper linear subspaces, and taking limits covers
+the boundary. Equality on each full refinement cone makes $\psi$ linear
+there, and the common-face property gives the compatible restrictions.
+
+Give each primitive base ray value one and extend linearly on the regular
+base cones, obtaining $B>0$ off the origin. Choose a rational constant $C$
+large enough that
+$h=CB+\psi$ is positive on every nonzero refinement ray, hence on every
+nonzero point of the support. Over a base cone $\sigma_0$ form
+\[
+ Q_{\sigma_0}=\{(x,t):x\in\operatorname{cone}(\sigma_0),\
+                              0\leq t\leq h(x)\}.
+\]
+This is a pointed rational polyhedral cone, convex because $h$ is concave
+on the base cone. Its lower boundary is the graph of zero with fan
+$\Delta_0$, and its upper boundary is the graph of $h$ with fan $\Delta'$.
+Both boundary fans are simplicial. Cones over common base faces are common
+faces of the $Q_{\sigma_0}$.
+
+Apply Lemma \ref{lem:c2-j04-coherent-cones} to this finite cone complex with one generic
+rational value for every common primitive ray. The resulting coherent
+triangulations agree on faces. Their union is a simplicial fan $S$ and their
+concave functions glue to $F$. No simplicial boundary face is subdivided,
+since a triangulation using its existing independent rays has only that
+cone and its faces. Thus the required boundary fans are unchanged.
+The support is exactly the prescribed collection of vertical intervals.
+Projection is strongly convex on every cone because each lies over a
+pointed base cone, and the only point of the support above zero is zero.
+
+The construction provides the strict majorants of all full cones.
+Every face above a nonzero base cone lies in a full cone of the triangulation
+there. The support above each base cone is the convex cone $Q_{\sigma_0}$.
+These observations verify all cobordism and projectivity fields, including
+the boundary projection bijections and full-cone extension.
+\end{proof}
+
+\subsection{Generic perturbation and regular slices}
+
+\begin{lemma}[Separating circuit slopes]\label{lem:c2-j04-generic-slopes}
+The projectivity function on a simplicial projective cobordism can be chosen
+so that distinct circuits have distinct vertical slopes.
+\end{lemma}
+\begin{proof}
+For a circuit $\theta$, projection has a one-dimensional kernel on its span,
+so there is a unique coefficient vector $c^\theta$, supported on its rays,
+with
+\[
+ \sum_{u\in\theta}c^\theta_u u=e_{\mathrm{vert}}.
+\]
+The slope of a linear function equal to $F$ on this cone is consequently
+$\sum c^\theta_u F(u)$. Distinct circuits have distinct supports, so these
+are distinct linear functionals of the finitely many ray values.
+
+All sufficiently small perturbations of those values preserve projectivity:
+the function is extended linearly on simplicial cones, and the finitely many
+strict majorant inequalities on rays remain strict. Other projectivity fields
+depend only on the fan and its support. Avoiding the finitely many hyperplanes
+where two circuit slopes agree is possible with a rational perturbation in
+this open set. This proves the claim.
+\end{proof}
+
+\begin{lemma}[Slices, constancy, and ends]\label{lem:c2-j04-slices}
+Suppose the cobordism is projection-nonsingular and its projectivity function
+is generic. For rational $a$ outside the finite set of circuit slopes, maximize
+$F(x,t)-at$ on each vertical fibre. The maximizing locus projects to a regular
+fan $D_a$ refining and projective over $\Delta_0$. These fans are constant
+between consecutive circuit slopes. For all sufficiently large $a$ they
+equal the lower fan, and for all sufficiently negative $a$ they equal the
+upper fan.
+\end{lemma}
+\begin{proof}
+Fix a base cone. Its fibre above $x$ is a nonempty compact interval. Write
+the finitely many cobordism rays above this cone as $u_i=(x_i,t_i)$, and
+$f_i=F(u_i)$. Concavity and linearity on cones identify the maximum with
+\[
+ G_a(x)=
+ \max\left\{\sum_i b_i(f_i-at_i):
+                 b_i\geq0,\ \sum_i b_i x_i=x\right\}.       \tag{10}
+\]
+For one inequality, each representation gives a point in the convex
+cobordism support and its objective is at most the value of $F-at$ there.
+For the other, express a maximizing point in the rays of its containing
+cone, where $F$ is linear. The coefficient sets in (10) are compact since
+all $x_i$ are nonzero in the same pointed base cone.
+
+Let $\ell$ be a majorant for (10). The form $L(x,t)=\ell(x)+at$ majorizes
+$F$ on every cobordism cone. Its equality locus is a cone $\kappa$ of $S$ by
+the observation following Lemma \ref{lem:c2-j04-coherent-cones}. If $\kappa$ were dependent,
+it would contain a circuit on which $L$ has vertical slope $a$, contrary
+to the choice of $a$. Thus projection is injective on $\kappa$.
+The maximal linearity cones of $G_a$ are exactly the projections of these
+equality cones, together with their faces. They form a fan, and the
+projection-nonsingularity hypothesis makes their primitive rays subsets
+of integral bases. The rational concave function $G_a$ is their strict
+relative support function. Compatibility on base faces follows from the
+same fibre formula, so these fans glue, have the entire original support,
+and are projective refinements of $\Delta_0$.
+There is a unique maximizing point on each fibre: two maximizers belong to
+the equality cone of any majorant of $G_a$ tight at that base point, and
+projection is injective on that cone. This also verifies the injectivity
+needed when identifying projected faces globally.
+
+This also identifies the cones exactly with the source definition: they are
+the primitive projected images of independent cones of $S$ entirely
+contained in the fibre-maximizing locus.
+
+For constancy, on a fixed projected basis the proposed supporting form
+depends affinely on $a$. The finitely many majorant inequalities on the
+other rays can change feasibility only when one becomes equality.
+At such a transition the tight locus gains a further ray and its projected
+rank stays fixed; its lifted equality cone is projection-dependent and
+contains a circuit of slope $a$. Hence no change is possible on an interval
+with no wall. Lower-dimensional faces follow from the full cones.
+
+Finally the restriction of $F$ to a vertical interval is piecewise linear
+with slopes among the circuit slopes: a nonconstant vertical segment in a
+cone puts the vertical direction in that cone's span. If $a$ is above all
+these slopes, $F-at$ strictly decreases along every nontrivial fibre, and
+its maximum is the lower endpoint. Below all slopes it is the upper
+endpoint. This proves the endpoint claims, including degenerate fibres.
+\end{proof}
+
+\subsection{One wall is a smooth star exchange}
+
+\begin{lemma}[Wall crossing]\label{lem:c2-j04-wall-crossing}
+Passing one wall between two adjacent non-wall parameters changes the slice
+fan by an identity, one smooth star operation, or two such operations through
+a common regular projective refinement over $\Delta_0$.
+\end{lemma}
+\begin{proof}
+Genericity gives a unique circuit $\theta$ of slope $c$ at that wall.
+Any projection-dependent equality cone at the wall contains this circuit;
+every other equality cone persists across the wall. Let its projected
+primitive relation be normalized as $\sum r_u p_u=0$.
+Every deletion of a circuit ray is independent with multiplicity one.
+The determinant ratio (1) therefore gives $|r_u|=1$ for every $u\in\theta$.
+Both signs occur by strong convexity. Put
+\[
+ P=\{u:r_u=1\},\qquad A=\{u:r_u=-1\},\qquad
+ w=\sum_{u\in P}p_u=\sum_{u\in A}p_u.
+\]
+Choose the orientation for which the associated lifted relation points
+upward. On a wall equality cone, $F-at$ differs along the fibre by
+$(c-a)t$. Below the wall its maximum is the upper endpoint, above the wall
+the lower endpoint. Moving along the lifted relation until one nonnegative
+ray coordinate vanishes shows that the upper-side cones omit one member
+of $A$, and the lower-side cones omit one member of $P$. The rays in the
+link are unchanged. This describes the two local triangulations explicitly.
+
+The affected region is the entire star of the projected face $P$ on the
+upper side, and the entire star of $A$ on the lower side. Here is the
+necessary global check. Take a limiting majorant from a slice cone
+containing $P$. At the wall it is tight on $P$. The projected relation and
+the wall-slope equation say that the sum of its normalized nonnegative
+gaps on $A$ is zero. Explicitly, with $u=(d_up_u,t_u)$ those gaps are
+\[
+ \ell(p_u)-\frac{F(u)-ct_u}{d_u};
+\]
+the signed sum over the circuit is zero. Every gap on $A$ is therefore
+zero. The lift of $P$ here is the original face of $\theta$, since it is
+the upper fibre endpoint near the wall and off-wall maximizing lifts are
+unique. Its wall equality cone
+contains all of $\theta$. Thus no additional cone containing the centre
+face lies outside the region just described. The symmetric argument
+applies to $A$.
+
+If both faces have at least two rays, star subdivision at $w$ on either
+side gives the common cones
+\[
+ \{w\}\cup
+ \{p_z:z\in\theta\setminus\{u,v\}\}
+ \cup \{\text{unchanged link rays}\},
+ \qquad u\in P,\quad v\in A,
+\]
+and their faces. The inserted vector is primitive: on either side its
+summands are part of an integral basis and all its nonzero coordinates
+are one. Each new cone is regular for the same basis calculation.
+If one of $P,A$ is a singleton, its star does nothing and the other
+side's smooth star gives the first side. If both are singletons, the
+two projected rays agree and the slice fan does not change.
+
+Finally a smooth star of a regular projective refinement is again
+projective over the same base. The tent-function argument of Theorem
+\ref{thm:c2-j04-preservation} applies in $N_{\Q}$ itself: assign one to $w$, zero
+to the old rays, and add a sufficiently small positive multiple to
+the old relative support function. Finitely many strict ray inequalities
+verify the full supporting-plane condition, and the support is unchanged.
+Thus every common refinement above has all the claimed properties.
+\end{proof}
+
+\begin{theorem}[Exact toric weak factorization assembly]\label{thm:c2-j04-toric-assembly}
+The conclusion (9), with all regularity, refinement, relative projectivity,
+and smooth-star clauses, holds.
+\end{theorem}
+\begin{proof}
+Construct the cobordism by Lemma \ref{lem:c2-j04-projective-cobordism}, desingularize its
+projection by Theorems \ref{thm:c2-j04-descent} and \ref{thm:c2-j04-preservation}, and choose
+a generic projectivity function by Lemma \ref{lem:c2-j04-generic-slopes}. Choose one
+rational parameter in each complementary interval of the finitely many
+wall values, including the two unbounded intervals. Lemma \ref{lem:c2-j04-slices}
+gives regular projective refinements beginning at the upper fan $\Delta'$
+and ending at the lower fan $\Delta_0$. Replace every adjacent wall
+crossing by the one or two smooth stars of Lemma \ref{lem:c2-j04-wall-crossing}; discard
+identity crossings. The resulting finite list is exactly (9).
+If the base support is empty or consists only of the origin, the two
+refinement fans coincide and the list has length zero.
+\end{proof}
+
+\section{Source correspondence, repairs, and check boundaries}
+\label{sec:c2-j04-records}
+
+The thirty-four supplied anchors are mapped individually in
+\nolinkurl{records/ANCHOR_COVERAGE.tsv}. All corresponding declaration bodies,
+and the core thirteen circuit files, were inspected after the independent
+freeze. Additional source modules for lattice indices, the midpoint step,
+cobordism preservation, projectivity, and the outer assembly were read.
+The outer arguments in Section \ref{sec:c2-j04-outer} are explicit reconstructions;
+reading an assembly theorem that calls another producer was never treated
+as a proof of that producer. The article supplies those producer arguments.
+No Lean kernel compilation was performed or is claimed.
+
+The candidate was written by Gemini 4 Neon (Google, extra high effort).
+Its following printed assertions are corrected here:
+\begin{enumerate}
+\item Pointedness of the projected cone alone does not exclude vertical
+rays. The exact strong projection condition is used throughout.
+\item Projection regularity concerns the \emph{primitive} projected rays,
+not the raw integral projections.
+\item Projection nonsingularity tests independent cones. Dependent cones
+need not disappear, even when every independent multiplicity is one.
+\item A normalized good-negative relation is not unique as an oriented
+vector; only its one-dimensional relation space and support are intrinsic.
+\item The midpoint step now has its full determinant and profile proof.
+\item The support comparison includes the common multiplicity ratio, so
+the argument really controls the profile's counting components.
+\item The toric assembly retains the exact regular-base and projectivity
+clauses. Those additional producers are proved above, rather than inferred
+from an assembly identifier.
+\end{enumerate}
+Explicit counterexamples and exact locators are retained in
+\nolinkurl{records/REPAIRS.md}; the original candidate and the frozen derivation
+remain unmodified.
+
+The independently frozen core covers the decisive rational inequality,
+primitive centre, circuit step, circuit exchange, and preparatory
+codefinite consequence. The midpoint, preservation, and outer producer
+sections were reconstructed after exposure and have the different check
+label \emph{targeted proof check}. Any proposed whole-row acceptance must
+refer to this exact repaired article and its clause map. It must not be
+backdated to the candidate or to the frozen partial document.
+
+\paragraph{Human predecessor.}
+The predecessor method was read in Abramovich--Matsuki--Rashid
+\cite{c2-j04-AMR}, Section 5: Definition 5.2, Proposition 5.5, Definition 5.6,
+Lemmas 5.7--5.8, Proposition 5.9, Lemma 5.10, Corollary 5.11, Step 4,
+and Remark 5.12. These locate the gated profile, the midpoint determinant
+estimate, signed centres, circuit alternatives, support multiplicity,
+codefiniteness induction, and termination. Remark 5.12 credits Morelli for
+the corrected profile and explains why earlier profiles fail.
+Matsuki's erratum \cite{c2-j04-Erratum} was also read. It corrects Definition 5.3
+to allow zero coefficients in codefinite faces. It invalidates the
+Section 7 strong-factorization algorithm; the present proof uses no such
+algorithm. The erratum explicitly retains projection desingularization in
+its discussion of the refined weak theorem.
+
+\paragraph{Numerical corroboration.}
+The exact-rational finite controls in \nolinkurl{code/profile_controls.py}
+test coefficient arrays, scale factors, all eligible eliminated indices,
+and equality rigidity. They also exhibit failure if the orientation
+condition or the lower scale bound is removed. Their output is retained
+in \nolinkurl{records/PROFILE_CONTROLS.json}. These are supplementary
+controls, not a proof of the quantified statements.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{c2-j04-AMR}
+D.~Abramovich, K.~Matsuki, and S.~Rashid,
+\emph{A note on the factorization theorem of toric birational maps after
+Morelli and its toroidal extension},
+Tohoku Mathematical Journal 51 (1999), 489--537.
+Version read: arXiv:math/9803126v2.
+\url{https://arxiv.org/abs/math/9803126v2}.
+Full text read at \url{https://arxiv.org/html/math/9803126v2}.
+
+\bibitem{c2-j04-Erratum}
+K.~Matsuki,
+\emph{Erratum to the paper A note on the factorization theorem of toric
+birational maps after Morelli and its toroidal extension},
+arXiv:math/0006038v1 (5 June 2000).
+\url{https://arxiv.org/html/math/0006038v1}.
+\end{thebibliography}\endgroup
+\endgroup

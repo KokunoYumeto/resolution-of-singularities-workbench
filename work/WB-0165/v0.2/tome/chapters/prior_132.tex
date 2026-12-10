@@ -1,0 +1,252 @@
+\chapter{A linear inverse limit}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section{Spherical completeness and the full linear compactness interface}
+\label{sec:pff-linear-compactness-statements}
+
+This statements-only packet belongs to \texttt{RES\_HUMAN\_1}.
+The writer is GPT-6 Astra (OpenAI), ChatGPT Pro mode.
+The accompanying freeze records source access and the exact definitions.
+No proof or proof-method hint is included in this packet.
+
+Let \(K\) be a real-valued nonarchimedean normed field, and put
+\(\mathcal O=\{c\in K:|c|\leq1\}\).
+Spherical completeness means that every nonempty family of pairwise
+intersecting closed metric balls in \(K\) has nonempty total intersection.
+For a set \(I\), call a nonempty subset \(C\subset K^I\)
+\emph{affine over the valuation ring} if
+\[
+ f+c(g-h)\in C
+ \quad\text{whenever }f,g,h\in C\text{ and }c\in\mathcal O.
+\]
+A family of subsets has the finite intersection property if every
+intersection indexed by finitely many members is nonempty.
+Call \(C\subset K^I\) \emph{closed under finite-coordinate matching} if
+\[
+ \left[\ \text{for every finite }T\subset I\text{ there exists }g\in C
+        \text{ with }g|_T=f|_T\ \right]\quad\Longrightarrow\quad f\in C
+ \qquad(f\in K^I).
+\]
+This is closedness for the product of the discrete coordinate topologies.
+It does not mean that coordinates need only be approximated in their norms.
+
+\begin{lemma}[Intersections of affine subsets of a valued field]
+\label{lem:pff-spherical-affine-cosets}
+Suppose that \(K\) is spherically complete.  Every family of nonempty
+subsets of \(K\) that are affine over \(\mathcal O\) and have the finite
+intersection property has nonempty total intersection.  The family may
+be arbitrary, and its members need not be assumed bounded or closed.
+\end{lemma}
+
+\begin{theorem}[Affine compactness with exact finite coordinates]
+\label{thm:pff-affine-product-compactness}
+Suppose that \(K\) is spherically complete.  Let \(I\) and \(\Lambda\)
+be arbitrary sets.  For each \(\lambda\in\Lambda\), let
+\(C_\lambda\subset K^I\) be nonempty, affine over \(\mathcal O\), and
+closed under finite-coordinate matching.  If the family
+\((C_\lambda)_{\lambda\in\Lambda}\) has the finite intersection property,
+then
+\[
+ \bigcap_{\lambda\in\Lambda}C_\lambda\ne\varnothing.
+\]
+No countability, characteristic, nontriviality of the valuation,
+algebraic closure, or surjectivity of the norm is assumed.
+Both indexing sets may be empty.  No uniform coefficient bound is needed.
+\end{theorem}
+
+\begin{theorem}[The complete power-series linear compactness predicate]
+\label{thm:pff-linearly-compact-exact}
+Let \(j\geq0\), and let \(P\) be a spherically complete real-valued
+nonarchimedean normed field.  Let
+\(S_n\subset P[[X_1,\ldots,X_j]]\) for \(n\in\mathbb N\), and suppose:
+\begin{enumerate}
+\item Every \(S_n\) is nonempty, and \(S_{n+1}\subset S_n\).
+\item Every coefficient of every series in every \(S_n\) has norm
+at most one.
+\item If \(f,g,h\in S_n\) and \(c\in P\) satisfies \(|c|\leq1\),
+then \(f+c(g-h)\in S_n\).
+\item For each \(n\) and every formal series \(f\), if for every finite
+set \(T\subset\mathbb N^j\) there exists \(g\in S_n\) with
+\([X^I]g=[X^I]f\) for all \(I\in T\), then \(f\in S_n\).
+\end{enumerate}
+Then \(\bigcap_{n\geq0}S_n\ne\varnothing\).
+This is the entire predicate \texttt{LinearlyCompact} in
+\texttt{CompleteValuedFields/GaussField.lean}, lines \(105\)--\(110\),
+with spherical completeness exactly as in
+\texttt{HahnEmbedding/AlgebraicMatroidGeometry.lean}, lines
+\(103\)--\(106\).  The integrality condition is retained to match the
+source; the preceding stronger theorem does not require it.
+When \(j=0\), the set of coefficient indices consists of the single
+zero multi-index.
+\end{theorem}
+
+
+\section{Proof of the linear compactness interface}
+\label{sec:pff-linear-compactness-proofs}
+
+\begin{proof}[Proof of Lemma~\ref{lem:pff-spherical-affine-cosets}]
+First, a nonempty affine subset \(C\subset K\) is a coset of an
+\(\mathcal O\)-submodule of \(K\).  Indeed, choose \(a\in C\) and put
+\(M=C-a\).  The affine condition gives \(0\in M\), closure under
+addition and negation by taking the scalar to be one, and closure under
+multiplication by every element of \(\mathcal O\).  Conversely, every
+such coset satisfies the affine condition.
+
+The \(\mathcal O\)-submodules of \(K\) are totally ordered by inclusion.
+To see this, suppose \(M\not\subset M'\), and choose
+\(t\in M\setminus M'\).  Then \(t\ne0\).  Every \(z\in M'\)
+satisfies \(|z|<|t|\): otherwise \(z\ne0\) and
+\(t=(t/z)z\in M'\), since \(|t/z|\leq1\).  Consequently
+\(z=(z/t)t\in M\).  This proves \(M'\subset M\).
+Two intersecting cosets of these submodules can be written with the
+same centre, so they too are comparable by inclusion.
+
+Let \(\mathscr C\) be the family in the statement.  If it is empty,
+zero belongs to its intersection.  Otherwise the finite intersection
+property and the preceding observation make it a nested family.
+If it has a least member, any point of that member lies in every
+member.  We may therefore suppose that for each \(C\in\mathscr C\)
+there exists \(C'\in\mathscr C\) with \(C'\subsetneq C\).
+Choose \(a'\in C'\) and \(y\in C\setminus C'\), and set
+\[
+ D_C=\{z\in K:|z-a'|\leq |y-a'|\}.
+\]
+This is a nonempty closed ball of positive radius.  Write
+\(C=a'+M\) and \(C'=a'+M'\).  Then
+\(y-a'\in M\setminus M'\).  The preceding norm argument shows
+\(C'\subset D_C\).  Also \(D_C\subset C\), because every element
+of norm at most \(|y-a'|\) is an \(\mathcal O\)-multiple of
+\(y-a'\).
+
+For finitely many of the balls \(D_C\), the corresponding finitely
+many smaller members \(C'\) have a least member.  That nonempty
+member is contained in all those balls.  Thus the closed balls
+\(D_C\) have the finite intersection property, and in particular
+intersect pairwise.  Spherical completeness gives a point in all
+\(D_C\).  Since \(D_C\subset C\) for each \(C\), this point lies
+in \(\bigcap\mathscr C\), as required.  The argument includes the
+trivial valuation, the zero submodule, unbounded submodules, and
+balls whose boundary is not attained by the value group.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pff-affine-product-compactness}]
+For a finite set \(J\subset\Lambda\), write
+\(C_J=\bigcap_{\lambda\in J}C_\lambda\), with
+\(C_\varnothing=K^I\).
+Consider partial assignments \(a:F\to K\), where \(F\subset I\),
+that have the following property:
+\[
+ \text{for every finite }J\subset\Lambda\text{ and }T\subset F,
+ \text{ there exists }x\in C_J\text{ with }x|_T=a|_T.
+ \tag{LC1}
+\]
+Here both \(J\) and \(T\) are finite.  The empty assignment has
+this property by the finite intersection property.  Order these
+assignments by extension.
+
+The union of a chain of such assignments again satisfies (LC1).
+Indeed, any finite set \(T\) in the union of their domains is
+contained in the domain of one member of the chain: choose a member
+for each of the finitely many coordinates, then take the largest of
+those finitely many members.  Apply (LC1) to that member and to the
+given finite \(J\).  An empty chain has the empty assignment as an
+upper bound.  Zorn's lemma therefore provides a maximal assignment
+\(a:F\to K\).
+
+Suppose that some \(q\in I\setminus F\) exists.  For finite
+\(J\subset\Lambda\) and \(T\subset F\), define
+\[
+ E_{J,T}=\{x_q:x\in C_J,\quad x|_T=a|_T\}\subset K.
+\]
+Each \(E_{J,T}\) is nonempty by (LC1) and affine over
+\(\mathcal O\).  For the latter assertion, intersections preserve
+the affine condition, fixing a coordinate to a prescribed value
+preserves it, and coordinate projection preserves it.  Explicitly,
+if three vectors have the prescribed value \(a_t\) at a coordinate
+\(t\), then \(f_t+c(g_t-h_t)=a_t\).
+
+The sets \(E_{J,T}\) have the finite intersection property.  For
+finitely many pairs \((J,T)\), their unions \(J_*\) and \(T_*\)
+are finite and
+\[
+ \varnothing\ne E_{J_*,T_*}\subset\bigcap E_{J,T}.
+\]
+Lemma~\ref{lem:pff-spherical-affine-cosets} gives
+\(b\in\bigcap_{J,T}E_{J,T}\).  Extend \(a\) by setting
+\(a_q=b\).  This extension satisfies (LC1): a finite coordinate
+set not containing \(q\) is covered by the old property, and a
+finite coordinate set containing \(q\) is covered by membership
+of \(b\) in \(E_{J,T\setminus\{q\}}\).  This contradicts
+maximality.  Hence \(F=I\).
+
+Fix \(\lambda\in\Lambda\).  Applying (LC1) with
+\(J=\{\lambda\}\) shows that the full assignment \(a\in K^I\)
+can be matched exactly on each finite set of coordinates by a point
+of \(C_\lambda\).  The stipulated finite-coordinate closedness
+gives \(a\in C_\lambda\).  This holds for every \(\lambda\),
+which proves the theorem.  For an empty \(\Lambda\), a zero
+assignment suffices; for empty \(I\), every nonempty
+\(C_\lambda\) is the singleton consisting of the empty assignment.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pff-linearly-compact-exact}]
+A formal power series over \(P\) is exactly its family of
+coefficients indexed by the set
+\(I=\mathbb N^j\), or equivalently the finitely supported maps
+from \(\operatorname{Fin}(j)\) to \(\mathbb N\).  No convergence
+condition is part of this identification.  Addition, subtraction,
+and scalar multiplication are coefficientwise.
+
+Take \(K=P\), \(\Lambda=\mathbb N\), and \(C_n=S_n\) under this
+identification.  The affine and finite-coordinate closedness
+conditions are exactly items three and four of the statement.
+The sets have the finite intersection property: for a nonempty
+finite set of indices, its largest index gives a nonempty set
+contained in their intersection; for the empty set of indices,
+the zero series witnesses nonemptiness of the whole space.
+Theorem~\ref{thm:pff-affine-product-compactness} now gives a series
+in every \(S_n\).
+
+No step used the integrality assumption, which explains the
+stronger preceding assertion while retaining every literal
+hypothesis of the source predicate.  When \(j=0\), a series is
+one scalar coefficient, so the same identification and argument
+apply without exception.  This establishes the full source
+conclusion, with no additional premise.
+\end{proof}
+
+\paragraph{Necessary hypotheses and scope controls.}
+Spherical completeness cannot be replaced by ordinary completeness
+in this result.  If a complete field is not spherically complete,
+take a nested family of nonempty closed balls with empty
+intersection.  Each ball is an affine valuation-ring coset.  On
+one coefficient coordinate every subset is closed under exact
+finite-coordinate matching.  For real-valued fields the family
+can be replaced by a countable nested subfamily: if the infimum
+of the radii is attained, a least ball already gives an
+intersection; otherwise choose radii decreasing to that infimum.
+Fixing a first ball and making an affine change of coordinates
+places all subsequent balls in the unit ball.  Thus even the
+integral, nested, one-coefficient version would fail over such
+a field.  The earlier explicit lattice counterexample supplies
+a complete nonspherical field with such a nested sequence.
+
+Finite-coordinate closedness is also necessary.  In \(K^{\mathbb N}\),
+let \(S_n\) consist of finitely supported sequences with integral
+coordinates whose coordinates numbered \(0,\ldots,n\) equal one.
+These sets are nonempty, nested, affine over \(\mathcal O\), and
+coefficientwise integral, but their total intersection is empty.
+For each fixed \(n\), the constant-one sequence can be matched on
+every finite coordinate set by a member of \(S_n\) and does not
+belong to \(S_n\).  This identifies exactly the omitted condition.
+Using the coefficients \([X^m]\) realizes the same example with
+one formal variable.  These controls also distinguish the present
+exact conclusion from the previously proved conclusions with an
+arbitrarily small loss in a coefficient bound.
+\endgroup

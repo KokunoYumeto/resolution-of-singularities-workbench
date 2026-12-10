@@ -1,0 +1,305 @@
+\chapter{Open comparison. Relative support and absorption}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname trdeg\endcsname{\operatorname{trdeg}}
+\expandafter\def\csname Aut\endcsname{\operatorname{Aut}}
+\expandafter\def\csname rk\endcsname{\operatorname{rk}}
+\expandafter\def\csname supp\endcsname{\operatorname{supp}}
+\expandafter\def\csname cl\endcsname{\operatorname{cl}}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname src\endcsname#1{\par\smallskip{\footnotesize Exact source: \nolinkurl{#1}.}\par\smallskip}
+\paragraph{Open comparison.}
+These earlier formulations have no surviving check event.
+The argument below is a working draft. No result of the main
+text relies on its acceptance. The minimum argument below is restricted to a nonempty point space. For the empty case the unrestricted minimum assertion fails by the counterexample on p.~\pageref{lem:mu-bound}. Compare the revised proof on p.~\pageref{thm:sc-complete-absorbing-word}.
+\par\medskip
+\renewcommand{\thetheorem}{\thechapter.\arabic{theorem} (draft)}
+\section{Field independence and the two extension operations}
+
+We fix an algebraically closed field $\kappa$ of infinite transcendence degree
+over a subfield $k$.  For a subset $A\subset\kappa$, we write $\acl(A)$ for the
+relative algebraic closure of $k(A)$ in $\kappa$.  We only use sets of finite
+transcendence degree.  We put
+\[
+ d(C/A)=\trdeg_{k(A)}k(A,C),\qquad
+ C\ind_A B\quad\Longleftrightarrow\quad d(C/A)=d(C/A\cup B).
+\]
+Replacing any set by its algebraic closure does not change these numbers.
+Symmetry, transitivity, monotonicity on either side, and the usual base-change
+rules follow by subtracting terms in the transcendence-degree formula for a
+tower.  For example, transitivity follows from
+\[
+ d(C/A)-d(C/A\cup B\cup D)
+ =[d(C/A)-d(C/A\cup B)]
+  +[d(C/A\cup B)-d(C/A\cup B\cup D)],
+\]
+whose two summands are nonnegative.  We use this calculation whenever we
+combine independent parameter blocks.
+
+See the argument on p.~\pageref{lem:sc28-small-subfield-extension}.
+\src{Desingularization/HahnEmbedding/AlgEquivExtension.lean:1--52}
+
+See the argument on p.~\pageref{lem:field-stat}.
+\src{Desingularization/HahnEmbedding/TensorProductDomain.lean:1--92;
+Desingularization/HahnEmbedding/LinearDisjointClosure.lean:1--142;
+Desingularization/HahnEmbedding/LinearIndepWithCoeffsIn.lean:9--45;
+Desingularization/HahnEmbedding/AlgebraicMatroidClosureField.lean:1--137}
+
+\section{The complete move-system interface}
+
+We now fix a group $\mathcal A$ acting on sets $Y$ and $\Xi$, a map
+$\xi:Y\to\Xi$, a homomorphism
+$r:\mathcal A\to\Aut_k(\kappa)$, a subfield $L_x\subset\kappa$ containing
+$k$ for every $x\in\Xi$, a normal subgroup $G_0\triangleleft\mathcal A$,
+and moves
+\[
+ M_{i,\epsilon}(a):Y\longrightarrow Y,
+ \qquad i\in I,\quad\epsilon\in\{+,-\},\quad a\in\kappa^N.
+\]
+We call $a$ \emph{legal at $y$} when its $N$ coordinates are algebraically
+independent over $L_{\xi(y)}$.  We use exactly the following properties.
+\begin{enumerate}[label=(\arabic*)]
+\item $\xi(gy)=g\xi(y)$, $r(g)L_x=L_{gx}$, and every $L_x$ has finite
+  transcendence degree over $k$.  If $gx=x$, then $r(g)$ fixes $L_x$
+  pointwise.
+\item Every element of $G_0$ acts trivially on $\Xi$ and has residue
+  automorphism $1$.  The group $G_0$ is transitive on each fiber of $\xi$,
+  and $\mathcal A$ is transitive on $Y$.
+\item If $\sigma\in\Aut_k(\kappa)$ fixes $L_{\xi(y)}$, there is
+  $g\in\mathcal A$ such that $gy=y$ and $r(g)=\sigma$.
+\item For legal $a$ at $y$, we have
+  $gM_{i,\epsilon}(a)y=M_{i,\epsilon}(r(g)a)gy$;
+  the tuple $a$ is legal at $M_{i,\epsilon}(a)y$;
+  $L_{\xi(M_{i,\epsilon}(a)y)}\subset L_{\xi(y)}(a)$; and
+  $M_{i,-\epsilon}(a)M_{i,\epsilon}(a)y=y$.
+\item There is one integer $n$ such that the following holds for all
+  $y,z\in Y$.  If the stabilizer of $y$ fixing some finite-rank set
+  pointwise through $r$ fixes $z$, then there is a set $T$ of rank at most
+  $n$ over $L_{\xi(y)}$ such that the stabilizer of $y$ fixing $T$
+  pointwise fixes $z$.  We can take $T$ closed for algebraic dependence
+  over $L_{\xi(y)}$.
+\item For each $i$, if the concatenation of $a,b\in\kappa^N$ is independent
+  over $L_{\xi(y)}$, then there is $m\in L_{\xi(y)}(a,b)^N$ such that
+  $(a,m)$ is independent over $L_{\xi(y)}$ and
+  $M_{i,+}(b)M_{i,+}(a)y=M_{i,+}(m)y$.
+\end{enumerate}
+The equality in (1) follows from the one-sided inclusion in the source by
+applying it also to $g^{-1}$.  The formulation in (5) is precisely the source
+bound; it is not an assumption of uniformly bounded cardinality of a
+supporting set.
+
+A word $u=(\ell_1,\ldots,\ell_q)$ consists of letters
+$\ell_j=(i_j,\epsilon_j)$.  For an array
+$a=(a_1,\ldots,a_q)\in(\kappa^N)^q$, we write
+\[
+ W_u(a)y=M_{\ell_q}(a_q)\cdots M_{\ell_1}(a_1)y.
+\]
+We call $a$ generic over $B$ when all $qN$ of its entries are algebraically
+independent over $k(B)$.  If $L_{\xi(y)}\subset B$, induction on the letters
+shows that every move is legal, that the defining field of every intermediate
+point is contained in $L_{\xi(y)}(a_1,\ldots,a_q)$, and that
+\[
+ gW_u(a)y=W_u(r(g)a)gy.                                    \tag{2.1}
+\]
+Indeed, at the next letter the new block is independent over the field
+generated by the earlier blocks; property (4) both makes the move legal and
+preserves the field containment.  This proves all three assertions by
+induction.  In particular, elements of $G_0$ commute with generic word
+evaluations on the relevant fibers.
+\src{Desingularization/HahnEmbedding/MoveSystem.lean:8--47,144--146;
+Desingularization/HahnEmbedding/WordSupportRelativeRank.lean:13--35}
+
+\section{The invariant which chooses an absorbing word}
+
+\begin{definition}\label{def:sc28-relative-support}
+A set $D\subset\kappa$ supports $z$ under the stabilizer of $y$ if
+\[
+ gy=y,\quad r(g)|_D=1\quad\Longrightarrow\quad gz=z.
+\]
+For a word $u$ we let $\mu(u)$ be the minimum of $d(T/B)$ over all choices
+of $y,B,a,T$ such that $B,T$ have finite rank,
+$L_{\xi(y)}\subset B$, $a$ is generic over $B$, and $B\cup T$ supports
+$W_u(a)y$ under the stabilizer of $y$.
+\end{definition}
+
+Take a nonempty set of points in the argument below. The minimum exists by well ordering and these minima are bounded integers, so a maximum exists. See the correction on p.~\pageref{lem:sc-word-support-rank-nonempty}.
+
+\begin{lemma}[Moving a minimum support away from prescribed data]\label{lem:sc28-minimum-support-placement}
+Fix a word $v$, a point $y$, and a finite-rank set $E$.  There is a tuple
+realizing $\mu(v)$ at $y$, with base $B_0\supset L_{\xi(y)}$, such that
+\[
+ B_0\ind_{L_{\xi(y)}}E.
+\]
+\end{lemma}
+\begin{proof}
+We first choose any tuple realizing $\mu(v)$.  Transitivity of $\mathcal A$
+on $Y$ moves its base point to $y$.  Its supports, arrays, and fields move
+through $r(g)$, which preserves every rank and support condition.  We then
+apply independent placement in Lemma~\ref{lem:field-stat} to its base $B_0$
+over $L_{\xi(y)}$, avoiding $E$.  Property (3) lifts that field automorphism
+to an element fixing $y$.  Moving the tuple by this lift preserves its
+minimum rank and gives the asserted independence.
+\end{proof}
+
+\begin{lemma}[Matching generic evaluations]\label{lem:match}
+If $a,a'$ are generic arrays for the same word $v$ over $B$ and
+$L_{\xi(y)}\subset B$, there is $g\in\mathcal A$ fixing $y$, such that
+$r(g)$ fixes $\acl(B)$ pointwise and
+\[
+ gW_v(a)y=W_v(a')y.
+\]
+\end{lemma}
+\begin{proof}
+The coordinate map $a\mapsto a'$ gives an isomorphism of rational function
+fields over $\acl(B)$.  We extend it to $\kappa$ by the first lemma, lift it
+by (3), and apply (2.1).
+\end{proof}
+\src{Desingularization/HahnEmbedding/WordSupportRelativeRank.lean:37--107}
+
+\section{The rank comparison which absorbs one move}
+
+\begin{proposition}\label{prop:one-move}
+Choose a word $u$ with maximal $\mu(u)$.  Fix $i,y,c,B$ where $c$ is legal
+at $y$, the finite-rank set $B$ contains $L_{\xi(y)}$ and all entries of $c$,
+and fix an array $a_1$ generic over $B$.  There is a finite-rank set
+$B_3\supset B$, over which $a_1$ remains generic, such that for any arrays
+$a,a'$ generic over $B_3$, there is $g\in\mathcal A$ satisfying
+\[
+ gy=y,\quad r(g)|_{B_3}=1,\qquad
+ gW_u(a)y=W_u(a')M_{i,+}(c)y.                              \tag{4.1}
+\]
+\end{proposition}
+\begin{proof}
+We give the parameter choices and both rank inequalities explicitly.
+Choose $b\in\kappa^N$ generic over $B$ together with the entries of $a_1$,
+and put
+\[
+ y_0=M_{i,-}(b)y,\qquad y=M_{i,+}(b)y_0,
+ \qquad L_0=L_{\xi(y_0)}.
+\]
+Then $L_0\subset\acl(L_{\xi(y)}\cup b)$.  Exchange of the independent
+blocks shows that $(b,c)$ is independent over $L_0$: the inverse move makes
+$b$ legal at $y_0$, while $c$ is independent over $L_{\xi(y)}(b)$ because
+$b$ was chosen independent over $L_{\xi(y)}(c)$.  Property (6) therefore
+gives a tuple $m$ such that
+\[
+ (b,m)\text{ is independent over }L_0,\quad
+ m\subset\acl(B\cup b),\quad
+ M_{i,+}(m)y_0=M_{i,+}(c)y.                                \tag{4.2}
+\]
+Here and below writing a tuple inside a set denotes its coordinate set.
+
+Let $v$ be the word which first applies $(i,+)$ and then $u$.
+We take a realization $(B_0,a_0,T_0)$ of $\mu(v)$ at $y_0$, chosen so that
+\[
+ B_0\ind_{L_0}E,
+ \qquad E=B\cup b\cup a_1.
+\]
+We set $B_3=B\cup b\cup B_0$.  This set has finite rank and contains $B$.
+Independence gives two specific facts needed below: $a_1$ remains generic
+over $B_3$, and both $b$ and $m$ are generic over $B_0$.  To check them,
+we use $L_0\subset\acl(B\cup b)$ and $b,m\subset\acl(B\cup b)$.
+Since $B_0\ind_{L_0}E$, base monotonicity lets us replace $L_0$ by any
+intermediate base inside $\acl(E)$; thus adjoining $B_0$ cannot create a
+new dependence in a tuple already generic over such a base.  Apply this
+first to $a_1$ over $B\cup b$, and then to $b,m$ separately over $L_0$.
+
+For any $a,a'$ generic over $B_3$, the concatenated arrays $(b,a)$ and
+$(m,a')$ are therefore generic over $B_0$.  Lemma~\ref{lem:match} supplies
+two stabilizer elements: first we move the chosen realization $a_0$ to
+$(b,a)$, and then we move $(b,a)$ to $(m,a')$.  Transporting the support
+$T_0$ by the first element yields a set $T$ such that
+\[
+ \begin{split}
+  z&=W_u(a)y\quad\text{is supported by }B_0\cup T
+          \text{ under }\mathcal A_{y_0},\\
+  z'&=W_u(a')M_{i,+}(c)y=g_1z,
+ \end{split}                                               \tag{4.3}
+\]
+where $g_1y_0=y_0$, $\sigma_1=r(g_1)$ fixes $\acl(B_0)$ pointwise,
+and
+\[
+ d(T/B_0)=d(\sigma_1T/B_0)=\mu(v).
+\]
+The set $B_0\cup\sigma_1T$ supports $z'$ under $\mathcal A_{y_0}$.
+
+We next compare these supports with the enlarged base $B_3$.
+An element fixing $y$ and $B_3$ fixes $y_0=M_{i,-}(b)y$, by covariance of
+the legal inverse move.  Thus $(y,B_3,a,T)$ is admissible in the definition
+of $\mu(u)$, giving
+\[
+ \mu(u)\leq d(T/B_3).
+\]
+Likewise, an element fixing $M_{i,+}(c)y$ and $\acl(B_3)$ fixes $y$,
+because it fixes the legal parameter $c$ and we can undo that move; it
+then fixes $y_0$ by fixing $b$.  Since the defining field of
+$M_{i,+}(c)y$ lies in $\acl(B_3)$, we obtain
+\[
+ \mu(u)\leq d(\sigma_1T/B_3).
+\]
+On the other hand, rank decreases when we enlarge a base, and maximality
+of $u$ gives $\mu(v)\leq\mu(u)$.  Both inequalities must consequently be
+equalities:
+\[
+ d(T/B_3)=d(T/B_0),\qquad
+ d(\sigma_1T/B_3)=d(\sigma_1T/B_0).                        \tag{4.4}
+\]
+These are exactly $T\ind_{\acl(B_0)}B_3$ and
+$\sigma_1T\ind_{\acl(B_0)}B_3$.
+
+Stationarity in Lemma~\ref{lem:field-stat} now provides an automorphism
+$\tau$ fixing $B_3$ pointwise and agreeing with $\sigma_1$ on $T$.
+Property (3) lifts it to $g\in\mathcal A$ fixing $y$.  Such a $g$ fixes
+$y_0$ as above.  The element $g_1^{-1}g$ fixes $y_0$ and has residue
+automorphism equal to the identity on $B_0\cup T$: this is clear on
+$B_0\subset B_3$, and follows on $T$ from $\tau|_T=\sigma_1|_T$.
+The support property in (4.3) yields $g_1^{-1}gz=z$.  Hence $gz=z'$, which
+is (4.1).
+\end{proof}
+\src{Desingularization/HahnEmbedding/WordSupportRelativeRank.lean:114--218}
+
+\section{The absorbing word, including its uniformity on a whole fiber}
+
+\begin{theorem}[Absorbing word]\label{thm:absorbing}
+There is a word $u$ with the following property.  For every $i,y,c,B$ as in
+Proposition~\ref{prop:one-move}, we have both statements:
+\begin{enumerate}[label=(\roman*)]
+\item for every $a$ generic over $B$, there is $a'$ generic over $B$ such
+  that, for every $y'$ with $\xi(y')=\xi(y)$,
+  \[
+    W_u(a)y'=W_u(a')M_{i,+}(c)y';
+  \]
+\item for every $a'$ generic over $B$, there is $a$ generic over $B$ with
+  the same equality for every $y'$ in that fiber.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+We use a maximizer of $\mu$.  For (i), apply the preceding proposition
+with $a_1=a$ and then use the pair of arrays $(a,a)$.  We obtain an element
+$g$ fixing $y$ and $B$, with
+\[
+ gW_u(a)y=W_u(a)M_{i,+}(c)y.
+\]
+Applying $g^{-1}$ and using (2.1), while $r(g)$ fixes $c$, gives the desired
+equality at $y$ with $a'=r(g^{-1})a$.  This new array is still generic
+over $B$ because $r(g)$ fixes $B$ pointwise.
+
+For (ii), start with $a_1=a'$ and again use the equal pair $(a',a')$.
+Covariance rewrites the resulting equality as
+\[
+ W_u(r(g)a')y=W_u(a')M_{i,+}(c)y,
+\]
+so we take $a=r(g)a'$.
+
+Finally, for any $y'$ with the same index as $y$, choose $h\in G_0$ such
+that $hy=y'$.  It fixes every parameter through $r(h)=1$.
+Covariance of the move and of the generic word evaluations transports the
+equality at $y$ to the same equality at $y'$.  The same two arrays therefore
+work on the whole fiber; no additional choice depending on $y'$ is made.
+\end{proof}
+\src{Desingularization/HahnEmbedding/WordSupportRelativeRank.lean:220--256;
+Desingularization/HahnEmbedding/AbsorbingWord.lean:8--22}
+\endgroup

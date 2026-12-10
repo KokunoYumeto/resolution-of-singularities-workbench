@@ -1,0 +1,199 @@
+\chapter{Extending a word of moves}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\expandafter\def\csname mm\endcsname{\mathfrak m}
+\expandafter\def\csname HH\endcsname{\mathcal H}
+\expandafter\def\csname res\endcsname{\operatorname{res}}
+\expandafter\def\csname src\endcsname#1{\par\smallskip{\footnotesize Exact formal source: \nolinkurl{#1}.}\par\smallskip}
+\section*{Inputs and attribution}
+The anonymous Resolution author's stable-chart proof uses an equivariant extension of a generic word before applying its additive-cover construction. We supply that extension and its actual specialized point letters. The formal mathematical source is \emph{Resolution}, commit \nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}; the anonymous author receives mathematical proof credit. GPT-6 Astra (OpenAI), ChatGPT Pro mode, this run, supplies the source-exposed English expansion and the explicit checks of uniform versus pointwise closeness and of parameter preservation. No new theorem or historical priority is asserted. This component belongs in the single consolidated RES paper.
+
+We use the proved components \emph{Henselian transport and specialization of word relations}, \emph{Simultaneous henselian data for a word and its inverse}, and \emph{The simple-root generation of its Gauss families}. We retain their exact definitions and refer to them by the short names Transport, Setup, and Generation. Their status as AI-authored source-exposed expositions is explicit; they are not human-literature provenance. The exact reusable results are Transport Theorems 3.3, 4.2, 6.2 and Proposition 7.3; Setup Theorem 4.2 and Proposition 4.3; and Generation Corollary 3.2.
+
+Let $k\subset K$ be a finitely generated field extension with a nontrivial real-valued nonarchimedean norm $v$ trivial on $k$. Let $\kappa\supset k$ be algebraically closed with infinite transcendence degree, and put $\HH=\kappa((t^{\mathbb R}))$. Write $Y$ for the classes of isometric $k$-embeddings $P:K\to\HH$ under
+\[
+ P\sim Q\quad\Longleftrightarrow\quad
+ \exists\,0\leq\eta<1\quad |P(f)-Q(f)|\leq\eta v(f)
+ \quad\text{for every }f\in K.
+ \tag{0.1}
+\]
+A graded fiber identifies embeddings with the same leading terms, meaning the weaker pointwise inequalities $|P(f)-Q(f)|<v(f)$ for every nonzero $f$. Its residue-field image is denoted $L_y\subset\kappa$. It is unchanged within the fiber and has finite transcendence degree over $k$.
+
+The already constructed attached move system has a transitive ambient isometry group $\mathcal A$, residue action $g\mapsto\bar g\in\operatorname{Aut}_k(\kappa)$, and a normal subgroup $\mathcal A^+$ with trivial residue action, transitive on each graded fiber. The stabilizer of $y$ induces every automorphism of $\kappa$ fixing $L_y$. These are the precise previously proved move-system clauses, not additional conclusions of the present construction.
+
+Fix a balanced word shape $w(\alpha,s)$ with $q$ auxiliary parameters. For $\alpha$ algebraically independent over $L_y$, it is legal, preserves the graded fiber, and is additive in $s$. Setup and Generation give simultaneous endpoint data $P_0,W,W'$, reference constants $(\alpha_0,s_0)$ jointly generic over $L_{[P_0]}$, and a polynomial $U\in\OO_K[X_1,\ldots,X_q]$ of Gauss norm one. The denominator is independent of the last, flow parameter. We write
+\[
+ T(P,c)=E_{P,c}\circ W,\qquad T'(P,c)=E_{P,c}\circ W'
+ \tag{0.2}
+\]
+for the two transported embeddings whenever $P$ is isometric, $|c_i|\leq1$, and $|U(P,c)|=1$. They preserve leading terms, are inverse at a fixed admissible parameter tuple, and have the uniform relative contraction and ambient covariance established in Transport. Their endpoint values represent the reference word and its inverse.
+
+\section{Reduction of the denominator and the class map}
+\begin{lemma}[The denominator on a graded fiber]\label{lem:sc31-reduced-denominator}
+For $y\in Y$, choose a representative $P$ and define
+\[
+ u_y(X)=\sum_m\res\bigl(P(U_m)\bigr)X^m\in L_y[X].
+ \tag{1.1}
+\]
+This polynomial is independent of the representative and is unchanged when $y$ is replaced by any point in its graded fiber. It is nonzero. Its evaluation satisfies
+\[
+ u_{gy}(\bar g\alpha)=\bar g\bigl(u_y(\alpha)\bigr).
+ \tag{1.2}
+\]
+If $u_y(\alpha)\ne0$, then $(P,(C\alpha,Cs))$ is admissible for every $s\in\kappa$, where $C$ denotes constant Hahn series.
+\end{lemma}
+\begin{proof}
+Every coefficient $U_m$ is integral. Embeddings with the same leading terms have the same residues on integral elements: their difference has norm less than one whenever the element has norm at most one. This proves both independence assertions and places each coefficient in $L_y$. The Gauss norm of $U$ is one, so one of its finitely many coefficients has norm one. Its image under any isometric $P$ has nonzero residue; thus $u_y\ne0$. Ambient isometries induce $\bar g$ on residues, giving (1.2) term by term. Finally $U(P,C\alpha)$ has norm at most one and residue $u_y(\alpha)$. Its residue is nonzero, so its norm is one; the constant parameter tuple is bounded. This is precisely admissibility.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/ClassMap.lean:valuation_coeff_denominator_le_one; reducedDenominator; aeval_reducedDenominator_eq_coeff_zero; aeval_reducedDenominator_smul; ClassMapAdditivity.lean:reducedDenominator_ne_zero}
+
+\begin{proposition}[A well-defined covariant class map]\label{prop:sc31-class-map}
+On the domain $u_y(\alpha)\ne0$, set
+\[
+ F_{\alpha,s}(y)=[T(P,(C\alpha,Cs))].                 \tag{1.3}
+\]
+It is independent of the representative $P$, preserves the graded fiber, and obeys
+\[
+ F_{\bar g\alpha,\bar g s}(gy)=gF_{\alpha,s}(y).
+ \tag{1.4}
+\]
+More generally, any admissible tuple $c$ with the same coordinate residues as $(\alpha,s)$ gives the same class in (1.3). Outside the nonvanishing domain we may set $F_{\alpha,s}(y)=y$; no word property is asserted there.
+\end{proposition}
+\begin{proof}
+If $P\sim Q$, choose one constant $\eta<1$ as in (0.1). The uniform relative contraction of Transport gives
+\[
+ |T(P,c)(f)-T(Q,c)(f)|\leq\eta v(f)
+\]
+at a common admissible tuple, so the two classes coincide. Any finite tuple $c$ with the specified residues differs from $(C\alpha,Cs)$ by a single bound $\delta<1$: take the maximum of the finitely many coordinate differences. The same contraction theorem then bounds the transported difference by $\delta v(f)$ for every $f$. Combining representative and parameter changes uses $\max(\eta,\delta)<1$. This proves both independence assertions without replacing a uniform bound by pointwise closeness over an infinite set.
+
+Each transported embedding has the same leading terms as its input, proving preservation of the graded fiber. For covariance, the exact transport identity gives
+\[
+ g\circ T(P,c)=T(g\circ P,gc).
+\]
+The residues of $g(C\alpha_i)$ and $g(Cs)$ are $\bar g\alpha_i$ and $\bar gs$. The finitely many differences from their constant representatives have a common bound less than one. Apply the established parameter-independence assertion and (1.2). This proves (1.4), including for ambient isometries which do not preserve the chosen constant coefficient field pointwise.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/ClassMap.lean:classMap_eq_mkPointClassOver_transportedPoint; norm_aut_C_sub_C_toAut_lt_one; classMap_smul}
+
+\section{From generic identities to actual fiber permutations}
+\begin{lemma}[Agreement at jointly generic parameters]\label{lem:sc31-joint-generic-agreement}
+If $(\alpha,s)$ is algebraically independent over $L_y$, then
+\[
+ F_{\alpha,s}(y)=w(\alpha,s)y.                         \tag{2.1}
+\]
+\end{lemma}
+\begin{proof}
+At the reference point and reference tuple, the evaluation map is the identity on the closed localization, so its endpoint is $W$. By construction this gives (2.1) there. Choose an ambient isometry sending the reference class to $y$. Its residue automorphism sends the reference tuple to a jointly generic tuple over $L_y$. Any two tuples of this finite length algebraically independent over $L_y$ are conjugate by an automorphism of $\kappa$ fixing $L_y$: identify their rational function fields, complete corresponding transcendence bases, and extend to their algebraic closures. The complementary bases have equal cardinality because the lengths removed are the same finite integer. The stabilizer-lift clause supplies an ambient isometry fixing $y$ and inducing this automorphism. Composing the two isometries sends the reference class and tuple to $y,(\alpha,s)$. Both the class map, by Proposition~\ref{prop:sc31-class-map}, and the legal word, letter by letter, are covariant under that composition. Transporting the reference equality proves (2.1).
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/GenericClassMap.lean:classMap_basePoint_eq_evalShape; classMap_eq_evalShape_of_isGenericOver; smul_evalShape}
+
+\begin{theorem}[Additivity on the entire nonvanishing domain]\label{thm:sc31-class-additivity}
+Whenever $u_y(\alpha)\ne0$, we have
+\[
+ F_{\alpha,s+t}(y)=F_{\alpha,s}(F_{\alpha,t}(y)),
+ \qquad F_{\alpha,0}(y)=y.                            \tag{2.2}
+\]
+Consequently $F_{\alpha,-s}$ is the inverse of $F_{\alpha,s}$ on that graded fiber. If $\alpha$ alone is algebraically independent over $L_y$, then (2.1) holds for every $s\in\kappa$.
+\end{theorem}
+\begin{proof}
+Choose $(\beta,a,b)$ jointly algebraically independent over $L_y$. The tuples $(\beta,a)$, $(\beta,b)$ and $(\beta,a+b)$ are each algebraically independent: the substitutions retain independent coordinates, and the change from $(a,b)$ to $(a+b,b)$ is an invertible linear change. Lemma~\ref{lem:sc31-joint-generic-agreement} and the generic word's additive identity therefore give
+\[
+ F_{\beta,a+b}(y)=F_{\beta,a}(F_{\beta,b}(y)).          \tag{2.3}
+\]
+The intermediate point has the same graded fiber, so the same defining field and denominator apply throughout. A jointly algebraically independent tuple has no nonzero polynomial relations over $L_y$. It can therefore be specialized to $(\alpha,s,t)$ in the sense required by Transport Theorem 6.2. The two sides of (2.3) are finite words whose last parameters are the polynomial expressions $a+b,a,b$. All denominator values are nonzero before and after specialization. That theorem proves the first equality of (2.2) for the arbitrary target parameters.
+
+We verify the zero identity separately; additivity alone would only make $F_{\alpha,0}$ idempotent. For generic $\beta$, choose $a$ generic over $L_y(\beta)$. The word maps at $a$ and $-a$ are inverses, and Lemma~\ref{lem:sc31-joint-generic-agreement} identifies both with their class maps. The first equality of (2.2), now proved, gives $F_{\beta,0}(y)=y$. One more specialization, from generic $\beta$ to $\alpha$, carries the single zero-parameter word to the empty word. This proves the zero identity and therefore both inverse identities.
+
+Finally fix an independent $\alpha$ and arbitrary $s$. Choose $a$ transcendental over the field generated by $L_y,\alpha,s$. Both $(\alpha,a)$ and $(\alpha,s-a)$ are jointly independent. The first equality of (2.2) and the two generic agreements give
+\[
+ F_{\alpha,s}(y)
+ =F_{\alpha,a}(F_{\alpha,s-a}(y))
+ =w(\alpha,a)w(\alpha,s-a)y
+ =w(\alpha,s)y.
+\]
+The middle agreement is valid because the first word preserves the graded fiber. This proves the final assertion without presupposing genericity of the flow parameter.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/ClassMapAdditivity.lean:classMap_add; classMap_zero; classMap_eq_evalShape_of_algebraicIndependent; FiberPermutation.lean:classMap_neg_classMap}
+
+\begin{proposition}[Finite support of the fiber permutations]\label{prop:sc31-finite-support-permutation}
+For $u_y(\alpha)\ne0$, the map $F_{\alpha,s}$ on the graded fiber of $y$ is a permutation commuting with the action of $\mathcal A^+$. In the stabilizer of $y$, it is fixed by every element whose residue action fixes all entries of $\alpha$ and $s$. Thus it belongs to the source's finite-rank-support subgroup, with support contained in those finitely many constants.
+\end{proposition}
+\begin{proof}
+The inverse is $F_{\alpha,-s}$ by Theorem~\ref{thm:sc31-class-additivity}. The denominator is the same at every point of the fiber, so both maps are defined throughout it. If $g\in\mathcal A^+$, its residue action is the identity, and (1.4) reads $F_{\alpha,s}(gz)=gF_{\alpha,s}(z)$. The same identity proves invariance under the stated stabilizer elements. A finite set has finite transcendence rank, so this is precisely the required support condition. We have checked commutation and support separately; neither follows merely from the existence of the permutation.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/FiberPermutation.lean:fiberPerm; fiberPerm_mem_finiteRankSupportSubgroup}
+
+\begin{theorem}[The equivariant word extension]\label{thm:sc31-equivariant-extension}
+For $u_y(\alpha)\ne0$, let $h_y(\alpha,s)$ be the fiber permutation of Proposition~\ref{prop:sc31-finite-support-permutation}; elsewhere put it equal to the identity. Then $(u,h)$ is the exact equivariant extension required by the additive-cover construction. In particular it agrees with the generic word, is covariant under all ambient isometries, and every identity between finite signed integer products of its values persists under a specialization preserving all polynomial relations over $L_y$, provided all participating denominator values remain nonzero.
+\end{theorem}
+\begin{proof}
+Nonzero denominators, their consistency within a fiber, and covariance are Lemma~\ref{lem:sc31-reduced-denominator}. Agreement with the generic word for every flow parameter is the last assertion of Theorem~\ref{thm:sc31-class-additivity}. The action at every point of the fiber is the same class-map formula by definition, and Proposition~\ref{prop:sc31-class-map} gives full ambient covariance. Proposition~\ref{prop:sc31-finite-support-permutation} places the values in the required group.
+
+It remains to check the specialization assertion at group level. An integer power is a finite repeated product; a negative power uses the inverse $F_{\alpha,-s}$. Hence each finite signed product, evaluated at any point $z$ of the fiber, is an actual finite word in transported class maps with polynomial parameter expressions. If the original product identity holds as a permutation, it holds at this $z$. Its fiber field is $L_y$, and its denominator is $u_y$, by Lemma~\ref{lem:sc31-reduced-denominator}. Transport Theorem 6.2 therefore specializes the identity at $z$. Since $z$ was arbitrary, the specialized permutations agree everywhere on the fiber. This proves the full signed-product condition, rather than only a one-letter or generic-parameter version.
+\end{proof}
+\src{SemistableReduction/EquivariantFamilies/EquivariantClassMapExtension.lean:WordBaseData.exists_extendsEquivariantly_classMap; FiberGroupPowers.lean}
+
+\section{Actual letters at semi-invariant constants}
+We now use the additional exact cancellation in Setup Proposition 4.3. Suppose $\omega\in K$ is multiplied under every ordinary positive move by a factor depending only on that move's parameter, and is fixed by the distinguished additive move. Balancedness gives
+\[
+ W(\omega)=P_0(\omega)=W'(\omega).                   \tag{3.1}
+\]
+
+\begin{lemma}[Parameters fixed by both endpoints]\label{lem:sc31-fixed-rational-parameters}
+If $\alpha_1,\ldots,\alpha_q\in k(\omega)$, then
+\[
+ W(\alpha_i)=P_0(\alpha_i)=W'(\alpha_i).
+\]
+At every admissible $(P,c)$, both $T(P,c)$ and $T'(P,c)$ therefore take $\alpha_i$ to $P(\alpha_i)$.
+\end{lemma}
+\begin{proof}
+Two $k$-field homomorphisms agreeing at $\omega$ agree on every rational expression in $\omega$, with its nonzero denominator, and hence on $k(\omega)$. This gives the endpoint equalities. Applying $E_{P,c}$ to $W(\alpha_i)=P_0(\alpha_i)$ gives $T(P,c)(\alpha_i)=P(\alpha_i)$, because the evaluation map sends the original coefficient copy to $P$. The same argument applies to $W'$.
+\end{proof}
+\src{SemistableReduction/GoodOpenLoci/ParamsSnoc.lean:eq_of_mem_adjoin_singleton; EquivariantFamilies/RealizationFromHenselianSetup.lean:transportedPoint_apply_of_terminalPoint_eq}
+
+\begin{theorem}[The specialized word gives inverse henselian point letters]\label{thm:sc31-specialized-point-letters}
+Let $\alpha_i\in k(\omega)$ with $v(\alpha_i)\leq1$. Suppose
+\[
+ u_{[P]}\bigl(\res(P(\alpha_1)),\ldots,\res(P(\alpha_q))\bigr)\ne0
+ \quad\text{for every isometric }P.
+ \tag{3.2}
+\]
+Then there are one-parameter henselian point actions $\ell,\ell^{-}$ preserving leading terms and exactly inverse at every parameter of norm at most one. Their actions are
+\[
+ \begin{split}
+ \ell(P,t)&=T(P,(P\alpha,t)),\\
+ \ell^{-}(P,t)&=T'(P,(P\alpha,t)).
+ \end{split}                                         \tag{3.3}
+\]
+For $|t|\leq1$ their induced point class is
+\[
+ [\ell(P,t)]
+ =h_{[P]}\bigl(\res(P\alpha),\res(t)\bigr)[P].       \tag{3.4}
+\]
+They fix every element satisfying the same ordinary-move semi-invariant and distinguished-move invariance conditions as $\omega$.
+\end{theorem}
+\begin{proof}
+Every entry of $(P\alpha,t)$ has norm at most one. The residue of $U(P,P\alpha)$ is exactly the nonzero expression in (3.2). Thus its norm is one, and (3.3) is admissible. Evaluating at the reference embedding also gives $v(U(\alpha))=1$. Transport Proposition 7.3, applied separately to the two finite integral-generator endpoint presentations in Setup, produces actual henselian point actions with the formulas (3.3). This step uses its proved scale-one full-valuation-ring division and not an unproved assertion about arbitrary implicit functions. Each transported embedding preserves leading terms, so both actions do too.
+
+For the inverse identity, put $Q=\ell(P,t)$. Lemma~\ref{lem:sc31-fixed-rational-parameters} gives $Q(\alpha_i)=P(\alpha_i)$ for every $i$. Therefore the parameter tuple used by $\ell^{-}(Q,t)$ is exactly the tuple used by $\ell(P,t)$, rather than merely a tuple with the same residues. The endpoint inverse identity at this common tuple gives
+\[
+ \ell^{-}(\ell(P,t),t)=P.
+\]
+The other composition is identical, using the endpoint equality for $W'$. This explains the role of the condition $\alpha_i\in k(\omega)$: an inverse transport at a fixed tuple does not by itself prove an inverse after the tuple is recomputed from a changed point.
+
+Finally each coordinate of $(P\alpha,t)$ differs by norm less than one from its constant residue representative. There are finitely many coordinates, so a single bound less than one controls them all. Proposition~\ref{prop:sc31-class-map} gives (3.4). For any additional element $f$ with the stated semi-invariant and fixed-element conditions, Setup Proposition 4.3 yields $W(f)=P_0(f)=W'(f)$. Evaluating these two equalities proves that both letters fix $P(f)$ at every admissible point and parameter.
+\end{proof}
+\src{SemistableReduction/GoodOpenLoci/ParamsSnoc.lean:specWordAtSemiInvariant_of_exists_setup, lines 100--186; PointwiseWordDefs.lean:WordAtAdjoinConstantsPointwise, SpecWordAtSemiInvariant}
+
+\section*{Remaining scope}
+We have supplied the actual equivariant-extension and semi-invariant point-letter interfaces used by the earlier abstract global-word theorem. A bounded nonwriter review completed at 20:01:57 UTC on 8 December 2026 accepted all eight statements at their explicit predecessor interfaces. The integral flow-letter component now writes the finite rational-function frame and normalized integral correspondence matrices and has its own bounded mathematical review. The actual geometric chart tower and corank induction remain explicit obligations of the complete SC proof. The nearest-human-literature and paper-wide provenance audits remain open. No kernel compilation or posting readiness is claimed.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p52-anon} Anonymous Resolution author, \emph{Resolution}, formal source commit \nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}, inspected authorized archive, 8 December 2026. Exact declarations are identified where used. Bhatt and Koll\'ar made the source public; no mathematical authorship is assigned to them here.
+\bibitem{p52-transport} Anonymous Resolution author; exposition by GPT-6 Astra (OpenAI), ChatGPT Pro mode, \emph{The anonymous Resolution author's stable-chart construction: henselian transport and specialization of word relations}, 8 December 2026, Theorems 3.3, 4.2, 6.2 and Proposition 7.3. AI-authored source-exposed working component.
+\bibitem{p52-setup} Same mathematical author and exposition model, \emph{The anonymous Resolution author's stable-chart construction: simultaneous henselian data for a word and its inverse}, 8 December 2026, Theorem 4.2 and Proposition 4.3, pages 6--7. AI-authored source-exposed working component.
+\bibitem{p52-generation} Anonymous Resolution author; English proof expansion by GPT-6 Astra (OpenAI), ChatGPT Pro mode, this run, \emph{Henselian generation of van den Dries and Kuhlmann--Novacoski for the anonymous Resolution author's Gauss families}, 8 December 2026, Corollary~3.2, page~5; reviewed source hash \nolinkurl{066e2f8b560e4553e1b56ec39bd14acca20620588163b53242d1dab31b4eab73}. AI exposition of the formal argument with the classical generation credits stated explicitly; not a human paper.
+\end{thebibliography}\endgroup
+\endgroup

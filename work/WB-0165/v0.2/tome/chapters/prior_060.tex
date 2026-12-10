@@ -1,0 +1,498 @@
+\chapter{Point extensions of henselian actions}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname lean\endcsname#1{\textup{\nolinkurl{#1}}}
+\expandafter\def\csname src\endcsname#1{\par\smallskip\noindent{\footnotesize Lean followed: \nolinkurl{#1}.}\par\smallskip}
+\expandafter\def\csname leanloc\endcsname#1{{\footnotesize\upshape [Lean: #1]}\ }
+\expandafter\def\csname run\endcsname#1{\textup{[run: #1]}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\expandafter\def\csname mm\endcsname{\mathfrak m}
+\expandafter\def\csname Hom\endcsname{\operatorname{Hom}}
+\expandafter\def\csname ev\endcsname{\operatorname{ev}}
+\expandafter\def\csname trdeg\endcsname{\operatorname{trdeg}}
+\expandafter\def\csname corank\endcsname{\operatorname{corank}}
+\expandafter\def\csname nrm\endcsname#1{\lVert #1\rVert}
+\expandafter\def\csname act\endcsname{\operatorname{act}}
+%======================================================================
+\section{Setting and inherited interfaces}\label{sec:conventions}
+%======================================================================
+
+The mathematics of the point-extension theorem and its constructions belongs to the anonymous author of \emph{Resolution}~\cite{p60-Resolution}. We use the established chart-extension, overconvergence and atlas results~\cite{p60-ChartExtension,p60-Overconvergence,p60-Atlas}, at the exact interfaces stated below. The Stacks Project supplies the classical normality and \'etale integral-closure results at their cited hypotheses; the particular point-extension construction is not attributed to those classical sources.
+
+This text is AI-produced by GPT-6 Astra (OpenAI), ChatGPT Pro mode. We wrote a derivation from the statements and inherited interfaces before reading the corresponding proofs in Claude Opus~5.5's draft of 8 December 2026, prepared at effort max from the anonymous Lean. We then compared that draft and the formal definitions with the derivation. The checked draft is reused here with expanded finite-system arguments and explicit boundary cases. Bhatt and Koll\'ar are credited as posters of the anonymous source, not as its mathematical authors. No human review or local Lean-kernel execution is asserted.
+
+The formal source is commit \lean{32627f6d12354ea639356e1ab151e8c55f4b5273}; formal paths in the source locators below are relative to \lean{Resolution/Desingularization/}.
+
+\subsection{Valued fields and points}
+Throughout, $k$ is a field and $\Omega$ is a field with a nonarchimedean absolute value $\nrm{\cdot}$ and a $k$-algebra
+structure. In the Lean, $\nrm{\cdot}$ is also viewed as a valuation \lean{normValuation}~$\Omega$
+(\lean{SemistableReduction/StableCharts/IsometricFamilies.lean:10}). For an intermediate field $k\subset K\subset\Omega$ we
+write $v=v_K$ for the restriction of $\nrm{\cdot}$ to $K$ (\lean{Desingularization.restrict}), and
+$\OO_v=\{f\in K: v(f)\le1\}$.
+
+\begin{definition}[Valuation points]\label{def:valuation-points}
+\leanloc{\lean{IsPointOverValuation}, \lean{ChartAtlas.lean:31}}
+A \emph{valuation point} of $K$ is a $k$-algebra homomorphism $P:K\to\Omega$ with $\nrm{P(f)}=v(f)$ for all $f\in K$.
+For a subring $R\subset K$ we write $P|_R$ for the restriction (\lean{restrictPoint}, \lean{ChartAtlas.lean:33}).
+\end{definition}
+
+\begin{definition}[Large fields]\label{def:large}
+\leanloc{\lean{LargeField}, \lean{IsometricFamilies.lean:40--45}}
+$\Omega$ is \emph{large over $k$} if (i) $\nrm{c}=1$ for $c\in k^\times$; (ii) every $k$-embedding
+$\sigma:L\to\Omega$ of an intermediate field $L$ with $\trdeg_kL<\aleph_0$ satisfying $\nrm{\sigma(z)}=\nrm z$ extends to a
+$k$-automorphism $j$ of $\Omega$ with $\nrm{j(z)}=\nrm z$ for all $z\in\Omega$; (iii) for every such $L$, every $n$ and
+radii $r_1,\dots,r_n>0$ there is a \emph{Gauss tuple} $b\in\Omega^n$ over $L$ with radii $r$: $\nrm{b_i}=r_i$ and
+$\nrm{p_d}\prod_ir_i^{d_i}\le\nrm{p(b)}$ for every $p\in L[X_1,\dots,X_n]$ and every exponent $d$
+(\lean{IsGaussTuple}, \lean{StableCharts/StableCharts.lean:13--15}).
+\end{definition}
+
+\subsection{Henselian functions}
+We use the companion definitions in \cite[Section~1]{p60-ChartExtension} and \cite[Section~0]{p60-Overconvergence}, which follow
+\lean{HenselianFunctions/HenselianFunction.lean:7--25,68--75}. For a commutative ring $A$ and an ideal $I$, a ring map
+$\pi:A\to\Omega$ is \emph{admissible} if $\nrm{\pi(a)}\le1$ for all $a$ and $\nrm{\pi(a)}<1$ for $a\in I$
+(\lean{IsAdmissible}). A function $f:\Hom(A,\Omega)\to\Omega$ is \emph{henselian with residue} $a_0\in A$ if it is
+represented by a finite square system $F(X)=0$, approximate root $x_0\in A^m$ with $F(x_0)\in I^m$ and $\det J_F(x_0)$ invertible modulo $I$, and a polynomial output $h(X)$ with $h(x_0)-a_0\in I$. At an admissible map $\pi$, its value is $h^\pi(x_\pi)$ at the unique Hensel solution satisfying $\nrm{x_{\pi,i}-\pi(x_{0,i})}<1$. We use the complete-field Hensel theorem of \cite[Lemma~1.1]{p60-Overconvergence} (\lean{IsHenselianFunctionWithResidue});
+values at nonadmissible maps are unconstrained. For a subring $R\subset\OO_v$ and $e\in\mathbb N$ we write
+$A_R=R[T_1,\dots,T_e]$ and $I_R$ for the ideal of $A_R$ generated by the constants $r\in R$ with $v(r)<1$
+(\lean{maximalIdealMvPolynomial}); for $Q:R\to\Omega$ and $s\in\Omega^e$, $\ev_{Q,s}:A_R\to\Omega$ is the evaluation
+homomorphism $p\mapsto p^Q(s)$ (\lean{evalPoint}). We write $C(r)$ for a constant polynomial.
+
+\begin{lemma}[Henselian ring operations]\label{lem:ops}
+Let $\Omega$ be complete, ultrametric and algebraically closed. Over any $(A,I)$:
+\begin{enumerate}[label=\textup{(O\arabic*)},leftmargin=*]
+\item\label{O-const} $\pi\mapsto\pi(a)$ is henselian with residue $a$;
+\item\label{O-ring} if $f,g$ have residues $a,b$, then $f+g$, $fg$, $-f$ have residues $a+b$, $ab$, $-a$;
+\item\label{O-change} if $f$ has residue $a$ and $a-b\in I$, then $f$ has residue $b$;
+\item\label{O-agree} if $f$ has residue $a$ and $g(\pi)=f(\pi)$ for every admissible $\pi$, then $g$ has residue $a$;
+\item\label{O-est} if $f$ has residue $a$, then $\nrm{f(\pi)-\pi(a)}<1$ and $\nrm{f(\pi)}\le1$ for every admissible $\pi$;
+\item\label{O-inv} if $f$ has residue $a$ and $ua-1\in I$, then $\pi\mapsto f(\pi)^{-1}$ has residue $u$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For constant evaluation take the equation $X=0$, approximate root $0$ and constant output $a$. Given presentations for two functions, juxtapose their systems with disjoint unknowns. Their Jacobian is block diagonal, so its determinant remains invertible modulo $I$; use the sum or product of their outputs. Negation changes the output alone. Changing a residue modulo $I$ leaves the presentation unchanged, and agreement on admissible maps uses the same witness because the definition constrains no other values.
+
+For the estimate, the complete-field Hensel solution has bounded coordinates and each differs from its approximate value by less than one. Expand the difference of the output polynomial at those two tuples. Each of its finitely many terms has norm less than one, since its coefficients and all other factors are bounded. The approximate output also differs from $\pi(a)$ by less than one. The ultrametric inequality gives the strict estimate and then boundedness of the output.
+
+For inversion, let $h(X)$ be the old output, and adjoin $Zh(X)-1=0$ with approximate root $(x_0,u)$. Its residual value lies in $I$, because $h(x_0)\equiv a\pmod I$ and $ua\equiv1\pmod I$. The enlarged Jacobian determinant modulo $I$ is the old determinant times $h(x_0)$, hence a unit. The coordinate $Z$ of its Hensel solution equals $f(\pi)^{-1}$ and is close to $\pi(u)$; taking $Z$ as output proves the residue assertion. Values at inadmissible maps, including the totalized inverse at zero, do not affect the presentation.
+\end{proof}
+
+\begin{lemma}[Polynomial coefficient rings]\label{lem:prime-normal}
+\leanloc{\lean{CenteredPoints.lean:12--59}}
+Let $R\subset\OO_v$ be a subring. Then $I_R$ is a prime ideal of $A_R$. If $R$ is an integrally closed domain, so is
+$A_R$.
+\end{lemma}
+\begin{proof}
+The set $\mm_R=\{r\in R:v(r)<1\}$ is an ideal (ultrametric inequality, and $v(cr)\le v(r)$ for $c\in R\subset\OO_v$) and
+it is prime: $1\notin\mm_R$, and if $v(a)\ge1$, $v(b)\ge1$ then $v(ab)\ge1$ (\lean{idealValuationLtOne_isPrime}). The ideal
+$I_R$ is the extension $\mm_RA_R$ (\lean{maximalIdealMvPolynomial_eq_map_C}), which is the kernel of the reduction
+$A_R\to(R/\mm_R)[T]$ (\lean{MvPolynomial.ker_map}); the target is a domain, so $I_R$ is prime
+(\lean{maximalIdealMvPolynomial_isPrime}). Normality of $A_R$ follows by induction on $e$ from the normality of a
+polynomial ring in one variable over a normal domain (\lean{isIntegrallyClosed_mvPolynomial_fin}; Stacks Project,
+Lemma~10.37.8, Tag~030A, p.~82, opened in~\cite{p60-Stacks} and used in \cite[Equation~(2.4)]{p60-ChartExtension}).
+\end{proof}
+
+\subsection{Atlases, centred points, actions}
+An abstract atlas consists of indices $i$ with a reflexive and transitive relation $\le$, normal subrings $R_i\subset K$, and finite boundaries $X_i\subset R_i\setminus\{0\}$. Its five requirements are:
+\begin{enumerate}[label=\textup{(A\arabic*)},leftmargin=*]
+\item $k\subset R_i\subset\OO_v$, and $u^{-1}\in R_i$ whenever $u\in R_i$ has $v(u)=1$.
+\item Some finite $S_i\subset R_i$ writes every element of $R_i$ as $p(S_i)/q(S_i)$ for polynomials over $k$ with $v(q(S_i))=1$.
+\item If $i\le j$, then $R_i\subset R_j$ and every $x\in X_i$ is a valuation-one unit of $R_j$ times an integer monomial in $X_j$.
+\item If $i\le j$ and $f\in R_j$, some nonzero $b\in R_i$ has $fb\in R_i$ and is a valuation-one unit of $R_j$ times an integer monomial in $X_j$.
+\item For every finite $\Psi\subset K^\times$ and $i$, some $j\ge i$ contains each $\psi\in\Psi$ of value at most one, and every $\psi\in\Psi$ is a valuation-one unit of $R_j$ times an integer monomial in $X_j$.
+\end{enumerate}
+These are the complete fields used from \lean{ChartAtlas.lean:7--26}. In (A4), nonzeroness follows from the formal monomial expression and the nonzero boundary coordinates. The localization denominators in (A2) and (A4) are retained.
+A \emph{centred point} of $R_j$ is a ring
+map $\pi:R_j\to\Omega$ which is the structure map on $k$, satisfies $\nrm{\pi(f)}\le1$, $\nrm{\pi(f)}<1$ when $v(f)<1$, and
+$\nrm{\pi(x)}=v(x)$ for $x\in X_j$ (\lean{Atlas.centredPoints}, \cite[Equation~(2.1)]{p60-ChartExtension}).
+
+\begin{definition}[Henselian point actions]\label{def:hpa}
+\leanloc{\lean{HenselianPointAction}, \lean{ChartAtlas.lean:42--47}}
+A henselian point action of arity $e$ over $v$ is a map $\ell:\Hom_k(K,\Omega)\times\Omega^e\to\Hom_k(K,\Omega)$,
+$(P,s)\mapsto\ell(P,s)$, such that for every $f\in K^\times$ there are $c_f\in\OO_v$ with $v(c_f)=1$ and a henselian
+function $G_f$ over $(A_{\OO_v},I_{\OO_v})$ with residue $C(c_f)$ such that
+$\ell(P,s)(f)=P(f)\,G_f(\ev_{P|_{\OO_v},s})$ for every valuation point $P$ and every $s$ with $\nrm{s_l}\le1$.
+It is \emph{graded trivial} (\lean{IsGradedTrivial}, \lean{ChartTowerCommutators.lean:11--12}) if
+$\nrm{\ell(P,s)(f)-P(f)}<\nrm{P(f)}$ for every valuation point $P$, every $s$ with $\nrm{s_l}\le1$ and every $f\ne0$.
+\end{definition}
+
+\begin{definition}[Action extensions]\label{def:ae}
+\leanloc{\lean{IsActionExtension}, \lean{ChartAtlas.lean:49--56}}
+Let $i,j$ be indices, $\nu\in R_j$, and $T:\Hom(A_{R_j},\Omega)\to\Hom(R_i,\Omega)$. Then $T$ is an \emph{action extension}
+of $\ell$ from $i$ to $j$ at scale $\nu$ if: (a) there is a ring map $\tau:R_i\to A_{R_j}/I_{R_j}$ such that, for all
+$b\in R_i$ and $a\in A_{R_j}$ with $\bar a=\tau(b)$, the function $\pi\mapsto T(\pi)(b)$ is henselian with residue $a$;
+$\tau(b)=0$ when $v(b)<1$; and each $\tau(b)$ is the class of a constant $C(c)$, $c\in R_j$; (b) $T(\ev_{\pi,\sigma})$ is
+centred on $R_i$ for every centred $\pi$ on $R_j$ and every $\sigma$ with $\nrm{\sigma_l}\le1$; (c) for every valuation point
+$P$ and every $s$ with $\nrm{s_l}\le1$,
+\[T\bigl(\ev_{P|_{R_j},\,P(\nu)s}\bigr)=\ell(P,s)|_{R_i}.\]
+\end{definition}
+
+\begin{definition}[Gauss points over the valuation]\label{def:gauss-points}
+\leanloc{\lean{HasGaussPointsOverValuation}, \lean{ChartAtlas.lean:58--61}}
+$Q:R\to\Omega$ and $s\in\Omega^e$ form a \emph{Gauss point} (\lean{IsGaussPoint}) if $\nrm{s_l}\le1$ for all $l$ and
+$\nrm{Q(p_d)}\le\nrm{\ev_{Q,s}(p)}$ for every $p\in R[T_1,\dots,T_e]$ and every exponent $d$. The field $K$ \emph{has Gauss
+points over} $v$ if a valuation point exists and, for every valuation point $P$ and every $e$, there is $s\in\Omega^e$ such
+that $(P|_{\OO_v},s)$ is a Gauss point.
+\end{definition}
+
+\subsection{Monomial charts}
+We use the monomial charts of a finitely generated $K$ as stated in \cite[Section~0]{p60-Atlas} (\lean{MonomialChart},
+\lean{SemistableReduction/LocalMonomialization/MonomialCharts.lean:16--37}): tuples $x\in\Omega^r$, $y\in\Omega^c$,
+$W\in\Omega^s$ and a local ring $R=R_C=B_{\mathfrak p}$ for a bounded affine model $B$ of $K$, with the following source fields retained. The tuples $x,y$ generate the maximal ideal; the $x_i$ have multiplicatively independent nonzero values; the residues of $W$ are algebraically independent over $k$; and every residue of an element of $R$ satisfies a polynomial over $k[\overline W]$ whose derivative at that residue is nonzero. Moreover $r$ is the rational rank, $s$ is the residue transcendence degree, and $r+c+s=\trdeg_kK$. A monomial is $u\prod_lx_l^{a_l}$ with $u\in R$, $v(u)=1$, $a_l\in\mathbb Z$. It is adapted when it also belongs to $R$ if bounded, and its quotient by $\prod_lx_l$ belongs to $R$ if strictly small. Domination includes ring inclusion, monomial denominators for every later ring element, and monomiality of every old boundary coordinate. Local monomialization means that every finite nonzero field family admits such adapted monomial expressions above every bounded affine model, with the full monomial-denominator condition.
+Monomial, adapted monomial, domination $C\preceq C'$ and local monomialization are as in \cite[Section~0]{p60-Atlas}
+(\lean{IsMonomial}, \lean{IsAdaptedMonomial}, \lean{IsDominatedBy}, \lean{HasLocalMonomialization}, lines 48--71). We
+write $R_C^K=R_C\cap K$, viewed as a subring of $K$ (\lean{chartSubring},
+\lean{StableCharts/MonomialActionExtensions.lean:11}).
+
+\begin{definition}[Monomial action extensions]\label{def:mae}
+\leanloc{\lean{IsMonomialActionExtension}, \lean{MonomialActionExtensions.lean:23--33}}
+Let $C,C'$ be monomial charts of $K$, $\nu\in R_{C'}^K$, $\ell$ a henselian point action of arity $e$ over $v_K$, and
+$T:\Hom(A_{R_{C'}^K},\Omega)\to\Hom(R_C^K,\Omega)$. Write $I'=I_{R^K_{C'}}$ and, for $b\in R_C^K$, $b'$ for the same element
+of $R_{C'}^K$. Then $T$ is a \emph{monomial action extension} of $\ell$ from $C$ to $C'$ at $\nu$ if:
+\begin{enumerate}[label=\textup{(M\arabic*)},leftmargin=*]
+\item\label{M-le} $C\preceq C'$;
+\item\label{M-mono} $\nu$ is monomial on $C'$;
+\item\label{M-hf} for every $b\in R_C^K$, $\pi\mapsto T(\pi)(b)$ is henselian over $(A_{R_{C'}^K},I')$ with residue $C(b')$;
+\item\label{M-const} for every admissible $\pi$ and every $b\in R_C^K$ equal to the image of some $c\in k$,
+$T(\pi)(b)=\pi(C(b'))$;
+\item\label{M-unit} for every $b\in R_C^K$ monomial on $C$ there is a henselian $y$ with residue $1$ such that
+$T(\pi)(b)=\pi(C(b'))\,y(\pi)$ for every admissible $\pi$;
+\item\label{M-act} $T(\ev_{P|_{R^K_{C'}},\,P(\nu)s})=\ell(P,s)|_{R_C^K}$ for every valuation point $P$ and every $s$ with
+$\nrm{s_l}\le1$.
+\end{enumerate}
+\end{definition}
+
+%======================================================================
+\subsection{The established interfaces}
+The henselian identity principle \cite[Theorem~1.3]{p60-ChartExtension} applies to a normal domain $A$ and prime ideal $I$: if a henselian function vanishes at one injective admissible $A\to\Omega$, it vanishes at every admissible map. Its component argument uses the Stacks Project's integral-closure base-change theorem \cite[Lemma~10.147.2, Tag~03GE, p.~396]{p60-Stacks}.
+
+The dominating-chart extension \cite[Theorem~4.1]{p60-ChartExtension} applies to an atlas with a nontrivial valuation, Gauss points and a henselian point action. For each initial $i$, it gives $0\le\rho_0<1$ such that every $\nu$ with $\rho_0<v(\nu)\le1$ admits $j_0\ge i$ for which every $j\ge j_0$ contains $\nu$ and carries an action extension at $\nu$. It also gives $\nrm{Q(\nu)}=v(\nu)$ for every centered $Q$ on $R_j$.
+
+Finite multiplier descent \cite[Corollary~4.1]{p60-Overconvergence} gives, for each $g\in K$, a unit $c_g\in\OO_v$ and $\rho_g<1$. After any $\nu\in\OO_v$ with $\rho_g<v(\nu)$ is fixed, a finite $S_{g,\nu}\subset\OO_v$ works for every bounded subring $R$ containing it: some residue-zero henselian $h$ over $(A_R,I_R)$ satisfies
+\[
+ \ell(P,s)(g)=P(g)\bigl(P(c_g)+h(\ev_{P|_R,P(\nu)s})\bigr)
+\]
+for every valuation point $P$ and bounded $s$. We add $c_g$ itself to the coefficient set before using it as a residue in a chart ring. For a finite family the radii and coefficient sets are combined finitely. None of these interfaces asserts the remaining stable-chart tower or induction.
+
+\section{The point extension}\label{sec:pe}
+%======================================================================
+
+The point extension is the Lean proposition \lean{ExistsLetterExtension} (\lean{StableCharts/ChartTowerCommutators.lean:14--18})
+and its proof \lean{existsLetterExtension_of_isAlgClosed} (\lean{StableCharts/LetterExtensionAlgClosed.lean:11--85}).
+
+\begin{theorem}[Point extension]\label{thm:pe}
+Let $k$ be a perfect field and $\Omega$ a complete, algebraically closed nonarchimedean field which is large over $k$
+(Definition~\ref{def:large}). Let $K\subset\Omega$ be an intermediate field such that $v=v_K$ is a rank-one function-field
+valuation (\lean{IsRankOneFunctionFieldValuation}: $K$ is essentially of finite type over $k$, $v(c)=1$ for $c\in k^\times$,
+and $v(x)\notin\{0,1\}$ for some $x\in K$) and $K$ has local monomialization. Let $\ell$ be a graded-trivial henselian point
+action of arity $e$ over $v$, and $C$ a monomial chart of $K$. Then there is a real $\rho<1$ such that for every $\nu\in K$
+with $\rho<\nrm\nu<1$ there is a monomial chart $C_0$ with $C\preceq C_0$ such that every monomial chart $C'$ with
+$C_0\preceq C'$ on which $\nu$ is an adapted monomial satisfies $\nu\in R_{C'}$ and carries a monomial action extension $T$
+of $\ell$ from $C$ to $C'$ at $\nu$.
+\end{theorem}
+
+The proof occupies the rest of this section. Its inputs are the companion abstract chart extension
+(\cite[Theorem~4.1]{p60-ChartExtension}), applied to the atlas of all monomial charts, and a set of
+lemmas on residue-one factors which produce the clauses \ref{M-const} and \ref{M-unit}.
+
+\subsection{The atlas of all monomial charts}
+
+\begin{lemma}[Reindexing an atlas]\label{lem:reindex}
+\leanloc{\lean{ExistsLetterExtension.atlasOfCharts}, \lean{StableCharts/GaussPointsOverValuation.lean:18--44}}
+Let $\mathcal A$ be an atlas over $(K,v)$ with index set $\iota$, and let $\varepsilon:\iota\to\mathcal M$ be a bijection onto
+the set $\mathcal M$ of monomial charts of $K$ with $R_i=R^K_{\varepsilon(i)}$ and $i\le j\iff\varepsilon(i)\preceq\varepsilon(j)$.
+Then the record with index set $\mathcal M$, rings $C\mapsto R^K_C$, boundary sets $C\mapsto X_{\varepsilon^{-1}(C)}$ and
+order $\preceq$ is an atlas.
+\end{lemma}
+\begin{proof}
+Every field of the new record is the corresponding field of $\mathcal A$ at $\varepsilon^{-1}(C)$, transported along the two
+displayed identities: $R^K_C=R_{\varepsilon^{-1}(C)}$ and $C\preceq D\iff\varepsilon^{-1}(C)\le\varepsilon^{-1}(D)$. Thus
+reflexivity, transitivity, $k\subset R$, $R\subset\OO_v$, inverses of $v$-units, normality, the boundary sets, finite
+generation, the inclusions, the boundary and denominator clauses are those of $\mathcal A$. For finite monomialization, given
+$C$ and finite $\Psi\not\ni0$, the clause of $\mathcal A$ at $\varepsilon^{-1}(C)$ gives $j$ with $\varepsilon^{-1}(C)\le j$; then
+$C\preceq\varepsilon(j)$, and $R_j=R^K_{\varepsilon(j)}$, $X_j=X_{\varepsilon^{-1}(\varepsilon(j))}$, so the clause holds at
+$\varepsilon(j)$.
+\end{proof}
+
+\begin{lemma}[The atlas of all charts]\label{lem:allcharts}
+\leanloc{\lean{existsAtlasOfAllCharts_of_isAlgClosed}, \lean{StableCharts/AtlasOfCharts.lean:17--48}}
+Let $k$ be perfect, $\Omega$ algebraically closed, and $K$ as in Theorem~\ref{thm:pe}. There are an atlas $\mathcal A_0$ over
+$(K,v)$ and a bijection $\varepsilon$ from its index set onto the monomial charts of $K$ with $R_i=R^K_{\varepsilon(i)}$,
+$X_i=\{\text{the coordinates }x_l\text{ of }\varepsilon(i)\}$, and $i\le j\iff\varepsilon(i)\preceq\varepsilon(j)$
+(\lean{ExistsAtlasOfAllCharts}, \lean{StableCharts/GaussExtensionCriteria.lean:65--67}).
+\end{lemma}
+\begin{proof}
+Apply \cite[Corollary~2.3]{p60-Atlas} (the Lean \lean{ExistsAtlasAdjoinGaussTuple},
+\lean{StableCharts/GaussTupleAtlas.lean:9--14}, instance \lean{Charts.TrivialOnBase.existsAtlasAdjoinGaussTuple},
+\lean{ChartsOfValuations/TrivialOnBaseAtlas.lean:34--35}) with $N=0$; the companion result states that $N=0$ is allowed. Its hypotheses
+hold: $k$ is perfect, $\Omega$ is algebraically closed, $v$ is a rank-one function-field valuation and $K$ has local
+monomialization. The empty tuple is a unit Gauss tuple over $K$ (\lean{EmptyAtlas.isGaussTuple_fin_zero}): a polynomial in
+no variables is a constant $p=C(p_0)$, so the Gauss inequality reads $v(p_0)\cdot1\le v(p_0)$. The corollary gives an atlas
+on $K\vee k(\emptyset)=K$ indexed by the monomial charts, with rings $R\langle\emptyset\rangle_w$, boundary sets the
+coordinates $x$, and domination as order. Finally $R\langle\emptyset\rangle_w=(R_C)_w=R_C$
+(\lean{EmptyAtlas.localizationAtCenter_sup_adjoin_empty}): adjoining the empty tuple does not change $R_C$, and $R_C=B_w$ for
+an affine model $B$ is already equal to its own localization at the elements of valuation one, because a quotient
+$(g/h)/(g'/h')$ with $v(g'/h')=1$ equals $(gh')/(hg')$ with $v(hg')=1$
+(\lean{MonomialChart.localizationAtCenterSubalgebra_localRing}). Hence $R_i=R^K_{\varepsilon(i)}$.
+\end{proof}
+
+\subsection{Gauss points}
+
+\begin{lemma}\label{lem:gausspts}
+\leanloc{\lean{hasGaussPointsOverValuation_of_largeField}, \lean{GaussPointsOverValuation.lean:55--84}}
+If $\Omega$ is large over $k$, $K\subset\Omega$, and $K$ has a monomial chart $C$, then $K$ has Gauss points over $v$.
+\end{lemma}
+\begin{proof}
+The chart gives $\trdeg_kK=r+c+s<\aleph_0$ (field \lean{dim_eq}). The inclusion $K\hookrightarrow\Omega$ is a valuation point
+(\lean{isPointOverValuation_val}). Let $P$ be a valuation point and $e\in\mathbb N$. By Definition~\ref{def:large}(ii) applied
+to $L=K$ and $\sigma=P$, there is an isometric $k$-automorphism $j$ of $\Omega$ with $j|_K=P$. By (iii) with radii $1$ there
+is a Gauss tuple $b\in\Omega^e$ over $K$ with $\nrm{b_l}=1$. Put $s=j\circ b$. Then $\nrm{s_l}=\nrm{b_l}=1$. Let
+$p\in\OO_v[T_1,\dots,T_e]$ and $d$ an exponent. Since $j$ is a ring automorphism extending $P$,
+$j\bigl(p(b)\bigr)=\ev_{P|_{\OO_v},s}(p)$, where $p(b)$ is evaluation with the coefficients viewed in $K\subset\Omega$. Hence
+\[
+\nrm{P(p_d)}=v(p_d)\le\nrm{p(b)}=\nrm{j(p(b))}=\nrm{\ev_{P|_{\OO_v},s}(p)},
+\]
+where the inequality is the Gauss inequality for $b$ with all radii one, applied to $p$ with coefficients mapped into $K$.
+\end{proof}
+
+\begin{lemma}[Admissible and injective scaled points]\label{lem:adm}
+\leanloc{\lean{CenteredPoints.lean:143--199,247--253}}
+Let $\mathcal A$ be an atlas over $(K,v)$, $j$ an index and $\nu\in R_j$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item If $Q:R_j\to\Omega$ satisfies $\nrm{Q(r)}\le1$ and ($v(r)<1\Rightarrow\nrm{Q(r)}<1$) for all $r$, and $\nrm{s_l}\le1$,
+then $\ev_{Q,s}$ is admissible for $(A_{R_j},I_{R_j})$ (\lean{isAdmissible_evalPoint_of_norm_le_one}). In particular this holds
+for centred $Q$ (\lean{isAdmissible_evalPoint_of_mem_centredPoints}).
+\item For a valuation point $P$, $P|_{R_j}$ is centred on $R_j$ (\lean{restrictPoint_mem_centredPoints}).
+\item If $(P|_{\OO_v},s)$ is a Gauss point and $\nu\ne0$, then $\ev_{P|_{R_j},P(\nu)s}$ is admissible and injective
+(\lean{isAdmissible_and_injective_evalPoint_of_isGaussPoint}).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) A polynomial over $R_j$ with bounded coefficient images evaluated at a bounded tuple is bounded, by the ultrametric
+inequality (\lean{Overconvergence.norm_eval}\textsubscript{2}\lean{_le_one},
+\lean{HenselianFunctions/OverconvergentEvaluation.lean:107--114}, a file covered by \cite{p60-Overconvergence}). The set of
+$a\in A_{R_j}$ with
+$\nrm{\ev_{Q,s}(a)}<1$ contains the generators $C(r)$, $v(r)<1$, of $I_{R_j}$, is closed under sums (ultrametric inequality)
+and under multiplication by arbitrary $a'\in A_{R_j}$ (since $\nrm{\ev_{Q,s}(a')}\le1$); so it contains $I_{R_j}$. Centred
+points satisfy the hypothesis on $Q$.
+
+(b) $P$ is $k$-linear; $\nrm{P(f)}=v(f)\le1$ on $R_j\subset\OO_v$, with strict inequality when $v(f)<1$; and
+$\nrm{P(x)}=v(x)$ for every $x$, in particular on $X_j$.
+
+(c) Admissibility: by (a) and (b), since $\nrm{P(\nu)s_l}\le\nrm{P(\nu)}\le1$. Injectivity: let $p\in A_{R_j}$ with
+$\ev_{P|_{R_j},P(\nu)s}(p)=0$. Let $\tilde p\in\OO_v[T]$ be the polynomial with coefficients $\tilde p_d=\nu^{|d|}p_d$
+(\lean{scaleVars} of the image of $p$). Then $\ev_{P|_{\OO_v},s}(\tilde p)=\ev_{P|_{R_j},P(\nu)s}(p)=0$
+(\lean{evalPoint_comp_scaleVars}, \lean{evalPoint_comp_map}). The Gauss property gives
+$\nrm{P(\nu^{|d|}p_d)}\le0$ for every $d$, so $P(\nu^{|d|}p_d)=0$; $P$ is injective (a field homomorphism), so
+$\nu^{|d|}p_d=0$, and $p_d=0$ because $\nu\ne0$. Hence $p=0$.
+\end{proof}
+
+\subsection{Comparison at Gauss points}
+
+\begin{lemma}\label{lem:eqgauss}
+\leanloc{\lean{ExistsLetterExtension.eq_of_eq_at_gaussPoints}, \lean{StableCharts/ResidueOneHenselianFunctions.lean:51--66}}
+Let $\Omega$ be complete, ultrametric and algebraically closed, $\mathcal A$ an atlas over $(K,v)$ such that $K$ has Gauss
+points over $v$, $j$ an index and $0\ne\nu\in R_j$. Let $f,g$ be henselian over $(A_{R_j},I_{R_j})$ with residues $a,b$.
+Suppose that $f(\ev_{P|_{R_j},P(\nu)s})=g(\ev_{P|_{R_j},P(\nu)s})$ for every valuation point $P$ and every $s$ such that
+$(P|_{\OO_v},s)$ is a Gauss point. Then $f(\pi)=g(\pi)$ for every admissible $\pi$.
+\end{lemma}
+\begin{proof}
+Choose a valuation point $P$ and a Gauss point $(P|_{\OO_v},s_0)$ (\lean{exists_isPointOverValuation_isGaussPoint},
+\lean{StableCharts/ExtensionData.lean:89--93}). By Lemma~\ref{lem:adm}(c), $\pi_0=\ev_{P|_{R_j},P(\nu)s_0}$ is admissible and
+injective. The function $f-g$ is henselian with residue $a-b$ (Lemma~\ref{lem:ops}\ref{O-ring}) and vanishes at $\pi_0$ by
+hypothesis. $R_j$ is an integrally closed domain (atlas field \lean{normal}), so $A_{R_j}$ is an integrally closed domain and
+$I_{R_j}$ is prime (Lemma~\ref{lem:prime-normal}). The identity principle \cite[Theorem~1.3]{p60-ChartExtension}
+(\lean{henselianFunctionIdentityPrinciple_of_closureProperties}, \lean{StableCharts/HenselianIdentityPrinciple.lean:57--103})
+gives $(f-g)(\pi)=0$ for every admissible $\pi$.
+\end{proof}
+
+\begin{lemma}[Residue-one powers and products]\label{lem:res1}
+\leanloc{\lean{ResidueOneHenselianFunctions.lean:13--42}}
+Over any $(A,I)$ with $\Omega$ as above: if $y$ is henselian with residue $1$, so are $y^n$ for $n\in\mathbb N$ and
+$y^n$ for $n\in\mathbb Z$ (with $0^{n}=0$ for $n<0$, as in a field); finite products of henselian functions with residue $1$
+have residue $1$.
+\end{lemma}
+\begin{proof}
+For $n\in\mathbb N$ by induction: $y^0$ agrees with the constant $1$ (\ref{O-const}, \ref{O-agree}); $y^{n+1}=y^n\cdot y$ has
+residue $1\cdot1$ (\ref{O-ring}). For $n=-(m+1)$, $y^n=(y^{m+1})^{-1}$ and $1\cdot1-1=0\in I$, so \ref{O-inv} gives residue
+$1$, and \ref{O-agree} transfers it. Products: induction on the finite index set with \ref{O-ring}; the empty product is the
+constant $1$.
+\end{proof}
+
+\subsection{Residues and residue-one factors of an action extension}
+In this subsection $\Omega$ is complete, ultrametric and algebraically closed; $\mathcal A$ is an atlas over $(K,v)$ such that
+$K$ has Gauss points over $v$; $\ell$ is a graded-trivial henselian point action of arity $e$; $i\le j$ are indices,
+$\nu\in R_j$, and $T$ is an action extension of $\ell$ from $i$ to $j$ at $\nu$ (Definition~\ref{def:ae}). For $b\in R_i$ we
+write $b'$ for $b$ viewed in $R_j$.
+
+\begin{lemma}\label{lem:act-near}
+\leanloc{\lean{ExistsLetterExtension.norm_act_sub_lt_one}, \lean{ResidueOneFactors.lean:15--21}}
+For a valuation point $P$, $s$ with $\nrm{s_l}\le1$, and $f\in K$ with $v(f)\le1$: $\nrm{\ell(P,s)(f)-P(f)}<1$.
+\end{lemma}
+\begin{proof}
+If $f=0$ both terms vanish. Otherwise graded triviality gives $\nrm{\ell(P,s)(f)-P(f)}<\nrm{P(f)}=v(f)\le1$.
+\end{proof}
+
+\begin{lemma}[The residue of $T$ is the identity]\label{lem:resid}
+\leanloc{\lean{isHenselianFunctionWithResidue_isActionExtension_apply}, \lean{ResidueOneFactors.lean:23--48}}
+For every $b\in R_i$, the function $\pi\mapsto T(\pi)(b)$ is henselian over $(A_{R_j},I_{R_j})$ with residue $C(b')$.
+\end{lemma}
+\begin{proof}
+By Definition~\ref{def:ae}(a) there is $c\in R_j$ with $\tau(b)=\overline{C(c)}$, and then $\pi\mapsto T(\pi)(b)$ has residue
+$C(c)$. By \ref{O-change} it suffices to show $C(c)-C(b')=C(c-b')\in I_{R_j}$, i.e.\ $v(c-b)<1$. Choose a valuation point $P$
+(Gauss points over $v$ exist). Put $\pi_0=\ev_{P|_{R_j},P(\nu)\cdot0}$, admissible by Lemma~\ref{lem:adm}(a),(b). By
+\ref{O-est}, $\nrm{T(\pi_0)(b)-\pi_0(C(c))}<1$. By Definition~\ref{def:ae}(c) with $s=0$, $T(\pi_0)(b)=\ell(P,0)(b)$, and
+$\pi_0(C(c))=P(c)$. By Lemma~\ref{lem:act-near} (as $b\in R_i\subset\OO_v$), $\nrm{\ell(P,0)(b)-P(b)}<1$. The ultrametric
+inequality applied to
+\[P(c)-P(b)=-\bigl(\ell(P,0)(b)-P(c)\bigr)+\bigl(\ell(P,0)(b)-P(b)\bigr)\]
+gives $\nrm{P(c-b)}<1$, and $v(c-b)=\nrm{P(c-b)}<1$ since $P$ is a valuation point.
+\end{proof}
+
+\begin{lemma}[Constants]\label{lem:const}
+\leanloc{\lean{isActionExtension_apply_algebraMap}, \lean{ResidueOneFactors.lean:59--67}}
+Assume $\nu\ne0$. If $b\in R_i$ is the image of $c\in k$, then $T(\pi)(b)=\pi(C(b'))$ for every admissible $\pi$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:eqgauss} to $f=(\pi\mapsto T(\pi)(b))$, with residue $C(b')$ by Lemma~\ref{lem:resid}, and to
+$g=(\pi\mapsto\pi(C(b')))$, with residue $C(b')$ by \ref{O-const}. At a scaled Gauss point,
+$f(\ev_{P|_{R_j},P(\nu)s})=\ell(P,s)(b)=\ell(P,s)(c)=c$ by Definition~\ref{def:ae}(c) and $k$-linearity of $\ell(P,s)$, while
+$g(\ev_{P|_{R_j},P(\nu)s})=P(b)=P(c)=c$ by $k$-linearity of $P$.
+\end{proof}
+
+\begin{definition}[Residue-one factors]\label{def:residue-one-factors}
+\leanloc{\lean{IsResidueOneFactor}, \lean{ResidueOneFactors.lean:69--71}}
+For $g\in K$, a function $y:\Hom(A_{R_j},\Omega)\to\Omega$ is a \emph{residue-one factor} for $g$ (at $j$, $\nu$) if $y$ is
+henselian over $(A_{R_j},I_{R_j})$ with residue $1$ and $\ell(P,s)(g)=P(g)\,y(\ev_{P|_{R_j},P(\nu)s})$ for every valuation
+point $P$ and every $s$ with $\nrm{s_l}\le1$.
+\end{definition}
+
+\begin{lemma}[Units]\label{lem:unitfactor}
+\leanloc{\lean{exists_isResidueOneFactor_of_valuation_eq_one}, \lean{ResidueOneFactors.lean:73--92}}
+If $u\in R_i$ and $v(u)=1$, there is a residue-one factor $y$ for $u$ with $T(\pi)(u)=\pi(C(u'))\,y(\pi)$ for every ring map
+$\pi:A_{R_j}\to\Omega$.
+\end{lemma}
+\begin{proof}
+$u\ne0$, and $u^{-1}\in R_i\subset R_j$ by (A1) and the inclusion. Since $C(u')C(u^{-1})=1$ in $A_{R_j}$, put
+$y(\pi)=T(\pi)(u)\cdot\pi(C(u^{-1}))$. By Lemma~\ref{lem:resid} and \ref{O-const}, \ref{O-ring}, $y$ is henselian with residue
+$C(u')C(u^{-1})=1$. For every ring map $\pi$, $\pi(C(u'))\,y(\pi)=T(\pi)(u)\,\pi(C(u')C(u^{-1}))=T(\pi)(u)$. At
+$\pi=\ev_{P|_{R_j},P(\nu)s}$ this reads, by Definition~\ref{def:ae}(c), $\ell(P,s)(u)=P(u)\,y(\ev_{P|_{R_j},P(\nu)s})$.
+\end{proof}
+
+\begin{lemma}[From a descended multiplier]\label{lem:factor-from-mult}
+\leanloc{\lean{isResidueOneFactor_of_act_eq_mul}, \lean{ResidueOneOfMonomialFactor.lean:12--50}}
+Let $0\ne g\in K$, $c\in R_j$, and $f'$ henselian over $(A_{R_j},I_{R_j})$ with residue $0$, such that
+\[\ell(P,\sigma)(g)=P(g)\bigl(P(c)+f'(\ev_{P|_{R_j},P(\nu)\sigma})\bigr)\]
+for every valuation point $P$ and every $\sigma$ with $\nrm{\sigma_l}\le1$. Then $y=(\pi\mapsto\pi(C(c))+f'(\pi))$ is a
+residue-one factor for $g$.
+\end{lemma}
+\begin{proof}
+By \ref{O-const} and \ref{O-ring}, $y$ is henselian with residue $C(c)+0=C(c)$. By \ref{O-change} it suffices to show
+$C(c)-1=C(c-1)\in I_{R_j}$, that is $v(c-1)<1$. Choose a valuation point $P$ and put $\pi_0=\ev_{P|_{R_j},P(\nu)\cdot0}$,
+admissible by Lemma~\ref{lem:adm}. By \ref{O-est} for the residue $0$, $\nrm{f'(\pi_0)}<1$. Graded triviality at $g\ne0$ and
+the hypothesis with $\sigma=0$ give
+\[\nrm{P(g)}\,\nrm{P(c)+f'(\pi_0)-1}=\nrm{\ell(P,0)(g)-P(g)}<\nrm{P(g)},\]
+and $\nrm{P(g)}=v(g)>0$; hence $\nrm{P(c)+f'(\pi_0)-1}<1$. The ultrametric inequality applied to
+$P(c)-1=(P(c)+f'(\pi_0)-1)-f'(\pi_0)$ gives $\nrm{P(c-1)}<1$, so $v(c-1)<1$. The factor identity is the hypothesis, since
+$\ev_{P|_{R_j},P(\nu)s}(C(c))=P(c)$.
+\end{proof}
+
+\begin{lemma}[Monomials]\label{lem:monofactor}
+\leanloc{\lean{exists_residue_one_of_eq_mul_prod_zpow}, \lean{ResidueOneOfMonomialFactor.lean:61--84}}
+Assume $\nu\ne0$. Let $b\in R_i$ with $b=u\prod_{l=1}^rx_l^{a_l}$ in $K$ ($a\in\mathbb Z^r$), let $y_u$ be a residue-one factor
+for $u$ and $y_l$ a residue-one factor for $x_l$ ($1\le l\le r$). Then there is $Y$ henselian with residue $1$ such that
+$T(\pi)(b)=\pi(C(b'))\,Y(\pi)$ for every admissible $\pi$.
+\end{lemma}
+\begin{proof}
+Put $Y=y_u\prod_l y_l^{a_l}$; it has residue $1$ by Lemma~\ref{lem:res1} and \ref{O-ring}. The function
+$\pi\mapsto\pi(C(b'))Y(\pi)$ has residue $C(b')\cdot1$ (\ref{O-const}, \ref{O-ring}), and $\pi\mapsto T(\pi)(b)$ has residue
+$C(b')$ (Lemma~\ref{lem:resid}). By Lemma~\ref{lem:eqgauss} it suffices to compare them at $\pi=\ev_{P|_{R_j},P(\nu)s}$ for a
+valuation point $P$ and a Gauss point $(P|_{\OO_v},s)$ (so $\nrm{s_l}\le1$). There, by Definition~\ref{def:ae}(c) and since
+$\ell(P,s):K\to\Omega$ is a homomorphism of fields (so preserves integer powers),
+\[
+T(\pi)(b)=\ell(P,s)(u)\prod_l\ell(P,s)(x_l)^{a_l}
+=P(u)y_u(\pi)\prod_l\bigl(P(x_l)y_l(\pi)\bigr)^{a_l}
+=P(b)\,Y(\pi),
+\]
+using the factor identities for $u$ and the $x_l$, $(ab)^n=a^nb^n$ in the commutative group with zero $\Omega$ (including zero factors, with $0^{-m}=0$ for $m>0$ and $0^0=1$), and
+$P(b)=P(u)\prod_lP(x_l)^{a_l}$; finally $\pi(C(b'))=P(b)$. No negative power of a positive-valuation chart coordinate has been evaluated by an arbitrary chart-ring map; all such powers are used in fields before the identity principle is applied.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:pe}}
+\begin{proof}[Proof of Theorem~\ref{thm:pe}]
+We combine the preceding lemmas and verify every clause of \lean{existsLetterExtension_of_isAlgClosed}.
+
+\emph{Step 1 (setting).} By largeness, $\nrm c=1$ for $c\in k^\times$. Lemma~\ref{lem:allcharts} gives the atlas
+$\mathcal A_0$ of all monomial charts, and Lemma~\ref{lem:reindex} reindexes it as an atlas $\mathcal A$ whose indices are the
+monomial charts, with $R_D=R^K_D$, $X_D=\{x_l(D)\}$ and order $\preceq$ (lines 16--17). By Lemma~\ref{lem:gausspts}, $K$ has
+Gauss points over $v$ (line 18). There is $r\in K$ with $r\ne0$ and $v(r)<1$: take the $x$ with $v(x)\notin\{0,1\}$; if
+$v(x)<1$ put $r=x$, otherwise $r=x^{-1}$ (lines 19--25). The action $\ell$ is graded trivial in the sense of
+Definition~\ref{def:hpa} (line 26; the two Lean predicates \lean{IsGradedTrivial} are literally the same statement).
+
+\emph{Step 2 (the radius).} Write $x_1,\dots,x_r\in K$ for the boundary coordinates of $C$ (nonzero by
+\lean{monomialCoordinates_ne_zero}). For each $l$, \cite[Corollary~4.1]{p60-Overconvergence}
+(\lean{act_eq_mul_unit_add_henselianFunction}, \lean{StableCharts/ExtensionOnDominatingChart.lean:12--53}) applied to $g=x_l$
+gives $c_l\in\OO_v$ with $v(c_l)=1$ and $\rho_l<1$ such that for every $\nu'\in\OO_v$ with $\rho_l<v(\nu')$ there is a finite
+$S_l\subset K$ with $v\le1$ on $S_l$ and the following property: for every subring $R\subset\OO_v$ containing $S_l$ there is a
+henselian $f'_{l,R}$ over $(A_R,I_R)$ with residue $0$ such that
+\begin{equation}\label{eq:pe-mult}
+\ell(P,\sigma)(x_l)=P(x_l)\bigl(P(c_l)+f'_{l,R}(\ev_{P|_R,P(\nu')\sigma})\bigr)
+\end{equation}
+for every valuation point $P$ and every $\sigma$ with $\nrm{\sigma_m}\le1$ (line 29). The companion chart extension
+\cite[Theorem~4.1]{p60-ChartExtension} (\lean{existsExtensionOnDominatingChart}), applied to $\mathcal A$,
+$e$, $\ell$, the Gauss points, the element $r$ and the index $C$, gives $\rho_0<1$ such that for every $\nu\in K$ with
+$\rho_0<v(\nu)\le1$ there is $j_0\succeq C$ with: for every $j\succeq j_0$, $\nu\in R_j$, $\nrm{\pi(\nu)}=v(\nu)$ for every
+centred $\pi$ on $R_j$, and an action extension of $\ell$ from $C$ to $j$ at $\nu$ exists (line 30). Put
+$\rho=\max(\{0,\rho_0\}\cup\{\rho_l:1\le l\le r\})<1$ (lines 31--32). This finite maximum also covers an empty boundary.
+
+\emph{Step 3 (the threshold chart).} Let $\nu\in K$ with $\rho<\nrm\nu<1$. Then $v(\nu)=\nrm\nu$, $\rho_0<v(\nu)$,
+$\rho_l<v(\nu)$ for all $l$, $v(\nu)\le1$, and $\nu\ne0$ (lines 33--38). Step~2 gives $j_0\succeq C$ and the property $(\ast)$:
+for every $j\succeq j_0$, $\nu\in R_j$ and there is an action extension from $C$ to $j$ at $\nu$ (line 39). Regard $\nu$ as an
+element $\nu'$ of $\OO_v$; for each $l$ choose $S_l$ for $\nu'$ as in Step~2 (lines 40--41). Apply the finite monomialization
+(A5) of $\mathcal A$ at $j_0$ to the finite set
+\[\Psi=\Bigl(\bigcup_lS_l\cup\{c_1,\dots,c_r\}\Bigr)\setminus\{0\}\subset K^\times;\]
+it gives a chart $C_0$ with $j_0\preceq C_0$ such that every $\psi\in\Psi$ with $v(\psi)\le1$ lies in $R_{C_0}$ (lines 42--43).
+Then $C\preceq j_0\preceq C_0$ gives $C\preceq C_0$ (line 44).
+
+\emph{Step 4 (every later adapted chart).} Let $C'$ be a chart with $C_0\preceq C'$ on which $\nu$ is an adapted monomial.
+Then $j_0\preceq C'$ and $C\preceq C'$ (lines 45--46). By $(\ast)$, $\nu\in R_{C'}$ and there is an action extension $T$ of
+$\ell$ from $C$ to $C'$ at $\nu$ (line 47). Every element of $S_l$ lies in $R_{C'}$: zero lies in every ring; a nonzero
+element lies in $\Psi$, has $v\le1$, hence lies in $R_{C_0}\subset R_{C'}$ (lines 48--56). Likewise each $c_l$ (which is
+nonzero with $v(c_l)=1$) lies in $R_{C'}$ (lines 57--62). Step~2 with $R=R^K_{C'}$ gives residue-zero henselian functions
+$f'_l=f'_{l,R^K_{C'}}$ satisfying \eqref{eq:pe-mult} (line 63). By Lemma~\ref{lem:factor-from-mult} (with $g=x_l\ne0$,
+$c=c_l$), $y_l=(\pi\mapsto\pi(C(c_l))+f'_l(\pi))$ is a residue-one factor for $x_l$ at $(C',\nu)$ (lines 64--65).
+
+We now verify the six clauses of Definition~\ref{def:mae} for $T$ (line 66).
+\ref{M-le}: $C\preceq C'$.
+\ref{M-mono}: $\nu$ is an adapted monomial on $C'$, hence monomial.
+\ref{M-hf}: Lemma~\ref{lem:resid} (lines 67--69).
+\ref{M-const}: Lemma~\ref{lem:const}, as $\nu\ne0$ (lines 70--72).
+\ref{M-unit}: let $b\in R^K_C$ be monomial on $C$, $b=u_b\prod_lx_l^{a_l}$ with $u_b\in R_C$, $\nrm{u_b}=1$,
+$a\in\mathbb Z^r$ (lines 73--75). Then $u_b\in K$ (an element of the chart ring of $C$ lies in $K$,
+\lean{mem_field_of_mem_localRing}), $u_b\in R^K_C$ and $v(u_b)=1$ (lines 76--78). Lemma~\ref{lem:unitfactor}, applied to the
+action extension $T$ from $C$ to $C'$, gives a residue-one factor $y_{u_b}$ for $u_b$ at $(C',\nu)$ (line 79). The identity
+$b=u_b\prod_lx_l^{a_l}$ holds in $K$ (lines 80--84). Lemma~\ref{lem:monofactor} with $y_{u_b}$ and the $y_l$ (and $\nu\ne0$)
+gives the required $Y$ (line 85).
+\ref{M-act}: Definition~\ref{def:ae}(c) for $T$.
+\end{proof}
+
+\begin{remark}[Order of choices]
+$\rho$ depends only on $C$ and $\ell$; the threshold chart $C_0$ depends on $\nu$ but not on $C'$; and the conclusion holds for
+every $C'\succeq C_0$ on which $\nu$ is adapted. This is the quantifier order of \lean{ExistsLetterExtension}, which the
+uniform-radius tower (the separate tower construction) uses with one $\nu=r_A$ for all letters at once.
+\end{remark}
+
+%======================================================================
+
+
+\section*{Remaining scope}
+The theorem retains the local-monomialization and valued-field hypotheses at which its proof works. It neither establishes local monomialization from weaker assumptions nor supplies the dense-value-group inputs, the uniform-radius towers or the outer stable-chart induction. The interval for a scale need not contain a value of $K^\times$; no density conclusion follows from the point-extension quantifiers.
+
+\begingroup\let\chapter\section\begin{thebibliography}{9}
+\bibitem{p60-Resolution} Anonymous Resolution author, \emph{Resolution}, commit \nolinkurl{32627f6d12354ea639356e1ab151e8c55f4b5273}, posted by B.~Bhatt and J.~Koll\'ar, 6 December 2026. The cited declarations and definitions were read; no local kernel execution is asserted.
+\bibitem{p60-Stacks} The Stacks Project Authors, \emph{The Stacks Project, Commutative Algebra}, version \texttt{ed88ff78}, compiled 14 July 2026. Lemma~10.37.8, Tag~\href{https://stacks.math.columbia.edu/tag/030A}{030A}, p.~82; Lemma~10.147.2, Tag~\href{https://stacks.math.columbia.edu/tag/03GE}{03GE}, p.~396. The complete statements and proofs at both tags were opened and matched with these uses on 9 December 2026.
+\bibitem{p60-ChartExtension} GPT-6 Astra (OpenAI), ChatGPT Pro mode, \emph{The anonymous Resolution author's henselian chart extensions from the Stacks Project's \'etale algebra}, 8 December 2026. Theorem~1.3 (identity principle), Lemma~1.4 (operations), Theorem~4.1 (dominating-chart extension), in the retained companion component. Its exact source version and proof receipts are recorded separately.
+\bibitem{p60-Overconvergence} GPT-6 Astra (OpenAI), ChatGPT Pro mode, \emph{The anonymous Resolution author's stable-chart construction: finite coefficient descent and overconvergence of henselian functions}, 8 December 2026. Lemma~1.1 and Corollary~4.1, in the retained companion component.
+\bibitem{p60-Atlas} GPT-6 Astra (OpenAI), ChatGPT Pro mode, \emph{The anonymous Resolution author's Gauss product-chart atlas and the Stacks Project's normality criteria}, 8 December 2026. Corollary~2.3, including the zero-variable case. The exact source version and retained primary-source readings are in its dependency register.
+\end{thebibliography}\endgroup
+\endgroup

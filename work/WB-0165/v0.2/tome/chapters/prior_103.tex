@@ -1,0 +1,104 @@
+\chapter{Finite free algebras}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section*{Exact context for finite free henselian descent}
+
+Let \(A\) be a commutative ring, \(I\subset A\) an ideal, and \(F\) a complete algebraically closed nonarchimedean normed field. A ring map \(\pi:A\to F\) is admissible if \(|\pi(a)|\le1\) for all \(a\in A\) and \(|\pi(a)|<1\) for all \(a\in I\).
+A square implicit presentation consists of polynomials \(G_1,\ldots,G_m\in A[Y_1,\ldots,Y_m]\) and \(y_0\in A^m\) such that \(G_i(y_0)\in I\) and the Jacobian determinant at \(y_0\) is invertible modulo \(I\). An admissible specialization has a unique root \(y\) with \(|y_i-\pi(y_{0,i})|<1\). This last existence and uniqueness statement is the inherited accepted complete finite Newton proof, sc\_proof\_cp31/overconvergence, Lemma 1.1.
+A function on ring maps \(A\to F\) is henselian over \((A,I)\) if, on every admissible specialization, it is the value of one polynomial in the unique nearby solution of one finite square implicit presentation. A residue representative is the polynomial's value at \(y_0\), modulo \(I\). This is the exact finite-presentation definition in HenselianFunction.lean:7--25. Values outside admissible specializations are immaterial.
+
+For the last statement, \(K\) is a valued field with valuation \(v\), \(V=\{x:v(x)\le1\}\), and \(\mathfrak m_V=\{x:v(x)<1\}\). The ideal of \(V[Z_1,\ldots,Z_M]\) is \(\mathfrak m_V[Z]\): it does not contain the variables. For a subring \(R\subset V\), use \(\mathfrak m_R[Z]\), with \(\mathfrak m_R=\{r\in R:v(r)<1\}\). Evaluation at an isometric field point and a bounded tuple is admissible. A unit Gauss tuple has the polynomial coefficient-maximum equality.
+The inherited full overconvergence theorem is sc\_proof\_cp31/overconvergence, Theorem 3.1, with its exact finite-coefficient, every-containing-subring, and nonunit-divisor clauses; acceptance is NORMALIZED\_ALPOGE\_SC\_OVERCONVERGENCE\_MATH\_REVIEW.json. No finite-free coefficient descent is imported from that theorem.
+
+
+\section*{Statements}
+\begin{theorem}[Finite free descent of a henselian function]\label{thm:sc-henselian-finite-free}
+Let \(E\) be a finite free commutative \(A\)-algebra, and let \(g\) be a henselian function over \((E,IE)\) with values in \(F\). There are an integer \(N\ge0\) and henselian functions \(c_0,\ldots,c_{N-1}\) over \((A,I)\) such that for every admissible \(\pi:A\to F\) and every \(z\in F\),
+\[
+ z^N+\sum_{j=0}^{N-1}c_j(\pi)z^j=0
+ \quad\Longleftrightarrow\quad
+ \exists\chi:E\to F,\quad \chi|_A=\pi,\quad g(\chi)=z.
+\]
+All extensions \(\chi\) appearing on the right are automatically admissible for \((E,IE)\). One finite presentation suffices for all the coefficient functions. The result includes a zero-rank algebra and is precisely the source predicate HenselianFunctionFiniteFree.
+\end{theorem}
+
+\begin{lemma}[Monic power constraints and their complete value polynomial]\label{lem:sc-monic-power-finite-free}
+Let \(T\) be any commutative ring, \(q\ge1\), and
+\[
+ B=T[U_1,\ldots,U_s]/(U_i^q+L_i(U):1\le i\le s),
+ \qquad \deg L_i<q
+\]
+with the zero polynomial permitted. Then \(B\) is finite free over \(T\), with basis the monomials \(U^\alpha\) for \(0\le\alpha_i<q\).
+If \(J\subset T\), and \(h\) is henselian over \((T[U],JT[U])\), its pullback to \(B\) is henselian over \((B,JB)\). Theorem~\ref{thm:sc-henselian-finite-free} then supplies a monic polynomial with henselian coefficient functions over \((T,J)\) whose roots at every admissible point are exactly the values of \(h\) at the solutions of all the power constraints. Multiplicities are allowed, and no separability of these constraints is assumed.
+\end{lemma}
+
+\begin{proposition}[A common finite descent for all normalized coefficients]\label{prop:sc-monic-normalized-descent}
+Let \(v\) be a nontrivial valuation of \(K\), and let \(c_j\), \(0\le j<N\), be henselian functions over \((V[Z],\mathfrak m_V[Z])\). Fix an isometric point \(P_0:K\to F\) and a unit Gauss tuple \(z_0\in F^M\) over \(P_0\). Suppose every root of
+\[
+ T^N+\sum_{j<N}c_j(P_0,z_0)T^j
+\]
+has norm at most \(b\). Let \(\varpi\in K\) satisfy \(b<v(\varpi)\le1\). Then there is \(r<1\) and, for every \(\nu\in K\) with \(r<v(\nu)\le1\), a finite set \(S(\nu)\subset V\) such that every subring \(R\subset V\) containing \(S(\nu)\) admits henselian functions \(f_{j,R,\nu}\) of residue zero over \((R[Z],\mathfrak m_R[Z])\) with
+\[
+ c_j(P,z)=P(\varpi^{N-j})\,
+ f_{j,R,\nu}\bigl(P|_R,\ P(\nu)z\bigr)
+\]
+for every isometric field point \(P\) and every bounded tuple \(z\). One radius works for every coefficient, and one finite coefficient set works for every such containing subring. The assertion includes \(N=0\).
+\end{proposition}
+
+
+\section*{Proofs}
+\begin{proof}[Proof of Theorem~\ref{thm:sc-henselian-finite-free}]
+If \(A\) is the zero ring there is no map \(A\to F\), and the assertion is vacuous. Suppose otherwise and choose an \(A\)-basis \(e_1,\ldots,e_N\) of \(E\). If \(N=0\), then \(E\) is the zero ring: the polynomial \(1\) has no roots and no map \(E\to F\) exists. It gives the required equivalence. Assume henceforth that \(N>0\).
+
+Choose a finite presentation of \(g\): a square system \(G\) over \(E\), an approximate root \(y_0\in E^m\), and a polynomial \(H\in E[Y]\) representing the value. Expand each unknown in the chosen basis,
+\[
+ Y_i=\sum_{\alpha=1}^{N}Y_{i,\alpha}e_\alpha.
+\]
+Using the multiplication table of \(E\), expand every \(G_i(Y)\) in this basis. This produces \(mN\) polynomial equations \(\widetilde G_{i,\alpha}\) over \(A\) in \(mN\) coefficient variables. Expand \(y_0\) to obtain \(\widetilde y_0\in A^{mN}\).
+
+The ideal \(IE\) has precisely the basis coefficient vectors whose every coordinate lies in \(I\). Hence \(G(y_0)\in(IE)^m\) gives \(\widetilde G(\widetilde y_0)\in I^{mN}\). Differentiation commutes with coefficient expansion: the \((i,j)\)-block of \(J_{\widetilde G}(\widetilde y_0)\) is the matrix of multiplication by \((J_G(y_0))_{ij}\) on \(E\). The original matrix \(J_G(y_0)\) is invertible over \(E/IE\) by its determinant condition. Multiplication by its inverse gives an inverse for the entire block matrix over \(A/I\). Its determinant is therefore invertible modulo \(I\). This proves directly that \((\widetilde G,\widetilde y_0)\) is a finite square implicit presentation over \((A,I)\).
+
+For admissible \(\pi:A\to F\), let \(\widetilde y(\pi)\in F^{mN}\) be its unique nearby root. Put \(E_\pi=E\otimes_{A,\pi}F\). The basis coefficient vectors define a tuple \(y(\pi)\in E_\pi^m\) satisfying all original equations \(G=0\). Put \(\xi(\pi)=H(y(\pi))\). The matrix of multiplication by \(\xi(\pi)\), in the base-changed basis, has entries polynomial in the coordinates of \(\widetilde y(\pi)\), with coefficients obtained from \(A\) through \(\pi\). Thus every coefficient \(c_j(\pi)\) of its characteristic polynomial is a polynomial expression in this same finite implicit presentation. Each \(c_j\) is henselian, with its own residue obtained by evaluating that polynomial at \(\widetilde y_0\). No separate root or presentation is chosen for different coefficients.
+
+Every element \(e\in E\) is integral over \(A\), since the characteristic polynomial of multiplication by \(e\) is monic and annihilates \(e\). If \(\chi:E\to F\) extends admissible \(\pi\), then \(\chi(e)\) satisfies a monic polynomial with all coefficients of norm at most one. A root of such a polynomial has norm at most one: otherwise its leading term strictly dominates all lower terms. Thus \(\chi\) is bounded on every element of \(E\). An element of \(IE\) is a finite sum of products of an element of \(I\) with an element of \(E\), whose images have norm respectively less than one and at most one. Its image has norm less than one. This proves automatic admissibility.
+
+The map \(\chi\) induces an \(F\)-algebra map \(\chi_\pi:E_\pi\to F\). It carries \(y(\pi)\) to a solution of \(G\), close to \(\chi(y_0)\), because
+\[
+ \chi_\pi(y_i(\pi))-\chi(y_{0,i})
+ =\sum_\alpha\bigl(\widetilde y_{i,\alpha}(\pi)-\pi(\widetilde y_{0,i,\alpha})\bigr)\chi(e_\alpha).
+\]
+The coefficient differences are strictly small and the basis images are bounded. The defining uniqueness of the henselian solution gives
+\(g(\chi)=\chi_\pi(\xi(\pi))\).
+
+For any nonzero finite-dimensional commutative \(F\)-algebra \(B\), an element \(\xi\in B\) and \(z\in F\), the characteristic polynomial of multiplication by \(\xi\) vanishes at \(z\) exactly when multiplication by \(\xi-z\) is not invertible. This is equivalent to \(\xi-z\) being a nonunit: an invertible multiplication map gives an inverse by applying its inverse to \(1\). A nonunit lies in a maximal ideal. The residue field there is finite algebraic over the algebraically closed field \(F\), so equals \(F\), giving a character \(B\to F\) taking \(\xi\) to \(z\). Conversely any such character shows that \(\xi-z\) is a nonunit. Apply this criterion to \(B=E_\pi\) and use the correspondence between its \(F\)-algebra maps to \(F\) and the maps \(E\to F\) extending \(\pi\). This proves both directions, including nonreduced fibers.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sc-monic-power-finite-free}]
+Apply the rewriting rules \(U_i^q\mapsto-L_i\) to monomials. Each replacement strictly decreases total degree, so reduction terminates. The only overlaps between different rules occur on monomials divisible by both \(U_i^q\) and \(U_j^q\). Factoring out the remaining monomial, reducing these two factors in either order gives the same product \(L_iL_j\). Further reductions of that common product agree by induction on total degree. Repeated applications of a single rule are compatible by factoring out the same power; disjoint reductions commute by linearity. Therefore every polynomial has a unique reduced remainder consisting of monomials with every exponent less than \(q\).
+
+This also proves linear independence in the quotient. A monomial multiple of a defining relation reduces to zero by the rule replacing its leading pure power, and confluence makes this independent of all intervening reductions. The same holds for finite linear combinations of such multiples. Conversely subtracting a polynomial's remainder is a sum of multiples of the defining relations. The ideal thus consists precisely of polynomials with zero remainder. The reduced monomials form a basis, not merely a spanning set. Monicity makes the argument valid over rings with zero divisors. With no variables the basis is the single monomial \(1\).
+
+Apply the quotient map to the coefficients, approximate root and value polynomial of a presentation of \(h\). The residual equations and inverse-Jacobian congruence descend to \(JB\), so this is a finite presentation of \(\chi\mapsto h(\chi\circ q)\). Apply the preceding theorem to the finite free algebra \(B/T\). Maps \(B\to F\) over a base point correspond exactly to tuples solving all power constraints. The theorem's complete root-set equivalence is therefore exactly the assertion. Neither separability nor a count of distinct roots has been used.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sc-monic-normalized-descent}]
+For \(N>0\), factor the given monic polynomial at \((P_0,z_0)\) over \(F\), retaining multiplicities. Its coefficient of \(T^j\) is a sum of products of \(N-j\) roots. Thus
+\[
+ |c_j(P_0,z_0)|\le b^{N-j}<v(\varpi)^{N-j}=v(\varpi^{N-j}).
+\]
+Here \(N-j>0\), so the strict inequality holds even if \(b=0\).
+Apply the inherited full finite-coefficient overconvergence theorem to each \(c_j\), the bound \(b^{N-j}\), and the nonzero divisor \(\varpi^{N-j}\in V\). This gives \(r_j<1\) and, for every later scale \(\nu\), a finite coefficient set \(S_j(\nu)\subset V\), with the residue-zero rescaled function over every subring containing that set. Set
+\[
+ r=\max(0,r_0,\ldots,r_{N-1})<1,\qquad
+ S(\nu)=\bigcup_{j<N}S_j(\nu).
+\]
+The every-subring clause supplies each function over any subring containing the union. All equations now have the same scale \(\nu\), and the union is chosen before the subring. Nontriviality of \(v\) supplies the strictly small nonzero element required by the overconvergence input, using an inverse if the original nontrivial value is greater than one.
+If \(N=0\), take \(r=0\) and \(S(\nu)=\varnothing\); all coefficient conditions are empty.
+\end{proof}
+\endgroup

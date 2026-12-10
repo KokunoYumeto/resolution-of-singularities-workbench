@@ -1,0 +1,199 @@
+\chapter{Formal radii and their witnesses}
+\begingroup
+\small\allowdisplaybreaks[2]\setlength{\emergencystretch}{6em}
+\protected\def\texttt#1{\ifmmode\text{\ttfamily\seqsplit{#1}}\else{\ttfamily\seqsplit{#1}}\fi}
+\AtBeginEnvironment{tabular}{\footnotesize}
+\expandafter\def\csname ind\endcsname{\mathrel{\perp}}
+\expandafter\def\csname dd\endcsname{\delta}
+\expandafter\def\csname acl\endcsname{\operatorname{acl}}
+\expandafter\def\csname OO\endcsname{\mathcal O}
+\section*{Exact context: formal-flow radii and the corank-zero chart}
+
+
+The valued field $\Omega$ is nonarchimedean, contains the perfect ground field $k$, and the restriction to $k$ is trivial. Except in the first target, $\Omega$ is complete, algebraically closed, and satisfies the literal SC LargeField predicate: finite-transcendence-degree isometric embeddings extend to ambient isometries, and arbitrary finite positive-radius Gauss tuples exist. All intermediate fields and maps are over $k$.
+
+A formal flow $A$ on $L\subset\Omega$ is exactly the record in StableCharts/FormalFlows.lean. Thus $\tau:L\to L[[U]]$ is a $k$-algebra map with constant term the identity, $0<\operatorname{cap}<1$, and $S$ is the valuation-center localization of a bounded finite affine model of $L$, stable under every coefficient $\tau_e$. There are finitely many $t_i\in S$, a bounded element $\theta$, and a monic polynomial $G\in k[t_i][X]$ such that $S=(k[t_i,\theta])_w$, $G(\theta)=0$, $|G'(\theta)|=1$, every element of $L$ is separably algebraic over $k(t_i)$, and each $\tau(t_i)$ is a polynomial in $U$. The element $c=\operatorname{lawc}\in L$ has norm at most one, is fixed by $\tau$, and the full coefficientwise identity is
+\[
+ \tau_V\tau_U(f)=\tau_{U+V+cUV}(f).
+\]
+Here the identity means exactly the finite coefficient sums in the source; it is not an assumption of convergence. We write
+\[
+ I_A=\{t\in[0,1]: |\tau_e(f)|t^e\le |f|\ (f\in L,e\ge0)\},\qquad
+ r_A=\min(\operatorname{cap},\sup I_A).
+\]
+Tightness at $t$ means equality for some $f\ne0$ and $e>0$.
+
+A monomial chart, its domination, its logarithmic Jacobian, and $\epsilon(C)$ are the literal definitions in LocalMonomialization/MonomialCharts.lean. A chart has $r$ independent value coordinates $x$, $c$ small non-value coordinates, and $s$ residue coordinates $W$, with $r+c+s=\operatorname{trdeg}_kL$. Positive corank means $r+s<\operatorname{trdeg}_kL$. Every chart ring is the center localization of a bounded affine model. Its monomials allow integer exponents and a unit factor.
+
+Checked inputs are the full four DV producers (including the original-coordinate standard etale presentation, bounded ordinary coordinate derivations, and the complete relative field lift), finite adapted monomial domination, the literal field-henselization closure/idempotence/transport theorem, and the elementary Gauss and finite-separable-field facts already bound in those packets. The relative lift says that $Q:R_C\to\Omega$, strictly close on the whole ring and $\delta$-close in normalized coordinates, with $\delta<\epsilon(C)^2$, extends to a field map with relative error at most $\delta/\epsilon(C)$. These inputs contain no formal-flow-radius or corank-zero result.
+
+Prior source exposure: all definitions in FormalFlows.lean and the predicate \nolinkurl{ExistsChartExpNegEpsOneOfNotPosCorank} have been read. The first introductory lines of the latter source theorem were inadvertently displayed with its header (introductions and conversion of trivial-on-base norm). No substantive epsilon-one proof step was read. The radius/evaluation candidate proofs remain unread at this statement issue. There is no claim of writer independence for those introductory lines. The global word/cover flow-letter theorem is not an input here.
+
+
+\begin{theorem}[A logarithmic Jacobian of norm one at corank zero]\label{thm:sc-corank-zero-epsilon-one}
+The full predicate ExistsChartExpNegEpsOneOfNotPosCorank holds: for perfect \(k\), algebraically closed valued \(\Omega\) trivial on \(k\), \(L\) with local monomialization and no positive corank, and every bounded affine model \(B\) of \(L\), there is a chart \(C\) with monomial denominators over \(B\) and \(\epsilon(C)=1\).
+\end{theorem}
+
+\begin{proposition}[Attainment and finite radius witnesses]\label{prop:sc-radius-finite-witnesses}
+For every formal flow in the stated complete large ambient, its coefficient inequalities hold at \(r_A\). If \(r_A>0\) and \(g>1\), there is a finite \(S\subset L\) such that every field transport of the entire formal flow preserving the norms of \(S\) has radius \(r_{A'}<r_Ag\). If \(A\) is tight at \(r_A\), there is a finite \(S\subset L\) such that every such transport preserving its norms has \(r_{A'}\le r_A\). Transport here means precisely equal cap and all coefficient identities under the field map, with no global isometry hypothesis on that map.
+\end{proposition}
+
+\begin{proposition}[Positivity from fullness]\label{prop:sc-radius-positive}
+If \(L\) has local monomialization and is full, then \(r_A>0\) for every formal flow \(A\) on \(L\).
+\end{proposition}
+
+\begin{proposition}[Tightness at corank zero]\label{prop:sc-radius-tight-corank-zero}
+If \(L\) has local monomialization and has no positive corank, then \(A\) is tight at \(r_A\) or \(r_A=\operatorname{cap}\).
+\end{proposition}
+
+\begin{theorem}[An actual family from a convergent formal flow]\label{thm:sc-formal-flow-actual-family}
+Let \(a=(a_1,\ldots,a_N)\) be a unit Gauss tuple over \(L\), let \(j\) be one of its indices, and let \(z\in L\) be fixed by \(\tau\), with \(|z|\le r_A\). There is an isometric family \(\Phi\) on the literal field \(L(a)^h\) (extended to an ambient isometry), fixing \(a\), such that
+\[
+ \Phi(f)=\sum_{e\ge0}\tau_e(f)(za_j)^e\quad(f\in S),\qquad \Phi(z)=z.
+\]
+It satisfies the full source group-law condition, with coefficient \(zc\) in coordinate \(j\) and zero in the other coordinates. Indeed the two positive moves in that condition agree exactly on \(L\). If \(A\) is not tight at \(|z|\), then \(\Phi\) is graded-trivial on all of \(L\).
+\end{theorem}
+
+\begin{theorem}[All six formal-flow radius properties]\label{thm:sc-formal-flow-radius-properties}
+The full predicate FormalFlowRadiusProperties of StableCharts/FormalFlows.lean holds, with exactly its six clauses and quantifiers: attainment, positivity under fullness and local monomialization, finite upper-radius witnesses under transport, finite tight-radius witnesses under transport, tightness or cap at corank zero, and actual group-law families at every fixed scale of norm at most the radius, graded-trivial whenever that scale is not tight.
+\end{theorem}
+
+
+\section*{Proofs derived before candidate comparison}
+
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-corank-zero-epsilon-one}]
+We first obtain a chart $C_0$ from local monomialization. Its dimension equality and the absence of positive corank give $C_0.c=0$. By the checked original-coordinate standard etale presentation (DV2), its coordinates $x_0,W_0$ are algebraically independent, and $L$ is a finite extension of $E=k(x_0,W_0)$. Independence of the values of $x_0$ and of the residues of $W_0$ gives
+\[
+ \Gamma_E=\sum_i\mathbb Z v(x_{0,i}),\qquad \kappa_E=k(\overline W_0).
+\]
+Indeed a polynomial in $x_0$ with coefficients in $k(W_0)$ has a unique term of smallest value. Every nonzero coefficient in $k(W_0)$ has value zero. Applying this twice to a quotient proves both assertions.
+
+For clarity, we use only the elementary finite-extension bound, not a defectlessness theorem. If $b_1,\ldots,b_q\in L^\times$ represent different value cosets modulo $\Gamma_E$, and $u_1,\ldots,u_t$ are units whose residues are independent over $\kappa_E$, then $b_i u_j$ are linearly independent over $E$. In a putative relation, separate the distinct value cosets; within any coset, divide by a term of smallest value and reduce to the residue field. Independence of the residues forbids cancellation at that minimum. Hence $qt\le[L:E]$. Taking arbitrary finite sets shows $[\Gamma_L:\Gamma_E]$ and $[\kappa_L:\kappa_E]$ are finite. In particular $\Gamma_L$ is a finitely generated torsion-free abelian group of rank $r$, and $\kappa_L$ is a finitely generated field over $k$.
+
+Choose finitely many nonzero elements $b_i\in L$ whose values generate $\Gamma_L$, and finitely many units $u_j\in L$ whose residues generate $\kappa_L$ over $k$. Apply local monomialization to the requested affine model $B$ and this finite set. We obtain a chart $C$ with monomial denominators over $B$, all the $b_i,u_j$ adapted, and again $C.c=0$. Adaptation of $b_i$ shows that the values of $x_C$ generate $\Gamma_L$; their independence makes them a $\mathbb Z$-basis. Adaptation of the $u_j$, which have norm one, puts them and their inverses in $R_C$. Thus the residue field of $R_C$ is the entire $\kappa_L$.
+
+Let $D$ be any chart dominating $C$. Its boundary values are also a $\mathbb Z$-basis of $\Gamma_L$, and its residue field is also $\kappa_L$. Write
+\[
+ x_{C,i}=e_i\prod_j x_{D,j}^{a_{ij}},\qquad |e_i|=1,\quad e_i\in R_D.
+\]
+The matrix $a$ changes two integral bases, so $\det a=\pm1$. Use the bounded ordinary coordinate derivations of the checked DV2 presentation for $D$. Its logarithmic boundary derivation is $x_{D,j}\partial_{x_{D,j}}$. Consequently its value on any element of $R_D$ is in $x_{D,j}R_D$ and is zero after reduction. Reducing the full logarithmic Jacobian matrix for $C$ relative to $D$ gives a block upper triangular matrix. Its boundary block is $a$, its lower left block is zero, and its residue block is
+\[
+ \left(\frac{\partial\overline W_{C,i}}{\partial\overline W_{D,j}}\right).
+\]
+Both residue coordinate tuples are separating transcendence bases for the same finitely generated field $\kappa_L/k$: this is exactly the chart residue-separability condition, now for the full residue field. Their differentials are bases of $\Omega_{\kappa_L/k}$, so this last matrix is invertible. Therefore every such logarithmic Jacobian has norm one. The set in the definition of $\epsilon(C)$ is nonempty (use $D=C$), and all its elements are one. Its infimum is one. Empty boundary or residue blocks are interpreted with determinant one. This proves every quantified clause of the target.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sc-radius-finite-witnesses}]
+For every fixed $f,e$, the inequality $|\tau_e(f)|t^e\le|f|$ defines a closed subset of $[0,1]$. Their intersection $I_A$ is closed, downward closed, and contains zero; hence its supremum belongs to it. Its minimum with the cap also belongs to it. This proves attainment.
+
+Suppose $r_A>0$ and $g>1$. If $r_A=\operatorname{cap}$, take the empty test set: the transported cap is equal to the old cap and $r_{A'}\le\operatorname{cap}<r_Ag$. Otherwise choose
+\[
+ r_A<t<\min(r_Ag,\operatorname{cap}).
+\]
+This $t$ is not in $I_A$. Thus for some $f$ and $e$,
+$|\tau_e(f)|t^e>|f|$. Necessarily $f\ne0$, $e>0$, and $\tau_e(f)\ne0$. Take $S=\{f,\tau_e(f)\}\subset L$. Transport and preservation of these two norms retain the strict inequality at $t$. If $r_{A'}\ge t$, attainment and downward closure would imply the opposite inequality. Hence $r_{A'}<t<r_Ag$.
+
+Finally choose a tight witness $f\ne0,e>0$ at $r_A$. Put the same two elements into $S$. At the transported radius, attainment gives
+$|\tau_e(f)|r_{A'}^e\le|f|=|\tau_e(f)|r_A^e$.
+The coefficient is nonzero, and the positive power function is strictly increasing on nonnegative real numbers. Hence $r_{A'}\le r_A$. This argument includes all transports in the source definition, without requiring them to preserve other norms.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sc-radius-positive}]
+By the literal fullness hypothesis, choose a chart $C$ with $\epsilon=\epsilon(C)>0$. The usual bound for this chart invariant gives $\epsilon\le1$. Fix $0<\delta<\epsilon^2$ and set $\eta=\delta/\epsilon<1$.
+
+For each $0<t<1$, choose a Gauss element $u_t$ of norm $t$ over $L$. The bounded coefficient stability of $S$ makes
+\[
+ q_t(f)=\sum_{e\ge0}\tau_e(f)u_t^e\qquad(f\in S)
+\]
+convergent. Polynomial identities and convergent Cauchy products show that it is a $k$-algebra homomorphism. The Gauss identity extends to these convergent series: the norm of the sum is the largest weighted coefficient norm. To verify this, truncate beyond all coefficients of maximal norm and use the finite Gauss identity, with the remaining tail of strictly smaller norm. The constant term is $f$. Therefore $q_t(f)\ne0$ whenever $f\ne0$, and $q_t$ extends to a field embedding $q_t:L=\operatorname{Frac}S\to\Omega$.
+
+For every fixed $f\in S$ the difference $q_t(f)-f$ has norm at most $t$. Every fixed element of $L$ is a quotient $f/h$ with $f,h\in S$ and $h\ne0$. If $t<|h|$, then $|q_t(h)|=|h|$, and the quotient identity gives, for example,
+\[
+ |q_t(f/h)-f/h|\le t/|h|^2,
+\]
+since $|f|,|h|\le1$. Thus this difference tends to zero as $t\downarrow0$, with an explicit bound for each fixed quotient.
+
+Choose a finite affine model $B_C$ for the chart center and its finite algebra generators. Apply these estimates to those generators and to all chart coordinates. For sufficiently small $t>0$, the coordinate differences are at most $\delta$ times the prescribed logarithmic normalizers, and the differences on the affine generators are strictly below one. Since their original values are bounded, the latter condition makes $q_t$ and the inclusion induce the same residue map on $B_C$. Every norm-one denominator in $B_C$ remains norm one. The quotient identity then gives strict difference below one on the whole center localization $R_C$. Therefore the literal IsNear hypothesis of DV4 holds, not merely its coordinate part.
+
+DV4 extends this chart map to a field map $q'_t$ satisfying
+\[
+ |q'_t(f)-f|\le\eta|f|\quad(f\in L).
+\]
+Both $q'_t$ and $q_t$ extend the same map on $R_C$, whose fraction field is $L$, so they are equal. The displayed strict relative bound makes $q_t$ isometric. For $f\in S$, the infinite Gauss identity for $q_t(f)-f$ now gives the stronger uniform estimate
+\[
+ |\tau_e(f)|t^e\le\eta|f|\quad(e>0).
+\]
+For nonzero $f,h\in S$, their normalized series are $f(1+F)$ and $h(1+H)$ in the radius-$t$ completed Gauss algebra, with $\|F\|,\|H\|\le\eta<1$. The inverse $\sum_{m\ge0}(-H)^m$ converges. Its coefficients are the formal reciprocal coefficients by uniqueness of formal inversion. Thus the series of every quotient $f/h\in L$ converges at this Gauss radius and all its coefficient norms are at most $|f/h|$. Hence $t\in I_A$ and $r_A\ge\min(t,\operatorname{cap})>0$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sc-radius-tight-corank-zero}]
+The epsilon-one theorem gives a chart $C$ with $\epsilon(C)=1$. In particular the valuation is full, and the preceding proposition gives $r=r_A>0$. Suppose $r<\operatorname{cap}$ and the flow is not tight at $r$. For every nonzero $f\in S$ and every $e>0$ we then have
+$|\tau_e(f)|r^e<|f|$.
+The terms tend to zero because $|\tau_e(f)|\le1$ and $r<1$. Hence the maximum of the positive-degree weighted coefficients is strictly below $|f|$.
+
+The same conclusion holds for the normalized difference series of every fixed fraction $f/h\in L$: the denominator series has its constant coefficient strictly larger than all the others, so its geometric inverse converges in the radius-$r$ Gauss algebra. Its normalized quotient is $1+$ a series of Gauss norm strictly below one. This statement concerns each fixed fraction; no uniform bound over all fractions is being asserted yet.
+
+Take the finite affine generators and coordinates for $C$. The preceding strict bounds allow a common $\delta<1$ for their coordinate-normalized differences. They persist at some $r'>r$ with $r'<\operatorname{cap}$. Here is the continuity justification for the infinitely many coefficients: first bound $r'$ above by a fixed $R<1$; the bounded $S$-coefficient tails are then uniformly bounded by $R^e$ and tend to zero. A finite initial segment is continuous in the radius. The denominator dominance inequalities for the finitely many chosen fractions consequently persist as well.
+
+Evaluate at a Gauss element of norm $r'$. The argument in the positivity proof gives the global strict chart-center closeness and the normalized coordinate bound $\delta$. DV4, now with epsilon one, gives a relative field bound $\delta<1$. Its same Gauss and quotient argument implies $r'\in I_A$. Since $r'<\operatorname{cap}$ and $r'>r_A$, this contradicts the definition of $r_A$. Thus either tightness holds or the cap is attained.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-formal-flow-actual-family}]
+The case $z=0$ is the identity family. Assume $z\ne0$. Since $|z|\le r_A\le\operatorname{cap}<1$, attainment and downward closure give
+\[
+ |\tau_e(f)|\,|z|^e\le|f|\quad(f\in L,e\ge0).
+ \tag{F1}
+\]
+Put $S^+=S[z,c]$. This is a bounded subring, is stable under every coefficient, and has fraction field $L$, because $z,c$ are bounded and fixed by $\tau$. Let $D=S^+[a_1,\ldots,a_N]\subset\Omega$, and let $\widehat D$ be its metric closure in $\Omega$. Gauss independence gives
+$|\sum_J b_Ja^J|=\max_J|b_J|$ for finite polynomials with $b_J\in S^+$.
+
+Put $U=za_j$. Evaluation of the coefficient-stable formal map at $U$ defines a homomorphism
+\[
+ \varphi:D\longrightarrow\widehat D,
+ \qquad \varphi(b)=\sum_e\tau_e(b)U^e\ (b\in S^+),\qquad\varphi(a_i)=a_i.
+\]
+The coefficient stability and $|U|<1$ give convergence. For a finite polynomial in $a$, inequality (F1) bounds the norm of every evaluated summand by the norm of its original coefficient; the Gauss identity therefore proves $|\varphi(F)|\le|F|$ for all $F\in D$. Thus $\varphi$ extends continuously to an endomorphism of $\widehat D$.
+
+Inside $\widehat D$, $1+cU$ is a unit with inverse its convergent geometric series. Set
+\[
+ V=-U/(1+cU),\qquad |V|=|U|<1.
+\]
+Evaluation at $V$, fixing $a,z,c$, gives another norm-nonincreasing endomorphism $\psi$ of $\widehat D$. The same norm estimate uses (F1) and $|V|=|z|$. Both endomorphisms fix $U$ and $V$.
+
+We now use the formal group-law identity with actual convergence justified. If $b\in S^+$, every iterated coefficient $\tau_d(\tau_e b)$ still lies in the bounded ring $S^+$. Therefore the double series weighted by $U^dV^e$ is summable: outside a finite rectangle all terms are arbitrarily small. Finite coefficientwise regrouping in the stated formal law is consequently legitimate, and gives
+\[
+ \varphi\psi(b)=\tau_{U+V+cUV}(b)=\tau_0(b)=b.
+\]
+The opposite composition is identical, and both compositions fix $a$. They are the identity on the dense subring $D$, hence on $\widehat D$. Because both maps are norm-nonincreasing and inverse, they are isometries.
+
+Write $F=L(a)=\operatorname{Frac}D$, and let $\widehat F$ be its closure in $\Omega$. The two isometric embeddings of $D$ extend to its fraction field and then to $\widehat F$; their compositions remain the identity by density. We show that they preserve the literal $F^h$.
+
+The images $\varphi(t_i)$ are in $F$, since $\tau(t_i)$ is a polynomial and $U\in F$. Also $\psi(t_i)\in F$, since the same polynomial is evaluated at the rational element $V\in F$. The image of $\theta$ under either map satisfies the transported monic equation $G$, whose coefficients are now in $F$. Its derivative has norm one, because the maps are isometries and $|G'(\theta)|=1$. Hence either image is separably algebraic over $F$. Both lie in $\widehat F$. They therefore lie in the literal $F^h$, the separably algebraic elements in the metric closure. Since $L=\operatorname{Frac}k[t_i,\theta]$ and both maps fix $a$, this proves $\varphi(F),\psi(F)\subset F^h$.
+
+If $x\in F^h$, its image is separably algebraic over the corresponding image of $F$, and is in $\widehat F$. The checked transitivity/idempotence theorem for the literal henselization, or equivalently finite separable transitivity applied to its finitely many polynomial coefficients, gives $\varphi(x),\psi(x)\in F^h$. Thus they are inverse isometries of $F^h$. Its transcendence degree over $k$ is finite, because $L$ has a finite affine model. LargeField extends $\varphi|_{F^h}$ to an isometric ambient $k$-automorphism. Call the resulting family $\Phi$. It fixes every $a_i$, preserves $F^h$ in both directions, fixes $z$, and has the required convergent series on $S$. These are exactly the IsometricFamily and IsFormalFlowFamily clauses.
+
+For the group law choose the tuple with $j$-th coordinate $zc$ and every other coordinate zero. Its entries lie in $L$ and have norm at most one. Consider any three moves occurring in the full source group-law condition at jointly Gauss tuples $a',a''$. The first move fixes $z$ and $c$; the second therefore transports them to themselves too. On $f\in S$ the first two moves give the convergent double series
+\[
+ \sum_{e,d}\tau_d(\tau_e f)(za'_j)^d(za''_j)^e.
+\]
+The coefficient stability of $S$ again justifies regrouping. The formal law identifies it with evaluation at
+\[
+ za'_j+za''_j+c z^2a'_ja''_j
+   =z(a'_j+a''_j+zc\,a'_ja''_j),
+\]
+which is exactly the third move. Arbitrary ambient lifts defining the moves give these same series, since they are isometries and have the specified restrictions on $L$ and the parameters. Thus the two resulting embeddings agree on $S$, and hence on $L$. The nearness constant can be zero. All other parameter coordinates are unused.
+
+Finally assume non-tightness at $|z|$. For any nonzero $f\in S$, every positive-degree weighted coefficient is strictly smaller than $|f|$. Their norms tend to zero, so their maximum is strictly smaller than $|f|$. The Gauss evaluation therefore gives $|\Phi(f)-f|<|f|$. For $f/h\in L^\times$, the quotient identity and isometry give
+\[
+ |\Phi(f/h)-f/h|
+ \le\max\bigl(|\Phi(f)-f|/|h|,
+                  |f|\,|\Phi(h)-h|/|h|^2\bigr)<|f/h|.
+\]
+This proves graded triviality on the whole field, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-formal-flow-radius-properties}]
+The first proposition gives precisely clauses one, three and four, with the same cap and arbitrary coefficient transport. The positivity proposition gives clause two. The epsilon-one and tightness propositions give clause five with only the source local-monomialization and nonpositive-corank hypotheses. The actual-family theorem gives clause six for every fixed scale, every finite unit Gauss tuple, and every selected index. The existence of such an index already excludes the empty-tuple case, exactly as in the source. These arguments use no whole-SC assertion, no global additive cover, and no completion-to-local-ring identification. They establish the full conjunction at the written hypotheses.
+\end{proof}
+\endgroup

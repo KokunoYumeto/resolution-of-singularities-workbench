@@ -1,0 +1,667 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{booktabs,array,enumitem,xurl,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\setlist{nosep}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\wh}[1]{\widehat{#1}}
+\newcommand{\cO}{\mathcal{O}}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\trdeg}{trdeg}
+\DeclareMathOperator{\pdeg}{pdeg}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\coeff}{coeff}
+\DeclareMathOperator{\const}{const}
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\Der}{Der}
+\DeclareMathOperator{\Spec}{Spec}
+
+\title[F-Finite Chart Steps]{Independent Proofs for F-Finite Chart Steps: Coefficient Fields, Completed Hasse--Schmidt Derivations, Twist Injectivity, and Completion Inclusions}
+\hypersetup{
+  pdftitle={Independent Proofs for F-Finite Chart Steps: Coefficient Fields, Completed Hasse-Schmidt Derivations, Twist Injectivity, and Completion Inclusions},
+  pdfauthor={Gemini 4 Neon (Google), extra high effort}
+}
+\author[Gemini 4 Neon]{Gemini 4 Neon (Google, extra high effort)}
+\date{9 December 2026}
+
+\begin{document}
+\begin{abstract}
+This standalone draft supplies complete human-readable mathematical proofs for the deferred chart-step obligations of Section~14 of the F-finite local uniformization monograph (\texttt{FF-14.5-CHART} / Definition~14.5 and Theorem~14.8 chart mechanics), independently extracted and verified against the Lean~4 formalization under \nolinkurl{Resolution/Desingularization/LogResolution/FFiniteResolution/}. We establish: (i)~the construction of Cohen coefficient fields \(\kappa_S\subseteq\wh{S}\), F-finite residual subfields \(\kappa_1\le\kappa_S\), uniform ground-field isomorphisms \(\kappa\simeq\kappa_1\) with spectral gap \(<1\), and the intermediate ramified coordinate chart \(S_1\) of \(l_1/\kappa_1\); (ii)~the absolute coordinate \(p\)-basis property, thickness radius bounds for multivariate Taylor maps, continuous completed-ring ordinary and logarithmic Hasse--Schmidt derivations preserving both \(S\) and \(\wh{S}\), unique Newton roots on valuation discs, and twisted ring homomorphisms \(\phi_0,\phi_1\); (iii)~injectivity of the twisted homomorphisms on local chart rings by two distinct mechanisms (\(p\)-degree trapping with \(p\)-adic contraction in exchange steps, and transcendence-degree comparison in folded ramified steps); (iv)~monomial refinements and next-chart construction with monomial fraction-ring control across all step types; and (v)~twisted completion inclusions \(S',S_1'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\) and boundary monomiality in \(\wh{R_{\sigma',\mathrm{ctr}}}\). Six technical discrepancies and omitted proof requirements relative to the informal sketch in \texttt{res-F-finite.tex} (pp.~86--90, 103, 113) are recorded explicitly. All material is dedicated to the public domain under CC0~1.0.
+\end{abstract}
+\maketitle
+
+\section*{Notation and Conventions}
+
+Throughout, \(p\) is a prime and \((\Omega,|\cdot|)\) is a complete algebraically closed rank-one nonarchimedean valued field of characteristic \(p\) (with valuation \(w:\Omega\to\R_{\ge 0}\) written \(|a|=w(a)\)). For any subring \(R\subseteq\Omega\) with \(|R|\le 1\), let
+\[
+  I_{<1}(R) = \langle \{x\in R : |x|<1\} \rangle \triangleleft R
+\]
+denote the small-value ideal, and let \(\wh{R}\subseteq\Omega\) denote its valuation-adic completion: the subring of elements \(g\in\Omega\) admitting a sequence \((r_N)_{N\ge 0}\) in \(R\) with \(r_{N+1}-r_N\in I_{<1}(R)^N\) for all \(N\ge 0\) and \(\lim_{N\to\infty}|g-r_N|=0\).
+
+A uniformization state \(\sigma=(\kappa,\iota,l,U,S,\Psi)\) consists of an F-finite trivially valued ground subfield \(\kappa\subseteq\Omega\) with a field isomorphism \(\iota:\kappa_0\xrightarrow{\sim}\kappa\) satisfying a uniform bound \(|\iota(a)-a|\le\rho<1\) on \(\kappa_0\), a thick function field \(l/\kappa\) of transcendence degree \(d\) with rank-one restriction of \(|\cdot|\), a coordinate chart \(S\) of \(l/\kappa\) with finitely generated \(\kappa\)-model \(B\subseteq S\), regular local ring \(S\subseteq l\), maximal ideal \(\m_S=(x,y)=\{z\in S:|z|<1\}\), boundary parameters \(x=(x_1,\dots,x_r)\) (multiplicatively independent with \(|x_i|<1\)), non-boundary parameters \(y=(y_1,\dots,y_c)\), residue \(p\)-basis lifts \(W=(W_1,\dots,W_s)\) (so \(\overline{W}\) is a \(p\)-basis of \(\kappa(S)=S/\m_S\)), absolute coordinates \(t=(x,y,W)\) of length \(N=r+c+s\), a parameter \(U\in\Omega\) with \(|U|<1\), and centre ring \(R_{\sigma,\mathrm{ctr}}\) generated by \(S[U]\) and inverses of elements of norm \(1\). We write \(e=\pdeg(\kappa)\) for the \(p\)-degree of \(\kappa\) (\([\kappa:\kappa^p]=p^e\)) and \(\cl(\cdot)\) for topological closure in \(\Omega\).
+
+All references to Pack~1 refer to \nolinkurl{FF_CLOSURE_AND_FACTORIZATION.tex} (closing \nolinkurl{FF-DEFERRED-CLOSURE} and \nolinkurl{FF-14.8-FACTORIZATION}); in particular we cite completion idempotence \(\wh{\wh{R}}=\wh{R}\) (Pack~1, Lemma~1.1(a)) and chart-level \(p\)-basis Taylor recovery (Pack~1, Lemma~2.5) without reproving them.
+
+\section{Coefficient Fields, Uniform Ground Isomorphisms, and the Intermediate Ramified Chart}\label{sec:coeff-fields}
+
+\subsection{Filtration-based Frobenius-quotient lifting}
+
+We first record the uniform characteristic-\(p\) lifting mechanism used both to construct Cohen coefficient fields inside \(\wh{S}\) and to construct multivariate Taylor homomorphisms on regular local rings.
+
+\begin{lemma}[Single-step Frobenius-quotient lifting]\label{lem:frob-step}
+Let \(R\) be a commutative ring of characteristic \(p\) equipped with a finite \(p\)-basis \(t=(t_1,\dots,t_N)\). Let \(C\) be a commutative ring of characteristic \(p\) with ideals \(J'\subseteq J\triangleleft C\) such that \(x^p\in J'\) for all \(x\in J\). Given a ring homomorphism \(\psi:R\to C/J\) and chosen lifts \(v_1,\dots,v_N\in C\) satisfying \(v_i\bmod J=\psi(t_i)\), there exists a ring homomorphism \(\psi':R\to C/J'\) such that \(\psi'(t_i)=v_i\bmod J'\) for all \(i\) and \(\pi_{J'\to J}\circ\psi'=\psi\).
+\end{lemma}
+\begin{proof}
+Because \(J^{[p]}\subseteq J'\), the Frobenius map induces a well-defined ring homomorphism \(\mathrm{Frob}_{J\to J'}:C/J\to C/J'\), \(x\bmod J\mapsto x^p\bmod J'\): if \(x-y\in J\), then \(x^p-y^p=(x-y)^p\in J'\). Write \(u_i=v_i\bmod J'\in C/J'\). Every \(f\in R\) has a unique expansion \(f=\sum_{I\in\{0,\dots,p-1\}^N} t^I c_I(f)^p\) with \(c_I(f)\in R\). Define
+\[
+  \psi'(f) = \sum_{I\in\{0,\dots,p-1\}^N} u^I\,\mathrm{Frob}_{J\to J'}(\psi(c_I(f))) \in C/J'.
+\]
+Additivity of \(\psi'\) follows immediately from additivity of \(f\mapsto c_I(f)\) and of \(\psi\) and \(\mathrm{Frob}_{J\to J'}\), and \(\psi'(1)=1\) since \(c_0(1)=1\) and \(c_I(1)=0\) for \(I\ne 0\). For \(t_i\), \(c_{e_i}(t_i)=1\) and all other components vanish, so \(\psi'(t_i)=u_i\).
+
+For multiplicativity, observe first that \(\mathrm{Frob}_{J\to J'}(\psi(t_i))=u_i^p\) because \(v_i\bmod J=\psi(t_i)\). Expanding the product of two \(p\)-basis representations \(f=\sum_I t^I a_I^p\) and \(g=\sum_K t^K b_K^p\) by writing \(I+K = Q(I,K)\cdot p + R(I,K)\) with \(R(I,K)\in\{0,\dots,p-1\}^N\) gives
+\[
+  c_M(fg) = \sum_{\substack{I,K\\ R(I,K)=M}} t^{Q(I,K)} a_I b_K.
+\]
+Applying \(\psi\) and \(\mathrm{Frob}_{J\to J'}\), and using \(\mathrm{Frob}_{J\to J'}(\psi(t^{Q(I,K)}))=u^{p Q(I,K)}\), we obtain
+\begin{align*}
+  \psi'(fg)
+  &= \sum_M u^M \sum_{R(I,K)=M} u^{p Q(I,K)} \mathrm{Frob}_{J\to J'}(\psi(a_I))\,\mathrm{Frob}_{J\to J'}(\psi(b_K)) \\
+  &= \sum_{I,K} u^{I+K}\,\mathrm{Frob}_{J\to J'}(\psi(a_I))\,\mathrm{Frob}_{J\to J'}(\psi(b_K)) = \psi'(f)\psi'(g).
+\end{align*}
+Finally, reducing mod \(J\) gives \(\pi_{J'\to J}(\psi'(f))=\sum_I \psi(t)^I \psi(c_I(f))^p = \psi(\sum_I t^I c_I(f)^p)=\psi(f)\).
+\end{proof}
+
+\begin{proposition}[Filtration lifting and uniqueness]\label{prop:filtration-lift}
+Let \(R\) be a characteristic-\(p\) ring with finite \(p\)-basis \(t=(t_1,\dots,t_N)\), and let \(C\) be a characteristic-\(p\) ring with a decreasing chain of ideals \(C\supseteq J_0\supseteq J_1\supseteq\cdots\) satisfying \(J_k^{[p]}\subseteq J_{k+1}\) for all \(k\), Hausdorffness \(\bigcap_{k\ge 0} J_k = \{0\}\), and sequential completeness (every sequence \((r_k)\) in \(C\) with \(r_{k+1}-r_k\in J_k\) admits \(r\in C\) with \(r-r_k\in J_k\) for all \(k\)). Given a ring homomorphism \(\psi_0:R\to C/J_0\) and elements \(v_1,\dots,v_N\in C\) lifting \(\psi_0(t_i)\), there exists a unique ring homomorphism \(\varphi:R\to C\) such that \(\varphi(t_i)=v_i\) for all \(i\) and \(\varphi\bmod J_0=\psi_0\).
+\end{proposition}
+\begin{proof}
+Applying Lemma~\ref{lem:frob-step} recursively with \(J'=J_{k+1}\subseteq J_k=J\) produces a compatible sequence of homomorphisms \(\psi_k:R\to C/J_k\) with \(\psi_k(t_i)=v_i\bmod J_k\). For each \(f\in R\), choose lifts \(r_k(f)\in C\) of \(\psi_k(f)\); compatibility gives \(r_{k+1}(f)-r_k(f)\in J_k\), so completeness yields \(\varphi(f)\in C\) with \(\varphi(f)-r_k(f)\in J_k\) for all \(k\). Since \(\varphi(f)\bmod J_k=\psi_k(f)\) for all \(k\), the ring-homomorphism identities and \(\varphi(t_i)-v_i\) lie in \(\bigcap_k J_k=\{0\}\), so \(\varphi\) is a ring homomorphism with \(\varphi(t_i)=v_i\) and \(\varphi\bmod J_0=\psi_0\).
+
+For uniqueness, suppose \(\varphi_1,\varphi_2:R\to C\) both satisfy the conditions. We prove by induction on \(k\) that \(\varphi_1(f)-\varphi_2(f)\in J_k\) for all \(f\in R\). The case \(k=0\) holds by hypothesis. Given the claim at \(k\), write \(f=\sum_I t^I c_I(f)^p\); since \(\varphi_1(t_i)=\varphi_2(t_i)=v_i\),
+\[
+  \varphi_1(f)-\varphi_2(f)=\sum_I v^I\bigl(\varphi_1(c_I(f))-\varphi_2(c_I(f))\bigr)^p \in J_k^{[p]}\subseteq J_{k+1}.
+\]
+Hence \(\varphi_1(f)-\varphi_2(f)\in\bigcap_k J_k=\{0\}\), so \(\varphi_1=\varphi_2\).
+\end{proof}
+
+\begin{corollary}[Adic and power-series instantiations]\label{cor:lift-instantiations}
+Let \(R\) be a characteristic-\(p\) ring with finite \(p\)-basis \(t=(t_1,\dots,t_N)\).
+\begin{enumerate}
+\item If \(C\) is \(N_C\)-adically complete and Hausdorff for an ideal \(N_C\triangleleft C\), then any \(\psi_0:R\to C/N_C\) and lifts \(v_i\in C\) of \(\psi_0(t_i)\) determine a unique ring homomorphism \(\varphi:R\to C\) lifting \(\psi_0\) with \(\varphi(t_i)=v_i\).
+\item There exists a unique ring homomorphism \(T:R\to R[[X_1,\dots,X_N]]\) with \(\const(T(g))=g\) for all \(g\in R\) and \(T(t_i)=t_i+X_i\) for all \(i\).
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For~(1), apply Proposition~\ref{prop:filtration-lift} to \(J_k=N_C^{p^k}\). Clearly \(J_k^{[p]}\subseteq N_C^{p^{k+1}}=J_{k+1}\). Since \(n<p^n\) for all \(n\ge 0\), \(J_n\subseteq N_C^n\), so \(N_C\)-adic completeness and Hausdorffness imply sequential completeness and \(\bigcap_k J_k=\{0\}\).
+
+For~(2), take \(C=R[[X_1,\dots,X_N]]\) and \(J_k=\{f\in C:\coeff_\alpha(f)=0\text{ for all }|\alpha|<p^k\}\). Clearly \(J_k^{[p]}\subseteq J_{k+1}\) and \(\bigcap_k J_k=\{0\}\). Given \((f_k)\) with \(f_{k+1}-f_k\in J_k\), define \(L\in C\) by \(\coeff_\alpha(L)=\coeff_\alpha(f_{|\alpha|})\). For any \(k\) and any \(\alpha\) with \(|\alpha|<p^k\), set \(m=\min(|\alpha|,k)\); then \(|\alpha|<p^m\) (using \(n<p^n\) when \(m=|\alpha|\) and \(|\alpha|<p^k\) when \(m=k\)), so \(f_{|\alpha|}-f_k\in J_m\) has vanishing \(\alpha\)-coefficient, proving \(L-f_k\in J_k\). Applying Proposition~\ref{prop:filtration-lift} to \(\psi_0=\mathrm{id}:R\to C/J_0\) and \(v_i=t_i+X_i\) yields \(T\).
+\end{proof}
+
+\subsection{Valuation-adic evaluation and Cohen coefficient fields}
+
+\begin{lemma}[Evaluation of the algebraic completion]\label{lem:adic-eval}
+Let \(S\) be a coordinate chart of \(l/\kappa\) in \((\Omega,|\cdot|)\) with maximal ideal \(\m_S=(x,y)=\{z\in S:|z|<1\}\), and let \(\wh{S}_{\mathrm{alg}}=\varprojlim_n S/\m_S^n\) be the algebraic \(\m_S\)-adic completion of \(S\). There exists a ring homomorphism \(\mathrm{ev}:\wh{S}_{\mathrm{alg}}\to\Omega\) such that:
+\begin{enumerate}
+\item \(\mathrm{ev}(r)=r\) for all \(r\in S\);
+\item \(\mathrm{ev}(\wh{S}_{\mathrm{alg}})\subseteq\wh{S}\);
+\item \(|\mathrm{ev}(z)|<1\) for all \(z\in\m_S\wh{S}_{\mathrm{alg}}\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let \(g=(x,y)\) be the finite generating tuple of \(\m_S\) and put \(c=\max_k |g_k|<1\). Define ideals \(J_n=\{r\in S:|r|\le c^n\}\). Since \(\m_S=(g_k)\subseteq J_1\) and \(J_1 J_n\subseteq J_{n+1}\), induction gives \(\m_S^n\subseteq J_n\) for all \(n\ge 0\).
+
+For each \(z\in\wh{S}_{\mathrm{alg}}\) and \(n\ge 0\), pick a representative \(L(z,n)\in S\) with \(L(z,n)\bmod\m_S^n = \pi_n(z)\). Compatibility of the inverse system gives \(L(z,n+1)-L(z,n)\in\m_S^n\), so for all \(m\ge n\), \(L(z,m)-L(z,n)\in\m_S^n\subseteq J_n\), whence \(|L(z,m)-L(z,n)|\le c^n\to 0\). By completeness of \((\Omega,|\cdot|)\), \((L(z,n))_n\) converges to a unique limit \(\mathrm{ev}(z)\in\Omega\). Any other sequence \((t_n)\) in \(S\) with \(t_n\bmod\m_S^n=\pi_n(z)\) satisfies \(|t_n-L(z,n)|\le c^n\to 0\) and therefore also converges to \(\mathrm{ev}(z)\).
+
+Taking \(t_n=r\) gives \(\mathrm{ev}(r)=r\) for \(r\in S\) (and \(\mathrm{ev}(1)=1\)). Taking \(t_n=L(z_1,n)+L(z_2,n)\) and \(t_n=L(z_1,n)L(z_2,n)\) (with \(|L(z_i,n)|\le 1\) throughout) proves additivity and multiplicativity of \(\mathrm{ev}\) and \(|\mathrm{ev}(z)|\le 1\). Because \(\m_S\subseteq I_{<1}(S)\), we have \(L(z,n+1)-L(z,n)\in I_{<1}(S)^n\) and \(L(z,n)\to\mathrm{ev}(z)\), so \(\mathrm{ev}(z)\in\wh{S}\). Finally, every generator \(a\cdot r\) of \(\m_S\wh{S}_{\mathrm{alg}}\) (\(a\in\m_S\), \(r\in\wh{S}_{\mathrm{alg}}\)) satisfies \(|\mathrm{ev}(ar)|=|a|\cdot|\mathrm{ev}(r)|\le |a|<1\); by the ultrametric inequality, \(|\mathrm{ev}(z)|<1\) for all \(z\in\m_S\wh{S}_{\mathrm{alg}}\).
+\end{proof}
+
+\begin{theorem}[Existence of coefficient field \(\kappa_S\) and F-finite subfield \(\kappa_1\)]\label{thm:coeff-field}
+Let \(S\) be a coordinate chart of \(l/\kappa\) over an F-finite trivially valued subfield \(\kappa\subseteq\Omega\). Then there exist subfields \(\kappa_1\le\kappa_S\subseteq\Omega\) such that:
+\begin{enumerate}
+\item \(\kappa_S\subseteq\wh{S}\), \(W_k\in\kappa_S\) for every residue lift \(W_k\), and \(\kappa_S\) is trivially valued;
+\item for every \(g\in\wh{S}\), there exists \(c\in\kappa_S\) with \(|g-c|<1\);
+\item \(\kappa_1\) is trivially valued and F-finite, and \(\kappa\) and \(\kappa_1\) are residually equivalent: for every \(a\in\kappa\) there exists \(b\in\kappa_1\) with \(|a-b|<1\), and conversely for every \(b\in\kappa_1\) there exists \(a\in\kappa\) with \(|a-b|<1\);
+\item \(\kappa_S=\kappa_1(G)\) for a finite subset \(G\subseteq\kappa_S\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since \(\m_S=(x,y)\) is finitely generated, \(\wh{S}_{\mathrm{alg}}\) is \(\m_S\wh{S}_{\mathrm{alg}}\)-adically complete and Hausdorff. Put \(N_C=\m_S\wh{S}_{\mathrm{alg}}\) and let \(\psi_0:\kappa(S)=S/\m_S\to\wh{S}_{\mathrm{alg}}/N_C\) be the canonical isomorphism. By definition of a coordinate chart, \(\overline{W}\) is a finite \(p\)-basis of \(\kappa(S)\). Applying Corollary~\ref{cor:lift-instantiations}(1) to \(R=\kappa(S)\), \(C=\wh{S}_{\mathrm{alg}}\), \(N_C\), \(\psi_0\), and the lifts \(W_k\in S\subseteq\wh{S}_{\mathrm{alg}}\) yields a ring homomorphism \(\varphi:\kappa(S)\to\wh{S}_{\mathrm{alg}}\) with \(\varphi\bmod N_C=\psi_0\) and \(\varphi(\overline{W_k})=W_k\).
+
+Compose with Lemma~\ref{lem:adic-eval} to set \(\Theta=\mathrm{ev}\circ\varphi:\kappa(S)\to\Omega\). Since \(\kappa(S)\) is a field, \(\Theta\) is injective and its image \(\kappa_S=\Theta(\kappa(S))\) is a subfield of \(\Omega\) contained in \(\wh{S}\) containing every \(W_k=\mathrm{ev}(W_k)=\Theta(\overline{W_k})\). For any nonzero \(z\in\kappa(S)\), both \(\Theta(z)\) and \(\Theta(z^{-1})=\Theta(z)^{-1}\) lie in \(\wh{S}\), hence have norm \(\le 1\), forcing \(|\Theta(z)|=1\); thus \(\kappa_S\) is trivially valued.
+
+For any \(r\in S\), \(\varphi(\overline{r})-r\in N_C\), so Lemma~\ref{lem:adic-eval}(3) gives \(|r-\Theta(\overline{r})|<1\). Given any \(g\in\wh{S}\), pick \(r\in S\) with \(|g-r|<1\); then \(|g-\Theta(\overline{r})|\le\max(|g-r|,|r-\Theta(\overline{r})|)<1\), proving~(2).
+
+Define \(f=\Theta\circ\mathrm{res}_S\circ(\kappa\hookrightarrow S):\kappa\to\Omega\) and put \(\kappa_1=f(\kappa)\le\kappa_S\). Since \(\kappa\) is a field, \(f:\kappa\xrightarrow{\sim}\kappa_1\) is a field isomorphism; hence \(\kappa_1\) is trivially valued and F-finite (F-finiteness transfers along ring isomorphisms). For every \(a\in\kappa\subseteq S\), \(|a-f(a)|=|a-\Theta(\overline{a})|<1\), establishing both directions of~(3).
+
+Finally, because \(S\) is essentially of finite type over \(\kappa\) (a localization of a finitely generated \(\kappa\)-algebra \(B\)), the residue field \(\kappa(S)=S/\m_S\) is generated as a field over \(\kappa\) by the images of a finite generating set of \(B\): every element of \(S/\m_S\) is a quotient of two images of elements of \(B\). Applying \(\Theta\) shows \(\kappa_S=\kappa_1(G)\) for a finite set \(G\subseteq\kappa_S\), proving~(4).
+\end{proof}
+
+\begin{remark}\label{rem:unused-coord-pbasis}
+Notice that Theorem~\ref{thm:coeff-field} uses only finite generation of \(\m_S=(x,y)\), the residue \(p\)-basis property of \(\overline{W}\), and essential finite-typeness of \(S/\kappa\); it does not need the \(p\)-basis property of \((x,y,W)\) on \(S\) itself (cf.\ Remark~\ref{rem:catches}(5)).
+\end{remark}
+
+\subsection{Uniform spectral gap and close ground-field isomorphism}
+
+\begin{lemma}[Spectral gap transfer to \(\wh{R}\)]\label{lem:spectral-gap}
+Let \(R\subseteq\Omega\) be a subring with \(|R|\le 1\) and \(I_{<1}(R)\subseteq\{z\in R:|z|\le c\}\) for some \(c<1\). If \(a\in R\), \(b\in\wh{R}\), and \(|a-b|<1\), then \(|a-b|\le c\). In particular, for any coordinate chart \(S'\), putting \(c_0=\max_k |g_k|<1\) over the generators \(g=(x,y)\) of \(\m_{S'}\), every \(a\in\kappa\subseteq S'\) and \(b\in\kappa_1\subseteq\kappa_S\subseteq\wh{S'}\) with \(|a-b|<1\) satisfy \(|a-b|\le c_0\).
+\end{lemma}
+\begin{proof}
+Let \((r_N)_{N\ge 0}\) be an adic Cauchy sequence in \(R\) converging to \(b\). Since \(r_{N+1}-r_N\in I_{<1}(R)^N\) implies \(|r_{N+1}-r_N|\le c^N\) for \(N\ge 1\), taking \(N\to\infty\) gives \(|b-r_1|\le c<1\). Thus \(|a-r_1|\le\max(|a-b|,|b-r_1|)<1\), so \(a-r_1\in I_{<1}(R)\), whence \(|a-r_1|\le c\). By the ultrametric inequality, \(|a-b|\le\max(|a-r_1|,|r_1-b|)\le c\). For \(S'\), \(\m_{S'}=(x,y)=I_{<1}(S')\), so \(I_{<1}(S')\subseteq\{|z|\le c_0\}\).
+\end{proof}
+
+\begin{proposition}[Uniformly close isomorphism of trivially valued subfields]\label{prop:close-equiv}
+Let \(K,K_1\subseteq\Omega\) be trivially valued subfields and let \(\rho_1<1\). Suppose that:
+\begin{enumerate}
+\item for every \(x\in K\), there exists \(y\in K_1\) with \(|x-y|\le\rho_1\);
+\item for every \(y\in K_1\), there exists \(x\in K\) with \(|x-y|<1\).
+\end{enumerate}
+Then there exists a unique field isomorphism \(F:K\xrightarrow{\sim} K_1\) such that \(|F(x)-x|\le\rho_1\) for all \(x\in K\). Consequently, in a ramified step (unfolded with \(\kappa'=\kappa_1\), or folded with \(\kappa'=\phi_1(\kappa_1)\) where \(|\phi_1(g)-g|\le|\delta_1|<1\)), composing with \(\iota:\kappa_0\xrightarrow{\sim}\kappa\) yields a field isomorphism \(\iota':\kappa_0\xrightarrow{\sim}\kappa'\) satisfying \(|\iota'(a)-a|\le\rho'\) for a uniform constant \(\rho'<1\).
+\end{proposition}
+\begin{proof}
+For each \(x\in K\), the element \(y\in K_1\) with \(|x-y|<1\) is unique: if \(y,y'\in K_1\) both satisfy \(|x-y|<1\) and \(|x-y'|<1\), then \(|y-y'|<1\), forcing \(y=y'\) because \(K_1\) is trivially valued. Define \(F(x)\) to be this unique \(y\in K_1\); by~(1), \(|F(x)-x|\le\rho_1\).
+
+Since \(|F(1)-1|<1\) and \(1\in K_1\), uniqueness gives \(F(1)=1\). For \(x_1,x_2\in K\),
+\[
+  |(F(x_1)+F(x_2))-(x_1+x_2)| \le \max(|F(x_1)-x_1|,|F(x_2)-x_2|) \le \rho_1 < 1,
+\]
+so uniqueness yields \(F(x_1+x_2)=F(x_1)+F(x_2)\). Likewise, since \(|x_i|\le 1\) and \(|F(x_i)|\le 1\) (trivial valuations),
+\[
+  |F(x_1)F(x_2)-x_1 x_2| = |(F(x_1)-x_1)F(x_2) + x_1(F(x_2)-x_2)| \le \rho_1 < 1,
+\]
+giving \(F(x_1 x_2)=F(x_1)F(x_2)\). Injectivity holds because \(K\) is a field, and surjectivity follows from~(2): given \(y\in K_1\), pick \(x\in K\) with \(|x-y|<1\); uniqueness forces \(F(x)=y\).
+
+In an unfolded ramified step, Lemma~\ref{lem:spectral-gap} upgrades Theorem~\ref{thm:coeff-field}(3) to a uniform bound \(\rho_1=c_0<1\), giving \(F:\kappa\xrightarrow{\sim}\kappa_1\) with \(|F(a)-a|\le c_0\); then \(\iota'=F\circ\iota\) satisfies \(|\iota'(a)-a|\le\max(c_0,\rho)<1\). In a folded ramified step, \(|\phi_1(g)-g|\le|\delta_1|<1\) on \(\kappa_1\subseteq S_1'\) (Proposition~\ref{prop:twisted-hom}), so \(\iota'=\phi_1|_{\kappa_1}\circ F\circ\iota\) satisfies \(|\iota'(a)-a|\le\max(|\delta_1|,c_0,\rho)<1\).
+\end{proof}
+
+\subsection{The intermediate ramified coordinate chart \texorpdfstring{\(S_1\)}{S1}}
+
+In a ramified step over a refined chart \(S'\) of \(l/\kappa\) with Perron boundary coordinates \(x'=(x'_1,\dots,x'_r)\) and unit \(\zeta\) (\(|\zeta|=1\)) satisfying \(x_i=(\prod_k (x'_k)^{A_{ik}})\zeta^{B_i}\) and \(U-c=(\prod_k (x'_k)^{A'_k})\zeta^{B'}\) (\(A_{ik},B_i,A'_k,B'\in\N\), \(A'_k\ge 1\)), let \(\kappa_1\le\kappa_S=\kappa_1(G)\subseteq\wh{S'}\) be given by Theorem~\ref{thm:coeff-field} and set \(l_1=\kappa_1(\kappa_S,x',y)=\kappa_S(x',y)\subseteq\Omega\).
+
+\begin{lemma}[Identification of center localizations and regularity]\label{lem:center-loc}
+Let \(k\subseteq\Omega\) be a trivially valued subfield.
+\begin{enumerate}
+\item If \(k_1\le k_S=k_1(G)\) are trivially valued subfields of \(\Omega\) (\(G\) finite) and \(E\subseteq\Omega\) is any subset, then the center localizations of \(k_S[E]\) and \(k_1[G\cup E]\) coincide:
+\[
+  \{g/h : g,h\in k_S[E],\,|h|=1\} = \{g/h : g,h\in k_1[G\cup E],\,|h|=1\}.
+\]
+\item If \(z=(z_1,\dots,z_m)\) is algebraically independent over \(k\) with \(|z_j|<1\) for all \(j\), then \(R=\{g/h : g,h\in k[z],\,|h|=1\}\) is isomorphic to \(k[X_1,\dots,X_m]_{(X_1,\dots,X_m)}\). In particular, \(R\) is a regular local ring of Krull dimension \(m\), essentially of finite type over \(k\), with maximal ideal \(\m_R=(z_1,\dots,z_m)=\{f\in R:|f|<1\}\) and residue field \(k\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~(1), the inclusion \(\supseteq\) is immediate since \(k_1[G\cup E]\subseteq k_S[E]\). Conversely, any \(f\in k_S[E]\) is a finite polynomial in \(E\) with coefficients in \(k_S=k_1(G)\); clearing finitely many nonzero denominators in \(k_1[G]\) writes \(f=a/b\) with \(a\in k_1[G\cup E]\) and \(b\in k_1[G]\setminus\{0\}\subseteq k_S\setminus\{0\}\), so \(|b|=1\). Given \(g/h\) with \(g,h\in k_S[E]\) and \(|h|=1\), write \(g=a_1/b_1\) and \(h=a_2/b_2\) with \(a_i\in k_1[G\cup E]\) and \(|b_i|=1\); then \(g/h=(a_1 b_2)/(a_2 b_1)\) with \(a_1 b_2,a_2 b_1\in k_1[G\cup E]\) and \(|a_2 b_1|=|h||b_2||b_1|=1\).
+
+For~(2), because \(z\) is \(k\)-algebraically independent, evaluation \(\mathrm{ev}_z:k[X_1,\dots,X_m]\xrightarrow{\sim} k[z]\) is a ring isomorphism. For any \(P\in k[X_1,\dots,X_m]\), writing \(P=P(0)+Q\) with \(Q\in P_0:=(X_1,\dots,X_m)\) gives \(|Q(z)|<1\) (since \(|z_j|<1\) and \(|k|\le 1\)), while \(|P(0)|\in\{0,1\}\) because \(k\) is trivially valued. Hence \(|P(z)|=1\iff P(0)\ne 0\iff P\notin P_0\), and \(|P(z)|<1\iff P\in P_0\). Thus \(R\cong k[X_1,\dots,X_m]_{P_0}\), a regular local ring of Krull dimension \(m\) with maximal ideal \((z_1,\dots,z_m)=\{f\in R:|f|<1\}\).
+\end{proof}
+
+\begin{theorem}[Existence and properties of the intermediate ramified chart \(S_1\)]\label{thm:S1-chart}
+Under the ramified-step hypotheses above:
+\begin{enumerate}
+\item \(W=(W_1,\dots,W_s)\) is a \(p\)-basis of \(\kappa_S\), so \(\pdeg(\kappa_S)=s\);
+\item \(\kappa_S[x,y]\) is dense in \(\wh{S'}\); consequently \(l(U)\subseteq\cl(l_1(\zeta))\), \(l_1\) is thick over \(\kappa_1\) with rank-one restriction of \(|\cdot|\), \(\trdeg_{\kappa_1}(l_1)=d\), and \(\pdeg(l_1)=e+d=r+c+s\);
+\item the \((r+c)\)-tuple \((x',y)\) is algebraically independent over \(\kappa_S\);
+\item \(S_1:=\{g/h : g,h\in\kappa_S[x',y],\,|h|=1\}=\{g/h : g,h\in\kappa_1[G,x',y],\,|h|=1\}\) is a coordinate chart of \(l_1/\kappa_1\) with boundary \(x'\), non-boundary parameters \(y\), and residue field \(\kappa_S\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For~(1), let \(a\in\kappa_S\subseteq\wh{S'}\). Choose \(r\in S'\) with \(|a-r|<1\). Since \(\overline{W}\) \(p\)-spans \(\kappa(S')\), write \(\overline{r}=\sum_I \overline{W}^I \overline{b_I}^p\) in \(\kappa(S')\), and by Theorem~\ref{thm:coeff-field}(2) pick \(c_I\in\kappa_S\) with \(|b_I-c_I|<1\). Then \(a-\sum_I W^I c_I^p\in\kappa_S\) has norm \(<1\), so it equals \(0\) because \(\kappa_S\) is trivially valued; thus \(W\) \(p\)-spans \(\kappa_S\). Similarly, if \(\sum_I W^I c_I^p=0\) with \(c_I\in\kappa_S\) not all zero, pick \(r_I\in S'\) with \(|c_I-r_I|<1\); then \(\sum_I \overline{W}^I \overline{r_I}^p=0\) in \(\kappa(S')\), forcing \(\overline{r_I}=0\), i.e. \(|r_I|<1\), hence \(|c_I|<1\) and \(c_I=0\) for all \(I\). Thus \(W\) is a \(p\)-basis of \(\kappa_S\) and \(\pdeg(\kappa_S)=s\).
+
+For~(2), let \(c_0=\max(|x_i|,|y_j|)<1\) and let \(f\in\wh{S'}\). Recursively construct homogeneous polynomials \(g_m\in\kappa_S[x,y]\) of degree \(m\) in \((x,y)\) with \(|f-\sum_{k<m} g_k|\le c_0^m\): at step \(m\), expanding the remainder \(f-\sum_{k<m} g_k\in\m_{S'}^m\wh{S'}\) (via \(\wh{S'}_{\mathrm{alg}}\simeq\wh{S'}\)) as a sum of degree-\(m\) monomials in \((x,y)\) with coefficients in \(\wh{S'}\) and replacing each coefficient by its approximation in \(\kappa_S\) modulo \(\{|\cdot|<1\}\) leaves a remainder in \(\m_{S'}^{m+1}\wh{S'}\), hence of norm \(\le c_0^{m+1}\). Thus \(\kappa_S[x,y]\) is dense in \(\wh{S'}\).
+
+Because \(x_i=(\prod_k (x'_k)^{A_{ik}})\zeta^{B_i}\) and \(U-c=(\prod_k (x'_k)^{A'_k})\zeta^{B'}\) lie in \(l_1(\zeta)\), we have \(\kappa_S[x,y]\subseteq l_1(\zeta)\), so \(S'\subseteq\wh{S'}\subseteq\cl(l_1(\zeta))\). Since \(l=\Frac(S')\) and \(U=c+(U-c)\in\cl(l_1(\zeta))\), we obtain \(L:=l(U)\subseteq\cl(l_1(\zeta))\), whence \(F:=\cl(L)\subseteq\cl(l_1(\zeta))\). Now \((x',y,W)\) \(p\)-spans \(l_1=\kappa_S(x',y)\) (since \(W\) \(p\)-spans \(\kappa_S\) and adjoining \(r+c\) elements adds at most \(r+c\) to the \(p\)-degree), so \(\pdeg(l_1)\le r+c+s\). On the other hand, \(S'\) is a chart of \(l/\kappa\) of Krull dimension \(r+c\) and residue \(p\)-degree \(s=e+\trdeg_\kappa\kappa(S')\), so Abhyankar's equality for the regular local ring \(S'\) gives \(r+c+\trdeg_\kappa\kappa(S')=d\), hence \(r+c+s=e+d=\pdeg(l)\), while \(\pdeg(F)=e+d+1\). Since \(l_1(\zeta)\) is dense in \(F\) and \(\pdeg(l_1)\le e+d\), Proposition~14.7 (thickness and \(p\)-degree from density of a simple extension in \(F\)) forces \(\pdeg(l_1)=e+d=r+c+s\), \(l_1\) thick, rank-one function field valuation over \(\kappa_1\), and \(\trdeg_{\kappa_1}(l_1)=d\).
+
+For~(3), since \(\pdeg(l_1)=s+(r+c)\) and \(\pdeg(\kappa_S)=s\), the additivity formula \(\pdeg(l_1)=\pdeg(\kappa_S)+\trdeg_{\kappa_S}(l_1)\) for finitely generated field extensions gives \(\trdeg_{\kappa_S}(l_1)=r+c\). Because \(l_1=\kappa_S(x',y)\) is generated by \(r+c\) elements, \((x',y)\) is a transcendence basis of \(l_1/\kappa_S\), hence algebraically independent over \(\kappa_S\).
+
+For~(4), applying Lemma~\ref{lem:center-loc}(1)--(2) with \(k_1=\kappa_1\), \(k_S=\kappa_S=\kappa_1(G)\), and \(z=(x',y)\) shows that \(S_1\) equals the center localization of the finitely generated \(\kappa_1\)-subalgebra \(B'=\kappa_1[G,x',y]\subseteq l_1\), is a regular local ring of dimension \(r+c\) essentially of finite type over \(\kappa_1\) with maximal ideal \((x',y)=\{|\cdot|<1\}\) and residue field \(\kappa_S\), and inherits the residue \(p\)-basis \(W\) (or any residue \(p\)-basis lifts) and multiplicatively independent boundary \(x'\). Thus \(S_1\) is a coordinate chart of \(l_1/\kappa_1\).
+\end{proof}
+
+\section{Absolute Coordinate \texorpdfstring{\(p\)}{p}-Bases, Completed Hasse--Schmidt Derivations, and Twisted Homomorphisms}\label{sec:hasse}
+
+\subsection{Absolute coordinates form a \texorpdfstring{\(p\)}{p}-basis of \texorpdfstring{\(S\)}{S}}
+
+\begin{proposition}[Coordinate \(p\)-basis of a chart]\label{prop:coord-pbasis}
+Let \(S\) be a coordinate chart of \(l/\kappa\) with \(\kappa\) F-finite. Then the absolute coordinate tuple \(t=(x,y,W)\) of length \(N=r+c+s\) is a \(p\)-basis of the local ring \(S\), and hence also a \(p\)-basis of its fraction field \(l=\Frac(S)\).
+\end{proposition}
+\begin{proof}
+Because \(\kappa\) is F-finite and \(S\) is essentially of finite type over \(\kappa\), the Frobenius endomorphism on \(S\) is finite (a localization of a finite-type algebra over an F-finite field is Frobenius-finite). Moreover, \(S\) is a regular local ring with regular system of parameters \((x,y)\) and lifts \(W=(W_1,\dots,W_s)\) of a \(p\)-basis \(\overline{W}\) of \(\kappa(S)=S/\m_S\). By the standard \(p\)-basis theorem for Frobenius-finite regular local rings (\nolinkurl{isPBasisRegularParamsAppendResidueLift}, \nolinkurl{PBasisFractionRing.lean:22}), \((x,y,W)\) is a \(p\)-basis of \(S\). Pushing along the embedding \(S\hookrightarrow\Omega\) gives the \(p\)-basis property inside \(S\subseteq\Omega\). Finally, every \(a/b\in l\) (\(a,b\in S\), \(b\ne 0\)) equals \((a b^{p-1})/b^p\), so \(p\)-spanning passes from \(S\) to \(l\); clearing denominators passes \(p\)-independence from \(S\) to \(l\).
+\end{proof}
+
+\subsection{Thickness radius bound for multivariate Taylor maps}
+
+\begin{lemma}[Characteristic-\(p\) power-series coefficient bound]\label{lem:charp-coeff}
+Let \((K,v)\) be a valued field of characteristic \(p\), let \(g\in K[[X_1,\dots,X_N]]\), let \(B\in\N^N\), and let \(G\in\R_{\ge 0}\). If \(v(\coeff_m(g))^p\le G\) for every \(m\in\N^N\) with \(p m=B\), then \(v(\coeff_B(g^p))\le G\).
+\end{lemma}
+\begin{proof}
+Split \(g=P+R\), where \(P=\sum_{m\le B}\coeff_m(g)X^m\) is a finite polynomial and every term of \(R\) has some coordinate strictly exceeding the corresponding entry of \(B\). In characteristic \(p\), \(g^p=P^p+R^p\). Every monomial appearing in \(R^p\) still has some coordinate strictly exceeding \(B\), so \(\coeff_B(R^p)=0\). Meanwhile \(P^p=\sum_{m\le B}\coeff_m(g)^p X^{pm}\), so \(\coeff_B(g^p)=\coeff_B(P^p)\) is either \(0\) (if \(p\nmid B\)) or \(\coeff_m(g)^p\) where \(pm=B\). In either case \(v(\coeff_B(g^p))\le G\).
+\end{proof}
+
+\begin{theorem}[Uniform thickness radius bound]\label{thm:hasse-bound}
+Let \((K,v)\) be a thick valued field of characteristic \(p\), let \(\tau=(\tau_1,\dots,\tau_N)\) be a \(p\)-basis of \(K\) with \(v(\tau_i)\le 1\) for all \(i\), and let \(T:K\to K[[X_1,\dots,X_N]]\) be a ring homomorphism satisfying \(\const(T(h))=h\) and \(T(\tau_i)=\tau_i+X_i\) for all \(i\). Then there exists \(r_0>0\) such that for every \(h\in K\) and every multi-index \(J\in\N^N\),
+\[
+  v(\coeff_J(T(h)))\cdot r_0^{|J|} \le v(h).
+\]
+\end{theorem}
+\begin{proof}
+Because \((K,v)\) is thick and the \(p^N\) monomials \(\{\tau^I\}_{I\in\{0,\dots,p-1\}^N}\) are \(K^p\)-linearly independent, there exists \(0<c\le 1\) such that for every family \((a_I)\) in \(K\),
+\begin{equation}\label{eq:thick-const}
+  c\cdot v(a_I)^p \le v\!\left(\sum_I \tau^I a_I^p\right) \qquad\text{for all }I.
+\end{equation}
+For each \(i\), all coefficients of \(T(\tau_i)=\tau_i+X_i\) have valuation \(\le 1\); since power series with coefficients in \(\{v\le 1\}\) form a submonoid, every coefficient of \(T(\tau^I)=\prod_i(\tau_i+X_i)^{I_i}\) has valuation \(\le 1\).
+
+Define \(\gamma(N)=\sum_{k=0}^{N-1} p^k\) (with \(\gamma(0)=0\), \(\gamma(N+1)=p\gamma(N)+1\)). We prove by induction on \(N\ge 0\) that for all \(h\in K\) and all \(J\in\N^N\) with \(\max_i J_i < p^N\),
+\begin{equation}\label{eq:geom-bound}
+  c^{\gamma(N)}\,v(\coeff_J(T(h))) \le v(h).
+\end{equation}
+For \(N=0\), necessarily \(J=0\), \(\gamma(0)=0\), and \(\coeff_0(T(h))=h\), so~\eqref{eq:geom-bound} is equality. For the step \(N\to N+1\), write \(h=\sum_I \tau^I a_I^p\) with \(a_I\in K\). Applying \(T\) gives \(T(h)=\sum_I T(\tau^I)\,T(a_I)^p\). By the ultrametric inequality and the coefficient bound \(v(\coeff_A(T(\tau^I)))\le 1\),
+\[
+  v(\coeff_J(T(h))) \le \max_{I}\max_{A+B=J} v(\coeff_B(T(a_I)^p)).
+\]
+Fix \(I\) and \(A+B=J\). By Lemma~\ref{lem:charp-coeff}, it suffices to bound \(v(\coeff_m(T(a_I)))^p\) whenever \(pm=B\). For any such \(m\), \(p m_i = B_i \le J_i < p^{N+1}\) forces \(m_i < p^N\) for every \(i\). By the induction hypothesis~\eqref{eq:geom-bound} applied to \(a_I\) and \(m\), \(c^{\gamma(N)}v(\coeff_m(T(a_I)))\le v(a_I)\). Raising to the \(p\)-th power, multiplying by \(c\), and invoking~\eqref{eq:thick-const} yields
+\[
+  c^{\gamma(N+1)} v(\coeff_m(T(a_I)))^p = c\cdot\bigl(c^{\gamma(N)}v(\coeff_m(T(a_I)))\bigr)^p \le c\,v(a_I)^p \le v(h).
+\]
+This completes the induction.
+
+Now set \(r_0=c^2>0\). Given any \(J\in\N^N\), let \(N\) be the least nonnegative integer with \(\max_i J_i < p^N\). If \(N=0\), then \(J=0\) and the bound is trivial. If \(N=k+1\), minimality gives some coordinate \(J_{i_0}\ge p^k\), whence \(|J|\ge p^k\). Since \(p\ge 2\), we have \(\gamma(k+1)+1 = \frac{p^{k+1}-1}{p-1}+1 \le 2p^k \le 2|J|\), and because \(0<c\le 1\), \(r_0^{|J|}=c^{2|J|}\le c^{\gamma(k+1)}\). Combining with~\eqref{eq:geom-bound} gives \(v(\coeff_J(T(h))) r_0^{|J|}\le v(h)\).
+\end{proof}
+
+\subsection{Completed-ring ordinary and logarithmic Hasse--Schmidt derivations}
+
+\begin{lemma}[Extension of bounded higher derivations to \(\wh{R}\)]\label{lem:bounded-ext}
+Let \(R\subseteq\Omega\) be a subring with \(|R|\le 1\) and let \(D=(D^{(j)})_{j\ge 0}\) be a higher derivation on \(R\) (i.e., \(D^{(0)}=\mathrm{id}\), each \(D^{(j)}\) is additive and maps \(R\to R\), and \(D^{(j)}(ab)=\sum_{i=0}^j D^{(i)}(a)D^{(j-i)}(b)\)) that is \(r_0\)-bounded for some \(r_0>0\): \(|D^{(j)}(a)| r_0^j\le |a|\) for all \(a\in R, j\ge 0\). Then:
+\begin{enumerate}
+\item for every \(N,j\ge 0\), \(D^{(j)}(I_{<1}(R)^N)\subseteq I_{<1}(R)^{N-j}\) (with \(N-j\) truncated at \(0\));
+\item \(D\) extends uniquely by continuity to a higher derivation \(\widetilde{D}=(\widetilde{D}^{(j)})_{j\ge 0}\) on \(\wh{R}\) mapping \(\wh{R}\to\wh{R}\) and agreeing with \(D\) on \(R\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We prove~(1) by induction on \(N\). The case \(N=0\) is trivial. For \(N\to N+1\), by additivity of \(D^{(j)}\) it suffices to test a product \(xy\) with \(x\in I_{<1}(R)^N\) and \(y\in I_{<1}(R)\). By the Leibniz rule, \(D^{(j)}(xy)=\sum_{i=0}^j D^{(i)}(x)D^{(j-i)}(y)\). When \(i=j\), \(D^{(0)}(y)=y\in I_{<1}(R)\) and the induction hypothesis gives \(D^{(j)}(x)\in I_{<1}(R)^{N-j}\), so the product lies in \(I_{<1}(R)^{(N-j)+1}\subseteq I_{<1}(R)^{(N+1)-j}\). When \(i<j\), the induction hypothesis gives \(D^{(i)}(x)\in I_{<1}(R)^{N-i}\subseteq I_{<1}(R)^{(N+1)-j}\) (since \(N-i\ge N+1-j\)), and \(D^{(j-i)}(y)\in R\) keeps the product inside \(I_{<1}(R)^{(N+1)-j}\).
+
+For~(2), boundedness \(|D^{(j)}(a-b)|\le r_0^{-j}|a-b|\) makes each \(D^{(j)}\) uniformly continuous on \(R\). If \((r_N)_{N\ge 0}\) is any sequence in \(R\) converging to \(g\in\wh{R}\), then \((D^{(j)}(r_N))_N\) is Cauchy in complete \(\Omega\) and its limit \(\widetilde{D}^{(j)}(g):=\lim_{N\to\infty} D^{(j)}(r_N)\) is independent of the choice of \((r_N)\) and equals \(D^{(j)}(g)\) when \(g\in R\). Passing to limits proves \(\widetilde{D}^{(0)}=\mathrm{id}\), additivity, and the Leibniz rule on \(\wh{R}\). Finally, if \(r_{N+1}-r_N\in I_{<1}(R)^N\) for all \(N\ge 0\), define the shifted sequence \(r'_N:=D^{(j)}(r_{N+j})\in R\). Then \(r'_N\to\widetilde{D}^{(j)}(g)\), and by~(1),
+\[
+  r'_{N+1}-r'_N = D^{(j)}(r_{N+j+1}-r_{N+j}) \in I_{<1}(R)^{(N+j)-j} = I_{<1}(R)^N,
+\]
+proving \(\widetilde{D}^{(j)}(g)\in\wh{R}\).
+\end{proof}
+
+\begin{theorem}[Chart-preserving ordinary and logarithmic Hasse--Schmidt derivations]\label{thm:hasse-exists}
+Let \(S\) be a coordinate chart of thick \(l/\kappa\) (\(\kappa\) F-finite) with absolute coordinates \(t=(x,y,W)\). Fix an index \(i_0\) corresponding to coordinate \(w_c=t_{i_0}\), and set \(c=w_c\) in the logarithmic case (when \(w_c\) is a boundary parameter \(x_k\)) or \(c=1\) in the ordinary case. Then there exists a higher derivation \(D=(D^{(j)})_{j\ge 0}\) on \(\wh{S}\) such that:
+\begin{enumerate}
+\item \(D^{(j)}(\wh{S})\subseteq\wh{S}\) and \(D^{(j)}(S)\subseteq S\) for every \(j\ge 0\);
+\item \(D^{(1)}(w_c)=c\), \(D^{(j)}(w_c)=0\) for all \(j\ge 2\), and \(D^{(j)}(t_k)=0\) for all \(k\ne i_0\) and \(j\ge 1\);
+\item \(D^{(1)}|_S\) extends uniquely to a derivation \(\partial\in\Der_\Z(l,l)\) with \(\partial(t_k)=\delta_{k,i_0}\,c\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:coord-pbasis}, \(t=(x,y,W)\) is a \(p\)-basis of \(S\) and of \(l=\Frac(S)\). Corollary~\ref{cor:lift-instantiations}(2) produces a unique ring homomorphism \(T:S\to S[[X_1,\dots,X_N]]\) with \(\const(T(g))=g\) and \(T(t_k)=t_k+X_k\). For every nonzero \(b\in S\), \(\const(T(b))=b\ne 0\) is a unit in \(l\), so \(T(b)\) is a unit in \(l[[X_1,\dots,X_N]]\); thus \(T\) localizes uniquely to a ring homomorphism \(T_l:l\to l[[X_1,\dots,X_N]]\) with \(\const(T_l(h))=h\) and \(T_l(t_k)=t_k+X_k\).
+
+Define the ordinary Hasse--Schmidt operators along \(i_0\) on \(S\) by \(D_{\mathrm{ord}}^{(j)}(g)=\coeff_{j e_{i_0}}(T(g))\in S\). Because \(T\) is a ring homomorphism with \(\const\circ T=\mathrm{id}\), \(D_{\mathrm{ord}}\) is a higher derivation preserving \(S\) with \(D_{\mathrm{ord}}^{(1)}(w_c)=1\), \(D_{\mathrm{ord}}^{(j)}(w_c)=0\) (\(j\ge 2\)), and \(D_{\mathrm{ord}}^{(j)}(t_k)=0\) (\(k\ne i_0, j\ge 1\)). Since \((l,|\cdot|)\) is thick and \(|t_k|\le 1\), Theorem~\ref{thm:hasse-bound} applied to \(T_l\) provides \(r_0>0\) such that \(|D_{\mathrm{ord}}^{(j)}(g)|r_0^j\le |g|\) for all \(g\in S\) and \(j\ge 0\).
+
+Now define the scaled operators on \(S\) by
+\[
+  D_{\mathrm{sc}}^{(j)}(g) = c^j\,D_{\mathrm{ord}}^{(j)}(g) \qquad (j\ge 0).
+\]
+Because \(c\in S\) and \(|c|\le 1\), each \(D_{\mathrm{sc}}^{(j)}\) maps \(S\to S\), satisfies the Leibniz rule (as \(c^j = c^i c^{j-i}\)), satisfies \(D_{\mathrm{sc}}^{(1)}(w_c)=c\), \(D_{\mathrm{sc}}^{(j)}(w_c)=0\) (\(j\ge 2\)), \(D_{\mathrm{sc}}^{(j)}(t_k)=0\) (\(k\ne i_0, j\ge 1\)), and retains the same boundedness constant \(r_0\):
+\[
+  |D_{\mathrm{sc}}^{(j)}(g)|r_0^j = |c|^j |D_{\mathrm{ord}}^{(j)}(g)| r_0^j \le |D_{\mathrm{ord}}^{(j)}(g)| r_0^j \le |g|.
+\]
+Applying Lemma~\ref{lem:bounded-ext} to \(D_{\mathrm{sc}}\) produces the completed higher derivation \(D\) on \(\wh{S}\) satisfying~(1) and~(2).
+
+For~(3), consider the ring homomorphism \(\Phi:S\to l[\varepsilon]/(\varepsilon^2)\) (the trivial square-zero extension) given by \(\Phi(g)=g+D^{(1)}(g)\varepsilon\). Every nonzero \(b\in S\) maps to \(b+D^{(1)}(b)\varepsilon\), which is a unit in \(l[\varepsilon]/(\varepsilon^2)\) with inverse \(b^{-1}-b^{-2}D^{(1)}(b)\varepsilon\). By the universal property of localization, \(\Phi\) extends uniquely to a ring homomorphism \(\Psi:l\to l[\varepsilon]/(\varepsilon^2)\) whose \(\varepsilon\)-coefficient \(\partial\in\Der_\Z(l,l)\) agrees with \(D^{(1)}\) on \(S\).
+\end{proof}
+
+\begin{corollary}[Optimal coordinate selection for \(p\)-th power distance]\label{cor:choose-coord}
+Let \(S\) be a coordinate chart of thick \(l/\kappa\) (\(\kappa\) F-finite), and let \(f\in S\) satisfy \(\dist(f,l^p):=\inf_{y\in l}|f-y^p|>0\). Then there exist an absolute coordinate \(w_c\) (with logarithmic flag \(\mathrm{wlog}=\mathrm{true}\) iff \(w_c\) is a boundary parameter \(x_k\)) and a chart-preserving higher derivation \(D=(D^{(j)})_{j\ge 0}\) as in Theorem~\ref{thm:hasse-exists} such that
+\[
+  \dist(f,l^p) \le |D^{(1)}(f)|.
+\]
+\end{corollary}
+\begin{proof}
+The absolute coordinates \(t_1,\dots,t_N\) are pairwise distinct (any coincidence \(t_i=t_j\) for \(i\ne j\) would give \(t_i\cdot 1^p - t_j\cdot 1^p=0\), contradicting \(p\)-independence of \(t\)). Theorem~\ref{thm:hasse-exists} assigns to each \(k\in\{1,\dots,N\}\) a higher derivation \(D_k\) preserving \(S\) and \(\wh{S}\) whose first operator extends to the dual derivation \(\partial_k\in\Der_\Z(l,l)\) with \(\partial_k(t_j)=\delta_{kj} c_k\) (\(c_k=x_k\) on boundary parameters, \(c_k=1\) on \(y\) and \(W\)). By Proposition~14.6(b) (the thickness derivation bound \(\dist(f,l^p)\le\max_{1\le k\le N}|\partial_k(f)|\); \texttt{FrobeniusApproximation.lean:51}), since \(\dist(f,l^p)>0\) the index set \(\{1,\dots,N\}\) is nonempty and the maximum is attained at some coordinate \(w_c=t_{i_0}\), giving \(\dist(f,l^p)\le |\partial_{i_0}(f)|=|D_{i_0}^{(1)}(f)|\).
+\end{proof}
+
+\subsection{Unique Newton root on a disc and twisted ring homomorphisms}
+
+\begin{proposition}[Fixed-slope Newton root on a valuation disc]\label{prop:newton-disc}
+Let \((c_i)_{i\ge 0}\) be a sequence in \(\Omega\) and \(T\in\Omega\) satisfy \(|c_i|\le 1\) for all \(i\ge 2\), \(|c_1|=H\) with \(0<H\le 1\), and \(r:=|c_0-T|<H^2\). Write \(G(x)=\sum_{i=0}^\infty c_i x^i\) for \(|x|<1\). Then there exists a unique \(\delta\in\Omega\) with \(|\delta|<H\) such that \(G(\delta)=T\). Moreover, \(|\delta|\cdot H = |c_0-T|\) (in particular \(|\delta|<H\le 1\)).
+\end{proposition}
+\begin{proof}
+First note the linearization bound: for any \(x,y\in\Omega\) with \(|x|,|y|\le\rho<1\),
+\[
+  |G(x)-G(y)-c_1(x-y)| = \left|\sum_{i\ge 2} c_i(x^i-y^i)\right| \le |x-y|\sup_{i\ge 2}\rho^{i-1} = |x-y|\cdot\rho,
+\]
+because \(x^i-y^i=(x-y)\sum_{k=0}^{i-1} x^k y^{i-1-k}\) and \(|c_i|\le 1\).
+
+Put \(s=r/H<H\le 1\) and \(q=s/H<1\), so \(r q = s^2\). Define recursively \(x_0=0\) and \(x_{n+1}=x_n - (G(x_n)-T)/c_1\). We prove by induction on \(n\) that \(|x_n|\le s\) and \(|G(x_n)-T|\le r q^n\). For \(n=0\), \(|x_0|=0\le s\) and \(|G(0)-T|=|c_0-T|=r\). Given the bounds at \(n\),
+\[
+  |x_{n+1}-x_n| = \frac{|G(x_n)-T|}{H} \le \frac{r q^n}{H} = s q^n \le s,
+\]
+so \(|x_{n+1}|\le\max(|x_n|,|x_{n+1}-x_n|)\le s\). Because \(c_1(x_{n+1}-x_n)=-(G(x_n)-T)\), the linearization bound with \(\rho=s\) yields
+\[
+  |G(x_{n+1})-T| = |G(x_{n+1})-G(x_n)-c_1(x_{n+1}-x_n)| \le |x_{n+1}-x_n|\cdot s \le s^2 q^n = r q^{n+1}.
+\]
+Since \(|x_{n+1}-x_n|\le s q^n\to 0\) and \(\Omega\) is complete, \((x_n)\) converges to some \(\delta\in\Omega\) with \(|\delta|\le s<H\). Passing to the limit in \(|G(x_n)-T|\le r q^n\to 0\) (using continuity of \(G\) on \(\{|x|\le s\}\)) gives \(G(\delta)=T\).
+
+For the exact norm, if \(\delta=0\) then \(c_0=G(0)=T\) and both sides vanish. If \(\delta\ne 0\), then \(|c_0-T+c_1\delta|=|G(\delta)-G(0)-c_1\delta|\le|\delta| s < |\delta| H = |c_1\delta|\), so the ultrametric triangle inequality forces \(|c_0-T|=|c_1\delta|=|\delta| H\).
+
+For uniqueness, if \(\delta'\in\Omega\) satisfies \(|\delta'|<H\), \(G(\delta')=T\), and \(\delta'\ne\delta\), let \(\rho=\max(|\delta|,|\delta'|)<H\). Then \(H|\delta'-\delta|=|c_1(\delta'-\delta)|=|G(\delta')-G(\delta)-c_1(\delta'-\delta)|\le|\delta'-\delta|\cdot\rho < H|\delta'-\delta|\), a contradiction.
+\end{proof}
+
+\begin{proposition}[Twisted ring homomorphisms and \(p\)-basis contraction]\label{prop:twisted-hom}
+\begin{enumerate}
+\item Let \(A\subseteq\Omega\) be a subring with \(|A|\le 1\), let \(D=(D^{(i)})_{i\ge 0}\) be a higher derivation preserving \(A\), and let \(\delta\in\Omega\) satisfy \(|\delta|<1\). Then \(\phi(g):=\sum_{i=0}^\infty D^{(i)}(g)\delta^i\) converges for every \(g\in A\) and defines a ring homomorphism \(\phi:A\to\Omega\) satisfying \(|\phi(g)-g|\le|\delta|\) for all \(g\in A\) (in particular \(|\phi(g)|\le 1\)).
+\item Let \(A\subseteq\Omega\) be a subring with \(|A|\le 1\) that is \(p\)-spanned by a finite tuple \(t=(t_1,\dots,t_N)\) in \(A\). If \(T:A\to\Omega\) is a ring homomorphism such that \(T(t_k)=t_k\) for all \(k\) and \(|T(g)-g|\le r<1\) for all \(g\in A\), then \(T(g)=g\) for all \(g\in A\).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For~(1), \(|D^{(i)}(g)\delta^i|\le |\delta|^i\to 0\), so \(\phi(g)\) converges in complete \(\Omega\). Additivity follows termwise, and multiplicativity follows from the Leibniz rule and nonarchimedean Cauchy product:
+\[
+  \phi(f)\phi(g)=\sum_{n=0}^\infty \left(\sum_{i=0}^n D^{(i)}(f)D^{(n-i)}(g)\right)\delta^n = \sum_{n=0}^\infty D^{(n)}(fg)\delta^n = \phi(fg).
+\]
+Since \(D^{(0)}(g)=g\) and \(|D^{(i)}(g)\delta^i|\le|\delta|^i\le|\delta|\) for all \(i\ge 1\), the ultrametric inequality yields \(|\phi(g)-g|\le|\delta|\). Finally, \(\phi(1)^2=\phi(1)\) and \(|\phi(1)-1|\le|\delta|<1\implies\phi(1)\ne 0\), forcing \(\phi(1)=1\).
+
+For~(2), we prove by induction on \(m\ge 0\) that \(|T(g)-g|\le r^{p^m}\) for all \(g\in A\). The base \(m=0\) is assumed. Given the claim at \(m\), write \(g=\sum_I t^I b_I^p\) with \(b_I\in A\). Since \(T(t_k)=t_k\) and \(|t^I|\le 1\),
+\[
+  |T(g)-g| = \left|\sum_I t^I\bigl(T(b_I)-b_I\bigr)^p\right| \le \max_I |T(b_I)-b_I|^p \le (r^{p^m})^p = r^{p^{m+1}}.
+\]
+Letting \(m\to\infty\) gives \(|T(g)-g|=0\), hence \(T(g)=g\).
+\end{proof}
+
+\begin{corollary}[Newton roots and twists in Exchange and Folded steps]\label{cor:twist-instantiation}
+\begin{enumerate}
+\item \emph{Exchange step:} Suppose \((j,a)\) is prepared with \(q=p^j\), \(c\in l\) satisfies \(|U-c|^q|U^q-a|<\varrho^{2q}\), and \(b\in l^\times\) satisfies \(|b|=|U-c|\ge\varrho\). Set \(T_1=(U-c)/b\) (so \(|T_1|=1\)) and \(a'=(a-c^q)/b^q\in S'\). Then \(\dist(a',l^p)\ge(\varrho/|b|)^q>0\). Choosing \((w_c,\mathrm{wlog},D)\) by Corollary~\ref{cor:choose-coord} yields \(h:=D^{(1)}(a')\in S'\) with
+\[
+  (\varrho/|b|)^q\le|h|\le 1
+  \qquad\text{and}\qquad
+  |T_1^q-a'|<|h|^2.
+\]
+Hence there exist a unique \(\delta_0\) satisfying \(|\delta_0||h|=|T_1^q-a'|\), \(|\delta_0|<|h|\le 1\), and \(\sum_{i\ge 0} D^{(i)}(a')\delta_0^i=T_1^q\), together with a twisted ring homomorphism \(\phi_0:S'\to\Omega\) satisfying \(|\phi_0(g)-g|\le|\delta_0|\) and \(\phi_0(a')=T_1^q\).
+\item \emph{Folded ramified step:} Suppose \(\forall c'\in l_1,\,|\zeta-c'|\ge 1\), while \(|U^q-a|<|U-c|^q\) yields \(g_0\in S'\) with \(|\zeta^q-g_0|<1\). Approximating \(g_0\) by \(b_0\in\kappa_S\subseteq l_1\) gives a minimal integer \(j_1\ge 1\) and \(a_1\in l_1\) with \(|\zeta^{p^{j_1}}-a_1|<1\). On a refined chart \(S_1'\) of \(S_1\) containing \(a_1\), minimality of \(j_1\) gives \(\dist(a_1,l_1^p)\ge 1\). Corollary~\ref{cor:choose-coord} gives \((w_1,\mathrm{w1log},D_1)\) with \(h_1:=D_1^{(1)}(a_1)\in S_1'\) satisfying the exact equality \(|h_1|=1\), hence a unique \(\delta_1\) with \(|\delta_1|=|\zeta^{p^{j_1}}-a_1|<1\) and \(\sum_i D_1^{(i)}(a_1)\delta_1^i=\zeta^{p^{j_1}}\), and a twisted ring homomorphism \(\phi_1:S_1'\to\Omega\) with \(|\phi_1(g)-g|\le|\delta_1|\) and \(\phi_1(a_1)=\zeta^{p^{j_1}}\).
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+In~(1), for any \(y\in l\), \(a'-y^p = (a - (c^{p^{j-1}}+b^{p^{j-1}}y)^p)/b^q\), and minimality of the prepared pair \((j,a)\) forces \(|a - z^p|\ge\varrho^q\) for all \(z\in l\), whence \(|a'-y^p|\ge(\varrho/|b|)^q\). Thus \(\dist(a',l^p)\ge(\varrho/|b|)^q>0\). Corollary~\ref{cor:choose-coord} supplies \(h=D^{(1)}(a')\in S'\) with \((\varrho/|b|)^q\le|h|\le 1\), and
+\[
+  |T_1^q - a'| = \frac{|(U-c)^q - (a-c^q)|}{|b|^q} = \frac{|U^q-a|}{|b|^q} < \left(\frac{\varrho}{|b|}\right)^{2q} \le |h|^2.
+\]
+Propositions~\ref{prop:newton-disc} and~\ref{prop:twisted-hom}(1) immediately yield \(\delta_0\) and \(\phi_0\).
+
+In~(2), \(|\zeta^q-b_0|\le\max(|\zeta^q-g_0|,|g_0-b_0|)<1\) guarantees existence of a minimal \(j_1\in\N\) with \(\exists a_1\in l_1,\,|\zeta^{p^{j_1}}-a_1|<1\), and the folding hypothesis \(\forall c'\in l_1,\,|\zeta-c'|\ge 1\) forces \(j_1\ge 1\). If \(y\in l_1\) satisfied \(|a_1-y^p|<1\), then \(|\zeta^{p^{j_1-1}}-y|^p = |\zeta^{p^{j_1}}-y^p| \le \max(|\zeta^{p^{j_1}}-a_1|,|a_1-y^p|)<1\), contradicting minimality of \(j_1\); hence \(\dist(a_1,l_1^p)\ge 1\). Corollary~\ref{cor:choose-coord} gives \(h_1=D_1^{(1)}(a_1)\in S_1'\) with \(1\le|h_1|\le 1\), so \(|h_1|=1\). Applying Proposition~\ref{prop:newton-disc} with \(H=1\) and Proposition~\ref{prop:twisted-hom}(1) yields \(\delta_1\) and \(\phi_1\).
+\end{proof}
+
+\section{Injectivity of Twisted Homomorphisms on Local Chart Rings}\label{sec:injectivity}
+
+Because \(|\phi_0(g)-g|\le|\delta_0|<1\) does not a priori exclude \(\phi_0(g)=0\) for a nonzero element \(g\in\m_{S'}\) of small norm \(|g|\le|\delta_0|\), injectivity of \(\phi_0\) on \(S'\) and \(\phi_1\) on \(S_1'\) requires genuine field-theoretic arguments. Remarkably, the exchange and folded ramified cases use two completely different proofs.
+
+\subsection{Exchange twist injectivity via \texorpdfstring{\(p\)}{p}-degree trapping and \texorpdfstring{\(p\)}{p}-adic contraction}
+
+\begin{lemma}[Linear independence criterion for local-ring injectivity]\label{lem:p-contraction-inj}
+Let \(R\subseteq\Omega\) be a subring with \(|R|\le 1\) that is \(p\)-spanned by a finite tuple \(t=(t_1,\dots,t_N)\) in \(R\), and let \(\phi:R\to\Omega\) be a ring homomorphism satisfying \(|\phi(g)-g|\le c<1\) for all \(g\in R\). Put \(L_0=\Frac(\phi(R))\subseteq\Omega\).
+\begin{enumerate}
+\item The \(p^N\) monomials \(\{\phi(t)^I\}_{I\in\{0,\dots,p-1\}^N}\) span \(L_0\) over \(L_0^p\), so \(\pdeg(L_0)\le N\).
+\item If \(\{\phi(t)^I\}\) are linearly independent over \(L_0^p\), then \(\phi\) is injective on \(R\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~(1), any element of \(L_0\) is \(\phi(a)/\phi(b)\) with \(a,b\in R\) and \(\phi(b)\ne 0\). Rewriting \(\phi(a)/\phi(b)=\phi(a b^{p-1})/\phi(b)^p\) and expanding \(a b^{p-1}=\sum_I t^I d_I^p\) (\(d_I\in R\)) gives \(\phi(a)/\phi(b)=\sum_I \phi(t)^I (\phi(d_I)/\phi(b))^p\), proving that \(\{\phi(t)^I\}\) spans \(L_0/L_0^p\).
+
+For~(2), suppose \(\{\phi(t)^I\}\) are \(L_0^p\)-linearly independent. We show by induction on \(k\ge 0\) that for every \(g\in R\), \(\phi(g)=0\implies |g|\le c^{k+1}\). For \(k=0\), \(\phi(g)=0\) gives \(|g|=|\phi(g)-g|\le c\). For \(k\to k+1\), write \(g=\sum_I t^I b_I^p\) with \(b_I\in R\). Then
+\[
+  0 = \phi(g) = \sum_I \phi(b_I)^p \phi(t)^I.
+\]
+By \(L_0^p\)-linear independence, \(\phi(b_I)^p=0\) and hence \(\phi(b_I)=0\) for every \(I\). By the induction hypothesis, \(|b_I|\le c^{k+1}\) for every \(I\). Since \(|t^I|\le 1\), \(p\ge 2\), and \(c\le 1\), we obtain
+\[
+  |g| \le \max_I |t^I|\,|b_I|^p \le (c^{k+1})^p \le c^{k+2}.
+\]
+Letting \(k\to\infty\) gives \(|g|=0\), so \(g=0\). Thus \(\ker(\phi)=\{0\}\).
+\end{proof}
+
+\begin{theorem}[Injectivity of the exchange twist \(\phi_0\)]\label{thm:exchange-inj}
+In an exchange step with refined chart \(S'\) of \(l/\kappa\), \(\phi_0:S'\to\Omega\), \(L_0=\Frac(\phi_0(S'))\), \(l'=L_0(T_1)\), and \(U'\) the next parameter (with \(l'(U')\) dense in \(F=\cl(L)\)), the ring homomorphism \(\phi_0\) is injective on \(S'\).
+\end{theorem}
+\begin{proof}
+Let \(N=r+c+s\) be the length of the absolute coordinate tuple \(t\) of \(S'\). By Proposition~\ref{prop:coord-pbasis}, \(t\) is a \(p\)-basis of \(S'\) and of \(l\), so \(N=\pdeg(l)=e+d\). By Lemma~\ref{lem:p-contraction-inj}(1), \(j_0:=\pdeg(L_0)\le N = e+d\). Since \(T_1^q=\phi_0(a')\in L_0\), the extension \(l'=L_0(T_1)\) is finite algebraic over \(L_0\), so \(\pdeg(l')=\pdeg(L_0)=j_0\). Because \(l'(U')\) is dense in \(F\) and \(\pdeg(F)=e+d+1\), Proposition~14.7 forces \(\pdeg(l')+1=\pdeg(F)=e+d+1\), i.e., \(j_0=e+d=N\). Thus \([L_0:L_0^p]=p^N\), so the \(p^N\) spanning monomials \(\{\phi_0(t)^I\}\) of \(L_0/L_0^p\) must be linearly independent over \(L_0^p\). Applying Lemma~\ref{lem:p-contraction-inj}(2) with \(c=|\delta_0|<1\) proves that \(\phi_0\) is injective on \(S'\).
+\end{proof}
+
+\subsection{Folded ramified twist injectivity via transcendence-degree comparison}
+
+\begin{theorem}[Algebraic injectivity criterion and injectivity of \(\phi_1\)]\label{thm:fold-inj}
+Let \(A\subseteq L_1\) be a subring of a field \(L_1\) containing a subfield \(k\), let \(s:A\to\Omega\) be a ring homomorphism mapping \(k\) into a subfield \(k'\subseteq\Omega\), and let \(E=k'(s(A),\zeta)\subseteq\Omega\) where \(\zeta^M=s(a_1)\) for some \(M>0\) and \(a_1\in A\). If \(\trdeg_{k'}(E)=n\) and \(\trdeg_k(L_1)\le n\), then \(s\) is injective on \(A\).
+
+In particular, in a folded ramified step with \(A=S_1'\subseteq l_1\), \(k=\kappa_1\), \(k'=\phi_1(\kappa_1)\), \(E=l'=k'(\phi_1(S_1'),\zeta)\), and \(\zeta^{p^{j_1}}=\phi_1(a_1)\), the homomorphism \(\phi_1\) is injective on \(S_1'\).
+\end{theorem}
+\begin{proof}
+Put \(K=k'(s(A))\subseteq E\). Because \(\zeta^M=s(a_1)\in K\), \(E=K(\zeta)\) is algebraic over \(K\), so \(\trdeg_{k'}(K)=\trdeg_{k'}(E)=n\). Since \(K\) is generated over \(k'\) by \(s(A)\), choose a transcendence basis \(u=\{u_1,\dots,u_n\}\subseteq s(A)\) of \(K/k'\), and pick lifts \(a_1,\dots,a_n\in A\) with \(s(a_i)=u_i\). Because \(s|_k:k\to k'\) is an injective field homomorphism and \(s(P(a_1,\dots,a_n))=P^{s|_k}(u_1,\dots,u_n)\) for every polynomial \(P\in k[X_1,\dots,X_n]\), algebraic independence of \((u_1,\dots,u_n)\) over \(k'\) implies algebraic independence of \((a_1,\dots,a_n)\) over \(k\).
+
+Suppose for contradiction that \(d\in A\setminus\{0\}\) satisfies \(s(d)=0\). Because \(\trdeg_k(L_1)\le n\) and \(\{a_1,\dots,a_n\}\) is already \(k\)-algebraically independent of cardinality \(n\), the element \(d\in L_1\) must be algebraic over \(k(a_1,\dots,a_n)\). Clearing denominators gives a nonzero polynomial \(Q(T)\in k[a_1,\dots,a_n][T]\) with \(Q(d)=0\). Dividing out the highest power of \(T\) dividing \(Q\) (valid in the integral domain \(A\subseteq L_1\) since \(d\ne 0\)), we may assume the constant term \(q_0=Q(0)\in k[a_1,\dots,a_n]\) is nonzero. Write \(Q(T)=T Q_1(T)+q_0\) with \(Q_1\in A[T]\). Evaluating at \(d\) in \(A\) gives \(d Q_1(d)+q_0=0\). Applying the ring homomorphism \(s:A\to\Omega\) yields
+\[
+  0 = s(d)\,s(Q_1(d)) + s(q_0) = s(q_0).
+\]
+Writing \(q_0=P(a_1,\dots,a_n)\) for a nonzero \(P\in k[X_1,\dots,X_n]\), we obtain \(P^{s|_k}(u_1,\dots,u_n)=s(q_0)=0\), contradicting the \(k'\)-algebraic independence of \((u_1,\dots,u_n)\). Hence \(s\) is injective on \(A\).
+
+For the folded ramified step, Theorem~\ref{thm:S1-chart}(2) gives \(\trdeg_{\kappa_1}(l_1)=d\), and Proposition~14.7 applied to the dense extension \(l'(U')\subseteq F\) gives \(\trdeg_{\kappa'}(l')=d\) (since \(\pdeg(\kappa')=\pdeg(\kappa_1)=e\) and \(\pdeg(l')=e+d\)). Taking \(n=d\) proves injectivity of \(\phi_1\) on \(S_1'\).
+\end{proof}
+
+\section{Chart Construction and Monomial Refinements for All Step Types}\label{sec:next-charts}
+
+\subsection{Chart over a finitely generated subalgebra and monomial refinements}
+
+Recall the monomial uniformization hypothesis (\nolinkurl{MonomialChartUniformization}): for a thick function field \(l/\kappa\) of transcendence degree \(d\) (\(\kappa\) F-finite), every finitely generated \(\kappa\)-subalgebra \(A\subseteq l\) with \(|A|\le 1\) and \(\Frac(A)=l\), together with every finite subset \(\Psi\subseteq l\setminus\{0\}\), admits a valuation chart \((R,x)\) of \(l/\kappa\) such that \(A\subseteq R\), every element of \(\Psi\) is a unit of \(R\) times a monomial in \(x\), and \(R\) is the localization of a monomial-quotient algebra \(A[s/b]\) over \(A\) with \(b\in A\setminus\{0\}\) monomial in \(R\).
+
+\begin{proposition}[Coordinate charts and monomial refinements]\label{prop:chart-refine}
+Let \(l/\kappa\) be thick with \(\kappa\) F-finite and satisfying monomial chart uniformization.
+\begin{enumerate}
+\item Given a finitely generated \(\kappa\)-subalgebra \(A\subseteq l\) with \(|A|\le 1\) and \(\Frac(A)=l\), and a finite set \(\Psi\subseteq l\setminus\{0\}\), there exists a coordinate chart \(C\) of \(l/\kappa\) with \(A\subseteq C\), every \(\psi\in\Psi\) monomial in \(C\), and \(C.B\subseteq A[a/b : a\in s]\) for a finite subset \(s\subseteq A\) and an element \(b\in A\) monomial in \(C\) (\nolinkurl{BaseLeMonomialFractionRing}).
+\item Given a coordinate chart \(S\) of \(l/\kappa\), a finite set \(G\subseteq\{g\in l:|g|\le 1\}\), and a finite set \(M\subseteq l\setminus\{0\}\), there exists a coordinate chart \(C\) of \(l/\kappa\) refining \(S\) monomially (\texttt{RefinesMonomially}: \(S\subseteq C\), \(S.x_i\) monomial in \(C\), and \(S.B\cup C.B\subseteq S.B[1/D_l]\) for some \(D_l\in S.B\) monomial in \(C\)) with \(G\subseteq C\) and every \(m\in M\) monomial in \(C\).
+\item Given \(S\) and finitely many nonzero elements \(g_1,\dots,g_a\in\wh{S}\), there exists a monomial refinement \(C\) of \(S\) such that each \(g_i\) is monomial in \(\wh{C}\) (i.e., \(g_i = u_i\prod_k (C.x_k)^{e_{ik}}\) with \(u_i\in\wh{C}^\times\)).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For~(1), apply monomial chart uniformization to \((A,\Psi)\) to obtain \((R,x)\) with \(A\subseteq R\), \(\Psi\) monomial in \(R\), and finite \(s\subseteq A\) and \(b\in A\) monomial in \(R\) such that \(R\) is a localization of \(A[a/b:a\in s]\). Since \(R\) is essentially of finite type over F-finite \(\kappa\), \(\kappa(R)=R/\m_R\) has finite transcendence degree \(d_R\) over \(\kappa\), hence finite \(p\)-degree \(e+d_R\); choose lifts \(W_1,\dots,W_{e+d_R}\in R\) of a \(p\)-basis of \(\kappa(R)\). Setting \(C.B = A[\{a/b:a\in s\}]\) (which is finitely generated over \(\kappa\), has \(|C.B|\le 1\), and localizes to \(R\)) gives a coordinate chart \(C\) satisfying \nolinkurl{BaseLeMonomialFractionRing}.
+
+For~(2), write each \(g\in G\) as \(a_g/b_g\) with \(a_g,b_g\in S.B\), \(b_g\ne 0\). Because \(S\) is a regular local model, every parameter \(y_j\) is nonzero. Apply~(1) to \(A=S.B[G]\) and \(\Psi = M\cup\{S.x_i\}\cup\{S.y_j\}\cup\{b_g:g\in G\}\) to get a chart \(C\) with \(A\subseteq C\) and \(b_0\in A\) monomial in \(C\) such that \(C.B\subseteq A[a/b_0:a\in s]\). Put \(\beta_l=\prod_{g\in G} b_g\in S.B\); each \(b_g\) is monomial in \(C\), so \(\beta_l\) is monomial in \(C\), and \(A=S.B[G]\subseteq S.B[1/\beta_l]\). Write \(b_0=e_0/\beta_l^{n_0}\) with \(e_0\in S.B\); then \(e_0=b_0\beta_l^{n_0}\) is monomial in \(C\). Setting \(D_l=\beta_l e_0\in S.B\) (monomial in \(C\)), both \(S.B\) and \(C.B\subseteq S.B[1/\beta_l][1/b_0]\subseteq S.B[1/D_l]\) lie in \(S.B[1/D_l]\), proving \texttt{RefinesMonomially}.
+
+For~(3), let \(z=(x,y)\) generate \(I_{<1}(S)\) with \(c_0=\max|z_k|<1\). For each \(i\), choose \(j_i\) large enough that \(c_0^{j_i}<|g_i|\) and pick \(r_i\in S\) from \(g_i\)'s adic Cauchy sequence with \(g_i-r_i\in I_{<1}(S)^{j_i}\wh{S}\) (so \(|g_i-r_i|\le c_0^{j_i}<|g_i|\) and \(|r_i|=|g_i|>0\)). For every \(j_i\)-fold product \(m_\alpha=\prod_{t=1}^{j_i} z_{\alpha(t)}\), \(|m_\alpha/r_i|\le c_0^{j_i}/|g_i|<1\). Apply~(2) to \(G=\{m_\alpha/r_i\}\) and \(M=\{r_i\}\) to get a monomial refinement \(C\) of \(S\). In \(\wh{C}\), writing \(g_i-r_i=\sum_\alpha m_\alpha b_{i,\alpha}\) with \(b_{i,\alpha}\in\wh{C}\) gives
+\[
+  g_i/r_i = 1 + \sum_\alpha (m_\alpha/r_i) b_{i,\alpha} \in 1 + I_{<1}(\wh{C}) \subseteq \wh{C}^\times,
+\]
+since \(1+u\) is invertible in \(\wh{C}\) via \(\sum_{n\ge 0}(-u)^n\) whenever \(|u|<1\) and \(u\in I_{<1}(\wh{C})\). As \(r_i\) is monomial in \(C\), \(g_i=r_i\cdot(g_i/r_i)\) is monomial in \(\wh{C}\).
+\end{proof}
+
+\subsection{Next-chart construction for Exchange, Ramified, Recentre, and Adjoin-Root steps}
+
+\begin{theorem}[Next charts for Exchange and Ramified steps]\label{thm:next-charts}
+\begin{enumerate}
+\item \emph{Exchange step:} Let \(S'\) be the refined chart of \(l/\kappa\) with twist \(\phi_0:S'\to\Omega\), ground field \(\kappa'=\phi_0(\kappa)\), field \(l'=\kappa'(\phi_0(S'),T_1)\), and next coordinate \(U'=-\delta_0\) (ordinary) or \(U'=-\delta_0/(1+\delta_0)\) (logarithmic), where \(\phi_0(w_c)=w_c+c\delta_0\) (\(c=1\) or \(w_c\)). Then \(|U'|=|\delta_0|<1\), and there exists a coordinate chart \(C\) of \(l'/\kappa'\) containing \(\phi_0(S')\) and \(T_1\), satisfying \nolinkurl{BaseLeMonomialFractionRing} over \(\kappa'[\phi_0(S'.B),T_1]\), in which \(\phi_0(x_i)\), \(\phi_0(y_j)\), and \(\phi_0(h)\) are monomial.
+\item \emph{Unfolded ramified step:} Let \(S_1\) be the intermediate chart of \(l_1/\kappa_1\) and \(U'=\zeta-c_2\) with \(c_2\in l_1\) and \(|U'|<1\). Then \(|c_2|=1\), and there exists a coordinate chart \(C\) of \(l_1/\kappa_1\) containing \(S_1\) and \(c_2\), satisfying \nolinkurl{BaseLeMonomialFractionRing} over \(S_1.B\), in which all \(S_1.x_i\), \(S_1.y_j\), and \(c_2\) (if nonzero) are monomial.
+\item \emph{Folded ramified step:} Let \(S_1'\) be the refined chart of \(l_1/\kappa_1\) with twist \(\phi_1:S_1'\to\Omega\), \(\kappa'=\phi_1(\kappa_1)\), \(l'=\kappa'(\phi_1(S_1'),\zeta)\), and \(U'=w_1-\phi_1(w_1)=-\delta_1\) (ordinary) or \(U'=w_1/\phi_1(w_1)-1=-\delta_1/(1+\delta_1)\) (logarithmic). Then \(|U'|=|\delta_1|<1\), and there exists a coordinate chart \(C\) of \(l'/\kappa'\) containing \(\phi_1(S_1')\) and \(\zeta\), satisfying \nolinkurl{BaseLeMonomialFractionRing} over \(\kappa'[\phi_1(S_1'.B),\zeta]\), in which \(\phi_1(S_1'.x_i)\), \(\phi_1(S_1'.y_j)\), and \(\phi_1(h_1)\) are monomial.
+\item \emph{Recentre and Adjoin-Root steps:} Given \(c\in l\) with \(|c|\le 1\) (recentre) or \(a\in l'\) with \(|a|\le 1\) (adjoin-root) and refined chart \(S'\), Proposition~\ref{prop:chart-refine}(1) applied to \(A=S'.B[c]\) (resp.\ \(S'.B[a]\)) and \(\Psi=\{x_i,y_j\}\cup\{c\text{ (or }a)\text{ if }\ne 0\}\cup\{\text{nonzero derivatives}\}\) yields a chart \(C\) containing \(S'\) and \(c\) (resp.\ \(a\)), satisfying \nolinkurl{BaseLeMonomialFractionRing}, with all listed elements monomial.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+First verify \(|U'|\) in~(1) and~(3): because \(D^{(1)}(w_c)=c\) and \(D^{(i)}(w_c)=0\) for all \(i\ge 2\) (Theorem~\ref{thm:hasse-exists}(2)), the defining series truncates to \(\phi_0(w_c)=w_c+c\delta_0\). In the ordinary case (\(c=1\)), \(w_c-\phi_0(w_c)=-\delta_0\) has norm \(|\delta_0|<1\); in the logarithmic case (\(c=w_c\ne 0\)), \(\phi_0(w_c)=w_c(1+\delta_0)\) with \(|1+\delta_0|=1\), so \(w_c/\phi_0(w_c)-1=-\delta_0/(1+\delta_0)\) also has norm \(|\delta_0|<1\). The identical computation holds for \(\phi_1(w_1)\) and \(\delta_1\).
+
+In~(1), let \(s\) be a finite generating set of the \(\kappa\)-algebra \(S'.B\), and define the finitely generated \(\kappa'\)-subalgebra \(A=\kappa'[\phi_0(s),T_1]\subseteq l'\). Since \(|\phi_0(g)|\le 1\) and \(|T_1|=1\), we have \(|A|\le 1\). Every element of \(S'\) is \(X/Z\) with \(X,Z\in S'.B\) and \(|Z|=1\); because \(|\phi_0(Z)-Z|\le|\delta_0|<1\), we have \(|\phi_0(Z)|=|Z|=1\), so \(\phi_0(X/Z)=\phi_0(X)/\phi_0(Z)\in\Frac(A)\), proving \(\Frac(A)=l'\). Set
+\[
+  \Psi = \{\phi_0(x_i)\}\cup\{\phi_0(y_j)\}\cup\{\phi_0(h)\}.
+\]
+Each \(x_i\), \(y_j\), and \(h\) is a nonzero element of \(S'\) (since \(|h|\ge(\varrho/|b|)^q>0\)), so by \textbf{Theorem~\ref{thm:exchange-inj}} (\(\phi_0\) injective on \(S'\)), every element of \(\Psi\) is nonzero! Applying Proposition~\ref{prop:chart-refine}(1) to \((A,\Psi)\) produces a chart \(C\) of \(l'/\kappa'\) with \(A\subseteq C\), \(\Psi\) monomial in \(C\), and \nolinkurl{BaseLeMonomialFractionRing} over \(A\). For any \(X/Z\in S'\) (\(X,Z\in S'.B\), \(|Z|=1\)), \(\phi_0(Z)\in A\subseteq C\) satisfies \(|\phi_0(Z)|=1\), so \(\phi_0(Z)^{-1}\in C\) (since \(C\) is local with \(\m_C=\{|\cdot|<1\}\)), whence \(\phi_0(S')\subseteq C\).
+
+In~(2), \(|\zeta|=1\) and \(|\zeta-c_2|=|U'|<1\) force \(|c_2|=1\). Apply Proposition~\ref{prop:chart-refine}(1) to \(A=S_1.B\subseteq l_1\) (finitely generated over \(\kappa_1\) with \(|A|\le 1\) and \(\Frac(A)=l_1\)) and \(\Psi=\{S_1.x_i\}\cup\{S_1.y_j\}\cup(\{c_2\}\text{ if }c_2\ne 0)\). Since \(c_2\) is monomial in \(C\), write \(c_2=u\prod_k (C.x_k)^{a_k}\) with \(u\in C^\times\) and \(a_k\in\Z\); multiplicative independence of \(|C.x_k|\) together with \(|c_2|=|u|=1\) forces \(a_k=0\) for all \(k\), hence \(c_2=u\in C\). Also every \(g\in S_1\) is \(X/Z\) with \(X,Z\in S_1.B\subseteq C\) and \(|Z|=1\), so \(Z^{-1}\in C\) and \(S_1\subseteq C\).
+
+In~(3), repeat the argument of~(1) with \(A=\kappa'[\phi_1(s_1),\zeta]\subseteq l'\) (\(s_1\) generating \(S_1'.B\)) and \(\Psi=\{\phi_1(S_1'.x_i)\}\cup\{\phi_1(S_1'.y_j)\}\cup\{\phi_1(h_1)\}\). Here every element of \(\Psi\) is nonzero by \textbf{Theorem~\ref{thm:fold-inj}} (\(\phi_1\) injective on \(S_1'\)) together with \(|h_1|=1\). Proposition~\ref{prop:chart-refine}(1) yields \(C\) containing \(\phi_1(S_1')\) and \(\zeta\), satisfying \nolinkurl{BaseLeMonomialFractionRing}, with \(\Psi\) monomial. Part~(4) is an immediate invocation of Proposition~\ref{prop:chart-refine}(1).
+\end{proof}
+
+\section{Twisted Completion Inclusions and Boundary Monomiality}\label{sec:inclusions}
+
+We now prove the key inclusions \(S'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\) (and \(S_1'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\) in folded ramified steps), together with boundary monomiality of \(S'.x_i\) in \(\wh{R_{\sigma',\mathrm{ctr}}}\).
+
+\subsection{Exchange completion inclusion}
+
+\begin{theorem}[Exchange completion inclusion]\label{thm:exchange-inclusion}
+In an exchange step with chart \(S'\), twist \(\phi_0\), and next centre ring \(R_{\sigma',\mathrm{ctr}}\) containing \(S_{\sigma'}\supseteq\phi_0(S')\) and \(U'\) (\(|U'|<1\)), we have \(S'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\).
+\end{theorem}
+\begin{proof}
+By Pack~1, Lemma~2.5 (\nolinkurl{taylorExpansionHasse_of_isCoordPBasis}, \nolinkurl{ExchangeFieldConditions.lean:693}), for every \(g\in S'\) the chart-preserving Hasse operators \(e_i:=D^{(i)}(g)\in S'\) satisfy the convergent expansion
+\[
+  g = \sum_{i=0}^\infty \phi_0(e_i)\,(U')^i.
+\]
+For every \(i\ge 0\), \(\phi_0(e_i)\in\phi_0(S')\subseteq S_{\sigma'}\subseteq R_{\sigma',\mathrm{ctr}}\), and \(U'\in I_{<1}(R_{\sigma',\mathrm{ctr}})\). Setting \(r_N=\sum_{i=0}^{N-1}\phi_0(e_i)(U')^i\in R_{\sigma',\mathrm{ctr}}\), we have \(r_{N+1}-r_N=\phi_0(e_N)(U')^N\in I_{<1}(R_{\sigma',\mathrm{ctr}})^N\) and \(r_N\to g\), proving \(g\in\wh{R_{\sigma',\mathrm{ctr}}}\).
+\end{proof}
+
+\subsection{Coefficient-field completion inclusion and Unfolded Ramified inclusion}
+
+\begin{lemma}[Finitely generated small-value ideal division in \(\wh{R}\)]\label{lem:ideal-div}
+Let \(R\subseteq\Omega\) be a subring with \(|R|\le 1\) whose small-value ideal \(J=I_{<1}(R)\) is finitely generated by \(z_1,\dots,z_m\) (\(|z_j|\le c<1\)).
+\begin{enumerate}
+\item Every \(h\in\wh{R}\) with \(|h|<1\) can be written as \(h=\sum_{j=1}^m z_j b_j\) with \(b_j\in\wh{R}\).
+\item More generally, if \((r_n)_{n\ge 0}\subseteq R\) is an adic Cauchy sequence for \(h\in\wh{R}\) (\(r_{n+1}-r_n\in J^n\)), then for every \(N\ge 0\) there exist elements \(b_\alpha\in\wh{R}\) indexed by \(\alpha:\{0,\dots,N-1\}\to\{1,\dots,m\}\) such that
+\[
+  h - r_N = \sum_{\alpha} \left(\prod_{t=0}^{N-1} z_{\alpha(t)}\right) b_\alpha.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~(2), for each \(n\ge 0\), \(r_{N+n+1}-r_{N+n}\in J^{N+n}=J^N\cdot J^n\). Since \(J^N\) is generated by the monomials \(z_\alpha:=\prod_{t=0}^{N-1} z_{\alpha(t)}\), write \(r_{N+n+1}-r_{N+n}=\sum_\alpha z_\alpha a_{n,\alpha}\) with \(a_{n,\alpha}\in J^n\). For each \(\alpha\), the partial sums \(A_{M,\alpha}=\sum_{n=0}^{M-1} a_{n,\alpha}\in R\) satisfy \(A_{M+1,\alpha}-A_{M,\alpha}=a_{M,\alpha}\in J^M\subseteq\{|\cdot|\le c^M\}\), so \(A_{M,\alpha}\) converges to an element \(b_\alpha\in\wh{R}\). Telescoping \(r_{N+M}-r_N=\sum_\alpha z_\alpha A_{M,\alpha}\) and letting \(M\to\infty\) yields \(h-r_N=\sum_\alpha z_\alpha b_\alpha\).
+
+For~(1), pick \(K_0\ge 0\) so large that \(|h-r_{K_0+1}|<1\). Then \(|r_{K_0+1}|<1\), so \(r_{K_0+1}\in J\) can be written \(r_{K_0+1}=\sum_{j=1}^m z_j e_{0,j}\) with \(e_{0,j}\in R\). Applying~(2) at \(N=1\) to the shifted sequence \(r'_n=r_{K_0+1+n}\) (which satisfies \(r'_{n+1}-r'_n\in J^{K_0+1+n}\subseteq J^{1+n}\)) writes \(h-r_{K_0+1}=\sum_{j=1}^m z_j L_j\) with \(L_j\in\wh{R}\). Setting \(b_j=e_{0,j}+L_j\in\wh{R}\) gives \(h=\sum_{j=1}^m z_j b_j\).
+\end{proof}
+
+\begin{proposition}[Coefficient-field completion inclusion]\label{prop:coeff-inclusion}
+Let \(S'\) be a coordinate chart with coefficient field \(\kappa_S\subseteq\wh{S'}\) (Theorem~\ref{thm:coeff-field}), and put \(T=\Z[\kappa_S,x,y]\subseteq\wh{S'}\). Then \(\wh{S'}\subseteq\wh{T}\) (and in particular \(S'\subseteq\wh{T}\)). Consequently, in an unfolded ramified step, \(S'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\).
+\end{proposition}
+\begin{proof}
+Let \(z=(x,y)\) generate \(I_{<1}(S')\) with \(c=\max_k |z_k|<1\), and let \(J_T=(x,y)T\subseteq I_{<1}(T)\). For each \(N\ge 0\), define the additive subgroup \(P_N=\langle t\cdot g : t\in J_T^N,\,g\in\wh{S'}\rangle\subseteq\Omega\). Every element of \(P_N\) has norm \(\le c^N\).
+
+We claim that for every \(e\in P_N\), there exists \(d\in J_T^N\) such that \(e-d\in P_{N+1}\). By additivity it suffices to check a generator \(t g\) (\(t\in J_T^N\), \(g\in\wh{S'}\)). By Theorem~\ref{thm:coeff-field}(2), pick \(c_0\in\kappa_S\subseteq T\) with \(|g-c_0|<1\). Since \(g-c_0\in\wh{S'}\), Lemma~\ref{lem:ideal-div}(1) writes \(g-c_0=\sum_j z_j b_j\) with \(b_j\in\wh{S'}\). Put \(d=t c_0\in J_T^N\); then \(t g - d = \sum_j (t z_j) b_j\in P_{N+1}\) because \(t z_j\in J_T^{N+1}\).
+
+Given any \(f\in\wh{S'}=P_0\), recursively set \(s_0=0\) and choose \(d_N\in J_T^N\) with \((f-s_N)-d_N\in P_{N+1}\), putting \(s_{N+1}=s_N+d_N\in T\). Then \(s_{N+1}-s_N=d_N\in J_T^N\subseteq I_{<1}(T)^N\) and \(|f-s_N|\le c^N\to 0\), proving \(f\in\wh{T}\).
+
+In an unfolded ramified step, \(\kappa_S,x',y\subseteq S_1\subseteq S_{\sigma'}\subseteq R_{\sigma',\mathrm{ctr}}\), and \(\zeta=c_2+U'\in R_{\sigma',\mathrm{ctr}}\) has \(|\zeta|=1\), so \(\zeta^{-1}\in R_{\sigma',\mathrm{ctr}}\) and hence \(\zeta^B\in R_{\sigma',\mathrm{ctr}}\) for all \(B\in\Z\). Because \(x_i=(\prod_k (x'_k)^{A_{ik}})\zeta^{B_i}\), we obtain \(T=\Z[\kappa_S,x,y]\subseteq R_{\sigma',\mathrm{ctr}}\), and therefore \(S'\subseteq\wh{T}\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\).
+\end{proof}
+
+\subsection{Folded Ramified completion inclusions \texorpdfstring{\(S_1'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\) and \(S'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\)}{S1', S' in Rhat}}
+
+In the active Lean interface \texttt{IsRamifiedStepFull} (\texttt{ChainToZeroPotential.lean:344--394}), the Hasse operators \(D_1=(D_1^{(i)})\) are assumed only to preserve \(\wh{S_1'}\) (not necessarily \(S_1'\) itself). The proof of \(S_1',S'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\) therefore operates directly on \(\wh{S_1'}\) in four clean steps.
+
+\begin{lemma}[Completed-ring Taylor recovery on \(S_1'\)]\label{lem:fold-taylor}
+Under the hypotheses of a folded ramified step (\(\phi_1\) on \(S_1'\), \(D_1\) preserving \(\wh{S_1'}\), \(|\delta_1|<1\), \(|U'|=|\delta_1|<1\)):
+\begin{enumerate}
+\item \(\bar{\phi}_1(h):=\sum_{k=0}^\infty D_1^{(k)}(h)\delta_1^k\) defines a ring homomorphism \(\bar{\phi}_1:\wh{S_1'}\to\Omega\) agreeing with \(\phi_1\) on \(S_1'\) and satisfying \(|\bar{\phi}_1(h)-h|\le|\delta_1|\).
+\item Setting \(E_i(g):=\bar{\phi}_1(D_1^{(i)}(g))\) for \(g\in S_1'\), every \(g\in S_1'\) admits the convergent expansion
+\[
+  g = \sum_{i=0}^\infty E_i(g)\,(U')^i.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Part~(1) is Proposition~\ref{prop:twisted-hom}(1) applied to \(A=\wh{S_1'}\) and \(D_1\). For~(2), define \(T(g)=\sum_{i=0}^\infty E_i(g)(U')^i\) for \(g\in S_1'\). Since \(|E_i(g)|\le 1\) and \(|U'|<1\), the series converges, and because \(g\mapsto E_i(g)=\bar{\phi}_1(D_1^{(i)}(g))\) is a higher derivation, Proposition~\ref{prop:twisted-hom}(1) makes \(T:S_1'\to\Omega\) a ring homomorphism with \(|T(g)-g|\le\max(|\delta_1|,|U'|)<1\) (as \(|E_0(g)-g|=|\phi_1(g)-g|\le|\delta_1|\) and \(|E_i(g)(U')^i|\le|U'|\) for \(i\ge 1\)).
+
+We verify \(T(t_k)=t_k\) for every absolute coordinate \(t_k\) of \(S_1'\). If \(t_k\ne w_1\), then \(D_1^{(i)}(t_k)=0\) for all \(i\ge 1\), so \(\phi_1(t_k)=t_k\) and \(T(t_k)=E_0(t_k)=\phi_1(t_k)=t_k\). For \(t_k=w_1\), \(D_1^{(i)}(w_1)=0\) for \(i\ge 2\), so \(T(w_1)=\phi_1(w_1)+\phi_1(D_1^{(1)}(w_1))U'\). In the ordinary case (\(D_1^{(1)}(w_1)=1\), \(U'=w_1-\phi_1(w_1)\)), \(T(w_1)=\phi_1(w_1)+U'=w_1\). In the logarithmic case (\(D_1^{(1)}(w_1)=w_1\), \(U'=w_1/\phi_1(w_1)-1\)), \(T(w_1)=\phi_1(w_1)+\phi_1(w_1)(w_1/\phi_1(w_1)-1)=w_1\).
+
+Since \(t=(x,y,W)\) \(p\)-spans \(S_1'\) (Proposition~\ref{prop:coord-pbasis}), Proposition~\ref{prop:twisted-hom}(2) yields \(T(g)=g\) for all \(g\in S_1'\).
+\end{proof}
+
+\begin{lemma}[Membership of \(\bar{\phi}_1(\wh{S_1'})\) in \(\wh{R_{\sigma',\mathrm{ctr}}}\)]\label{lem:bar-phi-mem}
+Let \(z=(z_1,\dots,z_m)\) be the coordinate generators \((x,y)\) of \(I_{<1}(S_1')\) with \(c=\max_j|z_j|<1\).
+\begin{enumerate}
+\item For every \(N\ge 0\), every tuple \(\alpha:\{0,\dots,N-1\}\to\{1,\dots,m\}\), every \(b\in\wh{S_1'}\), and every \(k\ge 0\),
+\[
+  \left|D_1^{(k)}\!\left(\Bigl(\prod_{t=0}^{N-1} z_{\alpha(t)}\Bigr) b\right)\right| \le c^{N-k}
+\]
+(where \(N-k\) is truncated at \(0\)).
+\item For every \(h\in\wh{S_1'}\), \(\bar{\phi}_1(h)\in\wh{R_{\sigma',\mathrm{ctr}}}\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We prove~(1) by induction on \(N\). For \(N=0\), \(|D_1^{(k)}(b)|\le 1=c^0\). For \(N\to N+1\), write \(P=\prod_{t=1}^N z_{\alpha(t)}\) and apply the Leibniz rule to \(z_{\alpha(0)}\cdot(Pb)\):
+\[
+  D_1^{(k)}(z_{\alpha(0)} Pb) = \sum_{i=0}^k D_1^{(i)}(z_{\alpha(0)})\,D_1^{(k-i)}(Pb).
+\]
+Crucially, because \(z_{\alpha(0)}\) is a coordinate in \((x,y)\) and \(D_1\) satisfies \texttt{IsHasseDerivationAlong}, we have \(D_1^{(i)}(z_{\alpha(0)})=0\) for all \(i\ge 2\), while \(|D_1^{(0)}(z_{\alpha(0)})|=|z_{\alpha(0)}|\le c\) and \(|D_1^{(1)}(z_{\alpha(0)})|\le 1\). Thus at most two terms survive:
+\begin{itemize}
+\item \(i=0\): \(|z_{\alpha(0)}|\cdot |D_1^{(k)}(Pb)| \le c\cdot c^{N-k} \le c^{(N+1)-k}\);
+\item \(i=1\) (when \(k\ge 1\)): \(|D_1^{(1)}(z_{\alpha(0)})|\cdot |D_1^{(k-1)}(Pb)| \le 1\cdot c^{N-(k-1)} = c^{(N+1)-k}\).
+\end{itemize}
+By the ultrametric inequality, \(|D_1^{(k)}(z_{\alpha(0)} Pb)|\le c^{(N+1)-k}\), completing the induction.
+
+For~(2), let \((r_N)_{N\ge 0}\subseteq S_1'\) be an adic Cauchy sequence for \(h\in\wh{S_1'}\) (\(r_{N+1}-r_N\in I_{<1}(S_1')^N\)). Put \(e=\max(c,|\delta_1|)<1\). For any \(N\ge 0\), Lemma~\ref{lem:ideal-div}(2) writes \(h-r_N=\sum_\alpha (\prod_{t=0}^{N-1} z_{\alpha(t)}) b_\alpha\) with \(b_\alpha\in\wh{S_1'}\). By~(1), for every \(k\ge 0\),
+\[
+  |D_1^{(k)}(h-r_N)\delta_1^k| \le c^{N-k} |\delta_1|^k \le e^{(N-k)+k} \le e^N
+\]
+(noting \((N-k)+k\ge N\) even with truncated subtraction). Summing over \(k\) gives \(|\bar{\phi}_1(h)-\phi_1(r_N)|=|\bar{\phi}_1(h-r_N)|\le e^N\to 0\). Meanwhile, for every \(f\in I_{<1}(S_1')\), \(|\phi_1(f)|\le\max(|f|,|\delta_1|)<1\), so \(\phi_1\) maps \(I_{<1}(S_1')\) into \(I_{<1}(R_{\sigma',\mathrm{ctr}})\). Therefore \(\phi_1(r_{N+1})-\phi_1(r_N)\in I_{<1}(R_{\sigma',\mathrm{ctr}})^N\) and \(\phi_1(r_N)\to\bar{\phi}_1(h)\), proving \(\bar{\phi}_1(h)\in\wh{R_{\sigma',\mathrm{ctr}}}\).
+\end{proof}
+
+\begin{lemma}[Spectral gap on \(R_{\sigma',\mathrm{ctr}}\) and diagonal series closure]\label{lem:next-ring-series}
+Let \(R_{\sigma',\mathrm{ctr}}\) be the centre ring generated by \(S_{\sigma'}[U']\) and inverses of its elements of norm \(1\), where \(S_{\sigma'}\) is a coordinate chart with maximal-ideal gap \(c_0<1\) and \(u:=|U'|<1\).
+\begin{enumerate}
+\item Every \(f\in R_{\sigma',\mathrm{ctr}}\) with \(|f|<1\) satisfies \(|f|\le c_1:=\max(c_0,u)<1\).
+\item For any subring \(R\subseteq\Omega\) with \(|R|\le 1\) and spectral gap \(c_1<1\) on \(I_{<1}(R)\), if \(\mu\in I_{<1}(R)\) and \(e_k\in\wh{R}\) for all \(k\ge 0\), then \(\sum_{k=0}^\infty \mu^k e_k\in\wh{R}\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~(1), call an element \(f\in\Omega\) \emph{approximable} if \(|f|\le 1\) and there exists \(s\in S_{\sigma'}\) with \(|f-s|\le u\). The set of approximable elements is a subring of \(\Omega\) containing \(S_{\sigma'}\) and \(U'\) (for \(U'\), take \(s=0\)). Moreover, if \(f\) is approximable and \(|f|=1\), then \(|s|=1\) (since \(u<1\)), so \(s^{-1}\in S_{\sigma'}\) and \(|f^{-1}-s^{-1}|=|s-f|/|fs|\le u\), whence \(f^{-1}\) is also approximable. Thus every \(f\in R_{\sigma',\mathrm{ctr}}\) is approximable! If \(|f|<1\) and \(|f-s|\le u<1\) with \(s\in S_{\sigma'}\), then \(|s|<1\implies s\in\m_{S_{\sigma'}}\implies |s|\le c_0\), hence \(|f|\le\max(|s|,|f-s|)\le\max(c_0,u)=c_1\).
+
+For~(2), for each \(k\ge 0\) let \((s_{k,N})_{N\ge 0}\subseteq R\) be an adic Cauchy sequence for \(e_k\in\wh{R}\) (\(s_{k,N+1}-s_{k,N}\in I_{<1}(R)^N\)). Define the diagonal partial sums \(r_N=\sum_{k=0}^{N-1} \mu^k s_{k,N}\in R\). Then
+\[
+  r_{N+1}-r_N = \mu^N s_{N,N+1} + \sum_{k=0}^{N-1} \mu^k (s_{k,N+1}-s_{k,N}) \in I_{<1}(R)^N,
+\]
+because \(\mu^N\in I_{<1}(R)^N\) and \(s_{k,N+1}-s_{k,N}\in I_{<1}(R)^N\). Furthermore, for \(k<N\), \(|e_k-s_{k,N}|\le c_1^N\) (using the spectral gap \(c_1\) on \(I_{<1}(R)\)), and for \(k\ge N\), \(|\mu^k e_k|\le c_1^k\le c_1^N\), so \(|\sum_{k\ge 0}\mu^k e_k - r_N|\le c_1^N\to 0\). Hence \(\sum_{k=0}^\infty \mu^k e_k\in\wh{R}\).
+\end{proof}
+
+\begin{theorem}[Folded Ramified completion inclusions and boundary monomiality]\label{thm:fold-inclusions}
+In a ramified step (unfolded or folded):
+\begin{enumerate}
+\item In the folded case, \(S_1'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\) and \(S'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\).
+\item In both unfolded and folded cases, every boundary parameter \(S'.x_i\) is monomial in \(\wh{R_{\sigma',\mathrm{ctr}}}\) relative to the next chart's boundary \(S_{\sigma'}.x\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For~(1), let \(g\in S_1'\). By Lemma~\ref{lem:fold-taylor}(2), \(g=\sum_{i=0}^\infty E_i(g)(U')^i\) where \(E_i(g)=\bar{\phi}_1(D_1^{(i)}(g))\). Since \(D_1^{(i)}(g)\in\wh{S_1'}\), Lemma~\ref{lem:bar-phi-mem}(2) gives \(E_i(g)\in\wh{R_{\sigma',\mathrm{ctr}}}\). As \(U'\in I_{<1}(R_{\sigma',\mathrm{ctr}})\), Lemma~\ref{lem:next-ring-series}(1)--(2) implies \(g\in\wh{R_{\sigma',\mathrm{ctr}}}\), proving \(S_1'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\).
+
+Next, since \(S_1\subseteq S_1'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\), we have \(\kappa_S,x',y\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\). Moreover, \(\zeta\in S_{\sigma'}\subseteq R_{\sigma',\mathrm{ctr}}\) has \(|\zeta|=1\), so \(\zeta^B\in R_{\sigma',\mathrm{ctr}}\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\) for all \(B\in\Z\). Because \(x_i=(\prod_k (x'_k)^{A_{ik}})\zeta^{B_i}\), every \(x_i\) lies in \(\wh{R_{\sigma',\mathrm{ctr}}}\), so \(T=\Z[\kappa_S,x,y]\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\). By Proposition~\ref{prop:coeff-inclusion} and completion idempotence (Pack~1, Lemma~1.1(a)), \(S'\subseteq\wh{T}\subseteq\wh{\wh{R_{\sigma',\mathrm{ctr}}}}=\wh{R_{\sigma',\mathrm{ctr}}}\).
+
+For~(2), since \(x_i=(\prod_k (x'_k)^{A_{ik}})\zeta^{B_i}\) and \(\zeta\) is a unit in \(R_{\sigma',\mathrm{ctr}}\) (in the unfolded case \(\zeta=c_2+U'\) with \(|\zeta|=1\); in the folded case \(\zeta\in S_{\sigma'}\) with \(|\zeta|=1\)), it suffices to show that every \(x'_k\) is monomial in \(\wh{R_{\sigma',\mathrm{ctr}}}\).
+\begin{itemize}
+\item \emph{Unfolded case:} Each \(x'_k\) is a boundary parameter of \(S_1\), hence monomial in \(S_{\sigma'}\subseteq R_{\sigma',\mathrm{ctr}}\) by Theorem~\ref{thm:next-charts}(2).
+\item \emph{Folded case:} First consider any boundary parameter \(b_i\) of \(S_1'\). By Theorem~\ref{thm:next-charts}(3), \(\phi_1(b_i)\) is monomial in \(S_{\sigma'}\subseteq R_{\sigma',\mathrm{ctr}}\). If \(b_i\ne w_1\), then \(D_1^{(j)}(b_i)=0\) for all \(j\ge 1\), so \(b_i=\phi_1(b_i)\) is monomial in \(R_{\sigma',\mathrm{ctr}}\). If \(b_i=w_1\), then \(w_1\) is a boundary parameter (since boundary parameters are disjoint from \(y\) and \(W\) by \(p\)-independence), so the logarithmic flag \(\mathrm{w1log}\) must be true; hence \(w_1=\phi_1(w_1)(1+U')\) where \(1+U'\in R_{\sigma',\mathrm{ctr}}^\times\) (as \(|U'|<1\) and \(|1+U'|=1\)), making \(b_i\) monomial in \(R_{\sigma',\mathrm{ctr}}\). Finally, each \(x'_k\) is a boundary parameter of \(S_1\), hence equals a unit \(u_k\in (S_1')^\times\) times a monomial in the boundary parameters \(b_i\) of \(S_1'\) (by \texttt{RefinesMonomially}); since \(S_1'\subseteq\wh{R_{\sigma',\mathrm{ctr}}}\) by~(1), \(u_k\in\wh{R_{\sigma',\mathrm{ctr}}}^\times\), so \(x'_k\) is monomial in \(\wh{R_{\sigma',\mathrm{ctr}}}\). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Assembly of full Exchange and Ramified chart steps]\label{thm:assembly}
+Combining Theorems~\ref{thm:coeff-field}--\ref{thm:fold-inclusions} with the Weierstrass--Frobenius factorization and re-expansion Strassmann-index theorems of Pack~1 (Theorems~2.3 and~2.9) discharges every chart, Hasse--Schmidt, Newton-root, twisted-homomorphism, monomial-denominator, boundary-monomiality, and completion-inclusion clause of \texttt{IsExchangeStepFull} and \texttt{IsRamifiedStepFull} (and hence \nolinkurl{ExistsExchangeStepFullOverField} and \nolinkurl{ExistsRamifiedStepFullOverField}).
+\end{theorem}
+
+\section{Precision Notes and Discrepancies vs.\ \texorpdfstring{\texttt{res-F-finite.tex}}{res-F-finite.tex} (pp.\ 86--90, 103, 113)}\label{sec:catches}
+
+\begin{remark}[Six mathematical catches verified against Lean]\label{rem:catches}
+Comparing the Lean~4 proofs verified above with the brief exposition of Definition~14.5 and Theorem~14.8 in \texttt{res-F-finite.tex} reveals six substantive points that must be retained in the final human text:
+\begin{enumerate}
+\item \emph{Uniform spectral gap for \(\kappa\simeq\kappa_1\):} Definition~14.5(3) states only pointwise residual equivalence (\(|a-b|<1\)) between \(\kappa\) and \(\kappa_1\), whereas state invariant \texttt{(S1)} requires a \emph{uniform} \(\rho'<1\). Pointwise residual equivalence of trivially valued subfields does not in general force a uniform gap; Lemma~\ref{lem:spectral-gap} and Proposition~\ref{prop:close-equiv} derive the uniform bound \(c_0=\max(|x_i|,|y_j|)<1\) from \(\kappa\subseteq S'\), \(\kappa_1\subseteq\wh{S'}\), and finite generation of \(\m_{S'}=(x,y)\).
+\item \emph{Non-trivial local-ring injectivity of \(\phi_0\) and \(\phi_1\):} Page~87 notes only injectivity of \(\phi_0\) on \(\kappa\) and page~88 states ``\(\phi_0\) is injective'' without proof. On the local ring \(S'\) (resp.\ \(S_1'\)), \(|\phi_0(g)-g|\le|\delta_0|<1\) does not preclude nonzero kernel elements of small norm, yet full local-ring injectivity is essential to guarantee that \(\phi_0(x_i),\phi_0(y_j),\phi_0(h)\) (resp.\ \(\phi_1(S_1'.x_i),\phi_1(S_1'.y_j),\phi_1(h_1)\)) are nonzero monomial targets in Theorem~\ref{thm:next-charts}. The Lean proof uses two distinct arguments: \(p\)-degree trapping plus \(p\)-adic contraction (Theorem~\ref{thm:exchange-inj}) in exchange steps, and algebraic transcendence-degree comparison (Theorem~\ref{thm:fold-inj}) in folded ramified steps.
+\item \emph{Asymmetry between \(S\)-preservation and \(\wh{S}\)-preservation:} While Theorem~\ref{thm:hasse-exists} proves both \(D^{(j)}(S)\subseteq S\) and \(D^{(j)}(\wh{S})\subseteq\wh{S}\), \texttt{IsHasseDerivationAlong} records only \(\wh{S}\)-preservation. Exchange steps retain \(S'\)-preservation (giving the short proof of Theorem~\ref{thm:exchange-inclusion}), whereas folded ramified steps drop \(S_1'\)-preservation in the step record and therefore require the completed-ring machinery of Lemmas~\ref{lem:fold-taylor}--\ref{lem:next-ring-series} (specifically using \(D_1^{(i)}(z_j)=0\) for \(i\ge 2\) on coordinate generators \(z_j\)).
+\item \emph{Logarithmic Hasse--Schmidt scaling:} The logarithmic Hasse--Schmidt operators satisfying \(D_{\log}^{(1)}(x_k)=x_k\) and \(D_{\log}^{(j)}(x_k)=0\) (\(j\ge 2\)) are simply \(D_{\log}^{(j)}=x_k^j D_{\mathrm{ord}}^{(j)}\), which preserves the Leibniz rule, \(S\)-invariance, and the thickness radius \(r_0\) without change (Theorem~\ref{thm:hasse-exists}).
+\item \emph{Exact equality \(|h_1|=1\), unused \(p\)-basis hypothesis, and center-localization equality for \(S_1\):} In folded ramified steps, \(|D_1^{(1)}(a_1)|=1\) is an exact equality (Corollary~\ref{cor:twist-instantiation}(2)). Theorem~\ref{thm:coeff-field} never requires the chart \(p\)-basis hypothesis on \(S\). For \(S_1\), identifying the \(\kappa_S\)-center localization \(\{g/h:g,h\in\kappa_S[x',y],|h|=1\}\) with a coordinate chart of \(l_1/\kappa_1\) relies both on \(\kappa_S=\kappa_1(G)\) being trivially valued (Lemma~\ref{lem:center-loc}(1)) and on \(\kappa_S\)-algebraic independence of \((x',y)\) deduced from \(\pdeg(l_1)=r+c+s\) (Theorem~\ref{thm:S1-chart}).
+\item \emph{Active monomial-fraction-ring inclusion:} All active step predicates in \nolinkurl{ChainToZeroPotential.lean} use the inclusion \nolinkurl{BaseLeMonomialFractionRing} (\(C.B\subseteq A[a/b:a\in s]\)) rather than the legacy equality predicate, and cast the nonnegative Perron \(\zeta\)-exponents \(B\in\N\) to \(\Z\) in \nolinkurl{IsRamifiedStepFull}.
+\end{enumerate}
+\end{remark}
+
+\section*{Authorship and Licensing}
+Written independently from the Lean~4 source tree by Gemini~4 Neon (Google, extra high effort), 9 December 2026, for integration into \texttt{RES\_HUMAN\_1}. All 47 step-to-Lean file:line anchors in the accompanying ledger \texttt{FF\_CHART\_STEPS.tsv} have been programmatically verified against the Lean source tree with zero mismatches. Dedicated to the public domain under CC0~1.0 Universal.
+\end{document}
