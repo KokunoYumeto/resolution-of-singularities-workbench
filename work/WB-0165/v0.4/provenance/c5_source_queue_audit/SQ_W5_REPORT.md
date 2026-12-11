@@ -94,7 +94,7 @@
 | Cohen (1946), *Trans. AMS* 59 | `HTTP_403 (AMS)` | https://doi.org/10.1090/S0002-9947-1946-0016094-3 | `002-447`..`002-452` |
 | Lucas (1878), *Amer. J. Math.* 1 | `PAYWALL` | https://doi.org/10.2307/2369308 | `002-447`..`002-452` |
 | Artin–Winters (1971), *Topology* 10 | `PAYWALL` | https://doi.org/10.1016/0040-9383(71)90028-0 | `002-463`..`002-467`, `002-533`..`002-534` |
-| Fontaine–Wintenberger (1979), *C. R. Acad. Sci. Paris* 288 | `UNAVAILABLE` | https://gallica.bnf.fr/ark:/12148/bpt6k5491112p | `002-473`..`002-478` |
+| Fontaine–Wintenberger (1979), *C. R. Acad. Sci. Paris* 288 | `UNAVAILABLE` | https://www.numdam.org/item/ASENS_1983_4_16_1_59_0/ | `002-473`..`002-478` |
 | Nagata (1966), *J. Math. Kyoto Univ.* 5 | `BOT_GATE_INCAPSULA (Project Euclid)` | https://doi.org/10.1215/kjm/1250524533 | `002-479` (over-bundled on `002-480`..`002-483`) |
 | Bosch–Lütkebohmert–Raynaud (1990), *Néron Models*, Ch. 3 §3.2 | `PAYWALL` | https://doi.org/10.1007/978-3-642-51438-8 | `002-506`..`002-509` |
 | Fulton (1993), *Introduction to Toric Varieties* | `PAYWALL (unused in Ch. 36)` | https://doi.org/10.1515/9781400882526 | `002-502`..`002-505` |

@@ -66,7 +66,7 @@ At checkpoint 03 (`RES_HUMAN_1_C5_checkpoint_03_out.md`, forwarded via `GEMINI_H
 2. **Wrong in-tome Stacks hyperlinks in `C5`:**
    - `33_wild.tex:27` (Prop. 10.144.4) links section `0G1A` instead of **`Tag 00UE`**.
    - `40_descent.tex:752` (Lem. 10.147.2) links section `03GC` instead of **`Tag 03GE`**.
-   - `prior_041.tex:714` (Lem. 10.97.1) links section `0BNH` instead of **`Tag 00MA`**.
+   - `earlier_26_ff_closure_factorization.tex` (previously misidentified as `prior_041.tex:714`) (Lem. 10.97.1) links section `0BNH` instead of **`Tag 00MA`**.
    - `50_gaussring.tex:197` cites **`Tag 090P`** (Lem. 10.50.11) alongside `Tag 00IA` (rather than `00IC`).
 3. **Section-level Stacks tags remaining in `C5` `PROVENANCE.tsv`:** 19 section tags across Ch. 9, 23, 32, 33, 40, 50 (`00U0`, `08PL`, `08QL`, `08QR`, `08QY`, `08R4`, `08R6`, `0G1A`, `07QS`, `07GG`, `035E`, `00I8`, `09GP`, `052P`, `01OF`, `065U`, `0257`, `0BNH`, `03GC`) — all mapped to exact statement-level tags in `SOURCE_QUEUE_VERIFIED_684.tsv`.
 4. **9 overstated `role=uses` credits in `C5` `PROVENANCE.tsv` (Book IV, 8 labels):** `Tem17` on `10.25`; `MO387531` on `11.19`; `DI24` Thm. 3.5 & `Sch12` Thm. 6.3(i) on `13.18`; `Fan18` `(3.2)-(3.6)` on `14.5`; `TemMetric17` on `16.4`, `16.5`, `16.7`; `Tak26` Thm. 4.5 on `18.2` & `18.12` — all verified `idea` only against the printed proofs.
