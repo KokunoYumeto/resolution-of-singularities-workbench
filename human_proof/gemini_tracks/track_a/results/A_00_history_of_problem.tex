@@ -1,0 +1,552 @@
+\section*{History of the problem and methodological lineage}
+\label{sec:history-of-problem}
+
+This monograph reconstructs and expands the proofs of a body of results in
+local uniformization, functorial principalization, resolution of singularities
+in positive and mixed characteristic, semistable reduction over discrete
+valuation rings, reduction of singularities of foliations, and weighted-centre
+resolution in large characteristic. Because these results sit at the confluence
+of six distinct mathematical traditions developed over more than a century,
+this section traces the human lineage of each thread from its earliest proofs
+to the present, states the attribution policy governing human and
+AI-originated contributions in this edition, and records part by part which
+strategies enter the twelve parts of the proof.
+
+\subsection*{Attribution policy and scope of AI material}
+
+The present monograph reconstructs human-readable proofs for results from the
+anonymous Lean formalization of resolution of singularities posted by B.~Bhatt
+and J.~Koll\'ar on 6~December 2026 and its nine accompanying anonymous
+AI-written expositions of 6--8~December 2026 (the overview, local
+uniformization, varieties, quasi-excellent schemes, and Frobenius-finite
+fields expositions as revised on 7~December 2026, together with the mixed
+characteristic, semistable reduction, large characteristic, and foliations
+expositions of 8~December 2026), as well as the subsequent reconstruction and
+revision runs of this project (six successive runs of GPT-6 Astra in
+ChatGPT Pro mode, with supplementary calculations on semistable reduction by
+Gemini~4 Neon at extra high effort on 10~December 2026). All of those Lean files,
+anonymous expositions, and reconstruction drafts are AI material and are
+acknowledged here once as a whole.
+
+Throughout this monograph, provenance follows a three-way rule:
+\begin{enumerate}
+\item \emph{Human source.} Where a theorem, definition, construction, or proof
+strategy already appears in human mathematical literature, credit belongs
+solely to the human source(s), with exact locators and bibliography entries.
+No AI text is credited for reproducing human mathematics.
+\item \emph{AI origin.} Where a construction, definition, or proof strategy
+first appears in AI work with no human antecedent found in the literature
+search, the credit names the specific AI text where it first appears (the
+December 2026 Lean development and its nine expositions, or the specific
+reconstruction), identifying precisely what is new.
+\item \emph{Combined lineage.} Where an AI text adapts a human idea or method
+in a new way, the human source is credited for the underlying idea and the AI
+text for the new step, each for its own part.
+\end{enumerate}
+In citing proof strategies and methods, wording is kept epistemically exact:
+because one cannot determine from a formalization alone whether a model drew
+directly on a given paper or rediscovered a method independently, precedents
+are cited as ``the strategy of~$X$'', ``an argument of this kind goes back
+to~$X$'', or ``compare the method of~$X$ in~\dots''; phrases such as
+``follows'' or ``builds on'' are reserved for passages whose proof structure
+plainly reproduces that of the cited source.
+
+\subsection*{1. Resolution of singularities and local uniformization}
+
+Modern algebraic resolution of singularities begins with Zariski's separation
+of the global desingularization problem into two stages: local uniformization
+along each valuation of the function field, followed by patching finitely many
+uniformizing birational models into a global regular variety. Zariski proved
+resolution of surfaces in characteristic zero~\cite{Zariski1939}, established
+local uniformization for algebraic varieties of arbitrary dimension over fields
+of characteristic zero~\cite{Zar40}, and deduced resolution of
+threefolds in characteristic zero by patching local
+uniformizations~\cite{Zariski1944}.
+
+Abhyankar extended Zariski's valuation-theoretic approach to positive
+characteristic, proving local uniformization and resolution for algebraic
+surfaces over algebraically closed fields of characteristic $p>0$~\cite{Abhyankar1956},
+formulating the fundamental rank-transcendence inequality governing valuations
+centred in a local domain (whose equality case defines Abhyankar
+valuations)~\cite{Abh56}, and giving a complete algorithmic
+resolution of embedded surfaces and threefolds over algebraically closed fields
+of characteristic $p>5$ in his monograph~\cite{Abhyankar1966}.
+
+Hironaka solved resolution of singularities in all dimensions over fields of
+characteristic zero by replacing Zariski's valuation-by-valuation approach with
+an embedded induction on ambient dimension using normal flatness, standard
+bases, maximal contact hypersurfaces, and the Hilbert--Samuel
+function~\cite{Hir64}. Recognizing that maximal contact
+fails in positive characteristic, Hironaka subsequently introduced the
+characteristic polyhedron of a singularity~\cite{Hironaka1967}, additive group
+schemes attached to points of projective space~\cite{Hironaka1970}, flattening
+and subanalytic geometry~\cite{Hironaka1973}, infinitely near singular
+points~\cite{Hironaka1974}, and idealistic exponents~\cite{Hironaka1977}.
+Moh~\cite{Moh1987} analyzed the behaviour of Hironaka's invariant under blow-ups
+in characteristic~$p$ and identified stability phenomena and wild-ramification
+obstructions to maximal contact.
+
+Two major developments followed Hironaka's characteristic-zero theorem. First,
+Villamayor~\cite{Villamayor1989,Villamayor1992},
+Encinas--Villamayor~\cite{EV98,EncinasVillamayor2003},
+Bierstone--Milman~\cite{BM97,BierstoneMilman2008}, and
+W\l{}odarczyk~\cite{Wlodarczyk2005} turned Hironaka's existence proof into
+canonical, constructive, and functorial algorithms in characteristic zero
+compatible with smooth morphisms. Grothendieck~\cite{Grothendieck1965} had
+introduced quasi-excellent schemes as the natural home for resolution
+theorems, and Popescu's general N\'eron desingularization~\cite{Popescu1985,Pop86}
+supplied the approximation bridge from complete local rings to regular
+homomorphisms. Building on canonical resolution and Popescu approximation,
+Temkin proved desingularization of all Noetherian quasi-excellent
+$\mathbb{Q}$-schemes~\cite{Temkin2008}, functorial non-embedded
+desingularization~\cite{Temkin12}, and functorial embedded desingularization
+with ordered boundaries~\cite{Temkin18}.
+
+Second, a stack-theoretic paradigm shift replaced smooth-centre blow-ups with
+weighted blow-ups in Deligne--Mumford stacks, eliminating exceptional-divisor
+history from the primary invariant in characteristic zero. Independently,
+McQuillan~\cite{McQuillan2020} and
+Abramovich--Temkin--W\l{}odarczyk~\cite{ATW2024} (circulated in 2019)
+established fast, history-free functorial embedded resolution via weighted
+blow-ups, alongside toroidal orbifold principalization~\cite{ATW2020JEMS},
+relative logarithmic desingularization~\cite{ATW2020Rel}, and
+W\l{}odarczyk's cobordism/torus-action formulations~\cite{Wlodarczyk2020,Wlodarczyk2022}.
+
+In positive and mixed characteristic, multiple lines of attack developed:
+\begin{itemize}
+\item \emph{Characteristic polyhedra and idealistic filtrations.}
+Cossart~\cite{Cossart1987,Cossart1989,Cossart1992} systematically refined
+Hironaka's characteristic polyhedron and combinatorial blow-ups. Together with
+Piltant, he proved resolution of singularities for threefolds over fields of
+positive characteristic~\cite{CossartPiltant2008,CossartPiltant2009}, proved
+that Hironaka's characteristic polyhedron can be achieved without passing to
+the completion~\cite{CossartPiltant2012}, and established resolution of
+arithmetical (mixed-characteristic) threefolds~\cite{CossartPiltant2019}.
+In parallel, Kawanoue~\cite{Kawanoue2007},
+Kawanoue--Matsuki~\cite{KawanoueMatsuki2010}, and
+Benito--Villamayor~\cite{BenitoVillamayor2012} developed the idealistic
+filtration program and differential-operator elimination in characteristic~$p$.
+\item \emph{Alterations and inseparable local uniformization.}
+De~Jong~\cite{deJong1996} bypassed birational obstructions by proving that
+every variety over a field (or discrete valuation ring) admits a regular,
+strictly semistable alteration (generically finite proper cover) via families
+of nodal curves. Temkin refined alterations to inseparable local uniformization
+by purely inseparable extensions~\cite{Tem13} and to $p$-alterations via
+tame distillation~\cite{Temkin2017}.
+\item \emph{Valuation-theoretic local uniformization, defect, and toric
+degenerations.}
+Knaf and Kuhlmann proved that every Abhyankar place admits local uniformization
+in arbitrary characteristic~\cite{KK05} and that every place admits
+local uniformization after a finite extension of the function
+field~\cite{KnafKuhlmann2009}, clarifying the central role of the
+Ostrowski--Kuhlmann valuation defect~\cite{Kuh10,Kuhlmann2011Defect}.
+Teissier proposed viewing local domains along a valuation as overweight
+deformations of the toric variety associated to the graded ring, proving
+embedded local uniformization for Abhyankar valuations in equicharacteristic
+local domains~\cite{Teissier2003,Teissier2014}. Novacoski and
+Spivakovsky~\cite{NovacoskiSpivakovsky2018} (online 2017) linked Mac~Lane--Vaqui\'e
+key polynomials directly to Ostrowski--Kaplansky pseudo-convergent sequences
+as a tool for local uniformization.
+\end{itemize}
+
+\subsection*{2. Valued fields, Hahn series, and non-Archimedean analysis}
+
+The algebraic and analytic machinery underlying this monograph descends from
+three linked strands in valuation theory and non-Archimedean geometry.
+
+First, general valuation theory and maximal completeness originate with
+Hahn's construction of generalized power-series fields with well-ordered
+supports (Hahn series) and embedding theorem for ordered abelian
+groups~\cite{Hah07}, Hensel's $p$-adic numbers and lifting
+principle~\cite{Hensel1908}, and Krull's axiomatization of valuations with
+arbitrary ordered value groups~\cite{Kru32}. Ostrowski~\cite{Ostrowski1935}
+introduced pseudo-convergent (pseudo-Cauchy) sequences and identified the
+valuation defect in positive characteristic; Mac~Lane~\cite{Mac36}
+classified valuations on polynomial rings via key polynomials; and
+Kaplansky~\cite{Kap42} characterized maximally (spherically) complete
+valued fields and proved uniqueness of maximal immediate extensions under his
+Hypothesis~A. Poonen~\cite{Poo93} streamlined the embedding and
+structure theory of maximally complete fields and generalized Mal'cev--Neumann
+and Hahn constructions. Nagata~\cite{Nagata1953} developed the theory of
+Henselian local rings and Henselizations, Krasner~\cite{Kra46} proved the
+stability of separable algebraic elements under non-Archimedean perturbation,
+and Endler~\cite{End72} and Engler--Prestel~\cite{EP05}
+synthesized valuation extension theory, Henselizations, and ramification. In
+positive characteristic, Artin--Schreier extensions~\cite{AS27},
+Ore's theory of additive ($p$-)polynomials~\cite{Ore33}, Witt's vector
+construction~\cite{Witt1937}, Cohen's structure theorem for complete local
+rings~\cite{Coh46}, Kunz's Frobenius characterization of regularity and
+$F$-finite rings~\cite{Kun69,Kun76}, Epp's elimination of wild
+ramification~\cite{Epp1973}, and Kuhlmann's analysis of defect, Artin--Schreier
+defect extensions, and additive polynomials~\cite{Kuhlmann2006,Kuh10,Kuhlmann2011Defect,Kuhlmann2018Corr}
+provide the structural arithmetic of wild extensions. Kedlaya~\cite{Kedlaya2001,Kedlaya2017}
+analyzed algebraic closures inside generalized power-series fields and Witt
+vector norms~\cite{Kedlaya2013}.
+
+Second, higher derivations and non-Archimedean functional analysis begin with
+Hasse and F.~K.~Schmidt's iterative higher derivations and Taylor
+homomorphisms in positive characteristic~\cite{HasseSchmidt37,Schmidt37}
+(later studied for integrability by Matsumura~\cite{Mat82}), together
+with Ingleton's non-Archimedean Hahn--Banach theorem for spherically complete
+fields~\cite{Ingleton52}, Grauert--Remmert's discrete-valuation methods and
+Weierstrass division~\cite{GrauertRemmert66}, Gruson's theory of
+ultrametric Banach spaces and projective tensor products~\cite{Gru68},
+and van~der~Put's study of continuous derivations and $\alpha$-$p$-bases of
+valued fields~\cite{vdP73}. Tate's rigid analytic
+spaces~\cite{Tat71} and the systematic treatise of
+Bosch--G\"untzer--Remmert~\cite{BGR84} established Tate algebras, Gauss
+norms, Weierstrass preparation, and nearly orthogonal bases; Lipshitz~\cite{LR00}
+developed rings of separated power series, and Lubin~\cite{Lubin00} studied
+formal flows on non-Archimedean open unit discs.
+
+Third, modern non-Archimedean and mixed-characteristic geometry was reshaped by
+Berkovich's analytic spaces and Gauss points~\cite{Ber90} (with
+universal-point and tensor-norm theory later refined by
+Poineau~\cite{Poi13} and Ben~Yaacov~\cite{BY14}), Huber's adic
+spaces and continuous valuations~\cite{Huber1996}, and the tilting equivalence
+linking mixed and positive characteristic initiated by
+Fontaine--Wintenberger's field of norms~\cite{FontaineWintenberger1979,Wintenberger1983}
+and generalized to perfectoid spaces by Scholze~\cite{Scholze2012},
+Bhatt--Morrow--Scholze~\cite{BMS2019}, and
+Scholze--Weinstein~\cite{ScholzeWeinstein2020} (with ideal tilting analyzed by
+Dine--Ishizuka~\cite{DineIshizuka2024}, mixed-characteristic Jacobian criteria
+by Hochster--Jeffries~\cite{HochsterJeffries2024} and
+Takeuchi~\cite{Takeuchi2026}, and the possibility of transferring positive- to
+mixed-characteristic resolution via perfectoid methods noted by
+Scholze~\cite{Scholze2021MO}).
+
+\subsection*{3. Model theory of valued fields and quantifier elimination}
+
+Model theory enters the problem through saturation, ultrapowers, transfer
+principles between mixed and equal characteristic, and definable cell
+decomposition. Ax and Kochen~\cite{AxKochen65,AxKochen1965II,AxKochen1966}
+and independently Ershov~\cite{Ershov1965AlgLog,Ershov1965Dokl} proved the
+Ax--Kochen--Ershov (AKE) principle, showing that the first-order theory of an
+unramified Henselian valued field of residue characteristic zero is governed by
+the theories of its residue field and value group, and establishing asymptotic
+transfer between $\mathbb{Q}_p$ and $\mathbb{F}_p((t))$ via ultraproducts.
+Macintyre~\cite{Macintyre1976} obtained quantifier elimination for $\mathbb{Q}_p$
+in the language augmented by $n$-th power predicates. Denef~\cite{Denef1986}
+proved $p$-adic cell decomposition to establish rationality of $p$-adic
+Poincar\'e series, and Pas~\cite{Pas1989} introduced angular-component maps in
+a three-sorted language to obtain uniform cell decomposition and relative
+quantifier elimination.
+
+For general Henselian fields and positive characteristic, Delon studied types
+over valued fields and separably closed fields~\cite{Delon1981,Delon1988}, and
+B\'elair~\cite{Belair1999} sharpened the analysis of types using coefficient
+maps. Kuhlmann established relative quantifier elimination for Henselian fields
+with respect to additive and multiplicative congruences~\cite{Kuhlmann1994},
+analyzed Zariski spaces of places of function fields via large fields and patch
+topology~\cite{Kuhlmann2004}, elucidated the role of additive polynomials in
+positive-characteristic valued fields~\cite{Kuhlmann2006}, and proved the
+algebraic and model-theoretic structure theorem for tame valued
+fields~\cite{Kuhlmann2016}. Building on cell decomposition and definable
+bijections, Hrushovski--Kazhdan~\cite{HrushovskiKazhdan2006} and
+Cluckers--Loeser~\cite{CluckersLoeser2008} constructed motivic integration and
+transfer principles across valued fields, while Hils--Ludwig~\cite{HilsLudwig2022}
+developed approximate AKE principles for metric valued fields. In the present
+monograph, model-theoretic ideas enter specifically through normed ultrapowers
+and saturation for constructing large spherically complete ambient fields (Part~I)
+and rescaled ultralimits (Part~V), as well as through arc-space and jet-scheme
+invariants descending from Denef--Loeser~\cite{DenefLoeser1999},
+Ein--Lazarsfeld--Musta\c{t}\u{a}~\cite{ELM2004}, and
+Ein--Musta\c{t}\u{a}~\cite{EinMustata2009}.
+
+\subsection*{4. Semistable reduction and toroidal geometry}
+
+The toroidal approach to semistable reduction was founded by Kempf, Knudsen,
+Mumford, and Saint-Donat~\cite{KKMS73}, who proved semistable reduction over
+a curve in characteristic zero by associating a rational polyhedral cone
+complex to a toroidal embedding, subdividing the complex unimodularly after
+base-change ramification (Kummer covers), and interpreting polyhedral
+subdivisions as normalized blow-ups. Kato~\cite{Kato89,Kat94} freed
+toroidal geometry from base-field assumptions by introducing logarithmic
+structures (after Fontaine--Illusie) and log-regular schemes, and
+Nizio\l{}~\cite{Niziol06} showed that saturated log blow-ups on log-regular
+schemes coincide with normalized ordinary blow-ups and admit global
+combinatorial resolutions.
+
+For morphisms of arbitrary relative dimension in characteristic zero,
+Abramovich and Karu~\cite{AbramovichKaru2000} proved weak semistable reduction
+(making a dominant morphism toroidal, flat, and with reduced fibres after
+alteration of the base and modification of the source), and Karu~\cite{Karu2000}
+proved full semistable reduction for families of surfaces and threefolds.
+Abramovich, Denef, and Karu~\cite{AbramovichDenefKaru2013} extended weak
+toroidalization to non-closed fields of characteristic zero. The combinatorial
+bottleneck for full semistable reduction in arbitrary dimension---existence of
+projective unimodular triangulations of lattice polytopes after dilation---was
+resolved in characteristic zero by Adiprasito, Liu, and
+Temkin~\cite{AdiprasitoLiuTemkin2019} (see also
+Adiprasito--Liu--Pak--Temkin~\cite{ALPT2019}, Haase--Paffenholz--Piechnik--Santos~\cite{HPPS2017},
+and Liu~\cite{Liu2021}). For relative curves over arbitrary valuation rings,
+Temkin~\cite{Temkin2010} proved stable modification. Alongside these
+subdivision theorems, Raynaud--Gruson's flattening by blow-ups~\cite{RaynaudGruson1971},
+Bosch--L\"utkebohmert--Raynaud's dilatations (N\'eron blow-ups)~\cite{BLR90},
+Ambro's cyclic covers of toroidal embeddings~\cite{Ambro2015}, and the toric
+and toroidal weak-factorization machinery of
+Abramovich--Matsuki--Rashid~\cite{AMR99} and
+Abramovich--Karu--Matsuki--W\l{}odarczyk~\cite{AKMW02} supply the geometric
+moves linking birational models across walls and strata.
+
+\subsection*{5. Resolution of foliations}
+
+Reduction of singularities for differential equations and foliations began with
+Seidenberg~\cite{Seidenberg1968}, who proved that any planar differential
+equation $A\,dy = B\,dx$ can be reduced by finitely many point blow-ups to
+elementary (reduced) singularities (following his algebraic theorem that
+derivations preserve integral closure~\cite{Seidenberg1966}). Cerveau~\cite{Cerveau1979}
+analyzed singular involutive distributions in higher dimensions. Cano~\cite{Cano1987}
+initiated desingularization strategies for three-dimensional vector fields,
+Cano and Cerveau~\cite{CanoCerveau1992} proved desingularization of
+non-dicritical codimension-one holomorphic foliations in dimension three
+(establishing existence of separatrices), and Cano~\cite{Cano2004} completed
+reduction of singularities for arbitrary codimension-one foliations in
+dimension three.
+
+For one-dimensional (line) foliations in dimension three, Panazzolo~\cite{Panazzolo2006}
+proved resolution for real-analytic vector fields via weighted blow-ups,
+McQuillan and Panazzolo~\cite{McQuillanPanazzolo2013} introduced almost \'etale
+resolution of three-dimensional foliations in the category of Deligne--Mumford
+stacks (establishing log canonical singularities after finite abelian quotient
+charts), and Cano--Roche--Spivakovsky~\cite{CanoRocheSpivakovsky2014}
+treated three-dimensional line foliations. For higher-rank differential systems
+and cotangent sheaves, Belotto da Silva, Bierstone, Grandjean, and
+Milman~\cite{BBGM2017} resolved singularities of the cotangent sheaf in
+dimension at most three via logarithmic Fitting ideals (and Belotto da Silva
+and Panazzolo~\cite{BelottoPanazzolo2019} studied generalized flow-box
+properties). Extending weighted-blow-up resolution to foliated spaces,
+Abramovich, Belotto da Silva, Temkin, and W\l{}odarczyk~\cite{ABTW2025}
+developed principalization on logarithmically foliated orbifolds, while
+Belotto da Silva and Spicer~\cite{BelottoSpicer2026} gave a local
+characterization of log canonical locally free (\texttt{LCLF}) foliations used
+for direct comparison in the present monograph.
+
+\subsection*{6. Equivariant resolution and sabrebooth's question}
+
+Equivariant resolution asks whether a variety endowed with an algebraic group
+action admits a $G$-equivariant desingularization. In characteristic zero,
+canonical and functorial algorithms yield equivariant resolution automatically:
+because the resolution commutes with smooth morphisms, it commutes with the
+action and projection morphisms $G \times X \rightrightarrows X$. This
+consequence is built into the functorial algorithms of
+Villamayor~\cite{Villamayor1992},
+Bierstone--Milman~\cite{BM97,BierstoneMilman2008},
+W\l{}odarczyk~\cite{Wlodarczyk2005}, and Temkin~\cite{Temkin12,Temkin18}.
+Reichstein and Youssin~\cite{ReichsteinYoussin2000} combined equivariant
+resolution with toroidalization of group actions to study essential dimension
+and resolve $G$-varieties with controlled stabilizers in characteristic zero,
+and Abramovich--Temkin~\cite{AT17} analyzed torification of
+diagonalizable group actions on toroidal schemes.
+
+In positive characteristic, non-functoriality of existing threefold resolutions
+left equivariant desingularization open even in dimension three. On
+23~August 2016, MathOverflow user \texttt{sabrebooth}~\cite{sabrebooth2016}
+asked explicitly whether every singular $3$-dimensional variety over an
+algebraically closed field of positive characteristic carrying an action of an
+affine algebraic group $G$ admits a $G$-equivariant resolution of singularities.
+In the present monograph, functoriality of the resolution rule with respect to
+smooth morphisms (Part~X, Statement~\ref{cor:c3-rule-equivariant}) answers
+sabrebooth's question affirmatively for every smooth separated algebraic group
+scheme $G$ (which includes every reduced affine algebraic group over an
+algebraically closed field), in arbitrary dimension.
+
+\subsection*{7. Step-by-step methodological map of the twelve parts}
+
+Rather than following Hironaka's characteristic-zero induction on maximal
+contact hypersurfaces or Mac~Lane--Vaqui\'e key polynomials directly, the
+monograph builds a non-Archimedean analytic and valuation-theoretic engine for
+positive-characteristic local uniformization, transfers it to mixed
+characteristic via tilting and boundary windows, converts local uniformization
+into functorial global principalization via jet tubes and frame quotients, and
+separately deploys characteristic polyhedra and weighted centres in large
+characteristic. The lineage of each of the twelve parts, in the order of the proof, is as
+follows:
+
+\begin{description}
+\item[Part~I: Valued fields, substitution rings, and ground frames (Chapters~1--18).]
+Constructs spherically (maximally) complete large ambient valued fields and
+nearly orthogonal $p$-bases, defines bounded-series rings $\mathcal{B}_h(Q)$,
+virtual coordinates, and orthonormal frames, and proves Weierstrass division
+and uniform group laws. The ambient-field construction follows the strategy of
+Kaplansky~\cite{Kap42} and Poonen~\cite{Poo93} (via normed
+ultrapowers and Hahn fields~\cite{Hah07}, avoiding explicit pseudo-Cauchy
+sequences), the orthobasis, Gauss-norm, and Weierstrass-division steps compare
+with Bosch--G\"untzer--Remmert~\cite{BGR84} (\S\S2.4, 5.2),
+Gruson~\cite{Gru68}, van~der~Put~\cite{vdP73}, and
+Ben~Yaacov~\cite{BY14}, and the Taylor estimates draw on the higher
+derivations of Hasse and Schmidt~\cite{HasseSchmidt37,Schmidt37}. The
+packaging into virtual coordinates and normalized ground-frame initial states
+originates in the anonymous December 2026 Lean project and expositions.
+
+\item[Part~II: Henselian geometry and moving the ground field (Chapters~19--41).]
+Develops Henselian transport, Gauss points and product atlases, overconvergent
+chart evaluations, monomial-chart records, toric refinement of moved charts,
+and imports three classical characteristic-zero resolution bridges. The
+Henselian and valuation-point tools compare with Nagata~\cite{Nagata1953},
+Berkovich~\cite{Ber90}, and Engler--Prestel~\cite{EP05};
+the toric refinement and unimodular-basis arguments compare with
+Kempf--Knudsen--Mumford--Saint-Donat~\cite{KKMS73}; the formal-flow
+criterion compares with Lubin~\cite{Lubin00}; and the chapter ``Three classical inputs in characteristic zero'' follows
+Temkin's characteristic-zero quasi-excellent resolution and principalization
+theorems~\cite{Temkin12,Temkin18} directly. Moving the ground field via
+Henselian point actions and monomial action extensions is an AI-originated
+adaptation from the December 2026 project.
+
+\item[Part~III: Polynomial separation, Taylor towers, and finite word systems (Chapters~42--64).]
+Establishes polynomial separation beyond radius one, Hahn leading-term
+completeness, extraction of polynomial algebras from dense triangular orbits
+of additive subgroups, radicial towers, and finite move systems with absorbing
+and balanced words covered by additive polynomials. The additive-polynomial
+geometry goes back to Ore~\cite{Ore33} and Kuhlmann~\cite{Kuhlmann2006},
+while the Hahn leading-form and immediate-extension steps compare with
+Hahn~\cite{Hah07} and Kaplansky~\cite{Kap42}. The finite move
+system, absorbing/balanced word calculus, and triangular-orbit polynomiality
+engine originate in the December 2026 AI development.
+
+\item[Part~IV: Descent through finite charts and prescribed grounds (Chapters~65--104).]
+Descends Henselian functions, geometric letters, bounded flows on Hahn fields,
+and scaled coefficients from large ambient fields down to finite free charts
+over prescribed Frobenius-finite grounds, proving strict corank drop via
+Abhyankar's inequality~\cite{Abh56} and stabilizing charts at
+corank zero via a dense-value-group argument and sharp normalization. The
+local valuation-rank control compares with Abhyankar~\cite{Abh56},
+Knaf--Kuhlmann~\cite{KK05}, and Temkin~\cite{Tem13}, while
+the finite-tower letter calculus, sharp normalization, and grounded flow
+descent originate in the December 2026 project.
+
+\item[Part~V: Polynomial families, stable charts, and birational models (Chapters~105--134).]
+Combines logarithmic lifting on pushed balls, Artin--Schreier tower
+cardinalities, first deck groups on wound frames, invariant flattening, and
+toroidalizing towers of ordinary blow-ups to bridge local stable charts
+(\texttt{SC}) and normalized polynomial families (\texttt{PF}) to global
+birational models via barycentric towers and wall zigzags. The Artin--Schreier
+and Krasner inputs go back to Artin--Schreier~\cite{AS27} and
+Krasner~\cite{Kra46}; invariant flattening compares with
+Raynaud--Gruson~\cite{RaynaudGruson1971}; and the toroidalizing tower,
+barycentric subdivisions, and wall-zigzag patching compare with
+KKMS~\cite{KKMS73}, Abramovich--Matsuki--Rashid~\cite{AMR99},
+Abramovich--Karu--Matsuki--W\l{}odarczyk~\cite{AKMW02}, and
+Nizio\l{}~\cite{Niziol06}. Wound frames, invariant analytic Henselizations,
+and the stable-chart patching records are AI-originated constructions from the
+December 2026 development.
+
+\item[Part~VI: Deck actions, terminal frames, and translation in positive corank (Chapters~135--160).]
+Constructs simultaneous deck transformations on Taylor fibres
+(Statement~\ref{thm:same-fibre-deck-full}), proves the eleven-input normal
+form over a perfect field (Statement~\ref{thm:c3-normal-form-perfect}),
+eliminates the terminal obstruction to a Gauss frame, and establishes the core
+positive-corank polynomial-family theorems \texttt{PFF} and \texttt{PF}
+(Statements~\ref{thm:c3-pff} and~\ref{cor:c3-pf}) together with all-ground
+stabilization \texttt{SCF} (Statement~\ref{cor:c3-all-ground-stabilization}).
+While individual analytic estimates compare with
+Hasse--Schmidt~\cite{HasseSchmidt37}, van~der~Put~\cite{vdP73},
+Kedlaya~\cite{Kedlaya2017}, and Ein--Lazarsfeld--Musta\c{t}\u{a}~\cite{ELM2004}
+(for arc-contact tests), the positive-corank deck-action, terminal-obstruction,
+and polynomial-family proof architecture originates in the December 2026 AI
+project.
+
+\item[Part~VII: Mixed-characteristic windows, frame quotients, and foliations (Chapters~161--167).]
+Bridges positive and mixed characteristic via log-regular charts, Witt
+vectors, and boundary windows \texttt{W1}--\texttt{W4}
+(Statement~\ref{thm:c3-window-join}), builds the frame quotient and arc/tube
+tests that replace characteristic-zero maximal contact, and proves global
+reduction of singularities and \texttt{LCLF} charts for foliations of
+arbitrary rank in characteristic zero (Statements~\ref{thm:c5-fol-place},
+\ref{thm:c5-fol-resolution}, and~\ref{cor:c5-lclf}). The log-blowup
+identification follows Nizio\l{}~\cite{Niziol06} (Prop.~4.3) and
+Kato~\cite{Kat94}; the perfectoid/untilt transfer implements the strategy
+outlined by Scholze~\cite{Scholze2012,Scholze2021MO} and
+Scholze--Weinstein~\cite{ScholzeWeinstein2020}; the Witt-norm and tube
+calculations compare with Kedlaya~\cite{Kedlaya2013} and
+Ein--Musta\c{t}\u{a}~\cite{EinMustata2009}; and the foliation resolution
+combines Seidenberg's integral-closure derivation theorem~\cite{Seidenberg1966},
+Kummer-cover lifting, and Belotto da Silva--Spicer's local \texttt{LCLF}
+characterization~\cite{BelottoSpicer2026} with an AI-originated triangular
+approximation and Sylvester-equation splitting for flat normal connections
+(first appearing in the 8~December 2026 foliation exposition and repaired at
+endpoint norms in the present reconstruction).
+
+\item[Part~VIII: Valued-ground flows and slicing (Chapters~168--174).]
+Adapts flag-frame extension, additive approximation, and flow-disc slicing to
+the case where the base field itself carries a nontrivial rank-one valuation
+(the relative setting needed for semistable reduction). The non-Archimedean
+orthogonality and formal-flow ingredients compare with
+Bosch--G\"untzer--Remmert~\cite{BGR84}, Berkovich~\cite{Ber90},
+van~der~Put~\cite{vdP73}, and Lubin~\cite{Lubin00}; the extension
+of additive approximation and slicing to a nontrivially valued ground
+originates in the December 2026 semistable-reduction development.
+
+\item[Part~IX: Forward stability, polydisc sections, and mixed-characteristic towers (Chapters~175--185).]
+Proves forward stability of full chart steps (\texttt{FF},
+Statement~\ref{thm:c3-ffb-full}) over real Hahn fields, constructs polydisc
+sections and stable Gauss neighbourhoods, derives the characteristic-$p$ field
+input package $H_F$ (Statement~\ref{thm:c5-hf-field}), and builds local snc
+chart towers in mixed characteristic (Statement~\ref{thm:c3-local-chart}).
+The real-Hahn and polydisc-section tools compare with Hahn~\cite{Hah07},
+Poonen~\cite{Poo93}, and Bosch--G\"untzer--Remmert~\cite{BGR84};
+the mixed-characteristic rank detection directly follows the Jacobian
+criterion of Hochster and Jeffries~\cite{HochsterJeffries2024} (Lemmas~4.6--4.7,
+cf.\ Takeuchi~\cite{Takeuchi2026}); while the forward-stability invariant for
+full chart steps and cube interpolation originate in the December 2026
+$F$-finite and mixed-characteristic expositions.
+
+\item[Part~X: Semistable reduction: wild towers, Kummer models, frames, and curves (Chapters~186--209).]
+Proves semistable reduction over an arbitrary discrete valuation ring in both
+residue characteristics (Statements~\ref{thm:c3-d10-all},
+\ref{cor:c5-ss-trait}, and~\ref{thm:c3-d17-good}) and smooth opens on relative
+curves. One-variable wild uniformization over a valued ground compares with
+Epp~\cite{Epp1973}, Knaf--Kuhlmann~\cite{KK05,KnafKuhlmann2009},
+and Temkin~\cite{Temkin2010,Tem13} (using Gauss norms, Newton
+approximation, and Krasner's lemma~\cite{Kra46} rather than key
+polynomials); vertical dilatations follow the N\'eron blow-up strategy of
+Bosch--L\"utkebohmert--Raynaud~\cite{BLR90}; Kummer root extraction in
+residue characteristic zero follows the cyclic-cover calculation of
+Ambro~\cite{Ambro2015} (Prop.~3.7, Thm.~3.8) and
+KKMS~\cite{KKMS73} (Ch.~II, \S3); tilting between mixed and equal
+characteristic draws on Fontaine--Wintenberger~\cite{FontaineWintenberger1979,Wintenberger1983},
+Scholze~\cite{Scholze2012}, and Bhatt--Morrow--Scholze~\cite{BMS2019}; and
+toroidal cone subdivisions compare with
+Adiprasito--Liu--Temkin~\cite{AdiprasitoLiuTemkin2019},
+Adiprasito--Liu--Pak--Temkin~\cite{ALPT2019}, and Liu~\cite{Liu2021}. The
+character-modification wall and sector-extension patching originate in the
+8~December 2026 semistable-reduction exposition and its 10~December 2026
+supplementary reconstruction.
+
+\item[Part~XI: Functorial principalization, resolution over the integers, and finite forms (Chapters~210--217).]
+Extracts a canonical local centre from three normalized stages via jet tubes
+and Fitting ideals (Statement~\ref{thm:c3-canonical-chain}), builds a
+functorial principalization rule with a labelled boundary in positive
+characteristic (Statement~\ref{thm:c3-rule-tower}) yielding equivariant
+resolution for smooth group schemes (Statement~\ref{cor:c3-rule-equivariant},
+answering sabrebooth's question~\cite{sabrebooth2016}), lifts integer window
+ideals through first-order Witt vectors to obtain resolution over
+$\mathbb{Z}$ (Statement~\ref{thm:c5-int-rule}), and descends from complete
+local rings to reduced Noetherian quasi-excellent schemes with $F$-finite
+positive-characteristic residue fields (Statement~\ref{thm:c5-hf-global}).
+The smooth-compatibility architecture compares with
+Villamayor~\cite{Villamayor1992}, Bierstone--Milman~\cite{BierstoneMilman2008},
+W\l{}odarczyk~\cite{Wlodarczyk2005}, and Temkin~\cite{Temkin12,Temkin18},
+using jet-lifting bounds comparing with Ein--Musta\c{t}\u{a}~\cite{EinMustata2009}
+and Cohen coefficient bases~\cite{Coh46} in place of maximal contact; the
+three-stage canonical-chain extraction and Witt-vector integer-window descent
+originate in the December 2026 project.
+
+\item[Part~XII: Projections and weighted centres in large characteristic (Chapter~218).]
+Establishes resolution and principalization in sufficiently large
+characteristic $p \ge P(d)$ via optimal weighted centres, unmarked descent,
+and a single invariant global centre (Statements~\ref{prop:c5-reduction-integral},
+\ref{cor:c5-log-ordinary}, \ref{thm:c5-opt-all}, \ref{cor:c5-glue-end},
+and~\ref{cor:c5-lc-end}). The weighted-centre strategy compares directly with
+Abramovich--Temkin--W\l{}odarczyk~\cite{ATW2024} (\S5.2.1) and
+McQuillan~\cite{McQuillan2020}, the translation achieving simultaneous
+polyhedral bounds explicitly invokes Cossart--Piltant's completion-free
+characteristic polyhedron~\cite{CossartPiltant2012} (Cor.~II.4; descending
+from Hironaka~\cite{Hironaka1967}), and the projection and elimination
+estimates compare with Abhyankar~\cite{Abhyankar1966}, Moh~\cite{Moh1987},
+Kawanoue--Matsuki~\cite{KawanoueMatsuki2010}, and
+Benito--Villamayor~\cite{BenitoVillamayor2012}. The explicit
+large-characteristic threshold $P(d)$, unmarked descent, and single-lift
+exceptional minimum originate in the 8~December 2026 large-characteristic
+exposition and its reconstruction here.
+\end{description}

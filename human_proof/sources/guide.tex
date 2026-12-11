@@ -1,0 +1,941 @@
+\hypertarget{hub:guide}{}
+\pdfbookmark[0]{Reader's Guide}{hub:guide}
+\chapter*{Reader's Guide}
+\label{lbl:guide}
+\markboth{Reader's Guide}{Reader's Guide}
+
+This guide states the main theorem, traces the human work behind it, and gives the plan of the proof. It makes no mathematical claim of its own: each theorem and count below is taken from the proof chapters and their records. The human sources of each statement, definition and method are credited where they are used; \hyperlink{hub:app-prov}{Appendix~D} lists them statement by statement, and the records are in the \href{\recordsurl}{GitHub records archive}.
+
+\hypertarget{hub:provisional}{}
+\pdfbookmark[1]{Provisional status}{hub:provisional}
+\section*{Provisional status (work continuing)}
+\label{lbl:provisional}
+This is a \textbf{provisional edition} posted while monograph-wide verification, primary-source literature attribution, and complete referee reading continue. Every theorem, proof, and credit line printed here reflects work completed and checked up to this build; unfinished batches are stated plainly below and will be incorporated in subsequent updates:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.18em]
+\item \textbf{Human provenance and AI-origin attribution:} 938 of 2,129 active statements decided and printed at their statements (plus 837 method credits and 323 definition/construction credits); remaining 1,191 statements in progress.
+\item \textbf{Statement-by-statement comparison with the nine expositions:} 1,846 of 2,129 active statements mapped (all 75 black-box groups and all 217 chapter units already mapped).
+\item \textbf{Complete independent referee reading and visual pass:} 828 of 2,129 proofs read by Gemini 4 Neon at extra high effort; 1,800 rendered pages visually inspected.
+\item \textbf{Blind independent derivations:} 47 completed (38 prior + 9 new blind derivations compared; 69 remaining).
+\item \textbf{Open mathematics and conditional hypotheses:} 53 of 53 conditional statements ($H$) audited for hypothesis removal/necessity and call-site discharge; no human mathematician has certified the monograph and no Lean kernel replay has been run.
+\end{itemize}
+
+\section*{1. What the proof establishes}
+This monograph supplies detailed human-readable proofs for the arguments left to the formalization in the anonymous Lean resolution project and its nine accompanying expositions (6--8~December 2026), posted by B.~Bhatt and J.~Koll\'ar at \href{https://www.math.ias.edu/~bhatt/resolutions/index.html}{Resolutions} (\url{https://www.math.ias.edu/~bhatt/resolutions/index.html}) \cite{work:anonymous-resolution-2026}. Throughout the provenance credit lines in this volume, ``the Lean development'' refers to that formal Lean repository and ``the expositions'' refers to its nine accompanying PDF accounts \cite{work:anonymous-resolution-2026}.
+
+\medskip
+\noindent\textbf{Headline theorem} (Overview \S2, Theorem~A, p.~17, Lean \texttt{strictLogResolutionTheorem} \cite{work:anonymous-resolution-2026}):
+\begin{quote}
+\emph{Let $X$ be a reduced Noetherian quasi-excellent scheme and $B \subset X$ a closed subset with empty interior containing $\operatorname{Sing} X$, such that every point of $B$ of positive residue characteristic has $F$-finite residue field. Then the set $G$ of points at which $B$ is simple normal crossings (snc) is open. There is an ideal $J$ with $V(J) \subseteq B$, invertible at every point of $G$, whose blowup $\pi\colon W \to X$ is proper, has $W$ regular and $\pi^{-1}(B)$ snc, and is an isomorphism over $G$.}
+\end{quote}
+Setting $B = \operatorname{Sing} X$ yields strict embedded resolution of singularities of any reduced Noetherian quasi-excellent scheme $X$ whose singular points of positive residue characteristic have $F$-finite residue fields (Overview \S2, Theorem~B(i), pp.~17--18 \cite{work:anonymous-resolution-2026}). This volume completes the formal-companion proofs entering this theorem across its polynomial-family, stable-chart, forward-stability, field-input, and mixed-characteristic window chapters: Statements~\ref{thm:c3-pff} (p.~\pageref*{thm:c3-pff}), \ref{cor:c3-pf} (p.~\pageref*{cor:c3-pf}), \ref{thm:c3-ordinary-axes} (p.~\pageref*{thm:c3-ordinary-axes}), \ref{cor:c3-all-ground-stabilization} (p.~\pageref*{cor:c3-all-ground-stabilization}), \ref{thm:c3-ffb-full} (p.~\pageref*{thm:c3-ffb-full}), \ref{thm:c5-hf-field} (p.~\pageref*{thm:c5-hf-field}), \ref{thm:c3-window-join} (p.~\pageref*{thm:c3-window-join}), \ref{thm:c3-local-chart} (p.~\pageref*{thm:c3-local-chart}), and \ref{thm:c5-hf-global} (p.~\pageref*{thm:c5-hf-global}).
+
+\section*{History of the problem and methodological lineage}
+\label{sec:history-of-problem}
+
+This monograph reconstructs and expands the proofs of a body of results in
+local uniformization, functorial principalization, resolution of singularities
+in positive and mixed characteristic, semistable reduction over discrete
+valuation rings, reduction of singularities of foliations, and weighted-centre
+resolution in large characteristic. Because these results sit at the confluence
+of six distinct mathematical traditions developed over more than a century,
+this section traces the human lineage of each thread from its earliest proofs
+to the present, states the attribution policy governing human and
+AI-originated contributions in this edition, and records part by part which
+strategies enter the twelve parts of the proof.
+
+\subsection*{Attribution policy and scope of AI material}
+
+The present monograph reconstructs human-readable proofs for results from the
+anonymous Lean formalization of resolution of singularities posted by B.~Bhatt
+and J.~Koll\'ar on 6~December 2026 and its nine accompanying anonymous
+AI-written expositions of 6--8~December 2026 (the overview, local
+uniformization, varieties, quasi-excellent schemes, and Frobenius-finite
+fields expositions as revised on 7~December 2026, together with the mixed
+characteristic, semistable reduction, large characteristic, and foliations
+expositions of 8~December 2026), as well as the subsequent reconstruction and
+revision runs of this project (six successive runs of GPT-6 Astra in
+ChatGPT Pro mode, with supplementary calculations on semistable reduction by
+Gemini~4 Neon at extra high effort on 10~December 2026). All of those Lean files,
+anonymous expositions, and reconstruction drafts are AI material and are
+acknowledged here once as a whole.
+
+Throughout this monograph, provenance follows a three-way rule:
+\begin{enumerate}
+\item \emph{Human source.} Where a theorem, definition, construction, or proof
+strategy already appears in human mathematical literature, credit belongs
+solely to the human source(s), with exact locators and bibliography entries.
+No AI text is credited for reproducing human mathematics.
+\item \emph{AI origin.} Where a construction, definition, or proof strategy
+first appears in AI work with no human antecedent found in the literature
+search, the credit names the specific AI text where it first appears (the
+December 2026 Lean development and its nine expositions, or the specific
+reconstruction), identifying precisely what is new.
+\item \emph{Combined lineage.} Where an AI text adapts a human idea or method
+in a new way, the human source is credited for the underlying idea and the AI
+text for the new step, each for its own part.
+\end{enumerate}
+In citing proof strategies and methods, wording is kept epistemically exact:
+because one cannot determine from a formalization alone whether a model drew
+directly on a given paper or rediscovered a method independently, precedents
+are cited as ``the strategy of~$X$'', ``an argument of this kind goes back
+to~$X$'', or ``compare the method of~$X$ in~\dots''; phrases such as
+``follows'' or ``builds on'' are reserved for passages whose proof structure
+plainly reproduces that of the cited source.
+
+\subsection*{1. Resolution of singularities and local uniformization}
+
+Modern algebraic resolution of singularities begins with Zariski's separation
+of the global desingularization problem into two stages: local uniformization
+along each valuation of the function field, followed by patching finitely many
+uniformizing birational models into a global regular variety. Zariski proved
+resolution of surfaces in characteristic zero~\cite{Zariski1939}, established
+local uniformization for algebraic varieties of arbitrary dimension over fields
+of characteristic zero~\cite{Zar40}, and deduced resolution of
+threefolds in characteristic zero by patching local
+uniformizations~\cite{Zariski1944}.
+
+Abhyankar extended Zariski's valuation-theoretic approach to positive
+characteristic, proving local uniformization and resolution for algebraic
+surfaces over algebraically closed fields of characteristic $p>0$~\cite{Abhyankar1956},
+formulating the fundamental rank-transcendence inequality governing valuations
+centred in a local domain (whose equality case defines Abhyankar
+valuations)~\cite{Abh56}, and giving a complete algorithmic
+resolution of embedded surfaces and threefolds over algebraically closed fields
+of characteristic $p>5$ in his monograph~\cite{Abhyankar1966}.
+
+Hironaka solved resolution of singularities in all dimensions over fields of
+characteristic zero by replacing Zariski's valuation-by-valuation approach with
+an embedded induction on ambient dimension using normal flatness, standard
+bases, maximal contact hypersurfaces, and the Hilbert--Samuel
+function~\cite{Hir64}. Recognizing that maximal contact
+fails in positive characteristic, Hironaka subsequently introduced the
+characteristic polyhedron of a singularity~\cite{Hironaka1967}, additive group
+schemes attached to points of projective space~\cite{Hironaka1970}, flattening
+and subanalytic geometry~\cite{Hironaka1973}, infinitely near singular
+points~\cite{Hironaka1974}, and idealistic exponents~\cite{Hironaka1977}.
+Moh~\cite{Moh1987} analyzed the behaviour of Hironaka's invariant under blow-ups
+in characteristic~$p$ and identified stability phenomena and wild-ramification
+obstructions to maximal contact.
+
+Two major developments followed Hironaka's characteristic-zero theorem. First,
+Villamayor~\cite{Villamayor1989,Villamayor1992},
+Encinas--Villamayor~\cite{EV98,EncinasVillamayor2003},
+Bierstone--Milman~\cite{BM97,BierstoneMilman2008}, and
+W\l{}odarczyk~\cite{Wlodarczyk2005} turned Hironaka's existence proof into
+canonical, constructive, and functorial algorithms in characteristic zero
+compatible with smooth morphisms. Grothendieck~\cite{Grothendieck1965} had
+introduced quasi-excellent schemes as the natural home for resolution
+theorems, and Popescu's general N\'eron desingularization~\cite{Popescu1985,Pop86}
+supplied the approximation bridge from complete local rings to regular
+homomorphisms. Building on canonical resolution and Popescu approximation,
+Temkin proved desingularization of all Noetherian quasi-excellent
+$\mathbb{Q}$-schemes~\cite{Temkin2008}, functorial non-embedded
+desingularization~\cite{Temkin12}, and functorial embedded desingularization
+with ordered boundaries~\cite{Temkin18}.
+
+Second, a stack-theoretic paradigm shift replaced smooth-centre blow-ups with
+weighted blow-ups in Deligne--Mumford stacks, eliminating exceptional-divisor
+history from the primary invariant in characteristic zero. Independently,
+McQuillan~\cite{McQuillan2020} and
+Abramovich--Temkin--W\l{}odarczyk~\cite{ATW2024} (circulated in 2019)
+established fast, history-free functorial embedded resolution via weighted
+blow-ups, alongside toroidal orbifold principalization~\cite{ATW2020JEMS},
+relative logarithmic desingularization~\cite{ATW2020Rel}, and
+W\l{}odarczyk's cobordism/torus-action formulations~\cite{Wlodarczyk2020,Wlodarczyk2022}.
+
+In positive and mixed characteristic, multiple lines of attack developed:
+\begin{itemize}
+\item \emph{Characteristic polyhedra and idealistic filtrations.}
+Cossart~\cite{Cossart1987,Cossart1989,Cossart1992} systematically refined
+Hironaka's characteristic polyhedron and combinatorial blow-ups. Together with
+Piltant, he proved resolution of singularities for threefolds over fields of
+positive characteristic~\cite{CossartPiltant2008,CossartPiltant2009}, proved
+that Hironaka's characteristic polyhedron can be achieved without passing to
+the completion~\cite{CossartPiltant2012}, and established resolution of
+arithmetical (mixed-characteristic) threefolds~\cite{CossartPiltant2019}.
+In parallel, Kawanoue~\cite{Kawanoue2007},
+Kawanoue--Matsuki~\cite{KawanoueMatsuki2010}, and
+Benito--Villamayor~\cite{BenitoVillamayor2012} developed the idealistic
+filtration program and differential-operator elimination in characteristic~$p$.
+\item \emph{Alterations and inseparable local uniformization.}
+De~Jong~\cite{deJong1996} bypassed birational obstructions by proving that
+every variety over a field (or discrete valuation ring) admits a regular,
+strictly semistable alteration (generically finite proper cover) via families
+of nodal curves. Temkin refined alterations to inseparable local uniformization
+by purely inseparable extensions~\cite{Tem13} and to $p$-alterations via
+tame distillation~\cite{Temkin2017}.
+\item \emph{Valuation-theoretic local uniformization, defect, and toric
+degenerations.}
+Knaf and Kuhlmann proved that every Abhyankar place admits local uniformization
+in arbitrary characteristic~\cite{KK05} and that every place admits
+local uniformization after a finite extension of the function
+field~\cite{KnafKuhlmann2009}, clarifying the central role of the
+Ostrowski--Kuhlmann valuation defect~\cite{Kuh10,Kuhlmann2011Defect}.
+Teissier proposed viewing local domains along a valuation as overweight
+deformations of the toric variety associated to the graded ring, proving
+embedded local uniformization for Abhyankar valuations in equicharacteristic
+local domains~\cite{Teissier2003,Teissier2014}. Novacoski and
+Spivakovsky~\cite{NovacoskiSpivakovsky2018} (online 2017) linked Mac~Lane--Vaqui\'e
+key polynomials directly to Ostrowski--Kaplansky pseudo-convergent sequences
+as a tool for local uniformization.
+\end{itemize}
+
+\subsection*{2. Valued fields, Hahn series, and non-Archimedean analysis}
+
+The algebraic and analytic machinery underlying this monograph descends from
+three linked strands in valuation theory and non-Archimedean geometry.
+
+First, general valuation theory and maximal completeness originate with
+Hahn's construction of generalized power-series fields with well-ordered
+supports (Hahn series) and embedding theorem for ordered abelian
+groups~\cite{Hah07}, Hensel's $p$-adic numbers and lifting
+principle~\cite{Hensel1908}, and Krull's axiomatization of valuations with
+arbitrary ordered value groups~\cite{Kru32}. Ostrowski~\cite{Ostrowski1935}
+introduced pseudo-convergent (pseudo-Cauchy) sequences and identified the
+valuation defect in positive characteristic; Mac~Lane~\cite{Mac36}
+classified valuations on polynomial rings via key polynomials; and
+Kaplansky~\cite{Kap42} characterized maximally (spherically) complete
+valued fields and proved uniqueness of maximal immediate extensions under his
+Hypothesis~A. Poonen~\cite{Poo93} streamlined the embedding and
+structure theory of maximally complete fields and generalized Mal'cev--Neumann
+and Hahn constructions. Nagata~\cite{Nagata1953} developed the theory of
+Henselian local rings and Henselizations, Krasner~\cite{Kra46} proved the
+stability of separable algebraic elements under non-Archimedean perturbation,
+and Endler~\cite{End72} and Engler--Prestel~\cite{EP05}
+synthesized valuation extension theory, Henselizations, and ramification. In
+positive characteristic, Artin--Schreier extensions~\cite{AS27},
+Ore's theory of additive ($p$-)polynomials~\cite{Ore33}, Witt's vector
+construction~\cite{Witt1937}, Cohen's structure theorem for complete local
+rings~\cite{Coh46}, Kunz's Frobenius characterization of regularity and
+$F$-finite rings~\cite{Kun69,Kun76}, Epp's elimination of wild
+ramification~\cite{Epp1973}, and Kuhlmann's analysis of defect, Artin--Schreier
+defect extensions, and additive polynomials~\cite{Kuhlmann2006,Kuh10,Kuhlmann2011Defect,Kuhlmann2018Corr}
+provide the structural arithmetic of wild extensions. Kedlaya~\cite{Kedlaya2001,Kedlaya2017}
+analyzed algebraic closures inside generalized power-series fields and Witt
+vector norms~\cite{Kedlaya2013}.
+
+Second, higher derivations and non-Archimedean functional analysis begin with
+Hasse and F.~K.~Schmidt's iterative higher derivations and Taylor
+homomorphisms in positive characteristic~\cite{HasseSchmidt37,Schmidt37}
+(later studied for integrability by Matsumura~\cite{Mat82}), together
+with Ingleton's non-Archimedean Hahn--Banach theorem for spherically complete
+fields~\cite{Ingleton52}, Grauert--Remmert's discrete-valuation methods and
+Weierstrass division~\cite{GrauertRemmert66}, Gruson's theory of
+ultrametric Banach spaces and projective tensor products~\cite{Gru68},
+and van~der~Put's study of continuous derivations and $\alpha$-$p$-bases of
+valued fields~\cite{vdP73}. Tate's rigid analytic
+spaces~\cite{Tat71} and the systematic treatise of
+Bosch--G\"untzer--Remmert~\cite{BGR84} established Tate algebras, Gauss
+norms, Weierstrass preparation, and nearly orthogonal bases; Lipshitz~\cite{LR00}
+developed rings of separated power series, and Lubin~\cite{Lubin00} studied
+formal flows on non-Archimedean open unit discs.
+
+Third, modern non-Archimedean and mixed-characteristic geometry was reshaped by
+Berkovich's analytic spaces and Gauss points~\cite{Ber90} (with
+universal-point and tensor-norm theory later refined by
+Poineau~\cite{Poi13} and Ben~Yaacov~\cite{BY14}), Huber's adic
+spaces and continuous valuations~\cite{Huber1996}, and the tilting equivalence
+linking mixed and positive characteristic initiated by
+Fontaine--Wintenberger's field of norms~\cite{FontaineWintenberger1979,Wintenberger1983}
+and generalized to perfectoid spaces by Scholze~\cite{Scholze2012},
+Bhatt--Morrow--Scholze~\cite{BMS2019}, and
+Scholze--Weinstein~\cite{ScholzeWeinstein2020} (with ideal tilting analyzed by
+Dine--Ishizuka~\cite{DineIshizuka2024}, mixed-characteristic Jacobian criteria
+by Hochster--Jeffries~\cite{HochsterJeffries2024} and
+Takeuchi~\cite{Takeuchi2026}, and the possibility of transferring positive- to
+mixed-characteristic resolution via perfectoid methods noted by
+Scholze~\cite{Scholze2021MO}).
+
+\subsection*{3. Model theory of valued fields and quantifier elimination}
+
+Model theory enters the problem through saturation, ultrapowers, transfer
+principles between mixed and equal characteristic, and definable cell
+decomposition. Ax and Kochen~\cite{AxKochen65,AxKochen1965II,AxKochen1966}
+and independently Ershov~\cite{Ershov1965AlgLog,Ershov1965Dokl} proved the
+Ax--Kochen--Ershov (AKE) principle, showing that the first-order theory of an
+unramified Henselian valued field of residue characteristic zero is governed by
+the theories of its residue field and value group, and establishing asymptotic
+transfer between $\mathbb{Q}_p$ and $\mathbb{F}_p((t))$ via ultraproducts.
+Macintyre~\cite{Macintyre1976} obtained quantifier elimination for $\mathbb{Q}_p$
+in the language augmented by $n$-th power predicates. Denef~\cite{Denef1986}
+proved $p$-adic cell decomposition to establish rationality of $p$-adic
+Poincar\'e series, and Pas~\cite{Pas1989} introduced angular-component maps in
+a three-sorted language to obtain uniform cell decomposition and relative
+quantifier elimination.
+
+For general Henselian fields and positive characteristic, Delon studied types
+over valued fields and separably closed fields~\cite{Delon1981,Delon1988}, and
+B\'elair~\cite{Belair1999} sharpened the analysis of types using coefficient
+maps. Kuhlmann established relative quantifier elimination for Henselian fields
+with respect to additive and multiplicative congruences~\cite{Kuhlmann1994},
+analyzed Zariski spaces of places of function fields via large fields and patch
+topology~\cite{Kuhlmann2004}, elucidated the role of additive polynomials in
+positive-characteristic valued fields~\cite{Kuhlmann2006}, and proved the
+algebraic and model-theoretic structure theorem for tame valued
+fields~\cite{Kuhlmann2016}. Building on cell decomposition and definable
+bijections, Hrushovski--Kazhdan~\cite{HrushovskiKazhdan2006} and
+Cluckers--Loeser~\cite{CluckersLoeser2008} constructed motivic integration and
+transfer principles across valued fields, while Hils--Ludwig~\cite{HilsLudwig2022}
+developed approximate AKE principles for metric valued fields. In the present
+monograph, model-theoretic ideas enter specifically through normed ultrapowers
+and saturation for constructing large spherically complete ambient fields (Part~I)
+and rescaled ultralimits (Part~V), as well as through arc-space and jet-scheme
+invariants descending from Denef--Loeser~\cite{DenefLoeser1999},
+Ein--Lazarsfeld--Musta\c{t}\u{a}~\cite{ELM2004}, and
+Ein--Musta\c{t}\u{a}~\cite{EinMustata2009}.
+
+\subsection*{4. Semistable reduction and toroidal geometry}
+
+The toroidal approach to semistable reduction was founded by Kempf, Knudsen,
+Mumford, and Saint-Donat~\cite{KKMS73}, who proved semistable reduction over
+a curve in characteristic zero by associating a rational polyhedral cone
+complex to a toroidal embedding, subdividing the complex unimodularly after
+base-change ramification (Kummer covers), and interpreting polyhedral
+subdivisions as normalized blow-ups. Kato~\cite{Kato89,Kat94} freed
+toroidal geometry from base-field assumptions by introducing logarithmic
+structures (after Fontaine--Illusie) and log-regular schemes, and
+Nizio\l{}~\cite{Niziol06} showed that saturated log blow-ups on log-regular
+schemes coincide with normalized ordinary blow-ups and admit global
+combinatorial resolutions.
+
+For morphisms of arbitrary relative dimension in characteristic zero,
+Abramovich and Karu~\cite{AbramovichKaru2000} proved weak semistable reduction
+(making a dominant morphism toroidal, flat, and with reduced fibres after
+alteration of the base and modification of the source), and Karu~\cite{Karu2000}
+proved full semistable reduction for families of surfaces and threefolds.
+Abramovich, Denef, and Karu~\cite{AbramovichDenefKaru2013} extended weak
+toroidalization to non-closed fields of characteristic zero. The combinatorial
+bottleneck for full semistable reduction in arbitrary dimension---existence of
+projective unimodular triangulations of lattice polytopes after dilation---was
+resolved in characteristic zero by Adiprasito, Liu, and
+Temkin~\cite{AdiprasitoLiuTemkin2019} (see also
+Adiprasito--Liu--Pak--Temkin~\cite{ALPT2019}, Haase--Paffenholz--Piechnik--Santos~\cite{HPPS2017},
+and Liu~\cite{Liu2021}). For relative curves over arbitrary valuation rings,
+Temkin~\cite{Temkin2010} proved stable modification. Alongside these
+subdivision theorems, Raynaud--Gruson's flattening by blow-ups~\cite{RaynaudGruson1971},
+Bosch--L\"utkebohmert--Raynaud's dilatations (N\'eron blow-ups)~\cite{BLR90},
+Ambro's cyclic covers of toroidal embeddings~\cite{Ambro2015}, and the toric
+and toroidal weak-factorization machinery of
+Abramovich--Matsuki--Rashid~\cite{AMR99} and
+Abramovich--Karu--Matsuki--W\l{}odarczyk~\cite{AKMW02} supply the geometric
+moves linking birational models across walls and strata.
+
+\subsection*{5. Resolution of foliations}
+
+Reduction of singularities for differential equations and foliations began with
+Seidenberg~\cite{Seidenberg1968}, who proved that any planar differential
+equation $A\,dy = B\,dx$ can be reduced by finitely many point blow-ups to
+elementary (reduced) singularities (following his algebraic theorem that
+derivations preserve integral closure~\cite{Seidenberg1966}). Cerveau~\cite{Cerveau1979}
+analyzed singular involutive distributions in higher dimensions. Cano~\cite{Cano1987}
+initiated desingularization strategies for three-dimensional vector fields,
+Cano and Cerveau~\cite{CanoCerveau1992} proved desingularization of
+non-dicritical codimension-one holomorphic foliations in dimension three
+(establishing existence of separatrices), and Cano~\cite{Cano2004} completed
+reduction of singularities for arbitrary codimension-one foliations in
+dimension three.
+
+For one-dimensional (line) foliations in dimension three, Panazzolo~\cite{Panazzolo2006}
+proved resolution for real-analytic vector fields via weighted blow-ups,
+McQuillan and Panazzolo~\cite{McQuillanPanazzolo2013} introduced almost \'etale
+resolution of three-dimensional foliations in the category of Deligne--Mumford
+stacks (establishing log canonical singularities after finite abelian quotient
+charts), and Cano--Roche--Spivakovsky~\cite{CanoRocheSpivakovsky2014}
+treated three-dimensional line foliations. For higher-rank differential systems
+and cotangent sheaves, Belotto da Silva, Bierstone, Grandjean, and
+Milman~\cite{BBGM2017} resolved singularities of the cotangent sheaf in
+dimension at most three via logarithmic Fitting ideals (and Belotto da Silva
+and Panazzolo~\cite{BelottoPanazzolo2019} studied generalized flow-box
+properties). Extending weighted-blow-up resolution to foliated spaces,
+Abramovich, Belotto da Silva, Temkin, and W\l{}odarczyk~\cite{ABTW2025}
+developed principalization on logarithmically foliated orbifolds, while
+Belotto da Silva and Spicer~\cite{BelottoSpicer2026} gave a local
+characterization of log canonical locally free (\texttt{LCLF}) foliations used
+for direct comparison in the present monograph.
+
+\subsection*{6. Equivariant resolution and sabrebooth's question}
+
+Equivariant resolution asks whether a variety endowed with an algebraic group
+action admits a $G$-equivariant desingularization. In characteristic zero,
+canonical and functorial algorithms yield equivariant resolution automatically:
+because the resolution commutes with smooth morphisms, it commutes with the
+action and projection morphisms $G \times X \rightrightarrows X$. This
+consequence is built into the functorial algorithms of
+Villamayor~\cite{Villamayor1992},
+Bierstone--Milman~\cite{BM97,BierstoneMilman2008},
+W\l{}odarczyk~\cite{Wlodarczyk2005}, and Temkin~\cite{Temkin12,Temkin18}.
+Reichstein and Youssin~\cite{ReichsteinYoussin2000} combined equivariant
+resolution with toroidalization of group actions to study essential dimension
+and resolve $G$-varieties with controlled stabilizers in characteristic zero,
+and Abramovich--Temkin~\cite{AT17} analyzed torification of
+diagonalizable group actions on toroidal schemes.
+
+In positive characteristic, non-functoriality of existing threefold resolutions
+left equivariant desingularization open even in dimension three. On
+23~August 2016, MathOverflow user \texttt{sabrebooth}~\cite{sabrebooth2016}
+asked explicitly whether every singular $3$-dimensional variety over an
+algebraically closed field of positive characteristic carrying an action of an
+affine algebraic group $G$ admits a $G$-equivariant resolution of singularities.
+In the present monograph, functoriality of the resolution rule with respect to
+smooth morphisms (Part~X, Statement~\ref{cor:c3-rule-equivariant}) answers
+sabrebooth's question affirmatively for every smooth separated algebraic group
+scheme $G$ (which includes every reduced affine algebraic group over an
+algebraically closed field), in arbitrary dimension.
+
+\subsection*{7. Step-by-step methodological map of the twelve parts}
+
+Rather than following Hironaka's characteristic-zero induction on maximal
+contact hypersurfaces or Mac~Lane--Vaqui\'e key polynomials directly, the
+monograph builds a non-Archimedean analytic and valuation-theoretic engine for
+positive-characteristic local uniformization, transfers it to mixed
+characteristic via tilting and boundary windows, converts local uniformization
+into functorial global principalization via jet tubes and frame quotients, and
+separately deploys characteristic polyhedra and weighted centres in large
+characteristic. The lineage of each of the twelve parts, in the order of the proof, is as
+follows:
+
+\begin{description}
+\item[] \textbf{Part~I: Valued fields, substitution rings, and ground frames (Chapters~1--24).}\par\nopagebreak 
+Constructs spherically (maximally) complete large ambient valued fields and
+nearly orthogonal $p$-bases, defines bounded-series rings $\mathcal{B}_h(Q)$,
+virtual coordinates, and orthonormal frames, and proves Weierstrass division
+and uniform group laws. The ambient-field construction follows the strategy of
+Kaplansky~\cite{Kap42} and Poonen~\cite{Poo93} (via normed
+ultrapowers and Hahn fields~\cite{Hah07}, avoiding explicit pseudo-Cauchy
+sequences), the orthobasis, Gauss-norm, and Weierstrass-division steps compare
+with Bosch--G\"untzer--Remmert~\cite{BGR84} (\S\S2.4, 5.2),
+Gruson~\cite{Gru68}, van~der~Put~\cite{vdP73}, and
+Ben~Yaacov~\cite{BY14}, and the Taylor estimates draw on the higher
+derivations of Hasse and Schmidt~\cite{HasseSchmidt37,Schmidt37}. The
+packaging into virtual coordinates and normalized ground-frame initial states
+originates in the anonymous December 2026 Lean project and expositions.
+
+\item[] \textbf{Part~II: Henselian geometry and moving the ground field (Chapters~25--47).}\par\nopagebreak 
+Develops Henselian transport, Gauss points and product atlases, overconvergent
+chart evaluations, monomial-chart records, toric refinement of moved charts,
+and imports three classical characteristic-zero resolution bridges. The
+Henselian and valuation-point tools compare with Nagata~\cite{Nagata1953},
+Berkovich~\cite{Ber90}, and Engler--Prestel~\cite{EP05};
+the toric refinement and unimodular-basis arguments compare with
+Kempf--Knudsen--Mumford--Saint-Donat~\cite{KKMS73}; the formal-flow
+criterion compares with Lubin~\cite{Lubin00}; and the chapter ``Three classical inputs in characteristic zero'' follows
+Temkin's characteristic-zero quasi-excellent resolution and principalization
+theorems~\cite{Temkin12,Temkin18} directly. Moving the ground field via
+Henselian point actions and monomial action extensions is an AI-originated
+adaptation from the December 2026 project.
+
+\item[] \textbf{Part~III: Polynomial separation, Taylor towers, and finite word systems (Chapters~48--68).}\par\nopagebreak 
+Establishes polynomial separation beyond radius one, Hahn leading-term
+completeness, extraction of polynomial algebras from dense triangular orbits
+of additive subgroups, radicial towers, and finite move systems with absorbing
+and balanced words covered by additive polynomials. The additive-polynomial
+geometry goes back to Ore~\cite{Ore33} and Kuhlmann~\cite{Kuhlmann2006},
+while the Hahn leading-form and immediate-extension steps compare with
+Hahn~\cite{Hah07} and Kaplansky~\cite{Kap42}. The finite move
+system, absorbing/balanced word calculus, and triangular-orbit polynomiality
+engine originate in the December 2026 AI development.
+
+\item[] \textbf{Part~IV: Descent through finite charts and prescribed grounds (Chapters~69--111).}\par\nopagebreak 
+Descends Henselian functions, geometric letters, bounded flows on Hahn fields,
+and scaled coefficients from large ambient fields down to finite free charts
+over prescribed Frobenius-finite grounds, proving strict corank drop via
+Abhyankar's inequality~\cite{Abh56} and stabilizing charts at
+corank zero via a dense-value-group argument and sharp normalization. The
+local valuation-rank control compares with Abhyankar~\cite{Abh56},
+Knaf--Kuhlmann~\cite{KK05}, and Temkin~\cite{Tem13}, while
+the finite-tower letter calculus, sharp normalization, and grounded flow
+descent originate in the December 2026 project.
+
+\item[] \textbf{Part~V: Polynomial families, stable charts, and birational models (Chapters~112--139).}\par\nopagebreak 
+Combines logarithmic lifting on pushed balls, Artin--Schreier tower
+cardinalities, first deck groups on wound frames, invariant flattening, and
+toroidalizing towers of ordinary blow-ups to bridge local stable charts
+(\texttt{SC}) and normalized polynomial families (\texttt{PF}) to global
+birational models via barycentric towers and wall zigzags. The Artin--Schreier
+and Krasner inputs go back to Artin--Schreier~\cite{AS27} and
+Krasner~\cite{Kra46}; invariant flattening compares with
+Raynaud--Gruson~\cite{RaynaudGruson1971}; and the toroidalizing tower,
+barycentric subdivisions, and wall-zigzag patching compare with
+KKMS~\cite{KKMS73}, Abramovich--Matsuki--Rashid~\cite{AMR99},
+Abramovich--Karu--Matsuki--W\l{}odarczyk~\cite{AKMW02}, and
+Nizio\l{}~\cite{Niziol06}. Wound frames, invariant analytic Henselizations,
+and the stable-chart patching records are AI-originated constructions from the
+December 2026 development.
+
+\item[] \textbf{Part~VI: Deck actions, terminal frames, and translation in positive corank (Chapters~140--174).}\par\nopagebreak 
+Constructs simultaneous deck transformations on Taylor fibres
+(Statement~\ref{thm:same-fibre-deck-full}), proves the eleven-input normal
+form over a perfect field (Statement~\ref{thm:c3-normal-form-perfect}),
+eliminates the terminal obstruction to a Gauss frame, and establishes the core
+positive-corank polynomial-family theorems \texttt{PFF} and \texttt{PF}
+(Statements~\ref{thm:c3-pff} and~\ref{cor:c3-pf}) together with all-ground
+stabilization \texttt{SCF} (Statement~\ref{cor:c3-all-ground-stabilization}).
+While individual analytic estimates compare with
+Hasse--Schmidt~\cite{HasseSchmidt37}, van~der~Put~\cite{vdP73},
+Kedlaya~\cite{Kedlaya2017}, and Ein--Lazarsfeld--Musta\c{t}\u{a}~\cite{ELM2004}
+(for arc-contact tests), the positive-corank deck-action, terminal-obstruction,
+and polynomial-family proof architecture originates in the December 2026 AI
+project.
+
+\item[] \textbf{Part~VII: Mixed-characteristic windows, frame quotients, and foliations (Chapters~175--181).}\par\nopagebreak 
+Bridges positive and mixed characteristic via log-regular charts, Witt
+vectors, and boundary windows \texttt{W1}--\texttt{W4}
+(Statement~\ref{thm:c3-window-join}), builds the frame quotient and arc/tube
+tests that replace characteristic-zero maximal contact, and proves global
+reduction of singularities and \texttt{LCLF} charts for foliations of
+arbitrary rank in characteristic zero (Statements~\ref{thm:c5-fol-place},
+\ref{thm:c5-fol-resolution}, and~\ref{cor:c5-lclf}). The log-blowup
+identification follows Nizio\l{}~\cite{Niziol06} (Prop.~4.3) and
+Kato~\cite{Kat94}; the perfectoid/untilt transfer implements the strategy
+outlined by Scholze~\cite{Scholze2012,Scholze2021MO} and
+Scholze--Weinstein~\cite{ScholzeWeinstein2020}; the Witt-norm and tube
+calculations compare with Kedlaya~\cite{Kedlaya2013} and
+Ein--Musta\c{t}\u{a}~\cite{EinMustata2009}; and the foliation resolution
+combines Seidenberg's integral-closure derivation theorem~\cite{Seidenberg1966},
+Kummer-cover lifting, and Belotto da Silva--Spicer's local \texttt{LCLF}
+characterization~\cite{BelottoSpicer2026} with an AI-originated triangular
+approximation and Sylvester-equation splitting for flat normal connections
+(first appearing in the 8~December 2026 foliation exposition and repaired at
+endpoint norms in the present reconstruction).
+
+\item[] \textbf{Part~VIII: Valued-ground flows and slicing (Chapters~182--184).}\par\nopagebreak 
+Adapts flag-frame extension, additive approximation, and flow-disc slicing to
+the case where the base field itself carries a nontrivial rank-one valuation
+(the relative setting needed for semistable reduction). The non-Archimedean
+orthogonality and formal-flow ingredients compare with
+Bosch--G\"untzer--Remmert~\cite{BGR84}, Berkovich~\cite{Ber90},
+van~der~Put~\cite{vdP73}, and Lubin~\cite{Lubin00}; the extension
+of additive approximation and slicing to a nontrivially valued ground
+originates in the December 2026 semistable-reduction development.
+
+\item[] \textbf{Part~IX: Forward stability, polydisc sections, and mixed-characteristic towers (Chapters~185--190).}\par\nopagebreak 
+Proves forward stability of full chart steps (\texttt{FF},
+Statement~\ref{thm:c3-ffb-full}) over real Hahn fields, constructs polydisc
+sections and stable Gauss neighbourhoods, derives the characteristic-$p$ field
+input package $H_F$ (Statement~\ref{thm:c5-hf-field}), and builds local snc
+chart towers in mixed characteristic (Statement~\ref{thm:c3-local-chart}).
+The real-Hahn and polydisc-section tools compare with Hahn~\cite{Hah07},
+Poonen~\cite{Poo93}, and Bosch--G\"untzer--Remmert~\cite{BGR84};
+the mixed-characteristic rank detection directly follows the Jacobian
+criterion of Hochster and Jeffries~\cite{HochsterJeffries2024} (Lemmas~4.6--4.7,
+cf.\ Takeuchi~\cite{Takeuchi2026}); while the forward-stability invariant for
+full chart steps and cube interpolation originate in the December 2026
+$F$-finite and mixed-characteristic expositions.
+
+\item[] \textbf{Part~X: Functorial principalization, resolution over the integers, and finite forms (Chapters~191--196).}\par\nopagebreak 
+Extracts a canonical local centre from three normalized stages via jet tubes
+and Fitting ideals (Statement~\ref{thm:c3-canonical-chain}), builds a
+functorial principalization rule with a labelled boundary in positive
+characteristic (Statement~\ref{thm:c3-rule-tower}) yielding equivariant
+resolution for smooth group schemes (Statement~\ref{cor:c3-rule-equivariant},
+answering sabrebooth's question~\cite{sabrebooth2016}), lifts integer window
+ideals through first-order Witt vectors to obtain resolution over
+$\mathbb{Z}$ (Statement~\ref{thm:c5-int-rule}), and descends from complete
+local rings to reduced Noetherian quasi-excellent schemes with $F$-finite
+positive-characteristic residue fields (Statement~\ref{thm:c5-hf-global}).
+The smooth-compatibility architecture compares with
+Villamayor~\cite{Villamayor1992}, Bierstone--Milman~\cite{BierstoneMilman2008},
+W\l{}odarczyk~\cite{Wlodarczyk2005}, and Temkin~\cite{Temkin12,Temkin18},
+using jet-lifting bounds comparing with Ein--Musta\c{t}\u{a}~\cite{EinMustata2009}
+and Cohen coefficient bases~\cite{Coh46} in place of maximal contact; the
+three-stage canonical-chain extraction and Witt-vector integer-window descent
+originate in the December 2026 project.
+
+\item[] \textbf{Part~XI: Semistable reduction: wild towers, Kummer models, frames, and curves (Chapters~197--216).}\par\nopagebreak 
+Proves semistable reduction over an arbitrary discrete valuation ring in both
+residue characteristics (Statements~\ref{thm:c3-d10-all},
+\ref{cor:c5-ss-trait}, and~\ref{thm:c3-d17-good}) and smooth opens on relative
+curves. One-variable wild uniformization over a valued ground compares with
+Epp~\cite{Epp1973}, Knaf--Kuhlmann~\cite{KK05,KnafKuhlmann2009},
+and Temkin~\cite{Temkin2010,Tem13} (using Gauss norms, Newton
+approximation, and Krasner's lemma~\cite{Kra46} rather than key
+polynomials); vertical dilatations follow the N\'eron blow-up strategy of
+Bosch--L\"utkebohmert--Raynaud~\cite{BLR90}; Kummer root extraction in
+residue characteristic zero follows the cyclic-cover calculation of
+Ambro~\cite{Ambro2015} (Prop.~3.7, Thm.~3.8) and
+KKMS~\cite{KKMS73} (Ch.~II, \S3); tilting between mixed and equal
+characteristic draws on Fontaine--Wintenberger~\cite{FontaineWintenberger1979,Wintenberger1983},
+Scholze~\cite{Scholze2012}, and Bhatt--Morrow--Scholze~\cite{BMS2019}; and
+toroidal cone subdivisions compare with
+Adiprasito--Liu--Temkin~\cite{AdiprasitoLiuTemkin2019},
+Adiprasito--Liu--Pak--Temkin~\cite{ALPT2019}, and Liu~\cite{Liu2021}. The
+character-modification wall and sector-extension patching originate in the
+8~December 2026 semistable-reduction exposition and its 10~December 2026
+supplementary reconstruction.
+
+\item[] \textbf{Part~XII: Projections and weighted centres in large characteristic (Chapter~217).}\par\nopagebreak 
+Establishes resolution and principalization in sufficiently large
+characteristic $p \ge P(d)$ via optimal weighted centres, unmarked descent,
+and a single invariant global centre (Statements~\ref{prop:c5-reduction-integral},
+\ref{cor:c5-log-ordinary}, \ref{thm:c5-opt-all}, \ref{cor:c5-glue-end},
+and~\ref{cor:c5-lc-end}). The weighted-centre strategy compares directly with
+Abramovich--Temkin--W\l{}odarczyk~\cite{ATW2024} (\S5.2.1) and
+McQuillan~\cite{McQuillan2020}, the translation achieving simultaneous
+polyhedral bounds explicitly invokes Cossart--Piltant's completion-free
+characteristic polyhedron~\cite{CossartPiltant2012} (Cor.~II.4; descending
+from Hironaka~\cite{Hironaka1967}), and the projection and elimination
+estimates compare with Abhyankar~\cite{Abhyankar1966}, Moh~\cite{Moh1987},
+Kawanoue--Matsuki~\cite{KawanoueMatsuki2010}, and
+Benito--Villamayor~\cite{BenitoVillamayor2012}. The explicit
+large-characteristic threshold $P(d)$, unmarked descent, and single-lift
+exceptional minimum originate in the 8~December 2026 large-characteristic
+exposition and its reconstruction here.
+\end{description}
+
+\medskip
+\noindent\textbf{Other theorem families of the project covered by this monograph:}
+\begin{itemize}[leftmargin=1.6em,itemsep=0.26em]
+\item \textbf{Log resolution of pairs} (Overview \S2, Theorem~B(ii), pp.~17--18 \cite{work:anonymous-resolution-2026}): for a reduced Noetherian quasi-excellent scheme $X$ and closed $B \subset X$ with $F$-finite positive-characteristic residue fields on $B$, gives a proper blowup resolving $X$ and making the reduced preimage of $B$ snc while staying an isomorphism over the snc locus (completed via Statements~\ref{thm:c5-hf-field} p.~\pageref*{thm:c5-hf-field} and \ref{thm:c5-hf-global} p.~\pageref*{thm:c5-hf-global}).
+\item \textbf{Principalization and resolution over $\mathbb{Z}$} (Overview \S2, Theorem~B(iii) p.~18, Theorem~C p.~18, and Theorem~I p.~20 \cite{work:anonymous-resolution-2026}): constructs a functorial principalization rule for ideal sheaves on regular quasi-excellent schemes with labelled snc boundary and descends regularizing ideals to obtain resolution over $\mathbb{Z}$ and arithmetic base rings (Statements~\ref{thm:c3-canonical-chain} p.~\pageref*{thm:c3-canonical-chain}, \ref{thm:c3-rule-tower} p.~\pageref*{thm:c3-rule-tower}, \ref{cor:c3-radicial} p.~\pageref*{cor:c3-radicial}, and \ref{thm:c5-int-rule} p.~\pageref*{thm:c5-int-rule}).
+\item \textbf{Equivariant resolution and sabrebooth's question} (Overview \S2, Theorems~H--I p.~20 and \S1.1 Theorem~C p.~10 \cite{work:anonymous-resolution-2026}): functoriality for smooth morphisms implies $G$-equivariant resolution for every smooth group action $G$ (Statement~\ref{cor:c3-rule-equivariant}, p.~\pageref*{cor:c3-rule-equivariant}). In particular, this answers MathOverflow \href{https://mathoverflow.net/questions/248065/equivariant-resolution-of-singularities-in-positive-characteristic}{question~248065} (posted 23~August 2016 by user \texttt{sabrebooth}: whether every singular $3$-dimensional $G$-variety over an algebraically closed field of positive characteristic admits a $G$-equivariant resolution) affirmatively whenever $G$ is smooth.
+\item \textbf{Resolution in large characteristic without $F$-finiteness} (Overview \S1.1, Theorems~A--D, pp.~10--11 \cite{work:anonymous-resolution-2026}): for every dimension $d \ge 0$ there is $p_0(d)$ such that for every prime $p \ge p_0(d)$, resolution, ideal principalization, equivariant principalization, and resolution of reduced excellent schemes of dimension $\le d$ hold over arbitrary fields and rings of characteristic $p$ (and in varying residue characteristic $\ge p_0(d)$) without $F$-finiteness (Statements~\ref{prop:c5-reduction-integral} p.~\pageref*{prop:c5-reduction-integral}, \ref{cor:c5-log-ordinary} p.~\pageref*{cor:c5-log-ordinary}, \ref{thm:c5-opt-all} p.~\pageref*{thm:c5-opt-all}, \ref{cor:c5-glue-end} p.~\pageref*{cor:c5-glue-end}, and \ref{cor:c5-lc-end} p.~\pageref*{cor:c5-lc-end}).
+\item \textbf{Semistable reduction over every DVR and families over curves} (Overview \S2, Theorems~D--F, pp.~18--19 \cite{work:anonymous-resolution-2026}): for any discrete valuation ring $O$ (residue characteristic $0$ or $p > 0$) and integral separated finite-type $O$-scheme, constructs a finite extension $O'/O$ and a proper modification that is regular semistable and locally standard, together with semistable reduction for families over curves in positive characteristic (Statements~\ref{cor:c5-ep-basis} p.~\pageref*{cor:c5-ep-basis}, \ref{thm:c3-d17-good} p.~\pageref*{thm:c3-d17-good}, \ref{thm:c3-d10-all} p.~\pageref*{thm:c3-d10-all}, and \ref{cor:c5-ss-trait} p.~\pageref*{cor:c5-ss-trait}).
+\item \textbf{Reduction of singularities of foliations} (Overview \S13, p.~99; Foliations exposition \S1, Theorem~A, pp.~1--3 \cite{work:anonymous-resolution-2026}): for algebraic foliations of arbitrary rank on varieties of arbitrary dimension over an algebraically closed field of characteristic~$0$, constructs a proper modification achieving log canonical, locally free quotient charts outside a prescribed good locus (Statements~\ref{thm:c5-fol-place} p.~\pageref*{thm:c5-fol-place}, \ref{thm:c5-fol-resolution} p.~\pageref*{thm:c5-fol-resolution}, and \ref{cor:c5-lclf} p.~\pageref*{cor:c5-lclf}).
+\end{itemize}
+
+\medskip
+\noindent\textbf{Principal results proved in this volume} (each retaining the exact hypotheses and quantifiers stated at its referenced location):
+\begin{itemize}[leftmargin=1.6em,itemsep=0.22em]
+\item Simultaneous deck transformation on a Taylor fibre: Statement~\ref{thm:same-fibre-deck-full} (p.~\pageref*{thm:same-fibre-deck-full}).
+\item Normal form over a perfect field with eleven inputs: Statement~\ref{thm:c3-normal-form-perfect} (p.~\pageref*{thm:c3-normal-form-perfect}).
+\item Polynomial family over a Frobenius-finite ground (\texttt{PFF}): Statement~\ref{thm:c3-pff} (p.~\pageref*{thm:c3-pff}).
+\item Polynomial family over a perfect ground (\texttt{PF}): Statement~\ref{cor:c3-pf} (p.~\pageref*{cor:c3-pf}).
+\item Ordinary-axes stable chart in all ordinary ambients (\texttt{SC}): Statement~\ref{thm:c3-ordinary-axes} (p.~\pageref*{thm:c3-ordinary-axes}).
+\item All-ground stabilization and translation charts (\texttt{SCF}): Statement~\ref{cor:c3-all-ground-stabilization} (p.~\pageref*{cor:c3-all-ground-stabilization}).
+\item Forward stability for full chart steps (\texttt{FF}): Statement~\ref{thm:c3-ffb-full} (p.~\pageref*{thm:c3-ffb-full}).
+\item Field input $H_F$ and global quasi-excellent applications: Statement~\ref{thm:c5-hf-field} (p.~\pageref*{thm:c5-hf-field}).
+\item Mixed-characteristic global and local applications of $H_F$: Statement~\ref{thm:c5-hf-global} (p.~\pageref*{thm:c5-hf-global}).
+\item Mixed-characteristic window dictionary (\texttt{W1--W4}): Statement~\ref{thm:c3-window-join} (p.~\pageref*{thm:c3-window-join}).
+\item Mixed-characteristic cube interpolation and local chart tower: Statement~\ref{thm:c3-local-chart} (p.~\pageref*{thm:c3-local-chart}).
+\item Canonical local centre and normalized chain: Statement~\ref{thm:c3-canonical-chain} (p.~\pageref*{thm:c3-canonical-chain}).
+\item Functorial principalization rule with labelled boundary: Statement~\ref{thm:c3-rule-tower} (p.~\pageref*{thm:c3-rule-tower}).
+\item Equivariant resolution for smooth group actions (sabrebooth's question): Statement~\ref{cor:c3-rule-equivariant} (p.~\pageref*{cor:c3-rule-equivariant}).
+\item Descending a resolution from the perfect closure after reduction: Statement~\ref{cor:c3-radicial} (p.~\pageref*{cor:c3-radicial}).
+\item Descent of a regularizing ideal and resolution over $\mathbb{Z}$: Statement~\ref{thm:c5-int-rule} (p.~\pageref*{thm:c5-int-rule}).
+\item Semistable reduction: relative extension on all frames: Statement~\ref{thm:c3-d10-all} (p.~\pageref*{thm:c3-d10-all}).
+\item Semistable reduction over a trait (both residue characteristics): Statement~\ref{cor:c5-ss-trait} (p.~\pageref*{cor:c5-ss-trait}).
+\item Finite Kummer model and good normalized blowup (residue char.~0): Statement~\ref{thm:c3-d17-good} (p.~\pageref*{thm:c3-d17-good}).
+\item Simultaneous residue-basis lifting for the Gauss ring: Statement~\ref{cor:c5-ep-basis} (p.~\pageref*{cor:c5-ep-basis}).
+\item Foliations: one-place rational chart with prescribed lists: Statement~\ref{thm:c5-fol-place} (p.~\pageref*{thm:c5-fol-place}).
+\item Foliations: global resolution and patching: Statement~\ref{thm:c5-fol-resolution} (p.~\pageref*{thm:c5-fol-resolution}).
+\item Foliations: log canonical and locally free quotient charts (\texttt{LCLF}): Statement~\ref{cor:c5-lclf} (p.~\pageref*{cor:c5-lclf}).
+\item Weighted centres: integral reduction alternative: Statement~\ref{prop:c5-reduction-integral} (p.~\pageref*{prop:c5-reduction-integral}).
+\item Weighted centres: optimal pairs and unmarked descent: Statement~\ref{cor:c5-log-ordinary} (p.~\pageref*{cor:c5-log-ordinary}).
+\item Weighted centres: single lift for all exceptional weights: Statement~\ref{thm:c5-opt-all} (p.~\pageref*{thm:c5-opt-all}).
+\item Weighted centres: termination of the logarithmic stages: Statement~\ref{cor:c5-glue-end} (p.~\pageref*{cor:c5-glue-end}).
+\item Weighted centres: one invariant global centre (varying residue characteristics): Statement~\ref{cor:c5-lc-end} (p.~\pageref*{cor:c5-lc-end}).
+\end{itemize}
+
+\medskip
+\noindent\textbf{Key abbreviations used across the chapters:}
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item \texttt{PFF} (\emph{polynomial family over a Frobenius-finite ground}): for a finitely generated valued extension $L/\kappa$ of a Frobenius-finite field of characteristic $p>0$ with positive corank and a normalized datum, constructs a formal polynomial family $L \to L[[T]]$ with controlled radius and strict decrease.
+\item \texttt{PF} (\emph{polynomial family over a perfect ground}): the specialization of \texttt{PFF} to a perfect ground field $k$, yielding a $k$-algebra map $K \to K[[T]]$ whose images on a separating transcendence basis are polynomials.
+\item \texttt{SC} (\emph{stable charts adapted to ordinary axes}): builds a henselian stable chart adapted to a finite unit Gauss tuple over an ordinary full extension $K = K_0(T)$ in every ordinary ambient.
+\item \texttt{SCF} (\emph{all-ground stabilization and translation}): establishes Hahn stabilizing charts and stable translation charts simultaneously over all grounds without auxiliary tower or letter hypotheses.
+\item \texttt{FF} (\emph{forward stability for full chart steps}): proves that every full chart step preserves membership of the framed chart and its boundary data inside the target stability domain.
+\item $H_F$ (\emph{characteristic-$p$ field input to mixed characteristic}): the combined input package over an $F$-finite field of characteristic $p>0$ supplying monomial chart uniformization, the full frame toolkit, and the one-variable root assertions alongside \texttt{PFF} and \texttt{SCF}.
+\item \texttt{W1--W4} (\emph{the four mixed-characteristic window assertions}): on a mixed-characteristic boundary window, yields (W1)~a stable ideal realizing a power of the supremum norm, (W2)~a stable majorant with equality on invariant sets, (W3)~a norm-ratio window separating two thresholds, and (W4)~a resolving blowup preserving constancy on intrinsic open unit balls.
+\item \texttt{LCLF} (\emph{log canonical and locally free foliation charts}): constructs a proper modification on which a foliation of arbitrary rank acquires log canonical, locally free quotient charts outside a prescribed good locus.
+\end{itemize}
+
+\hypertarget{hub:blackbox}{}
+\pdfbookmark[1]{Where this article goes beyond the expositions}{hub:blackbox}
+\section*{2. Where this article goes beyond the expositions}
+\label{lbl:blackbox}
+Before reading the proof, a reader familiar with the nine expositions posted on 6--8~December 2026 will want to know which steps those expositions state and leave to the formal Lean proof, and where this volume writes those proofs out. The table below maps all 75~black-box steps and formal-companion groups across the expositions (covering all 49~primary omitted targets, all 17~foliation groups, the three local-to-global large-characteristic groups, and all 6~logarithmic large-characteristic groups) directly to their live Part, chapter, statement numbers, and pages in this edition. Every chapter and statement number in the third column is clickable.
+
+\medskip
+\noindent\textbf{Comparison of 6~December, 7~December, and 8~December exposition PDFs.} Every section and page locator below was checked directly on the 7~December revisions (for the overview, local uniformization, varieties, $F$-finite fields, and quasi-excellent schemes) and the 8~December standalone expositions (for mixed characteristic, semistable reduction, large characteristic, and foliations). Comparing the 6~December originals against the 7~December revisions page by page shows that every black-box statement, section number, and page number cited below is \emph{identical} in both editions: the 7~December revisions alter only introductory/abstract prose, bibliography formatting, Example~E1 on p.~13 of the $F$-finite text, and the opening paragraph of \S8 on p.~63 (plus a new reference page p.~106) of the overview. The four 8~December expositions have no earlier standalone PDF; where the 6/7~December overview lists their omitted mechanisms (\S6.6 p.~55, \S7.6 p.~62, \S8.7 p.~71), both overview editions agree identically. For the complete chapter-by-chapter map of all chapters in this volume against the nine expositions, see the Chapter-to-Exposition Map appendix at the end of the volume.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\emergencystretch}{6em}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{ \raggedright\arraybackslash }p{3.15cm}>{ \raggedright\arraybackslash }p{5.05cm}>{ \raggedright\arraybackslash }p{4.35cm}>{ \raggedright\arraybackslash }p{3.55cm}@{}}
+\toprule
+\textbf{Exposition, section, and page} & \textbf{What the exposition states and leaves to Lean} & \textbf{Where proved in this volume} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Exposition, section, and page} & \textbf{What the exposition states and leaves to Lean} & \textbf{Where proved in this volume} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}p{\dimexpr\linewidth\relax}@{}}{\rule{0pt}{2.6ex}\textbf{\color{hubblue}Equal-characteristic local uniformization, varieties, and $F$-finite fields (7~Dec)}}\\*
+\midrule\nopagebreak
+Local uniformization (7~Dec), \S8.1, Theorem~PF, p.~39 & Existence of an approximate additive flow $\theta: K \to K[[t]]$ over a perfect ground field $k$ (polynomial on a separating transcendence basis, with radius $\Lambda>0$ and $c_0<1$ satisfying (F1)--(F3)) when $\mathrm{rr}(v)+s(v)<\mathrm{trdeg}_k K$; stated in \S8 as the sole formal-companion input. & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:202}{Ch.~202}: \ref{cor:c3-pf} (p.~\pageref*{cor:c3-pf}) & Proved over every perfect ground field in the stated scope. \\
+\addlinespace[3pt]
+Varieties (7~Dec), \S12.3, Theorem~SC, pp.~99--100 & Stable chart theorem over a perfect field: given a full extension $K=K_0(T)$ in $\widehat{\Omega}=\kappa((t^{\mathbb{R}}))$, a Gauss tuple $a$, generic flows $g_t$ including torus flows, and coordinate translations $\alpha_l$ with caps, produces a Gauss extension $K(u)$ and a monomial chart $C$ stabilizing all flows and translations. & \hyperref[hub:part-6]{Part~VI}, \hyperlink{v1ch:174}{Ch.~174}: \ref{thm:c3-ordinary-axes} (p.~\pageref*{thm:c3-ordinary-axes}) & Proved in all ordinary ambients with every extension and both boundary conclusions. \\
+\addlinespace[3pt]
+$F$-finite (7~Dec), \S7, Theorem~$\mathrm{PF}_F$, p.~37 & Existence of an approximate additive flow $\theta: L \to L[[t]]$ (a ring homomorphism polynomial on a $p$-basis of $L$, satisfying (F1)--(F3)) for a finitely generated thick normalized valued extension $L/\kappa$ over an $F$-finite ground with $\mathrm{rr}(v)+s(v)<\mathrm{trdeg}_\kappa L$. & \hyperref[hub:part-6]{Part~VI}, \hyperlink{v1ch:171}{Ch.~171}: \ref{thm:c3-pff} (p.~\pageref*{thm:c3-pff}) & Proved with the normalized $p$-basis datum over every $F$-finite coefficient field. \\
+\addlinespace[3pt]
+$F$-finite (7~Dec), \S7, Theorem~$\mathrm{PF}_F$, p.~37 (upstream construction) & Upstream orthonormal-frame extension into a polydisc hull over every perfect base of prime characteristic, supplying the isometric frame data used inside the proof of Theorem~$\mathrm{PF}_F$. & \hyperref[hub:part-1]{Part~I}, \hyperlink{v1ch:17}{Ch.~17}: \ref{thm:pff-orthonormal-frame-extension} (p.~\pageref*{thm:pff-orthonormal-frame-extension}) & Proved in full over every perfect base of prime characteristic. \\
+\addlinespace[3pt]
+$F$-finite (7~Dec), \S7, Theorem~$\mathrm{PF}_F$, p.~37 (upstream construction) & Upstream enlargement of an orthonormal flag to a full descent-level frame datum across all quotient kinds over every perfect base of prime characteristic. & \hyperref[hub:part-1]{Part~I}, \hyperlink{v1ch:14}{Ch.~14}: \ref{thm:pff-frame-enlarges-to-datum} (p.~\pageref*{thm:pff-frame-enlarges-to-datum}) & Proved at the full descent-level scope. \\
+\addlinespace[3pt]
+$F$-finite (7~Dec), \S7, Theorem~$\mathrm{PF}_F$, p.~37 (upstream construction) & Upstream finiteness of pairs of wound frames over every perfect base of prime characteristic, keeping the deck premise, orthonormal frame, and wound datum. & \hyperref[hub:part-6]{Part~VI}, \hyperlink{v1ch:158}{Ch.~158}: \ref{thm:c2-pff-finite-pairs-perfect} (p.~\pageref*{thm:c2-pff-finite-pairs-perfect}) & Proved with all fourteen upstream inputs supplied. \\
+\addlinespace[3pt]
+$F$-finite (7~Dec), \S7, Theorem~$\mathrm{SC}_F$ and Remark~7.6, pp.~39--40 & All-ground stable chart theorem over a thick extension $K=K_0(T)$ with ground $k$ (not necessarily perfect), stabilizing automorphism families and coordinate translations of regular log coordinate systems on a $p$-basis chart of $K(u)$. & \hyperref[hub:part-6]{Part~VI}, \hyperlink{v1ch:174}{Ch.~174}: \ref{cor:c3-all-ground-stabilization} (p.~\pageref*{cor:c3-all-ground-stabilization}); \ref{thm:c3-translation-of-stabilization} (p.~\pageref*{thm:c3-translation-of-stabilization}) & Proved under the standing hypotheses; note the grounded henselization need not agree with the ordinary one. \\
+\addlinespace[3pt]
+$F$-finite (7~Dec), \S14, Definition~14.5, pp.~86--87 & Full construction of recentre, adjoin-root, ramified (unfolded and folded), and exchange chart steps at a new centre with monomial parameters, boundary-unit repair, and potential bounds. & \hyperref[hub:part-4]{Part~IV}, \hyperlink{v1ch:111}{Ch.~111}: \ref{thm:c2-full-chart-steps} (p.~\pageref*{thm:c2-full-chart-steps}) & Proved with the full linked record, both potential bounds, boundary-unit repair, and successor state. \\
+\addlinespace[3pt]
+$F$-finite (7~Dec), \S14, Theorem~14.8(iii),(iv), pp.~89--90 & Analytic factorization in the completion, re-expansion Strassmann index, and ring-preserving near-identity twist yielding the strict potential drop $p\cdot\mathrm{pot}(\sigma')\le \mathrm{pot}(\sigma)$ (ramified) and $p^j\mathrm{pot}(\sigma')\le \mathrm{pot}(\sigma)$ (exchange). & \hyperref[hub:part-4]{Part~IV}, \hyperlink{v1ch:110}{Ch.~110}: \ref{thm:c2-complete-exchange-list-record} (p.~\pageref*{thm:c2-complete-exchange-list-record}); \ref{thm:reexpansion-strassmann} (p.~\pageref*{thm:reexpansion-strassmann}) & Proved with the full exchange-list constructor and near-identity twist. \\
+\addlinespace[3pt]
+$F$-finite (7~Dec), \S14, Proposition~14.14(A), p.~96 & Explicitly left to the formalization on p.~96: for an adjoin-root step followed by a ramified or exchange step with the same prepared pair $(j,a)$, existence of $\beta_b \ne 0$ with $U_{\sigma_i}^q - a \in \beta_b \widehat{R}$ and $\beta_b^{j'-1} f^{[j']}(a)/(f'(a)z) \in \widehat{R}$ for all $j' \ge 2$. & \hyperref[hub:part-1]{Part~I}, \hyperlink{v1ch:4}{Ch.~4}: \ref{thm:ffa-consumer} (p.~\pageref*{thm:ffa-consumer}) & Proved (producing a nonzero factor $\beta_b$ with all error and Hasse quotients, matching p.~96). \\
+\addlinespace[3pt]
+$F$-finite (7~Dec), \S14, Proposition~14.14(B), p.~96 & Explicitly left to the formalization on p.~96: forward stability transferring membership into $\widehat{R}$ across adjoin-root, ramified (unfolded or folded), and exchange steps (recentring is handled on p.~95). & \hyperref[hub:part-9]{Part~IX}, \hyperlink{v1ch:185}{Ch.~185}: \ref{thm:c3-ffb-full} (p.~\pageref*{thm:c3-ffb-full}) & Proved at the full state, chart, factor, and pair domain without extra restriction. \\
+\addlinespace[3pt]
+\multicolumn{4}{@{}p{\dimexpr\linewidth\relax}@{}}{\rule{0pt}{2.6ex}\textbf{\color{hubblue}Log principalization in mixed characteristic (8~Dec; Overview \S6.6)}}\\*
+\midrule\nopagebreak
+Mixed characteristic (8~Dec), \S2 and App.~B, pp.~5--9, 145; Overview (7~Dec), \S6.6, p.~55 & The twelve toric-adic-chart properties, chart existence on a centred principal open, normalized log blowup charts, and the star-subdivision combinatorics (omitted in Overview \S6.6; expanded over Kato/Nizio\l{} in \S2). & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:175}{Ch.~175}: \ref{cor:c3-adic-twelve} (p.~\pageref*{cor:c3-adic-twelve}); \ref{thm:c3-star-resolution} (p.~\pageref*{thm:c3-star-resolution}) & Proved with all twelve chart properties and the star-subdivision dictionary. \\
+\addlinespace[3pt]
+Mixed characteristic (8~Dec), \S\S16--17 and App.~B, pp.~136--143, 146; Overview (7~Dec), \S6.6, p.~55 & Component-frame lemmas, change/restriction of scalars, and the successor step in the simultaneous divisor induction (omitted in Overview \S6.6; formal declarations indexed in App.~B). & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:176}{Ch.~176}: \ref{thm:c3-scalar-induction} (p.~\pageref*{thm:c3-scalar-induction}); \ref{thm:c3-simultaneous-successor} (p.~\pageref*{thm:c3-simultaneous-successor}) & Proved with the original inputs for change of scalars and simultaneous induction. \\
+\addlinespace[3pt]
+Mixed characteristic (8~Dec), \S8.1 Prop.~8.3 and App.~B, pp.~43, 145; Overview (7~Dec), \S6.6, p.~55 & The over-base tilt frame, double charts, graded product, displacement law, and both directions of the over-base move dictionary. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:177}{Ch.~177}: \ref{thm:c3-atlas-frame} (p.~\pageref*{thm:c3-atlas-frame}) & Proved with monomial pullback across double charts and moves. \\
+\addlinespace[3pt]
+Mixed characteristic (8~Dec), \S9 Thm.~C, Thm.~9.1, \S9.1 and App.~B, pp.~62--63, 145--146; Overview (7~Dec), \S6.6, p.~55 & Sub-steps of the window dictionary (ascent, both descent stages, snc and unit-ball transfer links) yielding window clauses (W1)--(W4) in both base and torus variants. & \hyperref[hub:part-9]{Part~IX}, \hyperlink{v1ch:185}{Ch.~185}: \ref{thm:c3-window-join} (p.~\pageref*{thm:c3-window-join}) & Proved under the field input $H_F$ (itself proved in this volume at Statement~\ref{thm:c5-hf-field}). \\
+\addlinespace[3pt]
+Mixed characteristic (8~Dec), \S6 Lemmas~6.10, 6.14 and App.~B, pp.~27--29, 33, 145; Overview (7~Dec), \S6.6, p.~55 & Formal integral section over the rescaled polydisc, Jacobian determinant identity, and uniqueness of centred embeddings in the tilting transfer theorems. & \hyperref[hub:part-9]{Part~IX}, \hyperlink{v1ch:185}{Ch.~185}: \ref{thm:c3-disc-section} (p.~\pageref*{thm:c3-disc-section}); \ref{thm:c3-disc-embeddings} (p.~\pageref*{thm:c3-disc-embeddings}); \ref{cor:c3-disc-det} (p.~\pageref*{cor:c3-disc-det}); \ref{thm:c3-disc-completion} (p.~\pageref*{thm:c3-disc-completion}) & Proved for both the polydisc section and uniqueness of centred embeddings. \\
+\addlinespace[3pt]
+Mixed characteristic (8~Dec), \S11.4, \S13.2 (Lemmas~13.4--13.5) and App.~B, pp.~94--99, 110--112, 146; Overview (7~Dec), \S6.6, p.~55 & Dictionary lemmas behind gluing and slicing, stable leaves, and Gauss points of frames over an snc base. & \hyperref[hub:part-9]{Part~IX}, \hyperlink{v1ch:186}{Ch.~186}, \hyperlink{v1ch:187}{Ch.~187}: \ref{thm:c3-germ-gauss} (p.~\pageref*{thm:c3-germ-gauss}); \ref{thm:c3-germ-leaf} (p.~\pageref*{thm:c3-germ-leaf}); \ref{thm:c3-glue} (p.~\pageref*{thm:c3-glue}); \ref{thm:c3-slice} (p.~\pageref*{thm:c3-slice}) & Proved for Gauss points, stable leaves, gluing, and slicing on the original frames. \\
+\addlinespace[3pt]
+Mixed characteristic (8~Dec), Prop.~11.6, Prop.~12.5 and App.~B, pp.~90--94, 101--103, 146; Overview (7~Dec), \S6.6, p.~55 & Torus-quotient descent of an admissible graded modification by weight ideals, preserving compatible opens, log endpoints, and stability. & \hyperref[hub:part-9]{Part~IX}, \hyperlink{v1ch:187}{Ch.~187}: \ref{thm:c3-q-model} (p.~\pageref*{thm:c3-q-model}); \ref{thm:c3-q-ends} (p.~\pageref*{thm:c3-q-ends}); \ref{thm:c3-q-equiv} (p.~\pageref*{thm:c3-q-equiv}); \ref{cor:c3-q-cube} (p.~\pageref*{cor:c3-q-cube}) & Proved with weight-ideal descent, compatible opens, and log endpoints. \\
+\addlinespace[3pt]
+Mixed characteristic (8~Dec), \S\S13.3--13.5 (Props./Thms.~13.6--13.11) and App.~B, pp.~114--119, 146; Overview (7~Dec), \S6.6, p.~55 & Jacobian-norm and Hensel inputs for interpolating ideals over a level class, small-defect models, and cube filling with prescribed endpoint thresholds. & \hyperref[hub:part-9]{Part~IX}, \hyperlink{v1ch:189}{Ch.~189}: \ref{prop:c3-cube-interpolate} (p.~\pageref*{prop:c3-cube-interpolate}); \ref{thm:c3-interpolate} (p.~\pageref*{thm:c3-interpolate}); \ref{thm:c3-fill} (p.~\pageref*{thm:c3-fill}) & Proved, including prescribed closed endpoint intervals. \\
+\addlinespace[3pt]
+Mixed characteristic (8~Dec), \S14 (Def.~14.1--Cor.~14.10) and App.~B, pp.~120--132, 146; Overview (7~Dec), \S6.6, p.~55 & Mixed-characteristic Jacobian minor bounds, order reduction in the torus window tower, ambient cut, normalized closure, and local charts on the norm sphere. & \hyperref[hub:part-9]{Part~IX}, \hyperlink{v1ch:190}{Ch.~190}: \ref{thm:c3-order-drop} (p.~\pageref*{thm:c3-order-drop}); \ref{thm:c3-local-step} (p.~\pageref*{thm:c3-local-step}); \ref{thm:c3-local-chart} (p.~\pageref*{thm:c3-local-chart}) & Proved with the single-exponent minor estimate and successive chart lifts. \\
+\addlinespace[3pt]
+\multicolumn{4}{@{}p{\dimexpr\linewidth\relax}@{}}{\rule{0pt}{2.6ex}\textbf{\color{hubblue}Functorial resolution over perfect fields and $\mathbb{Z}$ (Overview \S10, 7~Dec)}}\\*
+\midrule\nopagebreak
+Overview (7~Dec), \S10.3 and \S10.6, pp.~82--84, 86 & Explicitly omitted in \S10.6: the 38 local chain ingredients (tube theorem, Hahn-arc criteria for integral closure, groupoid smoothness, Rees finiteness and normality, orbit separation). & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:180}{Ch.~180}, \hyperlink{v1ch:179}{Ch.~179}: \ref{thm:c3-chain-tube} (p.~\pageref*{thm:c3-chain-tube}); \ref{thm:c3-chain-groupoid} (p.~\pageref*{thm:c3-chain-groupoid}); \ref{thm:c3-chain-quotient} (p.~\pageref*{thm:c3-chain-quotient}); \ref{thm:c3-block-equivariant} (p.~\pageref*{thm:c3-block-equivariant}) & Proved; all 37 active chain ingredients and both orbit-quotient producers are supplied. \\
+\addlinespace[3pt]
+Overview (7~Dec), \S10.3 and \S10.6, pp.~82--84, 86 & Explicitly omitted in \S10.6: the eight-input chart property comparing a singularity with the universal frame-groupoid quotient model. & \hyperref[hub:part-10]{Part~X}, \hyperlink{v1ch:191}{Ch.~191}: \ref{thm:c3-jet-chart} (p.~\pageref*{thm:c3-jet-chart}) & Proved with the specified parameter maps and valuations. \\
+\addlinespace[3pt]
+Overview (7~Dec), \S10.3 and \S10.6, pp.~82--84, 86 & Explicitly omitted in \S10.6: conversion of the local three-stage normalized chain to a single ordinary blowup invariant under smooth maps. & \hyperref[hub:part-10]{Part~X}, \hyperlink{v1ch:192}{Ch.~192}: \ref{thm:c3-canonical-chain} (p.~\pageref*{thm:c3-canonical-chain}) & Proved for both smooth maps through the centre. \\
+\addlinespace[3pt]
+Overview (7~Dec), \S10.3 and \S10.6, pp.~82--84, 86 & Explicitly omitted in \S10.6: patching hypotheses for block frames, two-sided absorption law, frame change, presentations, and equivariant vector extension. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:179}{Ch.~179}: \ref{thm:c3-block-local} (p.~\pageref*{thm:c3-block-local}); \ref{thm:c3-block-presentations} (p.~\pageref*{thm:c3-block-presentations}); \ref{thm:c3-block-equivariant} (p.~\pageref*{thm:c3-block-equivariant}) & Proved with both local hypotheses and the presentation and vector-extension conclusions. \\
+\addlinespace[3pt]
+Overview (7~Dec), \S10.4 and \S10.6, pp.~84--86 & Explicitly omitted in \S10.6: functorial snc principalization with a coloured/labelled boundary below its top-level assembly (Laurent charts, parity chain, and global rule). & \hyperref[hub:part-10]{Part~X}, \hyperlink{v1ch:193}{Ch.~193}: \ref{thm:c3-parity-chain} (p.~\pageref*{thm:c3-parity-chain}); \ref{thm:c3-colour-local} (p.~\pageref*{thm:c3-colour-local}); \ref{thm:c3-rule-tower} (p.~\pageref*{thm:c3-rule-tower}) & Proved, including equivariance for smooth group actions (Statement~\ref{cor:c3-rule-equivariant}). \\
+\addlinespace[3pt]
+Overview (7~Dec), \S10.4 and \S10.6, pp.~84--86 & Explicitly omitted in \S10.6: arithmetic window ideals over $\mathbb{Z}$ (existence, uniqueness, ball stability, and regularity of their labelled normalized blowups). & \hyperref[hub:part-10]{Part~X}, \hyperlink{v1ch:194}{Ch.~194}: \ref{thm:c3-arith-window} (p.~\pageref*{thm:c3-arith-window}); \ref{thm:c3-arith-regular} (p.~\pageref*{thm:c3-arith-regular}); \ref{thm:c3-arith-change} (p.~\pageref*{thm:c3-arith-change}) & Proved for existence, uniqueness, ball stability, and change of base. \\
+\addlinespace[3pt]
+Overview (7~Dec), \S10.4 and \S10.6, pp.~84--86 & Explicitly omitted in \S10.6: first-order Witt-vector lift existence below its last step, retaining the prescribed chart presentation and nonunit condition on every colour. & \hyperref[hub:part-10]{Part~X}, \hyperlink{v1ch:195}{Ch.~195}: \ref{thm:c3-witt-lift} (p.~\pageref*{thm:c3-witt-lift}) & Proved with the prescribed chart presentation and nonunit requirement on each colour. \\
+\addlinespace[3pt]
+Overview (7~Dec), \S10.4 and \S10.6, pp.~83--86 & Explicitly omitted in \S10.6: the 54 steps of log descent over $\mathbb{Z}$ (graded comparison, uniform blowup exponents, weight-zero quotient, and ordinary toroidal resolution). & \hyperref[hub:part-10]{Part~X}, \hyperlink{v1ch:196}{Ch.~196}: \ref{thm:c3-log-descent} (p.~\pageref*{thm:c3-log-descent}); \ref{thm:c5-int-rule} (p.~\pageref*{thm:c5-int-rule}) & Proved with its original functoriality and assembled into the integer resolution rule. \\
+\addlinespace[3pt]
+\multicolumn{4}{@{}p{\dimexpr\linewidth\relax}@{}}{\rule{0pt}{2.6ex}\textbf{\color{hubblue}Weak factorization over perfect fields (Overview \S11, 7~Dec)}}\\*
+\midrule\nopagebreak
+Overview (7~Dec), \S11.1 and \S11.4, pp.~89, 93 & Explicitly omitted in \S11.4: construction of the toroidalizing towers and the order-reduction principalization they use (good centres, strict finite residual descent, final toric charts). & \hyperref[hub:part-5]{Part~V}, \hyperlink{v1ch:131}{Ch.~131}: \ref{thm:c2-j01-toric-outcome} (p.~\pageref*{thm:c2-j01-toric-outcome}); \ref{thm:c2-j01-final-charts} (p.~\pageref*{thm:c2-j01-final-charts}) & Proved under the incoming admissibility, chamber/weighted-record, and domination premises. \\
+\addlinespace[3pt]
+Overview (7~Dec), \S11.1 and \S11.4, pp.~90, 93 & Explicitly omitted in \S11.4: applying the single-fan toric theorem to the glued conical complex of a toroidal model (barycentric towers, wall-crossing zigzag, common refinement, compatible boundary). & \hyperref[hub:part-5]{Part~V}, \hyperlink{v1ch:133}{Ch.~133}: \ref{thm:c2-j02-wall-zigzag-full} (p.~\pageref*{thm:c2-j02-wall-zigzag-full}); \ref{thm:c2-j02-wall-side-full} (p.~\pageref*{thm:c2-j02-wall-side-full}) & Proved using the toric weak-factorization input proved in Statement~\ref{thm:c2-j04-toric-assembly}. \\
+\addlinespace[3pt]
+Overview (7~Dec), \S11.1 and \S11.4, pp.~90, 93 & Explicitly omitted in \S11.4: proofs inside the model-to-scheme conversion (normalized Rees realization, universal-property blowups, boundary generizations, public scheme bridge). & \hyperref[hub:part-5]{Part~V}, \hyperlink{v1ch:132}{Ch.~132}: \ref{thm:c2-j03-bridge} (p.~\pageref*{thm:c2-j03-bridge}); \ref{thm:c2-j03-convert} (p.~\pageref*{thm:c2-j03-convert}) & Proved under the model weak-factorization antecedents. \\
+\addlinespace[3pt]
+Overview (7~Dec), \S11.1.3 (Thm.~B) and \S11.4, pp.~90, 93 & Explicitly omitted in \S11.4: proofs inside the circuit step of toric weak factorization (circuit exchange, codefinite clearing, midpoint descent, finite projection desingularization, cobordism assembly). & \hyperref[hub:part-5]{Part~V}, \hyperlink{v1ch:134}{Ch.~134}: \ref{thm:c2-j04-toric-assembly} (p.~\pageref*{thm:c2-j04-toric-assembly}) & Proved with regular endpoints and relative projectivity. \\
+\addlinespace[3pt]
+\multicolumn{4}{@{}p{\dimexpr\linewidth\relax}@{}}{\rule{0pt}{2.6ex}\textbf{\color{hubblue}Semistable reduction over DVRs and curves (8~Dec; Overview \S\S7.6, 8.7)}}\\*
+\midrule\nopagebreak
+Semistable reduction (8~Dec), App.~A.1(ii), pp.~62--63; Overview (7~Dec), \S7.6, p.~62 & Monomial chart refinement, finite-data transfer between fields with the same henselization, and passage from monomial to \'etale semistable charts with prescribed denominators. & \hyperref[hub:part-8]{Part~VIII}, \hyperlink{v1ch:182}{Ch.~182}: \ref{thm:c3-d01-chart} (p.~\pageref*{thm:c3-d01-chart}); \ref{thm:c3-d01-transfer} (p.~\pageref*{thm:c3-d01-transfer}) & Proved at the specified valuation centre with all prescribed denominators. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S2.2 (Lemma~2.2) and App.~A.1(i), pp.~7--8, 62; Overview (7~Dec), \S7.6, p.~62 & Chart constructions and uniform Taylor/root estimates for the wild branch of the one-variable polynomial chart step (Lemma~2.2) in both equal and mixed residue-$p$ cases. & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:200}{Ch.~200}: \ref{thm:c3-wild-state} (p.~\pageref*{thm:c3-wild-state}); \ref{thm:c3-wild-terminal} (p.~\pageref*{thm:c3-wild-terminal}) & Proved in both residue-characteristic-$p$ cases. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S2.2 and App.~A.1(i), pp.~7--8, 62; Overview (7~Dec), \S7.6, p.~62 & Approximate additive polynomial actions over a valued ground in positive corank (first step of the broad case of the terminal-presentation theorem). & \hyperref[hub:part-8]{Part~VIII}, \hyperlink{v1ch:183}{Ch.~183}: \ref{thm:c3-d03-add} (p.~\pageref*{thm:c3-d03-add}); \ref{thm:c3-d03-block} (p.~\pageref*{thm:c3-d03-block}) & Proved for valued-ground approximation and positive-corank additive blocks. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S2.2 and App.~A.1(i), pp.~7--8, 62; Overview (7~Dec), \S7.6, p.~62 & Overconvergence at a common larger radius on one finitely generated algebra (second step of the broad case). & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:199}{Ch.~199}: \ref{thm:c3-d04-model} (p.~\pageref*{thm:c3-d04-model}) & Proved for one finitely generated algebra at a common larger radius. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S2.2 and App.~A.1(i), pp.~7--8, 62; Overview (7~Dec), \S7.6, p.~62 & Overconvergent slicing producing all five terminal-presentation clauses of (2.3) (third step of the broad case). & \hyperref[hub:part-8]{Part~VIII}, \hyperlink{v1ch:184}{Ch.~184}: \ref{thm:c3-d05-slice} (p.~\pageref*{thm:c3-d05-slice}) & Proved from the overconvergent model with all five terminal clauses. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S2.3(a) and App.~A.1(iii), pp.~9, 63; Overview (7~Dec), \S7.6, p.~62 & Terminal pairs in the thin / unbounded-derivation case (failure of boundedness of ground derivations gives a terminal presentation and finite separable subextension). & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:197}{Ch.~197}: \ref{thm:c3-d06-terminal} (p.~\pageref*{thm:c3-d06-terminal}); \ref{cor:c3-d06-thin} (p.~\pageref*{cor:c3-d06-thin}) & Proved for both the terminal pair and the finite separable subextension. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S2.3(a) and App.~A.1(iii), pp.~9, 63; Overview (7~Dec), \S7.6, p.~62 & Narrow case in mixed characteristic: strict corank drop together with a terminal presentation. & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:197}{Ch.~197}: \ref{thm:c3-d07-narrow} (p.~\pageref*{thm:c3-d07-narrow}) & Proved with the strict corank inequality and terminal pair. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S2.3(b)--(c) and App.~A.1(iii), pp.~9, 63; Overview (7~Dec), \S7.6, p.~62 & Tilting comparison and untilting inputs transferring an equal-characteristic-$p$ chart to a mixed-characteristic field with the same henselization and invariants $(n,r,s)$. & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:213}{Ch.~213}, \hyperlink{v1ch:200}{Ch.~200}: \ref{thm:c3-d08-transfer} (p.~\pageref*{thm:c3-d08-transfer}); \ref{cor:c3-r8} (p.~\pageref*{cor:c3-r8}) & Proved from all thirteen tilt-transfer inputs, using Statement~\ref{cor:c3-r8} in equal characteristic. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), App.~A.1(iii) and App.~B(1)--(2), pp.~63, 66--70; Overview (7~Dec), \S7.6, p.~62 & Mixed-characteristic cotangent-complex package (torsion-free differentials, vanishing of $H_1(L_{V_M/V_C})$, Frobenius congruence) AND the two valuation-theoretic inputs stated without proof at the start of Appendix~B (Kummer generator towers and $H_1=0$ for a valued line). & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:198}{Ch.~198}: \ref{thm:c3-d09-package} (p.~\pageref*{thm:c3-d09-package}); \ref{lem:c4-b-kummer} (p.~\pageref*{lem:c4-b-kummer}); \ref{prop:c4-b-towers} (p.~\pageref*{prop:c4-b-towers}); \ref{lem:c4-b-line} (p.~\pageref*{lem:c4-b-line}) & Proved, including both Appendix~B inputs (Kummer generator, tower exhaustion, and valued-line $H_1=0$). \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S\S7.3--7.5 and App.~A.2(iv), pp.~34--38, 64; Overview (7~Dec), \S8.7, p.~71 & Form-descent properties, wall crossing, cube filling, and induction on independent walls giving relative extension on all frames (including the rank-restricted case). & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:214}{Ch.~214}, \hyperlink{v1ch:210}{Ch.~210}: \ref{prop:c3-d10-five} (p.~\pageref*{prop:c3-d10-five}); \ref{thm:c3-d10-all} (p.~\pageref*{thm:c3-d10-all}); \ref{prop:c4-d10-rank} (p.~\pageref*{prop:c4-d10-rank}) & Proved across all 21 form-descent fields, including the rank-restricted refinement (Statement~\ref{prop:c4-d10-rank}). \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S6.1 (Lemma~6.2) and App.~A.2(iii), pp.~19--20, 63--64; Overview (7~Dec), \S8.7, p.~71 & Strict refinement on a vertical stratum (Lemma~6.2), invoking property~(R) over the algebraically closed residue field $k$ (whose formal proof discharges LU and SC). & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:202}{Ch.~202}: \ref{thm:c3-vert} (p.~\pageref*{thm:c3-vert}); \ref{thm:c3-vert-star} (p.~\pageref*{thm:c3-vert-star}) & Proved under the residue-resolution input (property~(R) over $k$), with contraction and finiteness expanded. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S\S6.2--6.4 and App.~A.2(ii),(iii),(v), pp.~20--29, 63--65; Overview (7~Dec), \S8.7, p.~71 & Full-field Gauss extension charts, fixed-radius cube comparison (Prop.~6.4), Jacobian-failure and minor-product stability on horizontal supports, and the named companion inputs of Appendix~A.2(v). & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:207}{Ch.~207}, \hyperlink{v1ch:211}{Ch.~211}, \hyperlink{v1ch:212}{Ch.~212}: \ref{thm:c3-gauss-chart} (p.~\pageref*{thm:c3-gauss-chart}); \ref{thm:c3-gauss-p8} (p.~\pageref*{thm:c3-gauss-p8}); \ref{thm:c3-gauss-system} (p.~\pageref*{thm:c3-gauss-system}); \ref{lem:c4-jacobian-cut} (p.~\pageref*{lem:c4-jacobian-cut}); \ref{lem:c4-minor-product} (p.~\pageref*{lem:c4-minor-product}) & Proved, including the character calculation, zero-radius parameters, and horizontal-cut stability. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S7.7 (Thm.~7.5), \S8 (Thm.~8.1) and App.~A.3(ii), pp.~39--41, 66; Overview (7~Dec), \S8.7, p.~71 & Five-clause valuative test for toroidal centres, discrete log-chart and form comparison at a common level, and implication from form descent and relative extension to a single toroidal model. & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:203}{Ch.~203}: \ref{lem:c3-d13-rank} (p.~\pageref*{lem:c3-d13-rank}); \ref{prop:c3-d13-test} (p.~\pageref*{prop:c3-d13-test}); \ref{thm:c3-d13-model} (p.~\pageref*{thm:c3-d13-model}) & Proved (taking the classical KKMS Ch.~III coherent unimodular triangulation as a cited input). \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S3.1, \S10.2 (Prop.~10.2) and App.~A.3(iv), pp.~9--11, 49--50, 66; Overview (7~Dec), \S8.7, p.~71 & Finiteness of affine normalization over a valuation ring, discrete form and ideal comparison, and the form-chart comparison of Appendix~A.3(iv). & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:206}{Ch.~206}: \ref{thm:c3-d14-ground} (p.~\pageref*{thm:c3-d14-ground}); \ref{prop:c3-d14-form} (p.~\pageref*{prop:c3-d14-form}); \ref{prop:c4-d14-fibre} (p.~\pageref*{prop:c4-d14-fibre}); \ref{ex:c4-d14-horizontal} (p.~\pageref*{ex:c4-d14-horizontal}) & Proved for vertical centres (as used in \S12); Statement~\ref{ex:c4-d14-horizontal} refutes the unrestricted horizontal-centre reading in characteristic~2. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S\S10.1--10.3 (Lemmas~10.1, 10.3), pp.~48--50; Overview (7~Dec), \S8.7, p.~71 & Composition of normalized modifications over extending forms and finite descent to one finite extension with a common uniformizer and all prescribed charts. & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:206}{Ch.~206}: \ref{prop:c3-d15-compose} (p.~\pageref*{prop:c3-d15-compose}); \ref{thm:c3-d15-small} (p.~\pageref*{thm:c3-d15-small}) & Proved for both composition over forms and passage to a finite extension. \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S11 and \S13, pp.~50--53, 59--62; Overview (7~Dec), \S8.7, p.~71 & Realization of the normalized semistable modification by an ordinary ideal blowup on the scheme, componentwise reassembly, and simultaneous semistable reduction over a curve retaining the prescribed smooth open. & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:205}{Ch.~205}, \hyperlink{v1ch:214}{Ch.~214}: \ref{thm:c3-d16-actual} (p.~\pageref*{thm:c3-d16-actual}); \ref{thm:c3-d16-scheme} (p.~\pageref*{thm:c3-d16-scheme}); \ref{cor:c4-curve} (p.~\pageref*{cor:c4-curve}); \ref{cor:c5-ss-trait} (p.~\pageref*{cor:c5-ss-trait}) & Proved, including uniqueness of the global centre with prescribed local ideals on the curve (Statement~\ref{cor:c4-curve}). \\
+\addlinespace[3pt]
+Semistable reduction (8~Dec), \S12 and App.~A.3(iii)--(v), pp.~53--59, 66; Overview (7~Dec), \S8.5, \S8.7, pp.~70--71 & Residue characteristic zero: Gauss normalization (Lemma~12.1), normalized affine Kummer model, toric log-coordinate theorem, and lifting log coordinates from discrete forms. & \hyperref[hub:part-11]{Part~XI}, \hyperlink{v1ch:204}{Ch.~204}: \ref{thm:c3-d17-gauss} (p.~\pageref*{thm:c3-d17-gauss}); \ref{thm:c3-d17-kummer} (p.~\pageref*{thm:c3-d17-kummer}); \ref{thm:c3-d17-good} (p.~\pageref*{thm:c3-d17-good}); \ref{cor:c5-ep-basis} (p.~\pageref*{cor:c5-ep-basis}) & Proved, including simultaneous residue-basis lifting (Statement~\ref{cor:c5-ep-basis}). \\
+\addlinespace[3pt]
+\multicolumn{4}{@{}p{\dimexpr\linewidth\relax}@{}}{\rule{0pt}{2.6ex}\textbf{\color{hubblue}Reduction of singularities of foliations in characteristic zero (8~Dec, App.~A)}}\\*
+\midrule\nopagebreak
+Foliations (8~Dec), \S3.1 Prop.~3.2 and App.~A, pp.~7--8, 35 & Place step: construct a rational chart accepting finite prescriptions on elements, divisibilities, and values, with free strongly good logarithmic tangent module. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{prop:c5-place-lists} (p.~\pageref*{prop:c5-place-lists}); \ref{thm:c5-fol-place} (p.~\pageref*{thm:c5-fol-place}) & Proved by dimension induction retaining every initial list. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S3.2 (after Lemma~3.3) and App.~A, pp.~9--10, 35 & Lift a transverse slice to a Henselian chart preserving distinguished roots, denominator and conjugate-root bounds, boundary units, and prescribed monomial divisibilities. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{thm:c5-fol-slice} (p.~\pageref*{thm:c5-fol-slice}) & Proved by induction from dimension $n-1$ at rank one lower with all three finite lists. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S3.3 and App.~A, pp.~10--11, 35 & Algebraize the lifted rational chart by identifying its intersection with the birational local ring and comparing the smaller Kummer normalization via essentially \'etale maps at all maximal ideals. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{prop:c5-fol-chart-model} (p.~\pageref*{prop:c5-fol-chart-model}) & Proved under the nonzero-centre condition. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S4 (opening) and App.~A, pp.~12, 35 & Construct the chart when a field moves an ordinary parameter or induces an unbounded residue derivation (with conjugate separation and surviving unit derivative after rescaling). & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{thm:c5-place-unbounded} (p.~\pageref*{thm:c5-place-unbounded}) & Proved using bounded lower-field dual derivations. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S4.2 and App.~A, pp.~13--14, 35 & Simultaneous splitting of both flat normal modules into stable summands and exclusion of detected levels after subtracting the normalized trace, including the unattained-infimum endpoint. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{thm:c5-fol-split} (p.~\pageref*{thm:c5-fol-split}) & Proved across the full level interval including the endpoint. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S\S4.2--4.3 and App.~A, pp.~14--16, 35 & Existence and comparison of adapted towers and algebraic centres realizing the terminal frame with the stated scaling-order interval, integral error bounds, and nonzero normalized residues. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{prop:c5-fol-terminal} (p.~\pageref*{prop:c5-fol-terminal}); \ref{prop:c5-thick-chart} (p.~\pageref*{prop:c5-thick-chart}); \ref{prop:c5-dense-chart} (p.~\pageref*{prop:c5-dense-chart}); \ref{thm:c5-fol-lift} (p.~\pageref*{thm:c5-fol-lift}) & Proved; both normal blocks, bracket inequalities, and diagonal corrections survive the chart lift. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S4.4 and App.~A, pp.~17--18, 35 & Off-boundary height-one and formal Taylor comparisons identifying the constructed free terminal frame with the full logarithmic tangent module. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{thm:c5-fol-taylor} (p.~\pageref*{thm:c5-fol-taylor}) & Proved via contracted-DVR comparison and Taylor coordinates in the pole test. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S2.1, \S6.5 and App.~A, pp.~6--7, 25--26, 35 & Openness of strong goodness across strata with jumping isotropy rank and preservation of strong goodness under generalization. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{thm:c5-fol-open} (p.~\pageref*{thm:c5-fol-open}) & Proved directly by monic characteristic-polynomial division across changing fibre ranks. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S3.3 (Thm.~3.1) and App.~A, pp.~12, 35 & Chart-spreading theorem extending local Kummer data simultaneously to all points of the finite normalization above a basic open on the base. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{prop:c5-fol-spread} (p.~\pageref*{prop:c5-fol-spread}) & Proved on a single basic open avoiding the image of the bad complement. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S5.1 and App.~A, pp.~18--19, 35 & Formal normal form with ordinary directions and simultaneous weight spaces, and the resulting divisorial coefficient bound for a free strongly good logarithmic module. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{thm:c5-fol-formal} (p.~\pageref*{thm:c5-fol-formal}); \ref{prop:c5-fol-coeff} (p.~\pageref*{prop:c5-fol-coeff}) & Proved using adjoint projections on compatible jets and a uniform word bound. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S5.1 and App.~A, pp.~19, 36 & Controlling a divisorial valuation under completion at a regular closed point and specializing the coefficient estimate from nonclosed centres to closed ones (Izumi-type bound with unit preservation). & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{lem:c5-fol-linear} (p.~\pageref*{lem:c5-fol-linear}); \ref{lem:c5-fol-specialize} (p.~\pageref*{lem:c5-fol-specialize}); \ref{thm:c5-fol-div} (p.~\pageref*{thm:c5-fol-div}) & Proved via finite pole-order bounds and a second divisorial valuation at a closed point. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S5.2 input~(2) and App.~A, pp.~20, 35 & Relative uniformization on a frame, replacing old boundary roots by unit multiples and transporting the inner listed structure back with blowup-support control. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{thm:c5-fol-frame} (p.~\pageref*{thm:c5-fol-frame}); \ref{thm:c5-fol-transfer} (p.~\pageref*{thm:c5-fol-transfer}); \ref{thm:c5-fol-framed-place} (p.~\pageref*{thm:c5-fol-framed-place}) & Proved with both place inputs, blowup support, and persistent signed root data. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S5.2 input~(3) and App.~A, pp.~21, 35--36 & Two-piece gluing theorem: given two compact sets with listed structures, build a common normalized blowup over the residual closed set with compatible comparison ideals, root orders, and derivation stability. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{thm:c5-fol-resolution} (p.~\pageref*{thm:c5-fol-resolution}); \ref{thm:c5-fol-join} (p.~\pageref*{thm:c5-fol-join}) & Proved using the contact invariant and invariant-ideal extension on the full overlap. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S7.2 Thm.~7.3 input~(1) and App.~A, pp.~28--29, 36 & Ordinary saturation in rank one: construct the relative chart for an ordinary saturated line over a semivaluation supported at good Kummer data, with prescribed divisorial orders. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{prop:c5-line-lift} (p.~\pageref*{prop:c5-line-lift}); \ref{thm:c5-line-relative} (p.~\pageref*{thm:c5-line-relative}) & Proved by scaling the ordinary generator with signed boundary multipliers and finite descent. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S7.2 Thm.~7.3 input~(2) and App.~A, pp.~28--29, 36 & Compact-union patching for Cartier equations of a multiple of the divisor (7.4) on the union of two compact sets (comparison ideals, integral closures, both divisorial inequalities). & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{prop:c5-fol-patchstep} (p.~\pageref*{prop:c5-fol-patchstep}); \ref{lem:c5-fol-patchcomp} (p.~\pageref*{lem:c5-fol-patchcomp}); \ref{thm:c5-fol-patch} (p.~\pageref*{thm:c5-fol-patch}) & Proved via iterated derivative-ideal corrections preserving the overlap bound. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S7.4 Thm.~7.4 and App.~A, pp.~31--32, 36 & Bounded (four slope cases) and unbounded monomial chart theorem for a single real-valued valuation of a rank-one foliation under every finite admissible prescription. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{prop:c5-thick-chart} (p.~\pageref*{prop:c5-thick-chart}); \ref{prop:c5-dense-chart} (p.~\pageref*{prop:c5-dense-chart}); \ref{thm:c5-dense-curve} (p.~\pageref*{thm:c5-dense-curve}) & Proved across all four bounded comparisons and the unbounded branch. \\
+\addlinespace[3pt]
+Foliations (8~Dec), \S7.4 Thm.~7.4 and App.~A, pp.~32--33, 36 & Descend the Henselian chart of Theorem~7.4 by intersecting with the finite Galois extension and identifying the localized normalization via the inertia-field comparison. & \hyperref[hub:part-7]{Part~VII}, \hyperlink{v1ch:181}{Ch.~181}: \ref{lem:c5-fol-real} (p.~\pageref*{lem:c5-fol-real}) & Proved (polynomial localization comparison applied to the analytic chart of the preceding row). \\
+\addlinespace[3pt]
+\multicolumn{4}{@{}p{\dimexpr\linewidth\relax}@{}}{\rule{0pt}{2.6ex}\textbf{\color{hubblue}Resolution in large characteristic (8~Dec, App.~A.1--A.3)}}\\*
+\midrule\nopagebreak
+Large characteristic (8~Dec), \S\S3.2--3.7 and App.~A.1, pp.~6--20, 42 & Monic systems under specialization: generic parameter/coefficient change, capped tail filtration, Frobenius trace bound, inseparable initial factor, compatible Taylor maps, root approximation, graph coordinate, and integral reduction alternative (Prop.~3.3). & \hyperref[hub:part-12]{Part~XII}, \hyperlink{v1ch:217}{Ch.~217}: \ref{prop:c4-lc-trace} (p.~\pageref*{prop:c4-lc-trace}); \ref{prop:c4-lc-cap} (p.~\pageref*{prop:c4-lc-cap}); \ref{prop:c4-lc-project} (p.~\pageref*{prop:c4-lc-project}); \ref{prop:c4-lc-initial} (p.~\pageref*{prop:c4-lc-initial}); \ref{prop:c4-lc-taylor} (p.~\pageref*{prop:c4-lc-taylor}); \ref{prop:c5-reduction-integral} (p.~\pageref*{prop:c5-reduction-integral}); \ref{prop:c4-lc-curve} (p.~\pageref*{prop:c4-lc-curve}) & Proved, including the integral reduction alternative (Statement~\ref{prop:c5-reduction-integral}); formal-curve equality (Statement~\ref{prop:c4-lc-curve}) retains its printed spare-gauge-slot hypothesis. \\
+\addlinespace[3pt]
+Large characteristic (8~Dec), \S\S2.1, 4.1, 5.1--5.3, 7.1 and App.~A.2, pp.~5, 21--27, 34--35, 42--43 & Minimal projection rank equals multiplicity; attainment, rationality, and equivalence of optimal pairs; transport under change of reduction projection; arbitrary-coheight centre completion; regular base change; compatible lift and vertex chart (5.1); hyperplane restriction. & \hyperref[hub:part-12]{Part~XII}, \hyperlink{v1ch:217}{Ch.~217}: \ref{prop:c4-lc-projection} (p.~\pageref*{prop:c4-lc-projection}); \ref{prop:c4-lc-weight} (p.~\pageref*{prop:c4-lc-weight}); \ref{prop:c4-lc-transport} (p.~\pageref*{prop:c4-lc-transport}); \ref{prop:c4-lc-centre} (p.~\pageref*{prop:c4-lc-centre}); \ref{prop:c4-lc-regular-change} (p.~\pageref*{prop:c4-lc-regular-change}); \ref{prop:c4-lc-lift} (p.~\pageref*{prop:c4-lc-lift}); \ref{prop:c4-lc-vertex} (p.~\pageref*{prop:c4-lc-vertex}); \ref{lem:c4-lc-hyperplane} (p.~\pageref*{lem:c4-lc-hyperplane}) & Proved under the hypotheses printed in each statement. For \emph{Optimal pairs} (Statement~\ref{prop:c4-lc-weight}), the origin applications of Prop.~3.3 that earlier records left open are now proved and checked directly from Statement~\ref{prop:c5-reduction-integral} placed before it; Statements~\ref{prop:c4-lc-centre} and~\ref{prop:c4-lc-regular-change} keep their printed reduction/fibre hypotheses. \\
+\addlinespace[3pt]
+Large characteristic (8~Dec), \S5.4, \S6, \S\S7.2--7.5(7.1) and App.~A.3, pp.~27--38, 43 & Global affine stages: selected locus, phase-one parity, common surviving degree, character step (5.3), equivariant transport, generic constancy, characteristic-zero reduction and comparisons, boundary ideals on the ray, and logarithmic multiplicity one. & \hyperref[hub:part-12]{Part~XII}, \hyperlink{v1ch:217}{Ch.~217}: \ref{lem:c5-reduction-zero-limit} (p.~\pageref*{lem:c5-reduction-zero-limit}); \ref{lem:c4-lc-zero-reduction} (p.~\pageref*{lem:c4-lc-zero-reduction}); \ref{prop:c4-lc-zero} (p.~\pageref*{prop:c4-lc-zero}); \ref{cor:c5-log-ordinary} (p.~\pageref*{cor:c5-log-ordinary}); \ref{prop:c4-lc-generic} (p.~\pageref*{prop:c4-lc-generic}); \ref{prop:c4-lc-selected} (p.~\pageref*{prop:c4-lc-selected}); \ref{prop:c4-lc-parity} (p.~\pageref*{prop:c4-lc-parity}); \ref{prop:c4-lc-exceptional} (p.~\pageref*{prop:c4-lc-exceptional}); \ref{prop:c4-lc-ray} (p.~\pageref*{prop:c4-lc-ray}); \ref{thm:c4-lc-log-one} (p.~\pageref*{thm:c4-lc-log-one}) & Proved under the printed hypotheses. For \emph{Reduction in characteristic zero} (Statement~\ref{lem:c4-lc-zero-reduction}), simultaneous bounded domination is supplied just before it (Statement~\ref{lem:c5-reduction-zero-limit}) and the good-gauge condition is supplied globally by Statement~\ref{cor:c5-lc-end}; for \emph{The selected locus} (Statement~\ref{prop:c4-lc-selected}), unmarked descent (Statement~\ref{cor:c5-log-ordinary}, with an independent derivation) and phase-one parity (Statement~\ref{prop:c4-lc-parity}) supply the earlier open local inputs. \\
+\addlinespace[3pt]
+Large characteristic (8~Dec), \S7.5 (7.2) and App.~A.3, pp.~39, 43 & Construct a single stratum lift realizing all allowed exceptional weights, prove rationality and uniqueness of the logarithmic optimum, and prove independence of the logarithmic levels. & \hyperref[hub:part-12]{Part~XII}, \hyperlink{v1ch:217}{Ch.~217}: \ref{thm:c5-opt-all} (p.~\pageref*{thm:c5-opt-all}) & Proved via graded comparison, facet correction, and adic limit. \\
+\addlinespace[3pt]
+Large characteristic (8~Dec), \S7.5 and App.~A.3, pp.~39--40, 43 & Logarithmic base change and specialization for coheight one and at the prime centre with nonzero optimum, and comparison of contracted levels when some exceptional elements become units. & \hyperref[hub:part-12]{Part~XII}, \hyperlink{v1ch:217}{Ch.~217}: \ref{thm:c5-log-change} (p.~\pageref*{thm:c5-log-change}); \ref{thm:c5-log-special} (p.~\pageref*{thm:c5-log-special}); \ref{thm:c5-log-descent} (p.~\pageref*{thm:c5-log-descent}) & Proved in both directions of the equality criterion via coordinate restriction and primary saturation. \\
+\addlinespace[3pt]
+Large characteristic (8~Dec), \S7.6 and App.~A.3, pp.~40, 43 & Exclude zero exceptional optimum at singular stage points and prove constancy of both logarithmic coordinates on a dense open of each fixed vertical stratum. & \hyperref[hub:part-12]{Part~XII}, \hyperlink{v1ch:217}{Ch.~217}: \ref{prop:c5-support} (p.~\pageref*{prop:c5-support}); \ref{thm:c5-log-generic} (p.~\pageref*{thm:c5-log-generic}) & Proved using the second Koszul cut, homogeneous core, and reduction on the stratum. \\
+\addlinespace[3pt]
+Large characteristic (8~Dec), \S7.6 and App.~A.3, pp.~40--41, 43 & Bound exceptional denominators at fixed invariant, glue the successor filtration, and lift compatible logarithmic parameters and levels in the local ring. & \hyperref[hub:part-12]{Part~XII}, \hyperlink{v1ch:217}{Ch.~217}: \ref{cor:c5-discrete-grid} (p.~\pageref*{cor:c5-discrete-grid}); \ref{prop:c5-glue-lift} (p.~\pageref*{prop:c5-glue-lift}); \ref{prop:c5-glue-levels} (p.~\pageref*{prop:c5-glue-levels}); \ref{lem:c5-glue-parity} (p.~\pageref*{lem:c5-glue-parity}); \ref{thm:c5-glue-progress} (p.~\pageref*{thm:c5-glue-progress}) & Proved with common denominator, compatible lifts, and both point comparisons. \\
+\addlinespace[3pt]
+Large characteristic (8~Dec), \S7.6 (7.3) and App.~A.3, pp.~41, 43 & Prove the dimension condition and cone comparisons at the mixed vertex and lift the interpolated inequalities to valuative membership. & \hyperref[hub:part-12]{Part~XII}, \hyperlink{v1ch:217}{Ch.~217}: \ref{prop:c5-vertex} (p.~\pageref*{prop:c5-vertex}) & Proved from the unreduced cone with strict weight gap and full vertex comparison. \\
+\addlinespace[3pt]
+Large characteristic (8~Dec), \S7.6 (termination) and App.~A.3, pp.~41--42, 43 & Prove the ascending chain condition for the two-component logarithmic values in bounded dimension and multiplicity over allowed residue characteristics, yielding termination and the global centre. & \hyperref[hub:part-12]{Part~XII}, \hyperlink{v1ch:217}{Ch.~217}: \ref{prop:c5-discrete-acc} (p.~\pageref*{prop:c5-discrete-acc}); \ref{cor:c5-discrete-grid} (p.~\pageref*{cor:c5-discrete-grid}); \ref{cor:c5-glue-end} (p.~\pageref*{cor:c5-glue-end}); \ref{cor:c5-lc-end} (p.~\pageref*{cor:c5-lc-end}) & Proved; both infima satisfy the chain test and the global two-blowup centre follows (Statement~\ref{cor:c5-lc-end}). \\
+\addlinespace[3pt]
+\end{longtable}
+\end{center}
+
+
+\section*{3. How the chapters are ordered and how the parts depend on one another}
+The chapters are ordered so that, apart from the few forward dependencies counted below, each proof uses only what has been proved before it, foundations first. Each part is a run of consecutive chapters in this order, so a part's title describes most of its chapters, not every one.
+
+In this edition, one composite chapter is divided strictly at section boundaries into 217 ordered units, inverted bottom-up, and topologically sorted by proof dependencies (preserving the original relative order on ties). In addition, 32 single-consumer helper chapters (13~clusters) are placed immediately before their sole consuming chapter while preserving the topological proof order. Across all 407 distinct unit-to-unit proof dependencies, 403 point backward to already-proved chapters and only 4 point forward.
+
+\begin{center}
+\small
+\begin{longtable}{@{}>{ \raggedright\arraybackslash }p{1.9cm}>{ \raggedright\arraybackslash }p{5.7cm}>{ \raggedright\arraybackslash }p{2.3cm}>{ \raggedright\arraybackslash }p{5.2cm}@{}}
+\toprule
+\textbf{Part} & \textbf{Theme} & \textbf{Chapters} & \textbf{Direct prerequisites} \\
+\midrule
+\endhead
+\hyperref[hub:part-1]{\textbf{Part~I}} & Valued fields, substitution rings, and ground frames & 1--24 (24) & None (base layer) \\
+\hyperref[hub:part-2]{\textbf{Part~II}} & Henselian geometry and moving the ground field & 25--47 (23) & Part I \\
+\hyperref[hub:part-3]{\textbf{Part~III}} & Polynomial separation, Taylor towers, and finite word systems & 48--68 (21) & Part I \\
+\hyperref[hub:part-4]{\textbf{Part~IV}} & Descent through finite charts and prescribed grounds & 69--111 (43) & Parts I, II, III \\
+\hyperref[hub:part-5]{\textbf{Part~V}} & Polynomial families, stable charts, and birational models & 112--139 (28) & Parts I, II, III, IV \\
+\hyperref[hub:part-6]{\textbf{Part~VI}} & Deck actions, terminal frames, and translation in positive corank & 140--174 (35) & Parts I, II, III, IV, V \\
+\hyperref[hub:part-7]{\textbf{Part~VII}} & Mixed-characteristic windows, frame quotients, and foliations & 175--181 (7) & Part VI \\
+\hyperref[hub:part-8]{\textbf{Part~VIII}} & Valued-ground flows and slicing & 182--184 (3) & Parts I, III, V, VI \\
+\hyperref[hub:part-9]{\textbf{Part~IX}} & Forward stability, polydisc sections, and mixed-characteristic towers & 185--190 (6) & Parts I, IV, V, VI, VII, VIII \\
+\hyperref[hub:part-10]{\textbf{Part~X}} & Functorial principalization, resolution over the integers, and finite forms & 191--196 (6) & Parts II, VII, IX \\
+\hyperref[hub:part-11]{\textbf{Part~XI}} & Semistable reduction: wild towers, Kummer models, frames, and curves & 197--216 (20) & Parts I, II, III, IV, V, VI, VII, VIII, IX \\
+\hyperref[hub:part-12]{\textbf{Part~XII}} & Projections and weighted centres in large characteristic & 217--217 (1) & None (base layer) \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section*{4. Reading routes (including shortest paths)}
+All references below point to the live statements in the reordered proof:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.32em]
+\item \textbf{Shortest path to the main polynomial-family theorems (\texttt{PFF} and \texttt{PF}):} Read \hyperref[hub:part-1]{Part~I} (valued fields, frames, and Taylor maps), the polynomial-separation chapters of \hyperref[hub:part-3]{Part~III}, the Artin--Schreier tower and quotient-chain descent in \hyperref[hub:part-5]{Part~V}, and \hyperref[hub:part-6]{Part~VI} culminating in Statement~\ref*{thm:same-fibre-deck-full} (p.~\pageref*{thm:same-fibre-deck-full}), Statement~\ref*{thm:c3-normal-form-perfect} (p.~\pageref*{thm:c3-normal-form-perfect}), Statement~\ref*{thm:c3-pff} (p.~\pageref*{thm:c3-pff}), and Statement~\ref*{cor:c3-pf} (p.~\pageref*{cor:c3-pf}).
+\item \textbf{Stable charts over moved grounds (\texttt{SC} and \texttt{SCF}) and forward stability (\texttt{FF}):} Follow \hyperref[hub:part-2]{Part~II} (Henselian geometry and moved grounds), \hyperref[hub:part-4]{Part~IV} (descent through finite charts), \hyperref[hub:part-5]{Part~V}, Statement~\ref*{thm:c3-ordinary-axes} (p.~\pageref*{thm:c3-ordinary-axes}), Statement~\ref*{cor:c3-all-ground-stabilization} (p.~\pageref*{cor:c3-all-ground-stabilization}), and \hyperref[hub:part-9]{Part~IX} (Statement~\ref*{thm:c3-ffb-full}, p.~\pageref*{thm:c3-ffb-full}).
+\item \textbf{Mixed characteristic, $H_F$, equivariant resolution, and resolution over $\mathbb{Z}$:} Read \hyperref[hub:part-7]{Part~VII} and \hyperref[hub:part-9]{Part~IX} through Statement~\ref*{thm:c3-window-join} (p.~\pageref*{thm:c3-window-join}), Statement~\ref*{thm:c3-local-chart} (p.~\pageref*{thm:c3-local-chart}), Statement~\ref*{thm:c5-hf-field} (p.~\pageref*{thm:c5-hf-field}), Statement~\ref*{thm:c5-hf-global} (p.~\pageref*{thm:c5-hf-global}), and then \hyperref[hub:part-10]{Part~X} for Statement~\ref*{thm:c3-rule-tower} (p.~\pageref*{thm:c3-rule-tower}), Statement~\ref*{cor:c3-rule-equivariant} (p.~\pageref*{cor:c3-rule-equivariant}), and Statement~\ref*{thm:c5-int-rule} (p.~\pageref*{thm:c5-int-rule}).
+\item \textbf{Semistable reduction over every discrete valuation ring:} Read \hyperref[hub:part-8]{Part~VIII} (valued-ground flows and slicing) followed by \hyperref[hub:part-11]{Part~XI} (wild towers, Kummer models, frames, sectors, and curves, culminating in Statement~\ref*{cor:c5-ep-basis}, p.~\pageref*{cor:c5-ep-basis}, Statement~\ref*{thm:c3-d17-good}, p.~\pageref*{thm:c3-d17-good}, Statement~\ref*{thm:c3-d10-all}, p.~\pageref*{thm:c3-d10-all}, and Statement~\ref*{cor:c5-ss-trait}, p.~\pageref*{cor:c5-ss-trait}).
+\item \textbf{Foliations and quotient log discrepancies (\texttt{LCLF}):} Read the foliation chapter at the end of \hyperref[hub:part-7]{Part~VII} (culminating in Statement~\ref*{thm:c5-fol-place}, p.~\pageref*{thm:c5-fol-place}, Statement~\ref*{thm:c5-fol-resolution}, p.~\pageref*{thm:c5-fol-resolution}, and Statement~\ref*{cor:c5-lclf}, p.~\pageref*{cor:c5-lclf}).
+\item \textbf{Weighted centres in large characteristic:} Read \hyperref[hub:part-12]{Part~XII} (culminating in Statement~\ref*{prop:c5-reduction-integral}, p.~\pageref*{prop:c5-reduction-integral}, Statement~\ref*{cor:c5-log-ordinary}, p.~\pageref*{cor:c5-log-ordinary}, Statement~\ref*{thm:c5-opt-all}, p.~\pageref*{thm:c5-opt-all}, Statement~\ref*{cor:c5-glue-end}, p.~\pageref*{cor:c5-glue-end}, and Statement~\ref*{cor:c5-lc-end}, p.~\pageref*{cor:c5-lc-end}).
+\end{itemize}
+
+\section*{5. What has been checked, and what has not}
+This is a working edition. What follows states plainly which parts of the proof have been checked, by which models and at what scope, and what remains open for a mathematical reader. Exact source files for every count below are itemized in \hyperlink{hub:app-prov}{Appendix~D}.
+
+\medskip
+\noindent\textbf{What has been checked:}
+\begin{itemize}[leftmargin=1.6em,itemsep=0.22em]
+\item \textbf{Statement coverage and scoped proof checks:} All 49/49 primary target groups and all 23/23 added foliation and large-characteristic groups have written proofs prepared by GPT-6 Astra (ChatGPT Pro mode). Targeted checks of stated scopes, boundary examples, and finite computations were carried out across 12,804 logged check events (comprising 7,109 inherited events and 5695 checks added in the current revision pass) covering 2,129 active statements (after retiring 37 statements from the preceding draft: two lemmas found false as stated and replaced by corrected versions, together with 35~merged duplicate pairs; of the 2,129 active statements, 2,129 are recorded as proved, 0 as tracked hypotheses, 0 as cited inputs, and 0 as recorded counterexamples): 11,833 by GPT-6 Astra (ChatGPT Pro mode, the same model that wrote the proofs), 960 by Gemini 4 Neon at extra high effort, and 11 by Claude Opus 5.5 at effort max. Thus only 971 of the 12,804 logged events were performed by a model other than the writing model; within the 11,833 GPT-6 Astra events, 1,214 are explicitly recorded as checks or independent derivations by a worker other than the writer of the statement (1,394 including named audit and review sub-workers), while the remaining events do not distinguish a separate reviewer from the writer in the check log.
+\item \textbf{Independent re-derivations without sight of the written proofs:} 47 principal results have been re-derived independently without prior sight of the written proofs (38 by GPT-6 Astra (ChatGPT Pro mode), including unmarked descent Statement~\ref*{cor:c5-log-ordinary}, p.~\pageref*{cor:c5-log-ordinary}, plus 9 strictly blind derivations by Gemini 4 Neon at extra high effort), with each re-derivation SHA-256 frozen before comparison against the printed proof.
+\item \textbf{Hypothesis comparisons at statement level and downstream call-site audits:} 2,085 dated statement-level hypothesis comparisons were recorded across the registered statement labels (2,033 active statements, including 53 conditional statements $H$). In addition, 53 targeted downstream application traces were recorded and checked by a separate reviewer for active hypothesis-bearing lemmas. An independent audit by Gemini 4 Neon at extra high effort checked 53 of the 53 conditional statements ($H$) at every downstream call site (0 failures).
+\item \textbf{Primary-source literature checks and exposition comparisons:} Gemini 4 Neon at extra high effort and GPT-6 Astra (ChatGPT Pro mode) checked cited published papers, preprints, books, and archival scans at their cited locators (938/2,129 active statements decided in the monograph-wide provenance pass; 1,846/2,129 statements mapped against the nine expositions alongside all 75 black-box groups and all 217 chapter units). Claude Opus 5.5 at effort max audited provenance batches, recomputed key counterexample arithmetic, and verified chapter byte preservation across this edition.
+\end{itemize}
+
+\medskip
+\noindent\textbf{What has not been checked (open mathematical work):}
+\begin{itemize}[leftmargin=1.6em,itemsep=0.22em]
+\item \textbf{Conditional statements and downstream call sites (53/53 audited):} All 53 conditional statements ($H$) were independently audited for hypothesis removal or counterexample necessity and across every downstream call site in all 216 chapters (0 call-site failures). Confirming every implicit convention across non-$H$ statements remains subject to full referee completion.
+\item \textbf{Full independent reading still in progress (828/2,129 proofs read; 47 independent derivations; 1,800 visual pages inspected):} Remaining 1,301 statements are still in the complete referee pass; no human mathematician has read the assembled proof end to end.
+\item \textbf{Systematic literature provenance in progress (938 of 2,129 active statements decided):} Decided statements carry credit lines at their statements and in \hyperlink{hub:app-prov}{Appendix~D} (same result (known): 59; special case or direct consequence: 95; generalizes a human result: 16; same idea or method: 356; routine/standard: 141; no real match on checked lead: 0; no human source found: 271; plus 837 method/proof-strategy credits; origin split: human source: 335; AI origin (no human antecedent found): 200; both (human idea with AI adaptation): 403). Remaining 1,191 statements are still being compared.
+\item \textbf{No human check and no Lean check:} No human mathematician has reviewed or certified the mathematical arguments, and no Lean kernel replay has been run against these human-readable proofs.
+\end{itemize}
+
+\section*{6. The four expositions $\mathsf{F}, \mathsf{L}, \mathsf{Q}, \mathsf{M}$ and their role}
+We use the anonymous AI expositions posted by B.~Bhatt and
+J.~Koll\'ar. Our references are to the overview and the accounts
+of local uniformization, varieties, quasi-excellent schemes and
+Frobenius-finite fields as revised on 7 December 2026,
+and the papers on mixed characteristic, semistable
+reduction, large characteristic and foliations of 8 December. We also use the supplementary
+calculations on semistable reduction by Gemini 4 Neon (Google) at
+extra high effort, 10 December 2026.
+
+Specifically, the four core expositions cited by single-letter tags throughout the chapters are:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item $\mathsf{F}$ (revised 7~December 2026): resolution of singularities over Frobenius-finite fields and chart-step factorization machinery.
+\item $\mathsf{L}$ (revised 7~December 2026): local uniformization in positive characteristic over perfect and Frobenius-finite fields.
+\item $\mathsf{Q}$ (revised 7~December 2026): passage from complete local models to reduced Noetherian quasi-excellent schemes.
+\item $\mathsf{M}$ (8~December 2026, with some comparisons to the 7~December draft): resolution in mixed characteristic and boundary windows.
+\end{itemize}
+Alongside $\mathsf{F}, \mathsf{L}, \mathsf{Q}, \mathsf{M}$, the chapters track the remaining five expositions from the same drop: the overview, varieties (7~December), semistable reduction, large characteristic, and foliations (8~December). Statements supplied by these expositions enter as explicitly cited inputs to the reconstructed arguments; no blanket independent certification of all nine expositions is claimed.
+
+\section*{7. Notation and conventions}
+Local conventions vary by mathematical area and are indexed in the online notation register. Core standing conventions across the proof are:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item $p$ denotes positive characteristic and $q$ a power of $p$. Absolute values are multiplicative; the closed unit ball carries superscript $\circ$; a tilde or bar denotes residue reduction in valuation calculations and closure in topological constructions.
+\item In frame calculations, $J$ is the coefficient field, $A$ the closed framed algebra, and $C$ the curve subring; charts have ground $\lambda$, function field $K$, and ambient field $\Omega$ (whereas in arc calculations $\lambda$ denotes a nonzero scalar radius). The field scale $\nu_A$ and the real radius $r_A = v(\nu_A)^{-1}$ are distinguished.
+\item In mixed-characteristic interpolation, $\log|\pi| = -1$ and $z = -m\ell$ ($m \in \mathbb{Z}_{>0}$). In semistable reduction, $U \succeq_v V$ compares full Taylor norms to ideal norms, and the additive value of a radius $r$ is $-\log r$.
+\item In foliation chapters, $t$ in $A[[t]]$ is the formal automorphism parameter (reduced modulo $t^2$), while $L^*, L_0, L$ distinguish the root field, roots-of-unity enlargement, and centre-root extension.
+\item In weighted-centre chapters, Hasse derivatives extract translated Taylor coefficients without dividing by factorials; $\Omega$ with a lift subscript denotes the lift's test region and $\Omega^*$ the optimized region.
+\end{itemize}
+
+\section*{8. Guide to the appendices}
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item \hyperlink{hub:app-exploring}{\textbf{Appendix A: Things Worth Exploring}} (p.~\pageref*{lbl:app-exploring}) lists open mathematical questions, unchecked classical inputs, and sharp scope boundaries established in the proof, keyed to the statements and pages where they enter.
+\item \hyperlink{hub:app-errata}{\textbf{Appendix B: Notes on Literature Errata}} (p.~\pageref*{lbl:app-errata}) collects statements, proof steps, and boundary cases in cited published and preprint sources that require correction or qualification as printed, giving explicit examples, corrected statements, and what stands unchanged.
+\item \hyperlink{hub:app-bib}{\textbf{Appendix C: Unified Bibliography}} (p.~\pageref*{lbl:app-bib}) consolidates the chapter bibliographies and the working reference register into a single deduplicated list retaining source-verification marks.
+\item \hyperlink{hub:app-prov}{\textbf{Appendix D: Provenance and Verification Records}} (p.~\pageref*{lbl:app-prov}) records the authoring passes, AI models and effort settings, exact source files for every count in \S5, and links to the full online registers and modular chapter files.
+\item \hyperlink{hub:app-chapmap}{\textbf{Appendix E: Chapter-to-Exposition Map}} (p.~\pageref*{lbl:app-chapmap}) maps all 216 chapters (217 ordered units) against the nine expositions: 32 follow or expand proofs in the expositions and 185 are written here with no exposition giving the proof (153 of 217 units classified directly by reading the chapters and expositions where the source ledger left them blank).
+\end{itemize}
+
+\section*{9. Authorship}
+The underlying formal Lean development and nine accompanying expositions (6--8~December 2026, posted by B.~Bhatt and J.~Koll\'ar) are credited to their anonymous author. The human-readable proof text, verification passes, source audits, and this edition were produced by AI systems:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
+\item \textbf{GPT-6 Astra (ChatGPT Pro mode)} (OpenAI): wrote and checked the consolidated proof chapters, including the 38 independent derivations written without prior sight of the printed proofs.
+\item \textbf{Claude Opus 5.5 at effort max} (Anthropic): coordinated the work, checked identifiers and the counterexample arithmetic of Appendix~B, merged the provenance records into this edition, built it, and read its first pages, the Reader's Guide and Appendix~B before posting.
+\item \textbf{Gemini 4 Neon at extra high effort} (Google): supplied supplementary calculations on semistable reduction (10~December 2026), ran primary-source literature verification against open-access publications and scans, compiled the Black-Box Map and Chapter-to-Exposition Map against the 6--8~December PDFs, and constructed this edition (topological chapter ordering, chapter-level untangling, Reader's Guide, and appendices).
+\end{itemize}
+This work is dedicated to the public domain under CC0~1.0 Universal. No human mathematician has certified the mathematical arguments.
+\clearpage

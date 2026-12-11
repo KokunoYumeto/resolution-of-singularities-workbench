@@ -1,0 +1,29 @@
+% Article adaptation. Only the archive dependency changes. See code/c3_reader.py.
+% hislayer.sty: the removable layer of Alexander Grothendieck's own text, for the series
+% "The algebraic geometry of Alexander Grothendieck and its development" (3 Dec 2026).
+% Hexagon build (layer off, the default): \hispassage{<id>} prints nothing, and the folder his/ is not part of the posted source.
+% GitHub build (layer on): \PassOptionsToPackage{on}{hislayer} before \documentclass (POST_WITH_HIS_TEXT.tex does this), and
+% \hispassage{<id>} inputs his/<id>.tex, written by fill_his.py from HIS_PASSAGES.tsv and the text of record.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hislayer}[2026/12/04 v2 removable layer of the author's own text]
+\newif\ifhislayer
+\hislayerfalse
+\DeclareOption{on}{\hislayertrue}
+\ProcessOptions\relax
+\ifhislayer
+  \RequirePackage{resolutionmarks}
+\fi
+\newcommand{\hispassage}[1]{%
+  \ifhislayer
+    \IfFileExists{his/#1.tex}{\input{his/#1.tex}}{\PackageWarning{hislayer}{his/#1.tex not found}}%
+  \fi}
+% withouthis (4 Dec 2026): text the Hexagon build prints and the GitHub build leaves out, where the GitHub build shows his page instead.
+\RequirePackage{environ}
+\NewEnviron{withouthis}{\ifhislayer\else\BODY\fi}
+\newenvironment{hiscommentary}{\par\smallskip\noindent\ignorespaces}{\par}
+\newenvironment{hisblock}[1]
+  {\par\medskip\noindent{\small\itshape #1}\par\nopagebreak\begin{quote}\small}
+  {\end{quote}\medskip}
+\newenvironment{hisfrench}{\par\noindent\ignorespaces}{\par}
+\newenvironment{hisenglish}{\par\smallskip\noindent\ignorespaces}{\par}
+\endinput
