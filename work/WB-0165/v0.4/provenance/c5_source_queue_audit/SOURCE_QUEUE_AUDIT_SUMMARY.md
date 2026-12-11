@@ -62,7 +62,7 @@ At checkpoint 03 (`RES_HUMAN_1_C5_checkpoint_03_out.md`, forwarded via `GEMINI_H
 
 ## 4. Forensic Catches Inside `C5` Registers, Chapters, and 7 Dec Expositions
 
-1. **Wrong arXiv ID in `C5` `LITERATURE.tsv` (`Tem08`, `002-109`):** `LITERATURE.tsv` assigns `0707.3953` (Temkin 2010 relative curves) to `Tem08` (*Adv. Math.* 219); true arXiv ID is **`arXiv:math/0703678`** (Thm. 1.1 p. 2).
+1. **Retracted false catch on `Temkin0707` vs. `Tem08` (`002-109`, per `RES_HUMAN_1_C5_in_010`):** `C5`'s `LITERATURE.tsv` correctly assigns `arXiv:0707.3953v3` to `Temkin0707` (*Stable modification of relative curves*); `arXiv:math/0703678` (Thm. 1.1 p. 2) belongs solely to `Tem08` (*Adv. Math.* 219 (2008), 488–522) in `SOURCE_QUEUE.tsv` row `002-109`. Earlier wording in `in_009` conflating `Temkin0707` with `Tem08` is retracted.
 2. **Wrong in-tome Stacks hyperlinks in `C5`:**
    - `33_wild.tex:27` (Prop. 10.144.4) links section `0G1A` instead of **`Tag 00UE`**.
    - `40_descent.tex:752` (Lem. 10.147.2) links section `03GC` instead of **`Tag 03GE`**.
