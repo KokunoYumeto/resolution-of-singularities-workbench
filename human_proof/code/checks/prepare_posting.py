@@ -63,6 +63,11 @@ lines += ["", "Read by: Claude Opus 5.5 at effort max (series session e2b8ab5c)"
           "have removed; section 7: r_A = v(nu_A)^{-1} printed correctly; section 9: Claude's credit narrowed.",
           "- Credit lines and Appendix D: 281 printed fields cleaned of run names ('this article'); 'AI: AI work' doubled prefix "
           "removed; the bibliography deduplicated (one entry per work), sorted by surname, accents restored.",
+          "- Provenance of 408 further statements (Claude Opus 5.5 at effort max, 11 Dec 2026, 21:00-23:25 UTC): every statement "
+          "for which the writing run had recorded the human sources it used, and which Gemini had not reached, was compared with "
+          "those sources and given its credit line (a human source with its locator; the article's adaptation of human results; or, "
+          "where no human work states the result, the nearest human results named as such). Composer: claude_checks/"
+          "track_a_claude.py; decisions: claude_track_a/decisions/D_c6_001-014.txt; batches A_31-A_44.",
           "- Appendix B, B.2(2): the printed condition picks out refinements of A in K, not prolongations of A to L; the old sentence "
           "said such a ring 'need not lie in L'.",
           "- Parts: a newer checkpoint changes the order of proof (C6 checkpoint 05 moved 156 of the 217 chapters), and the build cut "

@@ -24,7 +24,7 @@ fi
 ls -la "$Z" | awk '{print "zip bytes:", $5}'
 sha256sum "$Z" | cut -c1-64
 python -I -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); bad=z.testzip(); print('zip test:', 'OK' if bad is None else 'BAD '+bad, '|', len(z.namelist()), 'members')" "$Z"
-OUT=$W/out_c6_cp$NN
+OUT=${OUT:-$W/out_c6_cp$NN}
 PREV=$W/out_c6_cp03/build_hexagon
 cd $W/monograph_work
 python -I -B aggregate_tracks.py > $W/claude_checks/aggregate_cp$NN.log 2>&1

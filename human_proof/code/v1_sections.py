@@ -62,6 +62,23 @@ def tex_escape(s: str) -> str:
         ("\u2208", r"$\in$"),
         ("\u2286", r"$\subseteq$"),
         ("\u2192", r"$\to$"),
+        # characters of the run's locators that reach Appendix D through Claude's Track A batches (11 Dec 2026, e2b8ab5c)
+        ("\u2032", r"$'$"),
+        ("\u2033", r"$''$"),
+        ("\u21d2", r"$\Rightarrow$"),
+        ("\u21d4", r"$\Leftrightarrow$"),
+        ("\u221e", r"$\infty$"),
+        ("\u2297", r"$\otimes$"),
+        ("\u2026", r"\dots{}"),
+        ("\u03b6", r"$\zeta$"),
+        ("\u03b8", r"$\theta$"),
+        ("\u03ba", r"$\kappa$"),
+        ("\u03bd", r"$\nu$"),
+        ("\u03be", r"$\xi$"),
+        ("\u03c1", r"$\rho$"),
+        ("\u03c7", r"$\chi$"),
+        ("\u03c8", r"$\psi$"),
+        ("\u03c9", r"$\omega$"),
         ("\u2282", r"$\subset$"),
         ("\u2229", r"$\cap$"),
         ("\u222a", r"$\cup$"),
@@ -2118,7 +2135,8 @@ def generate_app_provenance_tex(
             stmt_cell = rf"\ref{{{lbl}}} (p.~\pageref*{{{lbl}}})" if lbl in valid_labels else tex_escape(r.get("c6_number") or lbl)
             orig_c = (r.get("origin_category") or "human_source").replace("_", " ")
             rel_c = (r.get("relation") or "").replace("_", " ")
-            src_txt = (r.get("human_sources") or "").strip()
+            # a work without a verified year and a source without a link printed "()" and "[]" (Claude's Track A rows, 11 Dec 2026)
+            src_txt = re.sub(r"\s*\(\)|\s*\[\]", "", (r.get("human_sources") or "")).strip()
             ai_txt = (r.get("ai_origin_source") or "").strip()
             detail = (r.get("relation_detail") or "").strip()
             parts_s = []
