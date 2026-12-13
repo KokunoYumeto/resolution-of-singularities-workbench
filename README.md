@@ -1,13 +1,16 @@
 # Resolution of singularities
 
-A research workbench on resolution of singularities, local uniformization, weak factorization and semistable reduction in every
-characteristic. It starts from the anonymous Lean 4 proof of resolution and semistable reduction in positive and mixed characteristic
-that Bhargav Bhatt and János Kollár posted on 6 December 2026 (<https://www.math.ias.edu/~bhatt/resolutions/index.html>). Its aim
-is a human-readable proof of the parts that the accompanying expositions leave to the Lean.
+[**Strict log resolution over quasi-excellent schemes**](human_proof/) · [Specialist PDF, 1,315 pages](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/specialist/book.pdf) · [Detailed proof supplement, 2,809 pages](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/supplement/book.pdf)
 
-**Every result here was produced by AI (prose in Books I–VI, Modules 0A–0C, and Back Matter by GPT-6 Astra in ChatGPT Pro mode and Gemini 4 Neon at extra high effort; verbatim CC0 6–8 December outer-exposition transcriptions remixed in `OUTER_A/B/C` and `COMPLETE_REMIXED_MASTER.tex` [commit `c41ca5a`], plus earlier project scaffolds, by Claude Opus 5.5 at effort max; each record names the model, its effort and the date), and has been checked only by AI unless a record names a human who checked it. No human mathematician has refereed this work.**
+For a reduced Noetherian quasi-excellent scheme with a nowhere dense boundary containing the singular locus, the aim is a single blowup that makes the scheme regular and the reduced inverse boundary a strict normal crossings divisor. The blowup must leave every point where the pair already has strict normal crossings unchanged. The residue-field hypothesis is required only on the remaining locus, and only in positive residue characteristic.
 
-## Work here
+The [statement and guide to both books](human_proof/) give the precise hypotheses and the paths through the proofs. The specialist edition starts with Theorem 1.1. The proof concludes on page 799. The detailed supplement develops the intermediate constructions and relates them to the nine papers. Both PDFs have reverse references in their bookmarks.
+
+These AI-produced expositions follow the [anonymous Lean development distributed by Bhargav Bhatt and János Kollár](https://www.math.ias.edu/~bhatt/resolutions/index.html). The distributors also provided nine machine-generated accounts. The books identify their mathematical sources and AI contributors. Neither exposition has received a full independent proof check or human review. See the [credits and scope](human_proof/#origin-and-scope).
+
+## Additional research materials
+
+**The modular material below was produced by AI (prose in Books I–VI, Modules 0A–0C, and Back Matter by GPT-6 Astra in ChatGPT Pro mode and Gemini 4 Neon at extra high effort; verbatim CC0 6–8 December outer-exposition transcriptions remixed in `OUTER_A/B/C` and `COMPLETE_REMIXED_MASTER.tex` [commit `c41ca5a`], plus earlier project scaffolds, by Claude Opus 5.5 at effort max; each record names the model, its effort and the date), and has been checked only by AI unless a record names a human who checked it. No human mathematician has refereed this work.**
 
 | Number | Work | State | Records |
 |---|---|---|---|
@@ -41,5 +44,4 @@ is a human-readable proof of the parts that the accompanying expositions leave t
 
 ## Licence
 
-What we wrote here is dedicated to the public domain under CC0 1.0 ([`LICENSE`](LICENSE)). The Lean proof and its expositions are
-the anonymous author's.
+The AI-produced contributions are dedicated to the public domain under [CC0 1.0](LICENSE). The original formalization, expositions and cited works retain their respective rights.
