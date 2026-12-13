@@ -1,4 +1,27 @@
 const books = {
+  I: {
+    title: "Paper I · Strict log resolution over quasi-excellent schemes",
+    file: "Strict-log-resolution-I.pdf", pages: 805, paper: true,
+    stops: [
+      [1, "Theorem 1.1"], [3, "Proof routes"], [9, "Index of constructions"],
+      [10, "Anisotropy over the residue extension"], [11, "Newton approximation"],
+      [12, "Control of the centre"], [16, "Descent from the closed fibre"],
+      [29, "Valuation charts"], [119, "Descent on the dimension"], [327, "Relative resolution over a field"],
+      [394, "One chart for all actions"], [626, "The marked projective problem"],
+      [798, "The two field conclusions"], [799, "Proof of Theorem 1.1"], [800, "References"]
+    ]
+  },
+  II: {
+    title: "Paper II · Semistable models, foliations and factorization",
+    file: "Strict-log-resolution-II.pdf", pages: 518, paper: true,
+    stops: [
+      [1, "Main statements"], [2, "Input from Paper I"], [3, "Reading routes"], [4, "Contents"],
+      [7, "Consequences of strict log resolution"], [15, "Taylor translation"], [25, "Semistable models"],
+      [200, "Separable covers"], [231, "Foliations in characteristic zero"], [312, "Foliations by curves"],
+      [327, "Principalization in large characteristic"], [483, "Weak factorization"],
+      [511, "References"], [518, "Index of constructions"]
+    ]
+  },
   specialist: {
     title: "Specialist edition", file: "Strict-log-resolution-specialist.pdf", pages: 1315,
     stops: [
@@ -38,21 +61,34 @@ const books = {
 const $ = selector => document.querySelector(selector);
 const key = new URLSearchParams(location.search).get("book");
 const book = Object.hasOwn(books, key) ? books[key] : books.specialist;
+const roman = ["i", "ii", "iii", "iv", "v", "vi"];
+const printedPage = n => key === "II" ? n <= 6 ? roman[n-1] : n+793 : n;
 const downloadBase = "https://github.com/KokunoYumeto/resolution-of-singularities-workbench/releases/download/strict-log-resolution-2026-12-13/";
 const sheet = $("#sheet"), viewport = $("#viewport"), field = $("#number");
 let pdf, engine, current, generation = 0, renderTask, width;
 
 $("#book-title").textContent = book.title;
 document.title = book.title + " · Strict log resolution";
-$("#download-pdf").href = downloadBase + book.file;
+$("#download-pdf").href = (book.paper ? "" : downloadBase) + book.file;
 $("#download-pdf").download = book.file;
 $("#amount").textContent = "/ " + book.pages;
+if (book.paper) {
+  $(".return").textContent = "← Both papers";
+  $(".return").href = "./#papers";
+}
+if (key === "II") {
+  $("#numbering").hidden = false;
+  $('label[for="number"]').textContent = "PDF page";
+  field.removeAttribute("pattern");
+  field.setAttribute("inputmode","text");
+  field.setAttribute("aria-describedby","numbering");
+}
 $("#fallback").hidden = true;
 for (const part of [$(".tools"), $(".files"), $(".help")]) part.hidden = false;
 for (const [page, label] of book.stops) {
   const opt = document.createElement("option");
   opt.value = page;
-  opt.textContent = page + " · " + label;
+  opt.textContent = printedPage(page) + " · " + label;
   $("#routes").append(opt);
 }
 function announce(message, ready = false) {
@@ -71,6 +107,7 @@ function addressChanged() {
   const n = Number(new URLSearchParams(location.hash.slice(1)).get("page"));
   current = Number.isInteger(n) && n >= 1 && n <= book.pages ? n : 1;
   field.value = current;
+  if (key === "II") $("#printed").textContent = "Printed p. " + printedPage(current);
   field.setCustomValidity("");
   $("#prev").disabled = current === 1;
   $("#next").disabled = current === book.pages;
@@ -88,12 +125,18 @@ $("#zoom").addEventListener("change", () => showPage(false));
 field.addEventListener("input", () => field.setCustomValidity(""));
 $("#pages").addEventListener("submit", e => {
   e.preventDefault();
-  const page = Number(field.value);
+  let page = Number(field.value);
+  if (key === "II") {
+    const front = roman.indexOf(field.value.trim().toLowerCase());
+    if (front !== -1) page = front + 1;
+    else if (page >= 800 && page <= 1311) page -= 793;
+  }
   if (!Number.isInteger(page) || page < 1 || page > book.pages) {
-    field.setCustomValidity("Enter a page from 1 to " + book.pages + ".");
+    field.setCustomValidity(key === "II" ? "Enter a PDF page from 1 to 518 or a printed page from i to vi or 800 to 1311." : "Enter a page from 1 to " + book.pages + ".");
     field.reportValidity();
     return;
   }
+  field.value = page;
   go(page);
 });
 window.addEventListener("keydown", e => {
@@ -123,12 +166,19 @@ async function addLinks(page, view, run) {
       const index = typeof dest[0] === "number" ? dest[0] : await pdf.getPageIndex(dest[0]);
       if (!Number.isInteger(index) || index < 0 || index >= book.pages) return;
       anchor.href = "#page=" + (index + 1);
-      anchor.title = "Go to page " + (index + 1);
+      anchor.title = "Go to page " + printedPage(index + 1);
     } else if (/^https?:\/\//i.test(a.url)) {
-      anchor.href = a.url;
-      anchor.title = a.url;
-      anchor.rel = "noopener noreferrer";
-      anchor.target = "_blank";
+      const peer = /^https:\/\/kokunoyumeto\.github\.io\/resolution-of-singularities-workbench\/Strict-log-resolution-(II?)\.pdf(?:#page=(\d+))?$/i.exec(a.url);
+      if (peer) {
+        const n = Number(peer[2] || 1);
+        anchor.href = "read.html?book=" + peer[1] + "#page=" + n;
+        anchor.title = "Paper " + peer[1] + ", PDF page " + n;
+      } else {
+        anchor.href = a.url;
+        anchor.title = a.url;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+      }
     } else return;
     anchor.setAttribute("aria-label", anchor.title);
     const [x0, y0] = view.convertToViewportPoint(a.rect[0], a.rect[1]);
