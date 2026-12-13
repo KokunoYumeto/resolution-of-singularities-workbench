@@ -1,0 +1,929 @@
+\pdfcompresslevel=9
+\pdfobjcompresslevel=3
+\documentclass[11pt,oneside]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,multicol}
+\usepackage[a4paper,left=20.5mm,right=20.5mm,top=22mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,longtable,array,mathrsfs,enumitem,booktabs,seqsplit,etoolbox,xurl,xcolor}
+\usepackage[unicode,bookmarksnumbered,hypertexnames=false]{hyperref}
+\usepackage{bookmark}
+%
+
+%
+\DeclareUnicodeCharacter{00AB}{\guillemotleft}
+\DeclareUnicodeCharacter{00BB}{\guillemotright}
+\DeclareUnicodeCharacter{0163}{\c{t}}
+\DeclareUnicodeCharacter{0162}{\c{T}}
+\DeclareUnicodeCharacter{0103}{\u{a}}
+\DeclareUnicodeCharacter{0102}{\u{A}}
+\DeclareUnicodeCharacter{0142}{\l{}}
+\DeclareUnicodeCharacter{0141}{\L{}}
+\DeclareUnicodeCharacter{015F}{\c{s}}
+\DeclareUnicodeCharacter{015E}{\c{S}}
+\DeclareUnicodeCharacter{2013}{--}
+\DeclareUnicodeCharacter{2014}{---}
+\DeclareUnicodeCharacter{2212}{$-$}
+\DeclareUnicodeCharacter{00B7}{$\cdot$}
+\DeclareUnicodeCharacter{2264}{$\le$}
+\DeclareUnicodeCharacter{2265}{$\ge$}
+\DeclareUnicodeCharacter{2260}{$\ne$}
+\DeclareUnicodeCharacter{00D7}{$\times$}
+\DeclareUnicodeCharacter{2208}{$\in$}
+\DeclareUnicodeCharacter{2286}{$\subseteq$}
+\DeclareUnicodeCharacter{2192}{$\to$}
+
+\definecolor{hubblue}{HTML}{175477}
+\definecolor{ink}{HTML}{175477}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=hubblue,
+  citecolor=hubblue,
+  urlcolor=hubblue,
+  bookmarksdepth=0,
+pdftitle={Resolution of singularities and strict normal crossings on quasi-excellent schemes},
+  pdfauthor={GPT-6 Astra (ChatGPT Pro mode); Claude Opus 5.5 at effort max; Gemini 4 Neon at extra high effort, GPT-6.2 Astra at reasoning effort ultra, GPT-6.3 Astra at reasoning effort max}
+}
+
+%
+\newcommand{\recordsurl}{https://www.math.ias.edu/~bhatt/resolutions/index.html}
+%
+\DeclareRobustCommand{\StackTag}[1]{\href{https://stacks.math.columbia.edu/tag/#1}{#1}}
+\newcommand{\smallsource}[1]{\par\nopagebreak[2]{\small\noindent #1\par}}
+\makeatletter
+\newcommand{\BookStatementNumber}[1]{%
+  \ifcsname atpaper:#1\endcsname
+    \hyperlink{\csname atpaper:#1\endcsname}{\@upn{#1}}%
+  \else\@upn{#1}\fi}
+\patchcmd{\thmhead}{\@upn{#2}}{\BookStatementNumber{#2}}{}{\errmessage{Theorem heading}}
+\newcommand{\BookResult}[2][1]{%
+  \begingroup\edef\brdest{\@currentHref}%
+  \bookmark[dest=\brdest,level=#1]{\thetheorem\space #2}\endgroup\ignorespaces}
+\newcommand{\BookSection}[1]{\begingroup\edef\brdest{\@currentHref}%
+  \bookmark[dest=\brdest,level=1]{#1}\endgroup}
+\newcommand{\BookChapterName}{}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\hspace{.7em}#1}{}}
+\newcommand{\BookChapterOn}{%
+ \renewcommand{\chaptermark}[1]{\markboth{\thechapter\hspace{.7em}##1}{}}%
+ \gdef\BookChapterName{\ifnum\value{part}>0 \hyperlink{partdoor-\arabic{part}}{Part \Roman{part}}\;\textperiodcentered\;\fi}}
+\def\ps@reading{%
+  \def\@oddhead{{\normalfont\small\sffamily\color{black!74}%
+   \BookChapterName\leftmark\hfil\hyperlink{hub:proof}{Contents}\qquad\hyperlink{guide-find}{Results}}}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{{\normalfont\small\hfil\thepage\hfil}}\let\@evenfoot\@oddfoot
+  \let\@mkboth\markboth}
+\def\@makechapterhead#1{%
+  {\parindent\z@\raggedright\normalfont
+    \hypertarget{book-ch:\arabic{chapter}}{}\label{book-ch:\arabic{chapter}}%
+    {\color{hubblue}\sffamily\small\bfseries
+     \hyperlink{partdoor-\arabic{part}}{PART \Roman{part}}\enspace\textperiodcentered\enspace
+     CHAPTER \thechapter\hfill
+     \normalfont\sffamily\small\hyperlink{guide-paths}{Proof routes}\qquad\hyperlink{hub:proof}{Contents}\par}
+    \nobreak\vskip 11pt\interlinepenalty\@M
+    \huge\bfseries #1\par\nobreak\vskip 9pt
+    {\color{hubblue}\hrule height .65pt}\nobreak\vskip 13pt}}
+\def\@makeschapterhead#1{%
+  {\parindent\z@\raggedright\normalfont
+    \interlinepenalty\@M\huge\bfseries #1\par\nobreak\vskip 9pt
+    {\color{hubblue}\hrule height .65pt}\nobreak\vskip 13pt}}
+\newcommand{\bookpartpage}[1]{%
+  \hypertarget{partdoor-\arabic{part}}{}\label{hub:part-\arabic{part}}%
+  {\parindent\z@\raggedright\normalfont
+  {\sffamily\large\bfseries\color{hubblue}PART \thepart\par}
+  \vskip 14pt{\huge\bfseries #1\par}\vskip 12pt{\color{hubblue}\hrule height .8pt}
+  \vskip 22pt
+  \csname partentry\arabic{part}\endcsname\par
+  \vskip 25pt{\small\sffamily
+    \hyperlink{guide-paths}{Proof routes}\qquad
+    \hyperlink{guide-find}{Principal results}\qquad
+    \hyperlink{guide-terms}{Notation}\qquad
+    \hyperlink{hub:proof}{Contents}\qquad
+    \hyperlink{hub:app-prov}{Index}\par}}}
+\newcommand{\partentry}[2]{\expandafter\gdef\csname partentry#1\endcsname{#2}}
+\newcommand{\partstep}[3]{\par\medskip\noindent
+  \hyperref[#1]{\textbf{#2}\hfill\textnormal{p.~\pageref*{#1}}}\par\nobreak
+  \noindent #3\par}
+\newcommand{\resultref}[1]{\hyperref[#1]{\ref*{#1}}}
+\makeatother
+
+\setlength{\emergencystretch}{8em}
+\NewCommandCopy{\BookOrigUnderscore}{\_}
+\DeclareRobustCommand{\_}{\BookOrigUnderscore\ifmmode\else\penalty0\hspace{0pt}\fi}
+\makeatletter
+\patchcmd{\l@chapter}{1.5em}{2.6em}{}{\errmessage{Chapter number width}}
+\patchcmd{\l@chapter}{1.0em}{.72em}{}{}
+\renewcommand{\@pnumwidth}{2.8em}
+\renewcommand{\@tocrmarg}{3.6em}
+\makeatother
+\setcounter{tocdepth}{0}
+\raggedbottom
+
+%
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{setup}[theorem]{Standing setup}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Open question}
+
+%
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathbb D}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\Gauss}{\mathrm G}
+
+%
+%
+%
+%
+\NewDocumentCommand{\BookSuppressedBibHeading}{sO{}m}{}
+\ExplSyntaxOn
+\cs_new_protected:Npn \book_bib_alias:nn #1#2
+  { \tl_gset:cn { g_book_bibalias_ #1 _tl } { #2 } }
+\NewDocumentCommand{\BibAlias}{mm}{\book_bib_alias:nn{#1}{#2}}
+\NewDocumentCommand{\PrintRecordsUrl}{}{\exp_args:Nx\nolinkurl{\recordsurl}}
+\cs_new_protected:Npn \book_remap_cite_list:nN #1#2
+  {
+    \clist_clear:N \l_tmpa_clist
+    \clist_map_inline:nn {#1}
+      {
+        \tl_if_exist:cTF { g_book_bibalias_ ##1 _tl }
+          { \clist_put_right:Nv \l_tmpa_clist { g_book_bibalias_ ##1 _tl } }
+          { \clist_put_right:Nn \l_tmpa_clist { ##1 } }
+      }
+    \clist_remove_duplicates:N \l_tmpa_clist
+    \tl_set:Nx #2 { \clist_use:Nn \l_tmpa_clist {,} }
+  }
+\cs_new_protected:Npn \book_call_cite:n #1 { \BookOrigCite{#1} }
+\cs_new_protected:Npn \book_call_cite_opt:nn #1#2 { \BookOrigCite[#1]{#2} }
+\AddToHook{begindocument/end}{
+  \NewCommandCopy{\BookOrigCite}{\cite}
+  \RenewDocumentCommand{\cite}{om}{%
+    \book_remap_cite_list:nN {#2} \l_tmpa_tl
+    \IfValueTF{#1}
+      { \exp_args:Nnx \book_call_cite_opt:nn {#1} {\l_tmpa_tl} }
+      { \exp_args:Nx \book_call_cite:n {\l_tmpa_tl} }
+  }
+}
+\ExplSyntaxOff
+
+%
+%
+\makeatletter
+\newcommand{\@book@envhook@theorem}{}
+\newcommand{\@book@envhook@tabular}{}
+\AtBeginEnvironment{theorem}{\@book@envhook@theorem}
+\AtBeginEnvironment{tabular}{\@book@envhook@tabular}
+\renewcommand{\AtBeginEnvironment}[2]{%
+  \@ifundefined{@book@envhook@#1}%
+    {\AddToHook{env/#1/begin}{#2}}%
+    {\expandafter\appto\csname @book@envhook@#1\endcsname{#2}}%
+}
+%
+\def\@part[#1]#2{%
+  \refstepcounter{part}%
+  \addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+  \markboth{}{}\bookpartpage{#2}\@endpart}
+\makeatother
+
+%
+\BibAlias{AB59}{work:maurice-auslander-and-david-unique-factorization-in-regular-local-ri}
+\BibAlias{ABC08}{work:t-alt-nel-a-v-borovik-and-g-simple-groups-of-finite-morley-rank}
+\BibAlias{ABTW2025}{work:arxiv-2503-00926}
+\BibAlias{AKMW02}{work:arxiv-math-9904135}
+\BibAlias{ALPT2019}{work:arxiv-1806-09168}
+\BibAlias{AM69}{work:michael-f-atiyah-and-ian-g-m-introduction-to-commutative-algebra}
+\BibAlias{AMR99}{work:arxiv-math-9803126}
+\BibAlias{AS27}{work:emil-artin-and-otto-schreier-eine-kennzeichnung-der-reell-abgeschloss}
+\BibAlias{AT17}{work:arxiv-1407-2629}
+\BibAlias{ATW2020JEMS}{work:arxiv-1709-03185}
+\BibAlias{ATW2020Rel}{work:arxiv-2003-03659}
+\BibAlias{ATW2024}{work:arxiv-1906-07106}
+\BibAlias{AYChristol}{work:boris-adamczewski-and-reem-y-a-note-on-christol-s-theorem}
+\BibAlias{Abad18v1}{work:arxiv-1801-08458}
+\BibAlias{Abh56}{work:shreeram-s-abhyankar-on-the-valuations-centered-in-a-local-do}
+\BibAlias{Abh64}{work:shreeram-s-abhyankar-local-analytic-geometry}
+\BibAlias{Abhyankar1956}{work:shreeram-s-abhyankar-local-uniformization-on-algebraic-surfac}
+\BibAlias{Abhyankar1966}{work:s-s-abhyankar-resolution-of-singularities-of-embedded}
+\BibAlias{AbhyankarTwo56}{work:shreeram-abhyankar-two-notes-on-formal-power-series}
+\BibAlias{AbramovichDenefKaru2013}{work:d-abramovich-j-denef-and-k-k-weak-toroidalization-over-non-closed-fie}
+\BibAlias{AbramovichKaru2000}{work:d-abramovich-and-k-karu-weak-semistable-reduction-in-characteris}
+\BibAlias{AchingerIntroduction20}{work:achinger-2020}
+\BibAlias{AdamczewskiDiagonalization}{work:boris-adamczewski-and-jason-diagonalization-and-rationalization-of-a}
+\BibAlias{AdamczewskiSharper}{work:arxiv-2306-02640}
+\BibAlias{AdiprasitoLiuTemkin2019}{work:arxiv-1810-03131}
+\BibAlias{Ambro2015}{work:arxiv-1310-3951}
+\BibAlias{Art69}{work:michael-artin-algebraic-approximation-of-structures-ov}
+\BibAlias{Assi1994Racines}{work:abdallah-assi-deux-remarques-sur-les-racines-approch-e}
+\BibAlias{Ax70}{work:james-ax-zeros-of-polynomials-over-local-fields-t}
+\BibAlias{AxKochen1965II}{work:j-ax-and-s-kochen-diophantine-problems-over-local-fields-i}
+\BibAlias{AxKochen1966}{work:ax-kochen-diophantine-iii-1966}
+\BibAlias{AxKochen65}{work:james-ax-and-simon-kochen-diophantine-problems-over-local-fields-i}
+\BibAlias{BBGM2017}{work:a-belotto-da-silva-e-biersto-resolution-of-singularities-of-the-cotan}
+\BibAlias{BE21}{work:arxiv-1805-01016}
+\BibAlias{BGR84}{work:siegfried-bosch-and-ulrich-g-non-archimedean-analysis}
+\BibAlias{BH93}{work:winfried-bruns-and-j-rgen-he-cohen-macaulay-rings}
+\BibAlias{BK18}{work:arxiv-1705-09541}
+\BibAlias{BKL14}{work:m-boja-czyk-b-klin-and-s-las-automata-theory-in-nominal-sets}
+\BibAlias{BLR90}{work:siegfried-bosch-werner-l-tke-n-ron-models}
+\BibAlias{BM97}{work:edward-bierstone-and-pierre-canonical-desingularization-in-character}
+\BibAlias{BMS2019}{work:arxiv-1602-03148}
+\BibAlias{BMToric06}{work:arxiv-math-0411340}
+\BibAlias{BN94}{work:alexandre-borovik-and-ali-ne-groups-of-finite-morley-rank}
+\BibAlias{BY14}{work:ben-yaacov-2014}
+\BibAlias{Bab24}{work:babahmed-2024}
+\BibAlias{Banach1922}{work:s-banach-sur-les-op-rations-dans-les-ensembles-ab}
+\BibAlias{Bar76}{work:wolfgang-bartenwerfer-der-erste-riemannsche-hebbarkeitssatz-im}
+\BibAlias{Basarab91}{work:serban-a-basarab-relative-elimination-of-quantifiers-for}
+\BibAlias{Belair1999}{work:l-belair-types-dans-les-corps-values-munis-d-appl}
+\BibAlias{BellDynamical14}{work:arxiv-1408-4744}
+\BibAlias{BelottoPanazzolo2019}{work:a-belotto-da-silva-and-d-pan-generalized-flow-box-property-for-singul}
+\BibAlias{BelottoSpicer2026}{work:arxiv-2612-13506}
+\BibAlias{BenYaacov15}{work:ben-yaacov-2014}
+\BibAlias{BenitoVillamayor2012}{work:a-benito-and-o-e-villamayor-techniques-for-the-study-of-singularitie}
+\BibAlias{Ber90}{work:vladimir-g-berkovich-spectral-theory-and-analytic-geometry-ov}
+\BibAlias{Bergman1978}{work:george-m-bergman-the-diamond-lemma-for-ring-theory}
+\BibAlias{Berkovich99}{work:vladimir-g-berkovich-smooth-p-adic-analytic-spaces-are-locall}
+\BibAlias{BierstoneMilman2008}{work:arxiv-math-0702375}
+\BibAlias{BlaszczokKuhlmann17}{work:anna-blaszczok-and-franz-vik-on-maximal-immediate-extensions-of-value}
+\BibAlias{BlickleCartier}{work:arxiv-0909-2531}
+\BibAlias{BlickleLinear}{work:arxiv-1205-4577}
+\BibAlias{BochnakCosteRoy1998}{work:jacek-bochnak-michel-coste-a-real-algebraic-geometry}
+\BibAlias{Bor91}{work:armand-borel-linear-algebraic-groups}
+\BibAlias{Bos14}{work:bosch-2014}
+\BibAlias{BouAC}{work:nicolas-bourbaki-commutative-algebra-chapters-1-7}
+\BibAlias{BouAlg}{work:nicolas-bourbaki-elements-of-mathematics-algebra-ii-chapt}
+\BibAlias{BouAlg1}{work:nicolas-bourbaki-elements-of-mathematics-algebra-i-chapte}
+\BibAlias{BouGT}{work:nicolas-bourbaki-general-topology-chapters-1-4}
+\BibAlias{BouisCartier23}{work:tess-vincent-bouis-cartier-smoothness-in-prismatic-cohomolo}
+\BibAlias{BourbakiGT1989}{work:n-bourbaki-general-topology-chapters-1-4-and-chapte}
+\BibAlias{BreznerLifting22}{work:uri-brezner-and-michael-temk-lifting-problem-for-minimally-wild-cover}
+\BibAlias{Brion21}{work:brion-2021}
+\BibAlias{BrionEquivariantly26}{work:michel-brion-equivariantly-normal-varieties}
+\BibAlias{CGP15}{work:brian-conrad-ofer-gabber-and-pseudo-reductive-groups}
+\BibAlias{CKKR20}{work:p-cubides-kovacsics-f-v-kuhl-on-valuation-independence-and-defectless}
+\BibAlias{CLO15}{work:david-a-cox-john-little-and-ideals-varieties-and-algorithms}
+\BibAlias{CLS11}{work:david-cox-john-little-and-ha-toric-varieties}
+\BibAlias{CM20}{work:chen-moriwaki-2019}
+\BibAlias{CVV19}{work:arxiv-1901-09574}
+\BibAlias{Cano1987}{work:f-cano-desingularization-strategies-for-three-d}
+\BibAlias{Cano2004}{work:f-cano-reduction-of-the-singularities-of-codime}
+\BibAlias{CanoCerveau1992}{work:f-cano-and-d-cerveau-desingularization-of-nondicritical-holom}
+\BibAlias{CanoRocheSpivakovsky2014}{work:f-cano-c-roche-and-m-spivako-reduction-of-singularities-of-three-dime}
+\BibAlias{Canton20}{work:arxiv-1711-03002}
+\BibAlias{CartierQuestions58}{work:pierre-cartier-questions-de-rationalit-des-diviseurs-en}
+\BibAlias{CasciniRecent}{work:arxiv-2604-09027}
+\BibAlias{Cerveau1979}{work:dominique-cerveau-distributions-involutives-singuli-res}
+\BibAlias{ChatzidakisPairs}{work:zo-chatzidakis-and-gregory-c-pairs-of-separably-closed-fields-and-exo}
+\BibAlias{Che43}{work:c-chevalley-on-the-theory-of-local-rings}
+\BibAlias{Chr79}{work:g-christol-ensembles-presque-p-riodiques-k-reconnai}
+\BibAlias{CluckersLoeser2008}{work:r-cluckers-and-f-loeser-constructible-motivic-functions-and-moti}
+\BibAlias{Coh46}{work:cohen-1946}
+\BibAlias{Con08}{work:conrad-b-aws}
+\BibAlias{ConAV}{work:conrad-b-ostrowski}
+\BibAlias{ConComp}{work:conrad-b-algclosure}
+\BibAlias{ConGp}{work:conrad-k-gpaction}
+\BibAlias{ConSep}{work:conrad-k-separable}
+\BibAlias{Conrad1999}{work:conrad-b-irred}
+\BibAlias{ConradAbsVal}{work:conrad-b-ostrowski}
+\BibAlias{ConradBase}{work:brian-conrad-base-change-and-normalization-appendix-t}
+\BibAlias{ConradInfinite}{work:keith-conrad-infinite-series-in-p-adic-fields}
+\BibAlias{ConradMH}{work:conrad-k-multihensel}
+\BibAlias{ConradSolvable14}{work:brian-conrad-the-structure-of-solvable-groups-over-ge}
+\BibAlias{Cossart1987}{work:v-cossart-polyedre-caracteristique-d-une-singulari}
+\BibAlias{Cossart1989}{work:v-cossart-polyedre-caracteristique-et-eclatements}
+\BibAlias{Cossart1992}{work:v-cossart-modele-projectif-regulier-et-desingulari}
+\BibAlias{CossartCanonical13}{work:arxiv-0905-2191}
+\BibAlias{CossartPiltant2008}{work:v-cossart-and-o-piltant-resolution-of-singularities-of-threefold}
+\BibAlias{CossartPiltant2009}{work:cossart-piltant-threefolds-ii-2009}
+\BibAlias{CossartPiltant2012}{work:arxiv-1203-2484}
+\BibAlias{CossartPiltant2019}{work:arxiv-1412-0868}
+\BibAlias{CossartPrincipalization26}{work:arxiv-2611-36073}
+\BibAlias{CoverElements}{work:thomas-m-cover-and-joy-a-tho-elements-of-information-theory}
+\BibAlias{CrachiolaAlgebraic05}{work:a-j-crachiola-and-l-g-makar-an-algebraic-proof-of-a-cancellation-the}
+\BibAlias{CrewLocal19}{work:richard-crew-local-class-field-theory}
+\BibAlias{Cut22}{work:arxiv-2003-06374}
+\BibAlias{Cut99}{work:steven-dale-cutkosky-local-monomialization-and-factorization}
+\BibAlias{CutkoskyEssentially}{work:arxiv-1907-01859}
+\BibAlias{CutkoskyPositivity}{work:steven-dale-cutkosky-lawrenc-positivity-and-complexity-of-ideal-sheav}
+\BibAlias{DG70}{work:m-demazure-and-p-gabriel-groupes-alg-briques-tome-i}
+\BibAlias{DS17}{work:rankeya-datta-and-karen-e-sm-correction-to-the-article-frobenius-and}
+\BibAlias{DattaSmith16}{work:arxiv-1507-06009}
+\BibAlias{Del70}{work:pierre-deligne-quations-diff-rentielles-points-singulie}
+\BibAlias{Delon1981}{work:f-delon-quelques-proprietes-des-corps-values-en}
+\BibAlias{Delon1988}{work:f-delon-ideaux-et-types-sur-les-corps-separablem}
+\BibAlias{Denef1986}{work:j-denef-p-adic-semi-algebraic-sets-and-cell-deco}
+\BibAlias{DenefLoeser1999}{work:arxiv-math-9803039}
+\BibAlias{DerksenSkolemmahlerlech}{work:harm-derksen-a-skolem-mahler-lech-theorem-in-positive}
+\BibAlias{Dic13}{work:leonard-e-dickson-finiteness-of-the-odd-perfect-and-primit}
+\BibAlias{DineIshizuka2024}{work:arxiv-2308-09600}
+\BibAlias{DruelCodimension}{work:arxiv-1809-06905}
+\BibAlias{EGA2}{work:alexander-grothendieck-and-j-elements-de-geometrie-algebrique-ii-etud}
+\BibAlias{EGA4}{work:alexander-grothendieck-and-j-l-ments-de-g-om-trie-alg-brique-iv-tude}
+\BibAlias{EGAIV3}{work:alexander-grothendieck-and-j-e-l-e-ments-de-g-e-om-e-trie-alg-e-briqu}
+\BibAlias{ELM2004}{work:arxiv-math-0303268}
+\BibAlias{EP05}{work:engler-prestel-2005}
+\BibAlias{EV98}{work:santiago-encinas-and-orlando-good-points-and-constructive-resolution}
+\BibAlias{EinMustata2009}{work:arxiv-math-0612862}
+\BibAlias{Eisenbud95}{work:david-eisenbud-commutative-algebra-with-a-view-toward-a}
+\BibAlias{Elk73}{work:ren-e-elkik-solutions-d-quations-coefficients-dans-u}
+\BibAlias{ElliottFactoring}{work:arxiv-1107-4860}
+\BibAlias{EncinasVillamayor2003}{work:s-encinas-and-o-e-villamayor-a-new-proof-of-desingularization-over-fi}
+\BibAlias{End72}{work:endler-1972}
+\BibAlias{Epp1973}{work:helmut-p-epp-eliminating-wild-ramification}
+\BibAlias{Ershov1965AlgLog}{work:yu-l-ershov-on-elementary-theories-of-local-fields}
+\BibAlias{Ershov1965Dokl}{work:yu-l-ershov-on-the-elementary-theory-of-maximal-norm}
+\BibAlias{FN03}{work:magdalena-fern-ndez-lebr-n-a-hasse-schmidt-derivations-and-coefficien}
+\BibAlias{FVKBook12}{work:franz-viktor-kuhlmann-valuation-theory-chapter-12}
+\BibAlias{FantiniNormalized}{work:arxiv-1412-4676}
+\BibAlias{Fleischer58}{work:isidore-fleischer-maximality-and-ultracompleteness-in-norm}
+\BibAlias{FontaineWintenberger1979}{work:j-m-fontaine-and-j-p-wintenb-le-corps-des-normes-de-certaines-extensi}
+\BibAlias{GK00}{work:arxiv-1408-3329}
+\BibAlias{GKZ94}{work:israel-m-gelfand-mikhail-m-k-discriminants-resultants-and-multidimens}
+\BibAlias{GM99}{work:barry-green-and-michel-matig-order-p-automorphisms-of-the-open-disc-o}
+\BibAlias{GP02}{work:m-j-gabbay-and-a-m-pitts-a-new-approach-to-abstract-syntax-with-v}
+\BibAlias{GlocknerFinite07}{work:helge-gl-ckner-finite-order-differentiability-propertie}
+\BibAlias{Gos96}{work:david-goss-basic-structures-of-function-field-arith}
+\BibAlias{Gow05}{work:russell-a-goward-jr-a-simple-algorithm-for-principalization}
+\BibAlias{Granville1997Binom}{work:andrew-granville-arithmetic-properties-of-binomial-coeffi}
+\BibAlias{GrauertRemmert66}{work:hans-grauert-and-reinhold-re-ber-die-methode-der-diskret-bewerteten-r}
+\BibAlias{Gravett56}{work:k-a-h-gravett-note-on-a-result-of-krull}
+\BibAlias{GreenRoquette21}{work:barry-green-and-peter-roquet-an-introduction-to-deuring-s-theory-of-c}
+\BibAlias{Greenberg61}{work:marvin-j-greenberg-schemata-over-local-rings}
+\BibAlias{Grothendieck1965}{work:a-grothendieck-elements-de-geometrie-algebrique-iv-etud}
+\BibAlias{GrothendieckGeneralites}{work:alexander-grothendieck-g-n-ralit-s-le-th-or-me-de-monodromie-pa}
+\BibAlias{Gru68}{work:laurent-gruson-fibr-s-vectoriels-sur-un-polydisque-ultr}
+\BibAlias{Gruson66}{work:laurent-gruson-th-orie-de-fredholm-p-adique}
+\BibAlias{HHM08}{work:d-haskell-e-hrushovski-and-d-stable-domination-and-independence-in-al}
+\BibAlias{HL25}{work:arxiv-2208-10186}
+\BibAlias{HPPS2017}{work:arxiv-1405-1687}
+\BibAlias{HR13}{work:herwig-hauser-and-guillaume-artin-approximation}
+\BibAlias{HS22}{work:ben-heuer-lecturer-matthew-s-rigid-analytic-geometry}
+\BibAlias{HS37}{work:hasse-schmidt-1937}
+\BibAlias{Hah07}{work:hans-hahn-ber-die-nichtarchimedischen-gr-ensysteme}
+\BibAlias{Hal33}{work:p-hall-a-contribution-to-the-theory-of-groups-o}
+\BibAlias{Hartshorne77}{work:robin-hartshorne-algebraic-geometry}
+\BibAlias{HasseSchmidt37}{work:hasse-schmidt-1937}
+\BibAlias{Haz78}{work:michiel-hazewinkel-formal-groups-and-applications}
+\BibAlias{Hensel1908}{work:k-hensel-theorie-der-algebraischen-zahlen}
+\BibAlias{HesselholtNotes}{work:lars-hesselholt-lecture-notes-on-witt-vectors}
+\BibAlias{Hilbert1888Gebilde}{work:david-hilbert-zur-theorie-der-algebraischen-gebilde}
+\BibAlias{HilsLudwig2022}{work:arxiv-2208-10186}
+\BibAlias{Hir64}{work:heisuke-hironaka-resolution-of-singularities-of-an-algebr}
+\BibAlias{Hironaka1967}{work:h-hironaka-characteristic-polyhedra-of-singularitie}
+\BibAlias{Hironaka1970}{work:h-hironaka-additive-groups-associated-with-points-o}
+\BibAlias{Hironaka1973}{work:h-hironaka-subanalytic-sets}
+\BibAlias{Hironaka1974}{work:h-hironaka-introduction-to-the-theory-of-infinitely}
+\BibAlias{Hironaka1977}{work:h-hironaka-idealistic-exponents-of-singularity}
+\BibAlias{HochsterFoundations07}{work:melvin-hochster-foundations-of-tight-closure-theory}
+\BibAlias{HochsterJeffries2024}{work:arxiv-2106-01996}
+\BibAlias{HoffmannIntegrating14}{work:arxiv-1212-5788}
+\BibAlias{HrushovskiKazhdan2006}{work:arxiv-math-0510133}
+\BibAlias{Huber1996}{work:r-huber-etale-cohomology-of-rigid-analytic-varie}
+\BibAlias{IT14}{work:arxiv-1207-3648}
+\BibAlias{Ingleton52}{work:ingleton-1952}
+\BibAlias{Jarosz85}{work:krzysztof-jarosz-perturbation-of-banach-algebras}
+\BibAlias{Jen41}{work:s-a-jennings-the-structure-of-the-group-ring-of-a-p-g}
+\BibAlias{Joh15}{work:johnson-2015}
+\BibAlias{JongSmoothness96}{work:de-jong-smoothness}
+\BibAlias{KK05}{work:arxiv-math-0304159}
+\BibAlias{KKMS73}{work:kkms-1973}
+\BibAlias{KL15}{work:arxiv-1301-0792}
+\BibAlias{KMT74}{work:tatsuji-kambayashi-masayoshi-unipotent-algebraic-groups}
+\BibAlias{KN80}{work:t-kimura-h-niitsuma-regular-local-ring-of-characteristic-p-a}
+\BibAlias{KS22}{work:arxiv-2107-03362}
+\BibAlias{Kai80}{work:t-kailath-linear-systems}
+\BibAlias{Kap42}{work:irving-kaplansky-maximal-fields-with-valuations}
+\BibAlias{Karu2000}{work:k-karu-semistable-reduction-in-characteristic-z}
+\BibAlias{Kat94}{work:kazuya-kato-toric-singularities}
+\BibAlias{Kato89}{work:k-kato-logarithmic-structures-of-fontaine-illus}
+\BibAlias{Kato91FM}{work:kazuya-kato-the-explicit-reciprocity-law-and-the-coh}
+\BibAlias{Katz70}{work:nicholas-m-katz-nilpotent-connections-and-the-monodromy}
+\BibAlias{KatzUne}{work:nicholas-m-katz-une-formule-de-congruence-pour-la-foncti}
+\BibAlias{Kawanoue2007}{work:h-kawanoue-toward-resolution-of-singularities-over}
+\BibAlias{KawanoueMatsuki2010}{work:h-kawanoue-and-k-matsuki-toward-resolution-of-singularities-over}
+\BibAlias{Ked10}{work:k-s-kedlaya-p-adic-differential-equations}
+\BibAlias{Kedlaya2001}{work:arxiv-math-9810142}
+\BibAlias{Kedlaya2013}{work:arxiv-1004-0466}
+\BibAlias{Kedlaya2017}{work:arxiv-1508-01836}
+\BibAlias{KedlayaErrata15}{work:kedlaya-2013-witt}
+\BibAlias{KedlayaFinite}{work:kiran-s-kedlaya-finite-automata-and-algebraic-extensions}
+\BibAlias{KedlayaMIT07}{work:kiran-s-kedlaya-foundations-of-p-adic-differential-equat}
+\BibAlias{KedlayaNotes26}{work:kiran-s-kedlaya-notes-on-prismatic-cohomology}
+\BibAlias{KhandujaNote91}{work:sudesh-k-khanduja-a-note-on-a-result-of-j-ax}
+\BibAlias{Kie69}{work:kiehl-1969}
+\BibAlias{KnafKuhlmann2009}{work:hagen-knaf-and-franz-viktor-every-place-admits-local-uniformization}
+\BibAlias{Kol07}{work:arxiv-math-0508332}
+\BibAlias{Kolchin1948}{work:e-r-kolchin-on-certain-concepts-in-the-theory-of-alg}
+\BibAlias{KollarPartial}{work:arxiv-1608-02518}
+\BibAlias{Kra46}{work:marc-krasner-th-orie-non-ab-lienne-des-corps-de-class}
+\BibAlias{KraftDevice}{work:leon-g-kraft-jr-a-device-for-quantizing-grouping-and-cod}
+\BibAlias{KramerTent04}{work:linus-kramer-and-katrin-tent-asymptotic-cones-and-ultrapowers-of-lie}
+\BibAlias{Kru32}{work:wolfgang-krull-allgemeine-bewertungstheorie}
+\BibAlias{Kru38}{work:wolfgang-krull-dimensionstheorie-in-stellenringen}
+\BibAlias{Kuh10}{work:kuhlmann-2010-elragst}
+\BibAlias{work:franz-viktor-kuhlmann-valued-field-extensions}{work:franz-viktor-kuhlmann-valuation-theory-chapter-6}
+\BibAlias{Kuh11}{work:arxiv-1003-5677}
+\BibAlias{KuhClass10Author}{work:arxiv-1003-5639}
+\BibAlias{Kuhlmann11}{work:franz-viktor-kuhlmann-valuation-theory-chapter-8-immediate-ext}
+\BibAlias{Kuhlmann1994}{work:f-v-kuhlmann-quantifier-elimination-for-henselian-fie}
+\BibAlias{Kuhlmann2004}{work:f-v-kuhlmann-places-of-algebraic-function-fields-in-a}
+\BibAlias{Kuhlmann2006}{work:arxiv-1003-5683}
+\BibAlias{Kuhlmann2011Defect}{work:arxiv-1004-2135}
+\BibAlias{Kuhlmann2016}{work:arxiv-1304-0194}
+\BibAlias{Kuhlmann2018Corr}{work:arxiv-1812-01836}
+\BibAlias{KuhlmannDefects}{work:franz-viktor-kuhlmann-and-as-defects-of-algebraic-function-fields-com}
+\BibAlias{KuhlmannElementary}{work:franz-viktor-kuhlmann-elementary-properties-of-power-series-fi}
+\BibAlias{KuhlmannNovacoski2014}{work:kuhlmann-novacoski-2014}
+\BibAlias{KuhlmannRelative}{work:franz-viktor-kuhlmann-and-iz-the-relative-approximation-degree-in-val}
+\BibAlias{KuhlmannValuationTheory}{work:franz-viktor-kuhlmann-valuation-theory}
+\BibAlias{KuhlmannValue}{work:franz-viktor-kuhlmann-value-groups-residue-fields-and-bad-plac}
+\BibAlias{Kummer1852Ergaenzung}{work:ernst-eduard-kummer-u-ber-die-erg-a-nzungss-a-tze-zu-den-all}
+\BibAlias{Kun69}{work:ernst-kunz-characterizations-of-regular-local-rings}
+\BibAlias{Kun76}{work:e-kunz-on-noetherian-rings-of-characteristic-p}
+\BibAlias{LR00}{work:leonard-lipshitz-rings-of-separated-power-series}
+\BibAlias{LR00_2000}{work:l-lipshitz-z-robinson-rings-of-separated-power-series-and-quas}
+\BibAlias{Lan02}{work:serge-lang-algebra}
+\BibAlias{Lan58}{work:serge-lang-introduction-to-algebraic-geometry}
+\BibAlias{LangloisLiendo14}{work:arxiv-1408-1373}
+\BibAlias{Laz62}{work:michel-lazard-les-z-ros-d-une-fonction-analytique-d-un}
+\BibAlias{Legendre1808Essai}{work:adrien-marie-legendre-essai-sur-la-th-e-orie-des-nombres}
+\BibAlias{Liu02}{work:qing-liu-algebraic-geometry-and-arithmetic-curves}
+\BibAlias{Liu2021}{work:arxiv-2112-04654}
+\BibAlias{LiuIs11}{work:qing-liu-is-the-normalisation-of-an-integral-noet}
+\BibAlias{Lubin00}{work:lubin-2000}
+\BibAlias{Lucas1878FonctionsII}{work:e-douard-lucas-th-e-orie-des-fonctions-num-e-riques-sim}
+\BibAlias{Luo22}{work:arxiv-1907-06220}
+\BibAlias{Lyu25}{work:arxiv-2502-12357}
+\BibAlias{MN15}{work:arxiv-1212-6328}
+\BibAlias{MW68}{work:p-monsky-and-g-washnitzer-formal-cohomology-i}
+\BibAlias{Mac36}{work:s-mac-lane-a-construction-for-absolute-values-in-po}
+\BibAlias{Mac39}{work:saunders-mac-lane-modular-fields-i-separating-transcendenc}
+\BibAlias{MacLane39}{work:saunders-mac-lane-the-universality-of-formal-power-series}
+\BibAlias{Macintyre1976}{work:a-macintyre-on-definable-subsets-of-p-adic-fields}
+\BibAlias{MaclaganAntichains}{work:arxiv-math-9909168}
+\BibAlias{Marker2002}{work:david-marker-model-theory-an-introduction}
+\BibAlias{MarkerModel18}{work:marker-2018}
+\BibAlias{Mat82}{work:hideyuki-matsumura-integrable-derivations}
+\BibAlias{Mat86}{work:hideyuki-matsumura-commutative-ring-theory}
+\BibAlias{MatignonReversat1984}{work:michel-matignon-and-marc-rev-sous-corps-ferm-s-d-un-corps-valu}
+\BibAlias{Matlis1959Injective}{work:eben-matlis-injective-modules-over-pr-u-fer-rings}
+\BibAlias{Matsuki00}{work:arxiv-math-0006038}
+\BibAlias{Mauri18v1}{work:arxiv-1810-11837}
+\BibAlias{McCoy1942}{work:neal-h-mccoy-remarks-on-divisors-of-zero}
+\BibAlias{McQuillan2020}{work:m-mcquillan-very-functorial-very-fast-and-very-easy}
+\BibAlias{McQuillanPanazzolo2013}{work:michael-mcquillan-and-daniel-almost-tale-resolution-of-foliations}
+\BibAlias{Milne22}{work:j-s-milne-algebraic-groups}
+\BibAlias{Miyanishi78}{work:masayoshi-miyanishi-lectures-on-curves-on-rational-and-unira}
+\BibAlias{Moh1987}{work:t-t-moh-on-a-stability-theorem-for-local-uniform}
+\BibAlias{Morelli96}{work:arxiv-alg-geom-9407006}
+\BibAlias{MorinBmst25}{work:adrien-morin-bmst-2025-introduction-to-p-adic-numbers}
+\BibAlias{MurfetMatsumura}{work:daniel-murfet-matsumura-commutative-algebra}
+\BibAlias{Nag62}{work:masayoshi-nagata-local-rings}
+\BibAlias{Nagata1953}{work:masayoshi-nagata-on-the-theory-of-henselian-rings}
+\BibAlias{NagataFinitely66}{work:masayoshi-nagata-finitely-generated-rings-over-a-valuatio}
+\BibAlias{Nakai78}{work:yoshikazu-nakai-on-locally-finite-iterative-higher-deriv}
+\BibAlias{Nakayama1951Modules}{work:tadasi-nakayama-a-remark-on-finitely-generated-modules}
+\BibAlias{Niziol06}{work:wies-awa-nizio-toric-singularities-log-blow-ups-and-glo}
+\BibAlias{NovacoskiSpivakovsky2018}{work:j-novacoski-and-m-spivakovsk-key-polynomials-and-pseudo-convergent-se}
+\BibAlias{OdaPark91}{work:tadao-oda-and-hye-sook-park-linear-gale-transforms-and-gelfand-kapra}
+\BibAlias{Oes84}{work:joseph-oesterl-nombres-de-tamagawa-et-groupes-unipotent}
+\BibAlias{Okuda04}{work:shun-ichiro-okuda-kernels-of-derivations-in-positive-chara}
+\BibAlias{Ore33}{work:oystein-ore-on-a-special-class-of-polynomials}
+\BibAlias{Ore33a}{work:ystein-ore-theory-of-non-commutative-polynomials}
+\BibAlias{Ost35}{work:alexander-ostrowski-untersuchungen-zur-arithmetischen-theori}
+\BibAlias{Ostrowski17}{work:alexander-ostrowski-u-ber-sogenannte-perfekte-k-o-rper}
+\BibAlias{Ostrowski1935}{work:alexander-ostrowski-untersuchungen-zur-arithmetischen-theori}
+\BibAlias{Ostrowski34}{work:alexander-ostrowski-untersuchungen-zur-arithmetischen-theori}
+\BibAlias{Panazzolo2006}{work:d-panazzolo-resolution-of-singularities-of-real-anal}
+\BibAlias{Pas1989}{work:j-pas-uniform-p-adic-cell-decomposition-and-lo}
+\BibAlias{Pas77}{work:d-s-passman-the-algebraic-structure-of-group-rings}
+\BibAlias{Per07}{work:o-perron-grundlagen-f-r-eine-theorie-des-jacobisc}
+\BibAlias{Pil96}{work:a-pillay-geometric-stability-theory}
+\BibAlias{Poi01}{work:b-poizat-stable-groups}
+\BibAlias{Poi13}{work:j-r-me-poineau-les-espaces-de-berkovich-sont-ang-liques}
+\BibAlias{Poizat1987}{work:b-poizat-stable-groups}
+\BibAlias{Poo93}{work:poonen-1993}
+\BibAlias{Pop72}{work:v-m-popov-invariant-description-of-linear-time-inv}
+\BibAlias{Pop86}{work:d-popescu-general-n-ron-desingularization-and-appr}
+\BibAlias{Popescu1985}{work:d-popescu-general-neron-desingularization}
+\BibAlias{RaeburnTaylor77}{work:iain-raeburn-and-joseph-l-ta-hochschild-cohomology-and-perturbations}
+\BibAlias{Ray70}{work:michel-raynaud-anneaux-locaux-hens-liens}
+\BibAlias{RaynaudGruson1971}{work:michel-raynaud-and-laurent-g-crit-res-de-platitude-et-de-projectivit}
+\BibAlias{RaynerAlgebraically68}{work:f-j-rayner-an-algebraically-closed-field}
+\BibAlias{ReichsteinShukla19}{work:zinovy-reichstein-and-abhish-essential-dimension-of-inseparable-field}
+\BibAlias{ReichsteinYoussin2000}{work:z-reichstein-and-b-youssin-w-essential-dimensions-of-algebraic-groups}
+\BibAlias{Reis17}{work:arxiv-1709-04566}
+\BibAlias{Rob96}{work:d-j-s-robinson-a-course-in-the-theory-of-groups}
+\BibAlias{Robert2000}{work:robert-2000}
+\BibAlias{Robinson73}{work:abraham-robinson-function-theory-on-some-nonarchimedean-f}
+\BibAlias{RosengartenModuli}{work:arxiv-2107-08320}
+\BibAlias{Rosenlicht61}{work:maxwell-rosenlicht-on-quotient-varieties-and-the-affine-emb}
+\BibAlias{Rosenlicht63}{work:maxwell-rosenlicht-questions-of-rationality-for-solvable-al}
+\BibAlias{Rus70}{work:peter-russell-forms-of-the-affine-line-and-its-additiv}
+\BibAlias{SOS89}{work:t-sekiguchi-f-oort-and-n-suw-on-the-deformation-of-artin-schreier-to}
+\BibAlias{Sai80}{work:kyoji-saito-theory-of-logarithmic-differential-forms}
+\BibAlias{SaitoFrobeniuswitt}{work:arxiv-2008-04728}
+\BibAlias{Sam23}{work:sambale-2026}
+\BibAlias{Sam26}{work:sambale-2026}
+\BibAlias{Sam26_2026}{work:sambale-2026}
+\BibAlias{SamuelTravaux57}{work:pierre-samuel-travaux-de-rosenlicht-sur-les-groupes-al}
+\BibAlias{Sch26}{work:scholze-2026}
+\BibAlias{Sch44}{work:o-f-g-schilling-automorphisms-of-fields-of-formal-power}
+\BibAlias{SchikhofUltrametric84}{work:w-h-schikhof-ultrametric-calculus-an-introduction-to}
+\BibAlias{Schmidt37}{work:friedrich-karl-schmidt-zusatz-bei-der-korrektur}
+\BibAlias{Schmidt39}{work:friedrich-karl-schmidt-die-wronskische-determinante-in-beliebig}
+\BibAlias{Schneider02}{work:peter-schneider-nonarchimedean-functional-analysis}
+\BibAlias{Scholze2012}{work:arxiv-1111-4914}
+\BibAlias{Scholze2021MO}{work:mo387531}
+\BibAlias{Scholze26}{work:scholze-2026}
+\BibAlias{ScholzeWeinstein2020}{work:peter-scholze-and-jared-wein-berkeley-lectures-on-p-adic-geometry}
+\BibAlias{SchroerFibrations}{work:stefan-schr-er-on-fibrations-whose-geometric-fibers-are}
+\BibAlias{ScullyRational}{work:arxiv-1111-3869}
+\BibAlias{ScullySplitting}{work:stephen-scully-on-the-splitting-of-quasilinear-p-forms}
+\BibAlias{Seidenberg1966}{work:a-seidenberg-derivations-and-integral-closure}
+\BibAlias{Seidenberg1968}{work:a-seidenberg-reduction-of-singularities-of-the-differ}
+\BibAlias{Ser65}{work:jean-pierre-serre-lie-algebras-and-lie-groups}
+\BibAlias{Serre1959}{work:jean-pierre-serre-groupes-alg-briques-et-corps-de-classes}
+\BibAlias{Serre1992}{work:jean-pierre-serre-lie-algebras-and-lie-groups}
+\BibAlias{Serre62}{work:jean-pierre-serre-endomorphismes-compl-tement-continus-des}
+\BibAlias{SerreGeometrie}{work:jean-pierre-serre-g-om-trie-alg-brique-et-g-om-trie-analyt}
+\BibAlias{SeshadriOperation58}{work:c-s-seshadri-l-op-ration-de-cartier-applications}
+\BibAlias{SharifiAlgebraic}{work:romyar-sharifi-algebraic-number-theory}
+\BibAlias{Stacks}{work:stacks-project}
+\BibAlias{Ste10}{work:ernst-steinitz-algebraische-theorie-der-k-rper}
+\BibAlias{SutherlandComplete17}{work:sutherland-2017}
+\BibAlias{SwansonHuneke06}{work:irena-swanson-and-craig-hune-integral-closure-of-ideals-rings-and-mod}
+\BibAlias{SwansonRV}{work:irena-swanson-rees-valuations}
+\BibAlias{TZ12}{work:k-tent-and-m-ziegler-a-course-in-model-theory}
+\BibAlias{Takeuchi2026}{work:arxiv-2604-17394}
+\BibAlias{TakeuchiCriterion26}{work:arxiv-2604-17394}
+\BibAlias{Tat71}{work:john-tate-rigid-analytic-spaces}
+\BibAlias{Tei36}{work:oswald-teichm-ller-p-algebren}
+\BibAlias{Teissier2003}{work:arxiv-math-0303200}
+\BibAlias{Teissier2014}{work:b-teissier-overweight-deformations-of-affine-toric}
+\BibAlias{Tem13}{work:arxiv-0804-1554}
+\BibAlias{Tem16}{work:arxiv-1410-3079}
+\BibAlias{Temkin12}{work:arxiv-0904-1592}
+\BibAlias{Temkin18}{work:arxiv-0912-2570}
+\BibAlias{Temkin2008}{work:m-temkin-desingularization-of-quasi-excellent-sch}
+\BibAlias{Temkin2010}{work:arxiv-0707-3953}
+\BibAlias{Temkin2017}{work:arxiv-1508-06255}
+\BibAlias{TemkinAltered16}{work:arxiv-1503-05729}
+\BibAlias{TemkinMetric17}{work:arxiv-1410-6892}
+\BibAlias{TemkinSmall}{work:arxiv-2503-17749}
+\BibAlias{TemkinTopological}{work:arxiv-1610-09162}
+\BibAlias{Tha96}{work:arxiv-alg-geom-9405004}
+\BibAlias{Tits68}{work:jacques-tits-lectures-on-algebraic-groups}
+\BibAlias{TopseBasic}{work:flemming-tops-e-basic-concepts-identities-and-inequaliti}
+\BibAlias{Tou68}{work:j-c-tougeron-id-aux-de-fonctions-diff-rentiables-i}
+\BibAlias{Tyc88}{work:a-tyc-differential-basis-p-basis-and-smoothnes}
+\BibAlias{UlirschTropicalization16}{work:arxiv-1410-2216}
+\BibAlias{VakilRising}{work:ravi-vakil-the-rising-sea-foundations-of-algebraic}
+\BibAlias{VanDerPut86}{work:marius-van-der-put-the-cohomology-of-monsky-and-washnitzer}
+\BibAlias{Vaquie2007}{work:m-vaqui-extension-d-une-valuation}
+\BibAlias{Vil89}{work:o-e-villamayor-u-constructiveness-of-hironaka-s-resolutio}
+\BibAlias{Villamayor1989}{work:o-e-villamayor-u-constructiveness-of-hironaka-s-resolutio}
+\BibAlias{Villamayor1992}{work:o-e-villamayor-u-patching-local-uniformizations}
+\BibAlias{Wag97}{work:f-o-wagner-stable-groups}
+\BibAlias{Warfield1969Purity}{work:robert-b-warfield-jr-purity-and-algebraic-compactness-for-mod}
+\BibAlias{Wei46}{work:andr-weil-foundations-of-algebraic-geometry}
+\BibAlias{WinkFA}{work:winklmeier-fa}
+\BibAlias{Wintenberger1983}{work:wintenberger-1983}
+\BibAlias{Witt1937}{work:e-witt-zyklische-k-rper-und-algebren-der-charak}
+\BibAlias{Wlo00}{work:arxiv-math-9904074}
+\BibAlias{Wlo03}{work:arxiv-math-9904076}
+\BibAlias{Wlo05}{work:arxiv-math-0401401}
+\BibAlias{Wlodarczyk2005}{work:arxiv-math-0401401}
+\BibAlias{Wlodarczyk2020}{work:arxiv-2007-13846}
+\BibAlias{Wlodarczyk2022}{work:arxiv-2203-03090}
+\BibAlias{Wlodarczyk97}{work:jaroslaw-wlodarczyk-decomposition-of-birational-toric-maps-i}
+\BibAlias{ZS58}{work:oscar-zariski-and-pierre-sam-commutative-algebra-vol-ii}
+\BibAlias{ZS60}{work:oscar-zariski-and-pierre-sam-commutative-algebra-vol-ii}
+\BibAlias{ZS60_1960}{work:oscar-zariski-and-pierre-sam-commutative-algebra-vol-ii}
+\BibAlias{Zar40}{work:oscar-zariski-local-uniformization-on-algebraic-variet}
+\BibAlias{Zar44}{work:oscar-zariski-the-compactness-of-the-riemann-manifold}
+\BibAlias{Zariski1939}{work:o-zariski-the-reduction-of-the-singularities-of-an}
+\BibAlias{Zariski1944}{work:o-zariski-reduction-of-the-singularities-of-algebr}
+\BibAlias{Zil77}{work:b-i-zilber-groups-and-rings-whose-theory-is-categor}
+\BibAlias{Zorn1935Maximum}{work:max-zorn-a-remark-on-method-in-transfinite-algebr}
+\BibAlias{bib:c2-pff-fibre-valued-ben}{work:ben-yaacov-2014}
+\BibAlias{bib:c2-pff-fibre-valued-chen}{work:chen-moriwaki-2019}
+\BibAlias{bib:c2-pff-fibre-valued-conrad}{work:conrad-b-algclosure}
+\BibAlias{bib:c2-pff-fibre-valued-johnson}{work:johnson-2015}
+\BibAlias{bib:c2-pff_perfect_finite_pairs-fibre}{work:internal-volume}
+\BibAlias{bib:c2-pff_perfect_finite_pairs-outer}{work:internal-volume}
+\BibAlias{bib:c2-pff_perfect_finite_pairs-prior}{work:internal-volume}
+\BibAlias{bib:c2-pff_perfect_finite_pairs-quotient}{work:internal-volume}
+\BibAlias{bib:c2-pff_perfect_finite_pairs-source}{work:anonymous-resolution-2026}
+\BibAlias{c2-j03-stacks-blowup}{work:stacks-project}
+\BibAlias{c2-j03-stacks-dimension}{work:stacks-project}
+\BibAlias{c2-j03-stacks-graded}{work:stacks-project}
+\BibAlias{c2-j03-stacks-local-regular}{work:stacks-project}
+\BibAlias{c2-j03-stacks-localize}{work:stacks-project}
+\BibAlias{c2-j03-stacks-normal}{work:stacks-project}
+\BibAlias{c2-j03-stacks-normalization}{work:stacks-project}
+\BibAlias{c2-j03-stacks-perfect}{work:stacks-project}
+\BibAlias{c2-j03-stacks-projective}{work:stacks-project}
+\BibAlias{c2-j03-stacks-regular}{work:stacks-project}
+\BibAlias{c2-j03-stacks-separable}{work:stacks-project}
+\BibAlias{c2-j03-stacks-valuation}{work:stacks-project}
+\BibAlias{c2-j04-AMR}{work:arxiv-math-9803126}
+\BibAlias{c2-j04-Erratum}{work:arxiv-math-0006038}
+\BibAlias{c2-pff-quotient-conrad}{work:conrad-k-gpaction}
+\BibAlias{c2-pff-quotient-stacks}{work:stacks-project}
+\BibAlias{c2-pff-tower-Conrad}{work:conrad-k-separable}
+\BibAlias{c2-pff-tower-Sambale}{work:sambale-2026}
+\BibAlias{c2-pff-tower-StacksAS}{work:stacks-project}
+\BibAlias{c2-pff-tower-Winklmeier}{work:winklmeier-fa}
+\BibAlias{deJong1996}{work:a-j-de-jong-smoothness-semi-stability-and-alteration}
+\BibAlias{p40-conrad}{work:conrad-b-ostrowski}
+\BibAlias{p48-anonymous}{work:anonymous-resolution-2026}
+\BibAlias{p48-stacks}{work:stacks-project}
+\BibAlias{p48-strict}{work:internal-volume}
+\BibAlias{p51-anon}{work:anonymous-resolution-2026}
+\BibAlias{p51-strict}{work:internal-volume}
+\BibAlias{p51-transport}{work:internal-volume}
+\BibAlias{p52-anon}{work:anonymous-resolution-2026}
+\BibAlias{p52-generation}{work:internal-volume}
+\BibAlias{p52-setup}{work:internal-volume}
+\BibAlias{p52-transport}{work:internal-volume}
+\BibAlias{p53-anonymous}{work:anonymous-resolution-2026}
+\BibAlias{p53-kn}{work:kuhlmann-novacoski-2014}
+\BibAlias{p53-setup}{work:internal-volume}
+\BibAlias{p53-vdd}{work:vandendries-2003}
+\BibAlias{p54-anonymous}{work:anonymous-resolution-2026}
+\BibAlias{p54-generation}{work:internal-volume}
+\BibAlias{p54-kn}{work:kuhlmann-novacoski-2014}
+\BibAlias{p54-vdd}{work:vandendries-2003}
+\BibAlias{p55-resolution}{work:anonymous-resolution-2026}
+\BibAlias{p59-LU}{work:anonymous-resolution-2026}
+\BibAlias{p60-Atlas}{work:internal-volume}
+\BibAlias{p60-ChartExtension}{work:internal-volume}
+\BibAlias{p60-Overconvergence}{work:internal-volume}
+\BibAlias{p60-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p60-Stacks}{work:stacks-project}
+\BibAlias{p61-benyaacov}{work:ben-yaacov-2014}
+\BibAlias{p61-lubin}{work:lubin-2000}
+\BibAlias{p61-resolution}{work:anonymous-resolution-2026}
+\BibAlias{p61-stacks-as}{work:stacks-project}
+\BibAlias{p62-FFinite}{work:anonymous-resolution-2026}
+\BibAlias{p62-Factor}{work:internal-volume}
+\BibAlias{p62-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p67-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p67-Stacks}{work:stacks-project}
+\BibAlias{p68-DV}{work:internal-volume}
+\BibAlias{p68-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p69-Stacks}{work:stacks-project}
+\BibAlias{p70-ResolutionSource}{work:anonymous-resolution-2026}
+\BibAlias{p70-Stacks}{work:stacks-project}
+\BibAlias{p70-TemkinEmbedded}{work:arxiv-0912-2570}
+\BibAlias{p70-TemkinNonembedded}{work:arxiv-0904-1592}
+\BibAlias{p71-Bosch}{work:bosch-2014}
+\BibAlias{p71-Conrad}{work:conrad-b-aws}
+\BibAlias{p72-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p72-Stacks}{work:stacks-project}
+\BibAlias{p73-Bosch}{work:bosch-2014}
+\BibAlias{p74-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p75-Conrad}{work:conrad-b-ostrowski}
+\BibAlias{p75-Kuhlmann}{work:kuhlmann-2010-elragst}
+\BibAlias{p75-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p76-PBasis}{work:anonymous-resolution-2026}
+\BibAlias{p76-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p76-UnitBall}{work:anonymous-resolution-2026}
+\BibAlias{p78-anonymous}{work:anonymous-resolution-2026}
+\BibAlias{p78-conrad}{work:conrad-b-ostrowski}
+\BibAlias{p78-stacks}{work:stacks-project}
+\BibAlias{p79-anonymous}{work:anonymous-resolution-2026}
+\BibAlias{p81-resolution}{work:anonymous-resolution-2026}
+\BibAlias{p81-stacks00DV}{work:stacks-project}
+\BibAlias{p81-stacks00FM}{work:stacks-project}
+\BibAlias{p81-stacks00FO}{work:stacks-project}
+\BibAlias{p81-stacks07P2}{work:stacks-project}
+\BibAlias{p83-conrad}{work:conrad-b-ostrowski}
+\BibAlias{p83-poonen}{work:poonen-1993}
+\BibAlias{p83-resolution}{work:anonymous-resolution-2026}
+\BibAlias{p84-Achinger}{work:achinger-2020}
+\BibAlias{p85-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p86-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p86-Sutherland}{work:sutherland-2017}
+\BibAlias{p87-Stacks00FN}{work:stacks-project}
+\BibAlias{p88-Corank}{work:internal-volume}
+\BibAlias{p88-Gauss}{work:internal-volume}
+\BibAlias{p88-Hahn}{work:internal-volume}
+\BibAlias{p88-PointData}{work:internal-volume}
+\BibAlias{p88-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p88-Tate}{work:internal-volume}
+\BibAlias{p88-stacks}{work:stacks-project}
+\BibAlias{p89-Ingleton}{work:ingleton-1952}
+\BibAlias{p89-Robert}{work:robert-2000}
+\BibAlias{p90-Ball}{work:internal-volume}
+\BibAlias{p90-Hahn}{work:internal-volume}
+\BibAlias{p90-Jacobian}{work:internal-volume}
+\BibAlias{p90-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p91-Hahn}{work:anonymous-resolution-2026}
+\BibAlias{p91-Resolution}{work:anonymous-resolution-2026}
+\BibAlias{p96-conrad-approaches}{work:conrad-b-aws}
+\BibAlias{p96-conrad-components}{work:conrad-b-irred}
+\BibAlias{p96-stacks-dimension}{work:stacks-project}
+\BibAlias{sabrebooth2016}{work:sabrebooth-equivariant-resolution-of-singularities}
+\BibAlias{sc-stable-construction}{work:stacks-project}
+\BibAlias{sc-stable-etale}{work:stacks-project}
+\BibAlias{sc-stable-functor}{work:stacks-project}
+\BibAlias{sc-stable-permanence}{work:stacks-project}
+\BibAlias{stacks-00DV}{work:stacks-project}
+\BibAlias{stacks-00NO}{work:stacks-project}
+\BibAlias{stacks-0325}{work:stacks-project}
+\BibAlias{stacks-05GG}{work:stacks-project}
+\BibAlias{vR78}{work:arnoud-c-m-van-rooij-non-archimedean-functional-analysis}
+\BibAlias{vandenDries2003}{work:vandendries-2003}
+\BibAlias{vdDK02}{work:lou-van-den-dries-and-franz-images-of-additive-polynomials-in-f-q-t}
+\BibAlias{vdP73}{work:marius-van-der-put-continuous-derivations-of-valued-fields}
+\BibAlias{work:a-johan-de-jong-smoothness-semi-stability-and-alteration}{work:a-j-de-jong-smoothness-semi-stability-and-alteration}
+\BibAlias{work:abraham-seidenberg-derivations-and-integral-closure}{work:a-seidenberg-derivations-and-integral-closure}
+\BibAlias{work:alain-m-robert-a-course-in-p-adic-analysis}{work:robert-2000}
+\BibAlias{work:anonymous-resolution-2026}{work:anonymous-resolution-2026}
+\BibAlias{work:anthony-j-crachiola-and-leon-an-algebraic-proof-of-a-cancellation-the}{work:a-j-crachiola-and-l-g-makar-an-algebraic-proof-of-a-cancellation-the}
+\BibAlias{work:arxiv-1003-5678}{work:kuhlmann-2010-elragst}
+\BibAlias{work:arxiv-1302-1381}{work:ben-yaacov-2014}
+\BibAlias{work:arxiv-2101-12452}{work:brion-2021}
+\BibAlias{work:arxiv-2205-00879}{work:sambale-2026}
+\BibAlias{work:arxiv-2412-03382}{work:scholze-2026}
+\BibAlias{work:b-heuer-m-stevens-rigid-analytic-geometry}{work:ben-heuer-lecturer-matthew-s-rigid-analytic-geometry}
+\BibAlias{work:bernard-teissier-valuations-deformations-and-toric-geomet}{work:arxiv-math-0303200}
+\BibAlias{work:bruno-poizat-groupes-stables}{work:b-poizat-stable-groups}
+\BibAlias{work:d-cerveau-distributions-involutives-singulieres}{work:dominique-cerveau-distributions-involutives-singuli-res}
+\BibAlias{work:d-goss-basic-structures-of-function-field-arith}{work:david-goss-basic-structures-of-function-field-arith}
+\BibAlias{work:dan-edidin-and-david-rydh-canonical-reduction-of-stabilizers-for-a}{work:arxiv-1710-03220}
+\BibAlias{work:daniel-hoffmann-and-piotr-ko-integrating-hasse-schmidt-derivations}{work:arxiv-1212-5788}
+\BibAlias{work:daniel-max-hoffmann-on-existence-of-canonical-g-bases}{work:arxiv-1412-2224}
+\BibAlias{work:david-a-cox-john-b-little-an-toric-varieties}{work:david-cox-john-little-and-ha-toric-varieties}
+\BibAlias{work:e-gro-e-kl-nne-rigid-analytic-spaces-with-overconvergen}{work:arxiv-1408-3329}
+\BibAlias{work:f-v-kuhlmann-the-algebra-and-model-theory-of-tame-val}{work:arxiv-1304-0194}
+\BibAlias{work:franz-viktor-kuhlmann-a-correction-to-epp-s-paper-elimination}{work:arxiv-1003-5687}
+\BibAlias{work:franz-viktor-kuhlmann-additive-polynomials-and-their-role-in-t}{work:arxiv-1003-5683}
+\BibAlias{work:franz-viktor-kuhlmann-maps-on-ultrametric-spaces-hensel-s-lemm}{work:arxiv-1003-5677}
+\BibAlias{work:g-kempf-f-f-knudsen-d-mumfor-toroidal-embeddings-i}{work:kkms-1973}
+\BibAlias{work:guillaume-rond-artin-approximation}{work:arxiv-1506-04717}
+\BibAlias{work:h-p-epp-eliminating-wild-ramification}{work:helmut-p-epp-eliminating-wild-ramification}
+\BibAlias{work:hagen-knaf-and-franz-viktor-abhyankar-places-admit-local-uniformizat}{work:arxiv-math-0304159}
+\BibAlias{work:j-nos-koll-r-effective-nullstellensatz-for-arbitrary}{work:arxiv-math-9805091}
+\BibAlias{work:j-nos-koll-r-partial-resolution-by-toroidal-blow-ups}{work:arxiv-1608-02518}
+\BibAlias{work:j-p-bell-d-ghioca-and-z-reic-on-a-dynamical-version-of-a-theorem-of-r}{work:arxiv-1408-4744}
+\BibAlias{work:j-s-milne-algebraic-groups-the-theory-of-group-sch}{work:j-s-milne-algebraic-groups}
+\BibAlias{work:j-wlodarczyk-simple-hironaka-resolution-in-characteri}{work:arxiv-math-0401401}
+\BibAlias{work:kiran-s-kedlaya-swan-conductors-for-p-adic-differential}{work:arxiv-math-0611835}
+\BibAlias{work:leonard-lipshitz-and-zachary-rings-of-separated-power-series}{work:leonard-lipshitz-rings-of-separated-power-series}
+\BibAlias{work:m-artin-algebraic-approximation-of-structures-ov}{work:michael-artin-algebraic-approximation-of-structures-ov}
+\BibAlias{work:m-mcquillan-and-d-panazzolo-almost-etale-resolution-of-foliations}{work:michael-mcquillan-and-daniel-almost-tale-resolution-of-foliations}
+\BibAlias{work:m-raynaud-and-l-gruson-criteres-de-platitude-et-de-projectivite}{work:michel-raynaud-and-laurent-g-crit-res-de-platitude-et-de-projectivit}
+\BibAlias{work:m-temkin-stable-modification-of-relative-curves}{work:arxiv-0707-3953}
+\BibAlias{work:martin-ulirsch-tropicalization-is-a-non-archimedean-ana}{work:arxiv-1410-2216}
+\BibAlias{work:michael-temkin-altered-local-uniformization-of-berkovic}{work:arxiv-1503-05729}
+\BibAlias{work:michael-temkin-functorial-desingularization-of-quasi-ex}{work:arxiv-0904-1592}
+\BibAlias{work:michael-temkin-functorial-desingularization-over-q-boun}{work:arxiv-0912-2570}
+\BibAlias{work:michael-temkin-metric-uniformization-of-morphisms-of-be}{work:arxiv-1410-6892}
+\BibAlias{work:orlando-villamayor-constructiveness-of-hironaka-s-resolutio}{work:o-e-villamayor-u-constructiveness-of-hironaka-s-resolutio}
+\BibAlias{work:oscar-zariski-and-pierre-sam-commutative-algebra-volume-ii}{work:oscar-zariski-and-pierre-sam-commutative-algebra-vol-ii}
+\BibAlias{work:oscar-zariski-and-pierre-sam-commutative-algebra-volumes-i-and-ii}{work:oscar-zariski-and-pierre-sam-commutative-algebra-vol-ii}
+\BibAlias{work:p-scholze-and-j-weinstein-berkeley-lectures-on-p-adic-geometry}{work:peter-scholze-and-jared-wein-berkeley-lectures-on-p-adic-geometry}
+\BibAlias{work:p-scholze-perfectoid-spaces}{work:arxiv-1111-4914}
+\BibAlias{work:paul-vojta-jets-via-hasse-schmidt-derivations}{work:arxiv-math-0407113}
+\BibAlias{work:ryoma-takeuchi-a-criterion-for-log-regularity-via-log-f}{work:arxiv-2604-17394}
+\BibAlias{work:s-bastien-boucksom-and-denni-spaces-of-norms-determinant-of-cohomolog}{work:arxiv-1805-01016}
+\BibAlias{work:siegfried-bosch-ulrich-g-ntz-non-archimedean-analysis-a-systematic-ap}{work:siegfried-bosch-and-ulrich-g-non-archimedean-analysis}
+\BibAlias{work:v-cossart-and-o-piltant-resolution-of-singularities-of-arithmeti}{work:arxiv-1412-0868}
+\BibAlias{work:vincent-cossart-olivier-pilt-principalization-of-ideals-using-desingu}{work:arxiv-2611-36073}
+\BibAlias{work:vincent-cossart-uwe-jannsen-canonical-embedded-and-non-embedded-reso}{work:arxiv-0905-2191}
+\BibAlias{work:walter-gubler-tropical-varieties-for-non-archimedean-a}{work:arxiv-math-0609383}
+\BibAlias{work:wieslawa-niziol-toric-singularities-log-blow-ups-and-glo}{work:wies-awa-nizio-toric-singularities-log-blow-ups-and-glo}
+
+
+\begin{document}
+\pagestyle{reading}
+\input{partopenings}
+\hypertarget{cover}{}\label{cover-title}\pdfbookmark[0]{Resolution of singularities and strict normal crossings}{cover-bookmark}
+
+%
+%
+%
+\thispagestyle{empty}
+\begingroup
+\setlength{\parindent}{0pt}
+\vspace*{0.25cm}
+{\LARGE\bfseries\raggedright Resolution of singularities and strict
+normal crossings on quasi-excellent schemes\par}
+\vspace{0.25cm}
+{\large\itshape A mathematical companion to the anonymous Lean proof\par}
+\vspace{0.3cm}
+{\color{hubblue}\rule{\linewidth}{0.8pt}\par}
+\vspace{0.3cm}
+The anonymous proof of resolution of singularities is written in
+Lean. Its nine companion papers explain the strategy and leave
+some of the arguments to the code. This book supplies those
+arguments in mathematical prose so that a reader can follow a
+proof from its hypotheses to its conclusion.\par
+\vspace{0.2cm}
+For a reduced Noetherian quasi-excellent scheme with a nowhere
+dense closed boundary containing the singular locus, a single
+blowup makes the scheme regular and the reduced inverse boundary
+a strict normal crossings divisor. It preserves the locus where
+the pair already has this form.
+The \hyperlink{hub:guide}{theorem on p.~\pageref*{lbl:guide}}
+specifies the field hypothesis. For an individual case use the
+\hyperlink{guide-paths}{reading routes on pp.~\pageref*{guide-paths}--\pageref*{guide-branches}}
+or the numbered results in the PDF bookmarks.\par
+\vspace{0.2cm}
+Bhargav Bhatt and J\'anos Koll\'ar posted the
+\href{https://www.math.ias.edu/~bhatt/resolutions/index.html}{anonymous development and the nine papers}
+in December 2026. AI systems wrote and edited this companion.
+The prose and its agreement with the formal statements remain
+under review. Lean has checked neither.\par
+\vspace{0.53cm}
+
+\newcommand{\readentry}[3]{\noindent\hyperlink{#1}{#2}\enspace\dotfill\enspace #3\par}
+\begin{minipage}{\linewidth}
+\setlength{\parskip}{3pt}
+{\large\bfseries Reader's Guide\par}
+\readentry{hub:guide}{Strict log resolution. The theorem and its consequences}{\pageref*{lbl:guide}}
+\readentry{guide-route}{The proof, from a plane cusp to mixed characteristic}{\pageref*{guide-route}--\pageref*{guide-descent}}
+\readentry{guide-paths}{Reading routes for individual proofs}{\pageref*{guide-paths}--\pageref*{guide-branches}}
+\readentry{guide-find}{Index of results by subject and hypothesis}{\pageref*{guide-find}}
+\readentry{guide-terms}{Abbreviations and notation}{\pageref*{guide-terms}}
+\readentry{guide-parts}{The twelve parts and their dependencies}{\pageref*{guide-parts}}
+\readentry{guide-history}{History of the problem and its methods}{\pageref*{guide-history}}
+\readentry{guide-checks}{Authorship and verification}{\pageref*{guide-checks}}
+\readentry{guide-expo}{The nine papers cited in this book}{\pageref*{guide-expo}}
+
+\vspace{0.24cm}
+{\large\bfseries Proofs\par}
+\readentry{hub:proof}{Contents of the 217 chapters}{\pageref*{lbl:proof}}
+\readentry{main-proof}{Strict log resolution of quasi-excellent schemes, Theorem~\ref*{thm:c5-hf-global}}{\pageref*{thm:c5-hf-global}}
+\readentry{hub:blackbox}{Where to find a proof omitted from one of the papers}{\pageref*{lbl:blackbox}}
+
+\vspace{0.24cm}
+{\large\bfseries Appendices\par}
+\readentry{hub:app-exploring}{A.\enspace Questions suggested by the proof}{\pageref*{lbl:app-exploring}}
+\readentry{hub:app-errata}{B.\enspace Notes on literature errata and index by author}{\pageref*{lbl:app-errata}}
+\readentry{hub:app-bib}{C.\enspace Bibliography}{\pageref*{lbl:app-bib}}
+\readentry{hub:app-prov}{D.\enspace Index of mathematical terms}{\pageref*{lbl:app-prov}}
+\readentry{hub:app-chapmap}{E.\enspace Correspondence between the chapters and the papers}{\pageref*{lbl:app-chapmap}}
+\readentry{detailed-notes}{Detailed notes to Appendix B}{\pageref*{detailed-notes}}
+\end{minipage}
+
+\vfill
+{\small\itshape Revised manuscript, 13 December 2026 \hfill\hyperlink{hub:app-bib}{Bibliography, p.~\pageref*{lbl:app-bib}}\par}
+\vspace{0.12cm}
+{\color{hubblue}\rule{\linewidth}{0.5pt}\par}
+\vspace{0.16cm}
+{\small\centering GPT-6 Astra (ChatGPT Pro mode) $\cdot$ Claude Opus 5.5 at effort max $\cdot$ Gemini 4 Neon at extra high effort\par
+GPT-6.2 Astra at reasoning effort ultra $\cdot$ GPT-6.3 Astra at reasoning effort max\par}
+\endgroup
+\clearpage
+
+
+%
+%
+%
+\input{guide}
+
+%
+%
+%
+\hypertarget{hub:proof}{}
+\pdfbookmark[0]{The Proof (Contents)}{hub:proof}
+\phantomsection
+\label{lbl:proof}
+\renewcommand{\contentsname}{Contents of the proof}
+\tableofcontents
+\clearpage
+
+%
+\input{paperlinks}
+\BookChapterOn
+\input{resolution_part1}
+\input{resolution_part2}
+\input{resolution_part3}
+\input{resolution_part4}
+\clearpage
+
+%
+%
+%
+\gdef\BookChapterName{}
+\pdfbookmark[-1]{Appendices and source notes}{end-material}
+\input{app_exploring}
+\input{app_errata}
+\input{app_bibliography}
+\input{app_provenance}
+\input{app_chapmap}
+\clearpage
+\def\ShowSourceNotes{1}
+\input{app_errata}
+
+\end{document}
