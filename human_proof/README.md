@@ -1,5 +1,7 @@
 # Strict log resolution over quasi-excellent schemes
 
+[**Read online**](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/) · [Proof routes](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/#guide) · [Interactive plane cusp](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/cusp.html) · [Open Maths](https://openmaths.org/resolution-of-singularities/)
+
 **[Specialist edition · PDF · 1,315 pages](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/specialist/book.pdf)** · [TeX](specialist/)  
 **[Detailed proof supplement · PDF · 2,809 pages](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/supplement/book.pdf)** · [TeX and concordances](supplement/)
 
@@ -8,6 +10,17 @@
 Then $G$ is open. There is a coherent ideal $J$ with $V(J)=H$ such that the blowup $f:W=\operatorname{Bl}_J X\to X$ has $W$ regular, $I_B\mathcal O_W$ invertible and the reduced inverse image of $B$ a strict normal crossings divisor. The blowup is proper and is an isomorphism over all of $G$.
 
 Taking $B=\operatorname{Sing}X$ gives resolution preserving the regular locus. It suffices to check the residue hypothesis at closed singular points in this case. The equality $V(J)=H$ concerns the ideal itself. An invertible ideal can vanish even where its blowup is an isomorphism. The proof uses the evaluation ideal of $I_B$ to keep the centre disjoint from $G$. Conversely, outside the centre the pair is unchanged, so it must already have strict crossings.
+
+## The specialist edition in two papers
+
+The papers use the theorem numbers of the specialist book. Paper I ends with the proof of Theorem 1.1 on page 799 and six pages of references. Paper II has six introductory pages, then continues with §78 on printed page 800. Each paper has an index and lists the works it cites. Links between the papers open the corresponding pages online.
+
+| Paper | Read online | Download |
+|---|---|---|
+| I. Strict log resolution over quasi-excellent schemes | [Theorem 1.1](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/read.html?book=I#page=1) · [Proof routes](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/read.html?book=I#page=3) · [Final argument](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/read.html?book=I#page=799) | [PDF](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/Strict-log-resolution-I.pdf) · [TeX](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/Strict-log-resolution-I-TeX.zip) |
+| II. Semistable models, foliations and factorization | [Main statements](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/read.html?book=II#page=1) · [Input from Paper I](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/read.html?book=II#page=2) · [Proof routes](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/read.html?book=II#page=3) | [PDF](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/Strict-log-resolution-II.pdf) · [TeX](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/Strict-log-resolution-II-TeX.zip) |
+
+GPT-6.3 Astra (OpenAI, Codex, reasoning effort max) prepared the two papers from the specialist exposition and wrote the two descent arguments on pages 10–11 of Paper I.
 
 ## Following an argument
 

@@ -1,5 +1,7 @@
 # Resolution of singularities
 
+[**Read online**](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/) · [The proof in Paper I](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/read.html?book=I#page=1) · [Further theorems in Paper II](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/read.html?book=II#page=1) · [Explore three blowups of a cusp](https://kokunoyumeto.github.io/resolution-of-singularities-workbench/cusp.html)
+
 [**Strict log resolution over quasi-excellent schemes**](human_proof/) · [Specialist PDF, 1,315 pages](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/specialist/book.pdf) · [Detailed proof supplement, 2,809 pages](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/supplement/book.pdf)
 
 For a reduced Noetherian quasi-excellent scheme with a nowhere dense boundary containing the singular locus, the aim is a single blowup that makes the scheme regular and the reduced inverse boundary a strict normal crossings divisor. The blowup must leave every point where the pair already has strict normal crossings unchanged. The residue-field hypothesis is required only on the remaining locus, and only in positive residue characteristic.
