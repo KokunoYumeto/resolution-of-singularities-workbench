@@ -4,7 +4,13 @@ Revised manuscript of 13 December 2026
 
 ## Reading
 
-Open the PDF at the theorem on page 2. Pages 3–6 explain the sequence of reductions. Pages 7–10 give eight routes to the main results. The guide distinguishes the field input for equal characteristic from the order-reduction input for mixed characteristic. Chapter 215 contains the complete local and global assertions, the proof, the two endpoint precision tests, simultaneous principalization and prescribed elements at a regular centre.
+[Detailed proof supplement](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/supplement/book.pdf#page=2) · [Specialist edition](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/specialist/book.pdf#page=1) · [Guide to both books](../)
+
+For the statement read [page 2](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/supplement/book.pdf#page=2). Pages 3–6 explain the sequence of reductions. Pages 7–10 give eight routes to the main results. The guide distinguishes the field input for equal characteristic from the order-reduction input for mixed characteristic. Chapter 215 contains the complete local and global assertions, the proof, the two endpoint precision tests, simultaneous principalization and prescribed elements at a regular centre.
+
+For the exact centre, the calculation on [page 2420](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/supplement/book.pdf#page=2420) makes the boundary ideal invertible with centre disjoint from its Cartier locus. The descent and induction finish on [page 2429](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/supplement/book.pdf#page=2429). The corresponding argument in the specialist edition is [Theorem 3.4, pp. 18–19](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/specialist/book.pdf#page=18).
+
+For a finite list of ideals or prescribed fractions, read [Corollaries 215.4 and 215.5, pp. 2432–2433](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/supplement/book.pdf#page=2432). For the direct deductions from the global theorem, see [Proposition 78.1(4)–(5), pp. 800–801](https://raw.githubusercontent.com/KokunoYumeto/resolution-of-singularities-workbench/main/human_proof/specialist/book.pdf#page=800).
 
 To follow a citation backwards, expand a numbered result in the PDF outline. Its child entries lead to pages in the twelve proof parts with links to that result. A separate proof heading, where detected, comes first. These entries omit links on the statement page itself. A citing page may compare results or give an example. The index makes no assertion of logical dependence.
 
